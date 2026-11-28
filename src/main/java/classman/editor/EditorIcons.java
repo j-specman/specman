@@ -2,8 +2,14 @@ package classman.editor;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 
+import javax.swing.Icon;
 import javax.swing.UIManager;
 import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.Image;
+import java.awt.image.BufferedImage;
+import java.util.ArrayList;
+import java.util.List;
 
 /** The icons of the editor. Pure black in an icon is drawn in the text color of the look-and-feel. */
 final class EditorIcons {
@@ -30,8 +36,29 @@ final class EditorIcons {
   static final String EXPORT = "images/svg/specman/file-export.svg";
   static final String HIDE_TEXT = "images/svg/material/left_panel_close.svg";
   static final String SHOW_TEXT = "images/svg/material/left_panel_open.svg";
+  static final String LOGO = "images/svg/specman/classman-colored.svg";
+  /** The sizes of the logo for the title bar, the task bar and the window switcher, which pick what fits their size. */
+  static final int[] LOGO_SIZES = {16, 24, 32, 48, 64, 128};
 
   private EditorIcons() {}
+
+  /** @return the logo of Classman in all sizes of {@link #LOGO_SIZES}, for the icons of a window */
+  static List<Image> logoImages() {
+    List<Image> images = new ArrayList<>();
+    for (int size : LOGO_SIZES) {
+      Icon logo = read(LOGO, size);
+      BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+      Graphics2D g = image.createGraphics();
+      try {
+        logo.paintIcon(null, g, 0, 0);
+      }
+      finally {
+        g.dispose();
+      }
+      images.add(image);
+    }
+    return images;
+  }
 
   static FlatSVGIcon read(String path, int size) {
     if (EditorIcons.class.getClassLoader().getResource(path) == null) {

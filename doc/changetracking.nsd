@@ -1,4 +1,4 @@
-// {"specmanVersion":"1.4.0","modelType":"specman.model.v002.DiagramModel_V002"}
+// {"specmanVersion":"1.5.0","modelType":"specman.model.v002.DiagramModel_V002"}
 // Specman: frame0
 // Format defined by grammar: SpecmanModel_V002.g4
 // Step numbers (first parameter of each step): unique diagram-wide; referenced by catch blocks and step links in text; sanitizer renumbers consistently
@@ -6,13 +6,17 @@
 // markups=[...] fields: change-tracking annotations, maintained by Specman
 // image(..., type=png) { [base64:...] } blocks: embedded binary image data (base64-encoded)
 // image(..., type=plantuml) { `...` } blocks: PlantUML source of a diagram, Specman renders the picture from it
-// backup=(changeset, `...`) in a plantuml image: source from before that change set changed it, maintained by Specman, leave it alone
+// image(..., type=classman) { `...` } blocks: Classman class diagram source, Specman renders the picture from it
+// backup=(changeset, `...`) in a plantuml image: source from before that change set changed it, maintained by Specman, leave it alone (a classman image carries its change marks in its source)
 
 settings {
     width=462
     zoom=120
-    changeModeEnabled=false
+    changeModeEnabled=true
     changeSetName=yellow
+    metaTags {
+        tag(`Entity`, label=`Entity`, icon=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--!Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M448 205.8c-14.8 9.8-31.8 17.7-49.5 24-47 16.8-108.7 26.2-174.5 26.2S96.4 246.5 49.5 229.8c-17.6-6.3-34.7-14.2-49.5-24L0 288c0 44.2 100.3 80 224 80s224-35.8 224-80l0-82.2zm0-77.8l0-48C448 35.8 347.7 0 224 0S0 35.8 0 80l0 48c0 44.2 100.3 80 224 80s224-35.8 224-80zM398.5 389.8C351.6 406.5 289.9 416 224 416S96.4 406.5 49.5 389.8c-17.6-6.3-34.7-14.2-49.5-24L0 432c0 44.2 100.3 80 224 80s224-35.8 224-80l0-66.2c-14.8 9.8-31.8 17.7-49.5 24z"/></svg>`)
+    }
 }
 
 intro(``) {
@@ -56,4 +60,49 @@ class Payment {
 Customer "1" --> "*" Order : places
 Order "1" --> "*" Payment : is paid by
 @enduml` }
+    text(`<h2>
+      Domain class diagramm
+    </h2>`, plain=`Domain class diagramm`)
+    image(scale=100%, type=classman) { `// {"classmanVersion":"0.1","modelType":"ClassDiagramModel_V001"}
+classdiagram (de84c001) {
+    class Customer (c7ed1bfd) at(32, 41) <<:Entity>>
+
+    class Order (1cbdcbc1) at(199, 42) <<:Entity>> {
+        status
+    }
+
+    class Payment (d01295f4) at(352, 41) <<:Entity>> {
+        status
+    }
+
+    association (8e414816) c7ed1bfd 1 at(9, -13) -> * at(11, -17) 1cbdcbc1 "places"
+        route c7ed1bfd.right@10 1cbdcbc1.left@9
+
+    association (2dcd0324) 1cbdcbc1 1 at(12, -12) -> * at(16, -15) d01295f4 "is paid by"
+        route 1cbdcbc1.right@8 d01295f4.left@9
+}
+` }
+    text(`<h2>
+      Domain class diagramm with change marks
+    </h2>`, plain=`Domain class diagramm with change marks`)
+    image(scale=100%, type=classman) { `// {"classmanVersion":"0.1","modelType":"ClassDiagramModel_V001"}
+classdiagram (de84c001) {
+    class Customer (c7ed1bfd) at(32, 41) <<:Entity>> change(added, yellow)
+
+    class Order (88e8703e) change(added, yellow) at(204, 40) <<:Entity>> {
+        status
+    }
+
+    association (6d2dba02) change(added, yellow) c7ed1bfd 1 at(10, -13) -> * at(17, -15) 88e8703e "places"
+        route c7ed1bfd.right@11 88e8703e.left@12
+
+    class Payment (10833d93) change(removed, yellow) at(374, 40) <<:Entity>> {
+        status
+    }
+
+    association (ba0ea50c) change(removed, yellow) 88e8703e 1 at(12, -13) -> * at(14, -14) 10833d93 "paid by"
+        route 88e8703e.right@14 10833d93.left@14
+}
+` }
+    text(``)
 }

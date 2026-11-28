@@ -56,6 +56,7 @@ public class ClassDiagramEditorWindow extends JDialog {
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
   public ClassDiagramEditorWindow(Component owner, String source, EditorHost host) throws ClassDiagramParseException {
     super(SwingUtilities.getWindowAncestor(owner), ModalityType.APPLICATION_MODAL);
+    setIconImages(EditorIcons.logoImages());
     this.host = host;
     texts = new EditorTexts(host.locale());
     editing = new DiagramEditing(source, host);

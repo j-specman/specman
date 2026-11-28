@@ -553,7 +553,72 @@ The context menu of the diagram has two more items: _Import..._ replaces the sou
 
 [#classman]
 ## Class diagrams with Classman
-Klassendiagramme sind die "first class citizens" der diagramme, die für das Verständnis einer Spezifikation relevant sind. Speziell für diese Art von Diagrammen steht neben PlantUML ein komfortabler integrierter Editor zur Verfügung. Der Quellcode der Diagramme ist standardmäßig in die Spezifikationen eingebettet, lässt sich aber auch in separate Dateien auslagern. Der Editor ist eine Preview für das Modellierungstool Classman, das Anfang 2027 erscheinen wird und eine saubere Trennung von Modell und Diagramm bietet (vgl <<_professional_class_modeling>>). Der Classman-Editor führt die Grundprinzipien von Specman in die Klassenmodellierung fort. Das Layouting erfolgt im WYSIWYG-Stil, und im Änderungsmodus werden alle Änderung einzeln verfolgt und farblich hervorgehoben. Die Syntax der Diagramme im Dateiformat ist für direkte Verarbeitung durch KI-Agenten optimiert. Für weitere Details siehe Kapitel <<aiassisted>>.
+Class diagrams are the "first class citizens" among the diagrams which matter for understanding a specification. Besides PlantUML, a comfortable integrated editor is available especially for this kind of diagram. By default, the source of a diagram is embedded in the specification, but it can also be moved out into a separate file. The editor is a preview of the modeling tool Classman, which will be released in early 2027 and offers a clean separation of model and diagram (see <<_professional_class_modeling,Professional class modeling>>). The Classman editor carries Specman's basic principles over into class modeling. The layout is done WYSIWYG style, and in change mode every single change is tracked and highlighted in color. The syntax of the diagrams in the file format is optimized for direct collaboration with AI agents. For more details see chapter <<aiassisted,AI-assisted specification>>.
+
+### Adding a class diagram
+A class diagramm is added by selecting _Insert_ > _Class diagram_ from the main menu, or by pressing the class diagram button image:../src/main/resources/images/svg/specman/classman.svg[Class Diagram Button,20] from the ribbon bar. A file chooser lets you pick an existing diagramm file or create an empty diagramm by pressing the appropriate button in the dialog. The diagramm is inserted in the step of the specification which holds the caret, and the diagramm editor opens right away in a separate window.
+
+Every completed editing interaction in the editor window is immediately reflected in the diagramm displayed in the specification. The interactions are integrated in the undo history of the Specman editor abd can be undone and redone as usual, even if the editor window is closed. Closing is achieved by pressing Esc or clicking the close button of the window in the upper right corner. To open the editor again, double-click the diagram in the specification or select _Edit_ from its context menu. _Import..._ replaces the source by the content of a file, and _Delete_ removes the diagram. A diagramm's size in the specification can be changed like any other image, see <<_images,Images>>.
+
+### Drawing in the editor
+The palette at the editor's left edge provides all available building blocks for class diagramms, and the tooltips of its buttons say how each one is used.
+
+image::classman-editor.png[Classman Editor for class diagrams]
+
+Classes and notes are dragged from the palette onto the diagramm canvas to the right. The name resp. the content of a note is typed right where the box lands, and an empty name takes the box away again. Relations are drawn with a tool: click the button of the relation type, then drag from one class to another. A note is attached to what it is about with the _Anchor_ tool, and a class becomes the association class of a relation with the _Assoc. class_ tool.
+
+Everything else is edited in place. A double click on a text, e.g. a name, a label or a multiplicity, opens a text field right over it. The Return key commits an edit operation, the Esc key discards it. Attributes, methods, the stereotype and tagged values are added with the context menu of a class, which also has _Style..._ for colors and font. A relation can be bent: a double click on the selected line adds a waypoint, and the handle at its points moves it by drag & drop.
+
+### Copy and export
+Ctrl+C on a selected class diagram in the specification copies it in two forms at once: as a picture and as a diagram's native structure. Pasted into another tool, e.g. a mail, a Word document or a ticket, it comes as the picture. Pasted into another Specman document, it comes as a diagram with its source. The image:../src/main/resources/images/svg/material/content_copy.svg[Class Diagram Copy Button,20] button of the editor window does the same, with the picture in the zoom factor which is set in the editor.
+
+The image:../src/main/resources/images/svg/specman/file-export.svg[Class Diagram Export Button,20] button of the editor window saves the diagram into a file. The file type decides about the format: PNG and JPEG are pixel images in the current editor zoom factor, SVG is a vector graphic which doesn't depend on the zoom, and _Classman diagram_ (`.cld`) is the diagram source as it is. The last one is how a diagram gets into a file of its own, see the next section.
+
+### Diagrams from files
+A diagram source can live in a file of its own with the extension `.cld`, which is what the export creates. _Insert_ > _Class diagram_ allows to take such a file as the source of a new diagram. The row _Diagram storage_ in the file chooser decides what becomes of the file:
+
+* *Embedded* (the default): the source is copied into the specification, which stays self-contained. The file is not needed afterward, as with the file of a PlantUML diagram or an image.
+
+* *Linked*: the diagram stays in the file, and the specification only holds a link to it. Several use cases can show the same diagram this way, and a change of the diagram shows up in all of them.
+
+A link is a Classman URL like `classman://uc331-domain`. It names the file by an alias or by its path, in the same way as the Specman URLs in chapter <<specurls,Specman URLs>> do. After you have chosen the file, a dialog shows the link and proposes an alias for the file. The buttons _Absolute_ and _Relative_ put the path into the link instead of an alias. A relative path begins in the directory of the specification, so _Relative_ can only be chosen once the specification has been saved. Your aliases are listed under _File_ > _Aliases..._.
+
+### Working with linked diagrams
+A linked diagram is edited like an embedded one. A few things are different, though:
+
+* *Saving:* the changes go into the file when the specification is saved, not earlier. Whoever saves last wins, also over other specifications which link the same file.
+
+* *Broken links:* if the alias of a link is unknown on your computer, as it is when you open the specification of a colleague for the first time, or if the file has moved, the diagram shows a placeholder with a red exclamation mark, the link and what is wrong. You may click on the placeholder to renew the link by choosing another diagram file.
+
+* *Change mode:* accepting or rejecting changes by default also includes linked diagramme. However, Specman asks for a confirmation and the user can decide to exclude these files.
+
+* *Copy and paste:* pasting a copied linked diagram gives an embedded diagram, which is no longer connected to the file.
+
+* *Sanitizer:* `specman --sanitize` reports broken links and invalid diagramm files, see <<_the_sanitizer,The sanitizer>>.
+
+### Stereotypes from meta tags
+A class can have a stereotype, which is shown in double angle brackets above its name as it is known from UML, e.g. `<< Entity >>`. Stereotypes are associated to a class by the _Stereotype_ submenu from the context menu. Beside a free text, the stereotype may also be derived from a meta tag configuration, see chapter <<_meta_tags,Meta tags>>.
+
+A class with a meta tag config as its stereotype looks the way the configuration says: its label is the text of the stereotype, its icon stands next to the class name, and the class' colors are derived from those from the config, unless the class has individual colors of its own. This way the classes which stand for a certain concept are recognizable at a glance in the diagram.
+
+A meta tag config is not part of a diagram's content but of the surrounding Specman document. Renaming or editing it is no change in the sense of change mode, and all diagrams follow. Deleting a config takes the stereotype from all classes, which refer to it.
+
+Imported or pasted diagram may refer to meta tag configs that are not preset in the current specification document. In this case, the class shows the stereotype by its name with a leading colon (e.g. `<< :Entity >>`) and a red exclamation mark is displayed beside the class name. The user must either choose another stereotype or create the required meta tag config.
+
+### Change mode
+In change mode, the editor marks what you do in the color of the change set. You edit as usual and write no marks by hand.
+
+image::classman-editor-changes.png[Classman Editor with change marks]
+
+* An added class or note has a frame in the color, an added attribute a pale row, an added relation a band below its line.
+
+* A deleted element stays visible, veiled and crossed out, until the change is accepted.
+
+* A changed text has the color as its background. The diagram shows only the new text on purpose, because the boxes of a hand-made layout must not grow or shrink by a change. The old text is kept in the diagram source and comes back when the change is rejected. Setting a text back to what it was takes the mark away.
+
+* Positions, widths and styles are no changes and never marked.
+
+Accepting, rejecting and merging changes for diagramms works the same way as for the surrounding actogramm, see <<changetracking,Change Tracking>>.
 
 ### Professional class modeling
 Larger projects need a more sophisticated form of class modeling than a lean tool like PlantUML can offer. They typically use professional UML modeling tools such as link:https://www.visual-paradigm.com/[Visual Paradigm], link:https://sparxsystems.com/[Enterprise Architect] or MagicDraw. An important aspect of these tools is the distinction between the _model_ on the one hand and _diagrams_ on the other hand. A diagram is a restricted view on the model, drawn for a specific purpose.
@@ -570,7 +635,7 @@ image::uml-classdiagram.png[UML class diagram from a real project]
 
 Wouldn't it then be smart to specify the procedures in UML as well - e.g. as activity diagrams - if a professional tool is at hand anyway? In principle, this is possible, but it gives up the particular advantages Specman brings to this work, see the <<_introduction,Introduction>>. For example, none of the UML tools we know offers a change mode for iterative software engineering. They offer versioning and model comparison, but they do not mark changes in the diagram itself the way Specman or MS Word do, see <<changetracking,Change Tracking>>. So a reasonable compromise is to model the class structures in a UML tool, as they change less often, and the procedures in Specman. The two tools complement each other.
 
-Für 2027 ist die Veröffentlichung des Modellierungstools Classman geplant, dass Grundprinzipien von UML (Modell/Diagramm-Trennung, Stereotypisierung, ...) mit Grundprinzipien von Specman (Change Tracking, direct AI collaboration, ...) verbindet.
+Classman, a modeling tool which is planned for release in 2027, combines basic principles of UML (separation of model and diagram, stereotyping, ...) with basic principles of Specman (change tracking, direct AI collaboration, ...).
 
 [#aiassisted]
 ## AI-assisted specification

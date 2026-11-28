@@ -7,12 +7,14 @@ import specman.editarea.image.AbstractSourceImageEditArea;
 import specman.editarea.image.Picture;
 import specman.editarea.image.SvgPicture;
 import specman.editarea.image.SourceBackup;
+import specman.editarea.image.SourceEditorPopup;
 import specman.editarea.image.SourceFileKind;
-import specman.editarea.image.SourceValidator;
 import specman.model.v002.PlantUmlImageEditAreaModel_V002;
 import specman.undo.props.UDBL;
 
+import javax.swing.SwingUtilities;
 import java.awt.Color;
+import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 
 import static specman.ChangeSet.changeset;
@@ -39,6 +41,9 @@ public class PlantUmlImageEditArea extends AbstractSourceImageEditArea {
   /** The source from before a change set changed it, null as long as the source is unchanged. Rejecting the
    * change brings it back, and changing the source back to it takes the change mark away. */
   private SourceBackup backup;
+  /** True from the insertion of a new diagram until the user confirmed some content. Leaving the source editor before
+   * that takes the diagram out again, as if it had never been inserted. */
+  private boolean awaitingFirstContent;
 
   public PlantUmlImageEditArea(String source, ChangeInfo changeInfo) {
     this(source, null, 1, changeInfo);
@@ -70,14 +75,61 @@ public class PlantUmlImageEditArea extends AbstractSourceImageEditArea {
   }
 
   @Override
-  protected SourceValidator sourceValidator() { return VALIDATOR; }
-
-  @Override
-  protected String hintMessageKey() { return "msg.plantuml.hint"; }
-
-  @Override
   public void importSource() {
     editor().importPlantUmlSource(this);
+  }
+
+  // ---- source editor ----
+
+  /** Opens the source editor to the right of the diagram. */
+  @Override
+  public void edit() {
+    SourceEditorPopup popup = newEditorPopup();
+    if (awaitingFirstContent) {
+      int emptyLineStart = getSource().indexOf('\n') + 1;
+      popup.select(emptyLineStart, emptyLineStart);
+    }
+    popup.showRightOf(this);
+  }
+
+  private SourceEditorPopup newEditorPopup() {
+    return new SourceEditorPopup(getSource(), this::commitSource, this::editorClosed, this::show, VALIDATOR,
+      "msg.plantuml.hint");
+  }
+
+  /** For a diagram that has just been inserted with an empty template as source, whose second line is empty. */
+  @Override
+  public void startFirstEdit() {
+    awaitingFirstContent = true;
+    if (isShowing()) {
+      SwingUtilities.getRoot(this).validate();
+      scrollRectToVisible(new Rectangle(getSize()));
+      edit();
+    }
+  }
+
+  /** Called when the source editor was closed with source it accepted. The first content of a new diagram belongs to its
+   * insertion, so a single undo takes the whole diagram out. */
+  public void commitSource(String newSource) {
+    if (awaitingFirstContent) {
+      awaitingFirstContent = false;
+      setSource(newSource);
+    }
+    else {
+      changeSource(newSource);
+    }
+  }
+
+  /** Called when the source editor was closed, no matter if the source was committed or discarded. A new diagram which got
+   * no content is taken out again, without trace. */
+  public void editorClosed() {
+    if (awaitingFirstContent) {
+      awaitingFirstContent = false;
+      editor().undoLastEditAndForget();
+    }
+    else {
+      display(getSource());
+    }
   }
 
   /** Renders the diagram anew even if the source is unchanged, because the result can also depend on files

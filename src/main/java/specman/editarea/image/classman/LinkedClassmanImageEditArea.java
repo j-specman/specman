@@ -139,7 +139,7 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   /** A diagram which can't be written is not edited: its source is nobody's diagram, and nothing the user did to it
    * would reach the file. The user can link another file instead. */
   @Override
-  public boolean isSourceEditable() {
+  public boolean isDiagramEditable() {
     return target.file() != null;
   }
 
@@ -156,7 +156,7 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
 
   @Override
   protected void doubleClicked() {
-    if (isSourceEditable()) {
+    if (isDiagramEditable()) {
       super.doubleClicked();
     }
   }

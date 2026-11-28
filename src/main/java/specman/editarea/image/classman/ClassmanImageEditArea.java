@@ -12,7 +12,6 @@ import specman.ChangeSet;
 import specman.editarea.image.AbstractSourceImageEditArea;
 import specman.editarea.image.Picture;
 import specman.editarea.image.SourceFileKind;
-import specman.editarea.image.SourceValidator;
 import specman.link.classman.ClassmanLink;
 import specman.metatag.generic.config.MetaTagConfigListener;
 import specman.model.v002.AbstractImageEditAreaModel_V002;
@@ -41,7 +40,6 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
     "dialog.classman.choose.title", "dialog.classman.import.title",
     "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true);
 
-  private static final ClassmanSourceValidator VALIDATOR = new ClassmanSourceValidator();
   private static final SourceMarks_V001 MARKS = new SourceMarks_V001();
   private static final StereotypeReferences_V001 STEREOTYPES = new StereotypeReferences_V001();
 
@@ -116,39 +114,31 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
   }
 
   @Override
-  protected SourceValidator sourceValidator() { return VALIDATOR; }
-
-  @Override
-  protected String hintMessageKey() { return "msg.classman.hint"; }
-
-  @Override
   public void importSource() {
     editor().importClassmanSource(this);
   }
 
-  /** Opens the diagram editor, in a window of its own. A source which can't be drawn is for the source editor, which
-   * is also available in the context menu. */
+  /** Opens the diagram editor, in a window of its own. A source which can't be drawn can't be edited: the picture of
+   * the diagram says what is wrong with it. */
   @Override
-  protected void doubleClicked() {
+  public void edit() {
     openDiagramEditor();
   }
 
-  /** @return false if the source can't be drawn, which opened the source editor instead */
+  /** @return false if the source can't be drawn, so the editor didn't open */
   private boolean openDiagramEditor() {
     try {
       new ClassDiagramEditorWindow(this, getSource(), new ClassmanEditorHost(this)).setVisible(true);
       return true;
     }
     catch (ClassDiagramParseException | IllegalArgumentException problem) {
-      editSource();
       return false;
     }
   }
 
-  /** For a diagram which has just been inserted empty: opens the diagram editor right away, not the source editor
-   * like for other diagrams. The relayout which the insertion requested may still be pending, so the layout is
-   * completed and the diagram scrolled into view first, because the editor opens near the diagram. The window is
-   * modal, so this returns when the user has left it. */
+  /** For a diagram which has just been inserted empty: opens the diagram editor right away. The relayout which the
+   * insertion requested may still be pending, so the layout is completed and the diagram scrolled into view first,
+   * because the editor opens near the diagram. The window is modal, so this returns when the user has left it. */
   @Override
   public void startFirstEdit() {
     if (!isShowing()) {

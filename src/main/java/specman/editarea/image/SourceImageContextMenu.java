@@ -11,7 +11,7 @@ import java.awt.event.MouseEvent;
 import static specman.i18n.Messages.i18n;
 
 /** The context menu of a diagram which is shown from its source. As for the step number, there is one shared instance
- * which is initialized for the diagram last right-clicked: The diagram says whether its source can be edited, and what
+ * which is initialized for the diagram last right-clicked: The diagram says whether it can be edited, and what
  * the item next to it is for, see {@link AbstractSourceImageEditArea#importMenuItemKey()}. */
 public class SourceImageContextMenu {
   public static final String EDIT_ITEM = "menu.context.edit";
@@ -27,7 +27,7 @@ public class SourceImageContextMenu {
   private AbstractSourceImageEditArea currentDiagram;
 
   private SourceImageContextMenu() {
-    edit.addActionListener(e -> currentDiagram.editSource());
+    edit.addActionListener(e -> currentDiagram.edit());
     importSource.addActionListener(e -> currentDiagram.importSource());
     JMenuItem delete = new IMenuItem(DELETE_ITEM, IconReader.readSvgIcon(SpecmanIcons.DELETE, SpecmanIcons.SIZE_SMALL));
     delete.addActionListener(e -> currentDiagram.deleteUDBL());
@@ -39,7 +39,7 @@ public class SourceImageContextMenu {
   /** Opens the menu for the diagram at the position of the mouse event. */
   static void open(AbstractSourceImageEditArea diagram, MouseEvent e) {
     instance.currentDiagram = diagram;
-    instance.edit.setEnabled(diagram.isSourceEditable());
+    instance.edit.setEnabled(diagram.isDiagramEditable());
     instance.importSource.setText(i18n(diagram.importMenuItemKey()));
     // Not showing means headless in unit tests: The initialized menu stays operable via popupMenu()
     if (diagram.isShowing()) {

@@ -48,7 +48,7 @@ The texts of the editor come from a resource bundle of Classman, the host passes
 |===
 |Operation |Status |Remarks
 
-|Open the editor by double click on the diagram |built |Falls back to the source editor if the source can't be parsed or laid out.
+|Open the editor by double click on the diagram, or by *Edit* in its context menu |built |Nothing opens if the source can't be parsed or laid out: the picture says what is wrong. There is no source editor (removed 2026-11-28).
 |Create a class by dragging it from the palette |built |The first palette button; the second is the tool for associations.
 |Select a box |built |Classes and notes. The rows of a class: see <<Selecting and Reordering Members>>.
 |Select a relation |built |By a press on its line; the line is drawn thicker. Can be deleted, see <<Selecting>>.
@@ -89,7 +89,7 @@ The texts of the editor come from a resource bundle of Classman, the host passes
 There is one window, and it is modal: While it is open, the rest of Specman can't be operated. So there is never more than one editor, and nothing else changes the diagram while it is edited. The window needs no Done button, closing it is leaving the editor.
 
 * *Title:* "Class Diagram", followed by " - " and the name of the diagram if the source has one, as an imported diagram may. The name can't be changed in the editor.
-* *Opening:* A double click on a Classman diagram in the Aktogramm opens the window. If the source can't be parsed, or refers to an element which the diagram doesn't have, the source editor opens instead, where the user can repair the text. The source editor stays available in the context menu of the diagram.
+* *Opening:* A double click on a Classman diagram in the Aktogramm opens the window, and so does *Edit* in the context menu of the diagram. There is no source editor for Classman diagrams (removed 2026-11-28; PlantUML diagrams have one). If the source can't be parsed, or refers to an element which the diagram doesn't have, the window doesn't open: the picture of the diagram shows the message of the parser. Such a source is repaired by importing a file, or by undo, or, for a linked diagram, in its file.
 * *Size:* The window is as large as the whole diagram, the palette and the window decorations need, but at least 900 x 650 pixels (cut to the screen like any size), so that a few classes can be worked on without enlarging the window. There is no fixed upper limit, because the user wants to see the whole diagram where the screen allows it (an earlier limit of 1200 x 800 pixels was dropped for this). A diagram larger than the screen is cut to the usable part of the screen (without task bar), and scrolls. Where it is cut in one direction, the window gets the width of the scroll bar of the other direction in addition, so that no second scroll bar becomes necessary. The size is worked out once, when the window opens, for the diagram at 100 % zoom. Zooming, adding or moving boxes afterwards doesn't change the size of the window; the user can resize it as usual.
 * *Position:* The window is centered on the visible part of the diagram in the Aktogramm. It is then pushed completely into the usable part of the screen of the owner window. Being seen completely wins over being near. The window doesn't remember its position or size.
 * *Scrolling and zooming:* with the mouse wheel and Ctrl + mouse wheel. The zoom goes from 25 % to 400 %, in steps of 10 %. If the diagram is smaller than the window, the canvas fills the window, so there is room to drop things where the diagram has none yet.
