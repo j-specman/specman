@@ -35,7 +35,7 @@ class AttributeChangeTest {
   private String applied(String elements, String line, String changeSet) throws ClassDiagramParseException {
     ClassDiagramModel_V001 model = parse(elements);
     ClassModel_V001 box = model.classes().get(0);
-    changer.apply(box, box.attributes.get(0), line(line), changeSet);
+    changer.apply(box.attributes.get(0), line(line), changeSet);
     return serializer.serialize(model);
   }
 
@@ -84,9 +84,9 @@ class AttributeChangeTest {
     ClassDiagramModel_V001 model = parse(CLASS);
     ClassModel_V001 box = model.classes().get(0);
     AttributeModel_V001 attribute = box.attributes.get(0);
-    changer.apply(box, attribute, line("-title : String [Pflicht, 2..50, unique]"), "yellow");
+    changer.apply(attribute, line("-title : String [Pflicht, 2..50, unique]"), "yellow");
 
-    changer.apply(box, attribute, line("-title : String [Pflicht, 2..50]"), "yellow");
+    changer.apply(attribute, line("-title : String [Pflicht, 2..50]"), "yellow");
 
     assertEquals(canonical(CLASS), serializer.serialize(model));
   }
@@ -108,10 +108,10 @@ class AttributeChangeTest {
     ClassDiagramModel_V001 model = parse(source);
     ClassModel_V001 box = model.classes().get(0);
     AttributeModel_V001 attribute = box.attributes.get(0);
-    changer.apply(box, attribute, line("x [a, c]"), "yellow");
+    changer.apply(attribute, line("x [a, c]"), "yellow");
     assertEquals(canonical("class A (aaaaaaaa) {\n  x [a, b change(removed, yellow), c]\n}\n"), serializer.serialize(model));
 
-    changer.apply(box, attribute, line("x [a, b, c]"), "yellow");
+    changer.apply(attribute, line("x [a, b, c]"), "yellow");
 
     assertEquals(canonical(source), serializer.serialize(model));
   }
@@ -130,9 +130,9 @@ class AttributeChangeTest {
     ClassDiagramModel_V001 model = parse("class A (aaaaaaaa) {\n  x [a, b]\n}\n");
     ClassModel_V001 box = model.classes().get(0);
     AttributeModel_V001 attribute = box.attributes.get(0);
-    changer.apply(box, attribute, line("x [a, B]"), "yellow");
+    changer.apply(attribute, line("x [a, B]"), "yellow");
 
-    changer.apply(box, attribute, line("x [a]"), "yellow");
+    changer.apply(attribute, line("x [a]"), "yellow");
 
     String expected = "class A (aaaaaaaa) {\n  x [a, B change(removed, yellow)]\n}\n";
     assertEquals(canonical(expected), serializer.serialize(model).replace(" was(yellow, b)", ""));
@@ -146,41 +146,38 @@ class AttributeChangeTest {
     ClassModel_V001 box = model.classes().get(0);
     AttributeModel_V001 attribute = box.attributes.get(0);
 
-    assertFalse(changer.canApply(box, attribute, line("title : String [Pflicht, 2..50]"), "yellow"));
-    assertTrue(changer.canApply(box, attribute, line("title : String [Pflicht, 2..50]"), null));
-    assertTrue(changer.canApply(box, attribute, line("+title : String [Pflicht, 2..50]"), "yellow"));
+    assertFalse(changer.canApply(attribute, line("title : String [Pflicht, 2..50]"), "yellow"));
+    assertTrue(changer.canApply(attribute, line("title : String [Pflicht, 2..50]"), null));
+    assertTrue(changer.canApply(attribute, line("+title : String [Pflicht, 2..50]"), "yellow"));
 
     ClassDiagramModel_V001 added = parse("class A (aaaaaaaa) {\n  title\n}\n");
     ClassModel_V001 addedBox = added.classes().get(0);
-    changer.apply(addedBox, addedBox.attributes.get(0), line("+title"), "yellow");
-    assertTrue(changer.canApply(addedBox, addedBox.attributes.get(0), line("title"), "yellow"));
-    changer.apply(addedBox, addedBox.attributes.get(0), line("title"), "yellow");
+    changer.apply(addedBox.attributes.get(0), line("+title"), "yellow");
+    assertTrue(changer.canApply(addedBox.attributes.get(0), line("title"), "yellow"));
+    changer.apply(addedBox.attributes.get(0), line("title"), "yellow");
     assertEquals(canonical("class A (aaaaaaaa) {\n  title\n}\n"), serializer.serialize(added));
   }
 
-  /** In a class which a change set has added, attributes are changed without marks. */
+  /** In a class which a change set has added, a changed attribute gets its marks like in any other class: the user
+   * must be able to tell the change from a state which was typed while changes were not tracked. */
   @Test
   void inAddedClass() throws ClassDiagramParseException {
     String source = "class A (aaaaaaaa) change(added, yellow) {\n  title : String\n}\n";
-    String expected = "class A (aaaaaaaa) change(added, yellow) {\n  headline : Text\n}\n";
+    String expected = "class A (aaaaaaaa) change(added, yellow) {\n"
+      + "  headline was(yellow, title) : Text was(yellow, String)\n}\n";
     assertEquals(canonical(expected), applied(source, "headline : Text", "yellow"));
   }
 
-  /** A new attribute is marked as added while changes are tracked, in an added class it carries no mark. */
+  /** A new attribute is marked as added while changes are tracked. */
   @Test
-  void created() throws ClassDiagramParseException {
-    ClassDiagramModel_V001 model = parse(CLASS);
-    ClassModel_V001 box = model.classes().get(0);
-
-    AttributeModel_V001 tracked = changer.create(box, line("+isbn : String [unique]"), "yellow");
-    AttributeModel_V001 untracked = changer.create(box, line("pages"), null);
+  void created() {
+    AttributeModel_V001 tracked = changer.create(line("+isbn : String [unique]"), "yellow");
+    AttributeModel_V001 untracked = changer.create(line("pages"), null);
 
     assertEquals("yellow", tracked.change.changeSet);
     assertEquals("isbn", tracked.name);
     assertEquals("unique", tracked.infos.get(0).text);
     assertNull(untracked.change);
-    ClassDiagramModel_V001 addedModel = parse("class B (bbbbbbbb) change(added, yellow)\n");
-    assertNull(changer.create(addedModel.classes().get(0), line("pages"), "yellow").change);
   }
 
   private static final String WITH_NOTES = """

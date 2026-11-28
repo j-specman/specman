@@ -31,7 +31,7 @@ class MethodChangeTest {
   private String applied(String elements, String line, String changeSet) throws ClassDiagramParseException {
     ClassDiagramModel_V001 model = parse(elements);
     ClassModel_V001 box = model.classes().get(0);
-    changer.apply(box, box.methods.get(0), format.parse(line).orElseThrow(), changeSet);
+    changer.apply(box.methods.get(0), format.parse(line).orElseThrow(), changeSet);
     return serializer.serialize(model);
   }
 
@@ -82,19 +82,16 @@ class MethodChangeTest {
     assertEquals(canonical(expected), applied(CLASS, "-store(file: File, count) : void [final]", "yellow"));
   }
 
-  /** A new method is marked as added while changes are tracked, in an added class it carries no mark. */
+  /** A new method is marked as added while changes are tracked. */
   @Test
-  void created() throws ClassDiagramParseException {
-    ClassModel_V001 box = parse(CLASS).classes().get(0);
-    ClassModel_V001 addedBox = parse("class B (bbbbbbbb) change(added, yellow)\n").classes().get(0);
+  void created() {
     MethodLine_V001 line = format.parse("+run(x)").orElseThrow();
 
-    MethodModel_V001 tracked = changer.create(box, line, "yellow");
+    MethodModel_V001 tracked = changer.create(line, "yellow");
 
     assertEquals("yellow", tracked.change.changeSet);
     assertEquals("x", tracked.parameters.get(0).text);
-    assertNull(changer.create(box, line, null).change);
-    assertNull(changer.create(addedBox, line, "yellow").change);
+    assertNull(changer.create(line, null).change);
   }
 
   private static final String WITH_REFERENCES = """

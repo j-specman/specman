@@ -71,7 +71,7 @@ class MethodLineFormatTest {
   void shownLineReadBack() {
     List<String> parameters = List.of("m: Map<String, int>", "a, b", "say \"hi\"", "x)");
     MethodLine_V001 line = new MethodLine_V001(null, "f", parameters, "List<String>", List.of("y, z"));
-    MethodModel_V001 method = new MethodChanger_V001().create(new ClassModel_V001("A"), line, null);
+    MethodModel_V001 method = new MethodChanger_V001().create(line, null);
 
     MethodLine_V001 again = parsed(format.textOf(method));
 

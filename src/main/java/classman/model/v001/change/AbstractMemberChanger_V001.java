@@ -3,7 +3,6 @@ package classman.model.v001.change;
 import classman.model.v001.AbstractMemberModel_V001;
 import classman.model.v001.ChangeModel_V001;
 import classman.model.v001.ChangeType_V001;
-import classman.model.v001.ClassModel_V001;
 import classman.model.v001.InfoModel_V001;
 import classman.model.v001.TextChangeModel_V001;
 
@@ -13,8 +12,9 @@ import java.util.List;
 /**
  * Gives an attribute or a method the visibility, name, type and infos of a line which the user has typed, or makes a
  * new member of such a line. While changes are tracked, what differs gets the marks of the change set, see
- * {@link TextTracking_V001}, and a new member is marked as added. In a class which a change set has added or removed,
- * and in a member of that kind, nothing is marked, because the marks would be ignored.
+ * {@link TextTracking_V001}, and a new member is marked as added, also in a class which a change set has added: what is
+ * added to it later is a change of its own, which has to be seen. Only in a member which a change set has added
+ * nothing is marked, because the marks would be ignored.
  * <p>
  * A visibility sign which was there can't be removed while changes are tracked: with no sign left there is nothing to
  * carry the mark, see {@link #canApply}.
@@ -28,8 +28,8 @@ public abstract class AbstractMemberChanger_V001<M extends AbstractMemberModel_V
     /** @param changeSet the change set which tracks the changes, null if changes are not tracked
      * @return false if the change set can't give the member the line, because it would have to mark a visibility
      * sign as removed. The sign can go if the change set has added it itself, or if the member is added or removed. */
-    public boolean canApply(ClassModel_V001 owner, M member, L line, String changeSet) {
-        if (changeSet == null || !isMarkable(owner, member) || line.visibility != null || member.visibility == null) {
+    public boolean canApply(M member, L line, String changeSet) {
+        if (changeSet == null || member.change != null || line.visibility != null || member.visibility == null) {
             return true;
         }
         TextChangeModel_V001 mark = member.visibilityChange;
@@ -39,11 +39,11 @@ public abstract class AbstractMemberChanger_V001<M extends AbstractMemberModel_V
     /** Gives the member the line.
      * @param changeSet the change set which tracks the changes, null if changes are not tracked
      * @throws IllegalArgumentException if {@link #canApply} says no */
-    public void apply(ClassModel_V001 owner, M member, L line, String changeSet) {
-        if (!canApply(owner, member, line, changeSet)) {
+    public void apply(M member, L line, String changeSet) {
+        if (!canApply(member, line, changeSet)) {
             throw new IllegalArgumentException("A visibility sign which can't be marked as removed stays");
         }
-        boolean markable = isMarkable(owner, member);
+        boolean markable = member.change == null;
         TextTracking_V001.set(TextSlots_V001.visibilityOf(member),
             line.visibility == null ? "" : String.valueOf(line.visibility.sign), changeSet, markable);
         TextTracking_V001.set(TextSlots_V001.nameOf(member), line.name, changeSet, markable);
@@ -58,9 +58,9 @@ public abstract class AbstractMemberChanger_V001<M extends AbstractMemberModel_V
 
     /** @param changeSet the change set which tracks the changes, null if changes are not tracked
      * @return a new member with the line, marked as added by the change set */
-    public M create(ClassModel_V001 owner, L line, String changeSet) {
+    public M create(L line, String changeSet) {
         M member = newMember(line);
-        if (changeSet != null && owner.change == null) {
+        if (changeSet != null) {
             member.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
         }
         return member;
@@ -75,9 +75,5 @@ public abstract class AbstractMemberChanger_V001<M extends AbstractMemberModel_V
             entries.add(new InfoModel_V001(text));
         }
         return entries;
-    }
-
-    private static boolean isMarkable(ClassModel_V001 owner, AbstractMemberModel_V001 member) {
-        return owner.change == null && member.change == null;
     }
 }

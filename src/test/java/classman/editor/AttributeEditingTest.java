@@ -181,6 +181,40 @@ class AttributeEditingTest {
     assertEquals("added", attribute.change.type.keyword());
   }
 
+  /** An attribute added to a class which a change set has added is marked as added too, with the change set which
+   * tracks the changes now. Otherwise the user can't tell the attribute from one which was typed while changes were
+   * not tracked, and can't see which change set added it. */
+  @Test
+  void addedToAddedClassTracked() throws ClassDiagramParseException {
+    host.trackedChangeSet = "yellow";
+    DiagramEditing editing = open("classdiagram {\n}");
+    editing.setText(editing.newClass(300, 40), "Book");
+    ClassModel_V001 book = (ClassModel_V001) editing.scene().textAreas.get(0).element;
+
+    editing.setText(editing.newMemberAtEnd(book, Compartment_V001.ATTRIBUTES), "title");
+    host.trackedChangeSet = "blue";
+    editing.setText(editing.newMemberAtEnd(book, Compartment_V001.ATTRIBUTES), "pages");
+
+    ClassModel_V001 reloaded = bookOf(editing.source());
+    assertEquals("yellow", reloaded.change.changeSet);
+    assertEquals("yellow", reloaded.attributes.get(0).change.changeSet);
+    assertEquals("blue", reloaded.attributes.get(1).change.changeSet);
+  }
+
+  /** Without change tracking nothing is marked, also not in a class which a change set has added. */
+  @Test
+  void addedToAddedClassUntracked() throws ClassDiagramParseException {
+    host.trackedChangeSet = "yellow";
+    DiagramEditing editing = open("classdiagram {\n}");
+    editing.setText(editing.newClass(300, 40), "Book");
+    ClassModel_V001 book = (ClassModel_V001) editing.scene().textAreas.get(0).element;
+    host.trackedChangeSet = null;
+
+    editing.setText(editing.newMemberAtEnd(book, Compartment_V001.ATTRIBUTES), "title");
+
+    assertNull(bookOf(editing.source()).attributes.get(0).change);
+  }
+
   /** Only the last line of a class is followed by a new line. */
   @Test
   void lastLine() throws ClassDiagramParseException {

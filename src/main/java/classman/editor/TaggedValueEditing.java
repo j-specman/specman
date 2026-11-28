@@ -42,14 +42,14 @@ class TaggedValueEditing {
       if (newText.isEmpty()) {
         return false;
       }
-      owner.taggedValues.add(index, changer.create(owner, parsed(newText), changeSet));
+      owner.taggedValues.add(index, changer.create(parsed(newText), changeSet));
       return true;
     }
     if (newText.isEmpty()) {
       changer.delete(owner, row.taggedValue, changeSet);
     }
     else {
-      changer.apply(owner, row.taggedValue, parsed(newText), changeSet);
+      changer.apply(row.taggedValue, parsed(newText), changeSet);
     }
     return true;
   }

@@ -83,7 +83,7 @@ class TaggedValueChangeTest {
   void plainChange() throws ClassDiagramParseException {
     ClassModel_V001 box = classOf(TWO_TAGS);
 
-    changer.apply(box, box.taggedValues.get(1), format.parse("writer=Anna").orElseThrow(), null);
+    changer.apply(box.taggedValues.get(1), format.parse("writer=Anna").orElseThrow(), null);
 
     assertEquals("writer", box.taggedValues.get(1).key);
     assertEquals("Anna", box.taggedValues.get(1).value);
@@ -96,13 +96,13 @@ class TaggedValueChangeTest {
     ClassModel_V001 box = classOf(TWO_TAGS);
     TaggedValueModel_V001 tag = box.taggedValues.get(1);
 
-    changer.apply(box, tag, format.parse("author=Anna").orElseThrow(), "yellow");
+    changer.apply(tag, format.parse("author=Anna").orElseThrow(), "yellow");
 
     assertNull(tag.keyChange);
     assertEquals("Jan", tag.valueChange.backup);
     assertEquals("yellow", tag.valueChange.changeSet);
 
-    changer.apply(box, tag, format.parse("author=Jan").orElseThrow(), "yellow");
+    changer.apply(tag, format.parse("author=Jan").orElseThrow(), "yellow");
 
     assertNull(tag.valueChange);
   }
@@ -112,7 +112,7 @@ class TaggedValueChangeTest {
   void addedIsChangedPlainly() throws ClassDiagramParseException {
     ClassModel_V001 box = classOf("class A (aaaaaaaa) {TABLE=books change(added, yellow)}");
 
-    changer.apply(box, box.taggedValues.get(0), format.parse("TABLE=things").orElseThrow(), "yellow");
+    changer.apply(box.taggedValues.get(0), format.parse("TABLE=things").orElseThrow(), "yellow");
 
     assertEquals("things", box.taggedValues.get(0).value);
     assertNull(box.taggedValues.get(0).valueChange);
@@ -136,7 +136,7 @@ class TaggedValueChangeTest {
     ClassModel_V001 box = classOf(TWO_TAGS);
     TaggedValueModel_V001 tag = box.taggedValues.get(1);
 
-    changer.apply(box, tag, format.parse("author").orElseThrow(), "yellow");
+    changer.apply(tag, format.parse("author").orElseThrow(), "yellow");
 
     assertEquals("Jan", tag.valueChange.backup);
     assertEquals("author", format.textOf(tag));
@@ -145,18 +145,13 @@ class TaggedValueChangeTest {
     assertEquals(canonical("class A (aaaaaaaa) {TABLE=books, author=}"), accepted(source, "yellow"));
   }
 
-  /** A new tagged value is marked as added while changes are tracked, and in a class which is added or removed it
-   * is not. */
+  /** A new tagged value is marked as added while changes are tracked. */
   @Test
-  void createdTagged() throws ClassDiagramParseException {
-    ClassModel_V001 box = classOf("class A (aaaaaaaa)");
+  void createdTagged() {
     TaggedValueLine_V001 line = format.parse("k=v").orElseThrow();
 
-    assertNull(changer.create(box, line, null).change);
-    assertEquals(ChangeType_V001.ADDED, changer.create(box, line, "yellow").change.type);
-
-    ClassModel_V001 added = classOf("class A (aaaaaaaa) change(added, yellow)");
-    assertNull(changer.create(added, line, "yellow").change);
+    assertNull(changer.create(line, null).change);
+    assertEquals(ChangeType_V001.ADDED, changer.create(line, "yellow").change.type);
   }
 
   /** Deleting removes the tagged value, or marks it as removed while changes are tracked. One which was added is gone. */

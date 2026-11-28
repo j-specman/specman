@@ -35,9 +35,10 @@ import static classman.render.DiagramStyle.VEILED_TEXT;
  * Lays out one class box: header with stereotype, name and tagged values, then the attributes. An interface shows
  * <<interface>> in place of a stereotype, as long as it has no stereotype of its own, also not a removed one, so
  * there is never more than one stereotype to see. It has no attributes. An added or removed
- * class gets a frame, a removed one is veiled and its name struck through. The texts and attributes of such a class
- * are not marked on their own. In any other class a changed text gets a colored background, an added or removed
- * attribute a colored row.
+ * class gets a frame, a removed one is veiled and its name struck through. The texts and members of a removed class are
+ * not marked on their own, and the name of an added class is not either: it was typed when the class was created. What
+ * was added to an added class later is marked like in any other class: a changed text gets a colored background, an
+ * added or removed attribute a colored row.
  */
 public class ClassBoxLayouter {
     private final TextMeasurer measurer;
@@ -61,7 +62,7 @@ public class ClassBoxLayouter {
 
     public BoxLayout layout(ClassModel_V001 model) {
         ChangeModel_V001 change = model.change;
-        boolean isRemoved = change != null && change.type == ChangeType_V001.REMOVED;
+        boolean isRemoved = isRemoved(model);
         ElementStyleModel_V001 style = styleOf(model);
         StyleColors colors = new StyleColors(style, CLASS_FILL, STROKE, VEILED_STROKE);
         String textColor = colors.text(isRemoved, VEILED_TEXT);
@@ -120,10 +121,10 @@ public class ClassBoxLayouter {
             }
         }
 
-        if (change == null) {
+        if (!isRemoved) {
             addHeaderMarks(backgrounds, overlays, model, stereotypeLines, iconElement, nameLines, taggedValues,
                 taggedLines);
-        } else if (isRemoved) {
+        } else {
             backgrounds.addAll(highlighter.wholeHighlights(change.changeSet, nameLines));
             overlays.addAll(highlighter.strikes(nameLines));
         }
@@ -150,6 +151,10 @@ public class ClassBoxLayouter {
             new MemberLineAreas(TextKind.METHOD_LINE, methodLineAreas), new TaggedValueAreas(taggedAreas));
     }
 
+    private static boolean isRemoved(ClassModel_V001 model) {
+        return model.change != null && model.change.type == ChangeType_V001.REMOVED;
+    }
+
     private SceneRectangle frame(double width, double height, ChangeModel_V001 change) {
         return frameOf(width, height, palette.strong(change.changeSet));
     }
@@ -165,7 +170,9 @@ public class ClassBoxLayouter {
                                 List<List<SceneText>> taggedLines) {
         markStereotype(backgrounds, overlays, model, stereotypeLines);
         markStereotypeIcon(backgrounds, overlays, model, icon);
-        backgrounds.addAll(highlighter.changeHighlights(model.nameChange, model.name, nameLines));
+        if (model.change == null) {
+            backgrounds.addAll(highlighter.changeHighlights(model.nameChange, model.name, nameLines));
+        }
         for (int i = 0; i < taggedValues.size(); i++) {
             markTaggedValue(backgrounds, overlays, model.taggedValues.get(i), taggedValues.get(i), taggedLines.get(i));
         }
@@ -384,7 +391,7 @@ public class ClassBoxLayouter {
      * An empty compartment still gets one blank line. The box around the text of each member with an ID is noted in
      * memberAreas (the box of the line "..." also for the hidden members with an ID), the whole line of each member
      * which can be changed in lineAreas, the blank line of an empty compartment under the key null. The members are
-     * marked unless the class as a whole is added or removed. Returns the y below the last line.
+     * marked unless the class as a whole is removed. Returns the y below the last line.
      */
     private double addMembers(List<AbstractSceneElement> elements, List<AbstractSceneElement> backgrounds,
                               List<AbstractSceneElement> overlays, ClassModel_V001 model, CompartmentLines compartment,
@@ -407,7 +414,7 @@ public class ClassBoxLayouter {
             double textRight = PADDING_X + lineWidth;
             lineY += measurer.lineHeight();
             AbstractMemberModel_V001 member = compartment.members.get(i);
-            if (model.change == null) {
+            if (!isRemoved(model)) {
                 markMember(backgrounds, overlays, member, compartment.texts.get(i), lines, boxWidth, top, lineY);
             }
             Rectangle2D.Double textBox = new Rectangle2D.Double(PADDING_X - ATTRIBUTE_ATTACH_GAP, top,

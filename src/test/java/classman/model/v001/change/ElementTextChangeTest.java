@@ -312,21 +312,28 @@ class ElementTextChangeTest {
     assertNull(added.stereotypeElementChange);
   }
 
-  /** Without tracking the empty text takes the stereotype away with its ID, and marks inside a changed class are not set. */
+  /** Without tracking the empty text takes the stereotype away with its ID. */
   @Test
-  void stereotypeUntrackedAndInChangedClass() {
+  void stereotypeUntracked() {
     ClassModel_V001 box = new ClassModel_V001("A");
     box.stereotype = "Entity";
     box.stereotypeId = "e3a1d7c2";
     changer.setStereotype(box, "");
     assertNull(box.stereotype);
     assertNull(box.stereotypeId);
+  }
 
+  /** A stereotype which is added to a class which a change set has added is marked as added too. */
+  @Test
+  void stereotypeInAddedClass() {
     ClassModel_V001 added = new ClassModel_V001("B");
     added.change = new ChangeModel_V001(ChangeType_V001.ADDED, "blue");
-    changer.setStereotype(added, "Entity", "blue");
+
+    changer.setStereotype(added, "Entity", "yellow");
+
     assertEquals("Entity", added.stereotype);
-    assertNull(added.stereotypeElementChange);
+    assertEquals(ChangeType_V001.ADDED, added.stereotypeElementChange.type);
+    assertEquals("yellow", added.stereotypeElementChange.changeSet);
   }
 
   private static AssociationRelationModel_V001 association() {

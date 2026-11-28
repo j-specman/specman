@@ -63,7 +63,7 @@ abstract class MemberEditing<M extends AbstractMemberModel_V001, L extends Membe
       return false;
     }
     return line.member == null || line.member == pendingMember
-      || changer.canApply(owner, memberType.cast(line.member), parsed.get(), changeSet);
+      || changer.canApply(memberType.cast(line.member), parsed.get(), changeSet);
   }
 
   /** Gives the line its new content: the member changes, a new member comes, or the member is deleted if the text is
@@ -77,14 +77,14 @@ abstract class MemberEditing<M extends AbstractMemberModel_V001, L extends Membe
     }
     if (newText.isEmpty()) {
       if (line.member != null) {
-        delete(owner, line.member, changeSet);
+        delete(line.member, changeSet);
       }
     }
     else if (line.member == null) {
-      membersOf(owner).add(changer.create(owner, parsed(owner, newText), changeSet));
+      membersOf(owner).add(changer.create(parsed(owner, newText), changeSet));
     }
     else {
-      changer.apply(owner, memberType.cast(line.member), parsed(owner, newText), changeSet);
+      changer.apply(memberType.cast(line.member), parsed(owner, newText), changeSet);
     }
     return true;
   }
@@ -95,12 +95,12 @@ abstract class MemberEditing<M extends AbstractMemberModel_V001, L extends Membe
     if (newText.isEmpty()) {
       return false;
     }
-    membersOf(owner).add(index, changer.create(owner, parsed(owner, newText), changeSet));
+    membersOf(owner).add(index, changer.create(parsed(owner, newText), changeSet));
     return true;
   }
 
-  private void delete(ClassModel_V001 owner, AbstractMemberModel_V001 member, String changeSet) {
-    if (changeSet == null || owner.change != null) {
+  private void delete(AbstractMemberModel_V001 member, String changeSet) {
+    if (changeSet == null) {
       deleter.delete(model, member);
     }
     else {

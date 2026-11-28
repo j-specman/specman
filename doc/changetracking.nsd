@@ -90,7 +90,7 @@ classdiagram (de84c001) {
     class Customer (c7ed1bfd) at(32, 41) <<:Entity>> change(added, yellow)
 
     class Order (88e8703e) change(added, yellow) at(204, 40) <<:Entity>> {
-        status
+        status change(added, yellow)
     }
 
     association (6d2dba02) change(added, yellow) c7ed1bfd 1 at(10, -13) -> * at(17, -15) 88e8703e "places"

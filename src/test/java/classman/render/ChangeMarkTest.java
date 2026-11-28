@@ -277,12 +277,28 @@ class ChangeMarkTest {
     }
   }
 
-  /** The marks inside an added class are not drawn: its frame says it all. */
+  /** The marks of what was added to an added class later are drawn like in any other class. */
   @Test
-  void marksInAddedClassIgnored() throws ClassDiagramParseException {
-    Scene scene = layout("class A was(yellow, B) (aaaaaaaa) change(added, yellow) at(0, 0) { x change(removed, yellow) }");
+  void marksInAddedClassDrawn() throws ClassDiagramParseException {
+    Scene scene = layout("class A (aaaaaaaa) change(added, yellow) at(0, 0) { x change(removed, yellow) }");
+    assertFalse(rectanglesFilled(scene, YELLOW).isEmpty());
+    assertFalse(strikes(scene).isEmpty());
+  }
+
+  /** The name of an added class was typed when the class was created, so a mark of the name is not drawn. */
+  @Test
+  void nameMarkOfAddedClassIgnored() throws ClassDiagramParseException {
+    Scene scene = layout("class A was(yellow, B) (aaaaaaaa) change(added, yellow) at(0, 0)");
     assertTrue(rectanglesFilled(scene, YELLOW).isEmpty());
-    assertTrue(strikes(scene).isEmpty());
+  }
+
+  /** The marks inside a removed class are not drawn: the class is veiled and struck through as a whole. */
+  @Test
+  void marksInRemovedClassIgnored() throws ClassDiagramParseException {
+    Scene plain = layout("class A (aaaaaaaa) change(removed, yellow) at(0, 0) { x }");
+    Scene marked = layout("class A (aaaaaaaa) change(removed, yellow) at(0, 0) { x change(added, yellow) }");
+    assertEquals(strikes(plain).size(), strikes(marked).size());
+    assertEquals(rectanglesFilled(plain, YELLOW).size(), rectanglesFilled(marked, YELLOW).size());
   }
 
   /** An added relation has a thick line in the strong color below its own line, and its label is highlighted. */

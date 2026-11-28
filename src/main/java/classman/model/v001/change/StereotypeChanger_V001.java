@@ -8,15 +8,15 @@ import classman.model.v001.ClassModel_V001;
  * Gives a class a stereotype, changes it or removes it. A class has at most one, which is a list entry like an info of
  * an attribute. With a change set, a new one is marked as added, a removed one is marked as removed and keeps its
  * text, a changed one gets a text mark with its old text. One which a change set has added is simply gone if it is
- * removed, and one which the change set has removed and which is typed again is not removed any more. The marks
- * inside a class which a change set has added or removed are ignored in the display, so there are none then.
+ * removed, and one which the change set has removed and which is typed again is not removed any more. This holds in a
+ * class which a change set has added, too: what is added to it later is a change of its own.
  */
 class StereotypeChanger_V001 {
 
     /** @param newText without the angle brackets, empty to remove the stereotype
      * @param changeSet null if changes are not tracked */
     void set(ClassModel_V001 box, String newText, String changeSet) {
-        boolean markable = changeSet != null && box.change == null;
+        boolean markable = changeSet != null;
         if (newText.isEmpty()) {
             remove(box, changeSet, markable);
         }
