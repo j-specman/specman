@@ -635,7 +635,7 @@ image::uml-classdiagram.png[UML class diagram from a real project]
 
 Wouldn't it then be smart to specify the procedures in UML as well - e.g. as activity diagrams - if a professional tool is at hand anyway? In principle, this is possible, but it gives up the particular advantages Specman brings to this work, see the <<_introduction,Introduction>>. For example, none of the UML tools we know offers a change mode for iterative software engineering. They offer versioning and model comparison, but they do not mark changes in the diagram itself the way Specman or MS Word do, see <<changetracking,Change Tracking>>. So a reasonable compromise is to model the class structures in a UML tool, as they change less often, and the procedures in Specman. The two tools complement each other.
 
-Classman, a modeling tool which is planned for release in 2027, combines basic principles of UML (separation of model and diagram, stereotyping, ...) with basic principles of Specman (change tracking, direct AI collaboration, ...).
+The modeling tool Classman, which is planned for release in 2027, will combine principles of UML (separation of model and diagram, stereotyping, ...) with the principles of Specman (change tracking, direct AI collaboration, ...).
 
 [#aiassisted]
 ## AI-assisted specification
