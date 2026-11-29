@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The icons of the editor. Pure black in an icon is drawn in the text color of the look-and-feel. */
-final class EditorIcons {
+public final class EditorIcons {
   static final int SIZE = 28;
   static final int TOGGLE_SIZE = 24;
 
@@ -43,7 +43,7 @@ final class EditorIcons {
   private EditorIcons() {}
 
   /** @return the logo of Classman in all sizes of {@link #LOGO_SIZES}, for the icons of a window */
-  static List<Image> logoImages() {
+  public static List<Image> logoImages() {
     List<Image> images = new ArrayList<>();
     for (int size : LOGO_SIZES) {
       Icon logo = read(LOGO, size);

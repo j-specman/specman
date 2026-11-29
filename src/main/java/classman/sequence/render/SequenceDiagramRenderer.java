@@ -32,6 +32,12 @@ public final class SequenceDiagramRenderer {
 
   /** @throws IllegalArgumentException if the model refers to a lifeline which it doesn't have */
   public Scene layout(SequenceDiagramModel_V001 model) {
-    return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors).layout(model);
+    return laidOut(model).scene;
+  }
+
+  /** @return the scene of the diagram and where its lifelines are, for the editor
+   * @throws IllegalArgumentException if the model refers to a lifeline which it doesn't have */
+  public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
+    return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors).laidOut(model);
   }
 }

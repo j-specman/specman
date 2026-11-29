@@ -4,7 +4,7 @@ import java.awt.Cursor;
 import java.awt.geom.Point2D;
 
 /** What the mouse does on the canvas, in points of the diagram. */
-interface PointerListener {
+public interface PointerListener {
   void pressed(Point2D at);
 
   /** Called instead of {@link #pressed} when the user holds Ctrl: the press adds to the selection. */

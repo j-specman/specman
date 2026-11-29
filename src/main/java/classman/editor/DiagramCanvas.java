@@ -25,7 +25,7 @@ import java.awt.geom.Rectangle2D;
 
 /** Paints the scene of the diagram with Graphics2D. Mouse wheel with Ctrl zooms. If the diagram is smaller than the
  * window, the canvas fills the window, so there is room to drop things where the diagram has none yet. */
-class DiagramCanvas extends JPanel implements Scrollable {
+public class DiagramCanvas extends JPanel implements Scrollable {
   private static final double ZOOM_STEP = 1.1;
   private static final double MIN_ZOOM = 0.25;
   private static final double MAX_ZOOM = 4;
@@ -62,7 +62,7 @@ class DiagramCanvas extends JPanel implements Scrollable {
   private double extentHeight;
   private final PointerAdapter pointer = new PointerAdapter(this::toDiagram, this::showPoint);
 
-  DiagramCanvas(Scene scene) {
+  public DiagramCanvas(Scene scene) {
     setBackground(Color.WHITE);
     setLayout(null);
     setFocusable(true);
@@ -80,7 +80,7 @@ class DiagramCanvas extends JPanel implements Scrollable {
     });
   }
 
-  void setScene(Scene scene) {
+  public void setScene(Scene scene) {
     this.scene = scene;
     SvgFrame frame = SvgFrame.of(scene);
     if (!hasOrigin) {
@@ -96,11 +96,11 @@ class DiagramCanvas extends JPanel implements Scrollable {
 
   /** Shows the cursor which the diagram wants where the mouse is, after something has changed without the mouse
    * being moved. */
-  void refreshCursor() {
+  public void refreshCursor() {
     pointer.updateCursor(this);
   }
 
-  void setPointerListener(PointerListener listener) {
+  public void setPointerListener(PointerListener listener) {
     pointer.setListener(listener);
   }
 
@@ -108,7 +108,7 @@ class DiagramCanvas extends JPanel implements Scrollable {
     scrollRectToVisible(new Rectangle(canvasPoint.x, canvasPoint.y, 1, 1));
   }
 
-  void setSelection(SelectionMarks marks) {
+  public void setSelection(SelectionMarks marks) {
     this.marks = marks;
     repaint();
   }
@@ -121,7 +121,7 @@ class DiagramCanvas extends JPanel implements Scrollable {
   double zoom() { return zoom; }
 
   /** @return the length in the diagram which covers the given number of pixels of the screen */
-  double toDiagramLength(double pixels) { return pixels / zoom; }
+  public double toDiagramLength(double pixels) { return pixels / zoom; }
 
   /** @return the area of the canvas which shows the given area of the diagram */
   Rectangle toCanvas(Rectangle2D diagramArea) {

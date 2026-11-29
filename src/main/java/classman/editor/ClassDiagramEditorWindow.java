@@ -21,10 +21,6 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.GraphicsConfiguration;
-import java.awt.GraphicsEnvironment;
-import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
 import java.awt.Point;
@@ -89,45 +85,7 @@ public class ClassDiagramEditorWindow extends JDialog {
     bindKey(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK, editing::redo);
     bindKey(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
     bindKey(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
-    placeNear(owner);
-  }
-
-  /** Opens near the visible part of the diagram, but completely within the usable part of its screen. */
-  private void placeNear(Component owner) {
-    GraphicsConfiguration screen = owner.getGraphicsConfiguration() != null
-      ? owner.getGraphicsConfiguration()
-      : GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice().getDefaultConfiguration();
-    Insets taskBarAndSuch = Toolkit.getDefaultToolkit().getScreenInsets(screen);
-    Rectangle usable = screen.getBounds();
-    usable.x += taskBarAndSuch.left;
-    usable.y += taskBarAndSuch.top;
-    usable.width -= taskBarAndSuch.left + taskBarAndSuch.right;
-    usable.height -= taskBarAndSuch.top + taskBarAndSuch.bottom;
-    setBounds(WindowPlacement.of(withRoomForScrollBars(getSize(), usable), screenRectOfVisiblePart(owner, usable),
-      usable));
-  }
-
-  /** The window is sized for the whole diagram. Where that is more than the screen has, the diagram scrolls, and the
-   * scroll bar takes room from the other direction, which would make a second scroll bar necessary. */
-  private Dimension withRoomForScrollBars(Dimension wanted, Rectangle usable) {
-    int width = wanted.width;
-    int height = wanted.height;
-    if (wanted.height > usable.height) {
-      width += scrollPane.getVerticalScrollBar().getPreferredSize().width;
-    }
-    if (wanted.width > usable.width) {
-      height += scrollPane.getHorizontalScrollBar().getPreferredSize().height;
-    }
-    return new Dimension(width, height);
-  }
-
-  private static Rectangle screenRectOfVisiblePart(Component owner, Rectangle fallback) {
-    if (!owner.isShowing()) {
-      return fallback;
-    }
-    Rectangle visible = owner instanceof JComponent ? ((JComponent) owner).getVisibleRect() : new Rectangle(owner.getSize());
-    Point origin = owner.getLocationOnScreen();
-    return new Rectangle(origin.x + visible.x, origin.y + visible.y, visible.width, visible.height);
+    WindowPlacement.placeNear(this, owner, scrollPane);
   }
 
   /** Esc puts a box which is being dragged back first, or stops a connection which is being drawn, then puts the tool

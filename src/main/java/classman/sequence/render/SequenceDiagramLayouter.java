@@ -46,9 +46,15 @@ public class SequenceDiagramLayouter {
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
     }
 
-    /** @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
-     * same lifeline, which isn't supported yet */
+    /** @return the scene of the diagram */
     public Scene layout(SequenceDiagramModel_V001 model) {
+        return laidOut(model).scene;
+    }
+
+    /** @return the scene of the diagram and where its lifelines are
+     * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
+     * same lifeline, which isn't supported yet */
+    public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
         Map<LifelineModel_V001, BoxLayout> heads = new LinkedHashMap<>();
         for (LifelineModel_V001 lifeline : model.lifelines()) {
             heads.put(lifeline, headLayouter.layout(lifeline));
@@ -78,10 +84,11 @@ public class SequenceDiagramLayouter {
         }
         elements.addAll(messageElements);
         if (covered == null) {
-            return new Scene(elements, 0, 0, 0, 0);
+            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of());
         }
         covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
-        return new Scene(elements, covered.x, covered.y, covered.width, covered.height);
+        return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
+            areas(heads, lefts, lifelineBottom));
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, BoxLayout> heads,
@@ -118,6 +125,14 @@ public class SequenceDiagramLayouter {
             area = BoxGeometry.union(area, head.getValue().coveredAt(lefts.get(head.getKey()), 0));
         }
         return area;
+    }
+
+    private List<LifelineArea> areas(Map<LifelineModel_V001, BoxLayout> heads, Map<LifelineModel_V001, Double> lefts,
+                                     double lifelineBottom) {
+        List<LifelineArea> areas = new ArrayList<>();
+        heads.forEach((lifeline, head) -> areas.add(new LifelineArea(lifeline,
+            new Rectangle2D.Double(lefts.get(lifeline), 0, head.width, head.height), lifelineBottom)));
+        return areas;
     }
 
     private List<AbstractSceneElement> lifelineLines(Map<LifelineModel_V001, BoxLayout> heads,

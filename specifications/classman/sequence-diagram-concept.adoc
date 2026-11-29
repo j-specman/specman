@@ -2,7 +2,7 @@
 
 # Sequence Diagram: Concept of the Spike
 
-*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, step 1 and 2 committed, step 3 built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
+*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, steps 1 to 4a committed, step 4c built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
 
 ## Goal
 A second diagram form next to the class diagram, fragmentary, to learn where the seams between diagram forms lie. It is no full feature, but built so that it can be extended into one.
@@ -61,8 +61,8 @@ Each step ends with a stop, the work is reviewed line by line before the next on
 
 |1 |Grammar, model classes, parser, serializer; round-trip test, grammar test, two error cases. |built, committed
 |2 |Layouter producing the existing `Scene` (painter and SVG writer are probably generic); find out which facade `DiagramRenderer` needs per form; render to PNG headless to check by eye. Split in 2a: lifelines and messages and 2b: change marks. |built, committed
-|3 |Read-only display in Specman. Dispatch by the first word of the source: `image type=classman` stays, no Specman grammar change. Find where the image edit areas branch per form. |built, in review
-|4 |Minimal editor: select, move a lifeline (changes `at(x)`), add a message. Forces the split of `DiagramEditing` into a generic core and the class-specific part. The spike ends here. |open
+|3 |Read-only display in Specman. Dispatch by the first word of the source: `image type=classman` stays, no Specman grammar change. Find where the image edit areas branch per form. |built, committed
+|4 |Minimal editor, in small steps: 4a select and move a lifeline (changes `at(x)`), 4c window and wiring in Specman (moved up, so that 4a can be tried by hand), 4b add a message, 4d findings. Forces the split of `DiagramEditing` into a generic core and the class-specific part. The spike ends here. |4a committed, 4c built, in review
 |===
 
 ## Findings: Seams between Diagram Forms
@@ -113,7 +113,32 @@ Built in step 3: a sequence diagram is shown read-only in Specman. It is an ordi
 ** Inserting a new, empty sequence diagram, and the meta tag configurations: not looked at.
 
 ### Editor
-_open (step 4)_
+Analysis before step 4 (nothing built yet).
+
+* *How the class editor is wired:* `ClassDiagramEditorWindow` (modal dialog) builds `DiagramEditing`, a `DiagramCanvas`, a `TextEditor`, a `PointerControl` and the palette. `DiagramEditing` owns everything which changes: the model, the source, the scene, the selection, the running drag and the armed tool. An operation changes the model and ends in `publish()`: serialize, lay out again, count the undo step, `host.sourceChanged(source)`. Undo and redo ask the host and parse the source again. The window only copies scene, selection marks and tools into the canvas and the palette after each action.
+* *Reusable as they are:* `DiagramCanvas` (a view over `Scene` and `SelectionMarks`; package private, has to become public), `SelectionMarks`, `PointerAdapter` and `PointerListener` (mouse in diagram coordinates), `FramedScene`, `WindowPlacement`, `DocumentChangeAdapter`, `EditorTexts`, `DiagramExporter`, `PointSnapper`, `Drag` (base class).
+* *Generic in spirit, typed on class diagram models:* `PositionFreezer`, `BoxGroup`, `RubberBand`, `BoxDrag` (take `AbstractBoxModel_V001` and `Scene.elementAreaOf`), `SceneElementArea.element` (typed `AbstractDiagramElementModel_V001`), `PointerControl` and `TextEditor` (typed on `DiagramEditing`), `EditorPalette` (class kinds and relation types).
+* *Class diagram specific:* `DiagramEditing` with its clusters (load, undo, publish; selection; marks; texts; members, styles, stereotypes; drag and resize; format painter; tools and connection drawing; delete and create) and nearly all helpers and menus.
+* *The host interface has the form built in:* `EditorHost.renderer()` returns the class-only `DiagramRenderer`.
+* *What a form needs to be edited:* a model, `scene()`, `selectionMarks()`, the calls of `PointerListener`, and a commit like `publish()`. Everything else belongs to the class editor.
+
+
+Step 4a (select and move a lifeline, headless, without window) is built. Design decision: option A, a parallel `SequenceDiagramEditing` next to `DiagramEditing` instead of extracting an interface from the 1817 lines first. The plan is to split off a common base class of the editing classes after the spike, which will follow what had to be copied.
+
+* *What 4a has:* `SequenceDiagramEditing` (package `classman.sequence.editor`) with the same operations and names as `DiagramEditing`: `selectAt`, `deselect`, `selectedArea`, `selectionMarks`, `startDrag`, `dragTo`, `endDrag`, `cancelDrag`, `undo`, `redo`, `canUndo`, `canRedo`, a private `publish()` with the same steps (serialize, lay out, count the undo step, report to the host). `LifelineDrag` and `LifelinePositionFreezer` are the counterparts of `BoxDrag` and `PositionFreezer`: a lifeline without `at(x)` stands where the layout puts it, so the first move gives all of them the position they have, and only the dragged one changes.
+* *Copied on purpose, to be pulled up later:* the undo bookkeeping (`undoableSteps`, `redoableSteps`, `undo`, `redo`, `reloadFromHost`, about 40 lines), `publish()`, the drag lifecycle, and `SequenceEditorHost`, which repeats the form neutral part of `EditorHost` (`sourceChanged`, `source`, `undo`, `redo`) and has a `renderer()` of its own. The class editor's `EditorHost.renderer()` returns the class diagram renderer, which is why the interface couldn't be shared.
+* *Scene element areas stay class typed:* `Scene.elementAreas` and `SceneElementArea.element` are typed on the class diagram model, so the sequence layouter doesn't fill them. Instead `SequenceDiagramLayouter.laidOut(model)` returns a `SequenceDiagramLayout`: the scene and one `LifelineArea` per lifeline (head box, bottom of the line) with the hit test. `SequenceDiagramRenderer.laidOut` is the facade for the editor. A common `Scene` would need form neutral element areas.
+* *Made public for the second form:* `SelectionMarks` (class, `none()`, new `framing(frames)`, field `frames`). `DiagramCanvas` follows with step 4c.
+* *Rules decided:* A press on the head or at most 4 units away from the dashed line selects the lifeline. A lifeline only moves sideways, the y of the mouse doesn't matter. Its head can't cross the left edge of the diagram. If it is let go with its head over the head of another lifeline, it jumps back to where it was and nothing is reported, so the history gets no entry. The heads keep at least 12 units between them, whether change marked or not: that is twice the 6 units which the frame of an added or removed lifeline reaches out of its head, so two such frames never overlap. Kept simple on purpose. Moving is never marked as a change.
+
+
+Step 4c (window and wiring in Specman, moved before 4b so that moving can be tried by hand) is built.
+
+* *Window:* `SequenceDiagramEditorWindow` (modal dialog, canvas in a scroll pane, Esc cancels a drag, then deselects, then leaves; Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z) and `SequencePointerControl` (press selects and prepares the drag, drag moves, release ends it). Opened by double click and by *Edit* of the diagram, like the class editor: `ClassmanImageEditArea.openDiagramEditor` switches on the form.
+* *Made public for the second form:* `DiagramCanvas` (class, constructor, `setScene`, `setSelection`, `setPointerListener`, `refreshCursor`, `toDiagramLength`), `PointerListener`, `EditorIcons.logoImages`, `WindowPlacement`. The placement code of the class window (three private methods, 35 lines) moved into `WindowPlacement.placeNear`, so it exists once; the class window uses it too.
+* *Specman side:* `ClassmanAreaHost` is the base class of both host adapters. It holds what every form gets from the edit area: `sourceChanged`, `source`, `undo`, `redo`, `locale`. `ClassmanEditorHost` and `ClassmanSequenceEditorHost` only add what is form specific (the renderer, and for the class diagram the change sets and stereotype configurations). The two host interfaces are still two, each with the neutral methods repeated, and one base class in Specman implements them for both: this is the shape of the base class which is to be split off.
+* *Texts:* The title of the window has a key of its own (`window.title.sequence`) in the editor bundles.
+* *Not there yet:* palette, zoom buttons (Ctrl+wheel zooms), context menu, text editing, deleting. The cursor is always the arrow.
 
 ## Not Part of the Spike
 * The extraction of the common grammar core (after the spike).

@@ -7,6 +7,8 @@ import classman.model.v001.change.SourceMarks_V001;
 import classman.model.v001.change.StereotypeReferences_V001;
 import classman.model.v001.io.ClassDiagramParseException;
 import classman.model.v001.io.DiagramForm_V001;
+import classman.sequence.editor.SequenceDiagramEditorWindow;
+import classman.sequence.model.v001.io.SequenceDiagramParseException;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
 import specman.ChangeSet;
@@ -126,17 +128,18 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
     openDiagramEditor();
   }
 
-  /** @return false if the source can't be drawn, or is no class diagram, so the editor didn't open. There is no
-   * editor for the other forms of diagram yet. */
+  /** @return false if the source can't be drawn, so the editor didn't open */
   private boolean openDiagramEditor() {
     try {
-      if (DiagramForm_V001.of(getSource()) != DiagramForm_V001.CLASS_DIAGRAM) {
-        return false;
+      switch (DiagramForm_V001.of(getSource())) {
+        case CLASS_DIAGRAM -> new ClassDiagramEditorWindow(this, getSource(), new ClassmanEditorHost(this))
+          .setVisible(true);
+        case SEQUENCE_DIAGRAM -> new SequenceDiagramEditorWindow(this, getSource(),
+          new ClassmanSequenceEditorHost(this)).setVisible(true);
       }
-      new ClassDiagramEditorWindow(this, getSource(), new ClassmanEditorHost(this)).setVisible(true);
       return true;
     }
-    catch (ClassDiagramParseException | IllegalArgumentException problem) {
+    catch (ClassDiagramParseException | SequenceDiagramParseException | IllegalArgumentException problem) {
       return false;
     }
   }

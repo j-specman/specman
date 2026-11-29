@@ -7,10 +7,10 @@ import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 /** What the canvas shows to mark the selection, apart from the diagram itself. */
-class SelectionMarks {
+public class SelectionMarks {
   /** The areas of the diagram which get a frame: the selected box, and the class which the end of a relation is
    * going to be hung onto or ended at. */
-  final List<Rectangle2D> frames;
+  public final List<Rectangle2D> frames;
   /** The points of a selected relation which are marked with small circles. */
   final List<Point2D> handles;
   /** The places of the texts which a selected relation could get, marked by dashed rectangles. */
@@ -42,7 +42,12 @@ class SelectionMarks {
     this.memberRow = memberRow;
   }
 
-  static SelectionMarks none() {
+  public static SelectionMarks none() {
     return new SelectionMarks(List.of(), List.of(), List.of(), List.of(), null, null, null, null, null);
+  }
+
+  /** The marks of a form of diagram whose selection is only framed. */
+  public static SelectionMarks framing(List<Rectangle2D> frames) {
+    return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, null, null, null, null);
   }
 }

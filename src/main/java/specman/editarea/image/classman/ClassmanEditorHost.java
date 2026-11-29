@@ -6,38 +6,16 @@ import specman.ChangeSet;
 import specman.metatag.generic.config.MetaTagConfig;
 
 import java.util.List;
-import java.util.Locale;
 
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 
-/** What the Classman diagram editor gets from Specman: it reports its source to the edit area, which records it as an
- * undoable edit, and writes change marks if Specman tracks changes. */
-public class ClassmanEditorHost implements EditorHost {
-  private final ClassmanImageEditArea area;
+/** What the Classman class diagram editor gets from Specman: it reports its source to the edit area, which records it
+ * as an undoable edit, and writes change marks if Specman tracks changes. */
+public class ClassmanEditorHost extends ClassmanAreaHost implements EditorHost {
 
   public ClassmanEditorHost(ClassmanImageEditArea area) {
-    this.area = area;
-  }
-
-  @Override
-  public void sourceChanged(String source) {
-    area.changeSource(source);
-  }
-
-  @Override
-  public String source() {
-    return area.getSource();
-  }
-
-  @Override
-  public void undo() {
-    editor().getUndoManager().undo();
-  }
-
-  @Override
-  public void redo() {
-    editor().getUndoManager().redo();
+    super(area);
   }
 
   @Override
@@ -58,10 +36,5 @@ public class ClassmanEditorHost implements EditorHost {
   @Override
   public List<String> stereotypeConfigs() {
     return editor().metaTagConfigs().stream().map(MetaTagConfig::getName).toList();
-  }
-
-  @Override
-  public Locale locale() {
-    return Locale.getDefault();
   }
 }

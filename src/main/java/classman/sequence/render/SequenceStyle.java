@@ -17,6 +17,10 @@ final class SequenceStyle {
     /** How far a lifeline reaches below its last arrow. */
     static final double LIFELINE_TAIL = 30;
 
+    /** The least space between the heads of two lifelines, so that the frames of two added or removed ones, which reach
+     * 6 units out of the head each, don't overlap. */
+    static final double MIN_HEAD_DISTANCE = 12;
+
     private SequenceStyle() {
     }
 }
