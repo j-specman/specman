@@ -44,7 +44,7 @@ import classman.common.render.AttachTarget;
 import classman.classdiagram.render.ClassDiagramStyle;
 import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.SceneAttachLine;
-import classman.classdiagram.render.SceneConnectionLine;
+import classman.common.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneRelationLine;
 import classman.classdiagram.render.SceneElementArea;
 import classman.classdiagram.render.SceneTextArea;

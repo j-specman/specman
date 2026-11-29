@@ -3,6 +3,7 @@ package classman.classdiagram.render;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.Scene;
+import classman.common.render.SceneConnectionLine;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;

@@ -32,6 +32,7 @@ public class SequenceDiagramLayouter {
     private final LifelineLineLayouter lineLayouter;
     private final MessageLayouter messageLayouter;
     private final NotePlacer notePlacer;
+    private final AnchorLineLayouter anchorLineLayouter;
     private final LifelinePlacer placer = new LifelinePlacer();
 
     /** Lays out diagrams whose change marks all get the color for unknown change sets. */
@@ -51,6 +52,7 @@ public class SequenceDiagramLayouter {
         this.lineLayouter = new LifelineLineLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
         this.notePlacer = new NotePlacer(fontMeasurer, palette, TextFont.DEFAULT);
+        this.anchorLineLayouter = new AnchorLineLayouter(palette);
     }
 
     /** @return the scene of the diagram */
@@ -60,7 +62,8 @@ public class SequenceDiagramLayouter {
 
     /** @return the scene of the diagram and where its lifelines are
      * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
-     * same lifeline, which isn't supported yet */
+     * same lifeline, which isn't supported yet, or an anchor line starts at an ID which no note has or leads to an ID
+     * which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
         Map<LifelineModel_V001, LifelineHeadLayout> heads = new LinkedHashMap<>();
         for (LifelineModel_V001 lifeline : model.lifelines()) {
@@ -94,16 +97,21 @@ public class SequenceDiagramLayouter {
         }
         elements.addAll(messageElements);
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
+        List<LifelineArea> lifelineAreas = areas(heads, lefts, lifelineBottom);
+        PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
+            messageAreas);
+        elements.addAll(anchorLines.elements);
         elements.addAll(notes.elements);
-        covered = notes.covered;
+        covered = BoxGeometry.union(notes.covered, anchorLines.covered);
         if (covered == null) {
-            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of());
+            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(),
+                List.of());
         }
         if (!heads.isEmpty()) {
             covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         }
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
-            areas(heads, lefts, lifelineBottom), messageAreas, notes.areas);
+            lifelineAreas, messageAreas, notes.areas, anchorLines.areas);
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, LifelineHeadLayout> heads,

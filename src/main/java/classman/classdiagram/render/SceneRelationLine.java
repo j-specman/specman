@@ -4,6 +4,7 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.ScenePolyline;
 import classman.common.render.ScenePolygon;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
+import classman.common.render.SceneConnectionLine;
 
 import java.util.ArrayList;
 import java.util.List;

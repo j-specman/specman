@@ -1,5 +1,6 @@
 package classman.sequencediagram.render;
 
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -18,13 +19,16 @@ public class SequenceDiagramLayout {
     public final List<MessageArea> messageAreas;
     /** The notes in the order of the source, which is the order they are drawn, the last one on top. */
     public final List<NoteArea> noteAreas;
+    /** The anchor lines in the order of the source. */
+    public final List<AnchorLineArea> anchorLineAreas;
 
     public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas,
-                                 List<NoteArea> noteAreas) {
+                                 List<NoteArea> noteAreas, List<AnchorLineArea> anchorLineAreas) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
         this.messageAreas = List.copyOf(messageAreas);
         this.noteAreas = List.copyOf(noteAreas);
+        this.anchorLineAreas = List.copyOf(anchorLineAreas);
     }
 
     /** @return where the lifeline is, null if it is not a lifeline of this layout */
@@ -90,6 +94,27 @@ public class SequenceDiagramLayout {
         for (int i = noteAreas.size() - 1; i >= 0; i--) {
             if (noteAreas.get(i).contains(point, tolerance)) {
                 return noteAreas.get(i);
+            }
+        }
+        return null;
+    }
+
+    /** @return where the anchor line is, null if it is not an anchor line of this layout */
+    public AnchorLineArea areaOf(AnchorLineModel_V001 anchorLine) {
+        for (AnchorLineArea area : anchorLineAreas) {
+            if (area.anchorLine == anchorLine) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return the anchor line which is at most the tolerance away from the point, the latest one if there are
+     * several, null if there is none */
+    public AnchorLineArea anchorLineAreaAt(Point2D point, double tolerance) {
+        for (int i = anchorLineAreas.size() - 1; i >= 0; i--) {
+            if (anchorLineAreas.get(i).contains(point, tolerance)) {
+                return anchorLineAreas.get(i);
             }
         }
         return null;
