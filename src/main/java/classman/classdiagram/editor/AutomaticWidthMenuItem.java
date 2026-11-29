@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.Can;
 import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 

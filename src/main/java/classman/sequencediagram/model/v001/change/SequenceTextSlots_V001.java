@@ -1,5 +1,6 @@
 package classman.sequencediagram.model.v001.change;
 
+import classman.common.model.v001.change.StereotypeSlot_V001;
 import classman.common.model.v001.change.TextSlot_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -15,6 +16,13 @@ import static classman.common.model.v001.change.TextSlot_V001.optional;
 final class SequenceTextSlots_V001 {
 
     private SequenceTextSlots_V001() {
+    }
+
+    static StereotypeSlot_V001 stereotypeSlotOf(LifelineModel_V001 lifeline) {
+        TextSlot_V001 text = optional(() -> lifeline.stereotype, stereotype -> lifeline.stereotype = stereotype,
+            () -> lifeline.stereotypeChange, mark -> lifeline.stereotypeChange = mark);
+        return new StereotypeSlot_V001(text, () -> lifeline.stereotypeElementChange,
+            change -> lifeline.stereotypeElementChange = change, id -> lifeline.stereotypeId = id);
     }
 
     static List<TextSlot_V001> of(SequenceDiagramModel_V001 model) {

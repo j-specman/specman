@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.Can;
+import classman.common.editor.PendingStereotype;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.EditorTexts;
@@ -1044,7 +1046,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       throw new IllegalArgumentException("The class can't get a stereotype: " + box.name);
     }
     if (box.stereotype == null || StereotypeReference_V001.isReference(stereotypeOf(box))) {
-      pendingStereotype.replace(box);
+      pendingStereotype.replace(box.stereotype, text -> box.stereotype = text);
       scene = host.renderer().layout(model);
     }
     return scene.textAreas.stream().filter(text -> text.element == box && text.kind == TextKind.STEREOTYPE)

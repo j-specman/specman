@@ -1,17 +1,22 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.AbstractDiagramEditing;
+import classman.common.editor.Can;
+import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementIds;
+import classman.common.editor.PendingStereotype;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -46,6 +51,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private MessageKind_V001 armedMessageKind;
   private MessageDrawing drawing;
   private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
+  private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
+  private final EditorTexts texts;
+  private PendingStereotype pendingStereotype = new PendingStereotype();
   private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
   private MessageModel_V001 pendingMessage;
   private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
@@ -55,6 +63,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public SequenceDiagramEditing(String source, SequenceEditorHost host) throws SequenceDiagramParseException {
     super(host);
     this.host = host;
+    this.texts = new EditorTexts(host.locale());
     open(source);
   }
 
@@ -68,6 +77,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     armedMessageKind = null;
     drawing = null;
     pendingMessage = null;
+    pendingStereotype = new PendingStereotype();
     lifelinesGivenId.clear();
   }
 
@@ -367,6 +377,148 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     publish();
   }
 
+  // ---- the stereotype of a lifeline ----
+
+  /** @return the names of the configurations of the host which a stereotype can refer to */
+  public List<String> stereotypeConfigs() {
+    return host.stereotypeConfigs();
+  }
+
+  /** @return whether the lifeline can get another stereotype, or have its stereotype changed or removed: no change set
+   * has removed the lifeline */
+  public Can canChangeStereotypeOf(LifelineModel_V001 lifeline) {
+    if (!model.lifelines().contains(lifeline)) {
+      return Can.NOT;
+    }
+    return Can.IF(!lifeline.isRemoved(), texts.get("reason.lifeline.removed"));
+  }
+
+  /** @return whether the lifeline has a stereotype which can be removed: one which a change set has removed doesn't
+   * count */
+  public Can canRemoveStereotypeOf(LifelineModel_V001 lifeline) {
+    Can change = canChangeStereotypeOf(lifeline);
+    if (!change.can()) {
+      return change;
+    }
+    return Can.IF(!stereotypeOf(lifeline).isEmpty(), texts.get("reason.lifeline.stereotype.missing"));
+  }
+
+  /** @return the name of the configuration of the host which the stereotype of the lifeline refers to, null if the
+   * lifeline has no stereotype or one which is a free text */
+  public String stereotypeConfigOf(LifelineModel_V001 lifeline) {
+    String stereotype = stereotypeOf(lifeline);
+    return StereotypeReference_V001.isReference(stereotype) ? StereotypeReference_V001.nameOf(stereotype) : null;
+  }
+
+  /** @return true if the lifeline has a stereotype which is a free text */
+  public boolean hasFreeTextStereotype(LifelineModel_V001 lifeline) {
+    String stereotype = stereotypeOf(lifeline);
+    return !stereotype.isEmpty() && StereotypeReference_V001.isFreeText(stereotype);
+  }
+
+  /** A stereotype which a change set has removed still stands in the head, struck through, but counts as missing:
+   * typing it again takes the removal back, and another text changes the stereotype. */
+  private static String stereotypeOf(LifelineModel_V001 lifeline) {
+    boolean isRemoved = lifeline.stereotypeElementChange != null
+      && lifeline.stereotypeElementChange.type == ChangeType_V001.REMOVED;
+    return isRemoved || lifeline.stereotype == null ? "" : lifeline.stereotype;
+  }
+
+  /** @return the selected lifeline if the point is in the row of its stereotype and the user can type it: the
+   * stereotype is a free text, or there is none to be seen, not a reference to a configuration, which the user chooses
+   * from the menu. Null otherwise. */
+  public LifelineModel_V001 editableStereotypeAt(Point2D point) {
+    if (selected == null || !canChangeStereotypeOf(selected).can()
+        || StereotypeReference_V001.isReference(stereotypeOf(selected))) {
+      return null;
+    }
+    Rectangle2D.Double row = layout.areaOf(selected).stereotypeRow;
+    return row != null && row.contains(point) ? selected : null;
+  }
+
+  /** @return the text of the stereotype which the user edits, empty if the lifeline has none */
+  public String stereotypeTextOf(LifelineModel_V001 lifeline) {
+    return stereotypeOf(lifeline);
+  }
+
+  /** Gives the lifeline the stereotype which refers to the configuration of the host, in place of the one it has. Like
+   * any other text, a stereotype which is chosen is marked while changes are tracked, with the former one as backup.
+   * @throws IllegalArgumentException if the lifeline can't get a stereotype, or the name isn't one which a
+   * configuration can have */
+  public void setStereotypeConfig(LifelineModel_V001 lifeline, String configName) {
+    if (!canChangeStereotypeOf(lifeline).can() || !StereotypeReference_V001.isValidName(configName)) {
+      throw new IllegalArgumentException("The lifeline can't get the stereotype " + configName + ": " + lifeline.name);
+    }
+    String reference = StereotypeReference_V001.textOf(configName);
+    if (reference.equals(stereotypeOf(lifeline))) {
+      discardPendingStereotype();
+      return;
+    }
+    pendingStereotype.discard();
+    lifelineTextChanger.setStereotype(lifeline, reference, host.trackedChangeSet());
+    publish();
+  }
+
+  /** Takes the stereotype away from the lifeline. While changes are tracked it stays, marked as removed.
+   * @throws IllegalArgumentException if the lifeline has no stereotype to remove */
+  public void removeStereotype(LifelineModel_V001 lifeline) {
+    if (!canRemoveStereotypeOf(lifeline).can()) {
+      throw new IllegalArgumentException("The lifeline has no stereotype to remove: " + lifeline.name);
+    }
+    pendingStereotype.discard();
+    lifelineTextChanger.setStereotype(lifeline, "", host.trackedChangeSet());
+    publish();
+  }
+
+  /** Gives the place to type a stereotype of free text into. A lifeline without a stereotype gets a blank row, and so
+   * does one whose stereotype refers to a configuration, in its place; the reference is back when the row is dropped or
+   * left empty. The blank row is part of the picture, but not of the diagram, until it is given a text with
+   * {@link #setStereotypeText}. For a free text it is the text of the stereotype, and for a stereotype which a change
+   * set has removed the struck row, which is there already.
+   * @return the area of the text between the angle brackets
+   * @throws IllegalArgumentException if the lifeline can't get a stereotype */
+  public Rectangle2D stereotypeTextArea(LifelineModel_V001 lifeline) {
+    if (!canChangeStereotypeOf(lifeline).can()) {
+      throw new IllegalArgumentException("The lifeline can't get a stereotype: " + lifeline.name);
+    }
+    if (lifeline.stereotype == null || StereotypeReference_V001.isReference(stereotypeOf(lifeline))) {
+      pendingStereotype.replace(lifeline.stereotype, text -> lifeline.stereotype = text);
+      layout = host.renderer().laidOut(model);
+    }
+    return layout.areaOf(lifeline).stereotypeText;
+  }
+
+  /** @return false if the text can't be a stereotype of free text: it is one line without a closing angle bracket, and
+   * doesn't begin like a reference to a configuration */
+  public boolean acceptsStereotypeText(String newText) {
+    return !newText.contains("\n") && !newText.contains(">") && StereotypeReference_V001.isFreeText(newText);
+  }
+
+  /** Gives the lifeline the stereotype of free text, as one operation. The empty text removes it. While changes are
+   * tracked, the stereotype is marked as added, removed, or changed with the former text as backup. The text it has
+   * already is no operation, and a blank row which stays empty goes away.
+   * @throws IllegalArgumentException if {@link #acceptsStereotypeText} says no */
+  public void setStereotypeText(LifelineModel_V001 lifeline, String newText) {
+    if (stereotypeOf(lifeline).equals(newText)) {
+      discardPendingStereotype();
+      return;
+    }
+    if (!acceptsStereotypeText(newText)) {
+      throw new IllegalArgumentException("The stereotype can't have the content: " + newText);
+    }
+    pendingStereotype.discard();
+    lifelineTextChanger.setStereotype(lifeline, newText, host.trackedChangeSet());
+    publish();
+  }
+
+  /** Takes away the blank row for a stereotype, if it is still there, and gives back the stereotype which it replaced.
+   * Nothing is reported to the host, so the history has no entry. */
+  public void discardPendingStereotype() {
+    if (pendingStereotype.discard()) {
+      layout = host.renderer().laidOut(model);
+    }
+  }
+
   private void giveIdIfMissing(LifelineModel_V001 lifeline) {
     if (lifeline.id == null) {
       lifeline.id = ids.newIdNotIn(takenIds());
@@ -388,6 +540,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   }
 
   private void publish() {
+    pendingStereotype.discard();
     String newSource = serializer.serialize(model);
     layout = host.renderer().laidOut(model);
     report(newSource);

@@ -1,11 +1,11 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
 
 /** Keeps a text to one line: line breaks which are typed or pasted become blanks. */
-class SingleLineFilter extends DocumentFilter {
+public class SingleLineFilter extends DocumentFilter {
 
   @Override
   public void insertString(FilterBypass bypass, int offset, String text, AttributeSet attributes)

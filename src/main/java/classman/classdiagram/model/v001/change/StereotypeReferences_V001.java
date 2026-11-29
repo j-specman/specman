@@ -64,7 +64,7 @@ public class StereotypeReferences_V001 {
     for (ClassModel_V001 box : model.classes()) {
       if (StereotypeReference_V001.isReference(box.stereotype)
           && configNames.contains(StereotypeReference_V001.nameOf(box.stereotype))) {
-        StereotypeChanger_V001.clear(box);
+        TextSlots_V001.stereotypeSlotOf(box).clear();
       }
     }
   }

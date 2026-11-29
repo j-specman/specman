@@ -9,11 +9,15 @@ import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 
 import javax.swing.JDialog;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 
 /** The window in which a sequence diagram is edited. It is modal: While it is open the rest of the application can't
  * be operated, so nothing else changes the diagram. Esc and closing the window leave the editor, every operation has
@@ -42,7 +46,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
     canvas = new DiagramCanvas(editing.scene());
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
-      message -> textEditor.start(message, false),
+      message -> textEditor.start(message, false), textEditor::startStereotype, this::showContextMenu,
       canvas::toDiagramLength));
     JScrollPane scrollPane = new JScrollPane(canvas);
     palette = new SequencePalette(texts, this::messageToolToggled);
@@ -82,6 +86,13 @@ public class SequenceDiagramEditorWindow extends JDialog {
     canvas.setSelection(editing.selectionMarks());
     palette.showToolArmed(editing.armedMessageKind());
     canvas.refreshCursor();
+  }
+
+  /** Shows the menu of the selected lifeline at the point of the diagram. */
+  private void showContextMenu(Point2D at) {
+    Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
+    JPopupMenu menu = new LifelineContextMenu(editing, editing.selectedLifeline(), textEditor, texts, this::showDiagram);
+    menu.show(canvas, where.x, where.y);
   }
 
   private void messageToolToggled(MessageKind_V001 kind) {

@@ -3,8 +3,14 @@ package classman.sequencediagram.editor;
 import classman.common.editor.EditorHost;
 import classman.sequencediagram.render.SequenceDiagramRenderer;
 
+import java.util.List;
+
 /** What the sequence diagram editor needs from the application it runs in, on top of what every diagram editor needs. */
 public interface SequenceEditorHost extends EditorHost {
   /** @return the renderer which knows the colors of the host's change sets and the words of its language */
   SequenceDiagramRenderer renderer();
+
+  /** @return the names of the configurations which the user can choose a stereotype from, in the order the user
+   * sees them */
+  List<String> stereotypeConfigs();
 }

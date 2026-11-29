@@ -22,7 +22,7 @@ class ElementRemover_V001 {
         model.elements.removeIf(element -> elementVanishes(element));
         for (ClassModel_V001 classModel : model.classes()) {
             if (vanishing.vanishes(classModel.stereotypeElementChange)) {
-                StereotypeChanger_V001.clear(classModel);
+                TextSlots_V001.stereotypeSlotOf(classModel).clear();
             }
             classModel.taggedValues.removeIf(tag -> vanishing.vanishes(tag.change));
             classModel.attributes.removeIf(attribute -> vanishing.vanishes(attribute.change));

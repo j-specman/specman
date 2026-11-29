@@ -1,7 +1,6 @@
 package classman.sequencediagram.render;
 
 import classman.common.render.AbstractSceneElement;
-import classman.common.render.BoxLayout;
 import classman.common.render.ChangeFrame;
 import classman.common.render.ChangePalette;
 import classman.common.render.SceneRectangle;
@@ -19,6 +18,7 @@ import classman.common.render.VectorImage;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,7 +58,7 @@ final class LifelineHeadLayouter {
         this.wrapper = new TextWrapper(measurer);
     }
 
-    BoxLayout layout(LifelineModel_V001 lifeline) {
+    LifelineHeadLayout layout(LifelineModel_V001 lifeline) {
         boolean hasType = lifeline.type != null && !lifeline.type.isEmpty();
         StereotypeLook look = StereotypeRow.lookOf(lifeline.stereotype, stereotypes);
         LifelineColors colors = new LifelineColors(lifeline, look);
@@ -93,7 +93,23 @@ final class LifelineHeadLayouter {
         }
         elements.addAll(strikes(lifeline, stereotypeTexts, names, iconElement));
         double outset = lifeline.change == null ? 0 : FRAME_REACH;
-        return new BoxLayout(width, height, elements, outset);
+        SceneText stereotypeRow = stereotypeTexts.isEmpty() ? null : stereotypeTexts.get(0);
+        Rectangle2D.Double stereotypeText = stereotypeRow == null ? null : stereotypeTextArea(stereotypeRow, top);
+        return new LifelineHeadLayout(width, height, elements, outset,
+            stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText);
+    }
+
+    /** The area of the stereotype row with its angle brackets. */
+    private Rectangle2D.Double stereotypeRowArea(SceneText row, double top) {
+        return new Rectangle2D.Double(row.left(), top, row.width, measurer.lineHeight());
+    }
+
+    /** The area of the text between the angle brackets of the stereotype row, which is where the user types it. */
+    private Rectangle2D.Double stereotypeTextArea(SceneText row, double top) {
+        double prefixWidth = measurer.width(StereotypeRow.PREFIX, false);
+        double suffixWidth = measurer.width(StereotypeRow.SUFFIX, false);
+        return new Rectangle2D.Double(row.left() + prefixWidth, top, row.width - prefixWidth - suffixWidth,
+            measurer.lineHeight());
     }
 
     /** The frame of an added or removed lifeline, and the box, or the figure of an actor, which an icon replaces. */

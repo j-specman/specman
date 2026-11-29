@@ -1,5 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
+import classman.common.model.v001.change.StereotypeChanger_V001;
 import classman.common.model.v001.change.TextSlot_V001;
 import classman.common.model.v001.change.TextTracking_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
@@ -35,13 +36,13 @@ public class ElementTextChanger_V001 {
     /** Gives the class the stereotype, written without the angle brackets, without tracking. The empty text removes
      * the stereotype. */
     public void setStereotype(ClassModel_V001 box, String newStereotype) {
-        stereotypes.set(box, newStereotype, null);
+        stereotypes.set(TextSlots_V001.stereotypeSlotOf(box), newStereotype, null);
     }
 
     /** Gives the class the stereotype, written without the angle brackets, as a change of the change set: it is added,
      * removed (the empty text) or its text is changed, see {@link StereotypeChanger_V001}. */
     public void setStereotype(ClassModel_V001 box, String newStereotype, String changeSet) {
-        stereotypes.set(box, newStereotype, changeSet);
+        stereotypes.set(TextSlots_V001.stereotypeSlotOf(box), newStereotype, changeSet);
     }
 
     /** Gives the note the text without tracking. */

@@ -31,7 +31,7 @@ class TextMarkResolver_V001 {
     private void removeGoneTexts(ClassDiagramModel_V001 model) {
         for (ClassModel_V001 classModel : model.classes()) {
             if (classModel.stereotype == null) {
-                StereotypeChanger_V001.clear(classModel);
+                TextSlots_V001.stereotypeSlotOf(classModel).clear();
             }
             for (AbstractMemberModel_V001 member : classModel.allMembers()) {
                 for (List<InfoModel_V001> entries : member.entryLists()) {
