@@ -1,6 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.common.editor.EditorIcons;
+import classman.common.editor.PaletteDragAdapter;
 import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.classdiagram.model.v001.RelationType_V001;

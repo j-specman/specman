@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import javax.swing.AbstractButton;
 import javax.swing.Icon;
@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 /** Makes a palette button a drag source: while the mouse is dragged, a small window with the icon and label of the
  * button follows it, and where the mouse is released, the screen point is reported. A click without a drag creates
  * nothing. */
-class PaletteDragAdapter extends MouseAdapter {
+public class PaletteDragAdapter extends MouseAdapter {
   private static final int DRAG_THRESHOLD = 6;
   private static final int GHOST_OFFSET = 8;
 
@@ -31,7 +31,7 @@ class PaletteDragAdapter extends MouseAdapter {
   /** @param label the text of the ghost, asked when the drag starts, since a button with variants changes it
    * @param icon the icon of the ghost, asked when the drag starts
    * @param pressed is run when the mouse is pressed on the button, whether a drag follows or not */
-  PaletteDragAdapter(Supplier<String> label, Supplier<Icon> icon, Consumer<Point> dropped, Runnable pressed) {
+  public PaletteDragAdapter(Supplier<String> label, Supplier<Icon> icon, Consumer<Point> dropped, Runnable pressed) {
     this.label = label;
     this.icon = icon;
     this.dropped = dropped;

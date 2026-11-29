@@ -8,12 +8,13 @@ import classman.common.render.TextFont;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.render.MessageArea;
+import classman.sequencediagram.render.NoteArea;
 
 import java.awt.geom.Rectangle2D;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-/** Lets the user type the text of a message, or the stereotype of a lifeline, into a text field which lies over the
+/** Lets the user type the text of a message or a note, or the stereotype of a lifeline, into a text field which lies over the
  * text in the diagram, see {@link InlineTextField}. Return or leaving the field gives the text its content, Esc leaves
  * it as it was. The field of a message which has just been drawn is open at once: if it is empty when the user
  * finishes it, the message is dropped again. The angle brackets around a stereotype stay where they are, the user types
@@ -23,6 +24,7 @@ class SequenceTextEditor {
   private static final int MIN_MESSAGE_FIELD_WIDTH = 120;
   private static final int MIN_STEREOTYPE_FIELD_WIDTH = 80;
   private static final int MIN_TAGGED_VALUE_FIELD_WIDTH = 120;
+  private static final int MIN_NOTE_FIELD_WIDTH = 120;
 
   private final DiagramCanvas canvas;
   private final SequenceDiagramEditing editing;
@@ -52,6 +54,31 @@ class SequenceTextEditor {
       : text -> editing.setMessageText(message.message, text);
     open(spec(editing.textOf(message.message), message.textArea, MIN_MESSAGE_FIELD_WIDTH, false, "", ""), text -> true,
       setText, isNewMessage ? editing::cancelPendingMessage : () -> { });
+  }
+
+  /** Starts to edit the text of the note, which is left aligned and wrapped at the width of the box. The empty text
+   * leaves the note as it is. Nothing happens while another text is being edited. */
+  void startNote(NoteArea note) {
+    if (field != null) {
+      return;
+    }
+    open(noteSpec(note), text -> true, text -> editing.setNoteText(note.note, text), () -> { });
+  }
+
+  /** Puts a note without a text at the point of the diagram and starts to type the text. If it is empty when the user
+   * finishes it, the note is dropped again. Nothing happens while another text is being edited. */
+  void startNewNote(int x, int y) {
+    if (field != null) {
+      return;
+    }
+    NoteArea note = editing.newNote(x, y);
+    showDiagram.run();
+    open(noteSpec(note), text -> true, editing::completeNote, editing::cancelPendingNote);
+  }
+
+  private InlineTextSpec noteSpec(NoteArea note) {
+    return new InlineTextSpec(note.note.text, note.textArea, note.frame, TextFont.DEFAULT, false, false, true, false,
+      false, MIN_NOTE_FIELD_WIDTH, "", "", editing.trackedFieldColor());
   }
 
   /** Starts to type a stereotype of free text into the head of the lifeline: into a blank row for a new one, a
@@ -134,7 +161,7 @@ class SequenceTextEditor {
     showDiagram.run();
   }
 
-  /** Leaves the text as it was, and drops a message which has just been drawn, or a blank row for a stereotype. */
+  /** Leaves the text as it was, and drops a message or note which has just been created, or a blank row for a stereotype. */
   private void cancel() {
     Runnable cancelAction = canceller;
     close();

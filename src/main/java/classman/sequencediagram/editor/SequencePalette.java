@@ -1,26 +1,45 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.EditorTexts;
+import classman.common.editor.PaletteDragAdapter;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 
+import javax.swing.JButton;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
+import java.awt.Point;
 import java.util.function.Consumer;
 
 /** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message, which is
- * switched on and then used on the diagram. */
+ * switched on and then used on the diagram, and the button of a note, which is dragged onto the diagram. */
 class SequencePalette extends JToolBar {
   private final JToggleButton messageButton;
   private final JToggleButton returnButton;
 
-  /** @param toolToggled is run with the kind of message when its button is pressed */
-  SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled) {
+  /** @param toolToggled is run with the kind of message when its button is pressed
+   * @param noteDropped gets the point on the screen where the note button was released
+   * @param dragSourcePressed is run when the mouse is pressed on the note button, which is dragged and not switched
+   * on, so that a tool which is armed is put away */
+  SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled, Consumer<Point> noteDropped,
+                  Runnable dragSourcePressed) {
     super(JToolBar.VERTICAL);
     setFloatable(false);
     messageButton = toolButton(texts, "message", MessageKind_V001.MESSAGE, toolToggled);
     returnButton = toolButton(texts, "return", MessageKind_V001.RETURN, toolToggled);
     add(messageButton);
     add(returnButton);
+    add(noteButton(texts, noteDropped, dragSourcePressed));
+  }
+
+  private JButton noteButton(EditorTexts texts, Consumer<Point> noteDropped, Runnable dragSourcePressed) {
+    JButton button = new JButton(texts.get("palette.label.note"));
+    button.setToolTipText(texts.get("palette.create.note"));
+    button.setFocusable(false);
+    PaletteDragAdapter dragAdapter = new PaletteDragAdapter(() -> texts.get("palette.label.note"), () -> null,
+      noteDropped, dragSourcePressed);
+    button.addMouseListener(dragAdapter);
+    button.addMouseMotionListener(dragAdapter);
+    return button;
   }
 
   private JToggleButton toolButton(EditorTexts texts, String name, MessageKind_V001 kind,

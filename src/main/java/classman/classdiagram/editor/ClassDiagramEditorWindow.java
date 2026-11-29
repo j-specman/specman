@@ -1,6 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.common.editor.DiagramCanvas;
+import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
@@ -220,15 +221,9 @@ public class ClassDiagramEditorWindow extends JDialog {
 
   /** @param startBox puts the new box at the point of the diagram, in whole units, and starts to type its text */
   private void boxDropped(Point screenPoint, BiConsumer<Integer, Integer> startBox) {
-    JViewport viewport = scrollPane.getViewport();
-    Point inViewport = new Point(screenPoint);
-    SwingUtilities.convertPointFromScreen(inViewport, viewport);
-    if (!viewport.contains(inViewport)) {
-      return;
+    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+    if (inDiagram != null) {
+      startBox.accept(inDiagram.x, inDiagram.y);
     }
-    Point inCanvas = new Point(screenPoint);
-    SwingUtilities.convertPointFromScreen(inCanvas, canvas);
-    Point2D inDiagram = canvas.toDiagram(inCanvas);
-    startBox.accept((int) Math.round(inDiagram.getX()), (int) Math.round(inDiagram.getY()));
   }
 }

@@ -4,8 +4,6 @@ package classman.classdiagram.render;
 public final class ClassDiagramStyle {
     /** The space between two classes or notes which the layout stacks. */
     public static final double STACK_GAP = 40;
-    /** The width which a class or note gets while the editor creates it, so that the field for its text fits into the box. */
-    public static final int NEW_BOX_WIDTH = 140;
 
     /** Length and half width of the marks at the ends of a relation. */
     public static final double DIAMOND_LENGTH = 14;

@@ -12,6 +12,8 @@ import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.PositionModel_V001;
+import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -21,6 +23,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
+import classman.sequencediagram.model.v001.change.NoteTextChanger_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -58,11 +61,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private MessageDrawing drawing;
   private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
   private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
+  private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
   private final EditorTexts texts;
   private PendingStereotype pendingStereotype = new PendingStereotype();
   private TaggedValueEditing taggedValueEditing = new TaggedValueEditing();
   private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
   private MessageModel_V001 pendingMessage;
+  private SequenceNoteModel_V001 pendingNote;
   private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
 
   /** @throws SequenceDiagramParseException if the source has a syntax error
@@ -85,6 +90,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     armedMessageKind = null;
     drawing = null;
     pendingMessage = null;
+    pendingNote = null;
     pendingStereotype = new PendingStereotype();
     taggedValueEditing = new TaggedValueEditing();
     lifelinesGivenId.clear();
@@ -397,6 +403,93 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     }
     else {
       textChanger.setText(message, newText);
+    }
+    publish();
+  }
+
+  // ---- adding a note ----
+
+  /** Puts a note without a text at the point of the diagram, not left of or above its top left corner, and selects it.
+   * It is part of the picture, but not reported to the host, until it is given a text with {@link #completeNote}:
+   * the text is typed into it at once. While changes are tracked it is marked as added by the change set.
+   * @return where the note and its text are */
+  public NoteArea newNote(int x, int y) {
+    discardPendingNote();
+    SequenceNoteModel_V001 note = new SequenceNoteModel_V001("");
+    note.id = ids.newIdNotIn(takenIds());
+    note.position = new PositionModel_V001(Math.max(0, x), Math.max(0, y));
+    note.width = DiagramStyle.NEW_BOX_WIDTH;
+    String changeSet = host.trackedChangeSet();
+    if (changeSet != null) {
+      note.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+    }
+    model.elements.add(note);
+    pendingNote = note;
+    deselect();
+    selectedNote = note;
+    layout = host.renderer().laidOut(model);
+    return layout.areaOf(note);
+  }
+
+  /** @return true if a note has been put into the picture and waits for its text */
+  public boolean hasPendingNote() { return pendingNote != null; }
+
+  /** Reports the pending note with the text which the user typed, as one operation. It keeps no width of its own, the
+   * text decides about it. An empty text is no note: it is dropped, see {@link #cancelPendingNote()}. */
+  public void completeNote(String text) {
+    if (text == null || text.isBlank()) {
+      cancelPendingNote();
+      return;
+    }
+    SequenceNoteModel_V001 completed = pendingNote;
+    pendingNote = null;
+    completed.text = text;
+    completed.width = null;
+    publish();
+  }
+
+  /** Takes the pending note out of the diagram again: the user did not want it after all. Nothing was reported to the
+   * host, so the history has no entry. */
+  public void cancelPendingNote() {
+    if (discardPendingNote()) {
+      layout = host.renderer().laidOut(model);
+    }
+  }
+
+  private boolean discardPendingNote() {
+    if (pendingNote == null) {
+      return false;
+    }
+    model.elements.remove(pendingNote);
+    if (selectedNote == pendingNote) {
+      selectedNote = null;
+    }
+    pendingNote = null;
+    return true;
+  }
+
+  // ---- the text of a note ----
+
+  /** @return the note whose box is at the point of the diagram, if the user can change its text, null otherwise: there
+   * is none, or a change set has removed it */
+  public NoteArea editableNoteAt(Point2D point, double tolerance) {
+    NoteArea area = layout.noteAreaAt(point, tolerance);
+    return area != null && !area.note.isRemoved() ? area : null;
+  }
+
+  /** Gives the note the text, as one operation. While changes are tracked, the text gets the mark of the change set,
+   * unless the note is added or removed. The empty text is no text: the note keeps its old one. Nothing happens if the
+   * text is the same. */
+  public void setNoteText(SequenceNoteModel_V001 note, String newText) {
+    if (newText.isEmpty() || newText.equals(note.text)) {
+      return;
+    }
+    String changeSet = host.trackedChangeSet();
+    if (changeSet != null) {
+      noteTextChanger.setText(note, newText, changeSet);
+    }
+    else {
+      noteTextChanger.setText(note, newText);
     }
     publish();
   }

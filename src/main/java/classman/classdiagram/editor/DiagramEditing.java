@@ -42,6 +42,7 @@ import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import classman.classdiagram.render.AttachTarget;
 import classman.classdiagram.render.ClassDiagramStyle;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.SceneAttachLine;
 import classman.classdiagram.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneRelationLine;
@@ -1691,7 +1692,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     discardPendingParts();
     box.id = newId();
     box.position = new PositionModel_V001(Math.max(0, x), Math.max(0, y));
-    box.width = ClassDiagramStyle.NEW_BOX_WIDTH;
+    box.width = DiagramStyle.NEW_BOX_WIDTH;
     markAsAdded(box);
     model.elements.add(box);
     select(box);

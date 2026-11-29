@@ -28,6 +28,11 @@ final class SequenceTextSlots_V001 {
             change -> lifeline.stereotypeElementChange = change, id -> lifeline.stereotypeId = id);
     }
 
+    static TextSlot_V001 noteTextOf(SequenceNoteModel_V001 note) {
+        return mandatory(() -> note.text, text -> note.text = text,
+            () -> note.textChange, mark -> note.textChange = mark);
+    }
+
     static List<TextSlot_V001> of(SequenceDiagramModel_V001 model) {
         List<TextSlot_V001> slots = new ArrayList<>();
         slots.add(mandatory(() -> model.name, text -> model.name = text,
@@ -48,8 +53,7 @@ final class SequenceTextSlots_V001 {
                 () -> message.textChange, mark -> message.textChange = mark));
         }
         for (SequenceNoteModel_V001 note : model.notes()) {
-            slots.add(mandatory(() -> note.text, text -> note.text = text,
-                () -> note.textChange, mark -> note.textChange = mark));
+            slots.add(noteTextOf(note));
         }
         return slots;
     }

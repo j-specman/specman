@@ -1,6 +1,7 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.DiagramCanvas;
+import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
@@ -14,6 +15,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
@@ -31,6 +33,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
   private final DiagramCanvas canvas;
   private final SequenceTextEditor textEditor;
   private final SequencePalette palette;
+  private final JScrollPane scrollPane;
 
   /** @throws SequenceDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to a lifeline which it doesn't have */
@@ -46,11 +49,11 @@ public class SequenceDiagramEditorWindow extends JDialog {
     canvas = new DiagramCanvas(editing.scene());
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
-      message -> textEditor.start(message, false), textEditor::startStereotype,
+      message -> textEditor.start(message, false), textEditor::startNote, textEditor::startStereotype,
       tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), this::showContextMenu,
       canvas::toDiagramLength));
-    JScrollPane scrollPane = new JScrollPane(canvas);
-    palette = new SequencePalette(texts, this::messageToolToggled);
+    scrollPane = new JScrollPane(canvas);
+    palette = new SequencePalette(texts, this::messageToolToggled, this::noteDropped, this::dragSourcePressed);
     getContentPane().add(palette, BorderLayout.WEST);
     getContentPane().add(scrollPane, BorderLayout.CENTER);
 
@@ -98,6 +101,19 @@ public class SequenceDiagramEditorWindow extends JDialog {
 
   private void messageToolToggled(MessageKind_V001 kind) {
     editing.toggleMessageTool(kind);
+    showDiagram();
+  }
+
+  /** Puts a new note where the note button was dropped, if that is on the diagram, and lets the user type its text. */
+  private void noteDropped(Point screenPoint) {
+    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+    if (inDiagram != null) {
+      textEditor.startNewNote(inDiagram.x, inDiagram.y);
+    }
+  }
+
+  private void dragSourcePressed() {
+    editing.disarmTool();
     showDiagram();
   }
 
