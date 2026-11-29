@@ -1,8 +1,8 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
-import classman.classdiagram.render.Scene;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -28,7 +28,7 @@ class GroupDrag extends Drag {
   /** @param pressedBox the member of the group which the mouse was pressed on
    * @param startScene the diagram before the drag
    * @param waypointLists the lists of waypoints, as they are in the model, of the lines which move with the group */
-  GroupDrag(List<AbstractBoxModel_V001> members, AbstractBoxModel_V001 pressedBox, Point2D pressedAt, Scene startScene,
+  GroupDrag(List<AbstractBoxModel_V001> members, AbstractBoxModel_V001 pressedBox, Point2D pressedAt, ClassDiagramScene startScene,
             PositionFreezer freezer, List<List<PositionModel_V001>> waypointLists) {
     this.pressedBox = pressedBox;
     this.pressedAt = pressedAt;

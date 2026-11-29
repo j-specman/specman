@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
@@ -31,7 +32,6 @@ import classman.classdiagram.model.v001.change.ElementDeleter_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
-import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.AttachTarget;
 import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.SceneAttachLine;
@@ -76,7 +76,7 @@ public class DiagramEditing {
   private PendingStereotype pendingStereotype;
   private AbstractBoxModel_V001 pendingBox;
   private String source;
-  private Scene scene;
+  private ClassDiagramScene scene;
   private AbstractDiagramElementModel_V001 selected;
   private AbstractMemberModel_V001 selectedMember;
   private boolean isMemberSelectedByThisPress;
@@ -122,8 +122,8 @@ public class DiagramEditing {
 
   /** @return the picture of the diagram as it is now, with the line of the selected relation or anchor drawn thicker,
    * and the line of the relation which a connection which is drawn would end at */
-  public Scene scene() {
-    Scene shown = scene;
+  public ClassDiagramScene scene() {
+    ClassDiagramScene shown = scene;
     SceneConnectionLine selectedLine = selectedLine();
     if (selectedLine != null) {
       shown = shown.withStrokeWidth(selectedLine, DiagramStyle.SELECTED_LINE_WIDTH);
@@ -136,7 +136,7 @@ public class DiagramEditing {
   }
 
   /** @return the picture of the diagram as it is now, without any mark of the editing, for what leaves the editor */
-  public Scene plainScene() { return scene; }
+  public ClassDiagramScene plainScene() { return scene; }
 
   public boolean canUndo() { return undoableSteps > 0; }
 

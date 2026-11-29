@@ -3,7 +3,7 @@ package classman.classdiagram.editor;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.render.DiagramRenderer;
 import classman.common.render.DiagramStyle;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.common.render.ScenePolygon;
 import classman.common.render.ScenePolyline;
 import classman.common.render.SceneRectangle;

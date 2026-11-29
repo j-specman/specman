@@ -22,7 +22,7 @@ class CrossingGapsTest {
   private static final String VERTICAL = "class C (cccccccc) at(130, 0)\nclass D (dddddddd) at(130, 260)\n"
     + "association cccccccc -- dddddddd\n";
 
-  private static List<ScenePolyline> lines(Scene scene) {
+  private static List<ScenePolyline> lines(ClassDiagramScene scene) {
     return all(scene, ScenePolyline.class);
   }
 
@@ -50,7 +50,7 @@ class CrossingGapsTest {
   /** What the user selects and drags by is the whole line, the gap is only for the picture. */
   @Test
   void selectableLineStaysWhole() throws ClassDiagramParseException {
-    Scene scene = layout(HORIZONTAL + VERTICAL);
+    ClassDiagramScene scene = layout(HORIZONTAL + VERTICAL);
     ScenePolyline whole = scene.relationLines.get(0).line;
     assertEquals(40, whole.xs[0], 1e-9);
     assertEquals(300, whole.xs[1], 1e-9);

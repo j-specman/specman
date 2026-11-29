@@ -59,7 +59,7 @@ public class ClassDiagramLayouter {
     }
 
     /** @throws IllegalArgumentException if a relation refers to a class ID which isn't in the diagram, or a note to an unknown ID */
-    public Scene layout(ClassDiagramModel_V001 model) {
+    public ClassDiagramScene layout(ClassDiagramModel_V001 model) {
         HiddenElements hidden = new HiddenElements(model);
         Map<AbstractDiagramElementModel_V001, BoxLayout> boxes = layoutBoxes(model, hidden);
         Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> areas = placeBoxes(boxes);
@@ -114,9 +114,9 @@ public class ClassDiagramLayouter {
         }
         elements.addAll(0, underlays);
         if (covered == null) {
-            return new Scene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, 0, 0, 0, 0);
+            return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, 0, 0, 0, 0);
         }
-        return new Scene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, covered.x,
+        return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, covered.x,
             covered.y,
             covered.width, covered.height);
     }

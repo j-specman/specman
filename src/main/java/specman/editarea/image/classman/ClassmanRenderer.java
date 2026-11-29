@@ -2,7 +2,7 @@ package specman.editarea.image.classman;
 
 import classman.classdiagram.model.v001.io.DiagramForm_V001;
 import classman.classdiagram.render.DiagramRenderer;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.sequencediagram.render.SequenceDiagramRenderer;
 
 import static specman.i18n.Messages.i18n;

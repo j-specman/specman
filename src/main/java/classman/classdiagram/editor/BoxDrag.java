@@ -1,8 +1,8 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
-import classman.classdiagram.render.Scene;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -18,7 +18,7 @@ class BoxDrag extends Drag {
   private final PositionFreezer freezer;
 
   /** @param startScene the diagram before the drag */
-  BoxDrag(AbstractBoxModel_V001 box, Point2D pressedAt, Scene startScene, PositionFreezer freezer) {
+  BoxDrag(AbstractBoxModel_V001 box, Point2D pressedAt, ClassDiagramScene startScene, PositionFreezer freezer) {
     this.box = box;
     this.pressedAt = pressedAt;
     this.startArea = startScene.elementAreaOf(box).area;

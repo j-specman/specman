@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import classman.common.render.ScenePolyline;
 import classman.common.render.ScenePolygon;
 import classman.common.render.DiagramStyle;

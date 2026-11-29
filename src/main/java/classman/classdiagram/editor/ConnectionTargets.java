@@ -1,11 +1,11 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
-import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.SceneRelationLine;
 import classman.classdiagram.render.SceneTextArea;
 import classman.classdiagram.render.TextKind;
@@ -20,9 +20,9 @@ import java.util.function.Predicate;
 /** The things a connection can end at in a diagram as it is shown now. */
 class ConnectionTargets {
   private final ClassDiagramModel_V001 model;
-  private final Scene scene;
+  private final ClassDiagramScene scene;
 
-  ConnectionTargets(ClassDiagramModel_V001 model, Scene scene) {
+  ConnectionTargets(ClassDiagramModel_V001 model, ClassDiagramScene scene) {
     this.model = model;
     this.scene = scene;
   }

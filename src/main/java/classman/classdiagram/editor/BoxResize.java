@@ -1,8 +1,8 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
-import classman.classdiagram.render.Scene;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -20,7 +20,7 @@ class BoxResize extends Drag {
 
   /** @param startScene the diagram before the drag
    * @param minimumWidth the width below which the box can't be made, in units of the diagram */
-  BoxResize(AbstractBoxModel_V001 box, ResizeSide side, Scene startScene, double minimumWidth, PositionFreezer freezer) {
+  BoxResize(AbstractBoxModel_V001 box, ResizeSide side, ClassDiagramScene startScene, double minimumWidth, PositionFreezer freezer) {
     this.box = box;
     this.side = side;
     this.startArea = startScene.elementAreaOf(box).area;

@@ -1,9 +1,9 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.common.render.DiagramStyle;
-import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.SceneRelationLine;
 import classman.common.render.ScenePolyline;
 import org.junit.jupiter.api.Test;
@@ -48,14 +48,14 @@ class RelationSelectionTest {
   /** The line and the marks at its ends are drawn in their places of the drawing order, the marks above the line. */
   @Test
   void thickLineKeepsItsPlaceInTheDrawingOrder() {
-    Scene before = editing.scene();
+    ClassDiagramScene before = editing.scene();
     SceneRelationLine relationBefore = before.relationLines.get(0);
     int lineBefore = before.elements.indexOf(relationBefore.line);
     int arrowBefore = before.elements.indexOf(relationBefore.decorations.get(0));
 
     editing.selectAt(onLine(lineOf(editing), 0), TOLERANCE);
 
-    Scene after = editing.scene();
+    ClassDiagramScene after = editing.scene();
     SceneRelationLine relationAfter = after.relationLines.get(0);
     assertEquals(lineBefore, after.elements.indexOf(relationAfter.line));
     assertEquals(arrowBefore, after.elements.indexOf(relationAfter.decorations.get(0)));

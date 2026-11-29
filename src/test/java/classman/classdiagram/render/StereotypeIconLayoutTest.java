@@ -35,17 +35,17 @@ class StereotypeIconLayoutTest {
   private static final ClassDiagramLayouter LAYOUTER =
     new ClassDiagramLayouter(MEASURER, ChangeColors.NONE, LOOKS::get);
 
-  private static Scene layout(String elements) throws ClassDiagramParseException {
+  private static ClassDiagramScene layout(String elements) throws ClassDiagramParseException {
     return LAYOUTER.layout(new ClassDiagramParser_V001().parse("classdiagram {\n" + elements + "\n}"));
   }
 
-  private static double boxWidth(Scene scene) {
+  private static double boxWidth(ClassDiagramScene scene) {
     return all(scene, SceneRectangle.class).get(0).width;
   }
 
   @Test
   void iconStandsRightOfNameInItsLine() throws ClassDiagramParseException {
-    Scene scene = layout("class Customer at(0, 0) <<:With_Icon>>");
+    ClassDiagramScene scene = layout("class Customer at(0, 0) <<:With_Icon>>");
     SceneText name = textNamed(scene, "Customer");
 
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
@@ -60,7 +60,7 @@ class StereotypeIconLayoutTest {
    * height of the first one. */
   @Test
   void iconStandsRightOfLongestNameLine() throws ClassDiagramParseException {
-    Scene scene = layout("class \"Customer Acc\" at(0, 0) width=120 <<:With_Icon>>");
+    ClassDiagramScene scene = layout("class \"Customer Acc\" at(0, 0) width=120 <<:With_Icon>>");
     SceneText first = textNamed(scene, "Customer");
     SceneText second = textNamed(scene, "Acc");
 
@@ -87,7 +87,7 @@ class StereotypeIconLayoutTest {
 
   @Test
   void nameAndIconAreCenteredTogether() throws ClassDiagramParseException {
-    Scene scene = layout("class Customer at(0, 0) <<:With_Icon>>");
+    ClassDiagramScene scene = layout("class Customer at(0, 0) <<:With_Icon>>");
     SceneText name = textNamed(scene, "Customer");
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
@@ -118,7 +118,7 @@ class StereotypeIconLayoutTest {
 
   @Test
   void iconOnlyStereotypeHasAreaOfIcon() throws ClassDiagramParseException {
-    Scene scene = layout("class A at(0, 0) <<:Icon_Only>>");
+    ClassDiagramScene scene = layout("class A at(0, 0) <<:Icon_Only>>");
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     SceneTextArea area = scene.textAreas.stream().filter(text -> text.kind == TextKind.STEREOTYPE).findFirst()
@@ -129,7 +129,7 @@ class StereotypeIconLayoutTest {
 
   @Test
   void stereotypeWithLabelHasAreaOfItsRow() throws ClassDiagramParseException {
-    Scene scene = layout("class A at(0, 0) <<:With_Icon>>");
+    ClassDiagramScene scene = layout("class A at(0, 0) <<:With_Icon>>");
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     SceneTextArea area = scene.textAreas.stream().filter(text -> text.kind == TextKind.STEREOTYPE).findFirst()
@@ -140,7 +140,7 @@ class StereotypeIconLayoutTest {
 
   @Test
   void addedStereotypeMarksIcon() throws ClassDiagramParseException {
-    Scene scene = layout("class A at(0, 0) <<:Icon_Only>> change(added, yellow)");
+    ClassDiagramScene scene = layout("class A at(0, 0) <<:Icon_Only>> change(added, yellow)");
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     assertTrue(all(scene, SceneRectangle.class).stream().anyMatch(rectangle -> coversIconCenter(rectangle, icon)));
@@ -148,7 +148,7 @@ class StereotypeIconLayoutTest {
 
   @Test
   void changedStereotypeMarksIcon() throws ClassDiagramParseException {
-    Scene scene = layout("class A at(0, 0) <<:Icon_Only>> was(yellow, \":With_Icon\")");
+    ClassDiagramScene scene = layout("class A at(0, 0) <<:Icon_Only>> was(yellow, \":With_Icon\")");
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     assertTrue(all(scene, SceneRectangle.class).stream().anyMatch(rectangle -> coversIconCenter(rectangle, icon)));
@@ -156,7 +156,7 @@ class StereotypeIconLayoutTest {
 
   @Test
   void removedStereotypeStrikesIconThrough() throws ClassDiagramParseException {
-    Scene scene = layout("class A at(0, 0) <<:Icon_Only>> change(removed, yellow)");
+    ClassDiagramScene scene = layout("class A at(0, 0) <<:Icon_Only>> change(removed, yellow)");
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     assertTrue(all(scene, SceneRectangle.class).stream().anyMatch(rectangle -> coversIconCenter(rectangle, icon)));
@@ -166,7 +166,7 @@ class StereotypeIconLayoutTest {
 
   @Test
   void unmarkedStereotypeLeavesIconUnmarked() throws ClassDiagramParseException {
-    Scene scene = layout("class A at(0, 0) <<:Icon_Only>>");
+    ClassDiagramScene scene = layout("class A at(0, 0) <<:Icon_Only>>");
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     assertTrue(all(scene, SceneRectangle.class).stream().noneMatch(rectangle -> coversIconCenter(rectangle, icon)));

@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import classman.common.render.DiagramStyle;
 import static classman.common.render.DiagramStyle.SVG_MARGIN;
 

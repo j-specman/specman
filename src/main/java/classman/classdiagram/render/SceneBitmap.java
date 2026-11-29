@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;

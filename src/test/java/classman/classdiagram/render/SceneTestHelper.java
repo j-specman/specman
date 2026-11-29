@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.SceneText;
 import classman.common.render.FixedTextMeasurer;
@@ -17,7 +18,7 @@ final class SceneTestHelper {
   }
 
   /** Lays out the given elements as the content of a diagram. */
-  static Scene layout(String elements) throws ClassDiagramParseException {
+  static ClassDiagramScene layout(String elements) throws ClassDiagramParseException {
     return LAYOUTER.layout(new ClassDiagramParser_V001().parse("classdiagram {\n" + elements + "\n}"));
   }
 

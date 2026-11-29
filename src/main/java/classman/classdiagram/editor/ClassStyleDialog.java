@@ -3,7 +3,7 @@ package classman.classdiagram.editor;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.StyleProperty_V001;
 import classman.classdiagram.render.DiagramRenderer;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 
 import java.awt.Window;
 import java.util.List;

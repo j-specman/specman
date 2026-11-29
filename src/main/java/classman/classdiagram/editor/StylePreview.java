@@ -1,7 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.classdiagram.render.SceneGraphicsPainter;
 import classman.classdiagram.render.SvgFrame;
 

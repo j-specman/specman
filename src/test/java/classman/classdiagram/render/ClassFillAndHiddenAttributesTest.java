@@ -23,7 +23,7 @@ class ClassFillAndHiddenAttributesTest {
   /** The class box has the color of its own, other classes keep the standard one. */
   @Test
   void ownFill() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa)\nclass B (bbbbbbbb) style(fill=\"#cce5ff\")");
+    ClassDiagramScene scene = layout("class A (aaaaaaaa)\nclass B (bbbbbbbb) style(fill=\"#cce5ff\")");
     assertEquals(DiagramStyle.CLASS_FILL, all(scene, SceneRectangle.class).get(0).fill);
     assertEquals("#cce5ff", all(scene, SceneRectangle.class).get(1).fill);
   }
@@ -32,8 +32,8 @@ class ClassFillAndHiddenAttributesTest {
    * are not drawn. */
   @Test
   void hiddenAttributes() throws ClassDiagramParseException {
-    Scene shown = layout("class A (aaaaaaaa)" + ATTRIBUTES);
-    Scene hidden = layout("class A (aaaaaaaa) hideattributes" + ATTRIBUTES);
+    ClassDiagramScene shown = layout("class A (aaaaaaaa)" + ATTRIBUTES);
+    ClassDiagramScene hidden = layout("class A (aaaaaaaa) hideattributes" + ATTRIBUTES);
 
     assertTrue(all(hidden, SceneRectangle.class).get(0).height < all(shown, SceneRectangle.class).get(0).height);
     assertTrue(texts(shown).stream().anyMatch(text -> text.contains("first")));
@@ -45,7 +45,7 @@ class ClassFillAndHiddenAttributesTest {
   /** Attributes with a mark of a change set are shown whatever the source says, so that a change doesn't go unnoticed. */
   @Test
   void markedAttributesStayVisible() throws ClassDiagramParseException {
-    Scene marked = layout("class A (aaaaaaaa) hideattributes {\n  -first change(added, yellow)\n  -second\n}");
+    ClassDiagramScene marked = layout("class A (aaaaaaaa) hideattributes {\n  -first change(added, yellow)\n  -second\n}");
 
     assertTrue(texts(marked).stream().anyMatch(text -> text.contains("first")));
     assertTrue(texts(marked).stream().anyMatch(text -> text.contains("second")));

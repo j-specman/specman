@@ -9,7 +9,7 @@ import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.classdiagram.render.DiagramRenderer;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 
 /** The diagram which the style dialog of a relation shows: two classes and an association between them, with an
  * arrowhead, a label and a multiplicity at each end. With a change set the relation is added, which marks its line and

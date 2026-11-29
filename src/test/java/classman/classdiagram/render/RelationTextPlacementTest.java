@@ -26,11 +26,11 @@ class RelationTextPlacementTest {
     return new Rectangle2D.Double(text.left(), text.y - 15, text.width, 20);
   }
 
-  private static boolean touchesLine(Scene scene, Rectangle2D area) {
+  private static boolean touchesLine(ClassDiagramScene scene, Rectangle2D area) {
     return touchesLine(scene, 0, area);
   }
 
-  private static boolean touchesLine(Scene scene, int relationIndex, Rectangle2D area) {
+  private static boolean touchesLine(ClassDiagramScene scene, int relationIndex, Rectangle2D area) {
     ScenePolyline line = scene.relationLines.get(relationIndex).line;
     for (int i = 0; i < line.xs.length - 1; i++) {
       if (area.intersectsLine(line.xs[i], line.ys[i], line.xs[i + 1], line.ys[i + 1])) {
@@ -40,11 +40,11 @@ class RelationTextPlacementTest {
     return false;
   }
 
-  private static boolean touchesBox(Scene scene, Rectangle2D area) {
+  private static boolean touchesBox(ClassDiagramScene scene, Rectangle2D area) {
     return scene.elementAreas.stream().anyMatch(box -> box.area.intersects(area));
   }
 
-  private static double distanceToLine(Scene scene, Rectangle2D.Double area) {
+  private static double distanceToLine(ClassDiagramScene scene, Rectangle2D.Double area) {
     ScenePolyline line = scene.relationLines.get(0).line;
     double closest = Double.MAX_VALUE;
     for (int i = 0; i < line.xs.length - 1; i++) {
@@ -54,7 +54,7 @@ class RelationTextPlacementTest {
     return closest;
   }
 
-  private static void assertClear(Scene scene, SceneText text) {
+  private static void assertClear(ClassDiagramScene scene, SceneText text) {
     Rectangle2D.Double area = areaOf(text);
     assertFalse(touchesBox(scene, area), "box covered by " + text.text);
     assertFalse(touchesLine(scene, area), "line covered by " + text.text);
@@ -65,7 +65,7 @@ class RelationTextPlacementTest {
   /** A label on a line which falls to the right doesn't touch the line. */
   @Test
   void labelClearsFallingLine() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(300, 200)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(300, 200)\n"
         + "association aaaaaaaa -- bbbbbbbb \"a long label\"");
     assertClear(scene, textNamed(scene, "a long label"));
   }
@@ -73,7 +73,7 @@ class RelationTextPlacementTest {
   /** A label on a line which rises to the right doesn't touch the line. */
   @Test
   void labelClearsRisingLine() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 200)\nclass B (bbbbbbbb) at(300, 0)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 200)\nclass B (bbbbbbbb) at(300, 0)\n"
         + "association aaaaaaaa -- bbbbbbbb \"a long label\"");
     assertClear(scene, textNamed(scene, "a long label"));
   }
@@ -81,7 +81,7 @@ class RelationTextPlacementTest {
   /** A label on a steep line, which runs more up and down than sideways, doesn't touch the line. */
   @Test
   void labelClearsSteepLine() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(60, 300)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(60, 300)\n"
         + "association aaaaaaaa -- bbbbbbbb \"a long label\"");
     assertClear(scene, textNamed(scene, "a long label"));
   }
@@ -91,7 +91,7 @@ class RelationTextPlacementTest {
   /** A box right of a vertical line sends the label to the left of the line. */
   @Test
   void labelOtherSideOfLine() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(150, 250)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(150, 250)\n"
         + "class D (dddddddd) at(30, 140)\n"
         + "association aaaaaaaa -- bbbbbbbb \"label\"\n  route aaaaaaaa.bottom@20 (20, 270) bbbbbbbb.left@20");
     SceneText label = textNamed(scene, "label");
@@ -103,7 +103,7 @@ class RelationTextPlacementTest {
   /** Boxes above and below the middle of a long line move the label along the line. */
   @Test
   void labelAlongLine() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(420, 66)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(420, 66)\n"
         + "class D (dddddddd) at(180, 30)\nclass E (eeeeeeee) at(180, 90)\n"
         + "association aaaaaaaa -- bbbbbbbb \"label\"\n"
         + "  route aaaaaaaa.bottom@20 (20, 86) (400, 86) bbbbbbbb.left@20");
@@ -115,7 +115,7 @@ class RelationTextPlacementTest {
   /** A label which fits nowhere stays where it would stand without obstacles. */
   @Test
   void labelWithoutFreePlace() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(100, 0)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(100, 0)\n"
         + "association aaaaaaaa -- bbbbbbbb \"a wide label\"");
     SceneText label = textNamed(scene, "a wide label");
     assertEquals(70, label.x, 1e-9);
@@ -127,7 +127,7 @@ class RelationTextPlacementTest {
   /** A box above the line sends a multiplicity below the line. */
   @Test
   void multiplicityOtherSideOfLine() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(300, 0)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(300, 0)\n"
         + "class D (dddddddd) at(50, -40)\n"
         + "association aaaaaaaa 0..1 -> 1..* bbbbbbbb");
     SceneText multiplicity = textNamed(scene, "0..1");
@@ -139,7 +139,7 @@ class RelationTextPlacementTest {
   /** On a short line the two multiplicities don't lie over each other. */
   @Test
   void multiplicitiesOfShortLine() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(100, 0)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(100, 0)\n"
         + "association aaaaaaaa 0..1 -> 1..* bbbbbbbb");
     assertFalse(areaOf(textNamed(scene, "0..1")).intersects(areaOf(textNamed(scene, "1..*"))));
   }
@@ -147,7 +147,7 @@ class RelationTextPlacementTest {
   /** The label doesn't lie over a multiplicity. */
   @Test
   void labelKeepsClearOfMultiplicity() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(160, 0)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(160, 0)\n"
         + "association aaaaaaaa 0..1 -> 1..* bbbbbbbb \"owns it\"");
     Rectangle2D.Double label = areaOf(textNamed(scene, "owns it"));
     assertFalse(label.intersects(areaOf(textNamed(scene, "0..1"))));
@@ -157,7 +157,7 @@ class RelationTextPlacementTest {
   /** The place of a missing multiplicity is chosen like the place of a real one. */
   @Test
   void placeholderKeepsClearOfBox() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(300, 0)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(300, 0)\n"
         + "class D (dddddddd) at(50, -40)\n"
         + "association aaaaaaaa -> 1..* bbbbbbbb");
     List<Rectangle2D.Double> places = new ArrayList<>();
@@ -169,7 +169,7 @@ class RelationTextPlacementTest {
   /** A multiplicity stands at the box, just beyond its bottom side, also where the line leaves it in a slant. */
   @Test
   void multiplicityStaysAtBottomSideOfWideBox() throws ClassDiagramParseException {
-    Scene scene = layout("class AAAAAAAAAAAAAAAA (aaaaaaaa) at(0, 0)\nclass BBBBBBBBBBBBBBBB (bbbbbbbb) at(150, 100)\n"
+    ClassDiagramScene scene = layout("class AAAAAAAAAAAAAAAA (aaaaaaaa) at(0, 0)\nclass BBBBBBBBBBBBBBBB (bbbbbbbb) at(150, 100)\n"
         + "association aaaaaaaa 1 -> * bbbbbbbb");
     Rectangle2D area = scene.elementAreas.get(0).area;
     assertEquals(area.getMaxY() + 5, areaOf(textNamed(scene, "1")).y, 1e-9);
@@ -179,7 +179,7 @@ class RelationTextPlacementTest {
    * and doesn't float away from the box. */
   @Test
   void multiplicityAtCorner() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(100, 140)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(100, 140)\n"
         + "association aaaaaaaa 2..99 -> * bbbbbbbb");
     assertEquals(56 + 5, areaOf(textNamed(scene, "2..99")).y, 1e-9);
   }
@@ -187,7 +187,7 @@ class RelationTextPlacementTest {
   /** A line which leaves a box nearly along its bottom side doesn't take the multiplicity far away from the box. */
   @Test
   void multiplicityAtLineAlongSide() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(200, 100)\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0)\nclass B (bbbbbbbb) at(200, 100)\n"
         + "association aaaaaaaa 1 -> * bbbbbbbb\n  route aaaaaaaa.bottom@20 (150, 52) bbbbbbbb.top@20");
     assertTrue(areaOf(textNamed(scene, "1")).getCenterX() < 120);
   }

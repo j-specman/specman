@@ -15,18 +15,18 @@ class HiddenCompartmentNotesTest {
 
   private final ClassDiagramLayouter layouter = new ClassDiagramLayouter(new FixedTextMeasurer());
 
-  private Scene layout(String elements) throws ClassDiagramParseException {
+  private ClassDiagramScene layout(String elements) throws ClassDiagramParseException {
     return layouter.layout(new ClassDiagramParser_V001().parse("classdiagram {\n" + elements + "\n}"));
   }
 
-  private static long boxCount(Scene scene) {
+  private static long boxCount(ClassDiagramScene scene) {
     return scene.elementAreas.size();
   }
 
   /** A note which hangs only on attributes of a hidden compartment is not drawn, nor are its lines. */
   @Test
   void noteOnHiddenAttributesOnly() throws ClassDiagramParseException {
-    Scene scene = layout(HIDDEN_A + "note (c0000001) at(100, 100) \"n\"\nanchor c0000001 -- a0000001");
+    ClassDiagramScene scene = layout(HIDDEN_A + "note (c0000001) at(100, 100) \"n\"\nanchor c0000001 -- a0000001");
 
     assertEquals(1, boxCount(scene));
     assertTrue(scene.attachLines.isEmpty());
@@ -35,7 +35,7 @@ class HiddenCompartmentNotesTest {
   /** A note which hangs on a hidden attribute and on a shown element stays, and only the line to the hidden one goes. */
   @Test
   void noteWithShownTargetStays() throws ClassDiagramParseException {
-    Scene scene = layout(HIDDEN_A + SHOWN_B + "note (c0000001) at(100, 100) \"n\"\n"
+    ClassDiagramScene scene = layout(HIDDEN_A + SHOWN_B + "note (c0000001) at(100, 100) \"n\"\n"
       + "anchor c0000001 -- a0000001\nanchor c0000001 -- b0000001");
 
     assertEquals(3, boxCount(scene));
@@ -46,7 +46,7 @@ class HiddenCompartmentNotesTest {
   /** A note which hangs on the hidden class itself is shown: the class is. */
   @Test
   void noteOnHiddenClassTargetIsShown() throws ClassDiagramParseException {
-    Scene scene = layout(HIDDEN_A + "note (c0000001) at(100, 100) \"n\"\nanchor c0000001 -- aaaaaaaa");
+    ClassDiagramScene scene = layout(HIDDEN_A + "note (c0000001) at(100, 100) \"n\"\nanchor c0000001 -- aaaaaaaa");
 
     assertEquals(2, boxCount(scene));
     assertEquals(1, scene.attachLines.size());
@@ -55,7 +55,7 @@ class HiddenCompartmentNotesTest {
   /** An attribute which is hidden on its own stays a target, as the line ". . ." which stands for it. */
   @Test
   void singleHiddenAttributeKeepsItsNote() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(10, 10) {\n  -x (a0000001) (hidden)\n}\n"
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(10, 10) {\n  -x (a0000001) (hidden)\n}\n"
       + "note (c0000001) at(100, 100) \"n\"\nanchor c0000001 -- a0000001");
 
     assertEquals(2, boxCount(scene));

@@ -1,7 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.render.FixedTextMeasurer;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.common.render.SceneLine;
 import classman.common.render.ScenePolyline;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;

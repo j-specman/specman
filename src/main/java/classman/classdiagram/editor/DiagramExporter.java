@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.classdiagram.render.SceneBitmap;
 import classman.classdiagram.render.SceneSvgWriter;
 

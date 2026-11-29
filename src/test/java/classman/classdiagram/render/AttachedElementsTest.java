@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import classman.common.render.ScenePolyline;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import org.junit.jupiter.api.Test;

@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import classman.common.render.AwtTextMeasurer;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
@@ -48,7 +49,7 @@ public final class DiagramRenderer {
   }
 
   /** @throws IllegalArgumentException if the model refers to a class, attribute or relation which it doesn't have */
-  public Scene layout(ClassDiagramModel_V001 model) {
+  public ClassDiagramScene layout(ClassDiagramModel_V001 model) {
     return new ClassDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes).layout(model);
   }
 

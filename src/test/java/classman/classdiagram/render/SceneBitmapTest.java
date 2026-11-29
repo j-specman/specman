@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import org.junit.jupiter.api.Test;
 
 import java.awt.image.BufferedImage;

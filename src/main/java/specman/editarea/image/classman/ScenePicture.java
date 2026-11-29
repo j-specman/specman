@@ -1,6 +1,6 @@
 package specman.editarea.image.classman;
 
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.classdiagram.render.SceneIcon;
 import classman.classdiagram.render.SceneSvgWriter;
 import classman.classdiagram.render.SvgFrame;

@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AnchorModel_V001;
@@ -8,7 +9,6 @@ import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 import classman.classdiagram.render.BoxGeometry;
-import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneElementArea;
 
@@ -105,8 +105,8 @@ class LineEndRepair {
    * {@link #reset}.
    * @param layout lays out the diagram again, which is needed once the lines have changed
    * @return the scene which shows the lines as they are now */
-  Scene apply(Scene scene, Supplier<Scene> layout) {
-    Scene result = scene;
+  ClassDiagramScene apply(ClassDiagramScene scene, Supplier<ClassDiagramScene> layout) {
+    ClassDiagramScene result = scene;
     if (eatWaypoints(result)) {
       result = layout.get();
     }
@@ -116,7 +116,7 @@ class LineEndRepair {
     return result;
   }
 
-  private boolean eatWaypoints(Scene scene) {
+  private boolean eatWaypoints(ClassDiagramScene scene) {
     boolean eaten = false;
     for (Map.Entry<AbstractRelationModel_V001, LineSnapshot> entry : startOfRelations.entrySet()) {
       AbstractRelationModel_V001 relation = entry.getKey();
@@ -135,7 +135,7 @@ class LineEndRepair {
     return eaten;
   }
 
-  private static List<Rectangle2D> areasOf(List<AbstractBoxModel_V001> boxes, Scene scene) {
+  private static List<Rectangle2D> areasOf(List<AbstractBoxModel_V001> boxes, ClassDiagramScene scene) {
     List<Rectangle2D> areas = new ArrayList<>();
     for (AbstractBoxModel_V001 box : boxes) {
       SceneElementArea area = scene.elementAreaOf(box);
@@ -150,7 +150,7 @@ class LineEndRepair {
     return areas.stream().anyMatch(area -> area.contains(waypoint.x, waypoint.y));
   }
 
-  private boolean repairEnds(Scene scene) {
+  private boolean repairEnds(ClassDiagramScene scene) {
     boolean changed = false;
     for (AbstractRelationModel_V001 relation : startOfRelations.keySet()) {
       changed |= repair(relation, scene);
@@ -161,7 +161,7 @@ class LineEndRepair {
     return changed;
   }
 
-  private boolean repair(AbstractRelationModel_V001 relation, Scene scene) {
+  private boolean repair(AbstractRelationModel_V001 relation, ClassDiagramScene scene) {
     SceneConnectionLine line = scene.relationLineOf(relation);
     if (line == null) {
       return false;
@@ -177,7 +177,7 @@ class LineEndRepair {
     return true;
   }
 
-  private boolean repair(AttachLineModel_V001 attachLine, Scene scene) {
+  private boolean repair(AttachLineModel_V001 attachLine, ClassDiagramScene scene) {
     SceneConnectionLine line = scene.attachLineOf(attachLine);
     if (line == null) {
       return false;
@@ -193,7 +193,7 @@ class LineEndRepair {
     return true;
   }
 
-  private AnchorModel_V001 repaired(AnchorModel_V001 anchor, Point2D neighbor, Scene scene) {
+  private AnchorModel_V001 repaired(AnchorModel_V001 anchor, Point2D neighbor, ClassDiagramScene scene) {
     if (anchor == null) {
       return null;
     }

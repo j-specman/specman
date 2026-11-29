@@ -1,7 +1,7 @@
 package headless.image.classman;
 
 import classman.common.render.DiagramStyle;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
 import org.junit.jupiter.api.Test;

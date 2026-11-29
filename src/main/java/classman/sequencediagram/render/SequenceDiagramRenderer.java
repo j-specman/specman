@@ -4,7 +4,7 @@ import classman.common.render.AwtTextMeasurer;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.classdiagram.render.ProblemScene;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;

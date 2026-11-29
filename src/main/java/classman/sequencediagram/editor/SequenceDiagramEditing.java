@@ -4,7 +4,7 @@ import classman.classdiagram.editor.ElementIds;
 import classman.classdiagram.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;

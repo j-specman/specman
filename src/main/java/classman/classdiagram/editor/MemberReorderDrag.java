@@ -1,9 +1,9 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
-import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.SceneTextArea;
 import classman.classdiagram.render.TextKind;
 
@@ -21,7 +21,7 @@ class MemberReorderDrag extends Drag {
   private final double startCenterY;
 
   /** @param startScene the diagram before the drag */
-  MemberReorderDrag(ClassModel_V001 owner, Compartment_V001 compartment, SceneTextArea row, Scene startScene,
+  MemberReorderDrag(ClassModel_V001 owner, Compartment_V001 compartment, SceneTextArea row, ClassDiagramScene startScene,
                     Point2D pressedAt) {
     this.members = owner.members(compartment);
     this.member = row.member;

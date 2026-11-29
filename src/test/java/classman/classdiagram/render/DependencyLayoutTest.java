@@ -21,14 +21,14 @@ class DependencyLayoutTest {
   private static final String A_LEFT = "class A (aaaaaaaa) at(0, 0) {\n  first\n  second (0a0a0a0a)\n}\n";
   private static final String B_RIGHT = "class B (bbbbbbbb) at(300, 0) {\n  other (0b0b0b0b)\n}\n";
 
-  private static ScenePolyline line(Scene scene) {
+  private static ScenePolyline line(ClassDiagramScene scene) {
     return scene.relationLines.get(0).line;
   }
 
   /** The line is dashed and has the arrowhead at the target: a polyline with three points, not dashed. */
   @Test
   void dashedLineWithArrowhead() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa)\nclass B (bbbbbbbb)\ndependency aaaaaaaa -> bbbbbbbb");
+    ClassDiagramScene scene = layout("class A (aaaaaaaa)\nclass B (bbbbbbbb)\ndependency aaaaaaaa -> bbbbbbbb");
 
     assertTrue(line(scene).dashed);
     List<AbstractSceneElement> decorations = scene.relationLines.get(0).decorations;
@@ -43,7 +43,7 @@ class DependencyLayoutTest {
   /** From an attribute the line leaves the box around the attribute text at the side facing the target. */
   @Test
   void startsAtAttributeSideFacingTheTarget() throws ClassDiagramParseException {
-    Scene scene = layout(A_LEFT + B_RIGHT + "dependency 0a0a0a0a -> bbbbbbbb");
+    ClassDiagramScene scene = layout(A_LEFT + B_RIGHT + "dependency 0a0a0a0a -> bbbbbbbb");
 
     Rectangle2D.Double attribute = scene.attachTargets.find("0a0a0a0a").box();
     assertEquals(attribute.getMaxX(), line(scene).xs[0], 1e-9);
@@ -55,7 +55,7 @@ class DependencyLayoutTest {
   /** Both ends can be attributes, and an end on the left of the other leaves at the other side of its text. */
   @Test
   void attributeToAttribute() throws ClassDiagramParseException {
-    Scene scene = layout(A_LEFT + B_RIGHT + "dependency 0b0b0b0b -> 0a0a0a0a");
+    ClassDiagramScene scene = layout(A_LEFT + B_RIGHT + "dependency 0b0b0b0b -> 0a0a0a0a");
 
     Rectangle2D.Double from = scene.attachTargets.find("0b0b0b0b").box();
     Rectangle2D.Double to = scene.attachTargets.find("0a0a0a0a").box();
@@ -66,7 +66,7 @@ class DependencyLayoutTest {
   /** A fixed end on an attribute is a point of the border of its text box. */
   @Test
   void routeAnchoredAtAttribute() throws ClassDiagramParseException {
-    Scene scene = layout(A_LEFT + B_RIGHT
+    ClassDiagramScene scene = layout(A_LEFT + B_RIGHT
       + "dependency 0a0a0a0a -> bbbbbbbb route 0a0a0a0a.top@3 (100, 200) bbbbbbbb.bottom@10");
 
     Rectangle2D.Double attribute = scene.attachTargets.find("0a0a0a0a").box();
@@ -101,7 +101,7 @@ class DependencyLayoutTest {
   /** The label of a dependency is placed like the label of any relation, and there are no multiplicities. */
   @Test
   void labelShown() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa)\nclass B (bbbbbbbb)\ndependency aaaaaaaa -> bbbbbbbb \"uses\"");
+    ClassDiagramScene scene = layout("class A (aaaaaaaa)\nclass B (bbbbbbbb)\ndependency aaaaaaaa -> bbbbbbbb \"uses\"");
 
     assertTrue(SceneTestHelper.texts(scene).contains("uses"));
     assertEquals(1, all(scene, SceneText.class).stream().filter(text -> text.text.equals("uses")).count());
@@ -110,7 +110,7 @@ class DependencyLayoutTest {
   /** An attribute which is hidden on its own: the line ends at the box of the line ". . .". */
   @Test
   void hiddenAttributeLeadsToMarker() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0) {\n  first\n  second (0a0a0a0a) (hidden)\n}\n" + B_RIGHT
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0) {\n  first\n  second (0a0a0a0a) (hidden)\n}\n" + B_RIGHT
       + "dependency 0a0a0a0a -> bbbbbbbb");
 
     Rectangle2D.Double marker = scene.attachTargets.find("0a0a0a0a").box();
@@ -123,8 +123,8 @@ class DependencyLayoutTest {
   @Test
   void hiddenCompartmentHidesDependency() throws ClassDiagramParseException {
     String hiddenA = "class A (aaaaaaaa) at(0, 0) hideattributes {\n  second (0a0a0a0a)\n}\n";
-    Scene fromHidden = layout(hiddenA + B_RIGHT + "dependency 0a0a0a0a -> bbbbbbbb");
-    Scene toHidden = layout(hiddenA + B_RIGHT + "dependency bbbbbbbb -> 0a0a0a0a");
+    ClassDiagramScene fromHidden = layout(hiddenA + B_RIGHT + "dependency 0a0a0a0a -> bbbbbbbb");
+    ClassDiagramScene toHidden = layout(hiddenA + B_RIGHT + "dependency bbbbbbbb -> 0a0a0a0a");
 
     assertTrue(fromHidden.relationLines.isEmpty());
     assertTrue(toHidden.relationLines.isEmpty());
@@ -134,7 +134,7 @@ class DependencyLayoutTest {
   /** Attributes and relations need no ID: hiding a compartment whose attributes have none doesn't hide relations without one. */
   @Test
   void relationsWithoutIdSurviveHiddenCompartment() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0) hideattributes {\n  plain\n}\n" + B_RIGHT
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0) hideattributes {\n  plain\n}\n" + B_RIGHT
       + "extends aaaaaaaa -> bbbbbbbb\ndependency aaaaaaaa -> bbbbbbbb");
 
     assertEquals(2, scene.relationLines.size());
@@ -144,7 +144,7 @@ class DependencyLayoutTest {
   @Test
   void noteOnHiddenDependencyHidden() throws ClassDiagramParseException {
     String hiddenA = "class A (aaaaaaaa) at(0, 0) hideattributes {\n  second (0a0a0a0a)\n}\n";
-    Scene scene = layout(hiddenA + B_RIGHT + "dependency (d0000001) 0a0a0a0a -> bbbbbbbb\n"
+    ClassDiagramScene scene = layout(hiddenA + B_RIGHT + "dependency (d0000001) 0a0a0a0a -> bbbbbbbb\n"
       + "note (c0000001) at(100, 100) \"n\"\nanchor c0000001 -- d0000001");
 
     assertEquals(2, scene.elementAreas.size());
@@ -154,7 +154,7 @@ class DependencyLayoutTest {
   /** A dependency to the class itself, whose attribute is hidden, is still drawn. */
   @Test
   void dependencyBetweenClassesNotHidden() throws ClassDiagramParseException {
-    Scene scene = layout("class A (aaaaaaaa) at(0, 0) hideattributes {\n  second (0a0a0a0a)\n}\n" + B_RIGHT
+    ClassDiagramScene scene = layout("class A (aaaaaaaa) at(0, 0) hideattributes {\n  second (0a0a0a0a)\n}\n" + B_RIGHT
       + "dependency aaaaaaaa -> bbbbbbbb");
 
     assertEquals(1, scene.relationLines.size());

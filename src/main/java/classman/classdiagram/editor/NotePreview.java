@@ -1,12 +1,13 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
+import classman.common.render.Scene;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.render.DiagramRenderer;
 import classman.classdiagram.render.NoteBoxLayouter;
-import classman.classdiagram.render.Scene;
 
 import java.awt.geom.Rectangle2D;
 
@@ -22,7 +23,7 @@ final class NotePreview {
    * its text is marked, which a real diagram never shows together: the frame stands for everything in the note. Here
    * both are shown, so that the user sees all marks next to the colors of the style. */
   static Scene scene(DiagramRenderer renderer, ElementStyleModel_V001 style, String changeSet) {
-    Scene laidOut = renderer.layout(of(style, changeSet));
+    ClassDiagramScene laidOut = renderer.layout(of(style, changeSet));
     if (changeSet == null) {
       return laidOut;
     }

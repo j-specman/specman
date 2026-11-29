@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import classman.common.render.SceneVectorImage;
 import classman.common.render.VectorImage;
 import classman.common.render.ChangeColors;

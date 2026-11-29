@@ -5,7 +5,7 @@ import classman.classdiagram.render.BoxGeometry;
 import classman.classdiagram.render.BoxLayout;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
-import classman.classdiagram.render.Scene;
+import classman.common.render.Scene;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.LifelineModel_V001;

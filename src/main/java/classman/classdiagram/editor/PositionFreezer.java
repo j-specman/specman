@@ -1,8 +1,8 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
-import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.SceneElementArea;
 
 import java.util.LinkedHashMap;
@@ -13,13 +13,13 @@ import java.util.Map;
  * stands where the layout puts it, depending on the other boxes without one: so on the first change all of them get
  * the position they have, and only the dragged box changes after that. Everything can be put back. */
 class PositionFreezer {
-  private final Scene startScene;
+  private final ClassDiagramScene startScene;
   private final List<AbstractBoxModel_V001> placedBoxes;
   private Map<AbstractBoxModel_V001, PositionModel_V001> positionsBefore;
 
   /** @param startScene the diagram as it is before the first change
    * @param placedBoxes the classes and notes of the diagram, which the layout stacks if they have no position */
-  PositionFreezer(Scene startScene, List<AbstractBoxModel_V001> placedBoxes) {
+  PositionFreezer(ClassDiagramScene startScene, List<AbstractBoxModel_V001> placedBoxes) {
     this.startScene = startScene;
     this.placedBoxes = placedBoxes;
   }

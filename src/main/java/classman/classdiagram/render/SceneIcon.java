@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.Scene;
 import javax.swing.Icon;
 import java.awt.Component;
 import java.awt.Graphics;

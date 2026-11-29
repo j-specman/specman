@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramScene;
+import classman.common.render.Scene;
 import classman.classdiagram.model.v001.AttributeModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
@@ -10,7 +12,6 @@ import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.model.v001.Visibility_V001;
 import classman.classdiagram.render.ClassBoxLayouter;
 import classman.classdiagram.render.DiagramRenderer;
-import classman.classdiagram.render.Scene;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -26,7 +27,7 @@ final class ClassPreview {
    * attributes are marked, which a real diagram never shows together: the frame stands for everything in the class.
    * Here both are shown, so that the user sees all marks next to the colors of the style. */
   static Scene scene(DiagramRenderer renderer, ElementStyleModel_V001 style, String changeSet, String stereotype) {
-    Scene laidOut = renderer.layout(of(style, changeSet, stereotype));
+    ClassDiagramScene laidOut = renderer.layout(of(style, changeSet, stereotype));
     if (changeSet == null) {
       return laidOut;
     }
