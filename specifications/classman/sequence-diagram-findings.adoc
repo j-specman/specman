@@ -1,0 +1,78 @@
+:toc:
+
+# Sequenzdiagramm-Spike: Ergebnisse
+
+*Stand: 2026-11-29, Ende des Spikes auf dem Branch `spike/sequence-diagram`. Diese Zusammenfassung ist für alle gedacht, die die beiden Diagrammarten später zu einem gemeinsamen Kern zusammenführen. Die chronologische Beschreibung mit allen Details und Regeln steht in `sequence-diagram-concept.adoc` (englisch); hier stehen nur die Ergebnisse und die Reihenfolge, in der man sie verwenden sollte.*
+
+## Was der Spike gebaut hat
+Eine zweite Diagrammart, `sequencediagram`, mit eigener Grammatik, eigenem Modell, Parser, Serializer, Layouter, Anzeige in Specman und einem minimalen Editor: Lebenslinie auswählen und verschieben, Nachricht oder Rückgabe zeichnen, Nachrichtentext bearbeiten, Lebenslinie oder Nachricht löschen. Dazu gehören die Änderungsmarkierungen (Änderungsmodus, Annehmen, Verwerfen, Zusammenführen). Der Code des Klassendiagramms wurde nur angefasst, um gemeinsame Teile herauszuziehen oder Klassen öffentlich zu machen. Alles Eigene der zweiten Art liegt im eigenen Baum `classman.sequence`.
+
+## Das Ergebnis in einem Absatz
+Die Nahtstellen liegen dort, wo man sie erwartet. Generisch oder nahezu generisch sind die *elementare Text- und Änderungsmarkierungs-Behandlung*, die *Scene-Primitive samt Painter*, die *Auflösung der Änderungsmarkierungen* und die *Host-Seite in Specman*. Ans Klassendiagramm gebunden sind die *Basisklassen der Elemente*, die *Scene mit ihren klassentypisierten Element-Areas*, die *Fassaden* (`DiagramRenderer`, `EditorHost`) und vor allem `DiagramEditing`. Option A (ein paralleles `SequenceDiagramEditing`) hat funktioniert: Der Klassen-Editor blieb unberührt, und was kopiert werden musste, steht weiter unten.
+
+## Schon geteilt (während des Spikes extrahiert)
+Diese Klassen gibt es nur einmal, beide Arten nutzen sie.
+
+[cols="2,3"]
+|===
+|Klasse |Was sie enthält
+
+|`SourceText_V001` |Ent- und Anführungszeichen von Strings, einfache Wörter, ID-Text, Schreiben von IDs, Änderungsmarken und Text-Änderungsmarken.
+|`SyntaxErrorCollector` |Sammeln der ANTLR-Fehler (früher `ClassDiagramSyntaxErrorCollector`).
+|`DiagramForm_V001` |Die Diagrammart einer Quelle, erkannt am ersten Wort.
+|`Arrowheads` |Die offene Pfeilspitze (war privat in `RelationDecorator`).
+|`LineMarks` |Dicke Linie unter einer hinzugefügten oder entfernten Zeile, Kreuz auf einer entfernten (war in `RelationMarkLayouter`).
+|`ColorMix` |Jetzt öffentlich.
+|`TextSlotResolver_V001` |Der formunabhängige Teil beim Annehmen und Verwerfen von Textmarkierungen.
+|`AbstractSourceRewriter_V001<M>` |„Quelle lesen, Modell ändern, nur bei Änderung zurückschreiben“. Die erste echte Basisklasse, die der Spike hervorgebracht hat.
+|`WindowPlacement.placeNear` |Platzierung eines Editor-Fensters neben seinem Besitzer.
+|`ClassmanAreaHost` |Basisklasse beider Host-Adapter in Specman: `sourceChanged`, `source`, `undo`, `redo`, `locale`, `trackedChangeSet`.
+|`ChangeModel_V001`, `TextChangeModel_V001`, `ChangeType_V001`, `ElementIds`, `TextTracking_V001`, `TextSlot_V001` |Unverändert wiederverwendet (teils öffentlich gemacht).
+|`DiagramCanvas`, `PointerListener`, `SelectionMarks`, `EditorIcons`, `DocumentChangeAdapter`, `FocusLostAdapter` |Öffentlich gemacht; sie waren schon generisch.
+|===
+
+Ganz ohne Änderung generisch: `SceneRectangle`, `SceneLine`, `ScenePolyline`, `SceneText`, `SceneGraphicsPainter`, `SvgFrame`, `TextMeasurer`, `TextFont`, `ChangePalette`, `ChangeColors`, `TextHighlighter`, `PointerAdapter`, `FramedScene`, `EditorTexts`, `DiagramExporter`.
+
+## Bewusst kopiert (Kandidaten zum Hochziehen)
+Jeder Eintrag existiert zweimal in derselben Form. Sie sind die Arbeitsliste des Umbaus; die zweite Kopie zeigt jeweils, was der gemeinsame Teil enthalten muss.
+
+[cols="2,2,3"]
+|===
+|Klassendiagramm |Sequenzdiagramm |Gemeinsamer Teil, wie der Spike ihn sieht
+
+|Regeln in `ClassDiagram_V001.g4` |`SequenceDiagram_V001.g4` |Grammatik-Kern: Diagrammname, `element`-Auswahl, `name`, `word`, `plainWord`, `wordOrString`, `changeMark`, `textChange`, `backupText`, Tokens für IDs, Zahlen, Namen, Strings, Kommentare. Der Diff der beiden Grammatiken ist der Kern. Offen: die nackte Multiplizität im Backup-Text (siehe unten).
+|`AbstractDiagramElementModel_V001` |`AbstractSequenceElementModel_V001` |Basisklasse mit ID, Änderungsmarke und `isRemoved()`. Die Klassen-Variante bringt zusätzlich den Style mit.
+|Undo-Buchhaltung, `publish()`, Drag-Ablauf in `DiagramEditing` |Dasselbe in `SequenceDiagramEditing` (etwa 40 Zeilen für Undo und Redo) |Basisklasse der Editing-Klassen: Laden, Quelle, Undo/Redo-Zähler, `reloadFromHost`, `publish` (serialisieren, neu layouten, zählen, melden). Diese Aufteilung hast du geplant.
+|`EditorHost` |`SequenceEditorHost` |Neutraler Teil: `sourceChanged`, `source`, `undo`, `redo`, `locale`, `trackedChangeSet`. Nur `renderer()` ist artspezifisch und liefert verschiedene Typen.
+|`TextSlots_V001` |`SequenceTextSlots_V001` |„Jeder Text des Diagramms, den ein Change-Set ändern kann.“
+|`ElementRemover_V001`, `VanishingElements_V001` |Entfernen verschwindender Elemente in `SequenceChangeResolver_V001` |Kaskade dessen, was mit einem entfernten Element verschwindet.
+|`ChangeResolver_V001`, `ChangeSetRenamer_V001`, `SourceMarks_V001` |`SequenceChangeResolver_V001`, `SequenceChangeSetRenamer_V001`, `SequenceSourceMarks_V001` |Die drei Einstiegspunkte der Änderungsmarkierungs-Behandlung; die Form ist identisch, nur die Traversierung unterscheidet sich.
+|`ElementDeleter_V001` |`SequenceElementDeleter_V001` |„Verschwindende Elemente markieren, hinzugefügte durch Annehmen eines Pseudo-Change-Sets entfernen.“
+|`ElementTextChanger_V001` |`MessageTextChanger_V001` |Text setzen, mit oder ohne Tracking.
+|`RelationMarkLayouter` |`MessageMarkLayouter` |„Markierungen einer beschrifteten Linie“: Änderungsmarke, Textänderung und die Zeilen des Textes.
+|`BoxDrag`, `PositionFreezer` |`LifelineDrag`, `LifelinePositionFreezer` |Ziehen eines Elements, mit Einfrieren der nicht platzierten Elemente.
+|`DiagramRenderer` |`SequenceDiagramRenderer` |Fassade: Änderungsfarben, Problemtitel, `render(source)`, `layout(model)`.
+|`ClassmanEditorHost` |`ClassmanSequenceEditorHost` |Nur die artspezifischen Methoden bleiben übrig; der Rest steht in `ClassmanAreaHost`.
+|===
+
+## Was das Teilen blockiert
+Das sind die Stellen, an denen ein Typ des Klassendiagramms an einer eigentlich generischen Position sitzt. Jede ist eine Entscheidung für den Umbau, kein Detail.
+
+. *Die beiden Element-Basisklassen haben keinen gemeinsamen Typ für `change`.* Deshalb gibt es Resolver, Remover, Deleter und Text-Slots doppelt: Eine Liste von Elementen lässt sich nicht von einem einzigen Algorithmus behandeln. Eine Basisklasse mit ID, `change` und `isRemoved()` löst das und ist der billigste erste Schritt.
+. *`Scene` trägt Teile des Klassendiagramms* (`relationLines`, `attachLines`, `attachTargets`), und `SceneElementArea.element` ist als `AbstractDiagramElementModel_V001` typisiert. Das Sequenzdiagramm bekommt deshalb ein eigenes `SequenceDiagramLayout` (Scene plus Areas mit Trefferprüfung). Möglichkeiten: formneutrale Element-Areas, oder eine Basis-Scene mit artspezifischen Unterklassen.
+. *`EditorHost.renderer()` liefert den reinen `DiagramRenderer` des Klassendiagramms.* Ein gemeinsames Host-Interface braucht entweder ein gemeinsames Renderer-Interface (`render`, `layout`) oder einen generischen Typparameter.
+. *Der Host in Specman verzweigt an drei Stellen nach der Art* (`ClassmanRenderer.renderScene`, `ClassmanSourceValidator`, `ClassmanImageEditArea.openDiagramEditor`, dazu `ClassmanSourceMarks`). Ein Register der Diagrammarten in Classman (Art: Parser, Validator, Renderer, Editor, Quell-Markierungen) würde dem Host einen einzigen Aufruf statt einer Weiche pro Art geben. Vorschlag: das Erste, was nach dem Spike gebaut wird.
+. *`StyleColors` und `FontLayouters` hängen von `ElementStyleModel_V001` ab.* Ein Sequenzelement hat keinen Style. Falls es einen bekommt, ist das Style-Modell ein Kandidat für den gemeinsamen Kern.
+. *Die Text-Änderungsmarke akzeptiert eine nackte Multiplizität* als Backup (`was(yellow, 5)`), weil der gemeinsame Writer sie nackt schreibt. Damit sickern die Multiplizitäten des Klassendiagramms in den gemeinsamen Teil. Der Kern sollte entweder „nackten Text“ kennen oder das Backup immer in Anführungszeichen schreiben.
+. *`StereotypeReferences_V001` und `ClassmanLinkResolver`:* Dass Stereotypen im Sequenzdiagramm nichts finden, ist richtig. Der Link-Resolver parst dagegen mit dem Klassen-Parser, deshalb werden `classman://`-Links auf eine Sequenzdiagramm-Datei als ungültig gemeldet. Ein gemeinsamer Kopf (ID, Name), der je Art gelesen wird, würde genügen.
+
+## Vorgeschlagene Reihenfolge nach dem Spike
+. *Packages symmetrisch ablegen.* Jede Diagrammart bekommt ein eigenes Package auf derselben Ebene: `classman.classdiagram` und `classman.sequencediagram` (und künftige Arten ebenso, immer `<art>diagram`). Darunter jeweils dieselbe Struktur: `model.v001` (mit `change` und `io`), `editor`, `render` und, wo es das gibt, `clipboard`. Die Grammatiken liegen genauso symmetrisch: `src/main/antlr4/classman/classdiagram/model/v001/ClassDiagram_V001.g4` neben `src/main/antlr4/classman/sequencediagram/model/v001/SequenceDiagram_V001.g4`. Das betrifft die heutigen Packages `classman.model`, `classman.editor`, `classman.render`, `classman.clipboard` (etwa 250 Dateien mit Tests) und das heutige `classman.sequence`. Zuerst ein rein mechanischer Umzug, einschließlich der geteilten Klassen und ohne Verhaltensänderung, als eigener Commit. Danach ziehen die geteilten Klassen in den folgenden Schritten nach `classman.common`.
+. Basisklasse der Elemente (ID, `change`, `isRemoved()`); danach Resolver, Remover, Deleter, Text-Slots und Renamer zusammenführen. Reines Refactoring, abgesichert durch die Round-Trip- und Änderungstests beider Arten.
+. Gemeinsames Host-Interface plus Register der Diagrammarten in Classman; die Weichen in Specman entfallen.
+. Basisklasse der Editing-Klassen (Laden, Undo/Redo, `publish`, Drag-Ablauf).
+. Formneutrale Element-Areas in `Scene`.
+. Grammatik-Kern aus dem Diff der beiden Grammatiken, mit entschiedener Multiplizitäts-Frage.
+
+## Vom Spike nicht abgedeckt
+Einfügen einer Nachricht an der y-Position des Loslassens (braucht die y-Werte der Pfeile im Layout-Ergebnis), Aktivierungsbalken (abgeleitetes Rendering), Fragmente, asynchrone Nachrichten, Selbstaufrufe, Y-Offsets der Ankerpunkte, Einfügen eines neuen leeren Sequenzdiagramms, verknüpfte `.cld`-Diagramme, Kopieren und Export aus dem Editor-Fenster, ein Nachrichtentext, der breiter ist als der Abstand seiner Lebenslinien, und alles zum Stand-alone-Modell (der Typ einer Lebenslinie als Verweis auf eine Klasse ist nur spezifiziert, nicht ausprobiert).
