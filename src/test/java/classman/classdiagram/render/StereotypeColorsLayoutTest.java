@@ -4,7 +4,6 @@ import classman.common.render.Scene;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
 import classman.common.render.ChangeColors;
-import classman.common.render.DiagramStyle;
 import classman.common.render.FixedTextMeasurer;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
@@ -75,7 +74,7 @@ class StereotypeColorsLayoutTest {
   void colorWhichConfigurationLeavesAtDefaultIsTheDefaultOfTheClass() throws ClassDiagramParseException {
     Scene scene = layout("class A at(0, 0) <<:Backgroundless>>");
 
-    assertEquals(DiagramStyle.CLASS_FILL, box(scene).fill);
+    assertEquals(ClassDiagramStyle.CLASS_FILL, box(scene).fill);
     assertEquals("#445566", box(scene).stroke);
     assertEquals(null, textNamed(scene, "A").fill);
   }
@@ -91,12 +90,12 @@ class StereotypeColorsLayoutTest {
 
   @Test
   void unknownConfigurationChangesNothing() throws ClassDiagramParseException {
-    assertEquals(DiagramStyle.CLASS_FILL, box(layout("class A at(0, 0) <<:Gone>>")).fill);
+    assertEquals(ClassDiagramStyle.CLASS_FILL, box(layout("class A at(0, 0) <<:Gone>>")).fill);
   }
 
   @Test
   void freeTextStereotypeChangesNothing() throws ClassDiagramParseException {
-    assertEquals(DiagramStyle.CLASS_FILL, box(layout("class A at(0, 0) <<All>>")).fill);
+    assertEquals(ClassDiagramStyle.CLASS_FILL, box(layout("class A at(0, 0) <<All>>")).fill);
   }
 
   @Test

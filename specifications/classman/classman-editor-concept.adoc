@@ -159,7 +159,7 @@ A dependency says that one element needs another: a dashed line with an open arr
 * *Planned:* a cut-off text ends with `...`, so the user sees that there is more. The field for typing an attribute is wrapped at the width of the box for now; it shows the whole text.
 
 ### Width of a Note
-* *Without `width=`* the note is as wide as its longest line, but at most `DiagramStyle.NOTE_MAX_AUTO_WIDTH` (240). A longer text is wrapped at that width and the note grows downwards instead of becoming an endless strip. Its text never wraps in the middle of a word, so the note is at least as wide as the longest word.
+* *Without `width=`* the note is as wide as its longest line, but at most `ClassDiagramStyle.NOTE_MAX_AUTO_WIDTH` (240). A longer text is wrapped at that width and the note grows downwards instead of becoming an endless strip. Its text never wraps in the middle of a word, so the note is at least as wide as the longest word.
 * *With `width=`* the text is wrapped at that width, whatever it is. A very wide note is the decision of the user, like a very narrow one.
 * *Changing the width* works like for a class: dragging the left or right side gives the note a width of its own, the opposite side stays, and a note which is stacked gets a position, so that all boxes stay where they are. The note can't be made narrower than its longest word. One drag is one undo step, Esc puts everything back, and the width is never marked as a change.
 * *Back to the automatic width:* the right mouse button on a note selects it and opens a menu with the one entry *Automatic width*, the same check item as in the menu of a class.
@@ -330,7 +330,7 @@ A selected relation shows where its missing texts would stand, as dashed rectang
 * While changes are tracked, the places are filled with the pale color of the change set, like the field is, as a reminder that the new text will be marked.
 * A label or multiplicity which a change set has removed (the empty text with a mark) counts as missing and gets a place again. While changes are tracked, a new text has the mark without an old text, see <<Marks of Texts>>.
 * The places belong to the selection, they are no part of the diagram: they are shown only while the relation is selected, can be clicked only then, and don't appear in the Aktogramm or in the PDF. A press or a double click on a place keeps the relation selected, like a press on a handle.
-* The size of a place comes from a sample text (`DiagramStyle.LABEL_PLACEHOLDER` and `MULTIPLICITY_PLACEHOLDER`), laid out like a real text, so that the real text stands where its place was.
+* The size of a place comes from a sample text (`ClassDiagramStyle.LABEL_PLACEHOLDER` and `MULTIPLICITY_PLACEHOLDER`), laid out like a real text, so that the real text stands where its place was.
 * The places lie beside the line, so a double click on the line itself still adds a waypoint.
 
 A relation which has no label or multiplicity yet and isn't selected has no area to double click.
@@ -783,6 +783,18 @@ The grammar is `ClassDiagram_V001.g4`, its header describes every rule. What the
 * Built: the keyword `interface`, `interface Runnable (aaaaaaaa) at(10, 20) <<Service>> {A=1}`: the head of a class and no body. In the model it is a `ClassModel_V001` with `kind = INTERFACE`, so selecting, moving, naming, change marks and relations work as for a class.
 * Built: the keyword `enum`, `enum Color (aaaaaaaa) at(10, 20) { RED [primary] GREEN }`: the head of a class and a body with the values. A value is an attribute without a type; the parser refuses a colon in it.
 * Built: methods are lines of the body of a class, an enum or an interface, told from the attributes by the parentheses behind their name: `+save(file: File, count) was(yellow, store) (0a0a0a0a) change(added, blue) : boolean was(yellow, void) [final] (hidden)`. The parts come in this order: visibility (with its mark), name, parameters, the text mark of the name, ID, element mark, return type (with its mark), infos, `(hidden)`. A parameter is a list entry like an info, with its own `change(...)` or `was(...)` behind it; a parameter with characters which the grammar doesn't know (`<`, `>`, a comma which isn't to separate) is in double quotes, so is a single parameter which would read as an ID or as `(hidden)`, and the name of a method called `change` or `was`. The attributes and methods of a body may come in any order, the model keeps two lists, and the serializer writes the attributes first. The words `hideattributes`, `hidemethods` and `showmethods` in the head say what is shown, see <<Methods>>.
+
+## Diagram Forms and Their Grammars
+Classman knows several forms of diagram (class diagram, sequence diagram, more to come), told by the first word of the source. Each form has its own grammar, `ClassDiagram_V001.g4`, `SequenceDiagram_V001.g4`, and each grammar is complete on its own. The names, strings, IDs, change marks and the punctuation are spelled the same way in all of them. That core is *deliberately repeated* in every grammar, not shared by an ANTLR `import`:
+
+* *A grammar is read by people and by AI agents.* It is delivered with Specman as the reference of the format, and an agent which writes a diagram has to understand it from one file. With an import it would have to find a second file and put the two together in its head, and the header of the grammar, which describes the format, would be split in two.
+* *A project uses few forms.* Even a big project draws only a small part of all the forms there are. What an agent needs to know for one form is that form's grammar and nothing else. A shared core makes every form depend on a file which is no form, and each new form makes the dependency web bigger.
+* *The core isn't a grammar.* Its rules refer to `word`, which lists the keywords of the form, so a shared file could only be read as part of an importing grammar. It would be a fragment, not something an agent can be given.
+* *The cost is small.* It is about 60 lines per grammar, written once when the form is created, and they hardly change.
+
+What the repetition costs is drift: a rule is changed in one grammar and forgotten in the other. `SharedGrammarCoreTest` takes that away. It reads all grammars under `src/main/antlr4/classman`, and for every rule and token on its list of shared ones it checks that all grammars which have it spell it the same way, comments and blanks aside. A form may leave out what it doesn't need, but what it has, it has like the others. If a rule should differ in one form, it is taken off the list in the test, which is a visible decision. A new form needs nothing but its grammar file, the test finds it by itself.
+
+If one day the delivery were done differently (for example one grammar file per project, put together from the forms it uses), the core could be shared by an import. Until then the repetition is the simpler thing for the readers of the grammars.
 
 ## Tests
 * Tool state and every operation on the model are plain logic and are tested without a window; the field and its keys are tested headless on the event dispatch thread.

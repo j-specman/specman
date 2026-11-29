@@ -2,7 +2,6 @@ package classman.classdiagram.render;
 
 import classman.common.render.SceneText;
 import classman.common.render.TextMeasurer;
-import classman.common.render.DiagramStyle;
 import classman.common.render.TextFont;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
@@ -62,10 +61,10 @@ public class RelationTextLayouter {
         boolean hasMultiplicities = relation instanceof AssociationRelationModel_V001;
         return placeAll(obstacles, path,
             placeholder(hasMultiplicities && isMissing(fromMultiplicity(relation).text),
-                DiagramStyle.MULTIPLICITY_PLACEHOLDER),
+                ClassDiagramStyle.MULTIPLICITY_PLACEHOLDER),
             placeholder(hasMultiplicities && isMissing(toMultiplicity(relation).text),
-                DiagramStyle.MULTIPLICITY_PLACEHOLDER),
-            placeholder(isMissing(relation.label), DiagramStyle.LABEL_PLACEHOLDER));
+                ClassDiagramStyle.MULTIPLICITY_PLACEHOLDER),
+            placeholder(isMissing(relation.label), ClassDiagramStyle.LABEL_PLACEHOLDER));
     }
 
     private static RelationText placeholder(boolean needed, String sampleText) {

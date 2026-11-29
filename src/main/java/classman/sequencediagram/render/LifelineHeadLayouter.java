@@ -16,8 +16,8 @@ import classman.sequencediagram.model.v001.LifelineModel_V001;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.common.render.DiagramStyle.CLASS_FILL;
-import static classman.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
+import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_FILL;
+import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.common.render.DiagramStyle.PADDING_Y;
 import static classman.common.render.DiagramStyle.STROKE;
 import static classman.common.render.DiagramStyle.VEILED_MARKED_TEXT;
@@ -25,8 +25,8 @@ import static classman.common.render.DiagramStyle.VEILED_STROKE;
 import static classman.common.render.DiagramStyle.VEILED_TEXT;
 import static classman.common.render.DiagramStyle.VEIL_SHARE;
 import static classman.common.render.DiagramStyle.WHITE;
-import static classman.sequencediagram.render.SequenceStyle.HEAD_PADDING_X;
-import static classman.sequencediagram.render.SequenceStyle.MIN_HEAD_WIDTH;
+import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_PADDING_X;
+import static classman.sequencediagram.render.SequenceDiagramStyle.MIN_HEAD_WIDTH;
 
 /**
  * Lays out the head of a lifeline: a box with the name, and below it the type, if there is one. An added or removed
@@ -65,7 +65,7 @@ final class LifelineHeadLayouter {
         if (lifeline.change != null) {
             elements.add(ChangeFrame.of(width, height, palette.strong(lifeline.change.changeSet)));
         }
-        elements.add(new SceneRectangle(0, 0, width, height, lifeline.isRemoved() ? veiledFill() : CLASS_FILL,
+        elements.add(new SceneRectangle(0, 0, width, height, lifeline.isRemoved() ? veiledFill() : HEAD_FILL,
             lifeline.isRemoved() ? VEILED_STROKE : STROKE));
         elements.addAll(backgrounds(lifeline, name, typeTexts));
         elements.add(name);
@@ -73,7 +73,7 @@ final class LifelineHeadLayouter {
         if (lifeline.isRemoved()) {
             elements.addAll(highlighter.strikes(List.of(name)));
         }
-        double outset = lifeline.change == null ? 0 : FRAME_STROKE_WIDTH / 2;
+        double outset = lifeline.change == null ? 0 : FRAME_REACH;
         return new BoxLayout(width, height, elements, outset);
     }
 
@@ -101,6 +101,6 @@ final class LifelineHeadLayouter {
     }
 
     private String veiledFill() {
-        return ColorMix.blend(CLASS_FILL, WHITE, VEIL_SHARE);
+        return ColorMix.blend(HEAD_FILL, WHITE, VEIL_SHARE);
     }
 }

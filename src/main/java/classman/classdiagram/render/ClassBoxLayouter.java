@@ -30,14 +30,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static classman.common.render.DiagramStyle.ATTRIBUTE_ATTACH_GAP;
-import static classman.common.render.DiagramStyle.CLASS_FILL;
-import static classman.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
-import static classman.common.render.DiagramStyle.MIN_BOX_WIDTH;
+import static classman.classdiagram.render.ClassDiagramStyle.ATTRIBUTE_ATTACH_GAP;
+import static classman.classdiagram.render.ClassDiagramStyle.CLASS_FILL;
+import static classman.common.render.DiagramStyle.FRAME_REACH;
+import static classman.classdiagram.render.ClassDiagramStyle.MIN_BOX_WIDTH;
 import static classman.common.render.DiagramStyle.PADDING_X;
 import static classman.common.render.DiagramStyle.PADDING_Y;
 import static classman.common.render.DiagramStyle.HIGHLIGHT_MARGIN;
-import static classman.common.render.DiagramStyle.STEREOTYPE_ICON_GAP;
+import static classman.classdiagram.render.ClassDiagramStyle.STEREOTYPE_ICON_GAP;
 import static classman.common.render.DiagramStyle.STRIKE_COLOR;
 import static classman.common.render.DiagramStyle.STRIKE_WIDTH;
 import static classman.common.render.DiagramStyle.STROKE;
@@ -161,7 +161,7 @@ public class ClassBoxLayouter {
                 new Rectangle2D.Double(iconElement.x, iconElement.y, iconElement.width, iconElement.height));
         }
         textAreas.put(TextKind.CLASS_NAME, new Rectangle2D.Double(PADDING_X, nameTop, contentWidth, nameBottom - nameTop));
-        return new ClassBoxLayout(width, y, all, memberAreas, change == null ? 0 : FRAME_STROKE_WIDTH / 2, textAreas,
+        return new ClassBoxLayout(width, y, all, memberAreas, change == null ? 0 : FRAME_REACH, textAreas,
             new MemberLineAreas(TextKind.ATTRIBUTE_LINE, attributeLineAreas),
             new MemberLineAreas(TextKind.METHOD_LINE, methodLineAreas), new TaggedValueAreas(taggedAreas));
     }

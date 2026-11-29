@@ -18,12 +18,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
-import static classman.common.render.DiagramStyle.MIN_BOX_WIDTH;
-import static classman.common.render.DiagramStyle.NOTE_FILL;
-import static classman.common.render.DiagramStyle.NOTE_FOLD;
-import static classman.common.render.DiagramStyle.NOTE_MAX_AUTO_WIDTH;
-import static classman.common.render.DiagramStyle.NOTE_RIGHT_PADDING;
+import static classman.classdiagram.render.ClassDiagramStyle.MIN_BOX_WIDTH;
+import static classman.classdiagram.render.ClassDiagramStyle.NOTE_FILL;
+import static classman.classdiagram.render.ClassDiagramStyle.NOTE_FOLD;
+import static classman.classdiagram.render.ClassDiagramStyle.NOTE_MAX_AUTO_WIDTH;
+import static classman.classdiagram.render.ClassDiagramStyle.NOTE_RIGHT_PADDING;
 import static classman.common.render.DiagramStyle.PADDING_X;
 import static classman.common.render.DiagramStyle.PADDING_Y;
 import static classman.common.render.DiagramStyle.STROKE;
@@ -93,7 +94,7 @@ public class NoteBoxLayouter {
         }
         Map<TextKind, Rectangle2D.Double> textAreas = Map.of(TextKind.NOTE_TEXT,
             new Rectangle2D.Double(PADDING_X, PADDING_Y, contentWidth, height - 2 * PADDING_Y));
-        return new ClassBoxLayout(width, height, elements, Map.of(), change == null ? 0 : FRAME_STROKE_WIDTH / 2, textAreas);
+        return new ClassBoxLayout(width, height, elements, Map.of(), change == null ? 0 : FRAME_REACH, textAreas);
     }
 
     /** The frame of an added or removed note, in the strong color of its change set. */

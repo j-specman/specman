@@ -45,7 +45,7 @@ class ChangeMarkTest {
     assertEquals(YELLOW, rectangles.get(0).stroke);
     assertEquals(DiagramStyle.FRAME_STROKE_WIDTH, rectangles.get(0).strokeWidth);
     assertEquals(null, rectangles.get(0).fill);
-    assertEquals(DiagramStyle.CLASS_FILL, rectangles.get(1).fill);
+    assertEquals(ClassDiagramStyle.CLASS_FILL, rectangles.get(1).fill);
     assertEquals(-HALF_FRAME, scene.x);
     assertEquals(-HALF_FRAME, scene.y);
     assertEquals(rectangles.get(1).width + 2 * HALF_FRAME, scene.width);
@@ -55,7 +55,7 @@ class ChangeMarkTest {
   @Test
   void removedClassVeiled() throws ClassDiagramParseException {
     Scene scene = layout("class Aa (aaaaaaaa) change(removed, yellow) at(0, 0)");
-    assertNotEquals(DiagramStyle.CLASS_FILL, all(scene, SceneRectangle.class).get(1).fill);
+    assertNotEquals(ClassDiagramStyle.CLASS_FILL, all(scene, SceneRectangle.class).get(1).fill);
     SceneText name = SceneTestHelper.textNamed(scene, "Aa");
     assertEquals(DiagramStyle.VEILED_MARKED_TEXT, name.fill);
     SceneLine strike = strikes(scene).get(0);

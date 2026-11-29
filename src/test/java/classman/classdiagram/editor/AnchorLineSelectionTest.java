@@ -4,7 +4,7 @@ import classman.classdiagram.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
-import classman.common.render.DiagramStyle;
+import classman.classdiagram.render.ClassDiagramStyle;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
@@ -61,7 +61,7 @@ class AnchorLineSelectionTest {
     assertNull(editing.selectedNote());
     assertNull(editing.selectedArea());
     assertEquals(2, editing.selectedHandles().size());
-    assertEquals(DiagramStyle.SELECTED_LINE_WIDTH, editing.scene().attachLines.get(0).line.strokeWidth);
+    assertEquals(ClassDiagramStyle.SELECTED_LINE_WIDTH, editing.scene().attachLines.get(0).line.strokeWidth);
   }
 
   /** A double click on the selected line adds a waypoint, on the waypoint it takes it away: the line is straight again. */

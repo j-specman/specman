@@ -33,11 +33,11 @@ public class SequenceDiagramLayout {
     }
 
     /** @return true if the head of the lifeline is closer to the head of another lifeline of this layout than
-     * {@link SequenceStyle#MIN_HEAD_DISTANCE}, which also holds for heads which overlap. Heads which are just that far
+     * {@link SequenceDiagramStyle#MIN_HEAD_DISTANCE}, which also holds for heads which overlap. Heads which are just that far
      * apart are fine. */
     public boolean isTooCloseToAnother(LifelineModel_V001 lifeline) {
         Rectangle2D.Double head = areaOf(lifeline).head;
-        double room = SequenceStyle.MIN_HEAD_DISTANCE;
+        double room = SequenceDiagramStyle.MIN_HEAD_DISTANCE;
         Rectangle2D.Double withRoom = new Rectangle2D.Double(head.x - room, head.y - room, head.width + 2 * room,
             head.height + 2 * room);
         for (LifelineArea other : lifelineAreas) {

@@ -1,6 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.common.render.DiagramStyle;
+import classman.classdiagram.render.ClassDiagramStyle;
 import classman.classdiagram.render.StereotypeLook;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,7 @@ class StandardColorsTest {
   void classWithoutConfigurationHasTheColorsOfTheClass() {
     StandardColors colors = StandardColors.forClass(null);
 
-    assertEquals(DiagramStyle.CLASS_FILL, colors.fill);
+    assertEquals(ClassDiagramStyle.CLASS_FILL, colors.fill);
     assertEquals(DiagramStyle.TEXT_COLOR, colors.text);
     assertEquals(DiagramStyle.STROKE, colors.line);
   }
@@ -33,14 +34,14 @@ class StandardColorsTest {
   void configurationLeavesColorsAtTheDefaultOfTheClass() {
     StandardColors colors = StandardColors.forClass(new StereotypeLook("x", null).withColors(null, "#445566", null));
 
-    assertEquals(DiagramStyle.CLASS_FILL, colors.fill);
+    assertEquals(ClassDiagramStyle.CLASS_FILL, colors.fill);
     assertEquals(DiagramStyle.TEXT_COLOR, colors.text);
     assertEquals("#445566", colors.line);
   }
 
   @Test
   void noteAndRelationHaveTheirOwn() {
-    assertEquals(DiagramStyle.NOTE_FILL, StandardColors.NOTE.fill);
+    assertEquals(ClassDiagramStyle.NOTE_FILL, StandardColors.NOTE.fill);
     assertNull(StandardColors.RELATION.fill);
     assertEquals(DiagramStyle.STROKE, StandardColors.RELATION.line);
   }

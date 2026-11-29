@@ -1,7 +1,12 @@
 package classman.sequencediagram.render;
 
-/** The measures of a sequence diagram. Colors and paddings which the forms share are in DiagramStyle. */
-final class SequenceStyle {
+import static classman.common.render.DiagramStyle.FRAME_REACH;
+
+/** The measures and colors which only the sequence diagram needs. What every form shares is in DiagramStyle. */
+final class SequenceDiagramStyle {
+    /** The fill of a lifeline head. It is the same color as the fill of a class, which a lifeline stands for, but it is
+     * the choice of this form. */
+    static final String HEAD_FILL = "#f2e9c4";
     /** The width of a lifeline head which has short texts. */
     static final double MIN_HEAD_WIDTH = 80;
     /** The space between the text of a head and its left and right border. */
@@ -21,9 +26,9 @@ final class SequenceStyle {
     static final double EMPTY_TEXT_WIDTH = 80;
 
     /** The least space between the heads of two lifelines, so that the frames of two added or removed ones, which reach
-     * 6 units out of the head each, don't overlap. */
-    static final double MIN_HEAD_DISTANCE = 12;
+     * out of the head each, don't overlap. */
+    static final double MIN_HEAD_DISTANCE = 2 * FRAME_REACH;
 
-    private SequenceStyle() {
+    private SequenceDiagramStyle() {
     }
 }

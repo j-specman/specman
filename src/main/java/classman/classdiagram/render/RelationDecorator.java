@@ -13,10 +13,10 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.common.render.DiagramStyle.DIAMOND_HALF_WIDTH;
-import static classman.common.render.DiagramStyle.DIAMOND_LENGTH;
-import static classman.common.render.DiagramStyle.TRIANGLE_HALF_WIDTH;
-import static classman.common.render.DiagramStyle.TRIANGLE_LENGTH;
+import static classman.classdiagram.render.ClassDiagramStyle.DIAMOND_HALF_WIDTH;
+import static classman.classdiagram.render.ClassDiagramStyle.DIAMOND_LENGTH;
+import static classman.classdiagram.render.ClassDiagramStyle.TRIANGLE_HALF_WIDTH;
+import static classman.classdiagram.render.ClassDiagramStyle.TRIANGLE_LENGTH;
 import static classman.common.render.DiagramStyle.WHITE;
 import static classman.common.render.Arrowheads.along;
 

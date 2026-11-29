@@ -14,7 +14,7 @@ import java.util.List;
 
 import static classman.common.render.DiagramStyle.PADDING_X;
 import static classman.common.render.DiagramStyle.PADDING_Y;
-import static classman.common.render.DiagramStyle.STACK_GAP;
+import static classman.classdiagram.render.ClassDiagramStyle.STACK_GAP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -40,7 +40,7 @@ class ClassDiagramLayouterTest {
   /** A very short class is still as wide as the minimum width. */
   @Test
   void minimumClassWidth() throws ClassDiagramParseException {
-    assertEquals(DiagramStyle.MIN_BOX_WIDTH, all(layout("class A"), SceneRectangle.class).get(0).width);
+    assertEquals(ClassDiagramStyle.MIN_BOX_WIDTH, all(layout("class A"), SceneRectangle.class).get(0).width);
   }
 
   /** The height is the lines of header and attributes plus the paddings. A class without attributes has one blank attribute line. */
@@ -130,7 +130,7 @@ class ClassDiagramLayouterTest {
   @Test
   void boxFollowsContent() throws ClassDiagramParseException {
     assertEquals(8 * CHAR + 2 * PADDING_X, all(layout("class A { \"xx yy zz\" }"), SceneRectangle.class).get(0).width);
-    assertEquals(DiagramStyle.MIN_BOX_WIDTH, all(layout("class A { xx }"), SceneRectangle.class).get(0).width);
+    assertEquals(ClassDiagramStyle.MIN_BOX_WIDTH, all(layout("class A { xx }"), SceneRectangle.class).get(0).width);
   }
 
   /** A stereotype and the tagged values are cut off like attributes, not wrapped. */
@@ -205,9 +205,9 @@ class ClassDiagramLayouterTest {
     Scene scene = layout("note at(0, 0) width=120 \"aa bb cc dd\"");
     assertEquals(List.of("aa bb cc", "dd"), texts(scene));
     ScenePolygon outline = all(scene, ScenePolygon.class).get(0);
-    assertEquals(DiagramStyle.NOTE_FILL, outline.fill);
+    assertEquals(ClassDiagramStyle.NOTE_FILL, outline.fill);
     assertEquals(120, outline.xs[2]);
-    assertEquals(DiagramStyle.NOTE_FOLD, outline.ys[2]);
+    assertEquals(ClassDiagramStyle.NOTE_FOLD, outline.ys[2]);
     assertEquals(2 * PADDING_Y + 2 * LINE, outline.ys[3]);
   }
 
@@ -217,9 +217,9 @@ class ClassDiagramLayouterTest {
     Scene scene = layout("note at(0, 0) \"abc\\nabcdefgh\"");
     assertEquals(List.of("abc", "abcdefgh"), texts(scene));
     double width = all(scene, ScenePolygon.class).get(0).xs[2];
-    assertEquals(8 * CHAR + PADDING_X + DiagramStyle.NOTE_RIGHT_PADDING, width);
+    assertEquals(8 * CHAR + PADDING_X + ClassDiagramStyle.NOTE_RIGHT_PADDING, width);
     SceneText longest = textNamed(scene, "abcdefgh");
-    assertTrue(longest.left() + longest.width <= width - DiagramStyle.NOTE_FOLD);
+    assertTrue(longest.left() + longest.width <= width - ClassDiagramStyle.NOTE_FOLD);
   }
 
   /** A note without width wraps its text when it would be wider than the maximum. */

@@ -1,12 +1,13 @@
 package classman.classdiagram.editor;
 
 import classman.common.render.DiagramStyle;
+import classman.classdiagram.render.ClassDiagramStyle;
 import classman.classdiagram.render.StereotypeLook;
 
 /** The colors which an element has without a color of its own: what the style dialog shows for "default". A class whose
  * stereotype refers to a configuration of the host has the colors of the configuration where it has some. */
 final class StandardColors {
-  static final StandardColors NOTE = new StandardColors(DiagramStyle.NOTE_FILL, DiagramStyle.TEXT_COLOR,
+  static final StandardColors NOTE = new StandardColors(ClassDiagramStyle.NOTE_FILL, DiagramStyle.TEXT_COLOR,
     DiagramStyle.STROKE);
   static final StandardColors RELATION = new StandardColors(null, DiagramStyle.TEXT_COLOR, DiagramStyle.STROKE);
 
@@ -25,10 +26,10 @@ final class StandardColors {
    * class has no such stereotype */
   static StandardColors forClass(StereotypeLook look) {
     if (look == null) {
-      return new StandardColors(DiagramStyle.CLASS_FILL, DiagramStyle.TEXT_COLOR, DiagramStyle.STROKE);
+      return new StandardColors(ClassDiagramStyle.CLASS_FILL, DiagramStyle.TEXT_COLOR, DiagramStyle.STROKE);
     }
     return new StandardColors(
-      look.background != null ? look.background : DiagramStyle.CLASS_FILL,
+      look.background != null ? look.background : ClassDiagramStyle.CLASS_FILL,
       look.foreground != null ? look.foreground : DiagramStyle.TEXT_COLOR,
       look.border != null ? look.border : DiagramStyle.STROKE);
   }

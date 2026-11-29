@@ -19,8 +19,8 @@ import java.util.List;
 
 import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
-import static classman.sequencediagram.render.SequenceStyle.EMPTY_TEXT_WIDTH;
-import static classman.sequencediagram.render.SequenceStyle.TEXT_ARROW_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.EMPTY_TEXT_WIDTH;
+import static classman.sequencediagram.render.SequenceDiagramStyle.TEXT_ARROW_GAP;
 
 /** Lays out a message or a return: the arrow between two lifelines with its text above it. A return is dashed. */
 final class MessageLayouter {

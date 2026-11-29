@@ -18,9 +18,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static classman.sequencediagram.render.SequenceStyle.FIRST_MESSAGE_GAP;
-import static classman.sequencediagram.render.SequenceStyle.LIFELINE_TAIL;
-import static classman.sequencediagram.render.SequenceStyle.MESSAGE_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.FIRST_MESSAGE_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.LIFELINE_TAIL;
+import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
 
 /**
  * Turns a sequence diagram model into a scene. The lifelines stand side by side with their heads at the top and a

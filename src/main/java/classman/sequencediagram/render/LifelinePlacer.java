@@ -6,7 +6,7 @@ import classman.sequencediagram.model.v001.LifelineModel_V001;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import static classman.sequencediagram.render.SequenceStyle.LIFELINE_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.LIFELINE_GAP;
 
 /** Decides where the lifelines stand: at their position if they have one, else right of the previous one. */
 final class LifelinePlacer {

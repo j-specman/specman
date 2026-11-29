@@ -6,7 +6,6 @@ import classman.common.render.SceneText;
 import classman.common.render.SceneVectorImage;
 import classman.common.render.VectorImage;
 import classman.common.render.ChangeColors;
-import classman.common.render.DiagramStyle;
 import classman.common.render.FixedTextMeasurer;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
@@ -67,7 +66,7 @@ class StereotypeIconLayoutTest {
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     assertTrue(second.y > first.y);
-    assertEquals(first.left() + first.width + DiagramStyle.STEREOTYPE_ICON_GAP, icon.x, 0.01);
+    assertEquals(first.left() + first.width + ClassDiagramStyle.STEREOTYPE_ICON_GAP, icon.x, 0.01);
     assertTrue(icon.y <= first.y && first.y <= icon.y + icon.height);
     assertTrue(icon.y + icon.height <= second.y - MEASURER.ascent() + 0.01);
   }

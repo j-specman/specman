@@ -37,7 +37,7 @@ import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import classman.classdiagram.render.AttachTarget;
-import classman.common.render.DiagramStyle;
+import classman.classdiagram.render.ClassDiagramStyle;
 import classman.classdiagram.render.SceneAttachLine;
 import classman.classdiagram.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneRelationLine;
@@ -126,11 +126,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     ClassDiagramScene shown = scene;
     SceneConnectionLine selectedLine = selectedLine();
     if (selectedLine != null) {
-      shown = shown.withStrokeWidth(selectedLine, DiagramStyle.SELECTED_LINE_WIDTH);
+      shown = shown.withStrokeWidth(selectedLine, ClassDiagramStyle.SELECTED_LINE_WIDTH);
     }
     SceneConnectionLine targetLine = drawing != null ? drawing.targetLine() : null;
     if (targetLine != null && targetLine != selectedLine) {
-      shown = shown.withStrokeWidth(targetLine, DiagramStyle.SELECTED_LINE_WIDTH);
+      shown = shown.withStrokeWidth(targetLine, ClassDiagramStyle.SELECTED_LINE_WIDTH);
     }
     return shown;
   }
@@ -1686,7 +1686,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     discardPendingParts();
     box.id = newId();
     box.position = new PositionModel_V001(Math.max(0, x), Math.max(0, y));
-    box.width = DiagramStyle.NEW_BOX_WIDTH;
+    box.width = ClassDiagramStyle.NEW_BOX_WIDTH;
     markAsAdded(box);
     model.elements.add(box);
     select(box);

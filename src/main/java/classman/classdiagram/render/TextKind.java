@@ -1,6 +1,5 @@
 package classman.classdiagram.render;
 
-import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.Compartment_V001;
 
 /** The kinds of text which the editor lets the user change in place, and how each is drawn and typed. */
@@ -11,9 +10,9 @@ public enum TextKind {
     /** One tagged value, typed as KEY=value without the braces, which the diagram draws around it. Empty deletes it. */
     TAGGED_VALUE(false, true, false, true, 120, 0, "{", "}"),
     NOTE_TEXT(false, false, true, false, 120, 0),
-    RELATION_LABEL(false, false, false, true, 80, DiagramStyle.TEXT_HIT_PADDING),
-    FROM_MULTIPLICITY(false, false, false, true, 40, DiagramStyle.TEXT_HIT_PADDING),
-    TO_MULTIPLICITY(false, false, false, true, 40, DiagramStyle.TEXT_HIT_PADDING),
+    RELATION_LABEL(false, false, false, true, 80, ClassDiagramStyle.TEXT_HIT_PADDING),
+    FROM_MULTIPLICITY(false, false, false, true, 40, ClassDiagramStyle.TEXT_HIT_PADDING),
+    TO_MULTIPLICITY(false, false, false, true, 40, ClassDiagramStyle.TEXT_HIT_PADDING),
     /** A whole line of an attribute, like +name : type [info]. The empty text deletes the attribute. */
     ATTRIBUTE_LINE(false, false, true, true, 120, 0),
     /** A whole line of a method, like +name(parameter) : type [info]. The empty text deletes the method. */

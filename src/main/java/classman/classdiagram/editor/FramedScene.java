@@ -20,7 +20,7 @@ final class FramedScene {
     List<AbstractSceneElement> elements = new ArrayList<>();
     elements.add(frameAtOrigin.translated(area.x, area.y));
     elements.addAll(laidOut.elements);
-    double reach = DiagramStyle.FRAME_STROKE_WIDTH / 2;
+    double reach = DiagramStyle.FRAME_REACH;
     return new Scene(elements, laidOut.x - reach, laidOut.y - reach, laidOut.width + 2 * reach,
       laidOut.height + 2 * reach);
   }

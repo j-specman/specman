@@ -2,7 +2,6 @@ package classman.classdiagram.render;
 
 import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
-import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
@@ -24,7 +23,7 @@ class ClassFillAndHiddenAttributesTest {
   @Test
   void ownFill() throws ClassDiagramParseException {
     ClassDiagramScene scene = layout("class A (aaaaaaaa)\nclass B (bbbbbbbb) style(fill=\"#cce5ff\")");
-    assertEquals(DiagramStyle.CLASS_FILL, all(scene, SceneRectangle.class).get(0).fill);
+    assertEquals(ClassDiagramStyle.CLASS_FILL, all(scene, SceneRectangle.class).get(0).fill);
     assertEquals("#cce5ff", all(scene, SceneRectangle.class).get(1).fill);
   }
 
