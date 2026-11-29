@@ -1,5 +1,7 @@
 package specman.editarea.image.classman;
 
+import classman.common.editor.EditorHost;
+
 import java.util.Locale;
 
 import static specman.ChangeSet.changeset;
@@ -8,33 +10,39 @@ import static specman.Specman.editor;
 /** What every Classman diagram editor gets from Specman, whatever the form of the diagram: it reports its source to
  * the edit area, which records it as an undoable edit, asks Specman's history for undo and redo, and tells which
  * change set it tracks. */
-abstract class ClassmanAreaHost {
+public class ClassmanAreaHost implements EditorHost {
   private final ClassmanImageEditArea area;
 
-  ClassmanAreaHost(ClassmanImageEditArea area) {
+  public ClassmanAreaHost(ClassmanImageEditArea area) {
     this.area = area;
   }
 
+  @Override
   public void sourceChanged(String source) {
     area.changeSource(source);
   }
 
+  @Override
   public String source() {
     return area.getSource();
   }
 
+  @Override
   public void undo() {
     editor().getUndoManager().undo();
   }
 
+  @Override
   public void redo() {
     editor().getUndoManager().redo();
   }
 
+  @Override
   public String trackedChangeSet() {
     return editor().aenderungenVerfolgen() ? changeset().name : null;
   }
 
+  @Override
   public Locale locale() {
     return Locale.getDefault();
   }

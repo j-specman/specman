@@ -132,7 +132,7 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   @Override
   protected Picture pictureOf(String source) {
     String problem = target.placeholderProblem();
-    return problem != null ? new ScenePicture(ClassmanRenderer.renderLinkPlaceholder(target.link(), problem))
+    return problem != null ? new ScenePicture(ClassmanForms.forms().linkPlaceholder(target.link(), problem))
       : super.pictureOf(source);
   }
 

@@ -4,7 +4,8 @@ import classman.classdiagram.editor.DiagramEditing;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import org.junit.jupiter.api.Test;
 import specman.ChangeSet;
-import specman.editarea.image.classman.ClassmanEditorHost;
+import specman.editarea.image.classman.ClassmanAreaHost;
+import specman.editarea.image.classman.ClassmanForms;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 
 import java.awt.geom.Point2D;
@@ -146,6 +147,6 @@ class ClassmanEditorSessionTest extends AbstractClassmanTest {
   }
 
   private static DiagramEditing editorOn(ClassmanImageEditArea diagram) throws ClassDiagramParseException {
-    return new DiagramEditing(diagram.getSource(), new ClassmanEditorHost(diagram));
+    return new DiagramEditing(diagram.getSource(), ClassmanForms.forms().classDiagram.editorHost(new ClassmanAreaHost(diagram)));
   }
 }

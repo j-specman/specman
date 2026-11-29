@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import specman.ChangeSet;
 import specman.editarea.EditContainer;
 import specman.editarea.image.classman.ClassmanImageEditArea;
-import specman.editarea.image.classman.ClassmanRenderer;
+import specman.editarea.image.classman.ClassmanForms;
 import specman.metatag.generic.GenericMetaTag;
 import specman.metatag.generic.config.MetaTagConfig;
 import specman.metatag.generic.config.MetaTagConfigsEditor;
@@ -264,7 +264,7 @@ class ClassmanMetaTagConfigTest extends AbstractClassmanTest {
     specman.setMetaTagConfigs(List.of(new MetaTagConfig("Domain", "Domain Value", null, new Color(0x11, 0x22, 0x33),
       null, new Color(1, 2, 3, 128), true)));
 
-    Scene scene = ClassmanRenderer.renderScene(USING_DOMAIN);
+    Scene scene = ClassmanForms.forms().render(USING_DOMAIN);
 
     SceneRectangle box = scene.elements.stream().filter(element -> element instanceof SceneRectangle)
       .map(element -> (SceneRectangle) element).findFirst().orElseThrow();

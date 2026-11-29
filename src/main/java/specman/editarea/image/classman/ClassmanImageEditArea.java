@@ -2,12 +2,7 @@ package specman.editarea.image.classman;
 
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
-import classman.classdiagram.editor.ClassDiagramEditorWindow;
 import classman.classdiagram.model.v001.change.StereotypeReferences_V001;
-import classman.classdiagram.model.v001.io.ClassDiagramParseException;
-import classman.classdiagram.model.v001.io.DiagramForm_V001;
-import classman.sequencediagram.editor.SequenceDiagramEditorWindow;
-import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
 import specman.ChangeSet;
@@ -29,6 +24,7 @@ import java.util.Set;
 
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
+import static specman.editarea.image.classman.ClassmanForms.forms;
 import static specman.graphics.Styles.BACKGROUND_COLOR_STANDARD;
 
 /** An edit area showing a Classman class diagram, painted with Graphics2D so it stays sharp at any zoom level; the PDF
@@ -105,7 +101,7 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   protected Picture pictureOf(String source) {
-    return new ScenePicture(ClassmanRenderer.renderScene(source));
+    return new ScenePicture(forms().render(source));
   }
 
   /** The diagram as source for pasting into Specman, and as picture for everything else. */
@@ -128,18 +124,7 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   /** @return false if the source can't be drawn, so the editor didn't open */
   private boolean openDiagramEditor() {
-    try {
-      switch (DiagramForm_V001.of(getSource())) {
-        case CLASS_DIAGRAM -> new ClassDiagramEditorWindow(this, getSource(), new ClassmanEditorHost(this))
-          .setVisible(true);
-        case SEQUENCE_DIAGRAM -> new SequenceDiagramEditorWindow(this, getSource(),
-          new ClassmanSequenceEditorHost(this)).setVisible(true);
-      }
-      return true;
-    }
-    catch (ClassDiagramParseException | SequenceDiagramParseException | IllegalArgumentException problem) {
-      return false;
-    }
+    return forms().openEditor(this, getSource(), new ClassmanAreaHost(this));
   }
 
   /** For a diagram which has just been inserted empty: opens the diagram editor right away. The relayout which the
@@ -171,25 +156,25 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   public int aenderungenUebernehmen() {
-    int changes = changeSourceUDBL(ClassmanSourceMarks.accepted(getSource(), changeset().name));
+    int changes = changeSourceUDBL(forms().accepted(getSource(), changeset().name));
     return changes + super.aenderungenUebernehmen();
   }
 
   @Override
   public int aenderungenVerwerfen() {
-    int changes = changeSourceUDBL(ClassmanSourceMarks.rejected(getSource(), changeset().name));
+    int changes = changeSourceUDBL(forms().rejected(getSource(), changeset().name));
     return changes + super.aenderungenVerwerfen();
   }
 
   @Override
   public void mergeChangeSetUDBL(@NotNull ChangeSet target, @NotNull ChangeSet source, boolean withMarkups) {
-    changeSourceUDBL(ClassmanSourceMarks.renamed(getSource(), source.name, target.name));
+    changeSourceUDBL(forms().renamed(getSource(), source.name, target.name));
     super.mergeChangeSetUDBL(target, source, withMarkups);
   }
 
   /** @return true if the source has marks of the change set, which accepting, rejecting and merging would change */
   protected boolean hasMarksOf(ChangeSet changeSet) {
-    return !ClassmanSourceMarks.accepted(getSource(), changeSet.name).equals(getSource());
+    return !forms().accepted(getSource(), changeSet.name).equals(getSource());
   }
 
   /** @return 1 if the source changed, otherwise 0 */
