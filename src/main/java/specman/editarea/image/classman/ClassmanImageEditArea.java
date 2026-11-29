@@ -3,7 +3,6 @@ package specman.editarea.image.classman;
 import classman.clipboard.ClassDiagramClipboardContent;
 import classman.clipboard.ClassDiagramTransferable;
 import classman.editor.ClassDiagramEditorWindow;
-import classman.model.v001.change.SourceMarks_V001;
 import classman.model.v001.change.StereotypeReferences_V001;
 import classman.model.v001.io.ClassDiagramParseException;
 import classman.model.v001.io.DiagramForm_V001;
@@ -43,7 +42,6 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
     "dialog.classman.choose.title", "dialog.classman.import.title",
     "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true);
 
-  private static final SourceMarks_V001 MARKS = new SourceMarks_V001();
   private static final StereotypeReferences_V001 STEREOTYPES = new StereotypeReferences_V001();
 
   /** Shows the diagram anew when a configuration which its stereotypes may refer to was edited. It is registered as
@@ -173,25 +171,25 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   public int aenderungenUebernehmen() {
-    int changes = changeSourceUDBL(MARKS.accepted(getSource(), changeset().name));
+    int changes = changeSourceUDBL(ClassmanSourceMarks.accepted(getSource(), changeset().name));
     return changes + super.aenderungenUebernehmen();
   }
 
   @Override
   public int aenderungenVerwerfen() {
-    int changes = changeSourceUDBL(MARKS.rejected(getSource(), changeset().name));
+    int changes = changeSourceUDBL(ClassmanSourceMarks.rejected(getSource(), changeset().name));
     return changes + super.aenderungenVerwerfen();
   }
 
   @Override
   public void mergeChangeSetUDBL(@NotNull ChangeSet target, @NotNull ChangeSet source, boolean withMarkups) {
-    changeSourceUDBL(MARKS.renamed(getSource(), source.name, target.name));
+    changeSourceUDBL(ClassmanSourceMarks.renamed(getSource(), source.name, target.name));
     super.mergeChangeSetUDBL(target, source, withMarkups);
   }
 
   /** @return true if the source has marks of the change set, which accepting, rejecting and merging would change */
   protected boolean hasMarksOf(ChangeSet changeSet) {
-    return !MARKS.accepted(getSource(), changeSet.name).equals(getSource());
+    return !ClassmanSourceMarks.accepted(getSource(), changeSet.name).equals(getSource());
   }
 
   /** @return 1 if the source changed, otherwise 0 */

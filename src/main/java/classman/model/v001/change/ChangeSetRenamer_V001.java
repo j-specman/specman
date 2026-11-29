@@ -15,11 +15,11 @@ public class ChangeSetRenamer_V001 {
         }
     }
 
-    private ChangeModel_V001 renamed(ChangeModel_V001 mark, String from, String to) {
+    public static ChangeModel_V001 renamed(ChangeModel_V001 mark, String from, String to) {
         return mark != null && mark.changeSet.equals(from) ? new ChangeModel_V001(mark.type, to) : mark;
     }
 
-    private TextChangeModel_V001 renamed(TextChangeModel_V001 mark, String from, String to) {
+    public static TextChangeModel_V001 renamed(TextChangeModel_V001 mark, String from, String to) {
         return mark != null && mark.changeSet.equals(from) ? new TextChangeModel_V001(to, mark.backup) : mark;
     }
 }

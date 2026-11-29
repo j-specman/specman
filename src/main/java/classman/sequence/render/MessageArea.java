@@ -29,4 +29,10 @@ public class MessageArea {
             && point.getX() >= Math.min(fromX, toX) - tolerance && point.getX() <= Math.max(fromX, toX) + tolerance;
         return textArea.contains(point) || isOnArrow;
     }
+
+    /** @return the smallest rectangle which holds the text area and the arrow, for the frame of a selected message */
+    public Rectangle2D frame() {
+        Rectangle2D.Double arrow = new Rectangle2D.Double(Math.min(fromX, toX), arrowY, Math.abs(toX - fromX), 0);
+        return textArea.createUnion(arrow);
+    }
 }

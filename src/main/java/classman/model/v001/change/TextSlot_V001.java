@@ -26,7 +26,7 @@ public final class TextSlot_V001 {
         this.optional = optional;
     }
 
-    static TextSlot_V001 mandatory(Supplier<String> textGetter, Consumer<String> textSetter,
+    public static TextSlot_V001 mandatory(Supplier<String> textGetter, Consumer<String> textSetter,
                                    Supplier<TextChangeModel_V001> markGetter, Consumer<TextChangeModel_V001> markSetter) {
         return new TextSlot_V001(textGetter, textSetter, markGetter, markSetter, false);
     }
@@ -36,24 +36,24 @@ public final class TextSlot_V001 {
         return new TextSlot_V001(textGetter, textSetter, markGetter, markSetter, true);
     }
 
-    String text() {
+    public String text() {
         return textGetter.get();
     }
 
-    void setText(String text) {
+    public void setText(String text) {
         textSetter.accept(text);
     }
 
     /** Null if no change set changed the text. */
-    TextChangeModel_V001 mark() {
+    public TextChangeModel_V001 mark() {
         return markGetter.get();
     }
 
-    void setMark(TextChangeModel_V001 mark) {
+    public void setMark(TextChangeModel_V001 mark) {
         markSetter.accept(mark);
     }
 
-    boolean isOptional() {
+    public boolean isOptional() {
         return optional;
     }
 }

@@ -5,11 +5,13 @@ import classman.editor.SelectionMarks;
 import classman.model.v001.ChangeModel_V001;
 import classman.model.v001.ChangeType_V001;
 import classman.render.Scene;
+import classman.sequence.model.v001.AbstractSequenceElementModel_V001;
 import classman.sequence.model.v001.LifelineModel_V001;
 import classman.sequence.model.v001.MessageKind_V001;
 import classman.sequence.model.v001.MessageModel_V001;
 import classman.sequence.model.v001.SequenceDiagramModel_V001;
 import classman.sequence.model.v001.change.MessageTextChanger_V001;
+import classman.sequence.model.v001.change.SequenceElementDeleter_V001;
 import classman.sequence.model.v001.io.SequenceDiagramParseException;
 import classman.sequence.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequence.model.v001.io.SequenceDiagramSerializer_V001;
@@ -37,11 +39,13 @@ public class SequenceDiagramEditing {
   private SequenceDiagramLayout layout;
   private String source;
   private LifelineModel_V001 selected;
+  private MessageModel_V001 selectedMessage;
   private final ElementIds ids = new ElementIds(new SecureRandom());
   private LifelineDrag drag;
   private MessageKind_V001 armedMessageKind;
   private MessageDrawing drawing;
   private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
+  private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
   private MessageModel_V001 pendingMessage;
   private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
   private int undoableSteps;
@@ -59,6 +63,7 @@ public class SequenceDiagramEditing {
     layout = host.renderer().laidOut(model);
     source = newSource;
     selected = null;
+    selectedMessage = null;
     drag = null;
     armedMessageKind = null;
     drawing = null;
@@ -108,35 +113,73 @@ public class SequenceDiagramEditing {
   }
 
   /** Selects the lifeline whose head is at the point of the diagram, or whose line is at most the tolerance away, or
-   * nothing if there is none. */
+   * else the message whose text is there or whose arrow is at most the tolerance away, or nothing if there is none.
+   * Only one thing is selected at a time. */
   public void selectAt(Point2D point, double tolerance) {
     LifelineArea hit = layout.areaAt(point, tolerance);
     selected = hit != null ? hit.lifeline : null;
+    MessageArea messageHit = hit == null ? layout.messageAreaAt(point, tolerance) : null;
+    selectedMessage = messageHit != null ? messageHit.message : null;
   }
 
-  /** Selects the lifeline at the point, or nothing if there is none. */
+  /** Selects the lifeline or message at the point, or nothing if there is none. */
   public void selectAt(Point2D point) {
     selectAt(point, DEFAULT_LINE_TOLERANCE);
   }
 
-  public void deselect() { selected = null; }
+  public void deselect() {
+    selected = null;
+    selectedMessage = null;
+  }
 
-  public boolean hasSelection() { return selected != null; }
+  public boolean hasSelection() { return selected != null || selectedMessage != null; }
 
   public LifelineModel_V001 selectedLifeline() { return selected; }
+
+  public MessageModel_V001 selectedMessage() { return selectedMessage; }
 
   /** @return the head of the selected lifeline, null if none is selected */
   public Rectangle2D selectedArea() {
     return selected != null ? layout.areaOf(selected).head : null;
   }
 
-  /** @return what the canvas shows to mark the selection: a frame around the head of the selected lifeline, and while a
-   * message is drawn the line of the message and a frame around the lifeline it would end at */
+  /** @return what the canvas shows to mark the selection: a frame around the head of the selected lifeline, or around
+   * the text and the arrow of the selected message, and while a message is drawn the line of the message and a frame
+   * around the lifeline it would end at */
   public SelectionMarks selectionMarks() {
     if (drawing != null) {
       return SelectionMarks.drawing(drawing.frames(), drawing.line());
     }
-    return selected != null ? SelectionMarks.framing(List.of(selectedArea())) : SelectionMarks.none();
+    if (selected != null) {
+      return SelectionMarks.framing(List.of(selectedArea()));
+    }
+    return selectedMessage != null
+      ? SelectionMarks.framing(List.of(layout.areaOf(selectedMessage).frame()))
+      : SelectionMarks.none();
+  }
+
+  // ---- deleting ----
+
+  /** Deletes the selected lifeline with the messages which start or end at it, or the selected message, as one
+   * operation, and selects nothing afterwards. While changes are tracked, what the change set has added is removed and
+   * the rest is marked as removed, so that the deletion can be rejected. Nothing happens if nothing is selected. */
+  public void deleteSelected() {
+    AbstractSequenceElementModel_V001 element = selected != null ? selected : selectedMessage;
+    if (element == null) {
+      return;
+    }
+    String changeSet = host.trackedChangeSet();
+    if (changeSet != null) {
+      if (element.id == null) {
+        element.id = ids.newIdNotIn(takenIds());
+      }
+      deleter.delete(model, element, changeSet);
+    }
+    else {
+      deleter.delete(model, element);
+    }
+    deselect();
+    publish();
   }
 
   // ---- moving a lifeline ----
@@ -205,7 +248,7 @@ public class SequenceDiagramEditing {
   /** Arms the tool for the kind of message, or puts it away if it is armed already. */
   public void toggleMessageTool(MessageKind_V001 kind) {
     armedMessageKind = armedMessageKind == kind ? null : kind;
-    selected = null;
+    deselect();
   }
 
   public boolean isMessageToolArmed() { return armedMessageKind != null; }

@@ -1,0 +1,36 @@
+package classman.sequence.model.v001.change;
+
+import classman.model.v001.change.TextSlot_V001;
+import classman.sequence.model.v001.LifelineModel_V001;
+import classman.sequence.model.v001.MessageModel_V001;
+import classman.sequence.model.v001.SequenceDiagramModel_V001;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static classman.model.v001.change.TextSlot_V001.mandatory;
+import static classman.model.v001.change.TextSlot_V001.optional;
+
+/** Knows every text of a sequence diagram which a change set can change, so that nobody else has to. */
+final class SequenceTextSlots_V001 {
+
+    private SequenceTextSlots_V001() {
+    }
+
+    static List<TextSlot_V001> of(SequenceDiagramModel_V001 model) {
+        List<TextSlot_V001> slots = new ArrayList<>();
+        slots.add(mandatory(() -> model.name, text -> model.name = text,
+            () -> model.nameChange, mark -> model.nameChange = mark));
+        for (LifelineModel_V001 lifeline : model.lifelines()) {
+            slots.add(mandatory(() -> lifeline.name, text -> lifeline.name = text,
+                () -> lifeline.nameChange, mark -> lifeline.nameChange = mark));
+            slots.add(optional(() -> lifeline.type, text -> lifeline.type = text,
+                () -> lifeline.typeChange, mark -> lifeline.typeChange = mark));
+        }
+        for (MessageModel_V001 message : model.messages()) {
+            slots.add(optional(() -> message.text, text -> message.text = text,
+                () -> message.textChange, mark -> message.textChange = mark));
+        }
+        return slots;
+    }
+}

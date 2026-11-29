@@ -58,6 +58,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
     bindKey(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK, editing::undo);
     bindKey(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK, editing::redo);
     bindKey(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK, editing::redo);
+    bindKey(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
     WindowPlacement.placeNear(this, owner, scrollPane);
   }
 

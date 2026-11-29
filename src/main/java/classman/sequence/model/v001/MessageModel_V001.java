@@ -19,4 +19,9 @@ public class MessageModel_V001 extends AbstractSequenceElementModel_V001 {
         this.fromId = fromId;
         this.toId = toId;
     }
+
+    /** @return true if the arrow starts or ends at the lifeline with the ID */
+    public boolean endsAt(String lifelineId) {
+        return lifelineId.equals(fromId) || lifelineId.equals(toId);
+    }
 }
