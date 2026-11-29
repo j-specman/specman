@@ -1,6 +1,7 @@
 package specman.cli.sanitize;
 
-import classman.classdiagram.model.v001.change.StereotypeReferences_V001;
+import classman.form.DiagramForms;
+import specman.editarea.image.classman.ClassmanForms;
 import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;
 import specman.model.v002.AbstractEditAreaModel_V002;
@@ -21,8 +22,6 @@ import java.util.Set;
 
 /** Checks the meta tag configurations of a model and the tags the steps have been assigned. */
 public class MetaTagValidator extends AbstractModelValidator {
-
-  private static final StereotypeReferences_V001 STEREOTYPES = new StereotypeReferences_V001();
 
   private final DiagramModel_V002 model;
   private final ClassmanLinkResolver resolver;
@@ -108,11 +107,12 @@ public class MetaTagValidator extends AbstractModelValidator {
   }
 
   private static void checkStereotypesOfDiagram(String source, Site site, Set<String> configNames, List<String> errors) {
-    for (String configName : STEREOTYPES.configsUsedIn(source)) {
+    DiagramForms forms = ClassmanForms.forms();
+    for (String configName : forms.configsUsedIn(source)) {
       if (!configNames.contains(configName)) {
-        for (String className : STEREOTYPES.classesUsing(source, configName)) {
-          errors.add(describe(site) + ": class '" + className + "' has a stereotype of the tag '" + configName
-            + "' which has no configuration");
+        for (String elementName : forms.usersOf(source, configName)) {
+          errors.add(describe(site) + ": " + forms.userWordOf(source) + " '" + elementName
+            + "' has a stereotype of the tag '" + configName + "' which has no configuration");
         }
       }
     }

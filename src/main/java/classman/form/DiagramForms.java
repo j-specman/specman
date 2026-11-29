@@ -7,7 +7,9 @@ import classman.common.render.Scene;
 
 import java.awt.Component;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -98,6 +100,34 @@ public final class DiagramForms {
   public String renamed(String source, String from, String to) {
     DiagramForm form = knownFormOf(source);
     return form != null ? form.sourceMarks().renamed(source, from, to) : source;
+  }
+
+  /** @return the names of the configurations of the host which the stereotypes of the diagram refer to, none if its
+   * form is not known or it can't be read */
+  public Set<String> configsUsedIn(String source) {
+    DiagramForm form = knownFormOf(source);
+    return form != null ? form.stereotypeReferences().configsUsedIn(source) : Set.of();
+  }
+
+  /** @return the names of the elements of the diagram whose stereotype refers to the configuration, none if its form
+   * is not known or it can't be read */
+  public List<String> usersOf(String source, String configName) {
+    DiagramForm form = knownFormOf(source);
+    return form != null ? form.stereotypeReferences().usersOf(source, configName) : List.of();
+  }
+
+  /** @return what the user calls the elements of the diagram which have stereotypes, like class, element if its form
+   * is not known */
+  public String userWordOf(String source) {
+    DiagramForm form = knownFormOf(source);
+    return form != null ? form.stereotypeReferences().elementWord() : "element";
+  }
+
+  /** @return the source without the stereotypes which refer to one of the configurations and without their marks, the
+   * given source itself if there are none or its form is not known */
+  public String withoutConfigs(String source, Collection<String> configNames) {
+    DiagramForm form = knownFormOf(source);
+    return form != null ? form.stereotypeReferences().withoutConfigs(source, configNames) : source;
   }
 
   /** @return false if the source can't be drawn, or its form is not known, so the editor didn't open */

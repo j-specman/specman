@@ -3,6 +3,7 @@ package classman.sequencediagram.model.v001.change;
 import classman.common.model.v001.change.ChangeMarkRenamer_V001;
 import classman.common.model.v001.change.TextSlot_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 /** Gives the marks of one change set the name of another, for example when two change sets are merged. */
@@ -12,6 +13,9 @@ public class SequenceChangeSetRenamer_V001 {
     public void rename(SequenceDiagramModel_V001 model, String from, String to) {
         for (AbstractElementModel_V001 element : model.elements) {
             element.change = ChangeMarkRenamer_V001.renamed(element.change, from, to);
+        }
+        for (LifelineModel_V001 lifeline : model.lifelines()) {
+            lifeline.stereotypeElementChange = ChangeMarkRenamer_V001.renamed(lifeline.stereotypeElementChange, from, to);
         }
         for (TextSlot_V001 slot : SequenceTextSlots_V001.of(model)) {
             slot.setMark(ChangeMarkRenamer_V001.renamed(slot.mark(), from, to));

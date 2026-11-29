@@ -2,7 +2,6 @@ package specman.editarea.image.classman;
 
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
-import classman.classdiagram.model.v001.change.StereotypeReferences_V001;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
 import specman.ChangeSet;
@@ -37,8 +36,6 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
   public static final SourceFileKind FILE_KIND = new SourceFileKind(new String[] {FILE_EXTENSION}, "msg.filter.classman",
     "dialog.classman.choose.title", "dialog.classman.import.title",
     "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true);
-
-  private static final StereotypeReferences_V001 STEREOTYPES = new StereotypeReferences_V001();
 
   /** Shows the diagram anew when a configuration which its stereotypes may refer to was edited. It is registered as
    * long as the diagram is part of the window, see {@link #addNotify()}. */
@@ -84,19 +81,19 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   public Set<String> metaTagConfigNamesInUse() {
-    return STEREOTYPES.configsUsedIn(getSource());
+    return forms().configsUsedIn(getSource());
   }
 
   @Override
   public List<String> metaTagConfigUserNames(String configName) {
-    return STEREOTYPES.classesUsing(getSource(), configName);
+    return forms().usersOf(getSource(), configName);
   }
 
   /** The stereotypes which refer to the configuration are taken away, without a change mark: the configuration is
    * not part of the content. */
   @Override
   public void removeMetaTagConfigUseUDBL(String configName) {
-    changeSourceUDBL(STEREOTYPES.withoutConfigs(getSource(), Set.of(configName)));
+    changeSourceUDBL(forms().withoutConfigs(getSource(), Set.of(configName)));
   }
 
   @Override

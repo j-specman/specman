@@ -331,6 +331,19 @@ public class SanitizeTest {
     assertERROR(result, "Invalid meta tags", "Step 1", "class 'Customer'", "'" + UNKNOWN_TAG + "' which has no configuration");
   }
 
+  /** The stereotype of a lifeline in a sequence diagram is looked at as well, and the lifeline is named as such. */
+  @Test
+  void testStereotypeOfLifelineWithoutConfiguration() {
+    String diagram = "sequencediagram {\n    lifeline Portal (aaaaaaaa) <<:" + UNKNOWN_TAG + ">>\n}\n";
+    File nsdFile = diagramm()
+      .withMainSequence(sequence().withStep(simple("first").withClassmanDiagram(diagram)))
+      .persist();
+
+    CLIResult result = sanitize(nsdFile);
+
+    assertERROR(result, "Invalid meta tags", "Step 1", "lifeline 'Portal'", "'" + UNKNOWN_TAG + "' which has no configuration");
+  }
+
   /** A diagram in the cell of a table is looked at as well. */
   @Test
   void testStereotypeWithoutConfigurationInTableCell() {

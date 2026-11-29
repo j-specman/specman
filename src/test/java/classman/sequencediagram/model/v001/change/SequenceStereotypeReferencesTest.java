@@ -1,0 +1,68 @@
+package classman.sequencediagram.model.v001.change;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Which configurations of the host the stereotypes of a sequence diagram refer to, and taking them from the
+ * lifelines. */
+class SequenceStereotypeReferencesTest {
+  private static final String SOURCE = """
+      sequencediagram {
+          lifeline A (aaaaaaaa) <<:Domain_Value>>
+          lifeline B (bbbbbbbb) <<Entity>>
+          lifeline C (cccccccc) <<:Other>> change(removed, yellow)
+          lifeline D (dddddddd) <<:Other>> was(yellow, ":Domain_Value")
+          lifeline E (eeeeeeee)
+      }
+      """;
+
+  private final SequenceStereotypeReferences_V001 references = new SequenceStereotypeReferences_V001();
+
+  @Test
+  void usedConfigsAreTheReferencedOnes() {
+    assertEquals(Set.of("Domain_Value", "Other"), references.configsUsedIn(SOURCE));
+  }
+
+  @Test
+  void lifelinesUsingConfigAreNamedInSourceOrder() {
+    assertEquals(List.of("A"), references.usersOf(SOURCE, "Domain_Value"));
+    assertEquals(List.of("C", "D"), references.usersOf(SOURCE, "Other"));
+    assertTrue(references.usersOf(SOURCE, "Gone").isEmpty());
+  }
+
+  @Test
+  void sourceWhichCanNotBeReadUsesNothing() {
+    assertTrue(references.configsUsedIn("sequencediagram {").isEmpty());
+    assertTrue(references.usersOf("sequencediagram {", "Other").isEmpty());
+  }
+
+  @Test
+  void removingConfigTakesStereotypeWithItsMarks() {
+    String rewritten = references.withoutConfigs(SOURCE, Set.of("Other"));
+
+    assertFalse(rewritten.contains(":Other"), rewritten);
+    assertFalse(rewritten.contains("change(removed"), rewritten);
+    assertFalse(rewritten.contains("was("), rewritten);
+    assertTrue(rewritten.contains("<<:Domain_Value>>"), rewritten);
+    assertTrue(rewritten.contains("<<Entity>>"), rewritten);
+  }
+
+  @Test
+  void sourceWithoutUseStaysAsItIs() {
+    String formatted = "sequencediagram {\n      lifeline A    <<Entity>>\n}";
+
+    assertSame(formatted, references.withoutConfigs(formatted, Set.of("Other")));
+  }
+
+  @Test
+  void elementWordIsLifeline() {
+    assertEquals("lifeline", references.elementWord());
+  }
+}

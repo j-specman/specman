@@ -32,6 +32,7 @@ final class SequenceTextSlots_V001 {
         for (LifelineModel_V001 lifeline : model.lifelines()) {
             slots.add(mandatory(() -> lifeline.name, text -> lifeline.name = text,
                 () -> lifeline.nameChange, mark -> lifeline.nameChange = mark));
+            slots.add(stereotypeSlotOf(lifeline).textSlot());
             slots.add(optional(() -> lifeline.type, text -> lifeline.type = text,
                 () -> lifeline.typeChange, mark -> lifeline.typeChange = mark));
         }

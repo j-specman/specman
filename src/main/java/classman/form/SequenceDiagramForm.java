@@ -2,6 +2,8 @@ package classman.form;
 
 import classman.common.editor.EditorHost;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
+import classman.common.model.v001.change.AbstractStereotypeReferences_V001;
+import classman.sequencediagram.model.v001.change.SequenceStereotypeReferences_V001;
 import classman.common.render.Scene;
 import classman.sequencediagram.editor.SequenceDiagramEditorWindow;
 import classman.sequencediagram.editor.SequenceEditorHost;
@@ -17,6 +19,7 @@ import java.awt.Component;
 /** The sequence diagram, beginning with sequencediagram. */
 public final class SequenceDiagramForm implements DiagramForm {
   private static final SequenceSourceMarks_V001 MARKS = new SequenceSourceMarks_V001();
+  private static final SequenceStereotypeReferences_V001 REFERENCES = new SequenceStereotypeReferences_V001();
 
   private final ClassmanServices services;
 
@@ -52,6 +55,11 @@ public final class SequenceDiagramForm implements DiagramForm {
   @Override
   public AbstractSourceMarks_V001<?> sourceMarks() {
     return MARKS;
+  }
+
+  @Override
+  public AbstractStereotypeReferences_V001<?> stereotypeReferences() {
+    return REFERENCES;
   }
 
   @Override

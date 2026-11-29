@@ -11,6 +11,11 @@ public abstract class AbstractSourceRewriter_V001<M> {
 
     protected abstract String serialize(M model);
 
+    /** @return the model of the source, null if it can't be read */
+    public M read(String source) {
+        return parseOrNull(source);
+    }
+
     /** The source is only rewritten, in canonical form, if the change actually changes the diagram, so a diagram
      * without such a change keeps the formatting of the user. A source which can't be read stays as it is: the editor
      * only commits sources which were validated.

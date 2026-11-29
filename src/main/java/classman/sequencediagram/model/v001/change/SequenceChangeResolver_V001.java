@@ -36,10 +36,27 @@ public class SequenceChangeResolver_V001 {
                 element.change = null;
             }
         }
+        resolveStereotypeMarks(model, changeSet, resolution);
         new TextSlotResolver_V001(changeSet, resolution).resolve(SequenceTextSlots_V001.of(model));
         for (LifelineModel_V001 lifeline : model.lifelines()) {
+            if (lifeline.stereotype == null) {
+                SequenceTextSlots_V001.stereotypeSlotOf(lifeline).clear();
+            }
             if (lifeline.type == null) {
                 lifeline.typeId = null;
+            }
+        }
+    }
+
+    /** A stereotype which goes away leaves with everything which belongs to it, one which stays loses its mark. */
+    private void resolveStereotypeMarks(SequenceDiagramModel_V001 model, String changeSet,
+                                        ChangeResolution_V001 resolution) {
+        for (LifelineModel_V001 lifeline : model.lifelines()) {
+            if (resolution.removesElement(lifeline.stereotypeElementChange, changeSet)) {
+                SequenceTextSlots_V001.stereotypeSlotOf(lifeline).clear();
+            }
+            else if (isMine(lifeline.stereotypeElementChange, changeSet)) {
+                lifeline.stereotypeElementChange = null;
             }
         }
     }

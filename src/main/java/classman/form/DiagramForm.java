@@ -2,6 +2,7 @@ package classman.form;
 
 import classman.common.editor.EditorHost;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
+import classman.common.model.v001.change.AbstractStereotypeReferences_V001;
 import classman.common.render.Scene;
 
 import java.awt.Component;
@@ -18,6 +19,9 @@ public interface DiagramForm {
   Scene render(String source);
 
   AbstractSourceMarks_V001<?> sourceMarks();
+
+  /** @return which configurations of the host the stereotypes of the diagrams of this form refer to */
+  AbstractStereotypeReferences_V001<?> stereotypeReferences();
 
   /** @return the ID and the name of the diagram
    * @throws IllegalArgumentException if the source can't be read, the message tells why */

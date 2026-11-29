@@ -29,15 +29,15 @@ class StereotypeReferencesTest {
   }
 
   @Test
-  void classesUsingConfigAreNamedInSourceOrder() {
-    assertEquals(java.util.List.of("A"), references.classesUsing(SOURCE, "Domain_Value"));
-    assertEquals(java.util.List.of("C", "D"), references.classesUsing(SOURCE, "Other"));
-    assertTrue(references.classesUsing(SOURCE, "Gone").isEmpty());
+  void usersOfConfigAreNamedInSourceOrder() {
+    assertEquals(java.util.List.of("A"), references.usersOf(SOURCE, "Domain_Value"));
+    assertEquals(java.util.List.of("C", "D"), references.usersOf(SOURCE, "Other"));
+    assertTrue(references.usersOf(SOURCE, "Gone").isEmpty());
   }
 
   @Test
-  void classesUsingConfigOfSourceWhichCanNotBeReadAreNone() {
-    assertTrue(references.classesUsing("classdiagram {", "Other").isEmpty());
+  void usersOfConfigOfSourceWhichCanNotBeReadAreNone() {
+    assertTrue(references.usersOf("classdiagram {", "Other").isEmpty());
   }
 
   @Test

@@ -10,6 +10,8 @@ import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.render.DiagramRenderer;
 import classman.common.editor.EditorHost;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
+import classman.common.model.v001.change.AbstractStereotypeReferences_V001;
+import classman.classdiagram.model.v001.change.StereotypeReferences_V001;
 import classman.common.render.Scene;
 
 import java.awt.Component;
@@ -17,6 +19,7 @@ import java.awt.Component;
 /** The class diagram, beginning with classdiagram. */
 public final class ClassDiagramForm implements DiagramForm {
   private static final SourceMarks_V001 MARKS = new SourceMarks_V001();
+  private static final StereotypeReferences_V001 REFERENCES = new StereotypeReferences_V001();
 
   private final ClassmanServices services;
 
@@ -52,6 +55,11 @@ public final class ClassDiagramForm implements DiagramForm {
   @Override
   public AbstractSourceMarks_V001<?> sourceMarks() {
     return MARKS;
+  }
+
+  @Override
+  public AbstractStereotypeReferences_V001<?> stereotypeReferences() {
+    return REFERENCES;
   }
 
   @Override
