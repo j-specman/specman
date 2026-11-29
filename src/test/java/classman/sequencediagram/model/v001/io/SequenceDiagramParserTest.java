@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.ChangeType_V001;
+import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -46,6 +47,20 @@ class SequenceDiagramParserTest {
     assertNull(backend.type);
     assertEquals(ChangeType_V001.ADDED, backend.change.type);
     assertEquals("yellow", backend.change.changeSet);
+  }
+
+  /** A lifeline can be an actor, which is told by the keyword. All the other fields are the same as with a lifeline. */
+  @Test
+  void actorKind() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse(
+      "sequencediagram { actor Employee (11111111) at(100) width=90 : Person lifeline Portal }");
+
+    LifelineModel_V001 employee = diagram.lifelines().get(0);
+    assertEquals(LifelineKind_V001.ACTOR, employee.kind);
+    assertEquals(100, employee.x);
+    assertEquals(90, employee.width);
+    assertEquals("Person", employee.type);
+    assertEquals(LifelineKind_V001.LIFELINE, diagram.lifelines().get(1).kind);
   }
 
   /** The width of a lifeline head stands behind the position and before the type, and is null without it. */

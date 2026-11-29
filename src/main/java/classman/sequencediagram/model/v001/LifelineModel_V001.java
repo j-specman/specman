@@ -5,6 +5,7 @@ import classman.common.model.v001.TextChangeModel_V001;
 
 /** Model of a lifeline: the box at the top with the vertical line below it, for a participant of the sequence. */
 public class LifelineModel_V001 extends AbstractElementModel_V001 {
+    public LifelineKind_V001 kind = LifelineKind_V001.LIFELINE;
     public String name;
     /** Null if no change set changed the name. */
     public TextChangeModel_V001 nameChange;

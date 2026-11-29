@@ -195,6 +195,7 @@ Every step stops for the review, the design of a step is written down here befor
 ### Actor Lifelines
 * A second keyword, `actor Employee (11111111) at(40)`, like `class`, `interface` and `enum` in the class diagram, in the model a `LifelineKind_V001` (`LIFELINE`, `ACTOR`).
 * A stick figure with the name below it. Messages are not affected, they hang on the middle of the lifeline.
+* *Built (2026-11-29):* `LifelineKind_V001` and `LifelineModel_V001.kind`, the keyword `actor` in the rule `lifeline` (`kind=(LIFELINE | ACTOR)`), also a plain word like the others. The figure (`ActorFigure`) is a round head (a polygon of 16 corners, there is no ellipse in the scene) and three polylines, not lines, so that the lines of the scene stay the lines of the lifelines and the arrows. The measures are in `SequenceDiagramStyle` (`ACTOR_*`), the head of an actor has no box, only the figure, the texts below it with the gap `ACTOR_TEXT_GAP`, and it is as wide as a lifeline head with the same texts. Change frame, veil and strike-through work as with a lifeline. The editor can't add lifelines or actors yet, so they come from the source.
 
 ### Stereotypes
 * For lifelines and actors, with the same rules as for classes: `<<Name>>` as a free text, `<<:name>>` as a reference to a meta tag configuration with label, icon and colors.

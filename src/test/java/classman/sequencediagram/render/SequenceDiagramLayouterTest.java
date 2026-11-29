@@ -1,9 +1,12 @@
 package classman.sequencediagram.render;
 
+import classman.common.render.DiagramStyle;
 import classman.common.render.FixedTextMeasurer;
 import classman.common.render.Scene;
 import classman.common.render.SceneLine;
+import classman.common.render.ScenePolygon;
 import classman.common.render.ScenePolyline;
+import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -97,6 +100,54 @@ class SequenceDiagramLayouterTest {
   @Test
   void widthWiderThanType() throws Exception {
     assertEquals(300, headOf("lifeline A width=300 : Person").getWidth());
+  }
+
+  /** An actor is a figure with the texts below it, and no box: the head is as high as the figure and the texts. */
+  @Test
+  void actorHead() throws Exception {
+    String actor = "actor A (11111111) at(200) : Person";
+    Scene scene = layout(actor);
+
+    double expectedHeight = SequenceDiagramStyle.ACTOR_FIGURE_HEIGHT + SequenceDiagramStyle.ACTOR_TEXT_GAP
+      + 2 * 20 + DiagramStyle.PADDING_Y;
+    assertEquals(expectedHeight, headOf(actor).getHeight());
+    assertEquals(headOf("lifeline A at(200) : Person").getWidth(), headOf(actor).getWidth());
+    assertTrue(scene.elements.stream().noneMatch(SceneRectangle.class::isInstance));
+    assertTrue(scene.elements.stream().anyMatch(ScenePolygon.class::isInstance));
+  }
+
+  /** The line of an actor and the arrows of its messages are at the middle of the figure, like with a lifeline. */
+  @Test
+  void actorMessage() throws Exception {
+    Scene scene = layout("actor A (11111111) at(200)\nlifeline B (22222222) at(400)\nmessage 11111111 -> 22222222");
+
+    assertEquals(200, lifelineLines(scene).get(0).x1);
+    assertEquals(200, arrowLines(scene).get(0).x1);
+  }
+
+  /** The width of an actor only wraps the texts, the figure keeps its size. */
+  @Test
+  void actorWidthWrapsName() throws Exception {
+    double oneLine = headOf("actor \"Employee Portal\" at(200)").getHeight();
+
+    assertEquals(oneLine + 20, headOf("actor \"Employee Portal\" at(200) width=130").getHeight());
+  }
+
+  /** The frame of an added actor lies outside the head, so it doesn't reach into the figure: nothing covers its inner
+   * half like the box of a lifeline does. It is as thick as the part of the frame of a lifeline which shows. */
+  @Test
+  void actorFrameOutside() throws Exception {
+    String actor = "actor A (11111111) change(added, yellow) at(200) : Person";
+    Scene scene = layout(actor);
+    Rectangle2D head = headOf(actor);
+
+    SceneRectangle frame = scene.elements.stream().filter(SceneRectangle.class::isInstance)
+      .map(SceneRectangle.class::cast).findFirst().orElseThrow();
+    assertEquals(DiagramStyle.FRAME_REACH, frame.strokeWidth);
+    assertEquals(head.getMinX(), frame.x + frame.strokeWidth / 2, 0.001);
+    assertEquals(head.getMinY(), frame.y + frame.strokeWidth / 2, 0.001);
+    assertEquals(head.getMaxX(), frame.x + frame.width - frame.strokeWidth / 2, 0.001);
+    assertEquals(head.getMaxY(), frame.y + frame.height - frame.strokeWidth / 2, 0.001);
   }
 
   /** The arrow of a message leads from the middle of one lifeline to the middle of the other, with the head at the end. */

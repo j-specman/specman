@@ -14,12 +14,15 @@ grammar SequenceDiagram_V001;
 //
 // Elements, in the order of the source:
 //   lifeline Employee (11111111) at(40) : Person
+//   actor Customer (55555555) at(130)
 //   lifeline Portal (22222222) at(220) width=140 : "Time Portal" type(0a0b0c0d)
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
 //   return 22222222 -> 11111111 "balance ok"
 //
 // Rules the renderer applies, not expressed in the grammar:
 //   * The order of the messages and returns in the source is the time, from top to bottom.
+//   * An actor is a lifeline which is drawn as a figure with its texts below it, instead of a box. It has the same
+//     parts as a lifeline and is spelled the same, only with the keyword actor.
 //   * at(x) is the horizontal position of the middle of a lifeline and gives their order and distance. A lifeline
 //     without it is placed right of the previous one with a default gap.
 //   * width=N is the width of the head of a lifeline. Without it the texts decide. The name is wrapped at spaces, the
@@ -62,7 +65,7 @@ element
 
 // Fixed order. The type is optional, its change mark and the reference to a class come behind its text.
 lifeline
-    : LIFELINE name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? widthSpec?
+    : kind=(LIFELINE | ACTOR) name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? widthSpec?
       lifelineType?
     ;
 
@@ -131,7 +134,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | MESSAGE | RETURN | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | TYPE | AT | WIDTH
     ;
 
 // ============================================================
@@ -140,6 +143,7 @@ plainWord
 
 SEQUENCEDIAGRAM : 'sequencediagram' ;
 LIFELINE     : 'lifeline' ;
+ACTOR        : 'actor' ;
 MESSAGE      : 'message' ;
 RETURN       : 'return' ;
 TYPE         : 'type' ;

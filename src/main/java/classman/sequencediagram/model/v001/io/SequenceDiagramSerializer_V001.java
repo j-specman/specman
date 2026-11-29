@@ -59,7 +59,7 @@ public class SequenceDiagramSerializer_V001 {
     }
 
     private void appendLifeline(StringBuilder out, LifelineModel_V001 lifeline) {
-        out.append(INDENT).append("lifeline ").append(name(lifeline.name));
+        out.append(INDENT).append(lifeline.kind.keyword).append(' ').append(name(lifeline.name));
         appendTextChange(out, lifeline.nameChange);
         appendId(out, lifeline.id);
         appendChange(out, lifeline.change);

@@ -12,11 +12,14 @@ import classman.common.render.TextFont;
 import classman.common.render.TextHighlighter;
 import classman.common.render.TextMeasurer;
 import classman.common.render.TextWrapper;
+import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_FIGURE_HEIGHT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_TEXT_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_FILL;
 import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.common.render.DiagramStyle.PADDING_Y;
@@ -30,7 +33,8 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_PADDING_
 import static classman.sequencediagram.render.SequenceDiagramStyle.MIN_HEAD_WIDTH;
 
 /**
- * Lays out the head of a lifeline: a box with the name, and below it the type, if there is one. A head with a width of
+ * Lays out the head of a lifeline: a box, or for an actor a figure, with the name, and below it the type, if there is
+ * one. A head with a width of
  * its own wraps the name, the type stays in one line and keeps the head from getting narrower. An added or removed
  * lifeline gets a frame, a removed one is veiled and its name struck through. A changed text gets a colored background.
  */
@@ -57,17 +61,28 @@ final class LifelineHeadLayouter {
         double width = headWidth(lifeline, hasType);
         double contentWidth = lifeline.width == null ? Double.POSITIVE_INFINITY : width - 2 * HEAD_PADDING_X;
 
-        List<SceneText> names = nameTexts(lifeline, width, contentWidth);
-        double typeBaseline = PADDING_Y + names.size() * measurer.lineHeight() + measurer.ascent();
+        boolean isActor = lifeline.kind == LifelineKind_V001.ACTOR;
+        double textTop = isActor ? ACTOR_FIGURE_HEIGHT + ACTOR_TEXT_GAP : PADDING_Y;
+
+        List<SceneText> names = nameTexts(lifeline, width, contentWidth, textTop);
+        double typeBaseline = textTop + names.size() * measurer.lineHeight() + measurer.ascent();
         List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, typeBaseline) : List.of();
-        double height = 2 * PADDING_Y + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight();
+        double height = textTop + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight() + PADDING_Y;
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (lifeline.change != null) {
-            elements.add(ChangeFrame.of(width, height, palette.strong(lifeline.change.changeSet)));
+            String strongColor = palette.strong(lifeline.change.changeSet);
+            elements.add(isActor ? ChangeFrame.around(width, height, strongColor)
+                : ChangeFrame.of(width, height, strongColor));
         }
-        elements.add(new SceneRectangle(0, 0, width, height, lifeline.isRemoved() ? veiledFill() : HEAD_FILL,
-            lifeline.isRemoved() ? VEILED_STROKE : STROKE));
+        String fill = lifeline.isRemoved() ? veiledFill() : HEAD_FILL;
+        String stroke = lifeline.isRemoved() ? VEILED_STROKE : STROKE;
+        if (isActor) {
+            elements.addAll(ActorFigure.at(width / 2, fill, stroke));
+        }
+        else {
+            elements.add(new SceneRectangle(0, 0, width, height, fill, stroke));
+        }
         elements.addAll(backgrounds(lifeline, names, typeTexts));
         elements.addAll(names);
         elements.addAll(typeTexts);
@@ -91,10 +106,11 @@ final class LifelineHeadLayouter {
     }
 
     /** The name as centered lines, wrapped at spaces where they don't fit into the content width. */
-    private List<SceneText> nameTexts(LifelineModel_V001 lifeline, double headWidth, double contentWidth) {
+    private List<SceneText> nameTexts(LifelineModel_V001 lifeline, double headWidth, double contentWidth,
+                                      double top) {
         String color = lifeline.isRemoved() ? VEILED_MARKED_TEXT : null;
         List<SceneText> names = new ArrayList<>();
-        double baseline = PADDING_Y + measurer.ascent();
+        double baseline = top + measurer.ascent();
         for (String line : wrapper.wrap(lifeline.name, contentWidth, contentWidth, true)) {
             names.add(new SceneText(headWidth / 2, baseline, line, true, TextAnchor.MIDDLE,
                 measurer.width(line, true), color, font));

@@ -5,6 +5,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -69,6 +70,8 @@ public class SequenceDiagramParser_V001 {
 
     private LifelineModel_V001 buildLifeline(LifelineContext ctx) throws SequenceDiagramParseException {
         LifelineModel_V001 model = new LifelineModel_V001(text(ctx.name()));
+        model.kind = ctx.kind.getType() == SequenceDiagram_V001Lexer.ACTOR
+            ? LifelineKind_V001.ACTOR : LifelineKind_V001.LIFELINE;
         model.nameChange = textChange(ctx.nameChange);
         model.id = idText(ctx.lifelineId);
         model.change = change(ctx.lifelineMark);

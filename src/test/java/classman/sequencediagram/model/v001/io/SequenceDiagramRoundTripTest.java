@@ -62,6 +62,16 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** An actor is written with its keyword, a lifeline named actor is quoted, a type of that name isn't. */
+  @Test
+  void actorKept() throws Exception {
+    String written = roundTrip("sequencediagram { actor E (11111111) at(100) : actor lifeline \"actor\" }");
+
+    assertTrue(written.contains("    actor E (11111111) at(100) : actor\n"), written);
+    assertTrue(written.contains("    lifeline \"actor\"\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** A lifeline can be named width: the name is quoted, a type of that name isn't. */
   @Test
   void widthAsName() throws Exception {

@@ -1,6 +1,7 @@
 package classman.sequencediagram.render;
 
 import static classman.common.render.DiagramStyle.FRAME_REACH;
+import static classman.common.render.DiagramStyle.PADDING_Y;
 
 /** The measures and colors which only the sequence diagram needs. What every form shares is in DiagramStyle. */
 final class SequenceDiagramStyle {
@@ -24,6 +25,15 @@ final class SequenceDiagramStyle {
 
     /** The width of the place for the text of a message which has none, which the editor shows to type it into. */
     static final double EMPTY_TEXT_WIDTH = 80;
+
+    /** The height of the figure of an actor, from the top of its head to the soles of its feet. */
+    static final double ACTOR_FIGURE_HEIGHT = 48;
+    /** The radius of the round head of the figure. */
+    static final double ACTOR_HEAD_RADIUS = 7;
+    /** How far the arms, and the feet too, reach to each side of the middle of the figure. */
+    static final double ACTOR_ARM_REACH = 12;
+    /** The space between the figure and the texts below it. */
+    static final double ACTOR_TEXT_GAP = PADDING_Y;
 
     /** The least space between the heads of two lifelines, so that the frames of two added or removed ones, which reach
      * out of the head each, don't overlap. */
