@@ -1,6 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
-import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 
 /**
  * Resolves the text marks of a change set in the texts it is given. Accepting keeps the new text, rejecting brings back

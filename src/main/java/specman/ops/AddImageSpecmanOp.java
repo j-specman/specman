@@ -1,6 +1,6 @@
 package specman.ops;
 
-import classman.classdiagram.model.v001.ElementId_V001;
+import classman.common.model.v001.ElementId_V001;
 import specman.editarea.TextEditArea;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 import specman.editarea.image.classman.ClassmanSourceValidator;

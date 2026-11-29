@@ -21,7 +21,7 @@ import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 import classman.classdiagram.model.v001.TaggedValueModel_V001;
-import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.model.v001.TextPlaceModel_V001;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Token;

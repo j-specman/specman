@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.ChangeModel_V001;
+
 import java.util.Set;
 
 /** Base of everything which is drawn in a class diagram on its own: classes, relations and notes. */

@@ -3,7 +3,7 @@ package classman.classdiagram.editor;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.render.SceneTextArea;

@@ -1,8 +1,8 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
-import classman.classdiagram.model.v001.ChangeModel_V001;
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 
 /** What a dependency may connect, so that the tool for it only starts and ends where it makes sense. Both ends are

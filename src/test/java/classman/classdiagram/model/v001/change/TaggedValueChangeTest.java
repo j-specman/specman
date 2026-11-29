@@ -1,6 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.TaggedValueModel_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;

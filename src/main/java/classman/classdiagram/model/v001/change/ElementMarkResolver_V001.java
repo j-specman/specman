@@ -1,6 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
-import classman.classdiagram.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 
 /** Drops the added and removed marks of a change set from the elements which are still there. */

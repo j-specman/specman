@@ -1,7 +1,7 @@
 package classman.classdiagram.model.v001.io;
 
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.DependencyRelationModel_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import org.junit.jupiter.api.Test;

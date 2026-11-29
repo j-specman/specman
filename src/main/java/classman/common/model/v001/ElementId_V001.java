@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001;
+package classman.common.model.v001;
 
 import java.util.Random;
 

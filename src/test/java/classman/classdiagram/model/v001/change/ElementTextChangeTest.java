@@ -1,8 +1,8 @@
 package classman.classdiagram.model.v001.change;
 
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.classdiagram.model.v001.ChangeModel_V001;
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;

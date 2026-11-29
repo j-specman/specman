@@ -1,8 +1,8 @@
 package classman.classdiagram.model.v001.io;
 
-import classman.classdiagram.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeModel_V001;
 import classman.classdiagram.model.v001.Multiplicity_V001;
-import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 import org.antlr.v4.runtime.Token;
 
 import java.util.regex.Pattern;

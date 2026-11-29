@@ -1,10 +1,10 @@
 package classman.classdiagram.model.v001.change;
 
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
-import classman.classdiagram.model.v001.ChangeModel_V001;
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.InfoModel_V001;
-import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;

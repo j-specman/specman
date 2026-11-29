@@ -1,5 +1,8 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
+
 import java.util.List;
 
 /** Base of the lines of the compartments of a class box: an attribute, or a method, or the marker for hidden ones. */

@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001;
+package classman.common.model.v001;
 
 /** The mark which says that a change set changed a text. The text itself is the new one. */
 public class TextChangeModel_V001 {

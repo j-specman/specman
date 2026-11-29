@@ -1,7 +1,7 @@
 package classman.sequencediagram.model.v001;
 
-import classman.classdiagram.model.v001.ChangeModel_V001;
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeType_V001;
 
 /** Base of everything which is drawn in a sequence diagram on its own: lifelines and messages. */
 public abstract class AbstractSequenceElementModel_V001 {

@@ -1,6 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeType_V001;
 
 /** What happens to the marks of a change set: they are accepted or rejected. */
 public enum ChangeResolution_V001 {

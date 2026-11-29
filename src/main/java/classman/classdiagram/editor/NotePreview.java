@@ -3,7 +3,7 @@ package classman.classdiagram.editor;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
-import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.render.DiagramRenderer;
 import classman.classdiagram.render.NoteBoxLayouter;
 import classman.classdiagram.render.Scene;

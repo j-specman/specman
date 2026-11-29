@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.model.v001.ElementId_V001;
+import classman.common.model.v001.ElementId_V001;
 
 import java.util.Random;
 import java.util.Set;

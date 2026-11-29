@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001;
+package classman.common.model.v001;
 
 /** The mark which says that a change set added or removed a diagram element. */
 public class ChangeModel_V001 {

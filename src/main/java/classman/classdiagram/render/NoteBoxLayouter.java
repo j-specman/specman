@@ -1,7 +1,7 @@
 package classman.classdiagram.render;
 
-import classman.classdiagram.model.v001.ChangeModel_V001;
-import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 
 import java.awt.geom.Rectangle2D;

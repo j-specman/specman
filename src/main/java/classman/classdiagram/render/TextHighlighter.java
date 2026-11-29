@@ -1,6 +1,6 @@
 package classman.classdiagram.render;
 
-import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;

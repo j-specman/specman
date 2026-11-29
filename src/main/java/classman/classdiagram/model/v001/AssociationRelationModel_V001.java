@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.TextChangeModel_V001;
+
 /** Model of an association, aggregation or composition. */
 public class AssociationRelationModel_V001 extends AbstractRelationModel_V001 {
     /** Null if the source gives none. Free text, written as in the source, for example 1..* */

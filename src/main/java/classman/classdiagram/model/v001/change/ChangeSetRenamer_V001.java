@@ -1,8 +1,8 @@
 package classman.classdiagram.model.v001.change;
 
-import classman.classdiagram.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 
 /** Gives the marks of one change set the name of another, for example when two change sets are merged. */
 public class ChangeSetRenamer_V001 {

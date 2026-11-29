@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.TextChangeModel_V001;
+
 import java.util.Set;
 
 /** Base of the relations between two classes, or for a dependency between classes and attributes. The ends are
