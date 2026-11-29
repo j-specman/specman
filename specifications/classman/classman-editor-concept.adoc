@@ -20,9 +20,9 @@ The first idea was to edit in place, in the Aktogramm, with a palette that repla
 |===
 |Part |Responsibility
 
-|`classman.render` |Display. Builds an immutable `Scene` from the model with the pure layouters, `SceneGraphicsPainter` paints it with Graphics2D, `SceneSvgWriter` writes it as SVG. No dependencies on Specman.
-|`classman.model` |The model of a diagram, its parser and serializer, and the logic which changes the model: accepting, rejecting and renaming change marks, deleting, changing texts and attributes.
-|`classman.editor` |The editor: the window, the canvas with its tools, the palette, the text field. No dependencies on Specman. It works on the source text and reports its changes through the interface below.
+|`classman.classdiagram.render` |Display. Builds an immutable `Scene` from the model with the pure layouters, `SceneGraphicsPainter` paints it with Graphics2D, `SceneSvgWriter` writes it as SVG. No dependencies on Specman.
+|`classman.classdiagram.model` |The model of a diagram, its parser and serializer, and the logic which changes the model: accepting, rejecting and renaming change marks, deleting, changing texts and attributes.
+|`classman.classdiagram.editor` |The editor: the window, the canvas with its tools, the palette, the text field. No dependencies on Specman. It works on the source text and reports its changes through the interface below.
 |`specman.editarea.image.classman` |The thin adapter in Specman. The edit area shows the diagram as a `Picture` (`ScenePicture`), opens the editor window on a double click, and takes over the changes of the source as undoable edits.
 |===
 

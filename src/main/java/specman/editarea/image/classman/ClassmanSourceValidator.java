@@ -1,9 +1,9 @@
 package specman.editarea.image.classman;
 
-import classman.model.v001.ClassDiagramModel_V001;
-import classman.model.v001.io.ClassDiagramParseException;
-import classman.model.v001.io.ClassDiagramParser_V001;
-import classman.model.v001.io.DiagramForm_V001;
+import classman.classdiagram.model.v001.ClassDiagramModel_V001;
+import classman.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
+import classman.classdiagram.model.v001.io.DiagramForm_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;

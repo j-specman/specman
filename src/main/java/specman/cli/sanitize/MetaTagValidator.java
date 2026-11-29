@@ -1,6 +1,6 @@
 package specman.cli.sanitize;
 
-import classman.model.v001.change.StereotypeReferences_V001;
+import classman.classdiagram.model.v001.change.StereotypeReferences_V001;
 import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;
 import specman.model.v002.AbstractEditAreaModel_V002;

@@ -1,8 +1,8 @@
 package headless.image.classman;
 
-import classman.model.v001.io.ClassDiagramParseException;
-import classman.model.v001.io.ClassDiagramParser_V001;
-import classman.model.v001.io.ClassDiagramSerializer_V001;
+import classman.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
+import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import specman.ChangeSet;

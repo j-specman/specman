@@ -1,0 +1,121 @@
+package classman.classdiagram.model.v001.io;
+
+import classman.classdiagram.model.v001.ChangeModel_V001;
+import classman.classdiagram.model.v001.Multiplicity_V001;
+import classman.classdiagram.model.v001.TextChangeModel_V001;
+import org.antlr.v4.runtime.Token;
+
+import java.util.regex.Pattern;
+
+/** The elementary parts of a diagram source which all diagram forms share: strings, words, IDs and change marks. */
+public final class SourceText_V001 {
+    private static final Pattern NAME = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*(?:[-/][\\p{L}\\p{N}_]+)*");
+
+    private SourceText_V001() {
+    }
+
+    // ---- reading ----
+
+    /** @return the text of an ID token, which has its eight hex characters in parentheses, without them; null for no token */
+    public static String idText(Token elementId) {
+        return elementId == null ? null : elementId.getText().substring(1, elementId.getText().length() - 1);
+    }
+
+    /** The text of a quoted string without the quotes, with its escapes resolved. */
+    public static String unquote(String quotedString) {
+        String body = quotedString.substring(1, quotedString.length() - 1);
+        StringBuilder text = new StringBuilder();
+        for (int i = 0; i < body.length(); i++) {
+            char c = body.charAt(i);
+            if (c != '\\') {
+                text.append(c);
+                continue;
+            }
+            i++;
+            char escaped = body.charAt(i);
+            if (escaped == 'n') {
+                text.append('\n');
+            } else if (escaped == 'u' && isUnicodeEscape(body, i)) {
+                text.append((char) Integer.parseInt(body.substring(i + 1, i + 5), 16));
+                i += 4;
+            } else if (escaped == '"' || escaped == '\\') {
+                text.append(escaped);
+            } else {
+                text.append('\\').append(escaped);
+            }
+        }
+        return text.toString();
+    }
+
+    /** True if the u at the given index starts a unicode escape: four hex digits follow. */
+    private static boolean isUnicodeEscape(String body, int indexOfU) {
+        return indexOfU + 4 < body.length() && body.substring(indexOfU + 1, indexOfU + 5).matches("[0-9a-fA-F]{4}");
+    }
+
+    // ---- writing ----
+
+    /** @return true if the text can be written without quotes as a name: letters, digits, '_', and '-' or '/' between them */
+    public static boolean isPlainName(String text) {
+        return NAME.matcher(text).matches();
+    }
+
+    /** A simple word as it is, anything else in quotes. */
+    public static String word(String word) {
+        return isPlainName(word) ? word : quoted(word);
+    }
+
+    /**
+     * A string in double quotes with the escapes the grammar knows. A backtick is written as an escape too,
+     * because a diagram source in a Specman model file must not contain one.
+     */
+    public static String quoted(String text) {
+        StringBuilder quoted = new StringBuilder("\"");
+        for (char c : text.replace("\r\n", "\n").toCharArray()) {
+            switch (c) {
+                case '"':
+                    quoted.append("\\\"");
+                    break;
+                case '\\':
+                    quoted.append("\\\\");
+                    break;
+                case '\n':
+                case '\r':
+                    quoted.append("\\n");
+                    break;
+                case '`':
+                    quoted.append("\\u0060");
+                    break;
+                default:
+                    quoted.append(c);
+            }
+        }
+        return quoted.append('"').toString();
+    }
+
+    public static void appendId(StringBuilder out, String id) {
+        if (id != null) {
+            out.append(" (").append(id).append(')');
+        }
+    }
+
+    public static void appendChange(StringBuilder out, ChangeModel_V001 change) {
+        if (change != null) {
+            out.append(" change(").append(change.type.keyword()).append(", ").append(word(change.changeSet)).append(')');
+        }
+    }
+
+    public static void appendTextChange(StringBuilder out, TextChangeModel_V001 change) {
+        if (change != null) {
+            out.append(" was(").append(word(change.changeSet));
+            if (change.backup != null) {
+                out.append(", ").append(backupText(change.backup));
+            }
+            out.append(')');
+        }
+    }
+
+    /** Bare if it is a multiplicity or a simple word, else in quotes. */
+    private static String backupText(String backup) {
+        return Multiplicity_V001.isBare(backup) ? backup : word(backup);
+    }
+}

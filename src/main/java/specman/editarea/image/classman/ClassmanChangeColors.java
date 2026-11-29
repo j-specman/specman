@@ -1,6 +1,6 @@
 package specman.editarea.image.classman;
 
-import classman.render.ChangeColors;
+import classman.classdiagram.render.ChangeColors;
 import specman.ChangeSet;
 
 import java.awt.Color;

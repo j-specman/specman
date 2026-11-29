@@ -1,6 +1,6 @@
 package classman.sequencediagram.render;
 
-import classman.render.AbstractSceneElement;
+import classman.classdiagram.render.AbstractSceneElement;
 
 import java.awt.geom.Rectangle2D;
 import java.util.List;

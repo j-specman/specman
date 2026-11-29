@@ -1,6 +1,6 @@
 package classman.sequencediagram.editor;
 
-import classman.editor.EditorTexts;
+import classman.classdiagram.editor.EditorTexts;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 
 import javax.swing.JToggleButton;

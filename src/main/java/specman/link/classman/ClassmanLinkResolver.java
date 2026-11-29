@@ -1,8 +1,8 @@
 package specman.link.classman;
 
-import classman.model.v001.ClassDiagramModel_V001;
-import classman.model.v001.io.ClassDiagramParseException;
-import classman.model.v001.io.ClassDiagramParser_V001;
+import classman.classdiagram.model.v001.ClassDiagramModel_V001;
+import classman.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import specman.link.LinkLocation;
 import specman.util.TextFiles;
 

@@ -1,10 +1,10 @@
 package classman.sequencediagram.editor;
 
-import classman.editor.DiagramCanvas;
-import classman.editor.DocumentChangeAdapter;
-import classman.editor.FocusLostAdapter;
-import classman.render.DiagramFonts;
-import classman.render.TextFont;
+import classman.classdiagram.editor.DiagramCanvas;
+import classman.classdiagram.editor.DocumentChangeAdapter;
+import classman.classdiagram.editor.FocusLostAdapter;
+import classman.classdiagram.render.DiagramFonts;
+import classman.classdiagram.render.TextFont;
 import classman.sequencediagram.render.MessageArea;
 
 import javax.swing.BorderFactory;

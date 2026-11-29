@@ -1,9 +1,9 @@
 package specman.editarea.image.classman;
 
-import classman.render.Scene;
-import classman.render.SceneIcon;
-import classman.render.SceneSvgWriter;
-import classman.render.SvgFrame;
+import classman.classdiagram.render.Scene;
+import classman.classdiagram.render.SceneIcon;
+import classman.classdiagram.render.SceneSvgWriter;
+import classman.classdiagram.render.SvgFrame;
 import specman.editarea.image.Picture;
 
 import javax.swing.Icon;

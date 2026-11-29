@@ -1,7 +1,7 @@
 package classman.sequencediagram.model.v001.change;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.classdiagram.model.v001.ChangeModel_V001;
+import classman.classdiagram.model.v001.ChangeType_V001;
 import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -18,7 +18,7 @@ import java.util.List;
  * set has added is removed right away, whatever else goes is marked as removed by the change set, so that the
  * change can be rejected.
  * <p>
- * Like in {@link classman.model.v001.change.ElementDeleter_V001}, the removal is done by marking the element as removed
+ * Like in {@link classman.classdiagram.model.v001.change.ElementDeleter_V001}, the removal is done by marking the element as removed
  * by a change set which can't be written in a source, and accepting that.
  */
 public class SequenceElementDeleter_V001 {

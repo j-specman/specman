@@ -1,7 +1,7 @@
 package specman.ops;
 
-import classman.clipboard.ClassDiagramClipboardContent;
-import classman.clipboard.ClassDiagramTransferable;
+import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
+import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import specman.EditException;
 import specman.editarea.TextEditArea;
 

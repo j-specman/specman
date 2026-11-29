@@ -1,7 +1,7 @@
 package specman.editarea.image.classman;
 
-import classman.editor.EditorHost;
-import classman.render.DiagramRenderer;
+import classman.classdiagram.editor.EditorHost;
+import classman.classdiagram.render.DiagramRenderer;
 import specman.ChangeSet;
 import specman.metatag.generic.config.MetaTagConfig;
 

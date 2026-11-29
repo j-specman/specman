@@ -1,7 +1,7 @@
 package headless.image.classman;
 
-import classman.clipboard.ClassDiagramClipboardContent;
-import classman.clipboard.ClassDiagramTransferable;
+import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
+import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import org.junit.jupiter.api.Test;
 import specman.editarea.EditContainer;
 import specman.editarea.image.classman.ClassmanImageEditArea;

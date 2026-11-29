@@ -1,9 +1,9 @@
 package classman.sequencediagram.editor;
 
-import classman.editor.DiagramCanvas;
-import classman.editor.EditorIcons;
-import classman.editor.EditorTexts;
-import classman.editor.WindowPlacement;
+import classman.classdiagram.editor.DiagramCanvas;
+import classman.classdiagram.editor.EditorIcons;
+import classman.classdiagram.editor.EditorTexts;
+import classman.classdiagram.editor.WindowPlacement;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 

@@ -1,11 +1,11 @@
 package specman.editarea.image.classman;
 
-import classman.clipboard.ClassDiagramClipboardContent;
-import classman.clipboard.ClassDiagramTransferable;
-import classman.editor.ClassDiagramEditorWindow;
-import classman.model.v001.change.StereotypeReferences_V001;
-import classman.model.v001.io.ClassDiagramParseException;
-import classman.model.v001.io.DiagramForm_V001;
+import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
+import classman.classdiagram.clipboard.ClassDiagramTransferable;
+import classman.classdiagram.editor.ClassDiagramEditorWindow;
+import classman.classdiagram.model.v001.change.StereotypeReferences_V001;
+import classman.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.classdiagram.model.v001.io.DiagramForm_V001;
 import classman.sequencediagram.editor.SequenceDiagramEditorWindow;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import org.jetbrains.annotations.NotNull;

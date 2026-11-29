@@ -1,9 +1,9 @@
 package classman.sequencediagram.model.v001.io;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.TextChangeModel_V001;
-import classman.model.v001.io.SyntaxErrorCollector;
+import classman.classdiagram.model.v001.ChangeModel_V001;
+import classman.classdiagram.model.v001.ChangeType_V001;
+import classman.classdiagram.model.v001.TextChangeModel_V001;
+import classman.classdiagram.model.v001.io.SyntaxErrorCollector;
 import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -26,8 +26,8 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
-import static classman.model.v001.io.SourceText_V001.idText;
-import static classman.model.v001.io.SourceText_V001.unquote;
+import static classman.classdiagram.model.v001.io.SourceText_V001.idText;
+import static classman.classdiagram.model.v001.io.SourceText_V001.unquote;
 
 /** Reads the text of a sequence diagram, see SequenceDiagram_V001.g4, into the model. */
 public class SequenceDiagramParser_V001 {

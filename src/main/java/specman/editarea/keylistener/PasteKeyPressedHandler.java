@@ -1,6 +1,6 @@
 package specman.editarea.keylistener;
 
-import classman.clipboard.ClassDiagramTransferable;
+import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import specman.ChangeSet;
 import specman.clipboard.SpecmanTextTransferable;
 import specman.clipboard.SpecmanTableTransferable;

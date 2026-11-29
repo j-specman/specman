@@ -1,7 +1,7 @@
 package classman.sequencediagram.model.v001.change;
 
-import classman.model.v001.change.ChangeSetRenamer_V001;
-import classman.model.v001.change.TextSlot_V001;
+import classman.classdiagram.model.v001.change.ChangeSetRenamer_V001;
+import classman.classdiagram.model.v001.change.TextSlot_V001;
 import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 

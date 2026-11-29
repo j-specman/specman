@@ -1,31 +1,31 @@
 package classman.sequencediagram.render;
 
-import classman.render.AbstractSceneElement;
-import classman.render.BoxLayout;
-import classman.render.ChangePalette;
-import classman.render.ClassBoxLayouter;
-import classman.render.ColorMix;
-import classman.render.SceneRectangle;
-import classman.render.SceneText;
-import classman.render.TextAnchor;
-import classman.render.TextFont;
-import classman.render.TextHighlighter;
-import classman.render.TextMeasurer;
+import classman.classdiagram.render.AbstractSceneElement;
+import classman.classdiagram.render.BoxLayout;
+import classman.classdiagram.render.ChangePalette;
+import classman.classdiagram.render.ClassBoxLayouter;
+import classman.classdiagram.render.ColorMix;
+import classman.classdiagram.render.SceneRectangle;
+import classman.classdiagram.render.SceneText;
+import classman.classdiagram.render.TextAnchor;
+import classman.classdiagram.render.TextFont;
+import classman.classdiagram.render.TextHighlighter;
+import classman.classdiagram.render.TextMeasurer;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static classman.render.DiagramStyle.CLASS_FILL;
-import static classman.render.DiagramStyle.FRAME_STROKE_WIDTH;
-import static classman.render.DiagramStyle.PADDING_Y;
-import static classman.render.DiagramStyle.STROKE;
-import static classman.render.DiagramStyle.VEILED_MARKED_TEXT;
-import static classman.render.DiagramStyle.VEILED_STROKE;
-import static classman.render.DiagramStyle.VEILED_TEXT;
-import static classman.render.DiagramStyle.VEIL_SHARE;
-import static classman.render.DiagramStyle.WHITE;
+import static classman.classdiagram.render.DiagramStyle.CLASS_FILL;
+import static classman.classdiagram.render.DiagramStyle.FRAME_STROKE_WIDTH;
+import static classman.classdiagram.render.DiagramStyle.PADDING_Y;
+import static classman.classdiagram.render.DiagramStyle.STROKE;
+import static classman.classdiagram.render.DiagramStyle.VEILED_MARKED_TEXT;
+import static classman.classdiagram.render.DiagramStyle.VEILED_STROKE;
+import static classman.classdiagram.render.DiagramStyle.VEILED_TEXT;
+import static classman.classdiagram.render.DiagramStyle.VEIL_SHARE;
+import static classman.classdiagram.render.DiagramStyle.WHITE;
 import static classman.sequencediagram.render.SequenceStyle.HEAD_PADDING_X;
 import static classman.sequencediagram.render.SequenceStyle.MIN_HEAD_WIDTH;
 

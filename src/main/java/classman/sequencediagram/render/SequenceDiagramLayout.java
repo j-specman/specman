@@ -1,6 +1,6 @@
 package classman.sequencediagram.render;
 
-import classman.render.Scene;
+import classman.classdiagram.render.Scene;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 

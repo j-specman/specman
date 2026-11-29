@@ -1,10 +1,10 @@
 package classman.sequencediagram.render;
 
-import classman.render.AwtTextMeasurer;
-import classman.render.ChangeColors;
-import classman.render.ChangePalette;
-import classman.render.ProblemScene;
-import classman.render.Scene;
+import classman.classdiagram.render.AwtTextMeasurer;
+import classman.classdiagram.render.ChangeColors;
+import classman.classdiagram.render.ChangePalette;
+import classman.classdiagram.render.ProblemScene;
+import classman.classdiagram.render.Scene;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;

@@ -1,7 +1,7 @@
 package specman.editarea.image.classman;
 
-import classman.model.v001.change.SourceMarks_V001;
-import classman.model.v001.io.DiagramForm_V001;
+import classman.classdiagram.model.v001.change.SourceMarks_V001;
+import classman.classdiagram.model.v001.io.DiagramForm_V001;
 import classman.sequencediagram.model.v001.change.SequenceSourceMarks_V001;
 
 /** Accepts, rejects and renames the change marks in the source of a Classman diagram, by the rules of its form. A source

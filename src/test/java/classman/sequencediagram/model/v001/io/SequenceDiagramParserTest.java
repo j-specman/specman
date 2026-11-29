@@ -1,6 +1,6 @@
 package classman.sequencediagram.model.v001.io;
 
-import classman.model.v001.ChangeType_V001;
+import classman.classdiagram.model.v001.ChangeType_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;

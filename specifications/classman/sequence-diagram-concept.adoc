@@ -50,7 +50,7 @@ sequencediagram "Request vacation" (04de91aa) {
 
 The tree is separate, the existing code stays untouched. The Java classes `ElementId_V001`, `ChangeModel_V001`, `TextChangeModel_V001` and `ChangeType_V001` are reused, not duplicated. The *grammar rules* (IDs, names, strings, change marks) are duplicated on purpose, as a temporary exception to the no-duplication rule: the diff of the two grammars later shows the common core.
 
-Templates to mirror: `classman.model.v001` and its `io` package, `ClassDiagram_V001.g4`.
+Templates to mirror: `classman.classdiagram.model.v001` and its `io` package, `ClassDiagram_V001.g4`.
 
 ## Steps
 Each step ends with a stop, the work is reviewed line by line before the next one.

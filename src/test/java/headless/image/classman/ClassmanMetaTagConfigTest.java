@@ -1,9 +1,9 @@
 package headless.image.classman;
 
-import classman.render.DiagramStyle;
-import classman.render.Scene;
-import classman.render.SceneRectangle;
-import classman.render.SceneText;
+import classman.classdiagram.render.DiagramStyle;
+import classman.classdiagram.render.Scene;
+import classman.classdiagram.render.SceneRectangle;
+import classman.classdiagram.render.SceneText;
 import org.junit.jupiter.api.Test;
 import specman.ChangeSet;
 import specman.editarea.EditContainer;

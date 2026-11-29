@@ -1,19 +1,19 @@
 package classman.sequencediagram.render;
 
-import classman.render.AbstractSceneElement;
-import classman.render.ChangePalette;
-import classman.render.LineMarks;
-import classman.render.SceneText;
-import classman.render.TextHighlighter;
-import classman.render.TextMeasurer;
+import classman.classdiagram.render.AbstractSceneElement;
+import classman.classdiagram.render.ChangePalette;
+import classman.classdiagram.render.LineMarks;
+import classman.classdiagram.render.SceneText;
+import classman.classdiagram.render.TextHighlighter;
+import classman.classdiagram.render.TextMeasurer;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.render.DiagramStyle.STROKE;
-import static classman.render.DiagramStyle.VEILED_LINE;
+import static classman.classdiagram.render.DiagramStyle.STROKE;
+import static classman.classdiagram.render.DiagramStyle.VEILED_LINE;
 
 /**
  * Makes the change marks of a message. An added or removed message gets a thick line in the color of the change set

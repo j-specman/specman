@@ -1,13 +1,13 @@
 package classman.sequencediagram.render;
 
-import classman.render.AbstractSceneElement;
-import classman.render.BoxGeometry;
-import classman.render.BoxLayout;
-import classman.render.ChangeColors;
-import classman.render.ChangePalette;
-import classman.render.Scene;
-import classman.render.TextFont;
-import classman.render.TextMeasurer;
+import classman.classdiagram.render.AbstractSceneElement;
+import classman.classdiagram.render.BoxGeometry;
+import classman.classdiagram.render.BoxLayout;
+import classman.classdiagram.render.ChangeColors;
+import classman.classdiagram.render.ChangePalette;
+import classman.classdiagram.render.Scene;
+import classman.classdiagram.render.TextFont;
+import classman.classdiagram.render.TextMeasurer;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;

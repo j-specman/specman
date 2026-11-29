@@ -1,6 +1,6 @@
 package classman.sequencediagram.model.v001.change;
 
-import classman.model.v001.change.TextSlot_V001;
+import classman.classdiagram.model.v001.change.TextSlot_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -8,8 +8,8 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.model.v001.change.TextSlot_V001.mandatory;
-import static classman.model.v001.change.TextSlot_V001.optional;
+import static classman.classdiagram.model.v001.change.TextSlot_V001.mandatory;
+import static classman.classdiagram.model.v001.change.TextSlot_V001.optional;
 
 /** Knows every text of a sequence diagram which a change set can change, so that nobody else has to. */
 final class SequenceTextSlots_V001 {

@@ -1,6 +1,6 @@
 package classman.sequencediagram.model.v001;
 
-import classman.model.v001.ThrowingErrorListener;
+import classman.classdiagram.model.v001.ThrowingErrorListener;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.atn.PredictionMode;

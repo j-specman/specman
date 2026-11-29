@@ -1,6 +1,6 @@
 package classman.sequencediagram.editor;
 
-import classman.editor.PointerListener;
+import classman.classdiagram.editor.PointerListener;
 import classman.sequencediagram.render.MessageArea;
 
 import java.awt.Cursor;
