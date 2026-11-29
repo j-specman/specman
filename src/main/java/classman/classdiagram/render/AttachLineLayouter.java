@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.BoxGeometry;
 import classman.common.render.ScenePolyline;
 import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AnchorModel_V001;
@@ -23,7 +24,7 @@ public class AttachLineLayouter {
     public ScenePolyline layout(Rectangle2D.Double boxArea, AttachTarget target, List<Point2D.Double> waypoints,
                                 AnchorModel_V001 startAnchor, AnchorModel_V001 endAnchor, String color) {
         Point2D.Double fixedStart = startAnchor == null ? null
-            : BoxGeometry.sidePoint(boxArea, startAnchor.side, startAnchor.offset);
+            : AnchorGeometry.sidePoint(boxArea, startAnchor.side, startAnchor.offset);
         Point2D.Double fixedEnd = endAnchor == null ? null : target.fixedPoint(endAnchor);
         Point2D.Double end = fixedEnd != null ? fixedEnd : target.endFacing(endLooksFrom(boxArea, waypoints, fixedStart));
         Point2D.Double start = fixedStart != null ? fixedStart

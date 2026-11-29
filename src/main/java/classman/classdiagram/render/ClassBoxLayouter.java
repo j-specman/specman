@@ -1,6 +1,7 @@
 package classman.classdiagram.render;
 
 import classman.common.render.AbstractSceneElement;
+import classman.common.render.ChangeFrame;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
@@ -166,12 +167,7 @@ public class ClassBoxLayouter {
     }
 
     private SceneRectangle frame(double width, double height, ChangeModel_V001 change) {
-        return frameOf(width, height, palette.strong(change.changeSet));
-    }
-
-    /** The frame of an added or removed class, in the strong color of its change set. */
-    public static SceneRectangle frameOf(double width, double height, String strongColor) {
-        return new SceneRectangle(0, 0, width, height, null, strongColor, FRAME_STROKE_WIDTH).keepingVisible();
+        return ChangeFrame.of(width, height, palette.strong(change.changeSet));
     }
 
     private void addHeaderMarks(List<AbstractSceneElement> backgrounds, List<AbstractSceneElement> overlays,

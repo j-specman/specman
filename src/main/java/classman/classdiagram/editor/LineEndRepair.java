@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.AnchorGeometry;
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
@@ -8,7 +9,7 @@ import classman.classdiagram.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
-import classman.classdiagram.render.BoxGeometry;
+import classman.common.render.BoxGeometry;
 import classman.classdiagram.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneElementArea;
 
@@ -209,8 +210,8 @@ class LineEndRepair {
     if (anchor == null || anchor.center || anchor.isOnLine()) {
       return anchor;
     }
-    Point2D endPoint = BoxGeometry.sidePoint(area, anchor.side, anchor.offset);
+    Point2D endPoint = AnchorGeometry.sidePoint(area, anchor.side, anchor.offset);
     Point2D entry = BoxGeometry.entryIntoInterior(area, neighbor, endPoint);
-    return entry != null ? BoxGeometry.nearestAnchor(anchor.classId, area, entry) : anchor;
+    return entry != null ? AnchorGeometry.nearestAnchor(anchor.classId, area, entry) : anchor;
   }
 }

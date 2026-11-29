@@ -1,12 +1,12 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.AnchorGeometry;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.AnchorModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
-import classman.classdiagram.render.BoxGeometry;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -151,6 +151,6 @@ class RouteEditing {
 
   /** The anchor at the point of the border of the class which is closest to the given point. */
   private AnchorModel_V001 anchorAt(String classId, Rectangle2D area, Point2D point) {
-    return BoxGeometry.nearestAnchor(classId, area, point);
+    return AnchorGeometry.nearestAnchor(classId, area, point);
   }
 }

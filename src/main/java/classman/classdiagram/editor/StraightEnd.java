@@ -1,10 +1,10 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.AnchorGeometry;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AnchorModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 import classman.classdiagram.model.v001.Side_V001;
-import classman.classdiagram.render.BoxGeometry;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -68,7 +68,7 @@ class StraightEnd {
 
   /** Puts the end at the place on its side which is level with the dragged point. */
   void follow(RouteEditing routeEditing, AbstractRelationModel_V001 relation, Point2D dragged) {
-    AnchorModel_V001 anchor = new AnchorModel_V001(classId, side, BoxGeometry.offsetOn(side, area, dragged));
+    AnchorModel_V001 anchor = new AnchorModel_V001(classId, side, AnchorGeometry.offsetOn(side, area, dragged));
     if (atStart) {
       routeEditing.slideStart(relation, anchor);
     }

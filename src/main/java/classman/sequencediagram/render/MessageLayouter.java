@@ -2,7 +2,7 @@ package classman.sequencediagram.render;
 
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.Arrowheads;
-import classman.classdiagram.render.BoxGeometry;
+import classman.common.render.BoxGeometry;
 import classman.common.render.ChangePalette;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneText;

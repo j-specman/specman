@@ -1,10 +1,10 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.AnchorGeometry;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AnchorModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
-import classman.classdiagram.render.BoxGeometry;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -110,10 +110,10 @@ class HandleDrag extends Drag {
   private Point2D placedHandle() {
     RouteModel_V001 route = relation.route;
     if (handle == 0) {
-      return BoxGeometry.sidePoint(reachableClasses.get(route.start.classId), route.start.side, route.start.offset);
+      return AnchorGeometry.sidePoint(reachableClasses.get(route.start.classId), route.start.side, route.start.offset);
     }
     if (handle == path.size() - 1) {
-      return BoxGeometry.sidePoint(reachableClasses.get(route.end.classId), route.end.side, route.end.offset);
+      return AnchorGeometry.sidePoint(reachableClasses.get(route.end.classId), route.end.side, route.end.offset);
     }
     PositionModel_V001 waypoint = route.waypoints.get(handle - 1);
     return new Point2D.Double(waypoint.x, waypoint.y);

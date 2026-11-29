@@ -2,8 +2,8 @@ package classman.sequencediagram.render;
 
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxLayout;
+import classman.common.render.ChangeFrame;
 import classman.common.render.ChangePalette;
-import classman.classdiagram.render.ClassBoxLayouter;
 import classman.common.render.ColorMix;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
@@ -63,7 +63,7 @@ final class LifelineHeadLayouter {
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (lifeline.change != null) {
-            elements.add(ClassBoxLayouter.frameOf(width, height, palette.strong(lifeline.change.changeSet)));
+            elements.add(ChangeFrame.of(width, height, palette.strong(lifeline.change.changeSet)));
         }
         elements.add(new SceneRectangle(0, 0, width, height, lifeline.isRemoved() ? veiledFill() : CLASS_FILL,
             lifeline.isRemoved() ? VEILED_STROKE : STROKE));

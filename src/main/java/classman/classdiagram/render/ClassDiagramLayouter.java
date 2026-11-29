@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.BoxGeometry;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.ScenePolyline;
 import classman.common.render.TextMeasurer;

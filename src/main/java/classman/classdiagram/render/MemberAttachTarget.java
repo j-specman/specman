@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.BoxGeometry;
 import classman.classdiagram.model.v001.AnchorModel_V001;
 import classman.classdiagram.model.v001.Side_V001;
 
@@ -38,11 +39,11 @@ public class MemberAttachTarget extends AttachTarget {
 
     @Override
     public Point2D.Double anchorPoint(Side_V001 side, double offset) {
-        return BoxGeometry.sidePoint(memberArea, side, offset);
+        return AnchorGeometry.sidePoint(memberArea, side, offset);
     }
 
     @Override
     public AnchorModel_V001 anchorNear(String id, Point2D point) {
-        return BoxGeometry.nearestAnchor(id, memberArea, point);
+        return AnchorGeometry.nearestAnchor(id, memberArea, point);
     }
 }

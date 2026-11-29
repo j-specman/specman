@@ -1,6 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.render.ClassDiagramScene;
+import classman.common.render.ChangeFrame;
 import classman.common.render.Scene;
 import classman.classdiagram.model.v001.AttributeModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
@@ -10,7 +11,6 @@ import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.model.v001.Visibility_V001;
-import classman.classdiagram.render.ClassBoxLayouter;
 import classman.classdiagram.render.DiagramRenderer;
 
 import java.awt.geom.Rectangle2D;
@@ -33,7 +33,7 @@ final class ClassPreview {
     }
     Rectangle2D.Double area = laidOut.elementAreas.get(0).area;
     return FramedScene.of(laidOut,
-      ClassBoxLayouter.frameOf(area.width, area.height, renderer.strongColorOf(changeSet)), area);
+      ChangeFrame.of(area.width, area.height, renderer.strongColorOf(changeSet)), area);
   }
 
   /** @param changeSet the change set which marks the attributes, null for no marks
