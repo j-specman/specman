@@ -1,10 +1,10 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.ClassModel_V001;
-import classman.classdiagram.model.v001.TaggedValueModel_V001;
-import classman.classdiagram.model.v001.change.TaggedValueChanger_V001;
-import classman.classdiagram.model.v001.change.TaggedValueFormat_V001;
-import classman.classdiagram.model.v001.change.TaggedValueLine_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.change.TaggedValueChanger_V001;
+import classman.common.model.v001.change.TaggedValueFormat_V001;
+import classman.common.model.v001.change.TaggedValueLine_V001;
 import classman.classdiagram.render.SceneTextArea;
 
 import java.util.Optional;
@@ -46,7 +46,7 @@ class TaggedValueEditing {
       return true;
     }
     if (newText.isEmpty()) {
-      changer.delete(owner, row.taggedValue, changeSet);
+      changer.delete(owner.taggedValues, row.taggedValue, changeSet);
     }
     else {
       changer.apply(row.taggedValue, parsed(newText), changeSet);

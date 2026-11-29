@@ -6,6 +6,7 @@ import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.StereotypeReference_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -21,6 +22,7 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineCo
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NameContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SequenceDiagramContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TaggedValueContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TextChangeContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.WordOrStringContext;
 import org.antlr.v4.runtime.CharStreams;
@@ -93,7 +95,30 @@ public class SequenceDiagramParser_V001 {
                 model.typeId = idText(ctx.lifelineType().typeReference().ELEMENT_ID().getSymbol());
             }
         }
+        if (ctx.taggedValues() != null) {
+            for (TaggedValueContext tag : ctx.taggedValues().taggedValue()) {
+                model.taggedValues.add(buildTaggedValue(tag));
+            }
+        }
         return model;
+    }
+
+    private TaggedValueModel_V001 buildTaggedValue(TaggedValueContext tag) throws SequenceDiagramParseException {
+        TaggedValueModel_V001 model = new TaggedValueModel_V001(tag.word(0).getText(), taggedValueText(tag));
+        model.keyChange = textChange(tag.keyChange);
+        model.valueChange = textChange(tag.valueChange);
+        model.change = change(tag.changeMark());
+        return model;
+    }
+
+    private String taggedValueText(TaggedValueContext tag) {
+        if (tag.word().size() == 2) {
+            return tag.word(1).getText();
+        }
+        if (tag.NUMBER() != null) {
+            return tag.NUMBER().getText();
+        }
+        return tag.QUOTED_STRING() != null ? unquote(tag.QUOTED_STRING().getText()) : null;
     }
 
     private MessageModel_V001 buildMessage(MessageContext ctx) throws SequenceDiagramParseException {

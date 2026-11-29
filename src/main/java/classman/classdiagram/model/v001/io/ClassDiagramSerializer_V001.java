@@ -22,7 +22,6 @@ import classman.common.model.v001.Multiplicity_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
-import classman.classdiagram.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.model.v001.TextPlaceModel_V001;
 import org.antlr.v4.runtime.CharStreams;
@@ -33,7 +32,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
@@ -48,7 +46,6 @@ public class ClassDiagramSerializer_V001 {
     private static final String INDENT = "    ";
     private static final String ENVELOPE =
         "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassDiagramModel_V001\"}";
-    private static final Pattern INTEGER = Pattern.compile("-?[0-9]+");
 
     private final Set<Integer> keywordTypes = new HashSet<>();
     private final Set<String> keywords = new HashSet<>();
@@ -120,7 +117,7 @@ public class ClassDiagramSerializer_V001 {
         }
         appendStereotype(out, classModel.stereotype, classModel.stereotypeChange, classModel.stereotypeId,
             classModel.stereotypeElementChange);
-        appendTaggedValues(out, classModel.taggedValues);
+        SourceText_V001.appendTaggedValues(out, classModel.taggedValues);
         if (!classModel.attributes.isEmpty() || !classModel.methods.isEmpty()) {
             out.append(" {\n");
             for (AttributeModel_V001 attribute : classModel.attributes) {
@@ -132,37 +129,6 @@ public class ClassDiagramSerializer_V001 {
             out.append(indent).append('}');
         }
         out.append('\n');
-    }
-
-    private void appendTaggedValues(StringBuilder out, List<TaggedValueModel_V001> taggedValues) {
-        if (taggedValues.isEmpty()) {
-            return;
-        }
-        out.append(" {");
-        for (int i = 0; i < taggedValues.size(); i++) {
-            if (i > 0) {
-                out.append(", ");
-            }
-            appendTaggedValue(out, taggedValues.get(i));
-        }
-        out.append('}');
-    }
-
-    private void appendTaggedValue(StringBuilder out, TaggedValueModel_V001 tag) {
-        out.append(word(tag.key));
-        if (tag.change == null) {
-            appendTextChange(out, tag.keyChange);
-        }
-        out.append('=');
-        if (tag.value != null && !tag.value.isEmpty()) {
-            out.append(INTEGER.matcher(tag.value).matches() ? tag.value : word(tag.value));
-        }
-        if (tag.change != null) {
-            appendChange(out, tag.change);
-        }
-        else {
-            appendTextChange(out, tag.valueChange);
-        }
     }
 
     private String attribute(AttributeModel_V001 attribute) {

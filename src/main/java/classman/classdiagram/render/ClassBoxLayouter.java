@@ -17,6 +17,7 @@ import classman.common.render.TextHighlighter;
 import classman.common.render.MarkedText;
 import classman.common.render.DiagramStyle;
 import classman.common.render.TextFont;
+import classman.common.render.TaggedValueRows;
 import classman.common.render.TextWrapper;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
@@ -24,7 +25,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
-import classman.classdiagram.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -85,7 +86,7 @@ public class ClassBoxLayouter {
         String stereotype = stereotypeText(model);
         boolean showsDerivedStereotype = model.kind.derivedStereotype != null && stereotype == null;
         String derivedStereotype = showsDerivedStereotype ? StereotypeRow.bracketed(model.kind.derivedStereotype) : null;
-        List<MarkedText> taggedValues = taggedValueTexts(model);
+        List<MarkedText> taggedValues = TaggedValueRows.texts(model.taggedValues);
         CompartmentLines attributes = CompartmentLines.of(model, Compartment_V001.ATTRIBUTES, memberTextBuilder);
         CompartmentLines methods = CompartmentLines.of(model, Compartment_V001.METHODS, memberTextBuilder);
         VectorImage icon = iconOf(model);
@@ -117,7 +118,7 @@ public class ClassBoxLayouter {
             y = addClippedCenteredText(elements, rowLines, taggedValues.get(i).text(), contentWidth, width, y, textColor);
             taggedLines.add(rowLines);
             TaggedValueModel_V001 tag = model.taggedValues.get(i);
-            if (tag.change == null || tag.change.type != ChangeType_V001.REMOVED) {
+            if (TaggedValueRows.isEditable(tag)) {
                 taggedAreas.put(tag, new Rectangle2D.Double(PADDING_X, rowTop, contentWidth, y - rowTop));
             }
         }
@@ -179,21 +180,8 @@ public class ClassBoxLayouter {
             backgrounds.addAll(highlighter.changeHighlights(model.nameChange, model.name, nameLines));
         }
         for (int i = 0; i < taggedValues.size(); i++) {
-            markTaggedValue(backgrounds, overlays, model.taggedValues.get(i), taggedValues.get(i), taggedLines.get(i));
-        }
-    }
-
-    /** An added tagged value is marked, a removed one keeps its text and has a line through it, the text marks of any
-     * other one cover the changed parts. */
-    private void markTaggedValue(List<AbstractSceneElement> backgrounds, List<AbstractSceneElement> overlays,
-                                 TaggedValueModel_V001 tag, MarkedText text, List<SceneText> lines) {
-        if (tag.change == null) {
-            backgrounds.addAll(highlighter.highlights(text, lines));
-            return;
-        }
-        backgrounds.addAll(highlighter.wholeHighlights(tag.change.changeSet, lines));
-        if (tag.change.type == ChangeType_V001.REMOVED) {
-            overlays.addAll(highlighter.strikes(lines));
+            TaggedValueRows.mark(highlighter, model.taggedValues.get(i), taggedValues.get(i), taggedLines.get(i),
+                backgrounds, overlays);
         }
     }
 
@@ -263,22 +251,6 @@ public class ClassBoxLayouter {
         backgrounds.addAll(StereotypeRow.iconBackgrounds(palette, model.stereotypeElementChange,
             model.stereotypeChange, icon));
         overlays.addAll(StereotypeRow.iconStrikes(model.stereotypeElementChange, icon));
-    }
-
-    // ---- texts ----
-
-    /** One text for each tagged value, {key=value}, or {key} if it has no value. The marks of a tagged value which is added or removed are ignored. */
-    private List<MarkedText> taggedValueTexts(ClassModel_V001 model) {
-        List<MarkedText> texts = new ArrayList<>();
-        for (TaggedValueModel_V001 tag : model.taggedValues) {
-            boolean hasTextMarks = tag.change == null;
-            MarkedText text = new MarkedText().append("{").append(tag.key, hasTextMarks ? tag.keyChange : null);
-            if (tag.value != null && !tag.value.isEmpty()) {
-                text.append("=").append(tag.value, hasTextMarks ? tag.valueChange : null);
-            }
-            texts.add(text.append("}"));
-        }
-        return texts;
     }
 
     // ---- width ----

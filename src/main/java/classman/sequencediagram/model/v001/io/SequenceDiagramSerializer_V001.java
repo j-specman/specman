@@ -12,6 +12,7 @@ import java.util.Set;
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
+import static classman.common.model.v001.io.SourceText_V001.appendTaggedValues;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
 import static classman.common.model.v001.io.SourceText_V001.quoted;
@@ -79,6 +80,7 @@ public class SequenceDiagramSerializer_V001 {
                 out.append(" type(").append(lifeline.typeId).append(')');
             }
         }
+        appendTaggedValues(out, lifeline.taggedValues);
         out.append('\n');
     }
 

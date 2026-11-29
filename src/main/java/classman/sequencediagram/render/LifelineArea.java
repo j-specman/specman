@@ -1,9 +1,13 @@
 package classman.sequencediagram.render;
 
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** Where a lifeline is: the box of its head, its stereotype, and the dashed line below it down to its end. */
 public class LifelineArea {
@@ -13,15 +17,19 @@ public class LifelineArea {
     public final Rectangle2D.Double stereotypeRow;
     /** The area of the stereotype text between the angle brackets, null if the head has no stereotype row. */
     public final Rectangle2D.Double stereotypeText;
+    /** The rows of the tagged values which the user can change, in the order they are shown. */
+    public final Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows;
     /** The y of the lower end of the dashed line. */
     public final double lineBottom;
 
     public LifelineArea(LifelineModel_V001 lifeline, Rectangle2D.Double head, Rectangle2D.Double stereotypeRow,
-                        Rectangle2D.Double stereotypeText, double lineBottom) {
+                        Rectangle2D.Double stereotypeText, Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows,
+                        double lineBottom) {
         this.lifeline = lifeline;
         this.head = head;
         this.stereotypeRow = stereotypeRow;
         this.stereotypeText = stereotypeText;
+        this.taggedValueRows = Collections.unmodifiableMap(new LinkedHashMap<>(taggedValueRows));
         this.lineBottom = lineBottom;
     }
 

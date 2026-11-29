@@ -6,7 +6,7 @@ import classman.common.model.v001.ChangeModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.InfoModel_V001;
-import classman.classdiagram.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 
 import java.util.List;
 import java.util.function.UnaryOperator;

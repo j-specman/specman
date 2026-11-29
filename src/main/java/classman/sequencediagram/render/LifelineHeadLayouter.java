@@ -3,12 +3,14 @@ package classman.sequencediagram.render;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.ChangeFrame;
 import classman.common.render.ChangePalette;
+import classman.common.render.MarkedText;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
 import classman.common.render.SceneVectorImage;
 import classman.common.render.StereotypeLook;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.StereotypeRow;
+import classman.common.render.TaggedValueRows;
 import classman.common.render.TextAnchor;
 import classman.common.render.TextFont;
 import classman.common.render.TextHighlighter;
@@ -46,6 +48,7 @@ final class LifelineHeadLayouter {
     private final StereotypeResolver stereotypes;
     private final TextHighlighter highlighter;
     private final TextWrapper wrapper;
+    private final TaggedRowsLayouter tagsLayouter;
 
     /** @param measurer measures texts in the font
      * @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
@@ -56,6 +59,7 @@ final class LifelineHeadLayouter {
         this.stereotypes = stereotypes;
         this.highlighter = new TextHighlighter(measurer, palette);
         this.wrapper = new TextWrapper(measurer);
+        this.tagsLayouter = new TaggedRowsLayouter(measurer, font, highlighter, wrapper);
     }
 
     LifelineHeadLayout layout(LifelineModel_V001 lifeline) {
@@ -67,7 +71,8 @@ final class LifelineHeadLayouter {
         boolean isActor = lifeline.kind == LifelineKind_V001.ACTOR;
         double iconReserve = icon != null && !isActor ? measurer.lineHeight() + STEREOTYPE_ICON_GAP : 0;
 
-        double width = headWidth(lifeline, hasType, stereotype, iconReserve);
+        List<MarkedText> tagTexts = TaggedValueRows.texts(lifeline.taggedValues);
+        double width = headWidth(lifeline, hasType, stereotype, iconReserve, tagsLayouter.widestRow(tagTexts));
         double nameWidth = lifeline.width == null ? Double.POSITIVE_INFINITY : width - 2 * HEAD_PADDING_X - iconReserve;
         double top = isActor ? ACTOR_FIGURE_HEIGHT + ACTOR_TEXT_GAP : PADDING_Y;
 
@@ -76,7 +81,10 @@ final class LifelineHeadLayouter {
         List<SceneText> names = nameTexts(lifeline, (width - iconReserve) / 2, nameWidth, namesTop, colors);
         double typeBaseline = namesTop + names.size() * measurer.lineHeight() + measurer.ascent();
         List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, typeBaseline, colors) : List.of();
-        double height = namesTop + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight() + PADDING_Y;
+        double tagsTop = namesTop + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight();
+        TaggedRowsLayout tags = tagsLayouter.layout(lifeline.taggedValues, tagTexts, width, tagsTop,
+            !lifeline.isRemoved(), colors.text);
+        double height = tagsTop + tags.height + PADDING_Y;
 
         SceneVectorImage iconElement = icon == null ? null
             : isActor ? new SceneVectorImage((width - ACTOR_FIGURE_HEIGHT) / 2, 0, ACTOR_FIGURE_HEIGHT,
@@ -85,18 +93,21 @@ final class LifelineHeadLayouter {
 
         List<AbstractSceneElement> elements = new ArrayList<>(shape(lifeline, icon != null, width, height, colors));
         elements.addAll(backgrounds(lifeline, stereotypeTexts, names, typeTexts, iconElement));
+        elements.addAll(tags.backgrounds);
         elements.addAll(stereotypeTexts);
         elements.addAll(names);
         elements.addAll(typeTexts);
+        elements.addAll(tags.texts);
         if (iconElement != null) {
             elements.add(iconElement);
         }
         elements.addAll(strikes(lifeline, stereotypeTexts, names, iconElement));
+        elements.addAll(tags.strikes);
         double outset = lifeline.change == null ? 0 : FRAME_REACH;
         SceneText stereotypeRow = stereotypeTexts.isEmpty() ? null : stereotypeTexts.get(0);
         Rectangle2D.Double stereotypeText = stereotypeRow == null ? null : stereotypeTextArea(stereotypeRow, top);
         return new LifelineHeadLayout(width, height, elements, outset,
-            stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText);
+            stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText, tags.areas);
     }
 
     /** The area of the stereotype row with its angle brackets. */
@@ -134,8 +145,11 @@ final class LifelineHeadLayouter {
     /** The width of the head: the one which it has of its own, but not less than the widest word of the name, the whole
      * stereotype and the whole type, else what its texts need.
      * @param stereotype the text of the stereotype row, null if there is none
-     * @param iconReserve the room which the icon beside the name takes away from the name, 0 if there is none */
-    private double headWidth(LifelineModel_V001 lifeline, boolean hasType, String stereotype, double iconReserve) {
+     * @param iconReserve the room which the icon beside the name takes away from the name, 0 if there is none
+     * @param tagsWidth the width of the widest row of tagged values, which only counts for a head without its own width:
+     * with one, the rows are cut off */
+    private double headWidth(LifelineModel_V001 lifeline, boolean hasType, String stereotype, double iconReserve,
+                             double tagsWidth) {
         double typeWidth = hasType ? measurer.width(TYPE_PREFIX + lifeline.type, false) : 0;
         double stereotypeWidth = stereotype != null ? measurer.width(TextWrapper.oneLine(stereotype), false) : 0;
         double rowsWidth = Math.max(typeWidth, stereotypeWidth);
@@ -144,7 +158,7 @@ final class LifelineHeadLayouter {
             return Math.max(lifeline.width, narrowest + 2 * HEAD_PADDING_X);
         }
         double nameWidth = measurer.width(lifeline.name, true) + iconReserve;
-        return Math.max(MIN_HEAD_WIDTH, Math.max(nameWidth, rowsWidth) + 2 * HEAD_PADDING_X);
+        return Math.max(MIN_HEAD_WIDTH, Math.max(nameWidth, Math.max(rowsWidth, tagsWidth)) + 2 * HEAD_PADDING_X);
     }
 
     /** The stereotype as one centered line, none if there is nothing to show. */

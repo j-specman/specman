@@ -2,7 +2,10 @@ package classman.classdiagram.model.v001.change;
 
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
-import classman.classdiagram.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.change.TaggedValueChanger_V001;
+import classman.common.model.v001.change.TaggedValueFormat_V001;
+import classman.common.model.v001.change.TaggedValueLine_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
@@ -159,17 +162,17 @@ class TaggedValueChangeTest {
   void deleted() throws ClassDiagramParseException {
     ClassModel_V001 box = classOf("class A (aaaaaaaa) {a=1, b=2 change(added, blue), c=3}");
 
-    changer.delete(box, box.taggedValues.get(0), null);
+    changer.delete(box.taggedValues, box.taggedValues.get(0), null);
     assertEquals(2, box.taggedValues.size());
 
-    changer.delete(box, box.taggedValues.get(0), "yellow");
+    changer.delete(box.taggedValues, box.taggedValues.get(0), "yellow");
     assertEquals(1, box.taggedValues.size());
 
-    changer.delete(box, box.taggedValues.get(0), "yellow");
+    changer.delete(box.taggedValues, box.taggedValues.get(0), "yellow");
     assertEquals(ChangeType_V001.REMOVED, box.taggedValues.get(0).change.type);
     assertEquals("c", box.taggedValues.get(0).key);
 
-    changer.delete(box, box.taggedValues.get(0), "blue");
+    changer.delete(box.taggedValues, box.taggedValues.get(0), "blue");
     assertEquals("yellow", box.taggedValues.get(0).change.changeSet);
   }
 }

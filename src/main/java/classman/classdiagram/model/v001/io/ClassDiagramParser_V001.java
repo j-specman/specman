@@ -74,7 +74,7 @@ import classman.classdiagram.model.v001.RouteModel_V001;
 import classman.classdiagram.model.v001.StyleProperty_V001;
 import classman.common.model.v001.StereotypeReference_V001;
 import classman.classdiagram.model.v001.Side_V001;
-import classman.classdiagram.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.model.v001.Visibility_V001;
 import org.antlr.v4.runtime.CharStreams;

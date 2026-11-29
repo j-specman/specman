@@ -2,14 +2,17 @@ package classman.common.model.v001.io;
 
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import org.antlr.v4.runtime.Token;
 
+import java.util.List;
 import java.util.regex.Pattern;
 
 /** The elementary parts of a diagram source which all diagram forms share: strings, words, IDs and change marks. */
 public final class SourceText_V001 {
     private static final Pattern NAME = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*(?:[-/][\\p{L}\\p{N}_]+)*");
+    private static final Pattern INTEGER = Pattern.compile("-?[0-9]+");
 
     private SourceText_V001() {
     }
@@ -122,6 +125,38 @@ public final class SourceText_V001 {
             appendTextChange(out, textChange);
             appendId(out, id);
             appendChange(out, elementChange);
+        }
+    }
+
+    /** Writes the tagged values in braces, {A=1, B=2}, each with its marks, nothing if there are none. */
+    public static void appendTaggedValues(StringBuilder out, List<TaggedValueModel_V001> taggedValues) {
+        if (taggedValues.isEmpty()) {
+            return;
+        }
+        out.append(" {");
+        for (int i = 0; i < taggedValues.size(); i++) {
+            if (i > 0) {
+                out.append(", ");
+            }
+            appendTaggedValue(out, taggedValues.get(i));
+        }
+        out.append('}');
+    }
+
+    private static void appendTaggedValue(StringBuilder out, TaggedValueModel_V001 tag) {
+        out.append(word(tag.key));
+        if (tag.change == null) {
+            appendTextChange(out, tag.keyChange);
+        }
+        out.append('=');
+        if (tag.value != null && !tag.value.isEmpty()) {
+            out.append(INTEGER.matcher(tag.value).matches() ? tag.value : word(tag.value));
+        }
+        if (tag.change != null) {
+            appendChange(out, tag.change);
+        }
+        else {
+            appendTextChange(out, tag.valueChange);
         }
     }
 

@@ -2,7 +2,11 @@ package classman.sequencediagram.model.v001;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** Model of a lifeline: the box at the top with the vertical line below it, for a participant of the sequence. */
 public class LifelineModel_V001 extends AbstractElementModel_V001 {
@@ -30,6 +34,8 @@ public class LifelineModel_V001 extends AbstractElementModel_V001 {
     public TextChangeModel_V001 typeChange;
     /** The ID of the class in a class model which the type refers to, null for a free text. Only together with a type text. */
     public String typeId;
+    /** The tagged values in the order they are shown, below the type. */
+    public final List<TaggedValueModel_V001> taggedValues = new ArrayList<>();
 
     public LifelineModel_V001(String name) {
         this.name = name;

@@ -25,7 +25,7 @@ class SharedGrammarCoreTest {
     "diagramName", "name", "wordOrString", "changeMark", "textChange", "backupText", "bareMultiplicity", "widthSpec",
     "ELEMENT_ID", "HEX_ID", "NUMBER", "NAME", "QUOTED_STRING", "WS", "LINE_COMMENT", "HEX",
     "WAS", "CHANGE", "AT", "WIDTH", "STEREOTYPE", "ARROW", "DOTDOT", "STAR", "COMMA", "COLON", "EQUALS", "LPAREN", "RPAREN", "LBRACE",
-    "RBRACE");
+    "RBRACE", "taggedValues", "taggedValue");
 
   /** Same name, same body in every grammar which has it. */
   @Test

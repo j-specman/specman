@@ -1,6 +1,7 @@
 package classman.classdiagram.model.v001.change;
 
 import classman.common.model.v001.change.StereotypeSlot_V001;
+import classman.common.model.v001.change.TaggedValueSlots_V001;
 import classman.common.model.v001.change.TextSlot_V001;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
@@ -9,7 +10,7 @@ import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.InfoModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
-import classman.classdiagram.model.v001.TaggedValueModel_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.classdiagram.model.v001.Visibility_V001;
 
 import java.util.ArrayList;
@@ -79,21 +80,14 @@ final class TextSlots_V001 {
         slots.add(nameOf(classModel));
         slots.add(stereotypeOf(classModel));
         for (TaggedValueModel_V001 tag : classModel.taggedValues) {
-            slots.add(keyOf(tag));
-            slots.add(valueOf(tag));
+            slots.add(TaggedValueSlots_V001.keyOf(tag));
+            slots.add(TaggedValueSlots_V001.valueOf(tag));
         }
         for (AbstractMemberModel_V001 member : classModel.allMembers()) {
             addMember(slots, member);
         }
     }
 
-    static TextSlot_V001 keyOf(TaggedValueModel_V001 tag) {
-        return mandatory(() -> tag.key, text -> tag.key = text, () -> tag.keyChange, mark -> tag.keyChange = mark);
-    }
-
-    static TextSlot_V001 valueOf(TaggedValueModel_V001 tag) {
-        return optional(() -> tag.value, text -> tag.value = text, () -> tag.valueChange, mark -> tag.valueChange = mark);
-    }
 
     private static void addMember(List<TextSlot_V001> slots, AbstractMemberModel_V001 member) {
         slots.add(visibilityOf(member));

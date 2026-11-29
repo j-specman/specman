@@ -16,6 +16,7 @@ grammar SequenceDiagram_V001;
 //   lifeline Employee (11111111) at(40) : Person
 //   actor Customer (55555555) at(130)
 //   lifeline Portal (22222222) at(220) width=140 : "Time Portal" type(0a0b0c0d)
+//   lifeline Backend (33333333) <<Service>> : Store {OWNER=hr, TIER=2}
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
 //   return 22222222 -> 11111111 "balance ok"
 //
@@ -26,6 +27,8 @@ grammar SequenceDiagram_V001;
 //   * A stereotype <<Name>> stands behind the width and before the type, as a row above the name. <<:name>> refers to a
 //     configuration of the host application (label, icon, colors), a text without the colon is free text. Same rules
 //     as in ClassDiagram_V001.g4.
+//   * Tagged values {KEY=value, ...} come last, behind the type, and are shown as one row {KEY=value} each below the
+//     type. Same rules as in ClassDiagram_V001.g4. A row which is too wide for a head with its own width is cut off.
 //   * at(x) is the horizontal position of the middle of a lifeline and gives their order and distance. A lifeline
 //     without it is placed right of the previous one with a default gap.
 //   * width=N is the width of the head of a lifeline. Without it the texts decide. The name is wrapped at spaces, the
@@ -68,14 +71,27 @@ element
 
 // Fixed order. The stereotype is optional, like in a class head: its change mark, its ID and the mark of the stereotype
 // as a whole come behind its text. The type is optional, its change mark and the reference to a class come behind its text.
+// The tagged values come last, as in ClassDiagram_V001.g4.
 lifeline
     : kind=(LIFELINE | ACTOR) name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? widthSpec?
       (STEREOTYPE stereotypeChange=textChange? stereotypeId=ELEMENT_ID? stereotypeMark=changeMark?)?
-      lifelineType?
+      lifelineType? taggedValues?
     ;
 
 lifelineType
     : COLON wordOrString typeChange=textChange? typeReference?
+    ;
+
+// {TABLENAME=helpversion} or {A=1, B=2}, as in ClassDiagram_V001.g4. A lifeline has no body, so a { after the lifeline
+// always starts tagged values. Like an info of an attribute, a tagged value is a list entry which can be added or
+// removed as a whole, change(removed, yellow), and keeps its text then; or its key or value can be changed, was(...).
+// The value may be missing, a tag which only has a key is written {persistent=}.
+taggedValues
+    : LBRACE taggedValue (COMMA taggedValue)* RBRACE
+    ;
+
+taggedValue
+    : word keyChange=textChange? EQUALS (word | NUMBER | QUOTED_STRING)? valueChange=textChange? changeMark?
     ;
 
 typeReference

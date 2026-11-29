@@ -1,5 +1,6 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 

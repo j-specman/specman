@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -65,6 +67,30 @@ class SequenceDiagramParserTest {
     assertEquals("Person", a.type);
     assertEquals(":person", diagram.lifelines().get(1).stereotype);
     assertNull(diagram.lifelines().get(2).stereotype);
+  }
+
+  /** The tagged values come last, behind the type, with the marks of a class: a whole tag is added or removed, key and
+   * value can carry a text mark. A tag may have no value, or a number, a word or a string as its value. */
+  @Test
+  void lifelineTaggedValues() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n"
+      + "  lifeline A <<Service>> : Person {OWNER=hr, TIER=2, persistent=, NOTE=\"a b\"}\n"
+      + "  lifeline B {K=v was(blue, old) change(added, blue), W was(blue, X)=1}\n"
+      + "  lifeline C\n}");
+
+    List<TaggedValueModel_V001> tags = diagram.lifelines().get(0).taggedValues;
+    assertEquals(4, tags.size());
+    assertEquals("OWNER", tags.get(0).key);
+    assertEquals("hr", tags.get(0).value);
+    assertEquals("2", tags.get(1).value);
+    assertNull(tags.get(2).value);
+    assertEquals("a b", tags.get(3).value);
+    assertEquals("Person", diagram.lifelines().get(0).type);
+    TaggedValueModel_V001 added = diagram.lifelines().get(1).taggedValues.get(0);
+    assertEquals(ChangeType_V001.ADDED, added.change.type);
+    assertEquals("old", added.valueChange.backup);
+    assertEquals("X", diagram.lifelines().get(1).taggedValues.get(1).keyChange.backup);
+    assertTrue(diagram.lifelines().get(2).taggedValues.isEmpty());
   }
 
   /** A stereotype which begins with a colon refers to a configuration and needs a valid name, like with a class. */

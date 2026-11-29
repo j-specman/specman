@@ -84,6 +84,17 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** The tagged values are written last, behind the type, with their marks, and read again. */
+  @Test
+  void taggedValuesKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (aaaaaaaa) <<Service>> : Person "
+      + "{OWNER=hr, NOTE=\"a b\", persistent=, TIER=2 was(yellow, 1), N=x change(added, yellow)} lifeline B }");
+
+    assertTrue(written.contains("    lifeline A (aaaaaaaa) <<Service>> : Person {OWNER=hr, NOTE=\"a b\", persistent=, "
+      + "TIER=2 was(yellow, 1), N=x change(added, yellow)}\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** A lifeline can be named width: the name is quoted, a type of that name isn't. */
   @Test
   void widthAsName() throws Exception {

@@ -141,6 +141,7 @@ public class SequenceDiagramLayouter {
         heads.forEach((lifeline, head) -> areas.add(new LifelineArea(lifeline,
             new Rectangle2D.Double(lefts.get(lifeline), 0, head.width, head.height),
             head.stereotypeRowAt(lefts.get(lifeline), 0), head.stereotypeTextAt(lefts.get(lifeline), 0),
+            head.taggedValueRowsAt(lefts.get(lifeline), 0),
             lifelineBottom)));
         return areas;
     }
