@@ -7,6 +7,7 @@ import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -91,6 +92,36 @@ class SequenceDiagramParserTest {
     assertEquals("old", added.valueChange.backup);
     assertEquals("X", diagram.lifelines().get(1).taggedValues.get(1).keyChange.backup);
     assertTrue(diagram.lifelines().get(2).taggedValues.isEmpty());
+  }
+
+  /** A note has an optional place, width, ID, marks and a text, and can stand between lifelines and messages. */
+  @Test
+  void noteFields() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n"
+      + "  lifeline A (aaaaaaaa)\n"
+      + "  note (bbbbbbb1) change(removed, blue) at(300, -90) width=140 \"Check\\nbalance\" was(blue, \"Check\")\n"
+      + "  note \"free\"\n}");
+
+    assertEquals(2, diagram.notes().size());
+    SequenceNoteModel_V001 placed = diagram.notes().get(0);
+    assertEquals("bbbbbbb1", placed.id);
+    assertEquals(ChangeType_V001.REMOVED, placed.change.type);
+    assertEquals(300, placed.position.x);
+    assertEquals(-90, placed.position.y);
+    assertEquals(Integer.valueOf(140), placed.width);
+    assertEquals("Check\nbalance", placed.text);
+    assertEquals("Check", placed.textChange.backup);
+    SequenceNoteModel_V001 stacked = diagram.notes().get(1);
+    assertNull(stacked.id);
+    assertNull(stacked.position);
+    assertNull(stacked.width);
+    assertEquals("free", stacked.text);
+  }
+
+  /** A note without text is no note. */
+  @Test
+  void noteNeedsText() {
+    assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { note at(1, 2) }"));
   }
 
   /** A stereotype which begins with a colon refers to a configuration and needs a valid name, like with a class. */

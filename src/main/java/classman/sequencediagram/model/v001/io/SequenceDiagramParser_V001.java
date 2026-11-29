@@ -2,6 +2,7 @@ package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
@@ -12,6 +13,7 @@ import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.BackupTextContext;
@@ -21,6 +23,8 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ElementCon
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NameContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NoteContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NotePositionContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SequenceDiagramContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TaggedValueContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TextChangeContext;
@@ -67,6 +71,9 @@ public class SequenceDiagramParser_V001 {
             throws SequenceDiagramParseException {
         if (element.lifeline() != null) {
             return buildLifeline(element.lifeline());
+        }
+        if (element.note() != null) {
+            return buildNote(element.note());
         }
         return buildMessage(element.message());
     }
@@ -132,7 +139,27 @@ public class SequenceDiagramParser_V001 {
         return model;
     }
 
+    private SequenceNoteModel_V001 buildNote(NoteContext ctx) throws SequenceDiagramParseException {
+        SequenceNoteModel_V001 model = new SequenceNoteModel_V001(unquote(ctx.QUOTED_STRING().getText()));
+        model.id = id(ctx.ELEMENT_ID());
+        model.change = change(ctx.changeMark());
+        model.position = position(ctx.notePosition());
+        if (ctx.widthSpec() != null) {
+            model.width = Integer.valueOf(ctx.widthSpec().NUMBER().getText());
+        }
+        model.textChange = textChange(ctx.textChange());
+        return model;
+    }
+
     // ---- small parts ----
+
+    private PositionModel_V001 position(NotePositionContext position) {
+        if (position == null) {
+            return null;
+        }
+        return new PositionModel_V001(Integer.parseInt(position.NUMBER(0).getText()),
+            Integer.parseInt(position.NUMBER(1).getText()));
+    }
 
     private String stereotype(TerminalNode stereotype) throws SequenceDiagramParseException {
         if (stereotype == null) {

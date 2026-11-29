@@ -103,6 +103,27 @@ class SequenceDiagramRoundTripTest {
     assertTrue(written.contains("    lifeline \"width\" : width\n"), written);
   }
 
+  /** A note keeps its place, width, marks and text, and stands where it was between the other elements. */
+  @Test
+  void noteKept() throws Exception {
+    String source = "sequencediagram { lifeline A (aaaaaaaa) note (bbbbbbb1) change(added, yellow) at(300, 90) "
+      + "width=140 \"Check\\nbalance\" was(yellow, \"Check\") note \"free\" lifeline B }";
+    String written = roundTrip(source);
+
+    assertTrue(written.contains("    note (bbbbbbb1) change(added, yellow) at(300, 90) width=140 "
+      + "\"Check\\nbalance\" was(yellow, Check)\n    note \"free\"\n    lifeline B\n"), written);
+    assertEquals(written, roundTrip(written));
+    assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
+  }
+
+  /** A lifeline named like the keyword note is quoted, a type of that name isn't. */
+  @Test
+  void noteAsName() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"note\" : note }");
+
+    assertTrue(written.contains("    lifeline \"note\" : note\n"), written);
+  }
+
   /** The first line is the JSON envelope comment with the version and the model type. */
   @Test
   void envelopeComment() throws SequenceDiagramParseException {

@@ -35,6 +35,11 @@ final class SequenceDiagramStyle {
     /** The space between the figure and the texts below it. */
     static final double ACTOR_TEXT_GAP = PADDING_Y;
 
+    /** The space between everything else and the column of the notes which have no position. */
+    static final double NOTE_COLUMN_GAP = LIFELINE_GAP;
+    /** The space between two notes of that column. */
+    static final double NOTE_STACK_GAP = 2 * MESSAGE_GAP;
+
     /** The least space between the heads of two lifelines, so that the frames of two added or removed ones, which reach
      * out of the head each, don't overlap. */
     static final double MIN_HEAD_DISTANCE = 2 * FRAME_REACH;

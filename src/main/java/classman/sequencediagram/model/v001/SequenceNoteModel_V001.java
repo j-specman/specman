@@ -1,0 +1,21 @@
+package classman.sequencediagram.model.v001;
+
+import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.PositionModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
+
+/** Model of a note, the box with the folded corner. It has a place of its own and takes no part in the time of the messages. */
+public class SequenceNoteModel_V001 extends AbstractElementModel_V001 {
+    /** The top left corner, null if the source gives none and the layout places the note. */
+    public PositionModel_V001 position;
+    /** Null if the text decides about the width. The height is always computed. */
+    public Integer width;
+    /** Line breaks are real newline characters, not the two characters \n. */
+    public String text;
+    /** Null if no change set changed the text. */
+    public TextChangeModel_V001 textChange;
+
+    public SequenceNoteModel_V001(String text) {
+        this.text = text;
+    }
+}

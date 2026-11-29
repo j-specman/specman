@@ -35,6 +35,8 @@ import java.util.Set;
 
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendPosition;
+import static classman.common.model.v001.io.SourceText_V001.appendWidth;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
@@ -309,18 +311,6 @@ public class ClassDiagramSerializer_V001 {
     }
 
     // ---- small parts ----
-
-    private void appendPosition(StringBuilder out, PositionModel_V001 position) {
-        if (position != null) {
-            out.append(" at(").append(position.x).append(", ").append(position.y).append(')');
-        }
-    }
-
-    private void appendWidth(StringBuilder out, Integer width) {
-        if (width != null) {
-            out.append(" width=").append(width);
-        }
-    }
 
     private void appendStyle(StringBuilder out, ElementStyleModel_V001 style) {
         List<String> entries = new ArrayList<>();

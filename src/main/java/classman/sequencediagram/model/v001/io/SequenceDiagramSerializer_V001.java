@@ -4,6 +4,7 @@ import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
 
 import java.util.HashSet;
@@ -11,9 +12,11 @@ import java.util.Set;
 
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendPosition;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendTaggedValues;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.common.model.v001.io.SourceText_V001.appendWidth;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
 import static classman.common.model.v001.io.SourceText_V001.quoted;
 import static classman.common.model.v001.io.SourceText_V001.word;
@@ -55,6 +58,8 @@ public class SequenceDiagramSerializer_V001 {
             appendLifeline(out, lifeline);
         } else if (element instanceof MessageModel_V001 message) {
             appendMessage(out, message);
+        } else if (element instanceof SequenceNoteModel_V001 note) {
+            appendNote(out, note);
         } else {
             throw new IllegalArgumentException("Unknown diagram element: " + element.getClass().getName());
         }
@@ -68,9 +73,7 @@ public class SequenceDiagramSerializer_V001 {
         if (lifeline.x != null) {
             out.append(" at(").append(lifeline.x).append(')');
         }
-        if (lifeline.width != null) {
-            out.append(" width=").append(lifeline.width);
-        }
+        appendWidth(out, lifeline.width);
         appendStereotype(out, lifeline.stereotype, lifeline.stereotypeChange, lifeline.stereotypeId,
             lifeline.stereotypeElementChange);
         if (lifeline.type != null) {
@@ -81,6 +84,17 @@ public class SequenceDiagramSerializer_V001 {
             }
         }
         appendTaggedValues(out, lifeline.taggedValues);
+        out.append('\n');
+    }
+
+    private void appendNote(StringBuilder out, SequenceNoteModel_V001 note) {
+        out.append(INDENT).append("note");
+        appendId(out, note.id);
+        appendChange(out, note.change);
+        appendPosition(out, note.position);
+        appendWidth(out, note.width);
+        out.append(' ').append(quoted(note.text));
+        appendTextChange(out, note.textChange);
         out.append('\n');
     }
 

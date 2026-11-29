@@ -25,12 +25,13 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
 /**
  * Turns a sequence diagram model into a scene. The lifelines stand side by side with their heads at the top and a
  * dashed line below. The messages follow in source order from top to bottom, each as an arrow between two lifelines
- * with its text above it.
+ * with its text above it. The notes stand where their position says or in a column right of everything else.
  */
 public class SequenceDiagramLayouter {
     private final LifelineHeadLayouter headLayouter;
     private final LifelineLineLayouter lineLayouter;
     private final MessageLayouter messageLayouter;
+    private final NotePlacer notePlacer;
     private final LifelinePlacer placer = new LifelinePlacer();
 
     /** Lays out diagrams whose change marks all get the color for unknown change sets. */
@@ -49,6 +50,7 @@ public class SequenceDiagramLayouter {
         this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT, palette, stereotypes);
         this.lineLayouter = new LifelineLineLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
+        this.notePlacer = new NotePlacer(fontMeasurer, palette, TextFont.DEFAULT);
     }
 
     /** @return the scene of the diagram */
@@ -91,12 +93,17 @@ public class SequenceDiagramLayouter {
             elements.addAll(head.getValue().placedAt(lefts.get(head.getKey()), 0));
         }
         elements.addAll(messageElements);
+        PlacedNotes notes = notePlacer.place(model.notes(), covered);
+        elements.addAll(notes.elements);
+        covered = notes.covered;
         if (covered == null) {
-            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of());
+            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of());
         }
-        covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
+        if (!heads.isEmpty()) {
+            covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
+        }
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
-            areas(heads, lefts, lifelineBottom), messageAreas);
+            areas(heads, lefts, lifelineBottom), messageAreas, notes.areas);
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, LifelineHeadLayout> heads,

@@ -2,6 +2,7 @@ package classman.common.model.v001.io;
 
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
+import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import org.antlr.v4.runtime.Token;
@@ -98,6 +99,20 @@ public final class SourceText_V001 {
     public static void appendId(StringBuilder out, String id) {
         if (id != null) {
             out.append(" (").append(id).append(')');
+        }
+    }
+
+    /** Writes ` at(x, y)` for a box with a place, nothing for one without. */
+    public static void appendPosition(StringBuilder out, PositionModel_V001 position) {
+        if (position != null) {
+            out.append(" at(").append(position.x).append(", ").append(position.y).append(')');
+        }
+    }
+
+    /** Writes ` width=N` for a box with a width of its own, nothing for one without. */
+    public static void appendWidth(StringBuilder out, Integer width) {
+        if (width != null) {
+            out.append(" width=").append(width);
         }
     }
 

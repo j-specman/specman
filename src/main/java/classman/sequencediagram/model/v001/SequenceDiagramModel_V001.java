@@ -29,6 +29,11 @@ public class SequenceDiagramModel_V001 {
         return elementsOfType(MessageModel_V001.class);
     }
 
+    /** The notes in the order of the source, which is the order of the stack of the notes without a place. */
+    public List<SequenceNoteModel_V001> notes() {
+        return elementsOfType(SequenceNoteModel_V001.class);
+    }
+
     private <T extends AbstractElementModel_V001> List<T> elementsOfType(Class<T> type) {
         List<T> result = new ArrayList<>();
         for (AbstractElementModel_V001 element : elements) {

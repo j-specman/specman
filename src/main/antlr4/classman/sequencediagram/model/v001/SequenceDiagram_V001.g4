@@ -19,6 +19,7 @@ grammar SequenceDiagram_V001;
 //   lifeline Backend (33333333) <<Service>> : Store {OWNER=hr, TIER=2}
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
 //   return 22222222 -> 11111111 "balance ok"
+//   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
 //
 // Rules the renderer applies, not expressed in the grammar:
 //   * The order of the messages and returns in the source is the time, from top to bottom.
@@ -33,14 +34,17 @@ grammar SequenceDiagram_V001;
 //     without it is placed right of the previous one with a default gap.
 //   * width=N is the width of the head of a lifeline. Without it the texts decide. The name is wrapped at spaces, the
 //     type stays in one line, and the head is never narrower than the widest word of the name or the whole type.
+//   * A note has its own place at(x, y), the top left corner in the pixels of the diagram, and does not take part in the
+//     time of the messages. A note without it is placed in a column right of everything else, the unplaced notes
+//     one below the other in source order. width=N and the text work as in a note of ClassDiagram_V001.g4.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
 //     a class model which the type stands for (stand-alone Classman only). It only exists together with a type text.
 //   * IDs of lifelines and messages are optional, except that a lifeline needs one to take part in a message.
-//   * A change mark change(added, yellow) or change(removed, blue) follows the ID of a lifeline or message.
+//   * A change mark change(added, yellow) or change(removed, blue) follows the ID of a lifeline, message or note.
 //   * A text change mark was(yellow, "old text") follows the text it belongs to: the diagram name, lifeline name,
-//     lifeline type, message text. Same rules as in ClassDiagram_V001.g4. A removed type or message text stays as an
+//     lifeline type, message text, note text. Same rules as in ClassDiagram_V001.g4. A removed type or message text stays as an
 //     empty string with the mark.
 //   * Strings are in double quotes. Escapes as in ClassDiagram_V001.g4.
 //
@@ -65,6 +69,7 @@ diagramName
 element
     : lifeline
     | message
+    | note
     ;
 
 // ------------------------------------------------------------ lifelines
@@ -112,6 +117,17 @@ message
     : kind=(MESSAGE | RETURN) ELEMENT_ID? changeMark? from=HEX_ID ARROW to=HEX_ID (text=QUOTED_STRING textChange?)?
     ;
 
+// ------------------------------------------------------------ notes
+
+// Like a note of ClassDiagram_V001.g4 without the style. It has its own place at(x, y), the top left corner.
+note
+    : NOTE ELEMENT_ID? changeMark? notePosition? widthSpec? QUOTED_STRING textChange?
+    ;
+
+notePosition
+    : AT LPAREN NUMBER COMMA NUMBER RPAREN
+    ;
+
 // ------------------------------------------------------------ marks and words
 
 changeMark
@@ -155,7 +171,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | NOTE | TYPE | AT | WIDTH
     ;
 
 // ============================================================
@@ -167,6 +183,7 @@ LIFELINE     : 'lifeline' ;
 ACTOR        : 'actor' ;
 MESSAGE      : 'message' ;
 RETURN       : 'return' ;
+NOTE         : 'note' ;
 TYPE         : 'type' ;
 WAS          : 'was' ;
 CHANGE       : 'change' ;

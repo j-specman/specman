@@ -3,6 +3,7 @@ package classman.sequencediagram.render;
 import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -15,11 +16,15 @@ public class SequenceDiagramLayout {
     public final List<LifelineArea> lifelineAreas;
     /** The messages in the order of the source, which is the order in time. */
     public final List<MessageArea> messageAreas;
+    /** The notes in the order of the source, which is the order they are drawn, the last one on top. */
+    public final List<NoteArea> noteAreas;
 
-    public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas) {
+    public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas,
+                                 List<NoteArea> noteAreas) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
         this.messageAreas = List.copyOf(messageAreas);
+        this.noteAreas = List.copyOf(noteAreas);
     }
 
     /** @return where the lifeline is, null if it is not a lifeline of this layout */
@@ -64,6 +69,27 @@ public class SequenceDiagramLayout {
         for (int i = messageAreas.size() - 1; i >= 0; i--) {
             if (messageAreas.get(i).contains(point, tolerance)) {
                 return messageAreas.get(i);
+            }
+        }
+        return null;
+    }
+
+    /** @return where the note is, null if it is not a note of this layout */
+    public NoteArea areaOf(SequenceNoteModel_V001 note) {
+        for (NoteArea area : noteAreas) {
+            if (area.note == note) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return the note whose box is at the point or at most the tolerance away from it, the one drawn on top if there
+     * are several, null if there is none */
+    public NoteArea noteAreaAt(Point2D point, double tolerance) {
+        for (int i = noteAreas.size() - 1; i >= 0; i--) {
+            if (noteAreas.get(i).contains(point, tolerance)) {
+                return noteAreas.get(i);
             }
         }
         return null;
