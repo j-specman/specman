@@ -11,7 +11,7 @@ import java.util.Map;
 
 /** A host which remembers the sources the editor reported. It has no history: undo and redo are tested with
  * Specman's own, see ClassmanEditorSessionTest. */
-class RecordingEditorHost implements EditorHost {
+class RecordingEditorHost implements ClassEditorHost {
   final List<String> reportedSources = new ArrayList<>();
   String trackedChangeSet;
   final FixedChangeColors changeColors = new FixedChangeColors();

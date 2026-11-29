@@ -44,7 +44,7 @@ public class ClassDiagramEditorWindow extends JDialog {
   private static final int MIN_WIDTH = 900;
   private static final int MIN_HEIGHT = 650;
 
-  private final EditorHost host;
+  private final ClassEditorHost host;
   private final DiagramEditing editing;
   private final EditorTexts texts;
   private final DiagramCanvas canvas;
@@ -54,7 +54,7 @@ public class ClassDiagramEditorWindow extends JDialog {
 
   /** @throws ClassDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
-  public ClassDiagramEditorWindow(Component owner, String source, EditorHost host) throws ClassDiagramParseException {
+  public ClassDiagramEditorWindow(Component owner, String source, ClassEditorHost host) throws ClassDiagramParseException {
     super(SwingUtilities.getWindowAncestor(owner), ModalityType.APPLICATION_MODAL);
     setIconImages(EditorIcons.logoImages());
     this.host = host;

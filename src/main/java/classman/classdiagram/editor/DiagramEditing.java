@@ -65,7 +65,7 @@ import java.util.function.BiFunction;
  * which this editing reported itself, so they never reach back to what happened before the editor was opened. */
 public class DiagramEditing {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
-  private final EditorHost host;
+  private final ClassEditorHost host;
   private final EditorTexts texts;
   private final ClassDiagramSerializer_V001 serializer = new ClassDiagramSerializer_V001();
   private final ElementDeleter_V001 deleter = new ElementDeleter_V001();
@@ -96,7 +96,7 @@ public class DiagramEditing {
 
   /** @throws ClassDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
-  public DiagramEditing(String source, EditorHost host) throws ClassDiagramParseException {
+  public DiagramEditing(String source, ClassEditorHost host) throws ClassDiagramParseException {
     this.host = host;
     this.texts = new EditorTexts(host.locale());
     load(source);
