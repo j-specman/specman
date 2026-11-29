@@ -11,6 +11,7 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
 import java.util.HashSet;
 import java.util.Set;
 
+import static classman.common.model.v001.io.SourceText_V001.appendAttachRoute;
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
 import static classman.common.model.v001.io.SourceText_V001.appendPosition;
@@ -105,7 +106,9 @@ public class SequenceDiagramSerializer_V001 {
         out.append(INDENT).append("anchor");
         appendId(out, line.id);
         appendChange(out, line.change);
-        out.append(' ').append(line.startId).append(" -- ").append(line.targetId).append('\n');
+        out.append(' ').append(line.startId).append(" -- ").append(line.targetId);
+        appendAttachRoute(out, line);
+        out.append('\n');
     }
 
     private void appendMessage(StringBuilder out, MessageModel_V001 message) {

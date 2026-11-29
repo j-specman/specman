@@ -24,8 +24,8 @@ class SharedGrammarCoreTest {
   private static final List<String> SHARED = List.of(
     "diagramName", "name", "wordOrString", "changeMark", "textChange", "backupText", "bareMultiplicity", "widthSpec",
     "ELEMENT_ID", "HEX_ID", "NUMBER", "NAME", "QUOTED_STRING", "WS", "LINE_COMMENT", "HEX",
-    "WAS", "CHANGE", "AT", "WIDTH", "NOTE", "ANCHOR", "LINE", "STEREOTYPE", "ARROW", "DOTDOT", "STAR", "COMMA", "COLON", "EQUALS", "LPAREN", "RPAREN", "LBRACE",
-    "RBRACE", "taggedValues", "taggedValue");
+    "WAS", "CHANGE", "AT", "WIDTH", "NOTE", "ANCHOR", "LINE", "ROUTE", "TOP", "RIGHT", "BOTTOM", "LEFT", "DOT", "AT_SIGN", "PERCENT", "STEREOTYPE", "ARROW", "DOTDOT", "STAR", "COMMA", "COLON", "EQUALS", "LPAREN", "RPAREN", "LBRACE",
+    "RBRACE", "taggedValues", "taggedValue", "attachRoute", "attachAnchor", "linePoint", "anchor", "side", "waypoint");
 
   /** Same name, same body in every grammar which has it. */
   @Test

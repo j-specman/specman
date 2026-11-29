@@ -21,6 +21,7 @@ grammar SequenceDiagram_V001;
 //   return 22222222 -> 11111111 "balance ok"
 //   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
 //   anchor (cccccc01) bbbbbbb1 -- 22222222
+//   anchor bbbbbbb1 -- 22222222 route bbbbbbb1.right@10 (120, 40) 22222222.bottom@20
 //
 // Rules the renderer applies, not expressed in the grammar:
 //   * The order of the messages and returns in the source is the time, from top to bottom.
@@ -41,7 +42,14 @@ grammar SequenceDiagram_V001;
 //   * A note is attached to what it is about by an anchor line, an element of its own like a message which names the
 //     note and the target by their IDs: anchor bbbbbbb1 -- 22222222. The target is a lifeline, a message or a
 //     return. The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
-//     (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222. Where the line ends is computed by the renderer.
+//     (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222. Where the line ends is computed by the renderer, unless
+//     the line has a route.
+//   * A route gives an anchor line waypoints (absolute pixel points) and fixes its ends, as in ClassDiagram_V001.g4:
+//     the start at a point of the border of the note (noteId.side@offset, offset in pixels from the start of the
+//     side), the end at a point of the border of the head of a lifeline (lifelineId.side@offset), of the dashed line of
+//     a lifeline or of the arrow of a message (id@40%, percent of its length). A single anchor belongs to the start if
+//     it names the note, else to the end. An end without an anchor is computed. An anchor which doesn't fit the target
+//     is ignored by the renderer.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
@@ -136,9 +144,42 @@ notePosition
 
 // ------------------------------------------------------------ anchor lines
 
-// The dashed line from a note to a lifeline, message or return, as in ClassDiagram_V001.g4 without the route.
+// The dashed line from a note to a lifeline, message or return, as in ClassDiagram_V001.g4.
 anchorLine
-    : ANCHOR ELEMENT_ID? changeMark? noteRef=HEX_ID LINE targetRef=HEX_ID
+    : ANCHOR ELEMENT_ID? changeMark? noteRef=HEX_ID LINE targetRef=HEX_ID attachRoute?
+    ;
+
+// Waypoints of a dashed line from a note to its target, and optionally anchors which fix its start (on the note) and
+// its end (on the target). An end without anchor is computed. A single anchor belongs to the start if it names the
+// note, to the end if it names the target, which the parser checks. The end on a message or on the line of a lifeline
+// is a point of it, given in percent of its length, the start is never one.
+attachRoute
+    : ROUTE attachAnchor waypoint* attachAnchor?
+    | ROUTE waypoint+ attachAnchor?
+    ;
+
+attachAnchor
+    : anchor
+    | linePoint
+    ;
+
+linePoint
+    : HEX_ID AT_SIGN NUMBER PERCENT
+    ;
+
+anchor
+    : HEX_ID DOT side AT_SIGN NUMBER
+    ;
+
+side
+    : TOP
+    | RIGHT
+    | BOTTOM
+    | LEFT
+    ;
+
+waypoint
+    : LPAREN NUMBER COMMA NUMBER RPAREN
     ;
 
 // ------------------------------------------------------------ marks and words
@@ -184,7 +225,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | NOTE | ANCHOR | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     ;
 
 // ============================================================
@@ -198,6 +239,11 @@ MESSAGE      : 'message' ;
 RETURN       : 'return' ;
 NOTE         : 'note' ;
 ANCHOR       : 'anchor' ;
+ROUTE        : 'route' ;
+TOP          : 'top' ;
+RIGHT        : 'right' ;
+BOTTOM       : 'bottom' ;
+LEFT         : 'left' ;
 TYPE        : 'type' ;
 WAS          : 'was' ;
 CHANGE       : 'change' ;
@@ -206,6 +252,9 @@ WIDTH        : 'width' ;
 
 ARROW        : '->' ;
 LINE         : '--' ;
+DOT          : '.' ;
+AT_SIGN      : '@' ;
+PERCENT      : '%' ;
 DOTDOT       : '..' ;
 STAR         : '*' ;
 COMMA        : ',' ;

@@ -1,6 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.PositionModel_V001;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.AttachLineLayouter;
 import classman.common.render.AttachLineMarkLayouter;
@@ -14,7 +15,8 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lays out the dashed lines from the notes to the lifelines and messages they are about, with the marks of their changes. */
+/** Lays out the dashed lines from the notes to the lifelines and messages they are about, over their waypoints and
+ * from and to their fixed ends, with the marks of their changes. */
 class AnchorLineLayouter {
     private final AttachLineLayouter lineLayouter = new AttachLineLayouter();
     private final AttachLineMarkLayouter markLayouter;
@@ -33,7 +35,7 @@ class AnchorLineLayouter {
         for (AnchorLineModel_V001 anchorLine : lines) {
             NoteArea note = noteWithId(notes, anchorLine.startId);
             ScenePolyline line = lineLayouter.layout(note.frame, targetWithId(anchorLine.targetId, lifelines, messages),
-                List.<Point2D.Double>of(), anchorLine.start, anchorLine.end, markLayouter.lineColor(anchorLine));
+                waypointsOf(anchorLine), anchorLine.start, anchorLine.end, markLayouter.lineColor(anchorLine));
             elements.addAll(markLayouter.underlay(anchorLine, line));
             elements.add(line);
             elements.addAll(markLayouter.overlay(anchorLine, line));
@@ -41,6 +43,14 @@ class AnchorLineLayouter {
             covered = BoxGeometry.union(covered, line.bounds());
         }
         return new PlacedAnchorLines(elements, areas, covered);
+    }
+
+    private List<Point2D.Double> waypointsOf(AnchorLineModel_V001 anchorLine) {
+        List<Point2D.Double> waypoints = new ArrayList<>();
+        for (PositionModel_V001 waypoint : anchorLine.waypoints) {
+            waypoints.add(new Point2D.Double(waypoint.x, waypoint.y));
+        }
+        return waypoints;
     }
 
     private NoteArea noteWithId(List<NoteArea> notes, String id) {

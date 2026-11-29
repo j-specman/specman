@@ -137,6 +137,28 @@ class SequenceDiagramRoundTripTest {
     assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
   }
 
+  /** The route of an anchor line is written in the canonical form and read back the same. */
+  @Test
+  void anchorLineRouteKept() throws Exception {
+    String source = "sequencediagram { anchor (cccccc01) bbbbbbb1 -- 22222222 route bbbbbbb1.right@10 (120, 40) "
+      + "(130, 60) 22222222@40% anchor bbbbbbb1 -- 22222222 route (1, 2) "
+      + "anchor bbbbbbb1 -- 22222222 route 22222222.bottom@20 }";
+    String written = roundTrip(source);
+
+    assertTrue(written.contains("    anchor (cccccc01) bbbbbbb1 -- 22222222 route bbbbbbb1.right@10 (120, 40) (130, 60) "
+      + "22222222@40%\n    anchor bbbbbbb1 -- 22222222 route (1, 2)\n"
+      + "    anchor bbbbbbb1 -- 22222222 route 22222222.bottom@20\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
+  /** The words of a route are keywords: as lifeline names they are quoted, as types they aren't. */
+  @Test
+  void routeWordsAsNames() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"route\" : left lifeline \"top\" : right }");
+
+    assertTrue(written.contains("    lifeline \"route\" : left\n    lifeline \"top\" : right\n"), written);
+  }
+
   /** A lifeline named like the keyword anchor is quoted, a type of that name isn't. */
   @Test
   void anchorAsName() throws Exception {

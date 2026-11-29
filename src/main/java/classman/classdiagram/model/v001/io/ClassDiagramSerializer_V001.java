@@ -33,12 +33,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import static classman.common.model.v001.io.SourceText_V001.anchorText;
+import static classman.common.model.v001.io.SourceText_V001.appendAttachRoute;
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
 import static classman.common.model.v001.io.SourceText_V001.appendPosition;
 import static classman.common.model.v001.io.SourceText_V001.appendWidth;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.common.model.v001.io.SourceText_V001.appendWaypoints;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
 import static classman.common.model.v001.io.SourceText_V001.quoted;
 import static classman.common.model.v001.io.SourceText_V001.word;
@@ -255,25 +258,9 @@ public class ClassDiagramSerializer_V001 {
     }
 
     private void appendRoute(StringBuilder out, RouteModel_V001 route) {
-        out.append(INDENT).append(INDENT).append("route ").append(anchor(route.start));
+        out.append(INDENT).append(INDENT).append("route ").append(anchorText(route.start));
         appendWaypoints(out, route.waypoints);
-        out.append(' ').append(anchor(route.end)).append('\n');
-    }
-
-    private void appendWaypoints(StringBuilder out, List<PositionModel_V001> waypoints) {
-        for (PositionModel_V001 waypoint : waypoints) {
-            out.append(" (").append(waypoint.x).append(", ").append(waypoint.y).append(')');
-        }
-    }
-
-    private String anchor(AnchorModel_V001 anchor) {
-        if (anchor.isOnLine()) {
-            return anchor.classId + "@" + anchor.offset + "%";
-        }
-        if (anchor.center) {
-            return anchor.classId + ".center";
-        }
-        return anchor.classId + "." + anchor.side.name().toLowerCase(Locale.ROOT) + "@" + anchor.offset;
+        out.append(' ').append(anchorText(route.end)).append('\n');
     }
 
     // ---- notes ----
@@ -297,16 +284,7 @@ public class ClassDiagramSerializer_V001 {
         appendId(out, line.id);
         appendChange(out, line.change);
         out.append(' ').append(line.startId).append(" -- ").append(line.targetId);
-        if (line.start != null || !line.waypoints.isEmpty() || line.end != null) {
-            out.append(" route");
-            if (line.start != null) {
-                out.append(' ').append(anchor(line.start));
-            }
-            appendWaypoints(out, line.waypoints);
-            if (line.end != null) {
-                out.append(' ').append(anchor(line.end));
-            }
-        }
+        appendAttachRoute(out, line);
         out.append('\n');
     }
 

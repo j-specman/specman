@@ -7,7 +7,9 @@ import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.StereotypeReference_V001;
+import classman.common.model.v001.Side_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -17,12 +19,16 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AnchorContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AnchorLineContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachAnchorContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachRouteContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.BackupTextContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ChangeMarkContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.DiagramNameContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ElementContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LinePointContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NameContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NoteContext;
@@ -30,11 +36,14 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NotePositi
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SequenceDiagramContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TaggedValueContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TextChangeContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.WaypointContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.WordOrStringContext;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.TerminalNode;
+
+import java.util.Locale;
 
 import static classman.common.model.v001.io.SourceText_V001.idText;
 import static classman.common.model.v001.io.SourceText_V001.unquote;
@@ -160,7 +169,41 @@ public class SequenceDiagramParser_V001 {
         AnchorLineModel_V001 model = new AnchorLineModel_V001(ctx.noteRef.getText(), ctx.targetRef.getText());
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
+        if (ctx.attachRoute() != null) {
+            buildRoute(model, ctx.attachRoute());
+        }
         return model;
+    }
+
+    private void buildRoute(AnchorLineModel_V001 model, AttachRouteContext route) throws SequenceDiagramParseException {
+        for (WaypointContext waypoint : route.waypoint()) {
+            model.waypoints.add(position(waypoint.NUMBER(0), waypoint.NUMBER(1)));
+        }
+        for (AttachAnchorContext anchor : route.attachAnchor()) {
+            AnchorModel_V001 built = anchor.anchor() != null ? buildAnchor(anchor.anchor())
+                : buildLinePoint(anchor.linePoint());
+            if (!built.isOnLine() && built.classId.equals(model.startId) && model.start == null) {
+                model.start = built;
+            }
+            else if (built.classId.equals(model.targetId) && model.end == null) {
+                model.end = built;
+            }
+            else {
+                Token start = anchor.getStart();
+                throw new SequenceDiagramParseException("line " + start.getLine() + ":" + start.getCharPositionInLine()
+                    + " An anchor in the route of an anchor line must name the note it starts at (for the start of the"
+                    + " line) or the element it leads to (for the end), and each of them only once.");
+            }
+        }
+    }
+
+    private AnchorModel_V001 buildAnchor(AnchorContext anchor) {
+        Side_V001 side = Side_V001.valueOf(anchor.side().getText().toUpperCase(Locale.ROOT));
+        return new AnchorModel_V001(anchor.HEX_ID().getText(), side, Integer.parseInt(anchor.NUMBER().getText()));
+    }
+
+    private AnchorModel_V001 buildLinePoint(LinePointContext linePoint) {
+        return AnchorModel_V001.onLine(linePoint.HEX_ID().getText(), Integer.parseInt(linePoint.NUMBER().getText()));
     }
 
     // ---- small parts ----
@@ -169,8 +212,11 @@ public class SequenceDiagramParser_V001 {
         if (position == null) {
             return null;
         }
-        return new PositionModel_V001(Integer.parseInt(position.NUMBER(0).getText()),
-            Integer.parseInt(position.NUMBER(1).getText()));
+        return position(position.NUMBER(0), position.NUMBER(1));
+    }
+
+    private PositionModel_V001 position(TerminalNode x, TerminalNode y) {
+        return new PositionModel_V001(Integer.parseInt(x.getText()), Integer.parseInt(y.getText()));
     }
 
     private String stereotype(TerminalNode stereotype) throws SequenceDiagramParseException {

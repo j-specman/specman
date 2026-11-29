@@ -2,6 +2,7 @@ package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.model.v001.Side_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -142,6 +143,40 @@ class SequenceDiagramParserTest {
     assertNull(plain.id);
     assertNull(plain.change);
     assertEquals("aaaaaaa1", plain.targetId);
+  }
+
+  /** A route has the anchors of both ends and waypoints, the end on a message or lifeline line is a percent. */
+  @Test
+  void anchorLineRoute() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n"
+      + "  anchor bbbbbbb1 -- 22222222 route bbbbbbb1.right@10 (120, 40) (130, 60) 22222222@40%\n"
+      + "  anchor bbbbbbb1 -- 22222222 route (1, 2)\n"
+      + "  anchor bbbbbbb1 -- 22222222 route 22222222.bottom@20\n}");
+
+    AnchorLineModel_V001 full = diagram.anchorLines().get(0);
+    assertEquals(Side_V001.RIGHT, full.start.side);
+    assertEquals(10, full.start.offset);
+    assertEquals(2, full.waypoints.size());
+    assertEquals(130, full.waypoints.get(1).x);
+    assertEquals(60, full.waypoints.get(1).y);
+    assertTrue(full.end.isOnLine());
+    assertEquals(40, full.end.offset);
+    AnchorLineModel_V001 waypointOnly = diagram.anchorLines().get(1);
+    assertNull(waypointOnly.start);
+    assertNull(waypointOnly.end);
+    assertEquals(1, waypointOnly.waypoints.size());
+    AnchorLineModel_V001 endOnly = diagram.anchorLines().get(2);
+    assertNull(endOnly.start);
+    assertEquals(Side_V001.BOTTOM, endOnly.end.side);
+  }
+
+  /** An anchor of a route belongs to the note or to the target, each once. */
+  @Test
+  void anchorLineRouteAnchorsChecked() {
+    assertThrows(SequenceDiagramParseException.class, () -> parser.parse(
+      "sequencediagram { anchor bbbbbbb1 -- 22222222 route 99999999.top@3 }"));
+    assertThrows(SequenceDiagramParseException.class, () -> parser.parse(
+      "sequencediagram { anchor bbbbbbb1 -- 22222222 route 22222222.top@3 22222222.left@4 }"));
   }
 
   /** An anchor line without its target is no anchor line. */

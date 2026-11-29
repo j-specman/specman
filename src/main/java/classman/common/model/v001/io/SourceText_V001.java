@@ -1,5 +1,7 @@
 package classman.common.model.v001.io;
 
+import classman.common.model.v001.AnchorModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
 import classman.common.model.v001.PositionModel_V001;
@@ -8,6 +10,7 @@ import classman.common.model.v001.TextChangeModel_V001;
 import org.antlr.v4.runtime.Token;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /** The elementary parts of a diagram source which all diagram forms share: strings, words, IDs and change marks. */
@@ -110,6 +113,40 @@ public final class SourceText_V001 {
     }
 
     /** Writes ` width=N` for a box with a width of its own, nothing for one without. */
+    /** Appends the waypoints as (x, y), each with a blank in front. */
+    public static void appendWaypoints(StringBuilder out, List<PositionModel_V001> waypoints) {
+        for (PositionModel_V001 waypoint : waypoints) {
+            out.append(" (").append(waypoint.x).append(", ").append(waypoint.y).append(')');
+        }
+    }
+
+    /** @return the anchor as written in a route: id.side@offset, id.center, or id@percent% */
+    public static String anchorText(AnchorModel_V001 anchor) {
+        if (anchor.isOnLine()) {
+            return anchor.classId + "@" + anchor.offset + "%";
+        }
+        if (anchor.center) {
+            return anchor.classId + ".center";
+        }
+        return anchor.classId + "." + anchor.side.name().toLowerCase(Locale.ROOT) + "@" + anchor.offset;
+    }
+
+    /** Appends the route of a dashed line, with a blank in front, if it has a fixed end or waypoints: route, the start
+     * anchor, the waypoints, the end anchor. */
+    public static void appendAttachRoute(StringBuilder out, AttachLineModel_V001 line) {
+        if (line.start == null && line.waypoints.isEmpty() && line.end == null) {
+            return;
+        }
+        out.append(" route");
+        if (line.start != null) {
+            out.append(' ').append(anchorText(line.start));
+        }
+        appendWaypoints(out, line.waypoints);
+        if (line.end != null) {
+            out.append(' ').append(anchorText(line.end));
+        }
+    }
+
     public static void appendWidth(StringBuilder out, Integer width) {
         if (width != null) {
             out.append(" width=").append(width);
