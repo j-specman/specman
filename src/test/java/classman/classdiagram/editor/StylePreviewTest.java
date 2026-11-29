@@ -2,12 +2,12 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.render.DiagramRenderer;
-import classman.classdiagram.render.DiagramStyle;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.Scene;
-import classman.classdiagram.render.ScenePolygon;
-import classman.classdiagram.render.ScenePolyline;
-import classman.classdiagram.render.SceneRectangle;
-import classman.classdiagram.render.SceneText;
+import classman.common.render.ScenePolygon;
+import classman.common.render.ScenePolyline;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

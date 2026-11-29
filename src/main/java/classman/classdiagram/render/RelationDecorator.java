@@ -1,5 +1,9 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.ScenePolygon;
+import classman.common.render.Arrowheads;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;
@@ -9,12 +13,12 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.DIAMOND_HALF_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.DIAMOND_LENGTH;
-import static classman.classdiagram.render.DiagramStyle.TRIANGLE_HALF_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.TRIANGLE_LENGTH;
-import static classman.classdiagram.render.DiagramStyle.WHITE;
-import static classman.classdiagram.render.Arrowheads.along;
+import static classman.common.render.DiagramStyle.DIAMOND_HALF_WIDTH;
+import static classman.common.render.DiagramStyle.DIAMOND_LENGTH;
+import static classman.common.render.DiagramStyle.TRIANGLE_HALF_WIDTH;
+import static classman.common.render.DiagramStyle.TRIANGLE_LENGTH;
+import static classman.common.render.DiagramStyle.WHITE;
+import static classman.common.render.Arrowheads.along;
 
 /** Draws the marks at the ends of a relation: diamond, arrowhead or triangle. */
 public class RelationDecorator {

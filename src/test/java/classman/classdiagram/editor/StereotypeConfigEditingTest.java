@@ -64,8 +64,8 @@ class StereotypeConfigEditingTest {
   }
 
   private String stereotypeAreaLabel() {
-    return editing.scene().elements.stream().filter(element -> element instanceof classman.classdiagram.render.SceneText)
-      .map(element -> ((classman.classdiagram.render.SceneText) element).text).filter(text -> text.startsWith("<<")).findFirst()
+    return editing.scene().elements.stream().filter(element -> element instanceof classman.common.render.SceneText)
+      .map(element -> ((classman.common.render.SceneText) element).text).filter(text -> text.startsWith("<<")).findFirst()
       .orElse(null);
   }
 

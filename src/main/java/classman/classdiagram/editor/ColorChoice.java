@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.SceneColor;
+import classman.common.render.SceneColor;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 

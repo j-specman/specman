@@ -1,5 +1,9 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneVectorImage;
+import classman.common.render.VectorImage;
+import classman.common.render.ChangeColors;
+import classman.common.render.FixedTextMeasurer;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import com.itextpdf.kernel.pdf.PdfDocument;

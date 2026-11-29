@@ -1,10 +1,14 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneText;
+import classman.common.render.TextAnchor;
+import classman.common.render.TextMeasurer;
+import classman.common.render.DiagramStyle;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.LABEL_GAP;
+import static classman.common.render.DiagramStyle.LABEL_GAP;
 
 /** Where the label of a relation stands when it is put beside a part of the line: centered on a point of it, on one
  * side, clear of the line even where the line is slanted. */

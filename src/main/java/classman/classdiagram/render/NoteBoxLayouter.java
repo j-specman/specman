@@ -1,5 +1,15 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneText;
+import classman.common.render.ScenePolygon;
+import classman.common.render.TextAnchor;
+import classman.common.render.TextMeasurer;
+import classman.common.render.ChangePalette;
+import classman.common.render.TextHighlighter;
+import classman.common.render.DiagramStyle;
+import classman.common.render.TextFont;
+import classman.common.render.TextWrapper;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 
@@ -8,18 +18,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static classman.classdiagram.render.DiagramStyle.FRAME_STROKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.MIN_BOX_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.NOTE_FILL;
-import static classman.classdiagram.render.DiagramStyle.NOTE_FOLD;
-import static classman.classdiagram.render.DiagramStyle.NOTE_MAX_AUTO_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.NOTE_RIGHT_PADDING;
-import static classman.classdiagram.render.DiagramStyle.PADDING_X;
-import static classman.classdiagram.render.DiagramStyle.PADDING_Y;
-import static classman.classdiagram.render.DiagramStyle.STROKE;
-import static classman.classdiagram.render.DiagramStyle.STROKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.VEILED_STROKE;
-import static classman.classdiagram.render.DiagramStyle.VEILED_MARKED_TEXT;
+import static classman.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.MIN_BOX_WIDTH;
+import static classman.common.render.DiagramStyle.NOTE_FILL;
+import static classman.common.render.DiagramStyle.NOTE_FOLD;
+import static classman.common.render.DiagramStyle.NOTE_MAX_AUTO_WIDTH;
+import static classman.common.render.DiagramStyle.NOTE_RIGHT_PADDING;
+import static classman.common.render.DiagramStyle.PADDING_X;
+import static classman.common.render.DiagramStyle.PADDING_Y;
+import static classman.common.render.DiagramStyle.STROKE;
+import static classman.common.render.DiagramStyle.STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.VEILED_STROKE;
+import static classman.common.render.DiagramStyle.VEILED_MARKED_TEXT;
 
 /**
  * Lays out one note: a box with a folded corner and left aligned, wrapped text. An added or removed note gets a frame

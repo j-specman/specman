@@ -1,7 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
-import classman.classdiagram.render.AwtTextMeasurer;
+import classman.common.render.AwtTextMeasurer;
 import classman.classdiagram.render.ClassDiagramLayouter;
 import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.SceneSvgWriter;

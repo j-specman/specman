@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.FontFamily_V001;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;

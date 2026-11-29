@@ -1,5 +1,19 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.VectorImage;
+import classman.common.render.TextAnchor;
+import classman.common.render.TextMeasurer;
+import classman.common.render.ChangePalette;
+import classman.common.render.TextHighlighter;
+import classman.common.render.MarkedText;
+import classman.common.render.DiagramStyle;
+import classman.common.render.TextFont;
+import classman.common.render.TextWrapper;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
@@ -15,21 +29,21 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static classman.classdiagram.render.DiagramStyle.ATTRIBUTE_ATTACH_GAP;
-import static classman.classdiagram.render.DiagramStyle.CLASS_FILL;
-import static classman.classdiagram.render.DiagramStyle.FRAME_STROKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.MIN_BOX_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.PADDING_X;
-import static classman.classdiagram.render.DiagramStyle.PADDING_Y;
-import static classman.classdiagram.render.DiagramStyle.HIGHLIGHT_MARGIN;
-import static classman.classdiagram.render.DiagramStyle.STEREOTYPE_ICON_GAP;
-import static classman.classdiagram.render.DiagramStyle.STRIKE_COLOR;
-import static classman.classdiagram.render.DiagramStyle.STRIKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.STROKE;
-import static classman.classdiagram.render.DiagramStyle.STROKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.VEILED_STROKE;
-import static classman.classdiagram.render.DiagramStyle.VEILED_MARKED_TEXT;
-import static classman.classdiagram.render.DiagramStyle.VEILED_TEXT;
+import static classman.common.render.DiagramStyle.ATTRIBUTE_ATTACH_GAP;
+import static classman.common.render.DiagramStyle.CLASS_FILL;
+import static classman.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.MIN_BOX_WIDTH;
+import static classman.common.render.DiagramStyle.PADDING_X;
+import static classman.common.render.DiagramStyle.PADDING_Y;
+import static classman.common.render.DiagramStyle.HIGHLIGHT_MARGIN;
+import static classman.common.render.DiagramStyle.STEREOTYPE_ICON_GAP;
+import static classman.common.render.DiagramStyle.STRIKE_COLOR;
+import static classman.common.render.DiagramStyle.STRIKE_WIDTH;
+import static classman.common.render.DiagramStyle.STROKE;
+import static classman.common.render.DiagramStyle.STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.VEILED_STROKE;
+import static classman.common.render.DiagramStyle.VEILED_MARKED_TEXT;
+import static classman.common.render.DiagramStyle.VEILED_TEXT;
 
 /**
  * Lays out one class box: header with stereotype, name and tagged values, then the attributes. An interface shows

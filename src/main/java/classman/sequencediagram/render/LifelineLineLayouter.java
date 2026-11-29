@@ -1,18 +1,18 @@
 package classman.sequencediagram.render;
 
-import classman.classdiagram.render.AbstractSceneElement;
-import classman.classdiagram.render.ChangePalette;
-import classman.classdiagram.render.LineMarks;
-import classman.classdiagram.render.SceneLine;
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.ChangePalette;
+import classman.common.render.LineMarks;
+import classman.common.render.SceneLine;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.STROKE;
-import static classman.classdiagram.render.DiagramStyle.STROKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.VEILED_LINE;
+import static classman.common.render.DiagramStyle.STROKE;
+import static classman.common.render.DiagramStyle.STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.VEILED_LINE;
 
 /** Lays out the dashed line below the head of a lifeline. An added or removed lifeline has a thick colored line under it. */
 final class LifelineLineLayouter {

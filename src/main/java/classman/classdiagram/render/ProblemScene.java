@@ -1,5 +1,11 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.TextAnchor;
+import classman.common.render.TextMeasurer;
+import classman.common.render.TextWrapper;
 import java.util.ArrayList;
 import java.util.List;
 

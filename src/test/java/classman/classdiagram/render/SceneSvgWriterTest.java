@@ -1,5 +1,11 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.ScenePolyline;
+import classman.common.render.ScenePolygon;
+import classman.common.render.TextAnchor;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

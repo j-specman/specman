@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.DiagramStyle;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.StereotypeLook;
 
 /** The colors which an element has without a color of its own: what the style dialog shows for "default". A class whose

@@ -1,6 +1,11 @@
 package classman.classdiagram.render;
 
-import classman.classdiagram.model.v001.FontFamily_V001;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.DiagramStyle;
+import classman.common.render.TextFont;
+import classman.common.model.v001.FontFamily_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;

@@ -1,13 +1,19 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.ScenePolygon;
+import classman.common.render.TextAnchor;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.PADDING_X;
-import static classman.classdiagram.render.DiagramStyle.PADDING_Y;
-import static classman.classdiagram.render.DiagramStyle.STACK_GAP;
+import static classman.common.render.DiagramStyle.PADDING_X;
+import static classman.common.render.DiagramStyle.PADDING_Y;
+import static classman.common.render.DiagramStyle.STACK_GAP;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;

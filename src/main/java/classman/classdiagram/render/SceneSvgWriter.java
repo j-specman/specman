@@ -1,13 +1,22 @@
 package classman.classdiagram.render;
 
-import classman.classdiagram.model.v001.FontFamily_V001;
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.ScenePolyline;
+import classman.common.render.ScenePolygon;
+import classman.common.render.SceneColor;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.DiagramStyle;
+import classman.common.model.v001.FontFamily_V001;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-import static classman.classdiagram.render.DiagramStyle.DASH_GAP;
-import static classman.classdiagram.render.DiagramStyle.DASH_LENGTH;
-import static classman.classdiagram.render.DiagramStyle.STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.DASH_GAP;
+import static classman.common.render.DiagramStyle.DASH_LENGTH;
+import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 
 /**
  * Writes a scene as SVG. It uses only rect, line, polyline, polygon, text and image, in the order of the scene.

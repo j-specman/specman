@@ -33,7 +33,7 @@ import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.AttachTarget;
-import classman.classdiagram.render.DiagramStyle;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.SceneAttachLine;
 import classman.classdiagram.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneRelationLine;

@@ -1,5 +1,14 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.ScenePolyline;
+import classman.common.render.ScenePolygon;
+import classman.common.render.SceneColor;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.DiagramStyle;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -12,12 +21,12 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
 
-import static classman.classdiagram.render.DiagramStyle.DASH_GAP;
-import static classman.classdiagram.render.DiagramStyle.DASH_LENGTH;
-import static classman.classdiagram.render.DiagramStyle.MIN_VISIBLE_HIGHLIGHT;
-import static classman.classdiagram.render.DiagramStyle.MIN_VISIBLE_STROKE;
-import static classman.classdiagram.render.DiagramStyle.MITER_LIMIT;
-import static classman.classdiagram.render.DiagramStyle.TEXT_COLOR;
+import static classman.common.render.DiagramStyle.DASH_GAP;
+import static classman.common.render.DiagramStyle.DASH_LENGTH;
+import static classman.common.render.DiagramStyle.MIN_VISIBLE_HIGHLIGHT;
+import static classman.common.render.DiagramStyle.MIN_VISIBLE_STROKE;
+import static classman.common.render.DiagramStyle.MITER_LIMIT;
+import static classman.common.render.DiagramStyle.TEXT_COLOR;
 
 /**
  * Paints a scene on a Graphics2D, so that the editor shows what the SVG shows. It paints in the coordinates of the scene,

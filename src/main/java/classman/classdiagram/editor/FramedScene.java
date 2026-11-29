@@ -1,7 +1,7 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.AbstractSceneElement;
-import classman.classdiagram.render.DiagramStyle;
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.Scene;
 
 import java.awt.geom.Rectangle2D;

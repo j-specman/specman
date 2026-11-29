@@ -1,5 +1,7 @@
 package classman.classdiagram.render;
 
+import classman.common.render.ScenePolyline;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AnchorModel_V001;
 
 import java.awt.geom.Point2D;

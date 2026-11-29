@@ -1,14 +1,14 @@
 package classman.sequencediagram.render;
 
-import classman.classdiagram.render.AbstractSceneElement;
-import classman.classdiagram.render.Arrowheads;
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.Arrowheads;
 import classman.classdiagram.render.BoxGeometry;
-import classman.classdiagram.render.ChangePalette;
-import classman.classdiagram.render.SceneLine;
-import classman.classdiagram.render.SceneText;
-import classman.classdiagram.render.TextAnchor;
-import classman.classdiagram.render.TextFont;
-import classman.classdiagram.render.TextMeasurer;
+import classman.common.render.ChangePalette;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneText;
+import classman.common.render.TextAnchor;
+import classman.common.render.TextFont;
+import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 
@@ -17,8 +17,8 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.ARROW_HALF_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
+import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 import static classman.sequencediagram.render.SequenceStyle.EMPTY_TEXT_WIDTH;
 import static classman.sequencediagram.render.SequenceStyle.TEXT_ARROW_GAP;
 

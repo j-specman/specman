@@ -1,5 +1,7 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneText;
+import classman.common.render.TextFont;
 import java.util.ArrayList;
 import java.util.List;
 

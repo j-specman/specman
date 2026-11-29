@@ -1,5 +1,8 @@
 package classman.classdiagram.render;
 
+import classman.common.render.ScenePolyline;
+import classman.common.render.ScenePolygon;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import org.junit.jupiter.api.Test;
 

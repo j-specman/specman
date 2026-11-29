@@ -1,19 +1,19 @@
 package classman.sequencediagram.render;
 
-import classman.classdiagram.render.FixedTextMeasurer;
+import classman.common.render.FixedTextMeasurer;
 import classman.classdiagram.render.Scene;
-import classman.classdiagram.render.SceneLine;
-import classman.classdiagram.render.SceneRectangle;
-import classman.classdiagram.render.SceneText;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.FRAME_STROKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.HIGHLIGHT_MARGIN;
-import static classman.classdiagram.render.DiagramStyle.STRIKE_WIDTH;
+import static classman.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
+import static classman.common.render.DiagramStyle.HIGHLIGHT_MARGIN;
+import static classman.common.render.DiagramStyle.STRIKE_WIDTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

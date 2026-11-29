@@ -3,8 +3,8 @@ package classman.classdiagram.editor;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
-import classman.classdiagram.render.DiagramFonts;
-import classman.classdiagram.render.TextFont;
+import classman.common.render.DiagramFonts;
+import classman.common.render.TextFont;
 import classman.classdiagram.render.SceneTextArea;
 import classman.classdiagram.render.TextKind;
 
@@ -78,7 +78,7 @@ class TextEditor {
 
   private JTextComponent newField(SceneTextArea text, String content, Color trackedColor) {
     JTextComponent component = text.kind.wrapped ? wrappingArea(content) : textPane(content, text.kind.centered);
-    TextFont textFont = TextFont.of(text.element.style);
+    TextFont textFont = TextFont.of(text.element.style.font, text.element.style.fontSize);
     float size = (float) (textFont.size * canvas.zoom());
     component.setFont(text.kind.bold ? DiagramFonts.bold(textFont.family, size)
       : DiagramFonts.plain(textFont.family, size));

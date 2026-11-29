@@ -1,5 +1,14 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.ScenePolyline;
+import classman.common.render.ScenePolygon;
+import classman.common.render.TextMeasurer;
+import classman.common.render.ChangePalette;
+import classman.common.render.DiagramStyle;
+import classman.common.render.TextFont;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 
 import java.awt.geom.Point2D;

@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
@@ -10,7 +11,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.LOOP_SIZE;
+import static classman.common.render.DiagramStyle.LOOP_SIZE;
 
 /** Finds the points a relation runs through. */
 public class RelationPathBuilder {

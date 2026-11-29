@@ -1,8 +1,8 @@
 package classman.sequencediagram.render;
 
-import classman.classdiagram.render.AwtTextMeasurer;
-import classman.classdiagram.render.ChangeColors;
-import classman.classdiagram.render.ChangePalette;
+import classman.common.render.AwtTextMeasurer;
+import classman.common.render.ChangeColors;
+import classman.common.render.ChangePalette;
 import classman.classdiagram.render.ProblemScene;
 import classman.classdiagram.render.Scene;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;

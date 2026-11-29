@@ -1,5 +1,9 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneText;
+import classman.common.render.TextMeasurer;
+import classman.common.render.DiagramStyle;
+import classman.common.render.TextFont;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.Side_V001;

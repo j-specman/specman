@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.MarkedText;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;

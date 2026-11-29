@@ -2,10 +2,10 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
-import classman.classdiagram.render.DiagramStyle;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.Scene;
 import classman.classdiagram.render.SceneRelationLine;
-import classman.classdiagram.render.ScenePolyline;
+import classman.common.render.ScenePolyline;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;

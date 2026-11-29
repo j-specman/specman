@@ -1,5 +1,10 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneLine;
+import classman.common.render.ScenePolyline;
+import classman.common.render.ChangePalette;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 
@@ -7,12 +12,12 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.CROSS_HALF_SIZE;
-import static classman.classdiagram.render.DiagramStyle.RELATION_HIGHLIGHT_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.STRIKE_COLOR;
-import static classman.classdiagram.render.DiagramStyle.STRIKE_WIDTH;
-import static classman.classdiagram.render.DiagramStyle.STROKE;
-import static classman.classdiagram.render.DiagramStyle.VEILED_LINE;
+import static classman.common.render.DiagramStyle.CROSS_HALF_SIZE;
+import static classman.common.render.DiagramStyle.RELATION_HIGHLIGHT_WIDTH;
+import static classman.common.render.DiagramStyle.STRIKE_COLOR;
+import static classman.common.render.DiagramStyle.STRIKE_WIDTH;
+import static classman.common.render.DiagramStyle.STROKE;
+import static classman.common.render.DiagramStyle.VEILED_LINE;
 
 /** Makes the change marks of an anchor line or an association class link like those of a relation: an added or removed line gets a thick line in the
  * color of the change set under its own dashed line. A removed one is veiled and has a cross on its line. */

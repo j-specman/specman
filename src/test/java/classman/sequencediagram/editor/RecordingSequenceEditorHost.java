@@ -1,6 +1,6 @@
 package classman.sequencediagram.editor;
 
-import classman.classdiagram.render.ChangeColors;
+import classman.common.render.ChangeColors;
 import classman.sequencediagram.render.SequenceDiagramRenderer;
 
 import java.util.ArrayList;

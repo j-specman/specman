@@ -1,5 +1,11 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.ScenePolyline;
+import classman.common.render.TextMeasurer;
+import classman.common.render.ChangeColors;
+import classman.common.render.ChangePalette;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
@@ -16,7 +22,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static classman.classdiagram.render.DiagramStyle.STACK_GAP;
+import static classman.common.render.DiagramStyle.STACK_GAP;
 
 /**
  * Turns a class diagram model into a scene. Classes and notes with a position stand there. The others are

@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.DiagramStyle;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.StereotypeLook;
 import org.junit.jupiter.api.Test;
 

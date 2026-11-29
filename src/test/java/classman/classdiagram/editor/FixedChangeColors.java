@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.ChangeColors;
+import classman.common.render.ChangeColors;
 
 import java.util.HashMap;
 import java.util.Map;

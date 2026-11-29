@@ -1,10 +1,14 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneText;
+import classman.common.render.TextAnchor;
+import classman.common.render.TextMeasurer;
+import classman.common.render.DiagramStyle;
 import java.awt.geom.Point2D;
 
-import static classman.classdiagram.render.DiagramStyle.MULTIPLICITY_ALONG_GAP;
-import static classman.classdiagram.render.DiagramStyle.MULTIPLICITY_BORDER_GAP;
-import static classman.classdiagram.render.DiagramStyle.MULTIPLICITY_SIDE_GAP;
+import static classman.common.render.DiagramStyle.MULTIPLICITY_ALONG_GAP;
+import static classman.common.render.DiagramStyle.MULTIPLICITY_BORDER_GAP;
+import static classman.common.render.DiagramStyle.MULTIPLICITY_SIDE_GAP;
 
 /** Where a multiplicity stands at the end of a relation: next to the border where the line touches the box, on one
  * side of the line, clear of the line even where it is slanted. */

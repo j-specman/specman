@@ -1,5 +1,7 @@
 package classman.classdiagram.render;
 
+import classman.common.render.TextMeasurer;
+import classman.common.render.TextFont;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 
 import java.util.HashMap;
@@ -20,6 +22,6 @@ final class FontLayouters<T> {
 
     /** @return the layouter for the font of the style */
     T of(ElementStyleModel_V001 style) {
-        return layouters.computeIfAbsent(TextFont.of(style), font -> factory.apply(measurer.forFont(font), font));
+        return layouters.computeIfAbsent(TextFont.of(style.font, style.fontSize), font -> factory.apply(measurer.forFont(font), font));
     }
 }

@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.TextPlaceModel_V001;
@@ -11,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static classman.classdiagram.render.DiagramStyle.TEXT_LEADER_DISTANCE;
+import static classman.common.render.DiagramStyle.TEXT_LEADER_DISTANCE;
 
 /** The lines which join a text which the user has moved far from its line to the line, so that it is clear what the
  * text belongs to. The editor shows them while the relation is selected, they are no part of the diagram. */

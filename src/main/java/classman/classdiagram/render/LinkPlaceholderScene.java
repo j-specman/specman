@@ -1,5 +1,10 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneText;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.TextAnchor;
+import classman.common.render.TextMeasurer;
 import java.util.List;
 
 /** The picture shown instead of a linked diagram which can't be shown: the red exclamation mark, the link in the color

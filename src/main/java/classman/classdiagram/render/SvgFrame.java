@@ -1,6 +1,7 @@
 package classman.classdiagram.render;
 
-import static classman.classdiagram.render.DiagramStyle.SVG_MARGIN;
+import classman.common.render.DiagramStyle;
+import static classman.common.render.DiagramStyle.SVG_MARGIN;
 
 /**
  * The area which the picture of a scene shows: the scene plus an empty margin. The SVG of the scene has this area as

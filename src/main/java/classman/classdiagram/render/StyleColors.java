@@ -1,9 +1,11 @@
 package classman.classdiagram.render;
 
+import classman.common.render.ColorMix;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 
-import static classman.classdiagram.render.DiagramStyle.VEIL_SHARE;
-import static classman.classdiagram.render.DiagramStyle.WHITE;
+import static classman.common.render.DiagramStyle.VEIL_SHARE;
+import static classman.common.render.DiagramStyle.WHITE;
 
 /** The colors of an element from its style, falling back to the standard ones of its kind, and the veiled variants of
  * an element which a change set has removed. An own color is veiled by mixing it with white, a standard one has a

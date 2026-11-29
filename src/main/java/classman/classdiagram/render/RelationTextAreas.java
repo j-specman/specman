@@ -1,5 +1,7 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneText;
+import classman.common.render.TextMeasurer;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 
 import java.awt.geom.Rectangle2D;

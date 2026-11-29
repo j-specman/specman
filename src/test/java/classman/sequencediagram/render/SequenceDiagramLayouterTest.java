@@ -1,9 +1,9 @@
 package classman.sequencediagram.render;
 
-import classman.classdiagram.render.FixedTextMeasurer;
+import classman.common.render.FixedTextMeasurer;
 import classman.classdiagram.render.Scene;
-import classman.classdiagram.render.SceneLine;
-import classman.classdiagram.render.ScenePolyline;
+import classman.common.render.SceneLine;
+import classman.common.render.ScenePolyline;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;

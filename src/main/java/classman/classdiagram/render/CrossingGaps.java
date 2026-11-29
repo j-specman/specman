@@ -1,5 +1,8 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.ScenePolyline;
+import classman.common.render.DiagramStyle;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -7,8 +10,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static classman.classdiagram.render.DiagramStyle.CROSSING_GAP;
-import static classman.classdiagram.render.DiagramStyle.TRIANGLE_LENGTH;
+import static classman.common.render.DiagramStyle.CROSSING_GAP;
+import static classman.common.render.DiagramStyle.TRIANGLE_LENGTH;
 
 /**
  * Lets lines which cross be seen as crossing and not as meeting: where a line is crossed by a line which is drawn

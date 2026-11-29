@@ -1,5 +1,9 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneRectangle;
+import classman.common.render.ScenePolyline;
+import classman.common.render.ScenePolygon;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;

@@ -1,9 +1,9 @@
 package specman.editarea.image.classman;
 
-import classman.classdiagram.render.SceneColor;
+import classman.common.render.SceneColor;
 import classman.classdiagram.render.StereotypeLook;
 import classman.classdiagram.render.StereotypeResolver;
-import classman.classdiagram.render.VectorImage;
+import classman.common.render.VectorImage;
 import specman.metatag.generic.config.MetaTagConfig;
 
 import java.awt.Color;

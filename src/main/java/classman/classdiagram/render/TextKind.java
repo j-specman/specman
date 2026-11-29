@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.Compartment_V001;
 
 /** The kinds of text which the editor lets the user change in place, and how each is drawn and typed. */

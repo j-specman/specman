@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.SceneColor;
+import classman.common.render.SceneColor;
 
 import javax.swing.Icon;
 import java.awt.Color;

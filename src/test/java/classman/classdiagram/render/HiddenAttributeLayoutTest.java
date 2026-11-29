@@ -1,5 +1,8 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.FixedTextMeasurer;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;

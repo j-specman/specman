@@ -4,13 +4,13 @@ import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
-import classman.classdiagram.model.v001.FontFamily_V001;
+import classman.common.model.v001.FontFamily_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.StyleProperty_V001;
-import classman.classdiagram.render.DiagramFonts;
+import classman.common.render.DiagramFonts;
 import classman.classdiagram.render.DiagramRenderer;
 import classman.classdiagram.render.Scene;
-import classman.classdiagram.render.TextFont;
+import classman.common.render.TextFont;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 

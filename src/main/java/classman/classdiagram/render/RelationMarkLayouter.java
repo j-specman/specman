@@ -1,5 +1,13 @@
 package classman.classdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.TextMeasurer;
+import classman.common.render.ChangePalette;
+import classman.common.render.LineMarks;
+import classman.common.render.TextHighlighter;
+import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
@@ -8,9 +16,9 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.render.DiagramStyle.STROKE;
-import static classman.classdiagram.render.DiagramStyle.VEILED_LINE;
-import static classman.classdiagram.render.DiagramStyle.WHITE;
+import static classman.common.render.DiagramStyle.STROKE;
+import static classman.common.render.DiagramStyle.VEILED_LINE;
+import static classman.common.render.DiagramStyle.WHITE;
 
 /**
  * Makes the change marks of a relation. An added or removed relation gets a thick line in the color of the change

@@ -3,8 +3,8 @@ package classman.sequencediagram.editor;
 import classman.classdiagram.editor.DiagramCanvas;
 import classman.classdiagram.editor.DocumentChangeAdapter;
 import classman.classdiagram.editor.FocusLostAdapter;
-import classman.classdiagram.render.DiagramFonts;
-import classman.classdiagram.render.TextFont;
+import classman.common.render.DiagramFonts;
+import classman.common.render.TextFont;
 import classman.sequencediagram.render.MessageArea;
 
 import javax.swing.BorderFactory;

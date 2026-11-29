@@ -4,7 +4,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
-import classman.classdiagram.render.SceneRectangle;
+import classman.common.render.SceneRectangle;
 import classman.classdiagram.render.SceneTextArea;
 import classman.classdiagram.render.TextKind;
 import org.junit.jupiter.api.Test;
