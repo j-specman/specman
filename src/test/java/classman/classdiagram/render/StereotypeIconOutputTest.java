@@ -1,5 +1,8 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneSvgWriter;
+import classman.common.render.SvgFrame;
+import classman.common.render.SceneBitmap;
 import classman.common.render.Scene;
 import classman.common.render.SceneVectorImage;
 import classman.common.render.VectorImage;

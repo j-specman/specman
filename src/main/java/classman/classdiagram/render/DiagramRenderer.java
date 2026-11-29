@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
 import classman.common.render.AwtTextMeasurer;
 import classman.common.render.ChangeColors;

@@ -4,8 +4,8 @@ import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.common.render.AwtTextMeasurer;
 import classman.classdiagram.render.ClassDiagramLayouter;
 import classman.common.render.Scene;
-import classman.classdiagram.render.SceneSvgWriter;
-import classman.classdiagram.render.SvgFrame;
+import classman.common.render.SceneSvgWriter;
+import classman.common.render.SvgFrame;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

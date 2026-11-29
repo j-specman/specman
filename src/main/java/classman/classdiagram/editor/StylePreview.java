@@ -2,8 +2,8 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.common.render.Scene;
-import classman.classdiagram.render.SceneGraphicsPainter;
-import classman.classdiagram.render.SvgFrame;
+import classman.common.render.SceneGraphicsPainter;
+import classman.common.render.SvgFrame;
 
 import javax.swing.JComponent;
 import java.awt.Color;

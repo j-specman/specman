@@ -1,5 +1,8 @@
 package classman.classdiagram.render;
 
+import classman.common.render.SceneGraphicsPainter;
+import classman.common.render.SceneSvgWriter;
+import classman.common.render.SvgFrame;
 import classman.common.render.Scene;
 import classman.common.render.AwtTextMeasurer;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;

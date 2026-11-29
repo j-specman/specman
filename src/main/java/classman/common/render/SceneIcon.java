@@ -1,4 +1,4 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
 import classman.common.render.Scene;
 import javax.swing.Icon;

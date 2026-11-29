@@ -1,8 +1,8 @@
 package classman.classdiagram.editor;
 
 import classman.common.render.Scene;
-import classman.classdiagram.render.SceneBitmap;
-import classman.classdiagram.render.SceneSvgWriter;
+import classman.common.render.SceneBitmap;
+import classman.common.render.SceneSvgWriter;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;

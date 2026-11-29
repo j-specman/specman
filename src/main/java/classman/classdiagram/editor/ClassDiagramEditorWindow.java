@@ -8,7 +8,7 @@ import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
-import classman.classdiagram.render.SceneBitmap;
+import classman.common.render.SceneBitmap;
 import classman.classdiagram.render.SceneTextArea;
 
 import javax.swing.JComponent;

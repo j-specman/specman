@@ -3,7 +3,7 @@ package classman.sequencediagram.render;
 import classman.common.render.AwtTextMeasurer;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
-import classman.classdiagram.render.ProblemScene;
+import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
