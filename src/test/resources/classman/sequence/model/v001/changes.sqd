@@ -1,0 +1,7 @@
+// {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
+sequencediagram "Request" was(yellow, "Old") {
+    lifeline "Time Portal" was(yellow, Portal) (22222222) : Foo was(yellow, 5) type(0a0b0c0d)
+    lifeline Gone (44444444) change(removed, blue) : "" was(blue, "Old type")
+    message (bbbbbbb1) change(added, yellow) 22222222 -> 44444444
+    return 44444444 -> 22222222 "" was(yellow, "bye")
+}

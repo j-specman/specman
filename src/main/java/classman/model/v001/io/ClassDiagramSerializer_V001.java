@@ -9,7 +9,6 @@ import classman.model.v001.AnchorModel_V001;
 import classman.model.v001.AssociationRelationModel_V001;
 import classman.model.v001.AbstractMemberModel_V001;
 import classman.model.v001.AttributeModel_V001;
-import classman.model.v001.ChangeModel_V001;
 import classman.model.v001.ClassDiagramModel_V001;
 import classman.model.v001.ClassDiagram_V001Lexer;
 import classman.model.v001.ClassModel_V001;
@@ -34,12 +33,18 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
+import static classman.model.v001.io.SourceText_V001.appendChange;
+import static classman.model.v001.io.SourceText_V001.appendId;
+import static classman.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.model.v001.io.SourceText_V001.isPlainName;
+import static classman.model.v001.io.SourceText_V001.quoted;
+import static classman.model.v001.io.SourceText_V001.word;
+
 /** Writes a class diagram model as text in the canonical form: reading it again gives the same model. */
 public class ClassDiagramSerializer_V001 {
     private static final String INDENT = "    ";
     private static final String ENVELOPE =
         "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassDiagramModel_V001\"}";
-    private static final Pattern NAME = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*(?:[-/][\\p{L}\\p{N}_]+)*");
     private static final Pattern INTEGER = Pattern.compile("-?[0-9]+");
 
     private final Set<Integer> keywordTypes = new HashSet<>();
@@ -340,33 +345,6 @@ public class ClassDiagramSerializer_V001 {
 
     // ---- small parts ----
 
-    private void appendId(StringBuilder out, String id) {
-        if (id != null) {
-            out.append(" (").append(id).append(')');
-        }
-    }
-
-    private void appendTextChange(StringBuilder out, TextChangeModel_V001 change) {
-        if (change != null) {
-            out.append(" was(").append(word(change.changeSet));
-            if (change.backup != null) {
-                out.append(", ").append(backupText(change.backup));
-            }
-            out.append(')');
-        }
-    }
-
-    /** Bare if it is a multiplicity or a simple word, else in quotes. */
-    private String backupText(String backup) {
-        return Multiplicity_V001.isBare(backup) ? backup : word(backup);
-    }
-
-    private void appendChange(StringBuilder out, ChangeModel_V001 change) {
-        if (change != null) {
-            out.append(" change(").append(change.type.keyword()).append(", ").append(word(change.changeSet)).append(')');
-        }
-    }
-
     private void appendPosition(StringBuilder out, PositionModel_V001 position) {
         if (position != null) {
             out.append(" at(").append(position.x).append(", ").append(position.y).append(')');
@@ -401,42 +379,10 @@ public class ClassDiagramSerializer_V001 {
         }
     }
 
-    /** A class or diagram name: quoted if it has special characters or is a keyword. */
+    /** A class or diagram name: quoted if it has special characters or is a keyword. An attribute name or type,
+     * tagged value key or value is written with {@link SourceText_V001#word}: keywords are fine there. */
     private String name(String name) {
-        return NAME.matcher(name).matches() && !keywords.contains(name) ? name : quoted(name);
-    }
-
-    /** An attribute name or type, tagged value key or value: keywords are fine here. */
-    private String word(String word) {
-        return NAME.matcher(word).matches() ? word : quoted(word);
-    }
-
-    /**
-     * A string in double quotes with the escapes the grammar knows. A backtick is written as an escape too,
-     * because a diagram source in a Specman model file must not contain one.
-     */
-    private String quoted(String text) {
-        StringBuilder quoted = new StringBuilder("\"");
-        for (char c : text.replace("\r\n", "\n").toCharArray()) {
-            switch (c) {
-                case '"':
-                    quoted.append("\\\"");
-                    break;
-                case '\\':
-                    quoted.append("\\\\");
-                    break;
-                case '\n':
-                case '\r':
-                    quoted.append("\\n");
-                    break;
-                case '`':
-                    quoted.append("\\u0060");
-                    break;
-                default:
-                    quoted.append(c);
-            }
-        }
-        return quoted.append('"').toString();
+        return isPlainName(name) && !keywords.contains(name) ? name : quoted(name);
     }
 
     /** True if the info or parameter reads back as itself when written without quotes. */
@@ -444,7 +390,7 @@ public class ClassDiagramSerializer_V001 {
         if (info.isBlank() || !info.equals(info.strip())) {
             return false;
         }
-        ClassDiagramSyntaxErrorCollector errors = new ClassDiagramSyntaxErrorCollector();
+        SyntaxErrorCollector errors = new SyntaxErrorCollector();
         ClassDiagram_V001Lexer lexer = new ClassDiagram_V001Lexer(CharStreams.fromString(info));
         lexer.removeErrorListeners();
         lexer.addErrorListener(errors);

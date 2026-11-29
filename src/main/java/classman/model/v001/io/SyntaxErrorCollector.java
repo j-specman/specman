@@ -5,7 +5,7 @@ import org.antlr.v4.runtime.RecognitionException;
 import org.antlr.v4.runtime.Recognizer;
 
 /** Remembers the first syntax error of the lexer or parser it is attached to. */
-class ClassDiagramSyntaxErrorCollector extends BaseErrorListener {
+public class SyntaxErrorCollector extends BaseErrorListener {
     private String firstError;
 
     @Override
@@ -16,11 +16,11 @@ class ClassDiagramSyntaxErrorCollector extends BaseErrorListener {
         }
     }
 
-    boolean hasError() {
+    public boolean hasError() {
         return firstError != null;
     }
 
-    String firstError() {
+    public String firstError() {
         return firstError;
     }
 }

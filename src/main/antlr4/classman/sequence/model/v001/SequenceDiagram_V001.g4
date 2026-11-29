@@ -1,0 +1,172 @@
+grammar SequenceDiagram_V001;
+// ============================================================
+// Classman sequence diagram text format, version 001 (spike) — maps 1:1 to SequenceDiagramModel_V001
+//
+// First line of a file: JSON envelope comment, skipped like any comment, read separately:
+//   // {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
+// The model type tells which grammar reads the source, see ClassDiagram_V001.g4 for the same envelope.
+//
+// The diagram may have a name and an ID, both optional and in this order:  sequencediagram "Name" (0a1b2c3d) { ... }
+//
+// Names: unquoted if made of letters, digits, '_' and '-' or '/' between letters, else in double quotes.
+// Keywords can't be unquoted lifeline names. As types they work unquoted.
+//
+// Elements, in the order of the source:
+//   lifeline Employee (11111111) at(40) : Person
+//   lifeline Portal (22222222) at(220) : "Time Portal" type(0a0b0c0d)
+//   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
+//   return 22222222 -> 11111111 "balance ok"
+//
+// Rules the renderer applies, not expressed in the grammar:
+//   * The order of the messages and returns in the source is the time, from top to bottom.
+//   * at(x) is the horizontal position of the middle of a lifeline and gives their order and distance. A lifeline
+//     without it is placed right of the previous one with a default gap.
+//   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
+//     element itself). The lifelines need an ID for that.
+//   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
+//     a class model which the type stands for (stand-alone Classman only). It only exists together with a type text.
+//   * IDs of lifelines and messages are optional, except that a lifeline needs one to take part in a message.
+//   * A change mark change(added, yellow) or change(removed, blue) follows the ID of a lifeline or message.
+//   * A text change mark was(yellow, "old text") follows the text it belongs to: the diagram name, lifeline name,
+//     lifeline type, message text. Same rules as in ClassDiagram_V001.g4. A removed type or message text stays as an
+//     empty string with the mark.
+//   * Strings are in double quotes. Escapes as in ClassDiagram_V001.g4.
+//
+// The rules for names, strings, IDs and change marks are the same as in ClassDiagram_V001.g4 on purpose, for the
+// time of the spike: comparing the two grammars shows what the common core is.
+// ============================================================
+
+// ============================================================
+// Parser rules
+// ============================================================
+
+sequenceDiagram
+    : SEQUENCEDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE element* RBRACE EOF
+    ;
+
+diagramName
+    : NAME
+    | HEX_ID
+    | QUOTED_STRING
+    ;
+
+element
+    : lifeline
+    | message
+    ;
+
+// ------------------------------------------------------------ lifelines
+
+// Fixed order. The type is optional, its change mark and the reference to a class come behind its text.
+lifeline
+    : LIFELINE name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? lifelineType?
+    ;
+
+lifelineType
+    : COLON wordOrString typeChange=textChange? typeReference?
+    ;
+
+typeReference
+    : TYPE ELEMENT_ID
+    ;
+
+position
+    : AT LPAREN NUMBER RPAREN
+    ;
+
+// ------------------------------------------------------------ messages
+
+message
+    : kind=(MESSAGE | RETURN) ELEMENT_ID? changeMark? from=HEX_ID ARROW to=HEX_ID (text=QUOTED_STRING textChange?)?
+    ;
+
+// ------------------------------------------------------------ marks and words
+
+changeMark
+    : CHANGE LPAREN changeType=word COMMA changeSet=wordOrString RPAREN
+    ;
+
+// was(yellow, Old): the text in front of the mark is the new one, Old the text before. The backup is optional.
+// A bare number, range or star is accepted as the backup because the writer writes them bare.
+textChange
+    : WAS LPAREN changeSet=wordOrString (COMMA backup=backupText)? RPAREN
+    ;
+
+backupText
+    : wordOrString
+    | bareMultiplicity
+    ;
+
+bareMultiplicity
+    : NUMBER (DOTDOT (NUMBER | STAR))?
+    | STAR
+    ;
+
+wordOrString
+    : word
+    | QUOTED_STRING
+    ;
+
+name
+    : NAME
+    | HEX_ID
+    | QUOTED_STRING
+    ;
+
+// A plain word, including the keywords: they are only reserved where a lifeline name is expected.
+word
+    : plainWord
+    | CHANGE
+    | WAS
+    ;
+
+plainWord
+    : NAME
+    | HEX_ID
+    | SEQUENCEDIAGRAM | LIFELINE | MESSAGE | RETURN | TYPE | AT
+    ;
+
+// ============================================================
+// Lexer rules
+// ============================================================
+
+SEQUENCEDIAGRAM : 'sequencediagram' ;
+LIFELINE     : 'lifeline' ;
+MESSAGE      : 'message' ;
+RETURN       : 'return' ;
+TYPE         : 'type' ;
+WAS          : 'was' ;
+CHANGE       : 'change' ;
+AT           : 'at' ;
+
+ARROW        : '->' ;
+DOTDOT       : '..' ;
+STAR         : '*' ;
+COMMA        : ',' ;
+COLON        : ':' ;
+LPAREN       : '(' ;
+RPAREN       : ')' ;
+LBRACE       : '{' ;
+RBRACE       : '}' ;
+
+// Element ID: 8 lower-case hex characters in parentheses, like Specman step IDs, e.g. (04de91aa).
+ELEMENT_ID   : '(' HEX HEX HEX HEX HEX HEX HEX HEX ')' ;
+
+// Reference to the ID of an element, without parentheses. Defined before NUMBER and NAME so that it wins over
+// them when a word of exactly 8 hex characters is read. Where a name or word is expected the parser accepts it
+// as one (rules name, word, diagramName), so such a word still works as a lifeline name.
+HEX_ID       : HEX HEX HEX HEX HEX HEX HEX HEX ;
+
+// Signed integer: the position of a lifeline and the numbers of a bare backup text.
+NUMBER       : '-'? [0-9]+ ;
+
+NAME         : [\p{L}_] [\p{L}\p{N}_]* (('-' | '/') [\p{L}\p{N}_]+)* ;
+
+// Names, types and texts with spaces. A quote or backslash inside is escaped by a backslash.
+// A backtick can't be written as it is, see the escapes in ClassDiagram_V001.g4.
+QUOTED_STRING : '"' ( ~["\\`] | '\\' . )* '"' ;
+
+WS           : [ \t\r\n]+ -> skip ;
+LINE_COMMENT : '//' ~[\r\n]* -> skip ;
+
+fragment HEX : [0-9a-f] ;

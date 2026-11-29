@@ -1,0 +1,9 @@
+// {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
+sequencediagram "Request vacation" (04de91aa) {
+    lifeline Employee (11111111) at(40) : Person
+    lifeline Portal (22222222) at(220) : "Time Portal" type(0a0b0c0d)
+    lifeline Backend (33333333) change(added, yellow)
+    message (aaaaaaa1) 11111111 -> 22222222 "submit request"
+    message (aaaaaaa2) 22222222 -> 33333333 "check balance" was(yellow, check)
+    return 33333333 -> 22222222 "balance ok"
+}

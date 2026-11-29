@@ -1,0 +1,93 @@
+:toc:
+
+# Sequence Diagram: Concept of the Spike
+
+*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, step 1 built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
+
+## Goal
+A second diagram form next to the class diagram, fragmentary, to learn where the seams between diagram forms lie. It is no full feature, but built so that it can be extended into one.
+
+The class diagram code is strongly specific to class diagrams: `DiagramEditing` has 1817 lines with about 290 generic hits, 53 of 88 editor files and 40 of 80 render files name `_V001` types. The spike shows what a second form needs of its own and what it can share.
+
+The shared grammar core is *not* defined in advance. It is extracted after the spike as a pure refactoring, covered by round-trip tests. Context and reasoning: `specifications/classman-standalone-brainstorming.txt`, section "Spike zweite Diagrammart" (German). Architecture pictures: `classman-standalone-architecture.nsd`.
+
+### Why a Sequence Diagram
+It is maximally different from the class diagram: a time axis and lifelines instead of free placed boxes. A lifeline has a type which in the Classman stand-alone references a model class. In Specman there is no central model, so the type stays free text.
+
+## Source Format
+Same envelope as the class diagram, the model type in the JSON line decides which parser reads the source.
+
+```
+// {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
+sequencediagram "Request vacation" (04de91aa) {
+    lifeline Employee (11111111) at(40) : Person
+    lifeline Portal (22222222) at(220) : "Time Portal" type(0a0b0c0d)
+    lifeline Backend (33333333) change(added, yellow)
+    message (aaaaaaa1) 11111111 -> 22222222 "submit request"
+    message (aaaaaaa2) 22222222 -> 33333333 "check balance" was(yellow, "check")
+    return 33333333 -> 22222222 "balance ok"
+}
+```
+
+### Rules
+* *Time:* The order of the messages in the source is the time.
+* *Lifeline position:* `at(x)` gives both the order and the distance of the lifelines. A lifeline without `at(x)` is placed right of the previous one with a default gap, like the vertical stack of unplaced class boxes.
+* *Lifeline type:* Optional, a lifeline doesn't always have one. The type text is free text. `type(id)` is the optional reference to a model class (stand-alone only). Same principle as everywhere: the ID counts, the name is informative, the sanitizer synchronizes. `type(id)` only exists together with a type text (decided 2026-11-29), like the types of attributes in class diagrams: ad hoc diagrams just hold free text, in the stand-alone Classman the type is normally a reference to a class.
+* *Message kinds:* Only `message` and `return`. No fragments, no async messages, no self calls yet.
+* *Change marks:* `change(...)` and `was(...)` are in from step 1, to see what is common with the class diagram.
+* *Element IDs:* Optional like in `ClassDiagram_V001` (8 lower-case hex digits), needed for references and change marks.
+* *Not in the spike:* Y offsets of the message anchor points ("airier" or "tighter"), limited by the message order. Wanted later.
+
+## Structure
+[cols="1,3"]
+|===
+|Part |Responsibility
+
+|`classman.sequence.model.v001` |The model, one file per class, plain classes, suffix `_V001`.
+|`classman.sequence.model.v001.io` |Parser (visitor over the ANTLR tree), serializer, `ParseException`.
+|`SequenceDiagram_V001.g4` |Grammar, in `src/main/antlr4/classman/sequence/model/v001/`.
+|===
+
+The tree is separate, the existing code stays untouched. The Java classes `ElementId_V001`, `ChangeModel_V001`, `TextChangeModel_V001` and `ChangeType_V001` are reused, not duplicated. The *grammar rules* (IDs, names, strings, change marks) are duplicated on purpose, as a temporary exception to the no-duplication rule: the diff of the two grammars later shows the common core.
+
+Templates to mirror: `classman.model.v001` and its `io` package, `ClassDiagram_V001.g4`.
+
+## Steps
+Each step ends with a stop, the work is reviewed line by line before the next one.
+
+[cols="1,3,1"]
+|===
+|Step |Content |Status
+
+|1 |Grammar, model classes, parser, serializer; round-trip test, grammar test, two error cases. |built, in review
+|2 |Layouter producing the existing `Scene` (painter and SVG writer are probably generic); find out which facade `DiagramRenderer` needs per form; render to PNG headless to check by eye. |open
+|3 |Read-only display in Specman. Dispatch by the model type in the JSON envelope: `image type=classman` stays, no Specman grammar change. Find where the image edit areas branch per form. |open
+|4 |Minimal editor: select, move a lifeline (changes `at(x)`), add a message. Forces the split of `DiagramEditing` into a generic core and the class-specific part. The spike ends here. |open
+|===
+
+## Findings: Seams between Diagram Forms
+Filled in while building. For each point: what is shared, what is specific, what was surprising.
+
+### Grammar and Model
+Built in step 1. What the second form showed:
+
+* *Shared in Java, no duplicate:* The reading and writing of the elementary parts did not depend on the diagram form and moved into `SourceText_V001`: unquoting and quoting of strings, plain words, the ID text, and writing of IDs, change marks and text change marks. The class diagram parser and serializer use it too. `SyntaxErrorCollector` (formerly `ClassDiagramSyntaxErrorCollector`) is shared as well. The model classes `ChangeModel_V001`, `TextChangeModel_V001` and `ChangeType_V001` fit unchanged.
+* *Duplicated on purpose, in the grammar:* diagram name, `element` choice, `name`, `word`, `plainWord`, `wordOrString`, `changeMark`, `textChange`, `backupText`, `bareMultiplicity`, and the tokens for IDs, numbers, names, strings, comments. Only the keywords, the head of the diagram and the elements are specific. This is the candidate for the common core.
+* *A multiplicity leaks into the common part:* The text change mark accepts a bare number, range or star as its backup (`was(yellow, 5)`), because the shared writer writes them bare. That comes from the class diagram's multiplicities. The common core should either know it as "bare text" or write the backup always in quotes.
+* *Base class of the elements:* `AbstractDiagramElementModel_V001` mixes ID and change mark (common) with the style (class diagram only). The sequence diagram has its own base `AbstractSequenceElementModel_V001` with the ID and the change mark only. The common part would be a base class of just those two.
+* *Test helper:* `ClassDiagramDump` (reflection dump of a model) works for both forms and is public now; it would be renamed when the core is extracted.
+* *File extension* of the test sources: `.sqd` (class diagrams: `.cld`).
+
+### Layout and Display
+_open (step 2)_
+
+### Integration in Specman
+_open (step 3)_
+
+### Editor
+_open (step 4)_
+
+## Not Part of the Spike
+* The extraction of the common grammar core (after the spike).
+* What else the stand-alone model contains besides classes (open decision).
+* The stand-alone live model itself.

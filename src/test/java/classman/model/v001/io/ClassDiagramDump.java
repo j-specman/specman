@@ -5,12 +5,12 @@ import java.lang.reflect.Modifier;
 import java.util.Collection;
 
 /** Writes a model with all its public fields into a string, so two models can be compared field by field. */
-final class ClassDiagramDump {
+public final class ClassDiagramDump {
 
   private ClassDiagramDump() {
   }
 
-  static String of(Object value) {
+  public static String of(Object value) {
     StringBuilder out = new StringBuilder();
     append(out, value);
     return out.toString();
@@ -23,7 +23,7 @@ final class ClassDiagramDump {
       out.append('"').append(text.replace("\n", "\\n")).append('"');
     } else if (value instanceof Collection<?> collection) {
       appendCollection(out, collection);
-    } else if (value.getClass().getPackageName().startsWith("classman.model.v001")
+    } else if (value.getClass().getPackageName().startsWith("classman.")
         && !value.getClass().isEnum()) {
       appendModel(out, value);
     } else {

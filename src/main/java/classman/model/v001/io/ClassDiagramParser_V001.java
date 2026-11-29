@@ -86,6 +86,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static classman.model.v001.io.SourceText_V001.idText;
+import static classman.model.v001.io.SourceText_V001.unquote;
+
 /** Reads the text of a class diagram, see ClassDiagram_V001.g4, into the model. */
 public class ClassDiagramParser_V001 {
     private final StyleReader_V001 classStyleReader = new StyleReader_V001("class", StyleProperty_V001.ALL);
@@ -95,7 +98,7 @@ public class ClassDiagramParser_V001 {
 
     /** @throws ClassDiagramParseException if the content has a syntax error, or two attributes in one line. */
     public ClassDiagramModel_V001 parse(String content) throws ClassDiagramParseException {
-        ClassDiagramSyntaxErrorCollector errors = new ClassDiagramSyntaxErrorCollector();
+        SyntaxErrorCollector errors = new SyntaxErrorCollector();
         ClassDiagram_V001Lexer lexer = new ClassDiagram_V001Lexer(CharStreams.fromString(content));
         lexer.removeErrorListeners();
         lexer.addErrorListener(errors);
@@ -518,11 +521,11 @@ public class ClassDiagramParser_V001 {
     }
 
     private String id(TerminalNode elementId) {
-        return elementId == null ? null : id(elementId.getSymbol());
+        return elementId == null ? null : idText(elementId.getSymbol());
     }
 
     private String id(Token elementId) {
-        return elementId == null ? null : elementId.getText().substring(1, elementId.getText().length() - 1);
+        return idText(elementId);
     }
 
     private TextChangeModel_V001 textChange(TextChangeContext textChange) {
@@ -564,36 +567,5 @@ public class ClassDiagramParser_V001 {
     private String text(WordOrStringContext wordOrString) {
         return wordOrString.word() != null ? wordOrString.word().getText()
             : unquote(wordOrString.QUOTED_STRING().getText());
-    }
-
-    /** The text of a quoted string without the quotes, with its escapes resolved. */
-    private String unquote(String quotedString) {
-        String body = quotedString.substring(1, quotedString.length() - 1);
-        StringBuilder text = new StringBuilder();
-        for (int i = 0; i < body.length(); i++) {
-            char c = body.charAt(i);
-            if (c != '\\') {
-                text.append(c);
-                continue;
-            }
-            i++;
-            char escaped = body.charAt(i);
-            if (escaped == 'n') {
-                text.append('\n');
-            } else if (escaped == 'u' && isUnicodeEscape(body, i)) {
-                text.append((char) Integer.parseInt(body.substring(i + 1, i + 5), 16));
-                i += 4;
-            } else if (escaped == '"' || escaped == '\\') {
-                text.append(escaped);
-            } else {
-                text.append('\\').append(escaped);
-            }
-        }
-        return text.toString();
-    }
-
-    /** True if the u at the given index starts a unicode escape: four hex digits follow. */
-    private boolean isUnicodeEscape(String body, int indexOfU) {
-        return indexOfU + 4 < body.length() && body.substring(indexOfU + 1, indexOfU + 5).matches("[0-9a-fA-F]{4}");
     }
 }
