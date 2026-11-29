@@ -53,7 +53,7 @@ public class NoteBoxLayouter {
         this.highlighter = new TextHighlighter(measurer, palette);
     }
 
-    public BoxLayout layout(NoteModel_V001 model) {
+    public ClassBoxLayout layout(NoteModel_V001 model) {
         ChangeModel_V001 change = model.change;
         boolean isRemoved = model.isRemoved();
         StyleColors colors = new StyleColors(model.style, NOTE_FILL, STROKE, VEILED_STROKE);
@@ -93,7 +93,7 @@ public class NoteBoxLayouter {
         }
         Map<TextKind, Rectangle2D.Double> textAreas = Map.of(TextKind.NOTE_TEXT,
             new Rectangle2D.Double(PADDING_X, PADDING_Y, contentWidth, height - 2 * PADDING_Y));
-        return new BoxLayout(width, height, elements, Map.of(), change == null ? 0 : FRAME_STROKE_WIDTH / 2, textAreas);
+        return new ClassBoxLayout(width, height, elements, Map.of(), change == null ? 0 : FRAME_STROKE_WIDTH / 2, textAreas);
     }
 
     /** The frame of an added or removed note, in the strong color of its change set. */

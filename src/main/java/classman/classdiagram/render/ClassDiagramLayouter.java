@@ -61,14 +61,14 @@ public class ClassDiagramLayouter {
     /** @throws IllegalArgumentException if a relation refers to a class ID which isn't in the diagram, or a note to an unknown ID */
     public ClassDiagramScene layout(ClassDiagramModel_V001 model) {
         HiddenElements hidden = new HiddenElements(model);
-        Map<AbstractDiagramElementModel_V001, BoxLayout> boxes = layoutBoxes(model, hidden);
+        Map<AbstractDiagramElementModel_V001, ClassBoxLayout> boxes = layoutBoxes(model, hidden);
         Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> areas = placeBoxes(boxes);
         AttachTargetIndex attachTargets = new AttachTargetIndex();
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         List<AbstractSceneElement> underlays = new ArrayList<>();
         Rectangle2D.Double covered = null;
-        for (Map.Entry<AbstractDiagramElementModel_V001, BoxLayout> box : boxes.entrySet()) {
+        for (Map.Entry<AbstractDiagramElementModel_V001, ClassBoxLayout> box : boxes.entrySet()) {
             Rectangle2D.Double area = areas.get(box.getKey());
             elements.addAll(box.getValue().placedAt(area.x, area.y));
             covered = BoxGeometry.union(covered, box.getValue().coveredAt(area.x, area.y));
@@ -122,15 +122,15 @@ public class ClassDiagramLayouter {
     }
 
     private void addAttachTargets(AttachTargetIndex attachTargets, ClassModel_V001 classModel,
-                                  Rectangle2D.Double classArea, BoxLayout box) {
+                                  Rectangle2D.Double classArea, ClassBoxLayout box) {
         attachTargets.add(classModel.id, new ClassAttachTarget(classArea));
         box.memberAreasAt(classArea.x, classArea.y).forEach((id, memberArea) ->
             attachTargets.add(id, new MemberAttachTarget(memberArea)));
     }
 
-    private Map<AbstractDiagramElementModel_V001, BoxLayout> layoutBoxes(ClassDiagramModel_V001 model,
+    private Map<AbstractDiagramElementModel_V001, ClassBoxLayout> layoutBoxes(ClassDiagramModel_V001 model,
                                                                          HiddenElements hidden) {
-        Map<AbstractDiagramElementModel_V001, BoxLayout> boxes = new LinkedHashMap<>();
+        Map<AbstractDiagramElementModel_V001, ClassBoxLayout> boxes = new LinkedHashMap<>();
         for (AbstractDiagramElementModel_V001 element : model.elements) {
             if (element instanceof ClassModel_V001 classModel) {
                 boxes.put(classModel, classLayouters.of(classModel.style).layout(classModel));
@@ -143,12 +143,12 @@ public class ClassDiagramLayouter {
 
     /** Boxes with a position stand there, the others are stacked. */
     private Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> placeBoxes(
-            Map<AbstractDiagramElementModel_V001, BoxLayout> boxes) {
+            Map<AbstractDiagramElementModel_V001, ClassBoxLayout> boxes) {
         double axis = stackWidth(boxes) / 2;
         double stackY = 0;
         Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> areas = new LinkedHashMap<>();
-        for (Map.Entry<AbstractDiagramElementModel_V001, BoxLayout> box : boxes.entrySet()) {
-            BoxLayout layout = box.getValue();
+        for (Map.Entry<AbstractDiagramElementModel_V001, ClassBoxLayout> box : boxes.entrySet()) {
+            ClassBoxLayout layout = box.getValue();
             PositionModel_V001 position = positionOf(box.getKey());
             if (position == null) {
                 areas.put(box.getKey(), new Rectangle2D.Double(axis - layout.width / 2, stackY, layout.width, layout.height));
@@ -164,9 +164,9 @@ public class ClassDiagramLayouter {
         return ((AbstractBoxModel_V001) element).position;
     }
 
-    private double stackWidth(Map<AbstractDiagramElementModel_V001, BoxLayout> boxes) {
+    private double stackWidth(Map<AbstractDiagramElementModel_V001, ClassBoxLayout> boxes) {
         double widest = 0;
-        for (Map.Entry<AbstractDiagramElementModel_V001, BoxLayout> box : boxes.entrySet()) {
+        for (Map.Entry<AbstractDiagramElementModel_V001, ClassBoxLayout> box : boxes.entrySet()) {
             if (positionOf(box.getKey()) == null) {
                 widest = Math.max(widest, box.getValue().width);
             }

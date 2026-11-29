@@ -74,7 +74,7 @@ public class ClassBoxLayouter {
         this.stereotypes = stereotypes;
     }
 
-    public BoxLayout layout(ClassModel_V001 model) {
+    public ClassBoxLayout layout(ClassModel_V001 model) {
         ChangeModel_V001 change = model.change;
         boolean isRemoved = model.isRemoved();
         ElementStyleModel_V001 style = styleOf(model);
@@ -160,7 +160,7 @@ public class ClassBoxLayouter {
                 new Rectangle2D.Double(iconElement.x, iconElement.y, iconElement.width, iconElement.height));
         }
         textAreas.put(TextKind.CLASS_NAME, new Rectangle2D.Double(PADDING_X, nameTop, contentWidth, nameBottom - nameTop));
-        return new BoxLayout(width, y, all, memberAreas, change == null ? 0 : FRAME_STROKE_WIDTH / 2, textAreas,
+        return new ClassBoxLayout(width, y, all, memberAreas, change == null ? 0 : FRAME_STROKE_WIDTH / 2, textAreas,
             new MemberLineAreas(TextKind.ATTRIBUTE_LINE, attributeLineAreas),
             new MemberLineAreas(TextKind.METHOD_LINE, methodLineAreas), new TaggedValueAreas(taggedAreas));
     }

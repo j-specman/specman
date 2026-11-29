@@ -1,6 +1,6 @@
 package classman.sequencediagram.render;
 
-import classman.classdiagram.render.BoxLayout;
+import classman.common.render.BoxLayout;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.util.LinkedHashMap;

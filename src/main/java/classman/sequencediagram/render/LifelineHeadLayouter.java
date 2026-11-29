@@ -1,7 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.render.AbstractSceneElement;
-import classman.classdiagram.render.BoxLayout;
+import classman.common.render.BoxLayout;
 import classman.common.render.ChangePalette;
 import classman.classdiagram.render.ClassBoxLayouter;
 import classman.common.render.ColorMix;
@@ -15,7 +15,6 @@ import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static classman.common.render.DiagramStyle.CLASS_FILL;
 import static classman.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
@@ -75,7 +74,7 @@ final class LifelineHeadLayouter {
             elements.addAll(highlighter.strikes(List.of(name)));
         }
         double outset = lifeline.change == null ? 0 : FRAME_STROKE_WIDTH / 2;
-        return new BoxLayout(width, height, elements, Map.of(), outset, Map.of());
+        return new BoxLayout(width, height, elements, outset);
     }
 
     /** The colon and the type as two texts on one line, so that the mark of a changed type covers the type only. */
