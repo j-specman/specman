@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AnchorModel_V001;
-import classman.classdiagram.model.v001.PositionModel_V001;
+import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 
 import java.util.List;

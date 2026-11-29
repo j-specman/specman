@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.PositionModel_V001;
+
 import java.util.Set;
 
 /** Base of the elements which are boxes with a place and a width: classes and notes. */

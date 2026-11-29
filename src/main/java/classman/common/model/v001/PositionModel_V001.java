@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001;
+package classman.common.model.v001;
 
 /** A point of the diagram in pixels. It is the top left corner of a class or note, or a waypoint of a route. */
 public class PositionModel_V001 {

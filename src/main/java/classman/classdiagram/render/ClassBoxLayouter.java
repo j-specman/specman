@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.StyleColors;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.StereotypeRow;
 import classman.common.render.StereotypeLook;
@@ -36,7 +37,7 @@ import java.util.Map;
 import static classman.classdiagram.render.ClassDiagramStyle.ATTRIBUTE_ATTACH_GAP;
 import static classman.classdiagram.render.ClassDiagramStyle.CLASS_FILL;
 import static classman.common.render.DiagramStyle.FRAME_REACH;
-import static classman.classdiagram.render.ClassDiagramStyle.MIN_BOX_WIDTH;
+import static classman.common.render.DiagramStyle.MIN_BOX_WIDTH;
 import static classman.common.render.DiagramStyle.PADDING_X;
 import static classman.common.render.DiagramStyle.PADDING_Y;
 import static classman.common.render.DiagramStyle.STEREOTYPE_ICON_GAP;
@@ -79,7 +80,7 @@ public class ClassBoxLayouter {
         ChangeModel_V001 change = model.change;
         boolean isRemoved = model.isRemoved();
         ElementStyleModel_V001 style = styleOf(model);
-        StyleColors colors = new StyleColors(style, CLASS_FILL, STROKE, VEILED_STROKE);
+        StyleColors colors = new StyleColors(style.fill, style.lineColor, style.textColor, CLASS_FILL, STROKE, VEILED_STROKE);
         String textColor = colors.text(isRemoved, VEILED_TEXT);
         String nameColor = colors.markedText(isRemoved, VEILED_MARKED_TEXT);
         String lineColor = colors.line(isRemoved);

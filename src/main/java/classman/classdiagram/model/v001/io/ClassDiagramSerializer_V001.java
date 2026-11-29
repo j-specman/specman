@@ -20,7 +20,7 @@ import classman.classdiagram.model.v001.InfoModel_V001;
 import classman.classdiagram.model.v001.MethodModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
-import classman.classdiagram.model.v001.PositionModel_V001;
+import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.model.v001.TextPlaceModel_V001;

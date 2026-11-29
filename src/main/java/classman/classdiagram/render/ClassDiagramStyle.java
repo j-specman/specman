@@ -1,20 +1,11 @@
 package classman.classdiagram.render;
 
-import classman.common.render.DiagramStyle;
-
 /** The measures and colors which only the class diagram needs. What every form shares is in DiagramStyle. */
 public final class ClassDiagramStyle {
     /** The space between two classes or notes which the layout stacks. */
     public static final double STACK_GAP = 40;
-    public static final double MIN_BOX_WIDTH = 40;
     /** The width which a class or note gets while the editor creates it, so that the field for its text fits into the box. */
     public static final int NEW_BOX_WIDTH = 140;
-    /** The size of the folded corner of a note. */
-    public static final double NOTE_FOLD = 10;
-    /** The space between the text of a note and its right border: the fold plus the usual padding, so the text keeps clear of the fold. */
-    public static final double NOTE_RIGHT_PADDING = NOTE_FOLD + DiagramStyle.PADDING_X;
-    /** A note without width wraps its text when it would be wider than this. */
-    public static final double NOTE_MAX_AUTO_WIDTH = 240;
 
     /** Length and half width of the marks at the ends of a relation. */
     public static final double DIAMOND_LENGTH = 14;
@@ -41,7 +32,6 @@ public final class ClassDiagramStyle {
     public static final double LOOP_SIZE = 20;
 
     public static final String CLASS_FILL = "#f2e9c4";
-    public static final String NOTE_FILL = "#c0e8f9";
     /** The room which a line keeps free on each side of the line crossing over it, see {@link CrossingGaps}. */
     public static final double CROSSING_GAP = 2;
     /** The width of the line of a selected relation. */

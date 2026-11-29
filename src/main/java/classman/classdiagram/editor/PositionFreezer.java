@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
-import classman.classdiagram.model.v001.PositionModel_V001;
+import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.render.SceneElementArea;
 
 import java.util.LinkedHashMap;

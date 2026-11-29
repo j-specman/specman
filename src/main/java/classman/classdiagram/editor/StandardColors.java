@@ -7,7 +7,7 @@ import classman.common.render.StereotypeLook;
 /** The colors which an element has without a color of its own: what the style dialog shows for "default". A class whose
  * stereotype refers to a configuration of the host has the colors of the configuration where it has some. */
 final class StandardColors {
-  static final StandardColors NOTE = new StandardColors(ClassDiagramStyle.NOTE_FILL, DiagramStyle.TEXT_COLOR,
+  static final StandardColors NOTE = new StandardColors(DiagramStyle.NOTE_FILL, DiagramStyle.TEXT_COLOR,
     DiagramStyle.STROKE);
   static final StandardColors RELATION = new StandardColors(null, DiagramStyle.TEXT_COLOR, DiagramStyle.STROKE);
 

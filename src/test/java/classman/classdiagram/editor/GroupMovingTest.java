@@ -156,7 +156,7 @@ class GroupMovingTest {
       .findFirst().orElseThrow().area;
   }
 
-  private static classman.classdiagram.model.v001.PositionModel_V001 positionOf(DiagramEditing editing, String className)
+  private static classman.common.model.v001.PositionModel_V001 positionOf(DiagramEditing editing, String className)
     throws ClassDiagramParseException {
     return new ClassDiagramParser_V001().parse(editing.source()).classes().stream()
       .filter(box -> box.name.equals(className)).findFirst().orElseThrow().position;

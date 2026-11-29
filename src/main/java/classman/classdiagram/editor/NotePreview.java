@@ -7,7 +7,7 @@ import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.render.DiagramRenderer;
-import classman.classdiagram.render.NoteBoxLayouter;
+import classman.common.render.NoteLayouter;
 
 import java.awt.geom.Rectangle2D;
 
@@ -29,7 +29,7 @@ final class NotePreview {
     }
     Rectangle2D.Double area = laidOut.elementAreas.get(0).area;
     return FramedScene.of(laidOut,
-      NoteBoxLayouter.frameOf(area.width, area.height, renderer.strongColorOf(changeSet)), area);
+      NoteLayouter.frameOf(area.width, area.height, renderer.strongColorOf(changeSet)), area);
   }
 
   /** @param changeSet the change set which marks the text, null for no mark

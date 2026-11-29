@@ -41,7 +41,7 @@ class StandardColorsTest {
 
   @Test
   void noteAndRelationHaveTheirOwn() {
-    assertEquals(ClassDiagramStyle.NOTE_FILL, StandardColors.NOTE.fill);
+    assertEquals(DiagramStyle.NOTE_FILL, StandardColors.NOTE.fill);
     assertNull(StandardColors.RELATION.fill);
     assertEquals(DiagramStyle.STROKE, StandardColors.RELATION.line);
   }

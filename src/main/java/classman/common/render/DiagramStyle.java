@@ -7,6 +7,15 @@ public final class DiagramStyle {
     /** The space between the text of a box and its border. */
     public static final double PADDING_X = 6;
     public static final double PADDING_Y = 4;
+    /** The least width of a box which a text decides about. */
+    public static final double MIN_BOX_WIDTH = 40;
+    /** The size of the folded corner of a note. */
+    public static final double NOTE_FOLD = 10;
+    /** The space between the text of a note and its right border: the fold plus the usual padding, so the text keeps clear of the fold. */
+    public static final double NOTE_RIGHT_PADDING = NOTE_FOLD + PADDING_X;
+    /** A note without width wraps its text when it would be wider than this. */
+    public static final double NOTE_MAX_AUTO_WIDTH = 240;
+    public static final String NOTE_FILL = "#c0e8f9";
     /** The space between a name and the icon of its stereotype. */
     public static final double STEREOTYPE_ICON_GAP = 4;
 

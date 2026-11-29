@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.StyleColors;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
@@ -38,7 +39,7 @@ public class RelationMarkLayouter {
     /** The color of the line and the marks at its ends: the own one, or the usual stroke color, veiled for a removed
      * relation. */
     public String lineColor(AbstractRelationModel_V001 relation) {
-        return new StyleColors(relation.style, null, STROKE, VEILED_LINE).line(relation.isRemoved());
+        return new StyleColors(relation.style.fill, relation.style.lineColor, relation.style.textColor, null, STROKE, VEILED_LINE).line(relation.isRemoved());
     }
 
     /** The color inside the triangle of an inheritance or implementation: the strong color of the change set if it
