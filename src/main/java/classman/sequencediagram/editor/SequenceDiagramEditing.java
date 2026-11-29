@@ -18,6 +18,7 @@ import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
@@ -26,6 +27,7 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
+import classman.sequencediagram.render.NoteArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.Color;
@@ -49,8 +51,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private SequenceDiagramLayout layout;
   private LifelineModel_V001 selected;
   private MessageModel_V001 selectedMessage;
+  private SequenceNoteModel_V001 selectedNote;
   private final ElementIds ids = new ElementIds(new SecureRandom());
-  private LifelineGesture drag;
+  private DiagramGesture drag;
   private MessageKind_V001 armedMessageKind;
   private MessageDrawing drawing;
   private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
@@ -77,6 +80,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     layout = host.renderer().laidOut(model);
     selected = null;
     selectedMessage = null;
+    selectedNote = null;
     drag = null;
     armedMessageKind = null;
     drawing = null;
@@ -92,17 +96,19 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** @return the picture of the diagram as it is now */
   public Scene scene() { return layout.scene; }
 
-  /** Selects the lifeline whose head is at the point of the diagram, or whose line is at most the tolerance away, or
-   * else the message whose text is there or whose arrow is at most the tolerance away, or nothing if there is none.
-   * Only one thing is selected at a time. */
+  /** Selects the note whose box is at the point of the diagram, which is drawn on top of the rest, or else the lifeline
+   * whose head is there or whose line is at most the tolerance away, or else the message whose text is there or whose
+   * arrow is at most the tolerance away, or nothing if there is none. Only one thing is selected at a time. */
   public void selectAt(Point2D point, double tolerance) {
-    LifelineArea hit = layout.areaAt(point, tolerance);
+    NoteArea noteHit = layout.noteAreaAt(point, tolerance);
+    LifelineArea hit = noteHit == null ? layout.areaAt(point, tolerance) : null;
+    MessageArea messageHit = noteHit == null && hit == null ? layout.messageAreaAt(point, tolerance) : null;
+    selectedNote = noteHit != null ? noteHit.note : null;
     selected = hit != null ? hit.lifeline : null;
-    MessageArea messageHit = hit == null ? layout.messageAreaAt(point, tolerance) : null;
     selectedMessage = messageHit != null ? messageHit.message : null;
   }
 
-  /** Selects the lifeline or message at the point, or nothing if there is none. */
+  /** Selects the note, lifeline or message at the point, or nothing if there is none. */
   public void selectAt(Point2D point) {
     selectAt(point, DEFAULT_LINE_TOLERANCE);
   }
@@ -110,13 +116,16 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public void deselect() {
     selected = null;
     selectedMessage = null;
+    selectedNote = null;
   }
 
-  public boolean hasSelection() { return selected != null || selectedMessage != null; }
+  public boolean hasSelection() { return selected != null || selectedMessage != null || selectedNote != null; }
 
   public LifelineModel_V001 selectedLifeline() { return selected; }
 
   public MessageModel_V001 selectedMessage() { return selectedMessage; }
+
+  public SequenceNoteModel_V001 selectedNote() { return selectedNote; }
 
   /** @return the head of the selected lifeline, null if none is selected */
   public Rectangle2D selectedArea() {
@@ -124,7 +133,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   }
 
   /** @return what the canvas shows to mark the selection: a frame around the head of the selected lifeline, or around
-   * the text and the arrow of the selected message, and while a message is drawn the line of the message and a frame
+   * the text and the arrow of the selected message, or around the box of the selected note, and while a message is drawn the line of the message and a frame
    * around the lifeline it would end at */
   public SelectionMarks selectionMarks() {
     if (drawing != null) {
@@ -133,6 +142,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     if (selected != null) {
       return SelectionMarks.framing(List.of(selectedArea()));
     }
+    if (selectedNote != null) {
+      return SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame));
+    }
     return selectedMessage != null
       ? SelectionMarks.framing(List.of(layout.areaOf(selectedMessage).frame()))
       : SelectionMarks.none();
@@ -140,11 +152,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   // ---- deleting ----
 
-  /** Deletes the selected lifeline with the messages which start or end at it, or the selected message, as one
+  /** Deletes the selected lifeline with the messages which start or end at it, or the selected message or note, as one
    * operation, and selects nothing afterwards. While changes are tracked, what the change set has added is removed and
    * the rest is marked as removed, so that the deletion can be rejected. Nothing happens if nothing is selected. */
   public void deleteSelected() {
-    AbstractElementModel_V001 element = selected != null ? selected : selectedMessage;
+    AbstractElementModel_V001 element = selected != null ? selected : selectedMessage != null ? selectedMessage : selectedNote;
     if (element == null) {
       return;
     }
@@ -164,10 +176,14 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   // ---- moving a lifeline ----
 
-  /** Starts to drag, from the point where the mouse was pressed: a side of a head, if the point is at most the
+  /** Starts to drag, from the point where the mouse was pressed: the selected note, or a side of a head, if the point is at most the
    * tolerance away from it, which makes that lifeline the selected one, else the selected lifeline, if there is one.
    * Nothing is dragged if the user only clicks. */
   public void startDrag(Point2D at, double tolerance) {
+    if (selectedNote != null) {
+      drag = new NoteDrag(selectedNote, model.notes(), at, layout);
+      return;
+    }
     LifelineEdge edge = resizeEdgeAt(at, tolerance);
     if (edge != null) {
       selected = edge.lifeline;
@@ -189,8 +205,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   /** @return the side of a head which the point is at, where dragging changes its width: at most the tolerance away
    * from the left or right side, along the height of the head. The head which is drawn on top wins. Null if the point is
-   * at none. */
+   * at none or over a note. */
   LifelineEdge resizeEdgeAt(Point2D point, double tolerance) {
+    if (layout.noteAreaAt(point, tolerance) != null) {
+      return null;
+    }
     List<LifelineArea> areas = layout.lifelineAreas;
     for (int i = areas.size() - 1; i >= 0; i--) {
       Rectangle2D head = areas.get(i).head;
@@ -215,7 +234,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     return minimum;
   }
 
-  /** Shows the dragged lifeline, or the message which is drawn, where the mouse is. Nothing is reported to the host
+  /** Shows the dragged lifeline or note, or the message which is drawn, where the mouse is. Nothing is reported to the host
    * until the drag ends. */
   public void dragTo(Point2D at) {
     if (drawing != null) {
@@ -227,7 +246,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     }
   }
 
-  /** Leaves the dragged lifeline where it is. If it has moved, that is one operation. A lifeline which would end up
+  /** Leaves the dragged lifeline or note where it is. If it has moved, that is one operation. A lifeline which would end up
    * with its head closer than 12 units to the head of another one (or over it) is put back where it was: nothing is
    * reported then, so the history doesn't get an entry. A message which is drawn and ends at a lifeline becomes the
    * pending message, see {@link #hasPendingMessage()}. */
@@ -236,12 +255,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       endDrawing();
       return;
     }
-    LifelineGesture ended = drag;
+    DiagramGesture ended = drag;
     drag = null;
     if (ended == null || !ended.hasMoved()) {
       return;
     }
-    if (layout.isTooCloseToAnother(ended.lifeline())) {
+    if (!ended.isAcceptable(layout)) {
       ended.cancel();
       layout = host.renderer().laidOut(model);
       return;
@@ -256,7 +275,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       drawing = null;
       return true;
     }
-    LifelineGesture cancelled = drag;
+    DiagramGesture cancelled = drag;
     drag = null;
     if (cancelled == null || !cancelled.hasMoved()) {
       return false;

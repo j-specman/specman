@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Deletes a lifeline or a message from a sequence diagram, together with what hangs on it: the messages which start or
+ * Deletes a lifeline, a message or a note from a sequence diagram, together with what hangs on it: the messages which start or
  * end at a lifeline. See {@link AbstractElementDeleter_V001} for the rules with and without change tracking.
  */
 public class SequenceElementDeleter_V001

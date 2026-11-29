@@ -31,7 +31,7 @@ class LifelineResize extends LifelineGesture {
   /** Gives the head the width which puts the dragged side where the mouse is, but not so far left that the head crosses
    * the left edge of the diagram, which is at x = 0. */
   @Override
-  void to(Point2D at) {
+  public void to(Point2D at) {
     freezer.freeze();
     double left = startHead.getMinX();
     double right = startHead.getMaxX();
@@ -46,7 +46,7 @@ class LifelineResize extends LifelineGesture {
 
   /** Puts the width and all positions back as they were before the first move. */
   @Override
-  void cancel() {
+  public void cancel() {
     freezer.restore();
     lifeline.width = widthBefore;
   }

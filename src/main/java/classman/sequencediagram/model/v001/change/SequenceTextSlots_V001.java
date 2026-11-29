@@ -7,6 +7,7 @@ import classman.common.model.v001.change.TextSlot_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,6 +46,10 @@ final class SequenceTextSlots_V001 {
         for (MessageModel_V001 message : model.messages()) {
             slots.add(optional(() -> message.text, text -> message.text = text,
                 () -> message.textChange, mark -> message.textChange = mark));
+        }
+        for (SequenceNoteModel_V001 note : model.notes()) {
+            slots.add(mandatory(() -> note.text, text -> note.text = text,
+                () -> note.textChange, mark -> note.textChange = mark));
         }
         return slots;
     }

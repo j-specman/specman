@@ -1,0 +1,22 @@
+package classman.sequencediagram.editor;
+
+import classman.sequencediagram.render.SequenceDiagramLayout;
+
+import java.awt.geom.Point2D;
+
+/** A drag of one element of the diagram, which changes the model as the mouse moves and can put it back. */
+interface DiagramGesture {
+  /** @return true once the first move has changed the model */
+  boolean hasMoved();
+
+  /** Shows the dragged element where it is when the mouse is at the given point. */
+  void to(Point2D at);
+
+  /** Puts everything back where it was before the first move. */
+  void cancel();
+
+  /** @return false if the diagram, laid out after the drag, is not fine to keep, so the drag is cancelled at its end */
+  default boolean isAcceptable(SequenceDiagramLayout layout) {
+    return true;
+  }
+}

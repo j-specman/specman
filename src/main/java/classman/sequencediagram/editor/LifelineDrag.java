@@ -26,14 +26,14 @@ class LifelineDrag extends LifelineGesture {
   /** Puts the lifeline where it is when the mouse is at the given point, but not so far left that its head crosses the
    * left edge of the diagram, which is at x = 0. The y of the mouse doesn't matter: a lifeline only moves sideways. */
   @Override
-  void to(Point2D at) {
+  public void to(Point2D at) {
     freezer.freeze();
     lifeline.x = Math.max(smallestCenterX, (int) Math.round(startCenterX + at.getX() - pressedX));
   }
 
   /** Puts everything back where it was before the first move. */
   @Override
-  void cancel() {
+  public void cancel() {
     freezer.restore();
   }
 }
