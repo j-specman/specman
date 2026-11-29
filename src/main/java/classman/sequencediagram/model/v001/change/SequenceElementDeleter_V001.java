@@ -40,7 +40,7 @@ public class SequenceElementDeleter_V001 {
             if (going.change == null) {
                 going.change = new ChangeModel_V001(ChangeType_V001.REMOVED, changeSet);
             }
-            else if (going.change.type == ChangeType_V001.ADDED) {
+            else if (going.isAdded()) {
                 toRemove.add(going);
             }
         }

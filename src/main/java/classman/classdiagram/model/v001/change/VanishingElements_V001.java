@@ -5,7 +5,6 @@ import classman.classdiagram.model.v001.AnchorLineModel_V001;
 import classman.classdiagram.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
-import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
@@ -126,7 +125,7 @@ class VanishingElements_V001 {
     }
 
     private boolean removedTogether(AnchorLineModel_V001 anchorLine, NoteModel_V001 note) {
-        return note.change != null && note.change.type == ChangeType_V001.REMOVED
+        return note.isRemoved()
             && note.change.changeSet.equals(anchorLine.change.changeSet);
     }
 }

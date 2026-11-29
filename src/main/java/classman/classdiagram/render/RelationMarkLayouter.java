@@ -3,7 +3,6 @@ package classman.classdiagram.render;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
-import classman.common.model.v001.ChangeType_V001;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -31,7 +30,7 @@ public class RelationMarkLayouter {
     /** The color of the line and the marks at its ends: the own one, or the usual stroke color, veiled for a removed
      * relation. */
     public String lineColor(AbstractRelationModel_V001 relation) {
-        return new StyleColors(relation.style, null, STROKE, VEILED_LINE).line(isRemoved(relation));
+        return new StyleColors(relation.style, null, STROKE, VEILED_LINE).line(relation.isRemoved());
     }
 
     /** The color inside the triangle of an inheritance or implementation: the strong color of the change set if it
@@ -58,15 +57,11 @@ public class RelationMarkLayouter {
     public List<AbstractSceneElement> overlay(AbstractRelationModel_V001 relation, RelationTexts texts,
                                               Point2D.Double crossCenter) {
         List<AbstractSceneElement> overlay = new ArrayList<>();
-        if (isRemoved(relation)) {
+        if (relation.isRemoved()) {
             overlay.addAll(highlighter.strikes(texts.labelLines));
             overlay.addAll(LineMarks.cross(crossCenter));
         }
         return overlay;
-    }
-
-    private boolean isRemoved(AbstractRelationModel_V001 relation) {
-        return relation.change != null && relation.change.type == ChangeType_V001.REMOVED;
     }
 
     private List<SceneRectangle> textMarks(AbstractRelationModel_V001 relation, RelationTexts texts) {

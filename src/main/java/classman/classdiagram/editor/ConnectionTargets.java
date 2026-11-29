@@ -99,7 +99,7 @@ class ConnectionTargets {
     SceneRelationLine closest = null;
     double closestDistance = tolerance;
     for (SceneRelationLine candidate : scene.relationLines) {
-      boolean removed = candidate.relation.change != null && candidate.relation.change.type == ChangeType_V001.REMOVED;
+      boolean removed = candidate.relation.isRemoved();
       double distance = candidate.distanceTo(point);
       if (!removed && allowed.test(candidate.relation) && distance <= closestDistance) {
         closest = candidate;

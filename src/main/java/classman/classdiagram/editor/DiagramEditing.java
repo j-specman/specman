@@ -423,7 +423,7 @@ public class DiagramEditing {
     ClassModel_V001 box = selectedClass();
     SceneTextArea text = scene.textAreaAt(point);
     boolean isRow = box != null && text != null && text.element == box && text.kind.compartment() != null
-      && text.member != null && MemberOrder.isShown(text.member) && !isRemoved(box.change);
+      && text.member != null && MemberOrder.isShown(text.member) && !box.isRemoved();
     return isRow ? text : null;
   }
 
@@ -445,7 +445,7 @@ public class DiagramEditing {
   public void moveSelectedMember(int places) {
     ClassModel_V001 box = selectedClass();
     Compartment_V001 compartment = box == null || selectedMember == null ? null : compartmentOf(box, selectedMember);
-    if (compartment != null && !isRemoved(box.change)
+    if (compartment != null && !box.isRemoved()
         && MemberOrder.moveBy(box.members(compartment), selectedMember, places)) {
       publish();
     }
@@ -623,7 +623,7 @@ public class DiagramEditing {
     if (current == type) {
       return Can.NOT;
     }
-    boolean isRemoved = relation.change != null && relation.change.type == ChangeType_V001.REMOVED;
+    boolean isRemoved = relation.isRemoved();
     if (isRemoved) {
       return Can.not(texts.get("reason.relation.removed"));
     }
@@ -869,7 +869,7 @@ public class DiagramEditing {
     if (!model.classes().contains(box)) {
       return Can.NOT;
     }
-    boolean isRemoved = box.change != null && box.change.type == ChangeType_V001.REMOVED;
+    boolean isRemoved = box.isRemoved();
     return Can.IF(!isRemoved, texts.get("reason.class.removed"));
   }
 
@@ -963,7 +963,7 @@ public class DiagramEditing {
     if (element instanceof ClassModel_V001 box) {
       return canAddPartsTo(box);
     }
-    boolean isRemoved = element.change != null && element.change.type == ChangeType_V001.REMOVED;
+    boolean isRemoved = element.isRemoved();
     if (element instanceof NoteModel_V001) {
       return Can.IF(!isRemoved, texts.get("reason.note.removed"));
     }

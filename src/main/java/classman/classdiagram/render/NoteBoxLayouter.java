@@ -1,7 +1,6 @@
 package classman.classdiagram.render;
 
 import classman.common.model.v001.ChangeModel_V001;
-import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 
 import java.awt.geom.Rectangle2D;
@@ -46,7 +45,7 @@ public class NoteBoxLayouter {
 
     public BoxLayout layout(NoteModel_V001 model) {
         ChangeModel_V001 change = model.change;
-        boolean isRemoved = change != null && change.type == ChangeType_V001.REMOVED;
+        boolean isRemoved = model.isRemoved();
         StyleColors colors = new StyleColors(model.style, NOTE_FILL, STROKE, VEILED_STROKE);
         String lineColor = colors.line(isRemoved);
         String textColor = colors.markedText(isRemoved, VEILED_MARKED_TEXT);

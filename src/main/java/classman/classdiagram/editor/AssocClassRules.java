@@ -2,7 +2,6 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
@@ -21,7 +20,7 @@ final class AssocClassRules {
   private AssocClassRules() {}
 
   static boolean canBeAssocClass(ClassDiagramModel_V001 model, ClassModel_V001 box) {
-    boolean isRemoved = box.change != null && box.change.type == ChangeType_V001.REMOVED;
+    boolean isRemoved = box.isRemoved();
     return box.kind == ClassKind_V001.CLASS && !isRemoved && model.liveAssocClassLinkOf(box) == null;
   }
 

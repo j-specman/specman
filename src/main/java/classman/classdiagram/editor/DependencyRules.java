@@ -25,7 +25,7 @@ final class DependencyRules {
   }
 
   private static boolean isLive(ClassModel_V001 box, AbstractMemberModel_V001 member) {
-    return !isRemoved(box.change) && (member == null
+    return !box.isRemoved() && (member == null
       || !isRemoved(member.change) && !member.hiddenMarker);
   }
 

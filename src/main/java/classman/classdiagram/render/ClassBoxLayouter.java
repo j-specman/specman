@@ -62,7 +62,7 @@ public class ClassBoxLayouter {
 
     public BoxLayout layout(ClassModel_V001 model) {
         ChangeModel_V001 change = model.change;
-        boolean isRemoved = isRemoved(model);
+        boolean isRemoved = model.isRemoved();
         ElementStyleModel_V001 style = styleOf(model);
         StyleColors colors = new StyleColors(style, CLASS_FILL, STROKE, VEILED_STROKE);
         String textColor = colors.text(isRemoved, VEILED_TEXT);
@@ -149,10 +149,6 @@ public class ClassBoxLayouter {
         return new BoxLayout(width, y, all, memberAreas, change == null ? 0 : FRAME_STROKE_WIDTH / 2, textAreas,
             new MemberLineAreas(TextKind.ATTRIBUTE_LINE, attributeLineAreas),
             new MemberLineAreas(TextKind.METHOD_LINE, methodLineAreas), new TaggedValueAreas(taggedAreas));
-    }
-
-    private static boolean isRemoved(ClassModel_V001 model) {
-        return model.change != null && model.change.type == ChangeType_V001.REMOVED;
     }
 
     private SceneRectangle frame(double width, double height, ChangeModel_V001 change) {
@@ -414,7 +410,7 @@ public class ClassBoxLayouter {
             double textRight = PADDING_X + lineWidth;
             lineY += measurer.lineHeight();
             AbstractMemberModel_V001 member = compartment.members.get(i);
-            if (!isRemoved(model)) {
+            if (!model.isRemoved()) {
                 markMember(backgrounds, overlays, member, compartment.texts.get(i), lines, boxWidth, top, lineY);
             }
             Rectangle2D.Double textBox = new Rectangle2D.Double(PADDING_X - ATTRIBUTE_ATTACH_GAP, top,
