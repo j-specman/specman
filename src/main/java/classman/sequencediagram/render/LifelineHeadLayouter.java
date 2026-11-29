@@ -31,7 +31,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.MIN_HEAD_WIDT
 
 /**
  * Lays out the head of a lifeline: a box with the name, and below it the type, if there is one. A head with a width of
- * its own wraps the name and cuts the type off. An added or removed
+ * its own wraps the name, the type stays in one line and keeps the head from getting narrower. An added or removed
  * lifeline gets a frame, a removed one is veiled and its name struck through. A changed text gets a colored background.
  */
 final class LifelineHeadLayouter {
@@ -59,7 +59,7 @@ final class LifelineHeadLayouter {
 
         List<SceneText> names = nameTexts(lifeline, width, contentWidth);
         double typeBaseline = PADDING_Y + names.size() * measurer.lineHeight() + measurer.ascent();
-        List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, contentWidth, typeBaseline) : List.of();
+        List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, typeBaseline) : List.of();
         double height = 2 * PADDING_Y + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight();
 
         List<AbstractSceneElement> elements = new ArrayList<>();
@@ -78,14 +78,15 @@ final class LifelineHeadLayouter {
         return new BoxLayout(width, height, elements, outset);
     }
 
-    /** The width of the head: the one which it has of its own, but not less than the widest word of the name, else what
-     * its texts need. */
+    /** The width of the head: the one which it has of its own, but not less than the widest word of the name and the
+     * whole type, else what its texts need. */
     private double headWidth(LifelineModel_V001 lifeline, boolean hasType) {
+        double typeWidth = hasType ? measurer.width(TYPE_PREFIX + lifeline.type, false) : 0;
         if (lifeline.width != null) {
-            return Math.max(lifeline.width, wrapper.longestWord(lifeline.name, true) + 2 * HEAD_PADDING_X);
+            double narrowest = Math.max(wrapper.longestWord(lifeline.name, true), typeWidth);
+            return Math.max(lifeline.width, narrowest + 2 * HEAD_PADDING_X);
         }
         double nameWidth = measurer.width(lifeline.name, true);
-        double typeWidth = hasType ? measurer.width(TYPE_PREFIX + lifeline.type, false) : 0;
         return Math.max(MIN_HEAD_WIDTH, Math.max(nameWidth, typeWidth) + 2 * HEAD_PADDING_X);
     }
 
@@ -102,18 +103,15 @@ final class LifelineHeadLayouter {
         return names;
     }
 
-    /** The colon and the type, cut off where it doesn't fit into the content width, as two texts on one line, so that
-     * the mark of a changed type covers the type only. */
-    private List<SceneText> typeTexts(LifelineModel_V001 lifeline, double headWidth, double contentWidth,
-                                      double baseline) {
+    /** The colon and the type as two texts on one line, so that the mark of a changed type covers the type only. */
+    private List<SceneText> typeTexts(LifelineModel_V001 lifeline, double headWidth, double baseline) {
         String color = lifeline.isRemoved() ? VEILED_TEXT : null;
         double prefixWidth = measurer.width(TYPE_PREFIX, false);
-        String shownType = wrapper.clip(lifeline.type, contentWidth - prefixWidth, false);
-        double typeWidth = measurer.width(shownType, false);
+        double typeWidth = measurer.width(lifeline.type, false);
         double left = (headWidth - prefixWidth - typeWidth) / 2;
         return List.of(
             new SceneText(left, baseline, TYPE_PREFIX, false, TextAnchor.START, prefixWidth, color, font),
-            new SceneText(left + prefixWidth, baseline, shownType, false, TextAnchor.START, typeWidth, color, font));
+            new SceneText(left + prefixWidth, baseline, lifeline.type, false, TextAnchor.START, typeWidth, color, font));
     }
 
     private List<SceneRectangle> backgrounds(LifelineModel_V001 lifeline, List<SceneText> names,

@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.ResizeSide;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;

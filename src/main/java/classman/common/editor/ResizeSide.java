@@ -1,6 +1,6 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 /** The side of a box which is dragged to change its width. The opposite side stays where it is. */
-enum ResizeSide {
+public enum ResizeSide {
   LEFT, RIGHT
 }

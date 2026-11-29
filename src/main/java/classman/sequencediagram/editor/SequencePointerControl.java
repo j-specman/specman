@@ -1,6 +1,7 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.PointerListener;
+import classman.common.editor.ResizeSide;
 import classman.sequencediagram.render.MessageArea;
 
 import java.awt.Cursor;
@@ -36,13 +37,22 @@ class SequencePointerControl implements PointerListener {
     this.toDiagramLength = toDiagramLength;
   }
 
-  /** The cursor is a cross while the tool for messages is armed. */
+  /** The cursor is a cross while the tool for messages is armed, and shows the change of the width at the left or right
+   * side of a head. */
   @Override
   public Cursor cursorAt(Point2D at) {
-    return Cursor.getPredefinedCursor(editing.isMessageToolArmed() ? Cursor.CROSSHAIR_CURSOR : Cursor.DEFAULT_CURSOR);
+    if (editing.isMessageToolArmed()) {
+      return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
+    }
+    LifelineEdge edge = editing.resizeEdgeAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
+    if (edge == null) {
+      return Cursor.getDefaultCursor();
+    }
+    return Cursor.getPredefinedCursor(edge.side == ResizeSide.LEFT ? Cursor.W_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR);
   }
 
-  /** A press selects what is below it. Dragging moves the selected lifeline. While the tool for messages is armed, a
+  /** A press selects what is below it. Dragging moves the selected lifeline, or changes the width of a head if the
+   * press was at its left or right side. While the tool for messages is armed, a
    * press on a lifeline starts a message instead, and nothing is selected. */
   @Override
   public void pressed(Point2D at) {
@@ -52,7 +62,7 @@ class SequencePointerControl implements PointerListener {
     }
     else {
       editing.selectAt(at, tolerance);
-      editing.startDrag(at);
+      editing.startDrag(at, tolerance);
     }
     showDiagram.run();
   }

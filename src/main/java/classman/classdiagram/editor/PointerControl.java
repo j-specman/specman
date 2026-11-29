@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.ResizeSide;
 import classman.common.editor.PointerListener;
 import classman.classdiagram.render.SceneTextArea;
 

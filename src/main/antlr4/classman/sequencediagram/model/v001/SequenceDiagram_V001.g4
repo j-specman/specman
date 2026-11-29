@@ -23,7 +23,7 @@ grammar SequenceDiagram_V001;
 //   * at(x) is the horizontal position of the middle of a lifeline and gives their order and distance. A lifeline
 //     without it is placed right of the previous one with a default gap.
 //   * width=N is the width of the head of a lifeline. Without it the texts decide. The name is wrapped at spaces, the
-//     type is cut off where it doesn't fit, and the head is never narrower than the widest word of the name.
+//     type stays in one line, and the head is never narrower than the widest word of the name or the whole type.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of

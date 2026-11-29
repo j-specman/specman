@@ -65,7 +65,7 @@ class SequenceDiagramLayouterTest {
     assertEquals(40, headOf("lifeline A at(200) width=40").getWidth());
   }
 
-  /** A head isn't made narrower than the widest word of its name: Employee, 8 characters of 10, and the padding. */
+  /** A head isn't made narrower than the widest word of its name (Employee, 8 characters of 10) and the padding. */
   @Test
   void widthNotBelowLongestWord() throws Exception {
     assertEquals(8 * 10 + 2 * SequenceDiagramStyle.HEAD_PADDING_X,
@@ -80,16 +80,23 @@ class SequenceDiagramLayouterTest {
     assertEquals(oneLine + 20, headOf("lifeline \"Employee Portal\" width=130").getHeight());
   }
 
-  /** The type is cut off where it doesn't fit, so it makes the head neither wider nor higher. */
+  /** The type is never cut off: it makes the head as wide as it needs, also if the width is smaller. The colon and the
+   * blank are two characters of 10, the type 16. */
   @Test
-  void typeClipped() throws Exception {
+  void typeAlwaysComplete() throws Exception {
     String lifeline = "lifeline A width=100 : VeryLongTypeName";
     Scene scene = layout(lifeline);
 
-    assertEquals(100, headOf(lifeline).getWidth());
+    assertEquals((2 + 16) * 10 + 2 * SequenceDiagramStyle.HEAD_PADDING_X, headOf(lifeline).getWidth());
     assertEquals(headOf("lifeline A : Person").getHeight(), headOf(lifeline).getHeight());
     assertTrue(scene.elements.stream().filter(SceneText.class::isInstance).map(SceneText.class::cast)
-      .noneMatch(text -> text.text.equals("VeryLongTypeName")));
+      .anyMatch(text -> text.text.equals("VeryLongTypeName")));
+  }
+
+  /** A width which is wider than the type needs is kept. */
+  @Test
+  void widthWiderThanType() throws Exception {
+    assertEquals(300, headOf("lifeline A width=300 : Person").getWidth());
   }
 
   /** The arrow of a message leads from the middle of one lifeline to the middle of the other, with the head at the end. */

@@ -2,6 +2,7 @@ package classman.sequencediagram.editor;
 
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.ElementIds;
+import classman.common.editor.ResizeSide;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
@@ -41,7 +42,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private LifelineModel_V001 selected;
   private MessageModel_V001 selectedMessage;
   private final ElementIds ids = new ElementIds(new SecureRandom());
-  private LifelineDrag drag;
+  private LifelineGesture drag;
   private MessageKind_V001 armedMessageKind;
   private MessageDrawing drawing;
   private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
@@ -148,12 +149,55 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   // ---- moving a lifeline ----
 
-  /** Starts to drag, from the point where the mouse was pressed: the selected lifeline, if there is one. Nothing is
-   * dragged if the user only clicks. */
+  /** Starts to drag, from the point where the mouse was pressed: a side of a head, if the point is at most the
+   * tolerance away from it, which makes that lifeline the selected one, else the selected lifeline, if there is one.
+   * Nothing is dragged if the user only clicks. */
+  public void startDrag(Point2D at, double tolerance) {
+    LifelineEdge edge = resizeEdgeAt(at, tolerance);
+    if (edge != null) {
+      selected = edge.lifeline;
+      selectedMessage = null;
+      drag = new LifelineResize(edge.lifeline, edge.side, layout, minimumWidthOf(edge.lifeline),
+        new LifelinePositionFreezer(layout, model.lifelines()));
+    }
+    else {
+      drag = selected != null
+        ? new LifelineDrag(selected, at.getX(), layout, new LifelinePositionFreezer(layout, model.lifelines()))
+        : null;
+    }
+  }
+
+  /** Starts to drag the selected lifeline, if there is one, from the point where the mouse was pressed. */
   public void startDrag(Point2D at) {
-    drag = selected != null
-      ? new LifelineDrag(selected, at.getX(), layout, new LifelinePositionFreezer(layout, model.lifelines()))
-      : null;
+    startDrag(at, DEFAULT_LINE_TOLERANCE);
+  }
+
+  /** @return the side of a head which the point is at, where dragging changes its width: at most the tolerance away
+   * from the left or right side, along the height of the head. The head which is drawn on top wins. Null if the point is
+   * at none. */
+  LifelineEdge resizeEdgeAt(Point2D point, double tolerance) {
+    List<LifelineArea> areas = layout.lifelineAreas;
+    for (int i = areas.size() - 1; i >= 0; i--) {
+      Rectangle2D head = areas.get(i).head;
+      if (point.getY() < head.getMinY() || point.getY() > head.getMaxY()) {
+        continue;
+      }
+      double toLeft = Math.abs(point.getX() - head.getMinX());
+      double toRight = Math.abs(point.getX() - head.getMaxX());
+      if (Math.min(toLeft, toRight) <= tolerance) {
+        return new LifelineEdge(areas.get(i).lifeline, toLeft < toRight ? ResizeSide.LEFT : ResizeSide.RIGHT);
+      }
+    }
+    return null;
+  }
+
+  /** @return the width below which the head can't be made: what the layout makes of it with the least width */
+  private double minimumWidthOf(LifelineModel_V001 lifeline) {
+    Integer widthBefore = lifeline.width;
+    lifeline.width = 1;
+    double minimum = host.renderer().laidOut(model).areaOf(lifeline).head.getWidth();
+    lifeline.width = widthBefore;
+    return minimum;
   }
 
   /** Shows the dragged lifeline, or the message which is drawn, where the mouse is. Nothing is reported to the host
@@ -177,7 +221,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       endDrawing();
       return;
     }
-    LifelineDrag ended = drag;
+    LifelineGesture ended = drag;
     drag = null;
     if (ended == null || !ended.hasMoved()) {
       return;
@@ -197,7 +241,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       drawing = null;
       return true;
     }
-    LifelineDrag cancelled = drag;
+    LifelineGesture cancelled = drag;
     drag = null;
     if (cancelled == null || !cancelled.hasMoved()) {
       return false;

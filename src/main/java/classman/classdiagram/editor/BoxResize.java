@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.ResizeSide;
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;

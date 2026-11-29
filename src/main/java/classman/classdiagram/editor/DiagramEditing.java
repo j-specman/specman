@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.ResizeSide;
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementIds;
