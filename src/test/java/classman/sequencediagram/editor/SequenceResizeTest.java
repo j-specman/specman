@@ -151,7 +151,7 @@ class SequenceResizeTest {
   @Test
   void cursorAtSides() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = new SequenceDiagramEditing(THREE_LIFELINES, host);
-    SequencePointerControl pointer = new SequencePointerControl(editing, () -> { }, () -> { }, area -> { }, lifeline -> { }, point -> { },
+    SequencePointerControl pointer = new SequencePointerControl(editing, () -> { }, () -> { }, area -> { }, lifeline -> { }, tag -> { }, point -> { },
       pixels -> pixels);
 
     assertEquals(Cursor.E_RESIZE_CURSOR, pointer.cursorAt(B_RIGHT_EDGE).getType());

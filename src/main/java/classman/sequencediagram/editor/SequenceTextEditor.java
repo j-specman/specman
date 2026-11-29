@@ -5,6 +5,7 @@ import classman.common.editor.InlineTextField;
 import classman.common.editor.InlineTextSpec;
 import classman.common.render.StereotypeRow;
 import classman.common.render.TextFont;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.render.MessageArea;
 
@@ -21,6 +22,7 @@ import java.util.function.Predicate;
 class SequenceTextEditor {
   private static final int MIN_MESSAGE_FIELD_WIDTH = 120;
   private static final int MIN_STEREOTYPE_FIELD_WIDTH = 80;
+  private static final int MIN_TAGGED_VALUE_FIELD_WIDTH = 120;
 
   private final DiagramCanvas canvas;
   private final SequenceDiagramEditing editing;
@@ -48,7 +50,7 @@ class SequenceTextEditor {
     Consumer<String> setText = isNewMessage
       ? editing::completeMessage
       : text -> editing.setMessageText(message.message, text);
-    open(spec(editing.textOf(message.message), message.textArea, MIN_MESSAGE_FIELD_WIDTH, "", ""), text -> true,
+    open(spec(editing.textOf(message.message), message.textArea, MIN_MESSAGE_FIELD_WIDTH, false, "", ""), text -> true,
       setText, isNewMessage ? editing::cancelPendingMessage : () -> { });
   }
 
@@ -62,15 +64,39 @@ class SequenceTextEditor {
     }
     Rectangle2D area = editing.stereotypeTextArea(lifeline);
     showDiagram.run();
-    open(spec(editing.stereotypeTextOf(lifeline), area, MIN_STEREOTYPE_FIELD_WIDTH, StereotypeRow.PREFIX,
+    open(spec(editing.stereotypeTextOf(lifeline), area, MIN_STEREOTYPE_FIELD_WIDTH, false, StereotypeRow.PREFIX,
         StereotypeRow.SUFFIX),
       editing::acceptsStereotypeText, text -> editing.setStereotypeText(lifeline, text),
       editing::discardPendingStereotype);
   }
 
+  /** Puts a blank row after the last tagged value of the lifeline and starts to type a new one into it, KEY=value
+   * without the braces. Nothing happens while another text is being edited. */
+  void startNewTaggedValue(LifelineModel_V001 lifeline) {
+    if (field != null) {
+      return;
+    }
+    TaggedValueModel_V001 tag = editing.addTaggedValueRow(lifeline);
+    showDiagram.run();
+    startTaggedValue(lifeline, tag);
+  }
+
+  /** Starts to change the tagged value in its row. The empty text deletes it. Nothing happens while another text is
+   * being edited. */
+  void startTaggedValue(LifelineModel_V001 lifeline, TaggedValueModel_V001 tag) {
+    if (field != null) {
+      return;
+    }
+    open(spec(editing.taggedValueTextOf(tag), editing.taggedValueRowOf(lifeline, tag), MIN_TAGGED_VALUE_FIELD_WIDTH,
+        true, "{", "}"),
+      editing::acceptsTaggedValueText, text -> editing.setTaggedValueText(lifeline, tag, text),
+      editing::discardPendingTaggedValue);
+  }
+
   /** The texts of a sequence diagram are centered, in one line or in several, and drawn in the font of the diagram. */
-  private InlineTextSpec spec(String content, Rectangle2D textArea, int minFieldWidth, String prefix, String suffix) {
-    return new InlineTextSpec(content, textArea, null, TextFont.DEFAULT, false, true, false, false, false,
+  private InlineTextSpec spec(String content, Rectangle2D textArea, int minFieldWidth, boolean singleLine,
+                              String prefix, String suffix) {
+    return new InlineTextSpec(content, textArea, null, TextFont.DEFAULT, false, true, false, false, singleLine,
       minFieldWidth, prefix, suffix, editing.trackedFieldColor());
   }
 

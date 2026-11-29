@@ -6,10 +6,12 @@ import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementIds;
 import classman.common.editor.PendingStereotype;
 import classman.common.editor.ResizeSide;
+import classman.common.editor.TaggedValueEditing;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.StereotypeReference_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -33,6 +35,7 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** The operations of the sequence diagram editor on the diagram, without any window. Each operation writes the new
@@ -54,6 +57,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
   private final EditorTexts texts;
   private PendingStereotype pendingStereotype = new PendingStereotype();
+  private TaggedValueEditing taggedValueEditing = new TaggedValueEditing();
   private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
   private MessageModel_V001 pendingMessage;
   private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
@@ -78,6 +82,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     drawing = null;
     pendingMessage = null;
     pendingStereotype = new PendingStereotype();
+    taggedValueEditing = new TaggedValueEditing();
     lifelinesGivenId.clear();
   }
 
@@ -519,6 +524,88 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     }
   }
 
+  // ---- the tagged values of a lifeline ----
+
+  /** @return whether the lifeline can get another tagged value, or have one changed or deleted: no change set has
+   * removed the lifeline */
+  public Can canAddTaggedValueTo(LifelineModel_V001 lifeline) {
+    return canChangeStereotypeOf(lifeline);
+  }
+
+  /** Puts a blank row after the last tagged value of the lifeline, for a new one to be typed into. It is part of the
+   * picture, but not of the diagram, until it is given a text with {@link #setTaggedValueText}.
+   * @return the tagged value which stands for the blank row, see {@link #taggedValueRowOf}
+   * @throws IllegalArgumentException if the lifeline can't get a tagged value */
+  public TaggedValueModel_V001 addTaggedValueRow(LifelineModel_V001 lifeline) {
+    if (!canAddTaggedValueTo(lifeline).can()) {
+      throw new IllegalArgumentException("The lifeline can't get a tagged value: " + lifeline.name);
+    }
+    TaggedValueModel_V001 pending = taggedValueEditing.beginAtEnd(lifeline.taggedValues);
+    layout = host.renderer().laidOut(model);
+    return pending;
+  }
+
+  /** @return where the row of the tagged value is, null if there is none: the tagged value belongs to no lifeline of
+   * the diagram, or a change set has removed it */
+  public Rectangle2D taggedValueRowOf(LifelineModel_V001 lifeline, TaggedValueModel_V001 tag) {
+    LifelineArea area = layout.areaOf(lifeline);
+    return area == null ? null : area.taggedValueRows.get(tag);
+  }
+
+  /** @return the tagged value of the selected lifeline whose row is at the point, if the user can change it, null
+   * otherwise: no lifeline is selected, a change set has removed the lifeline or the tagged value, or the point is
+   * elsewhere */
+  public TaggedValueModel_V001 editableTaggedValueAt(Point2D point) {
+    if (selected == null || !canAddTaggedValueTo(selected).can()) {
+      return null;
+    }
+    for (Map.Entry<TaggedValueModel_V001, Rectangle2D.Double> row : layout.areaOf(selected).taggedValueRows.entrySet()) {
+      if (row.getValue().contains(point)) {
+        return row.getKey();
+      }
+    }
+    return null;
+  }
+
+  /** @return the text of the tagged value which the user edits, KEY=value, empty for the blank row of a new one */
+  public String taggedValueTextOf(TaggedValueModel_V001 tag) {
+    return taggedValueEditing.textOf(tag);
+  }
+
+  /** @return false if the text is no tagged value: it needs a key, an equals sign and a value. The empty text is
+   * fine, it deletes the tagged value. */
+  public boolean acceptsTaggedValueText(String newText) {
+    return taggedValueEditing.accepts(newText);
+  }
+
+  /** Gives the row its text, as one operation: the tagged value changes, a new one comes, or it is deleted if the text
+   * is empty. While changes are tracked, a new one is marked as added, a deleted one as removed and a change gets
+   * the old text as backup. The blank row of a new tagged value which stays empty goes away, nothing is reported then.
+   * @throws IllegalArgumentException if {@link #acceptsTaggedValueText} says no */
+  public void setTaggedValueText(LifelineModel_V001 lifeline, TaggedValueModel_V001 tag, String newText) {
+    if (!acceptsTaggedValueText(newText)) {
+      throw new IllegalArgumentException("The text is no tagged value: " + newText);
+    }
+    if (taggedValueTextOf(tag).equals(newText)) {
+      discardPendingTaggedValue();
+      return;
+    }
+    if (taggedValueEditing.setText(lifeline.taggedValues, tag, newText, host.trackedChangeSet())) {
+      publish();
+    }
+    else {
+      layout = host.renderer().laidOut(model);
+    }
+  }
+
+  /** Takes away the blank row for a tagged value, if it is still there. Nothing is reported to the host, so the history
+   * has no entry. */
+  public void discardPendingTaggedValue() {
+    if (taggedValueEditing.discardPending()) {
+      layout = host.renderer().laidOut(model);
+    }
+  }
+
   private void giveIdIfMissing(LifelineModel_V001 lifeline) {
     if (lifeline.id == null) {
       lifeline.id = ids.newIdNotIn(takenIds());
@@ -540,6 +627,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   }
 
   private void publish() {
+    taggedValueEditing.discardPending();
     pendingStereotype.discard();
     String newSource = serializer.serialize(model);
     layout = host.renderer().laidOut(model);

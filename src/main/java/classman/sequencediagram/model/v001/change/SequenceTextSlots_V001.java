@@ -1,6 +1,8 @@
 package classman.sequencediagram.model.v001.change;
 
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.change.StereotypeSlot_V001;
+import classman.common.model.v001.change.TaggedValueSlots_V001;
 import classman.common.model.v001.change.TextSlot_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -33,6 +35,10 @@ final class SequenceTextSlots_V001 {
             slots.add(mandatory(() -> lifeline.name, text -> lifeline.name = text,
                 () -> lifeline.nameChange, mark -> lifeline.nameChange = mark));
             slots.add(stereotypeSlotOf(lifeline).textSlot());
+            for (TaggedValueModel_V001 tag : lifeline.taggedValues) {
+                slots.add(TaggedValueSlots_V001.keyOf(tag));
+                slots.add(TaggedValueSlots_V001.valueOf(tag));
+            }
             slots.add(optional(() -> lifeline.type, text -> lifeline.type = text,
                 () -> lifeline.typeChange, mark -> lifeline.typeChange = mark));
         }

@@ -4,6 +4,7 @@ import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.change.ChangeResolution_V001;
 import classman.common.model.v001.change.TextSlotResolver_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -37,6 +38,7 @@ public class SequenceChangeResolver_V001 {
             }
         }
         resolveStereotypeMarks(model, changeSet, resolution);
+        resolveTaggedValueMarks(model, changeSet, resolution);
         new TextSlotResolver_V001(changeSet, resolution).resolve(SequenceTextSlots_V001.of(model));
         for (LifelineModel_V001 lifeline : model.lifelines()) {
             if (lifeline.stereotype == null) {
@@ -57,6 +59,19 @@ public class SequenceChangeResolver_V001 {
             }
             else if (isMine(lifeline.stereotypeElementChange, changeSet)) {
                 lifeline.stereotypeElementChange = null;
+            }
+        }
+    }
+
+    /** A tagged value which goes away is taken out of the list, one which stays loses its mark. */
+    private void resolveTaggedValueMarks(SequenceDiagramModel_V001 model, String changeSet,
+                                         ChangeResolution_V001 resolution) {
+        for (LifelineModel_V001 lifeline : model.lifelines()) {
+            lifeline.taggedValues.removeIf(tag -> resolution.removesElement(tag.change, changeSet));
+            for (TaggedValueModel_V001 tag : lifeline.taggedValues) {
+                if (isMine(tag.change, changeSet)) {
+                    tag.change = null;
+                }
             }
         }
     }

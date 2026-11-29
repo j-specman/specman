@@ -46,7 +46,8 @@ public class SequenceDiagramEditorWindow extends JDialog {
     canvas = new DiagramCanvas(editing.scene());
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
-      message -> textEditor.start(message, false), textEditor::startStereotype, this::showContextMenu,
+      message -> textEditor.start(message, false), textEditor::startStereotype,
+      tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), this::showContextMenu,
       canvas::toDiagramLength));
     JScrollPane scrollPane = new JScrollPane(canvas);
     palette = new SequencePalette(texts, this::messageToolToggled);

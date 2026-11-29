@@ -2,6 +2,7 @@ package classman.sequencediagram.editor;
 
 import classman.common.editor.PointerListener;
 import classman.common.editor.ResizeSide;
+import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.render.MessageArea;
 
@@ -22,6 +23,7 @@ class SequencePointerControl implements PointerListener {
   private final Runnable messageDrawn;
   private final Consumer<MessageArea> editMessage;
   private final Consumer<LifelineModel_V001> editStereotype;
+  private final Consumer<TaggedValueModel_V001> editTaggedValue;
   private final Consumer<Point2D> showContextMenu;
   private final DoubleUnaryOperator toDiagramLength;
 
@@ -30,10 +32,12 @@ class SequencePointerControl implements PointerListener {
    * its text (which is typed at once)
    * @param editMessage lets the user change the text of a message
    * @param editStereotype lets the user type the stereotype of a lifeline
+   * @param editTaggedValue lets the user change a tagged value of the selected lifeline
    * @param showContextMenu shows the menu of the selected lifeline at the point of the diagram
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
   SequencePointerControl(SequenceDiagramEditing editing, Runnable showDiagram, Runnable messageDrawn,
                          Consumer<MessageArea> editMessage, Consumer<LifelineModel_V001> editStereotype,
+                         Consumer<TaggedValueModel_V001> editTaggedValue,
                          Consumer<Point2D> showContextMenu,
                          DoubleUnaryOperator toDiagramLength) {
     this.editing = editing;
@@ -41,6 +45,7 @@ class SequencePointerControl implements PointerListener {
     this.messageDrawn = messageDrawn;
     this.editMessage = editMessage;
     this.editStereotype = editStereotype;
+    this.editTaggedValue = editTaggedValue;
     this.showContextMenu = showContextMenu;
     this.toDiagramLength = toDiagramLength;
   }
@@ -97,8 +102,8 @@ class SequencePointerControl implements PointerListener {
   }
 
   /** A double click on the text of a message, or on its arrow, lets the user change the text, and so does one on the
-   * free text stereotype of the selected lifeline. Anywhere else it only selects, and nothing happens while the tool is
-   * armed. */
+   * free text stereotype or on a tagged value of the selected lifeline. Anywhere else it only selects, and nothing
+   * happens while the tool is armed. */
   @Override
   public void doubleClicked(Point2D at) {
     if (editing.isMessageToolArmed()) {
@@ -108,6 +113,11 @@ class SequencePointerControl implements PointerListener {
     LifelineModel_V001 stereotypeOwner = editing.editableStereotypeAt(at);
     if (stereotypeOwner != null) {
       editStereotype.accept(stereotypeOwner);
+      return;
+    }
+    TaggedValueModel_V001 taggedValue = editing.editableTaggedValueAt(at);
+    if (taggedValue != null) {
+      editTaggedValue.accept(taggedValue);
       return;
     }
     MessageArea message = editing.editableMessageAt(at, tolerance);

@@ -2,6 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.common.editor.Can;
 import classman.common.editor.PendingStereotype;
+import classman.common.editor.TaggedValueEditing;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.EditorTexts;
@@ -700,7 +701,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       case FROM_MULTIPLICITY -> orEmpty(((AssociationRelationModel_V001) text.element).fromMultiplicity);
       case TO_MULTIPLICITY -> orEmpty(((AssociationRelationModel_V001) text.element).toMultiplicity);
       case ATTRIBUTE_LINE, METHOD_LINE -> memberEditings.get(text.kind.compartment()).textOf(text);
-      case TAGGED_VALUE -> taggedValueEditing.textOf(text);
+      case TAGGED_VALUE -> taggedValueEditing.textOf(text.taggedValue);
     };
   }
 
@@ -759,7 +760,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       return;
     }
     if (text.kind == TextKind.TAGGED_VALUE) {
-      if (taggedValueEditing.setText(text, newText, changeSet)) {
+      if (taggedValueEditing.setText(((ClassModel_V001) text.element).taggedValues, text.taggedValue, newText,
+          changeSet)) {
         publish();
       }
       else {
@@ -966,7 +968,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (!canAddPartsTo(box).can()) {
       throw new IllegalArgumentException("The class can't get a tagged value: " + box.name);
     }
-    TaggedValueModel_V001 pending = taggedValueEditing.beginAtEnd(box);
+    TaggedValueModel_V001 pending = taggedValueEditing.beginAtEnd(box.taggedValues);
     scene = host.renderer().layout(model);
     return scene.textAreas.stream().filter(text -> text.taggedValue == pending).findFirst().orElseThrow();
   }
