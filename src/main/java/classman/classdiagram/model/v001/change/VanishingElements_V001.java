@@ -46,7 +46,7 @@ class VanishingElements_V001 {
 
     /** True if the mark of a class, attribute, relation, note, anchor line or association class link makes it go away. */
     boolean vanishes(ChangeModel_V001 change) {
-        return change != null && change.changeSet.equals(changeSet) && resolution.removesElementWith(change.type);
+        return resolution.removesElement(change, changeSet);
     }
 
     boolean relationVanishes(AbstractRelationModel_V001 relation) {

@@ -48,20 +48,16 @@ public class SequenceChangeResolver_V001 {
     private void removeVanishing(SequenceDiagramModel_V001 model, String changeSet, ChangeResolution_V001 resolution) {
         Set<String> vanishingLifelineIds = new HashSet<>();
         for (LifelineModel_V001 lifeline : model.lifelines()) {
-            if (vanishes(lifeline.change, changeSet, resolution) && lifeline.id != null) {
+            if (resolution.removesElement(lifeline.change, changeSet) && lifeline.id != null) {
                 vanishingLifelineIds.add(lifeline.id);
             }
         }
-        model.elements.removeIf(element -> vanishes(element.change, changeSet, resolution)
+        model.elements.removeIf(element -> resolution.removesElement(element.change, changeSet)
             || element instanceof MessageModel_V001 message && endsAtOneOf(message, vanishingLifelineIds));
     }
 
     private boolean endsAtOneOf(MessageModel_V001 message, Set<String> lifelineIds) {
         return lifelineIds.stream().anyMatch(message::endsAt);
-    }
-
-    private boolean vanishes(ChangeModel_V001 change, String changeSet, ChangeResolution_V001 resolution) {
-        return isMine(change, changeSet) && resolution.removesElementWith(change.type);
     }
 
     private boolean isMine(ChangeModel_V001 change, String changeSet) {
