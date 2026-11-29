@@ -29,7 +29,7 @@ class SequenceDiagram_V001GrammarTest {
   }
 
   private static String example(String name) throws IOException {
-    try (InputStream in = SequenceDiagram_V001GrammarTest.class.getResourceAsStream(name + ".sqd")) {
+    try (InputStream in = SequenceDiagram_V001GrammarTest.class.getResourceAsStream(name + ".cld")) {
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }

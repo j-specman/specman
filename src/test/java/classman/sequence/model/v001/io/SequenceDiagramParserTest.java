@@ -22,7 +22,7 @@ class SequenceDiagramParserTest {
 
   private static String example(String name) throws IOException {
     try (InputStream in = SequenceDiagramParserTest.class.getResourceAsStream(
-        "/classman/sequence/model/v001/" + name + ".sqd")) {
+        "/classman/sequence/model/v001/" + name + ".cld")) {
       return new String(in.readAllBytes(), StandardCharsets.UTF_8);
     }
   }

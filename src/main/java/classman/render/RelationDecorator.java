@@ -9,14 +9,12 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.render.DiagramStyle.ARROW_HALF_WIDTH;
-import static classman.render.DiagramStyle.ARROW_LENGTH;
 import static classman.render.DiagramStyle.DIAMOND_HALF_WIDTH;
 import static classman.render.DiagramStyle.DIAMOND_LENGTH;
-import static classman.render.DiagramStyle.STROKE_WIDTH;
 import static classman.render.DiagramStyle.TRIANGLE_HALF_WIDTH;
 import static classman.render.DiagramStyle.TRIANGLE_LENGTH;
 import static classman.render.DiagramStyle.WHITE;
+import static classman.render.Arrowheads.along;
 
 /** Draws the marks at the ends of a relation: diamond, arrowhead or triangle. */
 public class RelationDecorator {
@@ -39,10 +37,10 @@ public class RelationDecorator {
         if (relation.type == RelationType_V001.EXTENDS || relation.type == RelationType_V001.IMPLEMENTS) {
             decorations.add(triangle(end, endDirection, triangleFill, lineColor));
         } else if (relation.type == RelationType_V001.DEPENDENCY || hasArrow(relation, RelationEnd_V001.TO)) {
-            decorations.add(arrow(end, endDirection, lineColor));
+            decorations.add(Arrowheads.open(end, endDirection, lineColor));
         }
         if (hasArrow(relation, RelationEnd_V001.FROM)) {
-            decorations.add(arrow(start, startDirection, lineColor));
+            decorations.add(Arrowheads.open(start, startDirection, lineColor));
         }
         return decorations;
     }
@@ -86,18 +84,5 @@ public class RelationDecorator {
         return new ScenePolygon(
             new double[]{tip.x, base[0] + sideX, base[0] - sideX},
             new double[]{tip.y, base[1] + sideY, base[1] - sideY}, fill, stroke);
-    }
-
-    private ScenePolyline arrow(Point2D.Double tip, double[] direction, String stroke) {
-        double[] base = along(tip, direction, ARROW_LENGTH);
-        double sideX = -direction[1] * ARROW_HALF_WIDTH;
-        double sideY = direction[0] * ARROW_HALF_WIDTH;
-        return new ScenePolyline(
-            new double[]{base[0] - sideX, tip.x, base[0] + sideX},
-            new double[]{base[1] - sideY, tip.y, base[1] + sideY}, false, stroke, STROKE_WIDTH);
-    }
-
-    private double[] along(Point2D.Double start, double[] direction, double distance) {
-        return new double[]{start.x + direction[0] * distance, start.y + direction[1] * distance};
     }
 }

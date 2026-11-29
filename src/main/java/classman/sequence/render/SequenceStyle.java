@@ -1,0 +1,22 @@
+package classman.sequence.render;
+
+/** The measures of a sequence diagram. Colors and paddings which the forms share are in DiagramStyle. */
+final class SequenceStyle {
+    /** The width of a lifeline head which has short texts. */
+    static final double MIN_HEAD_WIDTH = 80;
+    /** The space between the text of a head and its left and right border. */
+    static final double HEAD_PADDING_X = 12;
+    /** The space between the right side of a lifeline head and the left side of the next one which has no position. */
+    static final double LIFELINE_GAP = 60;
+    /** The space between the bottom of the heads and the text of the first message. */
+    static final double FIRST_MESSAGE_GAP = 10;
+    /** The space between the baseline of the text of a message and its arrow. */
+    static final double TEXT_ARROW_GAP = 4;
+    /** The space between an arrow and the text of the next message. */
+    static final double MESSAGE_GAP = 14;
+    /** How far a lifeline reaches below its last arrow. */
+    static final double LIFELINE_TAIL = 30;
+
+    private SequenceStyle() {
+    }
+}

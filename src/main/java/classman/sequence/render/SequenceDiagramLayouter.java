@@ -1,0 +1,125 @@
+package classman.sequence.render;
+
+import classman.render.AbstractSceneElement;
+import classman.render.BoxGeometry;
+import classman.render.BoxLayout;
+import classman.render.Scene;
+import classman.render.SceneLine;
+import classman.render.TextFont;
+import classman.render.TextMeasurer;
+import classman.sequence.model.v001.LifelineModel_V001;
+import classman.sequence.model.v001.MessageModel_V001;
+import classman.sequence.model.v001.SequenceDiagramModel_V001;
+
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static classman.render.DiagramStyle.STROKE;
+import static classman.render.DiagramStyle.STROKE_WIDTH;
+import static classman.sequence.render.SequenceStyle.FIRST_MESSAGE_GAP;
+import static classman.sequence.render.SequenceStyle.LIFELINE_TAIL;
+import static classman.sequence.render.SequenceStyle.MESSAGE_GAP;
+
+/**
+ * Turns a sequence diagram model into a scene. The lifelines stand side by side with their heads at the top and a
+ * dashed line below. The messages follow in source order from top to bottom, each as an arrow between two lifelines
+ * with its text above it.
+ */
+public class SequenceDiagramLayouter {
+    private final LifelineHeadLayouter headLayouter;
+    private final MessageLayouter messageLayouter;
+    private final LifelinePlacer placer = new LifelinePlacer();
+
+    public SequenceDiagramLayouter(TextMeasurer measurer) {
+        TextMeasurer fontMeasurer = measurer.forFont(TextFont.DEFAULT);
+        this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT);
+        this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT);
+    }
+
+    /** @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
+     * same lifeline, which isn't supported yet */
+    public Scene layout(SequenceDiagramModel_V001 model) {
+        Map<LifelineModel_V001, BoxLayout> heads = new LinkedHashMap<>();
+        for (LifelineModel_V001 lifeline : model.lifelines()) {
+            heads.put(lifeline, headLayouter.layout(lifeline));
+        }
+        Map<LifelineModel_V001, Double> lefts = placer.leftsOf(heads);
+        Map<String, Double> centers = centersById(heads, lefts);
+        double headsBottom = heads.values().stream().mapToDouble(head -> head.height).max().orElse(0);
+
+        List<AbstractSceneElement> messageElements = new ArrayList<>();
+        Rectangle2D.Double covered = headsArea(heads, lefts);
+        double top = headsBottom + FIRST_MESSAGE_GAP;
+        double lastArrowY = headsBottom;
+        for (MessageModel_V001 message : model.messages()) {
+            checkNoSelfCall(message);
+            MessageLayout layout = messageLayouter.layout(message, centerOf(message.fromId, centers),
+                centerOf(message.toId, centers), top);
+            messageElements.addAll(layout.elements);
+            covered = BoxGeometry.union(covered, layout.bounds);
+            top = layout.arrowY + MESSAGE_GAP;
+            lastArrowY = layout.arrowY;
+        }
+        double lifelineBottom = lastArrowY + LIFELINE_TAIL;
+
+        List<AbstractSceneElement> elements = new ArrayList<>(lifelineLines(heads, lefts, lifelineBottom));
+        for (Map.Entry<LifelineModel_V001, BoxLayout> head : heads.entrySet()) {
+            elements.addAll(head.getValue().placedAt(lefts.get(head.getKey()), 0));
+        }
+        elements.addAll(messageElements);
+        if (covered == null) {
+            return new Scene(elements, 0, 0, 0, 0);
+        }
+        covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
+        return new Scene(elements, covered.x, covered.y, covered.width, covered.height);
+    }
+
+    private Map<String, Double> centersById(Map<LifelineModel_V001, BoxLayout> heads,
+                                            Map<LifelineModel_V001, Double> lefts) {
+        Map<String, Double> centers = new LinkedHashMap<>();
+        heads.forEach((lifeline, head) -> {
+            if (lifeline.id != null) {
+                centers.put(lifeline.id, lefts.get(lifeline) + head.width / 2);
+            }
+        });
+        return centers;
+    }
+
+    private double centerOf(String lifelineId, Map<String, Double> centers) {
+        Double center = centers.get(lifelineId);
+        if (center == null) {
+            throw new IllegalArgumentException("The diagram has no lifeline with the ID " + lifelineId
+                + ", a message refers to it");
+        }
+        return center;
+    }
+
+    private void checkNoSelfCall(MessageModel_V001 message) {
+        if (message.fromId.equals(message.toId)) {
+            throw new IllegalArgumentException("A message from the lifeline " + message.fromId
+                + " to itself isn't supported yet");
+        }
+    }
+
+    private Rectangle2D.Double headsArea(Map<LifelineModel_V001, BoxLayout> heads,
+                                         Map<LifelineModel_V001, Double> lefts) {
+        Rectangle2D.Double area = null;
+        for (Map.Entry<LifelineModel_V001, BoxLayout> head : heads.entrySet()) {
+            area = BoxGeometry.union(area, head.getValue().coveredAt(lefts.get(head.getKey()), 0));
+        }
+        return area;
+    }
+
+    private List<SceneLine> lifelineLines(Map<LifelineModel_V001, BoxLayout> heads,
+                                          Map<LifelineModel_V001, Double> lefts, double bottom) {
+        List<SceneLine> lines = new ArrayList<>();
+        heads.forEach((lifeline, head) -> {
+            double center = lefts.get(lifeline) + head.width / 2;
+            lines.add(new SceneLine(center, head.height, center, bottom, true, STROKE, STROKE_WIDTH));
+        });
+        return lines;
+    }
+}

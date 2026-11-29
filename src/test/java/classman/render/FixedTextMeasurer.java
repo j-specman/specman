@@ -2,10 +2,10 @@ package classman.render;
 
 /** Every character is 10 pixels wide, a line is 20 pixels high with its baseline at 15, bold or not. For another font
  * size than the default one, these measures grow and shrink with the size. */
-class FixedTextMeasurer implements TextMeasurer {
+public class FixedTextMeasurer implements TextMeasurer {
   private final double scale;
 
-  FixedTextMeasurer() {
+  public FixedTextMeasurer() {
     this(TextFont.DEFAULT);
   }
 
