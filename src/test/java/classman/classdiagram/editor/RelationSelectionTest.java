@@ -4,7 +4,6 @@ import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.common.render.DiagramStyle;
-import classman.classdiagram.render.ClassDiagramStyle;
 import classman.classdiagram.render.SceneRelationLine;
 import classman.common.render.ScenePolyline;
 import org.junit.jupiter.api.Test;
@@ -43,7 +42,7 @@ class RelationSelectionTest {
 
     assertTrue(editing.hasSelection());
     assertNull(editing.selectedArea());
-    assertEquals(ClassDiagramStyle.SELECTED_LINE_WIDTH, lineOf(editing).strokeWidth);
+    assertEquals(DiagramStyle.SELECTED_LINE_WIDTH, lineOf(editing).strokeWidth);
   }
 
   /** The line and the marks at its ends are drawn in their places of the drawing order, the marks above the line. */
@@ -71,7 +70,7 @@ class RelationSelectionTest {
     editing.selectAt(onLine(lineOf(editing), 0), TOLERANCE);
 
     ScenePolyline arrow = (ScenePolyline) editing.scene().relationLines.get(0).decorations.get(0);
-    assertEquals(ClassDiagramStyle.SELECTED_LINE_WIDTH, arrow.strokeWidth);
+    assertEquals(DiagramStyle.SELECTED_LINE_WIDTH, arrow.strokeWidth);
   }
 
   /** The line is hit within the tolerance, not farther away. */

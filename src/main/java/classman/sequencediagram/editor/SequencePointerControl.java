@@ -59,7 +59,7 @@ class SequencePointerControl implements PointerListener {
    * side of a head or a note. */
   @Override
   public Cursor cursorAt(Point2D at) {
-    if (editing.isMessageToolArmed()) {
+    if (editing.isToolArmed()) {
       return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
     }
     ResizeSide side = editing.resizeSideAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
@@ -75,7 +75,7 @@ class SequencePointerControl implements PointerListener {
   @Override
   public void pressed(Point2D at) {
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
-    if (editing.isMessageToolArmed()) {
+    if (editing.isToolArmed()) {
       editing.startDrawing(at, tolerance);
     }
     else {
@@ -111,7 +111,7 @@ class SequencePointerControl implements PointerListener {
    * happens while the tool is armed. */
   @Override
   public void doubleClicked(Point2D at) {
-    if (editing.isMessageToolArmed()) {
+    if (editing.isToolArmed()) {
       return;
     }
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
@@ -143,7 +143,7 @@ class SequencePointerControl implements PointerListener {
    * has a menu yet, and nothing happens while the tool for messages is armed. */
   @Override
   public void contextMenuRequested(Point2D at) {
-    if (editing.isMessageToolArmed()) {
+    if (editing.isToolArmed()) {
       return;
     }
     editing.selectAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));

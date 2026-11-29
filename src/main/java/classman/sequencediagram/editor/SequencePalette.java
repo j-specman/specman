@@ -10,24 +10,29 @@ import javax.swing.JToolBar;
 import java.awt.Point;
 import java.util.function.Consumer;
 
-/** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message, which is
- * switched on and then used on the diagram, and the button of a note, which is dragged onto the diagram. */
+/** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message and one for
+ * the anchor line of a note, which are switched on and then used on the diagram, and the button of a note, which is
+ * dragged onto the diagram. */
 class SequencePalette extends JToolBar {
   private final JToggleButton messageButton;
   private final JToggleButton returnButton;
+  private final JToggleButton anchorButton;
 
   /** @param toolToggled is run with the kind of message when its button is pressed
+   * @param anchorToolToggled is run when the button of the anchor line is pressed
    * @param noteDropped gets the point on the screen where the note button was released
    * @param dragSourcePressed is run when the mouse is pressed on the note button, which is dragged and not switched
    * on, so that a tool which is armed is put away */
-  SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled, Consumer<Point> noteDropped,
-                  Runnable dragSourcePressed) {
+  SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled, Runnable anchorToolToggled,
+                  Consumer<Point> noteDropped, Runnable dragSourcePressed) {
     super(JToolBar.VERTICAL);
     setFloatable(false);
     messageButton = toolButton(texts, "message", MessageKind_V001.MESSAGE, toolToggled);
     returnButton = toolButton(texts, "return", MessageKind_V001.RETURN, toolToggled);
     add(messageButton);
     add(returnButton);
+    anchorButton = anchorButton(texts, anchorToolToggled);
+    add(anchorButton);
     add(noteButton(texts, noteDropped, dragSourcePressed));
   }
 
@@ -42,6 +47,14 @@ class SequencePalette extends JToolBar {
     return button;
   }
 
+  private JToggleButton anchorButton(EditorTexts texts, Runnable anchorToolToggled) {
+    JToggleButton button = new JToggleButton(texts.get("palette.label.anchor"));
+    button.setToolTipText(texts.get("palette.create.anchor"));
+    button.setFocusable(false);
+    button.addActionListener(e -> anchorToolToggled.run());
+    return button;
+  }
+
   private JToggleButton toolButton(EditorTexts texts, String name, MessageKind_V001 kind,
                                    Consumer<MessageKind_V001> toolToggled) {
     JToggleButton button = new JToggleButton(texts.get("palette.label." + name));
@@ -52,8 +65,10 @@ class SequencePalette extends JToolBar {
   }
 
   /** Shows which tool is armed.
-   * @param armed the kind of message which the armed tool draws, null if no tool is armed */
-  void showToolArmed(MessageKind_V001 armed) {
+   * @param armed the kind of message which the armed tool draws, null if no tool or the anchor tool is armed
+   * @param isAnchorToolArmed true if the tool for the anchor line is armed */
+  void showToolArmed(MessageKind_V001 armed, boolean isAnchorToolArmed) {
+    anchorButton.setSelected(isAnchorToolArmed);
     messageButton.setSelected(armed == MessageKind_V001.MESSAGE);
     returnButton.setSelected(armed == MessageKind_V001.RETURN);
   }

@@ -53,7 +53,8 @@ public class SequenceDiagramEditorWindow extends JDialog {
       tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
-    palette = new SequencePalette(texts, this::messageToolToggled, this::noteDropped, this::dragSourcePressed);
+    palette = new SequencePalette(texts, this::messageToolToggled, this::anchorToolToggled, this::noteDropped,
+      this::dragSourcePressed);
     getContentPane().add(palette, BorderLayout.WEST);
     getContentPane().add(scrollPane, BorderLayout.CENTER);
 
@@ -72,7 +73,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
     if (editing.cancelDrag()) {
       showDiagram();
     }
-    else if (editing.isMessageToolArmed()) {
+    else if (editing.isToolArmed()) {
       editing.disarmTool();
       showDiagram();
     }
@@ -88,7 +89,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
   private void showDiagram() {
     canvas.setScene(editing.scene());
     canvas.setSelection(editing.selectionMarks());
-    palette.showToolArmed(editing.armedMessageKind());
+    palette.showToolArmed(editing.armedMessageKind(), editing.isAnchorToolArmed());
     canvas.refreshCursor();
   }
 
@@ -101,6 +102,11 @@ public class SequenceDiagramEditorWindow extends JDialog {
 
   private void messageToolToggled(MessageKind_V001 kind) {
     editing.toggleMessageTool(kind);
+    showDiagram();
+  }
+
+  private void anchorToolToggled() {
+    editing.toggleAnchorTool();
     showDiagram();
   }
 

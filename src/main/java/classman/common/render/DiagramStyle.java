@@ -9,6 +9,8 @@ public final class DiagramStyle {
     public static final double PADDING_Y = 4;
     /** The width which a class or note gets while the editor creates it, so that the field for its text fits into the box. */
     public static final int NEW_BOX_WIDTH = 140;
+    /** The width of the line of a selected relation or anchor line. */
+    public static final double SELECTED_LINE_WIDTH = 2.5;
     /** The least width of a box which a text decides about. */
     public static final double MIN_BOX_WIDTH = 40;
     /** The size of the folded corner of a note. */

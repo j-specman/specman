@@ -41,7 +41,6 @@ import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import classman.common.render.AttachTarget;
-import classman.classdiagram.render.ClassDiagramStyle;
 import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.SceneAttachLine;
 import classman.common.render.SceneConnectionLine;
@@ -131,11 +130,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     ClassDiagramScene shown = scene;
     SceneConnectionLine selectedLine = selectedLine();
     if (selectedLine != null) {
-      shown = shown.withStrokeWidth(selectedLine, ClassDiagramStyle.SELECTED_LINE_WIDTH);
+      shown = shown.withStrokeWidth(selectedLine, DiagramStyle.SELECTED_LINE_WIDTH);
     }
     SceneConnectionLine targetLine = drawing != null ? drawing.targetLine() : null;
     if (targetLine != null && targetLine != selectedLine) {
-      shown = shown.withStrokeWidth(targetLine, ClassDiagramStyle.SELECTED_LINE_WIDTH);
+      shown = shown.withStrokeWidth(targetLine, DiagramStyle.SELECTED_LINE_WIDTH);
     }
     return shown;
   }

@@ -12,7 +12,7 @@ import java.util.List;
 
 /** The drawing of a message from one lifeline to another with the mouse: where it started, where the mouse is, and
  * which other lifeline it would end at. */
-class MessageDrawing {
+class MessageDrawing implements ConnectionDrawing {
   private final MessageKind_V001 kind;
   private final LifelineArea from;
   private final Point2D pressedAt;
@@ -37,19 +37,22 @@ class MessageDrawing {
    * from a lifeline to itself isn't supported yet */
   LifelineModel_V001 target() { return target != null ? target.lifeline : null; }
 
-  void to(Point2D point, SequenceDiagramLayout layout) {
+  @Override
+  public void to(Point2D point, SequenceDiagramLayout layout) {
     at = point;
     LifelineArea hit = layout.areaAt(point, tolerance);
     target = hit != null && hit.lifeline != from.lifeline ? hit : null;
   }
 
   /** @return the line from the lifeline the message starts at to the mouse */
-  Line2D line() {
+  @Override
+  public Line2D line() {
     return new Line2D.Double(from.centerX(), pressedAt.getY(), at.getX(), at.getY());
   }
 
   /** @return the frame around the head of the lifeline the message would end at, none if there is none */
-  List<Rectangle2D> frames() {
+  @Override
+  public List<Rectangle2D> frames() {
     return target != null ? List.of(target.head) : List.of();
   }
 }

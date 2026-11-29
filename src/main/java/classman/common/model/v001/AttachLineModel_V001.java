@@ -1,6 +1,7 @@
 package classman.common.model.v001;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -23,5 +24,10 @@ public abstract class AttachLineModel_V001 extends AbstractDiagramElementModel_V
     protected AttachLineModel_V001(String startId, String targetId) {
         this.startId = startId;
         this.targetId = targetId;
+    }
+
+    /** @return true if the line starts or ends at the element with one of the IDs */
+    public boolean refersToOneOf(Collection<String> ids) {
+        return ids.contains(startId) || ids.contains(targetId);
     }
 }

@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001.change;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.change.AbstractElementDeleter_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -8,10 +9,12 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
- * Deletes a lifeline, a message or a note from a sequence diagram, together with what hangs on it: the messages which start or
- * end at a lifeline. See {@link AbstractElementDeleter_V001} for the rules with and without change tracking.
+ * Deletes a lifeline, a message, a note or an anchor line from a sequence diagram, together with what hangs on it: the
+ * messages which start or end at a lifeline, and the anchor lines which start or end at a note, lifeline or message
+ * which goes. See {@link AbstractElementDeleter_V001} for the rules with and without change tracking.
  */
 public class SequenceElementDeleter_V001
     extends AbstractElementDeleter_V001<SequenceDiagramModel_V001, AbstractElementModel_V001> {
@@ -22,7 +25,7 @@ public class SequenceElementDeleter_V001
         resolver.accept(model, changeSet);
     }
 
-    /** The element and, for a lifeline, the messages which start or end at it. */
+    /** The element, for a lifeline the messages which start or end at it, and the anchor lines of all of them. */
     @Override
     protected List<AbstractElementModel_V001> goingWith(SequenceDiagramModel_V001 model,
                                                         AbstractElementModel_V001 element) {
@@ -33,6 +36,12 @@ public class SequenceElementDeleter_V001
                 if (message.endsAt(lifeline.id)) {
                     going.add(message);
                 }
+            }
+        }
+        List<String> goingIds = going.stream().map(goingElement -> goingElement.id).filter(Objects::nonNull).toList();
+        for (AnchorLineModel_V001 line : model.anchorLines()) {
+            if (line != element && line.refersToOneOf(goingIds)) {
+                going.add(line);
             }
         }
         return going;

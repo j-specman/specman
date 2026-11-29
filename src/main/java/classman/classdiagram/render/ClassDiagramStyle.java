@@ -32,8 +32,6 @@ public final class ClassDiagramStyle {
     public static final String CLASS_FILL = "#f2e9c4";
     /** The room which a line keeps free on each side of the line crossing over it, see {@link CrossingGaps}. */
     public static final double CROSSING_GAP = 2;
-    /** The width of the line of a selected relation. */
-    public static final double SELECTED_LINE_WIDTH = 2.5;
 
     private ClassDiagramStyle() {
     }

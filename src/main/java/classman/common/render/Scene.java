@@ -1,6 +1,8 @@
 package classman.common.render;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** Everything which is drawn for a diagram, and the area it covers. */
 public class Scene {
@@ -16,5 +18,15 @@ public class Scene {
         this.y = y;
         this.width = width;
         this.height = height;
+    }
+
+    /** @return the elements with some of them replaced, each in the place of the old one in the order of drawing.
+     * Elements are found by identity, so pass an IdentityHashMap. */
+    public List<AbstractSceneElement> elementsReplacing(Map<AbstractSceneElement, AbstractSceneElement> replacements) {
+        List<AbstractSceneElement> replaced = new ArrayList<>();
+        for (AbstractSceneElement element : elements) {
+            replaced.add(replacements.getOrDefault(element, element));
+        }
+        return replaced;
     }
 }

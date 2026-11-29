@@ -1,5 +1,6 @@
 package classman.sequencediagram.model.v001.change;
 
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.change.ChangeResolution_V001;
 import classman.common.model.v001.change.TextSlotResolver_V001;
@@ -16,7 +17,8 @@ import java.util.Set;
  * Accepts or rejects the change marks of one change set in a whole sequence diagram, see change(...) and was(...) in the
  * grammar. The model is changed in place. Marks of other change sets stay as they are.
  * <p>
- * A message goes along with a lifeline which goes: a message can't stay without the lifeline it starts or ends at.
+ * A message goes along with a lifeline which goes: a message can't stay without the lifeline it starts or ends at. An
+ * anchor line goes along with a note, lifeline or message which goes, for the same reason.
  */
 public class SequenceChangeResolver_V001 {
 
@@ -84,8 +86,17 @@ public class SequenceChangeResolver_V001 {
                 vanishingLifelineIds.add(lifeline.id);
             }
         }
+        Set<String> vanishingIds = new HashSet<>();
+        for (AbstractElementModel_V001 element : model.elements) {
+            if (element.id != null && !(element instanceof AnchorLineModel_V001)
+                && (resolution.removesElement(element.change, changeSet)
+                    || element instanceof MessageModel_V001 message && endsAtOneOf(message, vanishingLifelineIds))) {
+                vanishingIds.add(element.id);
+            }
+        }
         model.elements.removeIf(element -> resolution.removesElement(element.change, changeSet)
-            || element instanceof MessageModel_V001 message && endsAtOneOf(message, vanishingLifelineIds));
+            || element instanceof MessageModel_V001 message && endsAtOneOf(message, vanishingLifelineIds)
+            || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(vanishingIds));
     }
 
     private boolean endsAtOneOf(MessageModel_V001 message, Set<String> lifelineIds) {

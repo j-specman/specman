@@ -123,10 +123,7 @@ public class ClassDiagramScene extends Scene {
         for (int i = 0; i < wider.decorations.size(); i++) {
             replacements.put(connectionLine.decorations.get(i), wider.decorations.get(i));
         }
-        List<AbstractSceneElement> widerElements = new ArrayList<>();
-        for (AbstractSceneElement element : elements) {
-            widerElements.add(replacements.getOrDefault(element, element));
-        }
+        List<AbstractSceneElement> widerElements = elementsReplacing(replacements);
         List<SceneRelationLine> widerRelationLines = new ArrayList<>();
         for (SceneRelationLine candidate : relationLines) {
             widerRelationLines.add(candidate == connectionLine ? (SceneRelationLine) wider : candidate);

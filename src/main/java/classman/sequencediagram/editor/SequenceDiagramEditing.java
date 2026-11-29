@@ -16,6 +16,8 @@ import classman.common.model.v001.PositionModel_V001;
 import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
+import classman.common.render.AbstractSceneElement;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -28,6 +30,7 @@ import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
+import classman.sequencediagram.render.AnchorLineArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.NoteArea;
@@ -39,6 +42,7 @@ import java.awt.geom.Rectangle2D;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -55,10 +59,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private LifelineModel_V001 selected;
   private MessageModel_V001 selectedMessage;
   private SequenceNoteModel_V001 selectedNote;
+  private AnchorLineModel_V001 selectedAnchorLine;
   private final ElementIds ids = new ElementIds(new SecureRandom());
   private DiagramGesture drag;
   private MessageKind_V001 armedMessageKind;
-  private MessageDrawing drawing;
+  private boolean isAnchorToolArmed;
+  private ConnectionDrawing drawing;
   private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
   private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
   private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
@@ -86,8 +92,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     selected = null;
     selectedMessage = null;
     selectedNote = null;
+    selectedAnchorLine = null;
     drag = null;
     armedMessageKind = null;
+    isAnchorToolArmed = false;
     drawing = null;
     pendingMessage = null;
     pendingNote = null;
@@ -99,22 +107,35 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** @return the name which the diagram has in its source, null if it has none. The editor doesn't change it. */
   public String diagramName() { return model.name; }
 
-  /** @return the picture of the diagram as it is now */
-  public Scene scene() { return layout.scene; }
+  /** @return the picture of the diagram as it is now, with the line of the selected anchor line drawn thicker */
+  public Scene scene() {
+    if (selectedAnchorLine == null) {
+      return layout.scene;
+    }
+    AnchorLineArea area = layout.areaOf(selectedAnchorLine);
+    Map<AbstractSceneElement, AbstractSceneElement> replacements = new IdentityHashMap<>();
+    replacements.put(area.line, area.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH).line);
+    Scene plain = layout.scene;
+    return new Scene(plain.elementsReplacing(replacements), plain.x, plain.y, plain.width, plain.height);
+  }
 
   /** Selects the note whose box is at the point of the diagram, which is drawn on top of the rest, or else the lifeline
    * whose head is there or whose line is at most the tolerance away, or else the message whose text is there or whose
-   * arrow is at most the tolerance away, or nothing if there is none. Only one thing is selected at a time. */
+   * arrow is at most the tolerance away, or else the anchor line which is at most the tolerance away, or nothing if
+   * there is none. Only one thing is selected at a time. */
   public void selectAt(Point2D point, double tolerance) {
     NoteArea noteHit = layout.noteAreaAt(point, tolerance);
     LifelineArea hit = noteHit == null ? layout.areaAt(point, tolerance) : null;
     MessageArea messageHit = noteHit == null && hit == null ? layout.messageAreaAt(point, tolerance) : null;
+    AnchorLineArea lineHit = noteHit == null && hit == null && messageHit == null
+      ? layout.anchorLineAreaAt(point, tolerance) : null;
     selectedNote = noteHit != null ? noteHit.note : null;
     selected = hit != null ? hit.lifeline : null;
     selectedMessage = messageHit != null ? messageHit.message : null;
+    selectedAnchorLine = lineHit != null ? lineHit.anchorLine : null;
   }
 
-  /** Selects the note, lifeline or message at the point, or nothing if there is none. */
+  /** Selects the note, lifeline, message or anchor line at the point, or nothing if there is none. */
   public void selectAt(Point2D point) {
     selectAt(point, DEFAULT_LINE_TOLERANCE);
   }
@@ -123,15 +144,20 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     selected = null;
     selectedMessage = null;
     selectedNote = null;
+    selectedAnchorLine = null;
   }
 
-  public boolean hasSelection() { return selected != null || selectedMessage != null || selectedNote != null; }
+  public boolean hasSelection() {
+    return selected != null || selectedMessage != null || selectedNote != null || selectedAnchorLine != null;
+  }
 
   public LifelineModel_V001 selectedLifeline() { return selected; }
 
   public MessageModel_V001 selectedMessage() { return selectedMessage; }
 
   public SequenceNoteModel_V001 selectedNote() { return selectedNote; }
+
+  public AnchorLineModel_V001 selectedAnchorLine() { return selectedAnchorLine; }
 
   /** @return the head of the selected lifeline, null if none is selected */
   public Rectangle2D selectedArea() {
@@ -158,19 +184,18 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   // ---- deleting ----
 
-  /** Deletes the selected lifeline with the messages which start or end at it, or the selected message or note, as one
-   * operation, and selects nothing afterwards. While changes are tracked, what the change set has added is removed and
+  /** Deletes the selected lifeline with the messages which start or end at it, or the selected message, note or anchor
+   * line, as one operation, and selects nothing afterwards. What hangs on the element goes with it: the anchor lines of
+   * a note, lifeline or message. While changes are tracked, what the change set has added is removed and
    * the rest is marked as removed, so that the deletion can be rejected. Nothing happens if nothing is selected. */
   public void deleteSelected() {
-    AbstractElementModel_V001 element = selected != null ? selected : selectedMessage != null ? selectedMessage : selectedNote;
+    AbstractElementModel_V001 element = selectedElement();
     if (element == null) {
       return;
     }
     String changeSet = host.trackedChangeSet();
     if (changeSet != null) {
-      if (element.id == null) {
-        element.id = ids.newIdNotIn(takenIds());
-      }
+      ensureId(element);
       deleter.delete(model, element, changeSet);
     }
     else {
@@ -178,6 +203,16 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     }
     deselect();
     publish();
+  }
+
+  private AbstractElementModel_V001 selectedElement() {
+    if (selected != null) {
+      return selected;
+    }
+    if (selectedMessage != null) {
+      return selectedMessage;
+    }
+    return selectedNote != null ? selectedNote : selectedAnchorLine;
   }
 
   // ---- moving a lifeline ----
@@ -198,6 +233,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     if (edge != null) {
       selected = edge.lifeline;
       selectedMessage = null;
+      selectedAnchorLine = null;
       drag = new LifelineResize(edge.lifeline, edge.side, layout, minimumWidthOf(edge.lifeline),
         new LifelinePositionFreezer(layout, model.lifelines()));
     }
@@ -339,28 +375,97 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** Arms the tool for the kind of message, or puts it away if it is armed already. */
   public void toggleMessageTool(MessageKind_V001 kind) {
     armedMessageKind = armedMessageKind == kind ? null : kind;
+    isAnchorToolArmed = false;
     deselect();
   }
 
   public boolean isMessageToolArmed() { return armedMessageKind != null; }
 
+  /** @return true if a tool is armed, the one for a message or the one for an anchor line */
+  public boolean isToolArmed() { return armedMessageKind != null || isAnchorToolArmed; }
+
   /** @return the kind of message which the armed tool draws, null if no tool is armed */
   public MessageKind_V001 armedMessageKind() { return armedMessageKind; }
 
-  public void disarmTool() { armedMessageKind = null; }
+  public void disarmTool() {
+    armedMessageKind = null;
+    isAnchorToolArmed = false;
+  }
 
-  /** Starts to draw a message at the lifeline whose head is at the point, or whose line is at most the tolerance away.
-   * Nothing is drawn if there is none. Drag to the lifeline the message is to end at. */
+  // ---- adding an anchor line ----
+
+  /** Arms the tool for an anchor line, or puts it away if it is armed already. */
+  public void toggleAnchorTool() {
+    isAnchorToolArmed = !isAnchorToolArmed;
+    armedMessageKind = null;
+    deselect();
+  }
+
+  public boolean isAnchorToolArmed() { return isAnchorToolArmed; }
+
+  /** Starts to draw what the armed tool draws at the point: a message at the lifeline whose head is there, or whose
+   * line is at most the tolerance away, an anchor line at the note whose box is there. Nothing is drawn if there is
+   * none. Drag to the lifeline, or for an anchor line also the message, which the line is to end at. */
   public void startDrawing(Point2D at, double tolerance) {
+    drawing = null;
+    if (isAnchorToolArmed) {
+      NoteArea note = layout.noteAreaAt(at, tolerance);
+      if (note != null) {
+        drawing = new AnchorDrawing(note, at, attachedIdsOf(note.note), tolerance);
+      }
+      return;
+    }
     LifelineArea hit = layout.areaAt(at, tolerance);
-    drawing = hit != null && armedMessageKind != null ? new MessageDrawing(armedMessageKind, hit, at, tolerance) : null;
+    if (hit != null && armedMessageKind != null) {
+      drawing = new MessageDrawing(armedMessageKind, hit, at, tolerance);
+    }
+  }
+
+  private Set<String> attachedIdsOf(SequenceNoteModel_V001 note) {
+    Set<String> attached = new HashSet<>();
+    for (AnchorLineModel_V001 line : model.anchorLines()) {
+      if (line.startId.equals(note.id)) {
+        attached.add(line.targetId);
+      }
+    }
+    return attached;
+  }
+
+  private void endDrawing() {
+    ConnectionDrawing ended = drawing;
+    drawing = null;
+    if (ended instanceof MessageDrawing message) {
+      endMessageDrawing(message);
+    }
+    else if (ended instanceof AnchorDrawing anchor) {
+      endAnchorDrawing(anchor);
+    }
+  }
+
+  /** The anchor line which is drawn and ends at a lifeline or a message is added to the diagram as one operation, with
+   * the IDs which it needs for the note and its target, and the tool is put away. While changes are tracked it is
+   * marked as added. Nothing happens if it does not end at anything: the tool stays armed. */
+  private void endAnchorDrawing(AnchorDrawing ended) {
+    AbstractElementModel_V001 target = ended.target();
+    if (target == null) {
+      return;
+    }
+    ensureId(ended.from());
+    ensureId(target);
+    AnchorLineModel_V001 line = new AnchorLineModel_V001(ended.from().id, target.id);
+    line.id = ids.newIdNotIn(takenIds());
+    String changeSet = host.trackedChangeSet();
+    if (changeSet != null) {
+      line.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+    }
+    model.elements.add(line);
+    isAnchorToolArmed = false;
+    publish();
   }
 
   /** The message which is drawn and ends at a lifeline is added to the diagram, without a text and not yet reported to
    * the host: it is pending until its text is typed, see {@link #hasPendingMessage()}. */
-  private void endDrawing() {
-    MessageDrawing ended = drawing;
-    drawing = null;
+  private void endMessageDrawing(MessageDrawing ended) {
     if (ended.target() == null) {
       return;
     }
@@ -758,6 +863,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public void discardPendingTaggedValue() {
     if (taggedValueEditing.discardPending()) {
       layout = host.renderer().laidOut(model);
+    }
+  }
+
+  private void ensureId(AbstractElementModel_V001 element) {
+    if (element.id == null) {
+      element.id = ids.newIdNotIn(takenIds());
     }
   }
 
