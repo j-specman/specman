@@ -1,8 +1,8 @@
 :toc:
 :sectnums:
 
-# Specman 1.4 Manual
-:revdate: 2026-11-14
+# Specman 1.5 Manual
+:revdate: 2026-11-29
 
 _Last updated: {revdate}_
 

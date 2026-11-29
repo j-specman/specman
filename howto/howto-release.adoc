@@ -36,6 +36,8 @@ Der Release wird auf einem Windows-Rechner gebaut, weil der Installer Inno Setup
 
 . Das Manual `doc/specman-manual.adoc` prüfen: Der Titel enthält die Version (`# Specman 1.4 Manual`), und die neuen Features des Releases sind dokumentiert. Außerdem die Screenshots prüfen, ob sie noch aktuell genug sind in Hinblick auf Gestaltung in Inhalt der Menüs. Sie müssen nicht top aktuell sein, sollten aber auch nicht irreführend alt sein.
 
+. Bei Releases, die mehr als ein Patch sind, Bitte auch `howto/template-specman-readme.html` prüfen, ob die dort angegebenen Liefer-Artefakte noch aktuell sind.
+
 [#release-notes]
 === Release Notes schreiben
 
@@ -77,6 +79,10 @@ Beide Release-Builds überspringen die Tests (sie sind ja gerade gelaufen) und b
 [source,shell]
 ----
 mvn -P windows-installer clean package -DskipTests "-Dspecman.inno.iscc=%LOCALAPPDATA%\Programs\Inno Setup 6\ISCC.exe"
+----
+
+[source,shell]
+----
 mvn -P release-bundle package -DskipTests
 ----
 
