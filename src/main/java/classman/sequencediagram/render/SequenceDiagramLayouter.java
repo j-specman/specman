@@ -6,6 +6,7 @@ import classman.common.render.BoxLayout;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.common.render.Scene;
+import classman.common.render.StereotypeResolver;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -39,9 +40,14 @@ public class SequenceDiagramLayouter {
     }
 
     public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors) {
+        this(measurer, changeColors, StereotypeResolver.NONE);
+    }
+
+    /** @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
+    public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes) {
         TextMeasurer fontMeasurer = measurer.forFont(TextFont.DEFAULT);
         ChangePalette palette = new ChangePalette(changeColors);
-        this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT, palette);
+        this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT, palette, stereotypes);
         this.lineLayouter = new LifelineLineLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
     }

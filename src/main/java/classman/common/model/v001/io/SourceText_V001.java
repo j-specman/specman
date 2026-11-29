@@ -114,6 +114,17 @@ public final class SourceText_V001 {
         }
     }
 
+    /** Writes a stereotype with the change mark of its text, its ID and its change mark, nothing if there is none. */
+    public static void appendStereotype(StringBuilder out, String stereotype, TextChangeModel_V001 textChange,
+                                        String id, ChangeModel_V001 elementChange) {
+        if (stereotype != null) {
+            out.append(" <<").append(stereotype).append(">>");
+            appendTextChange(out, textChange);
+            appendId(out, id);
+            appendChange(out, elementChange);
+        }
+    }
+
     /** Bare if it is a multiplicity or a simple word, else in quotes. */
     private static String backupText(String backup) {
         return Multiplicity_V001.isBare(backup) ? backup : word(backup);

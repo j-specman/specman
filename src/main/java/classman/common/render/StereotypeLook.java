@@ -1,6 +1,5 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
-import classman.common.render.VectorImage;
 
 /** What the host knows about a stereotype which a diagram refers to by name, and the diagram doesn't carry itself. */
 public final class StereotypeLook {

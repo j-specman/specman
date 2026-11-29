@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.ClassDiagramStyle;
-import classman.classdiagram.render.StereotypeLook;
+import classman.common.render.StereotypeLook;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

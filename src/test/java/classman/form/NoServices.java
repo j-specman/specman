@@ -1,6 +1,6 @@
 package classman.form;
 
-import classman.classdiagram.render.StereotypeResolver;
+import classman.common.render.StereotypeResolver;
 import classman.common.render.ChangeColors;
 
 import java.util.List;

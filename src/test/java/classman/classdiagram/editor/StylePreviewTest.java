@@ -59,7 +59,7 @@ class StylePreviewTest {
   @Test
   void classPreviewShowsColorsOfConfiguration() {
     host.stereotypeLooks.put("Domain_Value",
-      new classman.classdiagram.render.StereotypeLook("Domain Value", null).withColors("#112233", null, null));
+      new classman.common.render.StereotypeLook("Domain Value", null).withColors("#112233", null, null));
 
     Scene configured = ClassPreview.scene(renderer(), new ElementStyleModel_V001(), null, ":Domain_Value");
     Scene styled = ClassPreview.scene(renderer(), style("#336699", null), null, ":Domain_Value");

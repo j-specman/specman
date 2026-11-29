@@ -37,6 +37,7 @@ import java.util.regex.Pattern;
 
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
 import static classman.common.model.v001.io.SourceText_V001.quoted;
@@ -117,12 +118,8 @@ public class ClassDiagramSerializer_V001 {
         else if (classModel.methodsVisibility == CompartmentVisibility_V001.SHOWN) {
             out.append(" showmethods");
         }
-        if (classModel.stereotype != null) {
-            out.append(" <<").append(classModel.stereotype).append(">>");
-            appendTextChange(out, classModel.stereotypeChange);
-            appendId(out, classModel.stereotypeId);
-            appendChange(out, classModel.stereotypeElementChange);
-        }
+        appendStereotype(out, classModel.stereotype, classModel.stereotypeChange, classModel.stereotypeId,
+            classModel.stereotypeElementChange);
         appendTaggedValues(out, classModel.taggedValues);
         if (!classModel.attributes.isEmpty() || !classModel.methods.isEmpty()) {
             out.append(" {\n");

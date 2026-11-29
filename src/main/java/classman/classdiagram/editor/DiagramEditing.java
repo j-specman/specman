@@ -29,7 +29,7 @@ import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
-import classman.classdiagram.model.v001.StereotypeReference_V001;
+import classman.common.model.v001.StereotypeReference_V001;
 import classman.classdiagram.model.v001.TaggedValueModel_V001;
 import classman.classdiagram.model.v001.change.ElementTextChanger_V001;
 import classman.classdiagram.model.v001.change.RelationEndTypeChanger_V001;

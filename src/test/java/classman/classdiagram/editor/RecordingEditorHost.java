@@ -1,7 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.render.DiagramRenderer;
-import classman.classdiagram.render.StereotypeLook;
+import classman.common.render.StereotypeLook;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

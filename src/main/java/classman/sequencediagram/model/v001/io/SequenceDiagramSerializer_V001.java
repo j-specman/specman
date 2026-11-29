@@ -11,6 +11,7 @@ import java.util.Set;
 
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
 import static classman.common.model.v001.io.SourceText_V001.quoted;
@@ -69,6 +70,8 @@ public class SequenceDiagramSerializer_V001 {
         if (lifeline.width != null) {
             out.append(" width=").append(lifeline.width);
         }
+        appendStereotype(out, lifeline.stereotype, lifeline.stereotypeChange, lifeline.stereotypeId,
+            lifeline.stereotypeElementChange);
         if (lifeline.type != null) {
             out.append(" : ").append(word(lifeline.type));
             appendTextChange(out, lifeline.typeChange);

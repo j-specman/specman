@@ -1,12 +1,14 @@
 package classman.classdiagram.render;
 
+import classman.common.render.StereotypeResolver;
+import classman.common.render.StereotypeLook;
 import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
 import classman.common.render.AwtTextMeasurer;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.classdiagram.model.v001.StereotypeReference_V001;
+import classman.common.model.v001.StereotypeReference_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 

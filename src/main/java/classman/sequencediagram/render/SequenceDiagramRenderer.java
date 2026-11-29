@@ -5,6 +5,7 @@ import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
+import classman.common.render.StereotypeResolver;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -14,11 +15,20 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 public final class SequenceDiagramRenderer {
   private final ChangeColors changeColors;
   private final String problemTitle;
+  private final StereotypeResolver stereotypes;
 
-  /** @param problemTitle headline of the picture shown instead of a diagram which can't be drawn */
+  /** A renderer for a host without configurations for stereotypes.
+   * @param problemTitle headline of the picture shown instead of a diagram which can't be drawn */
   public SequenceDiagramRenderer(ChangeColors changeColors, String problemTitle) {
+    this(changeColors, problemTitle, StereotypeResolver.NONE);
+  }
+
+  /** @param problemTitle headline of the picture shown instead of a diagram which can't be drawn
+   * @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
+  public SequenceDiagramRenderer(ChangeColors changeColors, String problemTitle, StereotypeResolver stereotypes) {
     this.changeColors = changeColors;
     this.problemTitle = problemTitle;
+    this.stereotypes = stereotypes;
   }
 
   /** @return the scene of the diagram, or a picture of the problem if the source can't be drawn */
@@ -44,6 +54,6 @@ public final class SequenceDiagramRenderer {
   /** @return the scene of the diagram and where its lifelines and messages are, for the editor
    * @throws IllegalArgumentException if the model refers to a lifeline which it doesn't have */
   public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
-    return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors).laidOut(model);
+    return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes).laidOut(model);
   }
 }

@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.StereotypeLook;
 import classman.common.render.ChangeColors;
 import classman.common.render.FixedTextMeasurer;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;

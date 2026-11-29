@@ -72,6 +72,18 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** The stereotype is written behind the width and before the type, with its marks, and read again. */
+  @Test
+  void stereotypeKept() throws Exception {
+    String written = roundTrip("sequencediagram { actor A at(100) width=90 <<Service>> was(yellow, Old) "
+      + "(aaaaaaa1) change(added, yellow) : Person lifeline B <<:person>> }");
+
+    assertTrue(written.contains(
+      "    actor A at(100) width=90 <<Service>> was(yellow, Old) (aaaaaaa1) change(added, yellow) : Person\n"), written);
+    assertTrue(written.contains("    lifeline B <<:person>>\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** A lifeline can be named width: the name is quoted, a type of that name isn't. */
   @Test
   void widthAsName() throws Exception {

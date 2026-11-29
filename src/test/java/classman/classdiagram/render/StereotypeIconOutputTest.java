@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.StereotypeLook;
 import classman.common.render.SceneSvgWriter;
 import classman.common.render.SvgFrame;
 import classman.common.render.SceneBitmap;

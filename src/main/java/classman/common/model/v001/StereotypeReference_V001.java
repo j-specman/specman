@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001;
+package classman.common.model.v001;
 
 import java.util.regex.Pattern;
 
@@ -39,5 +39,22 @@ public final class StereotypeReference_V001 {
      * @return the name of the configuration, which may not be valid in a source which was written by hand */
     public static String nameOf(String stereotype) {
         return stereotype.substring(PREFIX.length());
+    }
+
+    /** @param token the text of a stereotype in a source, with the angle brackets: {@code <<Entity>>}
+     * @return the text between the brackets, without blanks at its ends */
+    public static String contentOf(String token) {
+        return token.substring(2, token.length() - 2).trim();
+    }
+
+    /** @param token the text of a stereotype in a source, with the angle brackets
+     * @return what is wrong with it, null if nothing: a reference needs a valid name */
+    public static String problemWith(String token) {
+        String content = contentOf(token);
+        if (isReference(content) && !isValidName(nameOf(content))) {
+            return "A stereotype which begins with : refers to a configuration and needs a name of letters, digits and "
+                + "underscores: " + token;
+        }
+        return null;
     }
 }

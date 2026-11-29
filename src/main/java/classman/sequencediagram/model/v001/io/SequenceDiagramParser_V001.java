@@ -5,6 +5,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.StereotypeReference_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -81,6 +82,10 @@ public class SequenceDiagramParser_V001 {
         if (ctx.widthSpec() != null) {
             model.width = Integer.valueOf(ctx.widthSpec().NUMBER().getText());
         }
+        model.stereotype = stereotype(ctx.STEREOTYPE());
+        model.stereotypeChange = textChange(ctx.stereotypeChange);
+        model.stereotypeId = idText(ctx.stereotypeId);
+        model.stereotypeElementChange = change(ctx.stereotypeMark);
         if (ctx.lifelineType() != null) {
             model.type = text(ctx.lifelineType().wordOrString());
             model.typeChange = textChange(ctx.lifelineType().typeChange);
@@ -103,6 +108,19 @@ public class SequenceDiagramParser_V001 {
     }
 
     // ---- small parts ----
+
+    private String stereotype(TerminalNode stereotype) throws SequenceDiagramParseException {
+        if (stereotype == null) {
+            return null;
+        }
+        String problem = StereotypeReference_V001.problemWith(stereotype.getText());
+        if (problem != null) {
+            Token token = stereotype.getSymbol();
+            throw new SequenceDiagramParseException("line " + token.getLine() + ":" + token.getCharPositionInLine()
+                + " " + problem);
+        }
+        return StereotypeReference_V001.contentOf(stereotype.getText());
+    }
 
     private ChangeModel_V001 change(ChangeMarkContext changeMark) throws SequenceDiagramParseException {
         if (changeMark == null) {

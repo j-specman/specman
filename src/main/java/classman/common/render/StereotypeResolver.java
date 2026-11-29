@@ -1,4 +1,5 @@
-package classman.classdiagram.render;
+package classman.common.render;
+
 
 /** Gives a diagram what a stereotype looks like which it refers to by the name of a configuration of the host. */
 @FunctionalInterface

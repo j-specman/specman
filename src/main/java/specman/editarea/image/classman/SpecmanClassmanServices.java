@@ -1,6 +1,6 @@
 package specman.editarea.image.classman;
 
-import classman.classdiagram.render.StereotypeResolver;
+import classman.common.render.StereotypeResolver;
 import classman.common.render.ChangeColors;
 import classman.form.ClassmanServices;
 import specman.ChangeSet;

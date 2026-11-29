@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
 /** Model of a lifeline: the box at the top with the vertical line below it, for a participant of the sequence. */
@@ -13,6 +14,16 @@ public class LifelineModel_V001 extends AbstractElementModel_V001 {
     public Integer x;
     /** The width of the head, null if the texts decide. */
     public Integer width;
+    /** The text between the angle brackets without them, null if there is no stereotype. A text which begins with a
+     * colon refers to a configuration of the host. */
+    public String stereotype;
+    /** Null if no change set changed the stereotype. */
+    public TextChangeModel_V001 stereotypeChange;
+    /** Null if the stereotype has no ID, or there is no stereotype. */
+    public String stereotypeId;
+    /** Null if no change set added or removed the stereotype. A removed stereotype keeps its text and is shown struck
+     * through. */
+    public ChangeModel_V001 stereotypeElementChange;
     /** Free text, null if the lifeline has no type. A removed type is the empty string with the mark. */
     public String type;
     /** Null if no change set changed the type. Only for a lifeline which has a type text. */

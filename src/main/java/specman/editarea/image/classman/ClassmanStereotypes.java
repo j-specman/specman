@@ -1,8 +1,8 @@
 package specman.editarea.image.classman;
 
 import classman.common.render.SceneColor;
-import classman.classdiagram.render.StereotypeLook;
-import classman.classdiagram.render.StereotypeResolver;
+import classman.common.render.StereotypeLook;
+import classman.common.render.StereotypeResolver;
 import classman.common.render.VectorImage;
 import specman.metatag.generic.config.MetaTagConfig;
 

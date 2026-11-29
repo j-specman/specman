@@ -23,6 +23,9 @@ grammar SequenceDiagram_V001;
 //   * The order of the messages and returns in the source is the time, from top to bottom.
 //   * An actor is a lifeline which is drawn as a figure with its texts below it, instead of a box. It has the same
 //     parts as a lifeline and is spelled the same, only with the keyword actor.
+//   * A stereotype <<Name>> stands behind the width and before the type, as a row above the name. <<:name>> refers to a
+//     configuration of the host application (label, icon, colors), a text without the colon is free text. Same rules
+//     as in ClassDiagram_V001.g4.
 //   * at(x) is the horizontal position of the middle of a lifeline and gives their order and distance. A lifeline
 //     without it is placed right of the previous one with a default gap.
 //   * width=N is the width of the head of a lifeline. Without it the texts decide. The name is wrapped at spaces, the
@@ -63,9 +66,11 @@ element
 
 // ------------------------------------------------------------ lifelines
 
-// Fixed order. The type is optional, its change mark and the reference to a class come behind its text.
+// Fixed order. The stereotype is optional, like in a class head: its change mark, its ID and the mark of the stereotype
+// as a whole come behind its text. The type is optional, its change mark and the reference to a class come behind its text.
 lifeline
     : kind=(LIFELINE | ACTOR) name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? widthSpec?
+      (STEREOTYPE stereotypeChange=textChange? stereotypeId=ELEMENT_ID? stereotypeMark=changeMark?)?
       lifelineType?
     ;
 
@@ -162,6 +167,9 @@ LPAREN      : '(' ;
 RPAREN       : ')' ;
 LBRACE       : '{' ;
 RBRACE       : '}' ;
+
+// <<Entity>>
+STEREOTYPE   : '<<' ~[>\r\n]+ '>>' ;
 
 // Element ID: 8 lower-case hex characters in parentheses, like Specman step IDs, e.g. (04de91aa).
 ELEMENT_ID   : '(' HEX HEX HEX HEX HEX HEX HEX HEX ')' ;

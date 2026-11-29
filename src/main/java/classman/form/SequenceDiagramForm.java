@@ -79,7 +79,7 @@ public final class SequenceDiagramForm implements DiagramForm {
   /** @return the renderer with what the application knows about change sets and language */
   public SequenceDiagramRenderer renderer() {
     return new SequenceDiagramRenderer(services.changeColors(),
-      services.text(ClassmanServices.SEQUENCE_RENDER_ERROR_KEY));
+      services.text(ClassmanServices.SEQUENCE_RENDER_ERROR_KEY), services.stereotypes());
   }
 
   /** @return the host which the sequence diagram editor needs, made from the general one */

@@ -7,6 +7,8 @@ import classman.common.render.ChangePalette;
 import classman.common.render.ColorMix;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
+import classman.common.render.StereotypeResolver;
+import classman.common.render.StereotypeRow;
 import classman.common.render.TextAnchor;
 import classman.common.render.TextFont;
 import classman.common.render.TextHighlighter;
@@ -33,10 +35,10 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_PADDING_
 import static classman.sequencediagram.render.SequenceDiagramStyle.MIN_HEAD_WIDTH;
 
 /**
- * Lays out the head of a lifeline: a box, or for an actor a figure, with the name, and below it the type, if there is
- * one. A head with a width of
- * its own wraps the name, the type stays in one line and keeps the head from getting narrower. An added or removed
- * lifeline gets a frame, a removed one is veiled and its name struck through. A changed text gets a colored background.
+ * Lays out the head of a lifeline: a box, or for an actor a figure, with the stereotype, the name, and below it the
+ * type, if there is one. A head with a width of its own wraps the name, the stereotype and the type stay in one line and
+ * keep the head from getting narrower. An added or removed lifeline gets a frame, a removed one is veiled and its name
+ * struck through. A changed text gets a colored background.
  */
 final class LifelineHeadLayouter {
     private static final String TYPE_PREFIX = ": ";
@@ -44,30 +46,37 @@ final class LifelineHeadLayouter {
     private final TextMeasurer measurer;
     private final TextFont font;
     private final ChangePalette palette;
+    private final StereotypeResolver stereotypes;
     private final TextHighlighter highlighter;
     private final TextWrapper wrapper;
 
-    /** @param measurer measures texts in the font */
-    LifelineHeadLayouter(TextMeasurer measurer, TextFont font, ChangePalette palette) {
+    /** @param measurer measures texts in the font
+     * @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
+    LifelineHeadLayouter(TextMeasurer measurer, TextFont font, ChangePalette palette, StereotypeResolver stereotypes) {
         this.measurer = measurer;
         this.font = font;
         this.palette = palette;
+        this.stereotypes = stereotypes;
         this.highlighter = new TextHighlighter(measurer, palette);
         this.wrapper = new TextWrapper(measurer);
     }
 
     BoxLayout layout(LifelineModel_V001 lifeline) {
         boolean hasType = lifeline.type != null && !lifeline.type.isEmpty();
-        double width = headWidth(lifeline, hasType);
+        String stereotype = StereotypeRow.text(lifeline.stereotype,
+            StereotypeRow.lookOf(lifeline.stereotype, stereotypes));
+        double width = headWidth(lifeline, hasType, stereotype);
         double contentWidth = lifeline.width == null ? Double.POSITIVE_INFINITY : width - 2 * HEAD_PADDING_X;
 
         boolean isActor = lifeline.kind == LifelineKind_V001.ACTOR;
-        double textTop = isActor ? ACTOR_FIGURE_HEIGHT + ACTOR_TEXT_GAP : PADDING_Y;
+        double top = isActor ? ACTOR_FIGURE_HEIGHT + ACTOR_TEXT_GAP : PADDING_Y;
 
-        List<SceneText> names = nameTexts(lifeline, width, contentWidth, textTop);
-        double typeBaseline = textTop + names.size() * measurer.lineHeight() + measurer.ascent();
+        List<SceneText> stereotypeTexts = stereotypeTexts(lifeline, stereotype, width, top);
+        double namesTop = top + stereotypeTexts.size() * measurer.lineHeight();
+        List<SceneText> names = nameTexts(lifeline, width, contentWidth, namesTop);
+        double typeBaseline = namesTop + names.size() * measurer.lineHeight() + measurer.ascent();
         List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, typeBaseline) : List.of();
-        double height = textTop + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight() + PADDING_Y;
+        double height = namesTop + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight() + PADDING_Y;
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (lifeline.change != null) {
@@ -83,26 +92,39 @@ final class LifelineHeadLayouter {
         else {
             elements.add(new SceneRectangle(0, 0, width, height, fill, stroke));
         }
-        elements.addAll(backgrounds(lifeline, names, typeTexts));
+        elements.addAll(backgrounds(lifeline, stereotypeTexts, names, typeTexts));
+        elements.addAll(stereotypeTexts);
         elements.addAll(names);
         elements.addAll(typeTexts);
-        if (lifeline.isRemoved()) {
-            elements.addAll(highlighter.strikes(names));
-        }
+        elements.addAll(strikes(lifeline, stereotypeTexts, names));
         double outset = lifeline.change == null ? 0 : FRAME_REACH;
         return new BoxLayout(width, height, elements, outset);
     }
 
-    /** The width of the head: the one which it has of its own, but not less than the widest word of the name and the
-     * whole type, else what its texts need. */
-    private double headWidth(LifelineModel_V001 lifeline, boolean hasType) {
+    /** The width of the head: the one which it has of its own, but not less than the widest word of the name, the whole
+     * stereotype and the whole type, else what its texts need.
+     * @param stereotype the text of the stereotype row, null if there is none */
+    private double headWidth(LifelineModel_V001 lifeline, boolean hasType, String stereotype) {
         double typeWidth = hasType ? measurer.width(TYPE_PREFIX + lifeline.type, false) : 0;
+        double stereotypeWidth = stereotype != null ? measurer.width(TextWrapper.oneLine(stereotype), false) : 0;
+        double rowsWidth = Math.max(typeWidth, stereotypeWidth);
         if (lifeline.width != null) {
-            double narrowest = Math.max(wrapper.longestWord(lifeline.name, true), typeWidth);
+            double narrowest = Math.max(wrapper.longestWord(lifeline.name, true), rowsWidth);
             return Math.max(lifeline.width, narrowest + 2 * HEAD_PADDING_X);
         }
         double nameWidth = measurer.width(lifeline.name, true);
-        return Math.max(MIN_HEAD_WIDTH, Math.max(nameWidth, typeWidth) + 2 * HEAD_PADDING_X);
+        return Math.max(MIN_HEAD_WIDTH, Math.max(nameWidth, rowsWidth) + 2 * HEAD_PADDING_X);
+    }
+
+    /** The stereotype as one centered line, none if there is nothing to show. */
+    private List<SceneText> stereotypeTexts(LifelineModel_V001 lifeline, String stereotype, double headWidth,
+                                            double top) {
+        if (stereotype == null) {
+            return List.of();
+        }
+        String line = TextWrapper.oneLine(stereotype);
+        return List.of(new SceneText(headWidth / 2, top + measurer.ascent(), line, false, TextAnchor.MIDDLE,
+            measurer.width(line, false), lifeline.isRemoved() ? VEILED_TEXT : null, font));
     }
 
     /** The name as centered lines, wrapped at spaces where they don't fit into the content width. */
@@ -130,17 +152,26 @@ final class LifelineHeadLayouter {
             new SceneText(left + prefixWidth, baseline, lifeline.type, false, TextAnchor.START, typeWidth, color, font));
     }
 
-    private List<SceneRectangle> backgrounds(LifelineModel_V001 lifeline, List<SceneText> names,
-                                             List<SceneText> typeTexts) {
+    private List<SceneRectangle> backgrounds(LifelineModel_V001 lifeline, List<SceneText> stereotypeTexts,
+                                             List<SceneText> names, List<SceneText> typeTexts) {
         if (lifeline.isRemoved()) {
             return highlighter.wholeHighlights(lifeline.change.changeSet, names);
         }
-        List<SceneRectangle> marks = new ArrayList<>(
-            highlighter.changeHighlights(lifeline.nameChange, lifeline.name, names));
+        List<SceneRectangle> marks = new ArrayList<>(StereotypeRow.backgrounds(highlighter,
+            lifeline.stereotypeElementChange, lifeline.stereotypeChange, stereotypeTexts));
+        marks.addAll(highlighter.changeHighlights(lifeline.nameChange, lifeline.name, names));
         if (!typeTexts.isEmpty()) {
             marks.addAll(highlighter.changeHighlights(lifeline.typeChange, lifeline.type, List.of(typeTexts.get(1))));
         }
         return marks;
+    }
+
+    private List<AbstractSceneElement> strikes(LifelineModel_V001 lifeline, List<SceneText> stereotypeTexts,
+                                               List<SceneText> names) {
+        if (lifeline.isRemoved()) {
+            return new ArrayList<>(highlighter.strikes(names));
+        }
+        return new ArrayList<>(StereotypeRow.strikes(highlighter, lifeline.stereotypeElementChange, stereotypeTexts));
     }
 
     private String veiledFill() {

@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.common.render.DiagramStyle;
 import classman.classdiagram.render.ClassDiagramStyle;
-import classman.classdiagram.render.StereotypeLook;
+import classman.common.render.StereotypeLook;
 
 /** The colors which an element has without a color of its own: what the style dialog shows for "default". A class whose
  * stereotype refers to a configuration of the host has the colors of the configuration where it has some. */

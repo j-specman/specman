@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.StereotypeLook;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;

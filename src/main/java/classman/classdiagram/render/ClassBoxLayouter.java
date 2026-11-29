@@ -1,5 +1,8 @@
 package classman.classdiagram.render;
 
+import classman.common.render.StereotypeResolver;
+import classman.common.render.StereotypeRow;
+import classman.common.render.StereotypeLook;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.ChangeFrame;
 import classman.common.render.SceneLine;
@@ -21,7 +24,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
-import classman.classdiagram.model.v001.StereotypeReference_V001;
+import classman.common.model.v001.StereotypeReference_V001;
 import classman.classdiagram.model.v001.TaggedValueModel_V001;
 
 import java.awt.geom.Rectangle2D;
@@ -85,7 +88,7 @@ public class ClassBoxLayouter {
         String lineColor = colors.line(isRemoved);
         String stereotype = stereotypeText(model);
         boolean showsDerivedStereotype = model.kind.derivedStereotype != null && stereotype == null;
-        String derivedStereotype = showsDerivedStereotype ? bracketed(model.kind.derivedStereotype) : null;
+        String derivedStereotype = showsDerivedStereotype ? StereotypeRow.bracketed(model.kind.derivedStereotype) : null;
         List<MarkedText> taggedValues = taggedValueTexts(model);
         CompartmentLines attributes = CompartmentLines.of(model, Compartment_V001.ATTRIBUTES, memberTextBuilder);
         CompartmentLines methods = CompartmentLines.of(model, Compartment_V001.METHODS, memberTextBuilder);
@@ -202,29 +205,16 @@ public class ClassBoxLayouter {
      * other one covers the whole text. */
     private void markStereotype(List<AbstractSceneElement> backgrounds, List<AbstractSceneElement> overlays,
                                 ClassModel_V001 model, List<SceneText> stereotypeLines) {
-        ChangeModel_V001 stereotypeChange = model.stereotypeElementChange;
-        if (stereotypeChange == null) {
-            backgrounds.addAll(highlighter.wholeHighlights(model.stereotypeChange, stereotypeLines));
-            return;
-        }
-        backgrounds.addAll(highlighter.wholeHighlights(stereotypeChange.changeSet, stereotypeLines));
-        if (stereotypeChange.type == ChangeType_V001.REMOVED) {
-            overlays.addAll(highlighter.strikes(stereotypeLines));
-        }
+        backgrounds.addAll(StereotypeRow.backgrounds(highlighter, model.stereotypeElementChange,
+            model.stereotypeChange, stereotypeLines));
+        overlays.addAll(StereotypeRow.strikes(highlighter, model.stereotypeElementChange, stereotypeLines));
     }
 
     /** @return the text of the stereotype row with its angle brackets, null if there is nothing to show: no stereotype,
      * or one which refers to a configuration without a label. A reference to a configuration which the host doesn't
      * know is shown as written, <<:Name>> */
     private String stereotypeText(ClassModel_V001 model) {
-        if (model.stereotype == null) {
-            return null;
-        }
-        StereotypeLook look = lookOf(model);
-        if (StereotypeReference_V001.isReference(model.stereotype) && look != null) {
-            return look.label.isEmpty() ? null : bracketed(look.label);
-        }
-        return bracketed(model.stereotype);
+        return StereotypeRow.text(model.stereotype, lookOf(model));
     }
 
     /** @return the style of the class, in which the colors which the class doesn't have are those of the configuration
@@ -244,10 +234,7 @@ public class ClassBoxLayouter {
     /** @return the look of the configuration which the stereotype refers to, null if it doesn't refer to one, or the host
      * doesn't know it */
     private StereotypeLook lookOf(ClassModel_V001 model) {
-        if (!StereotypeReference_V001.isReference(model.stereotype)) {
-            return null;
-        }
-        return stereotypes.lookOf(StereotypeReference_V001.nameOf(model.stereotype));
+        return StereotypeRow.lookOf(model.stereotype, stereotypes);
     }
 
     /** @return the icon of the configuration which the stereotype refers to, null if there is none. A reference to a
@@ -298,10 +285,6 @@ public class ClassBoxLayouter {
             double y = icon.y + icon.height / 2;
             overlays.add(new SceneLine(icon.x - 1, y, icon.x + icon.width + 1, y, false, STRIKE_COLOR, STRIKE_WIDTH));
         }
-    }
-
-    private static String bracketed(String text) {
-        return TextKind.STEREOTYPE.prefix + text + TextKind.STEREOTYPE.suffix;
     }
 
     // ---- texts ----

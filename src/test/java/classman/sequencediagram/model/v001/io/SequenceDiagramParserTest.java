@@ -49,6 +49,33 @@ class SequenceDiagramParserTest {
     assertEquals("yellow", backend.change.changeSet);
   }
 
+  /** The stereotype stands behind the width and before the type, with its text change mark, ID and mark like with a
+   * class. It is null without one. */
+  @Test
+  void lifelineStereotype() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n"
+      + "  lifeline A at(100) width=90 <<Service>> was(yellow, Old) (aaaaaaa1) change(added, yellow) : Person\n"
+      + "  actor B <<:person>>\n  lifeline C\n}");
+
+    LifelineModel_V001 a = diagram.lifelines().get(0);
+    assertEquals("Service", a.stereotype);
+    assertEquals("Old", a.stereotypeChange.backup);
+    assertEquals("aaaaaaa1", a.stereotypeId);
+    assertEquals(ChangeType_V001.ADDED, a.stereotypeElementChange.type);
+    assertEquals("Person", a.type);
+    assertEquals(":person", diagram.lifelines().get(1).stereotype);
+    assertNull(diagram.lifelines().get(2).stereotype);
+  }
+
+  /** A stereotype which begins with a colon refers to a configuration and needs a valid name, like with a class. */
+  @Test
+  void invalidStereotypeReference() {
+    SequenceDiagramParseException error = assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram {\n  lifeline A <<:not valid>>\n}"));
+
+    assertTrue(error.getMessage().contains("refers to a configuration"), error.getMessage());
+  }
+
   /** A lifeline can be an actor, which is told by the keyword. All the other fields are the same as with a lifeline. */
   @Test
   void actorKind() throws Exception {
