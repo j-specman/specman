@@ -3,8 +3,9 @@ package classman.sequence.render;
 import classman.render.AbstractSceneElement;
 import classman.render.BoxGeometry;
 import classman.render.BoxLayout;
+import classman.render.ChangeColors;
+import classman.render.ChangePalette;
 import classman.render.Scene;
-import classman.render.SceneLine;
 import classman.render.TextFont;
 import classman.render.TextMeasurer;
 import classman.sequence.model.v001.LifelineModel_V001;
@@ -17,8 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static classman.render.DiagramStyle.STROKE;
-import static classman.render.DiagramStyle.STROKE_WIDTH;
 import static classman.sequence.render.SequenceStyle.FIRST_MESSAGE_GAP;
 import static classman.sequence.render.SequenceStyle.LIFELINE_TAIL;
 import static classman.sequence.render.SequenceStyle.MESSAGE_GAP;
@@ -30,13 +29,21 @@ import static classman.sequence.render.SequenceStyle.MESSAGE_GAP;
  */
 public class SequenceDiagramLayouter {
     private final LifelineHeadLayouter headLayouter;
+    private final LifelineLineLayouter lineLayouter;
     private final MessageLayouter messageLayouter;
     private final LifelinePlacer placer = new LifelinePlacer();
 
+    /** Lays out diagrams whose change marks all get the color for unknown change sets. */
     public SequenceDiagramLayouter(TextMeasurer measurer) {
+        this(measurer, ChangeColors.NONE);
+    }
+
+    public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors) {
         TextMeasurer fontMeasurer = measurer.forFont(TextFont.DEFAULT);
-        this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT);
-        this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT);
+        ChangePalette palette = new ChangePalette(changeColors);
+        this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT, palette);
+        this.lineLayouter = new LifelineLineLayouter(palette);
+        this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
     }
 
     /** @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
@@ -113,13 +120,11 @@ public class SequenceDiagramLayouter {
         return area;
     }
 
-    private List<SceneLine> lifelineLines(Map<LifelineModel_V001, BoxLayout> heads,
-                                          Map<LifelineModel_V001, Double> lefts, double bottom) {
-        List<SceneLine> lines = new ArrayList<>();
-        heads.forEach((lifeline, head) -> {
-            double center = lefts.get(lifeline) + head.width / 2;
-            lines.add(new SceneLine(center, head.height, center, bottom, true, STROKE, STROKE_WIDTH));
-        });
+    private List<AbstractSceneElement> lifelineLines(Map<LifelineModel_V001, BoxLayout> heads,
+                                                     Map<LifelineModel_V001, Double> lefts, double bottom) {
+        List<AbstractSceneElement> lines = new ArrayList<>();
+        heads.forEach((lifeline, head) ->
+            lines.addAll(lineLayouter.layout(lifeline, lefts.get(lifeline) + head.width / 2, head.height, bottom)));
         return lines;
     }
 }

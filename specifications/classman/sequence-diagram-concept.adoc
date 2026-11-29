@@ -2,7 +2,7 @@
 
 # Sequence Diagram: Concept of the Spike
 
-*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, step 1 committed, step 2a built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
+*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, step 1 and 2a committed, step 2b built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
 
 ## Goal
 A second diagram form next to the class diagram, fragmentary, to learn where the seams between diagram forms lie. It is no full feature, but built so that it can be extended into one.
@@ -60,7 +60,7 @@ Each step ends with a stop, the work is reviewed line by line before the next on
 |Step |Content |Status
 
 |1 |Grammar, model classes, parser, serializer; round-trip test, grammar test, two error cases. |built, in review
-|2 |Layouter producing the existing `Scene` (painter and SVG writer are probably generic); find out which facade `DiagramRenderer` needs per form; render to PNG headless to check by eye. Split in 2a: lifelines and messages (built, in review) and 2b: change marks (open). |2a built, in review
+|2 |Layouter producing the existing `Scene` (painter and SVG writer are probably generic); find out which facade `DiagramRenderer` needs per form; render to PNG headless to check by eye. Split in 2a: lifelines and messages (committed) and 2b: change marks (built, in review). |2b built, in review
 |3 |Read-only display in Specman. Dispatch by the model type in the JSON envelope: `image type=classman` stays, no Specman grammar change. Find where the image edit areas branch per form. |open
 |4 |Minimal editor: select, move a lifeline (changes `at(x)`), add a message. Forces the split of `DiagramEditing` into a generic core and the class-specific part. The spike ends here. |open
 |===
@@ -79,16 +79,25 @@ Built in step 1. What the second form showed:
 * *File extension:* One extension for all diagram forms, `.cld`. The form is told by the model type in the JSON envelope on the first line, not by the file name. The test sources of the sequence diagram use `.cld` too.
 
 ### Layout and Display
-Built in step 2a (lifelines, messages, returns, no change marks yet; the marks are step 2b). The layouter `SequenceDiagramLayouter` in `classman.sequence.render` produces the existing `Scene`, `SceneGraphicsPainter` paints it unchanged. Checked by eye with a throwaway program which paints the scene into a PNG.
+Built in step 2a (lifelines, messages, returns; the change marks follow below). The layouter `SequenceDiagramLayouter` in `classman.sequence.render` produces the existing `Scene`, `SceneGraphicsPainter` paints it unchanged. Checked by eye with a throwaway program which paints the scene into a PNG.
 
 * *Scene primitives are generic:* `SceneRectangle`, `SceneLine`, `ScenePolyline`, `SceneText`, the painter and `SvgFrame` needed no change. `TextMeasurer`, `TextFont`, `BoxLayout` (the simple constructor) and `BoxGeometry.union` are reusable as well.
 * *Shared by extraction:* The open arrowhead was a private method of `RelationDecorator`, bound to a relation. It is now `Arrowheads.open` and both forms use it. The diamond and the triangle stay in `RelationDecorator`, the sequence diagram doesn't need them.
 * *Not generic, not touched yet:*
 ** `Scene` itself carries class diagram parts: `relationLines`, `attachLines`, `attachTargets`, and `SceneElementArea.element` is typed `AbstractDiagramElementModel_V001`. The sequence scene fills only the elements and the bounds. Step 4 (selecting and moving) needs the element areas, so `SceneElementArea` has to become form neutral, or the scene a base class with the form specific parts in subclasses.
 ** `DiagramRenderer` is the facade for class diagrams only: parser, layouter, stereotypes and the problem picture. The sequence diagram has no facade yet, the dispatch by model type comes with step 3.
-** `StyleColors`, `FontLayouters`, `ChangePalette` and `TextHighlighter` take a `style` or a change set. The first two depend on `ElementStyleModel_V001`, which sequence elements don't have (no style yet); step 2b will show whether `ChangePalette` and `TextHighlighter` fit as they are.
+** `StyleColors`, `FontLayouters`, `ChangePalette` and `TextHighlighter` take a `style` or a change set. The first two depend on `ElementStyleModel_V001`, which sequence elements don't have (no style yet); see step 2b below for `ChangePalette` and `TextHighlighter`.
 * *Layout rules decided:* The head shows the name in bold and the type below it as `: Type`. A head is as wide as its text needs, at least 80. A lifeline without `at(x)` is placed right of the previous one in source order, with a gap of 60 between the heads; the first one stands at 0. The heads are aligned at the top, each lifeline starts at the bottom of its own head. Each message takes the height of its text (several lines allowed, a message without text takes one line) and the text stands centered above the arrow. A return is a dashed arrow. A message from a lifeline to itself and a reference to an unknown lifeline ID are refused with an `IllegalArgumentException`, like in the class diagram layouter.
 * *Open:* A message text wider than the distance of its two lifelines overlaps the lifelines next to them. Not solved in the spike.
+
+Step 2b added the change marks:
+
+* *Reused as they are:* `ChangePalette`, `ChangeColors`, `TextHighlighter` (backgrounds of changed texts, whole highlights, strikes) and `ClassBoxLayouter.frameOf` (the frame of an added or removed box) fit without change, because they ask for a change set and a text, not for a model class. `TextHighlighter.changeHighlights` finds a line in the text with `indexOf`, so the type of a lifeline is drawn as two texts, the colon and the type, to make its mark cover the type only.
+* *Shared by extraction:* The thick line under an added or removed line and the cross on a removed one were in `RelationMarkLayouter`, bound to a relation. They are `LineMarks.thickLine` and `LineMarks.cross` now. `ColorMix` is public.
+* *Same shape, written twice:* `MessageMarkLayouter` and `RelationMarkLayouter` have the same few conditions: no change gives marks for the changed texts, a change gives the thick line and the text highlight, a removed line gets strike and cross. A common core would be "marks of a labeled line", taking a change mark, a text change and the lines of the text. Not extracted in the spike: the relation has multiplicities and styles, the message neither.
+* *Not generic:* `StyleColors` (colors from `ElementStyleModel_V001`) is why the veiled colors of a removed head are written down in `LifelineHeadLayouter`. A sequence element has no style yet; if it gets one, the style model is a candidate for the common core.
+* *Marks of the model:* `isRemoved()` is a method of `AbstractSequenceElementModel_V001`. The class diagram has the same condition written out at many places, the common base class of the elements would own it.
+* *Rules decided:* The head of an added or removed lifeline has a frame, a removed one is veiled with its name struck through. The line of an added or removed lifeline and the arrow of an added or removed message lie on a thick line in the color of the change set. A removed message has its text struck through and a cross on its arrow, its line is veiled. A changed text gets a background, but not in an added or removed element, like in the class diagram.
 
 ### Integration in Specman
 _open (step 3)_

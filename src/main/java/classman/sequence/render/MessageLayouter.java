@@ -3,6 +3,7 @@ package classman.sequence.render;
 import classman.render.AbstractSceneElement;
 import classman.render.Arrowheads;
 import classman.render.BoxGeometry;
+import classman.render.ChangePalette;
 import classman.render.SceneLine;
 import classman.render.SceneText;
 import classman.render.TextAnchor;
@@ -17,7 +18,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static classman.render.DiagramStyle.ARROW_HALF_WIDTH;
-import static classman.render.DiagramStyle.STROKE;
 import static classman.render.DiagramStyle.STROKE_WIDTH;
 import static classman.sequence.render.SequenceStyle.TEXT_ARROW_GAP;
 
@@ -25,30 +25,42 @@ import static classman.sequence.render.SequenceStyle.TEXT_ARROW_GAP;
 final class MessageLayouter {
     private final TextMeasurer measurer;
     private final TextFont font;
+    private final MessageMarkLayouter markLayouter;
 
     /** @param measurer measures texts in the font */
-    MessageLayouter(TextMeasurer measurer, TextFont font) {
+    MessageLayouter(TextMeasurer measurer, TextFont font, ChangePalette palette) {
         this.measurer = measurer;
         this.font = font;
+        this.markLayouter = new MessageMarkLayouter(measurer, palette);
     }
 
     /** @param top where the text of the message starts. A message without text takes the room of one line. */
     MessageLayout layout(MessageModel_V001 message, double fromX, double toX, double top) {
         List<String> lines = linesOf(message);
         double arrowY = top + Math.max(1, lines.size()) * measurer.lineHeight() + TEXT_ARROW_GAP;
-        boolean isReturn = message.kind == MessageKind_V001.RETURN;
-        List<AbstractSceneElement> elements = new ArrayList<>();
-        elements.add(new SceneLine(fromX, arrowY, toX, arrowY, isReturn, STROKE, STROKE_WIDTH));
+        List<SceneText> texts = texts(lines, (fromX + toX) / 2, top);
+        Point2D.Double start = new Point2D.Double(fromX, arrowY);
+        Point2D.Double end = new Point2D.Double(toX, arrowY);
+        String color = markLayouter.lineColor(message);
+
+        List<AbstractSceneElement> elements = new ArrayList<>(markLayouter.underlay(message, List.of(start, end), texts));
+        elements.add(new SceneLine(fromX, arrowY, toX, arrowY, message.kind == MessageKind_V001.RETURN, color,
+            STROKE_WIDTH));
         double[] directionIntoLine = {fromX < toX ? -1 : 1, 0};
-        elements.add(Arrowheads.open(new Point2D.Double(toX, arrowY), directionIntoLine, STROKE));
+        elements.add(Arrowheads.open(end, directionIntoLine, color));
+        elements.addAll(texts);
+        elements.addAll(markLayouter.overlay(message, texts, new Point2D.Double((fromX + toX) / 2, arrowY)));
+        return new MessageLayout(elements, arrowY, boundsOf(texts, fromX, toX, arrowY));
+    }
+
+    private Rectangle2D.Double boundsOf(List<SceneText> texts, double fromX, double toX, double arrowY) {
         Rectangle2D.Double bounds = new Rectangle2D.Double(Math.min(fromX, toX), arrowY - ARROW_HALF_WIDTH,
             Math.abs(toX - fromX), 2 * ARROW_HALF_WIDTH);
-        for (SceneText text : texts(lines, (fromX + toX) / 2, top)) {
-            elements.add(text);
+        for (SceneText text : texts) {
             bounds = BoxGeometry.union(bounds, new Rectangle2D.Double(text.left(), text.y - measurer.ascent(),
                 text.width, measurer.lineHeight()));
         }
-        return new MessageLayout(elements, arrowY, bounds);
+        return bounds;
     }
 
     private List<String> linesOf(MessageModel_V001 message) {

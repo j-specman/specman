@@ -9,10 +9,6 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.render.DiagramStyle.CROSS_HALF_SIZE;
-import static classman.render.DiagramStyle.RELATION_HIGHLIGHT_WIDTH;
-import static classman.render.DiagramStyle.STRIKE_COLOR;
-import static classman.render.DiagramStyle.STRIKE_WIDTH;
 import static classman.render.DiagramStyle.STROKE;
 import static classman.render.DiagramStyle.VEILED_LINE;
 import static classman.render.DiagramStyle.WHITE;
@@ -53,7 +49,7 @@ public class RelationMarkLayouter {
             underlay.addAll(textMarks(relation, texts));
             return underlay;
         }
-        underlay.add(thickLine(path, palette.strong(change.changeSet)));
+        underlay.add(LineMarks.thickLine(path, palette.strong(change.changeSet)));
         underlay.addAll(highlighter.wholeHighlights(change.changeSet, texts.labelLines));
         return underlay;
     }
@@ -64,10 +60,7 @@ public class RelationMarkLayouter {
         List<AbstractSceneElement> overlay = new ArrayList<>();
         if (isRemoved(relation)) {
             overlay.addAll(highlighter.strikes(texts.labelLines));
-            overlay.add(new SceneLine(crossCenter.x - CROSS_HALF_SIZE, crossCenter.y - CROSS_HALF_SIZE,
-                crossCenter.x + CROSS_HALF_SIZE, crossCenter.y + CROSS_HALF_SIZE, false, STRIKE_COLOR, 2 * STRIKE_WIDTH));
-            overlay.add(new SceneLine(crossCenter.x - CROSS_HALF_SIZE, crossCenter.y + CROSS_HALF_SIZE,
-                crossCenter.x + CROSS_HALF_SIZE, crossCenter.y - CROSS_HALF_SIZE, false, STRIKE_COLOR, 2 * STRIKE_WIDTH));
+            overlay.addAll(LineMarks.cross(crossCenter));
         }
         return overlay;
     }
@@ -90,15 +83,5 @@ public class RelationMarkLayouter {
 
     private List<SceneText> listOf(SceneText text) {
         return text == null ? List.of() : List.of(text);
-    }
-
-    private ScenePolyline thickLine(List<Point2D.Double> path, String color) {
-        double[] xs = new double[path.size()];
-        double[] ys = new double[path.size()];
-        for (int i = 0; i < path.size(); i++) {
-            xs[i] = path.get(i).x;
-            ys[i] = path.get(i).y;
-        }
-        return new ScenePolyline(xs, ys, false, color, RELATION_HIGHLIGHT_WIDTH).keepingVisible();
     }
 }

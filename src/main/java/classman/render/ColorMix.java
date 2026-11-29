@@ -1,14 +1,14 @@
 package classman.render;
 
 /** Mixes colors, to get pale and veiled variants without transparency. */
-final class ColorMix {
+public final class ColorMix {
 
     private ColorMix() {
     }
 
     /** @param share how much of the other color goes into the result, between 0 and 1
      * @return the mix, which is as transparent as the first color: the alpha of the other one doesn't count */
-    static String blend(String color, String other, double share) {
+    public static String blend(String color, String other, double share) {
         int from = Integer.parseInt(SceneColor.rgb(color).substring(1), 16);
         int to = Integer.parseInt(SceneColor.rgb(other).substring(1), 16);
         String mix = String.format("#%02x%02x%02x",
