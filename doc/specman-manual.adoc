@@ -656,7 +656,7 @@ Choose _File_ > _Settings_ and switch on _Auto-load_. Specman then watches the w
 
 Specman creates the working copy next to the model file when loading or saving a diagram, as long as auto-load or auto-save is on. A new diagram therefore needs to be saved once before an agent can work on it.
 
-The agent needs to know the file format. The grammar `SpecmanModel_V002.g4` and the reference model `specman-reference-v1.4-model-v2.nsd` are located in the root directory of the installation, next to the launcher. Point your agent to them, and tell it how to work with them, see <<teachingtheagent,Teaching the agent>>. If you use the integrated class diagram editor (see chapter <<classman>>), make the additional grammar `ClassDiagram_V001.g4` for the diagramm syntax available for the agent.
+The agent needs to know the file format. The grammar `SpecmanModel_V002.g4` and the reference model `specman-reference-v1.5-model-v2.nsd` are located in the root directory of the installation, next to the launcher. Point your agent to them, and tell it how to work with them, see <<teachingtheagent,Teaching the agent>>. If you use the integrated class diagram editor (see chapter <<classman>>), also point it to the grammar `ClassDiagram_V001.g4` for the diagram syntax, which is located in the same directory.
 
 ### A round trip
 The numbers refer to the picture above.

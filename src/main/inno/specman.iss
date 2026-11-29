@@ -54,6 +54,7 @@ Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
 Type: files; Name: "{app}\specman-reference-v*.nsd"
 Type: files; Name: "{app}\SpecmanModel_V*.g4"
+Type: files; Name: "{app}\ClassDiagram_V*.g4"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion

@@ -95,7 +95,7 @@ Die Ergebnisse liegen in `target/`:
 
 == Artefakte prüfen
 
-. *ZIP-Inhalt:* Im Root des ZIP liegen `specman.bat`, `specman-cli.bat`, `specman.sh`, das Jar mit Abhängigkeiten, `SpecmanModel_V002.g4`, `specman-reference-v<major.minor>-*.nsd`, `specman-manual.pdf`, `specman-readme.html` und `specman.png`.
+. *ZIP-Inhalt:* Im Root des ZIP liegen `specman.bat`, `specman-cli.bat`, `specman.sh`, das Jar mit Abhängigkeiten, `SpecmanModel_V002.g4`, `ClassDiagram_V001.g4`, `specman-reference-v<major.minor>-*.nsd`, `specman-manual.pdf`, `specman-readme.html` und `specman.png`.
 . *Manual:* `specman-manual.pdf` öffnen und Titel, Version, Bilder und die Icons in den Überschriften prüfen.
 . *Portables Bundle:* In ein neues Verzeichnis entpacken, `specman.bat` starten und das Referenzmodell öffnen. Auf einer Kopie davon `specman-cli.bat --sanitize <Datei>` ausführen - dabei muss "OK" herauskommen.
 . *Installer:* Die Checkliste im Abschnitt "Testing the installer" aus link:howto-windows-installer.adoc[How-to: Specman Windows Installer] durchgehen, mindestens Installation für alle Benutzer, Dateizuordnung, Kommandozeile und Upgrade über die Vorversion. Im Installationsverzeichnis muss `specman-manual.pdf` neben Grammatik und Referenzmodell liegen.
