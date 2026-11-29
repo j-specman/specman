@@ -427,7 +427,7 @@ public class SanitizeTest {
     assertERROR(sanitize(nsdFile), "Invalid linked class diagrams", "Step 1", "missing file", "missing.cld");
   }
 
-  /** A file whose content is not a valid class diagram is reported as ERROR including what is wrong with it. */
+  /** A file whose content is not a valid diagram is reported as ERROR including what is wrong with it. */
   @Test
   void testLinkedFileWithoutDiagram(@TempDir Path directory) throws IOException {
     File broken = diagramFile(directory, "broken.cld", "this is no class diagram");
@@ -436,7 +436,7 @@ public class SanitizeTest {
         .withStep(simple("first").withLinkedClassmanDiagram(linkTo(broken))))
       .persist();
 
-    assertERROR(sanitize(nsdFile), "Invalid linked class diagrams", "Step 1", "not a valid class diagram", "broken.cld");
+    assertERROR(sanitize(nsdFile), "Invalid linked class diagrams", "Step 1", "not a valid diagram", "broken.cld");
   }
 
   /** A file which two diagrams link is reported once, at the second diagram, with the step of the first. */

@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Checks the Classman diagrams of a model which link to a file: every link has to lead to a class diagram, and a file
+/** Checks the Classman diagrams of a model which link to a file: every link has to lead to a diagram, and a file
  * may be linked only once, because two diagrams on one file would overwrite each other's changes. */
 public class LinkedDiagramValidator extends AbstractModelValidator {
 
@@ -61,7 +61,7 @@ public class LinkedDiagramValidator extends AbstractModelValidator {
       case WRONG_EXTENSION -> "leads to '" + detail + "' which has not the extension ." + ClassmanLink.FILE_EXTENSION;
       case FILE_MISSING -> "leads to the missing file " + detail;
       case UNREADABLE -> "leads to a file which can't be read: " + detail;
-      case NOT_A_DIAGRAM -> "leads to the file " + resolution.file().getPath() + " which is not a valid class diagram: " + detail;
+      case NOT_A_DIAGRAM -> "leads to the file " + resolution.file().getPath() + " which is not a valid diagram: " + detail;
     };
   }
 }

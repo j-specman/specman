@@ -1,0 +1,89 @@
+package classman.form;
+
+import classman.common.editor.EditorHost;
+import classman.common.model.v001.change.AbstractSourceMarks_V001;
+import classman.common.render.Scene;
+import classman.sequencediagram.editor.SequenceDiagramEditorWindow;
+import classman.sequencediagram.editor.SequenceEditorHost;
+import classman.sequencediagram.editor.SequenceEditorHostAdapter;
+import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.change.SequenceSourceMarks_V001;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
+import classman.sequencediagram.render.SequenceDiagramRenderer;
+
+import java.awt.Component;
+
+/** The sequence diagram, beginning with sequencediagram. */
+public final class SequenceDiagramForm implements DiagramForm {
+  private static final SequenceSourceMarks_V001 MARKS = new SequenceSourceMarks_V001();
+
+  private final ClassmanServices services;
+
+  SequenceDiagramForm(ClassmanServices services) {
+    this.services = services;
+  }
+
+  @Override
+  public String keyword() {
+    return "sequencediagram";
+  }
+
+  @Override
+  public String problemOf(String source) {
+    try {
+      SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse(source);
+      if (model.elements.isEmpty()) {
+        return services.text(ClassmanServices.EMPTY_DIAGRAM_KEY);
+      }
+      renderer().layout(model);
+      return null;
+    }
+    catch (SequenceDiagramParseException | IllegalArgumentException problem) {
+      return problem.getMessage();
+    }
+  }
+
+  @Override
+  public Scene render(String source) {
+    return renderer().render(source);
+  }
+
+  @Override
+  public AbstractSourceMarks_V001<?> sourceMarks() {
+    return MARKS;
+  }
+
+  @Override
+  public DiagramHeader headerOf(String source) {
+    try {
+      SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse(source);
+      return new DiagramHeader(model.id, model.name);
+    }
+    catch (SequenceDiagramParseException problem) {
+      throw new IllegalArgumentException(problem.getMessage(), problem);
+    }
+  }
+
+  @Override
+  public boolean openEditor(Component owner, String source, EditorHost host) {
+    try {
+      new SequenceDiagramEditorWindow(owner, source, editorHost(host)).setVisible(true);
+      return true;
+    }
+    catch (SequenceDiagramParseException | IllegalArgumentException problem) {
+      return false;
+    }
+  }
+
+  /** @return the renderer with what the application knows about change sets and language */
+  public SequenceDiagramRenderer renderer() {
+    return new SequenceDiagramRenderer(services.changeColors(),
+      services.text(ClassmanServices.SEQUENCE_RENDER_ERROR_KEY));
+  }
+
+  /** @return the host which the sequence diagram editor needs, made from the general one */
+  public SequenceEditorHost editorHost(EditorHost host) {
+    return new SequenceEditorHostAdapter(host, renderer());
+  }
+}

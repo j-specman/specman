@@ -129,6 +129,19 @@ class ClassmanLinkResolverTest {
     assertTrue(resolver.resolve(file).isOk());
   }
 
+  /** A sequence diagram file is a diagram like any other: its ID and name are the ones of the link target. */
+  @Test
+  void sequenceDiagramIsFollowed(@TempDir Path directory) throws IOException {
+    File file = write(directory, "ablauf.cld",
+      "sequencediagram \"Ablauf\" (0a1b2c3d) {\n    lifeline A (aaaaaaaa)\n}\n");
+
+    ClassmanLinkResolution resolution = resolver.resolve(file);
+
+    assertTrue(resolution.isOk(), resolution.problemDetail());
+    assertEquals("0a1b2c3d", resolution.diagramId());
+    assertEquals("Ablauf", resolution.diagramName());
+  }
+
   @Test
   void fileWhichIsNoDiagramIsInvalidButRead(@TempDir Path directory) throws IOException {
     File file = write(directory, "broken.cld", "this is no diagram");

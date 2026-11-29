@@ -1,8 +1,6 @@
 package specman.link.classman;
 
-import classman.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.classdiagram.model.v001.io.ClassDiagramParseException;
-import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
+import classman.form.DiagramHeader;
 import specman.link.LinkLocation;
 import specman.util.TextFiles;
 
@@ -10,9 +8,11 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Locale;
 
+import static specman.editarea.image.classman.ClassmanForms.forms;
+
 /** Follows a Classman link to the diagram file and reads it, without any user interface: for the area which shows the
  * diagram as well as for the sanitizer. Only a file with the extension of diagram files is read, and it has to be a
- * class diagram. */
+ * diagram of a form which Classman knows. */
 public final class ClassmanLinkResolver {
   private final File baseDirectory;
 
@@ -63,10 +63,10 @@ public final class ClassmanLinkResolver {
 
   private ClassmanLinkResolution resolveSource(File file, String source) {
     try {
-      ClassDiagramModel_V001 diagram = new ClassDiagramParser_V001().parse(source);
+      DiagramHeader diagram = forms().headerOf(source);
       return ClassmanLinkResolution.ok(file, source, diagram.id, diagram.name);
     }
-    catch (ClassDiagramParseException | IllegalArgumentException problem) {
+    catch (IllegalArgumentException problem) {
       return ClassmanLinkResolution.invalid(file, source, problem.getMessage());
     }
   }

@@ -1,0 +1,29 @@
+package classman.form;
+
+import classman.classdiagram.render.StereotypeResolver;
+import classman.common.render.ChangeColors;
+
+import java.util.List;
+
+/** What the forms of diagram need from the application they run in, and nobody else can tell: the colors of the
+ * change sets, the stereotype configurations, and the words of the user's language. */
+public interface ClassmanServices {
+  /** Keys of the texts which {@link #text(String)} is asked for. */
+  String EMPTY_DIAGRAM_KEY = "msg.classman.empty";
+  String CLASS_RENDER_ERROR_KEY = "msg.classman.render.error";
+  String SEQUENCE_RENDER_ERROR_KEY = "msg.sequence.render.error";
+
+  ChangeColors changeColors();
+
+  StereotypeResolver stereotypes();
+
+  /** @return the names of all change sets which the application knows */
+  List<String> changeSets();
+
+  /** @return the names of the configurations which the user can choose a stereotype from, in the order the user knows
+   * them */
+  List<String> stereotypeConfigs();
+
+  /** @return the text for one of the keys above, in the language of the user */
+  String text(String key);
+}

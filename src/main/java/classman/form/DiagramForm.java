@@ -1,0 +1,29 @@
+package classman.form;
+
+import classman.common.editor.EditorHost;
+import classman.common.model.v001.change.AbstractSourceMarks_V001;
+import classman.common.render.Scene;
+
+import java.awt.Component;
+
+/** What the application can do with the source of one form of diagram, whatever the form. */
+public interface DiagramForm {
+  /** @return the word which a source of this form begins with */
+  String keyword();
+
+  /** @return a message telling the user what is wrong with the source, or null if it is fine */
+  String problemOf(String source);
+
+  /** @return the scene of the diagram, or a picture of the problem if the source can't be drawn */
+  Scene render(String source);
+
+  AbstractSourceMarks_V001<?> sourceMarks();
+
+  /** @return the ID and the name of the diagram
+   * @throws IllegalArgumentException if the source can't be read, the message tells why */
+  DiagramHeader headerOf(String source);
+
+  /** Opens the editor in a window of its own. It is modal, so this returns when the user has left it.
+   * @return false if the source can't be drawn, so the editor didn't open */
+  boolean openEditor(Component owner, String source, EditorHost host);
+}
