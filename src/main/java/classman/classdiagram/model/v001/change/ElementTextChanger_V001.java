@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001.change;
 
+import classman.common.model.v001.change.TextSlot_V001;
+import classman.common.model.v001.change.TextTracking_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;

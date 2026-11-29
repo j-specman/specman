@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001.change;
+package classman.common.model.v001.change;
 
 import classman.common.model.v001.TextChangeModel_V001;
 
@@ -26,13 +26,13 @@ public final class TextTracking_V001 {
         }
     }
 
-    static void plain(TextSlot_V001 slot, String newText) {
+    public static void plain(TextSlot_V001 slot, String newText) {
         slot.setText(slot.isOptional() && newText.isEmpty() ? null : newText);
     }
 
     /** @param markable false if the marks of the text are ignored in the display, because the element around it has
      * been added or removed: it is changed without a mark then */
-    static void tracked(TextSlot_V001 slot, String newText, String changeSet, boolean markable) {
+    public static void tracked(TextSlot_V001 slot, String newText, String changeSet, boolean markable) {
         if (!markable) {
             plain(slot, newText);
             return;
@@ -55,7 +55,7 @@ public final class TextTracking_V001 {
         }
     }
 
-    static boolean isNone(String text) {
+    public static boolean isNone(String text) {
         return text == null || text.isEmpty();
     }
 

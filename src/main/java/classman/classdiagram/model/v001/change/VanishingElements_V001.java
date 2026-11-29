@@ -1,5 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
+import classman.common.model.v001.change.ChangeResolution_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AnchorLineModel_V001;
 import classman.classdiagram.model.v001.AttachLineModel_V001;

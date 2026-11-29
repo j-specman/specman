@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001.change;
+package classman.common.model.v001.change;
 
 import java.util.function.Consumer;
 

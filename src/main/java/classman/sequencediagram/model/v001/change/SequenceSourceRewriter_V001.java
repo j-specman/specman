@@ -1,6 +1,6 @@
 package classman.sequencediagram.model.v001.change;
 
-import classman.classdiagram.model.v001.change.AbstractSourceRewriter_V001;
+import classman.common.model.v001.change.AbstractSourceRewriter_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;

@@ -1,8 +1,8 @@
 package classman.sequencediagram.model.v001.change;
 
 import classman.common.model.v001.ChangeModel_V001;
-import classman.classdiagram.model.v001.change.ChangeResolution_V001;
-import classman.classdiagram.model.v001.change.TextSlotResolver_V001;
+import classman.common.model.v001.change.ChangeResolution_V001;
+import classman.common.model.v001.change.TextSlotResolver_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;

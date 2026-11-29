@@ -1,5 +1,6 @@
 package classman.classdiagram.model.v001.io;
 
+import classman.common.model.v001.io.ClassDiagramDump;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;

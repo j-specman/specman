@@ -1,5 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
+import classman.common.model.v001.change.TextTracking_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.InfoModel_V001;

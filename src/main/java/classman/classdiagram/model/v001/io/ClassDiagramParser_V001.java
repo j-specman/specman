@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001.io;
 
+import classman.common.model.v001.io.SourceText_V001;
+import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AnchorLineModel_V001;
@@ -86,8 +88,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import static classman.classdiagram.model.v001.io.SourceText_V001.idText;
-import static classman.classdiagram.model.v001.io.SourceText_V001.unquote;
+import static classman.common.model.v001.io.SourceText_V001.idText;
+import static classman.common.model.v001.io.SourceText_V001.unquote;
 
 /** Reads the text of a class diagram, see ClassDiagram_V001.g4, into the model. */
 public class ClassDiagramParser_V001 {

@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001.change;
 
+import classman.common.model.v001.change.ChangeResolution_V001;
+import classman.common.model.v001.change.TextSlotResolver_V001;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;

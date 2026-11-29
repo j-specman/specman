@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001.change;
+package classman.common.model.v001.change;
 
 import classman.common.model.v001.ChangeType_V001;
 

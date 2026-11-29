@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001;
+package classman.common.model.v001.io;
 
 import org.antlr.v4.runtime.BaseErrorListener;
 import org.antlr.v4.runtime.Parser;

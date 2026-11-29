@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001.io;
+package classman.common.model.v001.io;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;

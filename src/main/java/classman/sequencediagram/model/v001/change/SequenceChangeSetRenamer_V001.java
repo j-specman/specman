@@ -1,7 +1,7 @@
 package classman.sequencediagram.model.v001.change;
 
-import classman.classdiagram.model.v001.change.ChangeSetRenamer_V001;
-import classman.classdiagram.model.v001.change.TextSlot_V001;
+import classman.common.model.v001.change.ChangeMarkRenamer_V001;
+import classman.common.model.v001.change.TextSlot_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
@@ -11,10 +11,10 @@ public class SequenceChangeSetRenamer_V001 {
     /** Renames the change set of all element marks and text marks of a diagram. The model is changed in place. */
     public void rename(SequenceDiagramModel_V001 model, String from, String to) {
         for (AbstractElementModel_V001 element : model.elements) {
-            element.change = ChangeSetRenamer_V001.renamed(element.change, from, to);
+            element.change = ChangeMarkRenamer_V001.renamed(element.change, from, to);
         }
         for (TextSlot_V001 slot : SequenceTextSlots_V001.of(model)) {
-            slot.setMark(ChangeSetRenamer_V001.renamed(slot.mark(), from, to));
+            slot.setMark(ChangeMarkRenamer_V001.renamed(slot.mark(), from, to));
         }
     }
 }

@@ -1,6 +1,6 @@
 package classman.sequencediagram.model.v001.io;
 
-import classman.classdiagram.model.v001.io.ClassDiagramDump;
+import classman.common.model.v001.io.ClassDiagramDump;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

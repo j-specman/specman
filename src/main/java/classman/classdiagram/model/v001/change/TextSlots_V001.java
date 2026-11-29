@@ -1,5 +1,6 @@
 package classman.classdiagram.model.v001.change;
 
+import classman.common.model.v001.change.TextSlot_V001;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
@@ -13,8 +14,8 @@ import classman.classdiagram.model.v001.Visibility_V001;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.classdiagram.model.v001.change.TextSlot_V001.mandatory;
-import static classman.classdiagram.model.v001.change.TextSlot_V001.optional;
+import static classman.common.model.v001.change.TextSlot_V001.mandatory;
+import static classman.common.model.v001.change.TextSlot_V001.optional;
 
 /** Knows every text of a diagram which a change set can change, so that nobody else has to. */
 final class TextSlots_V001 {

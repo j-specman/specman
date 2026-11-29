@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001.io;
 
+import classman.common.model.v001.io.SourceText_V001;
+import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AnchorLineModel_V001;
@@ -16,7 +18,7 @@ import classman.classdiagram.model.v001.CompartmentVisibility_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.InfoModel_V001;
 import classman.classdiagram.model.v001.MethodModel_V001;
-import classman.classdiagram.model.v001.Multiplicity_V001;
+import classman.common.model.v001.Multiplicity_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
@@ -33,12 +35,12 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-import static classman.classdiagram.model.v001.io.SourceText_V001.appendChange;
-import static classman.classdiagram.model.v001.io.SourceText_V001.appendId;
-import static classman.classdiagram.model.v001.io.SourceText_V001.appendTextChange;
-import static classman.classdiagram.model.v001.io.SourceText_V001.isPlainName;
-import static classman.classdiagram.model.v001.io.SourceText_V001.quoted;
-import static classman.classdiagram.model.v001.io.SourceText_V001.word;
+import static classman.common.model.v001.io.SourceText_V001.appendChange;
+import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.common.model.v001.io.SourceText_V001.isPlainName;
+import static classman.common.model.v001.io.SourceText_V001.quoted;
+import static classman.common.model.v001.io.SourceText_V001.word;
 
 /** Writes a class diagram model as text in the canonical form: reading it again gives the same model. */
 public class ClassDiagramSerializer_V001 {
