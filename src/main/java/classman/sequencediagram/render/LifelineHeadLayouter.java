@@ -4,9 +4,10 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxLayout;
 import classman.common.render.ChangeFrame;
 import classman.common.render.ChangePalette;
-import classman.common.render.ColorMix;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.StereotypeLook;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.StereotypeRow;
 import classman.common.render.TextAnchor;
@@ -14,31 +15,27 @@ import classman.common.render.TextFont;
 import classman.common.render.TextHighlighter;
 import classman.common.render.TextMeasurer;
 import classman.common.render.TextWrapper;
+import classman.common.render.VectorImage;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_FIGURE_HEIGHT;
-import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_TEXT_GAP;
-import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_FILL;
 import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.common.render.DiagramStyle.PADDING_Y;
-import static classman.common.render.DiagramStyle.STROKE;
-import static classman.common.render.DiagramStyle.VEILED_MARKED_TEXT;
-import static classman.common.render.DiagramStyle.VEILED_STROKE;
-import static classman.common.render.DiagramStyle.VEILED_TEXT;
-import static classman.common.render.DiagramStyle.VEIL_SHARE;
-import static classman.common.render.DiagramStyle.WHITE;
+import static classman.common.render.DiagramStyle.STEREOTYPE_ICON_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_FIGURE_HEIGHT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_TEXT_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_PADDING_X;
 import static classman.sequencediagram.render.SequenceDiagramStyle.MIN_HEAD_WIDTH;
 
 /**
  * Lays out the head of a lifeline: a box, or for an actor a figure, with the stereotype, the name, and below it the
  * type, if there is one. A head with a width of its own wraps the name, the stereotype and the type stay in one line and
- * keep the head from getting narrower. An added or removed lifeline gets a frame, a removed one is veiled and its name
- * struck through. A changed text gets a colored background.
+ * keep the head from getting narrower. The icon of a stereotype stands right of the name, and takes the place of the
+ * figure of an actor. An added or removed lifeline gets a frame, a removed one is veiled and its name struck through. A
+ * changed text gets a colored background.
  */
 final class LifelineHeadLayouter {
     private static final String TYPE_PREFIX = ": ";
@@ -63,102 +60,124 @@ final class LifelineHeadLayouter {
 
     BoxLayout layout(LifelineModel_V001 lifeline) {
         boolean hasType = lifeline.type != null && !lifeline.type.isEmpty();
-        String stereotype = StereotypeRow.text(lifeline.stereotype,
-            StereotypeRow.lookOf(lifeline.stereotype, stereotypes));
-        double width = headWidth(lifeline, hasType, stereotype);
-        double contentWidth = lifeline.width == null ? Double.POSITIVE_INFINITY : width - 2 * HEAD_PADDING_X;
-
+        StereotypeLook look = StereotypeRow.lookOf(lifeline.stereotype, stereotypes);
+        LifelineColors colors = new LifelineColors(lifeline, look);
+        String stereotype = StereotypeRow.text(lifeline.stereotype, look);
+        VectorImage icon = StereotypeRow.iconOf(lifeline.stereotype, look);
         boolean isActor = lifeline.kind == LifelineKind_V001.ACTOR;
+        double iconReserve = icon != null && !isActor ? measurer.lineHeight() + STEREOTYPE_ICON_GAP : 0;
+
+        double width = headWidth(lifeline, hasType, stereotype, iconReserve);
+        double nameWidth = lifeline.width == null ? Double.POSITIVE_INFINITY : width - 2 * HEAD_PADDING_X - iconReserve;
         double top = isActor ? ACTOR_FIGURE_HEIGHT + ACTOR_TEXT_GAP : PADDING_Y;
 
-        List<SceneText> stereotypeTexts = stereotypeTexts(lifeline, stereotype, width, top);
+        List<SceneText> stereotypeTexts = stereotypeTexts(stereotype, width, top, colors);
         double namesTop = top + stereotypeTexts.size() * measurer.lineHeight();
-        List<SceneText> names = nameTexts(lifeline, width, contentWidth, namesTop);
+        List<SceneText> names = nameTexts(lifeline, (width - iconReserve) / 2, nameWidth, namesTop, colors);
         double typeBaseline = namesTop + names.size() * measurer.lineHeight() + measurer.ascent();
-        List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, typeBaseline) : List.of();
+        List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, typeBaseline, colors) : List.of();
         double height = namesTop + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight() + PADDING_Y;
 
-        List<AbstractSceneElement> elements = new ArrayList<>();
-        if (lifeline.change != null) {
-            String strongColor = palette.strong(lifeline.change.changeSet);
-            elements.add(isActor ? ChangeFrame.around(width, height, strongColor)
-                : ChangeFrame.of(width, height, strongColor));
-        }
-        String fill = lifeline.isRemoved() ? veiledFill() : HEAD_FILL;
-        String stroke = lifeline.isRemoved() ? VEILED_STROKE : STROKE;
-        if (isActor) {
-            elements.addAll(ActorFigure.at(width / 2, fill, stroke));
-        }
-        else {
-            elements.add(new SceneRectangle(0, 0, width, height, fill, stroke));
-        }
-        elements.addAll(backgrounds(lifeline, stereotypeTexts, names, typeTexts));
+        SceneVectorImage iconElement = icon == null ? null
+            : isActor ? new SceneVectorImage((width - ACTOR_FIGURE_HEIGHT) / 2, 0, ACTOR_FIGURE_HEIGHT,
+                ACTOR_FIGURE_HEIGHT, icon)
+            : StereotypeRow.iconRightOfName(icon, names, width - iconReserve, namesTop, measurer.lineHeight());
+
+        List<AbstractSceneElement> elements = new ArrayList<>(shape(lifeline, icon != null, width, height, colors));
+        elements.addAll(backgrounds(lifeline, stereotypeTexts, names, typeTexts, iconElement));
         elements.addAll(stereotypeTexts);
         elements.addAll(names);
         elements.addAll(typeTexts);
-        elements.addAll(strikes(lifeline, stereotypeTexts, names));
+        if (iconElement != null) {
+            elements.add(iconElement);
+        }
+        elements.addAll(strikes(lifeline, stereotypeTexts, names, iconElement));
         double outset = lifeline.change == null ? 0 : FRAME_REACH;
         return new BoxLayout(width, height, elements, outset);
     }
 
+    /** The frame of an added or removed lifeline, and the box, or the figure of an actor, which an icon replaces. */
+    private List<AbstractSceneElement> shape(LifelineModel_V001 lifeline, boolean hasIcon, double width, double height,
+                                             LifelineColors colors) {
+        boolean isActor = lifeline.kind == LifelineKind_V001.ACTOR;
+        List<AbstractSceneElement> shape = new ArrayList<>();
+        if (lifeline.change != null) {
+            String strongColor = palette.strong(lifeline.change.changeSet);
+            shape.add(isActor ? ChangeFrame.around(width, height, strongColor)
+                : ChangeFrame.of(width, height, strongColor));
+        }
+        if (!isActor) {
+            shape.add(new SceneRectangle(0, 0, width, height, colors.fill, colors.stroke));
+        }
+        else if (!hasIcon) {
+            shape.addAll(ActorFigure.at(width / 2, colors.fill, colors.stroke));
+        }
+        return shape;
+    }
+
     /** The width of the head: the one which it has of its own, but not less than the widest word of the name, the whole
      * stereotype and the whole type, else what its texts need.
-     * @param stereotype the text of the stereotype row, null if there is none */
-    private double headWidth(LifelineModel_V001 lifeline, boolean hasType, String stereotype) {
+     * @param stereotype the text of the stereotype row, null if there is none
+     * @param iconReserve the room which the icon beside the name takes away from the name, 0 if there is none */
+    private double headWidth(LifelineModel_V001 lifeline, boolean hasType, String stereotype, double iconReserve) {
         double typeWidth = hasType ? measurer.width(TYPE_PREFIX + lifeline.type, false) : 0;
         double stereotypeWidth = stereotype != null ? measurer.width(TextWrapper.oneLine(stereotype), false) : 0;
         double rowsWidth = Math.max(typeWidth, stereotypeWidth);
         if (lifeline.width != null) {
-            double narrowest = Math.max(wrapper.longestWord(lifeline.name, true), rowsWidth);
+            double narrowest = Math.max(wrapper.longestWord(lifeline.name, true) + iconReserve, rowsWidth);
             return Math.max(lifeline.width, narrowest + 2 * HEAD_PADDING_X);
         }
-        double nameWidth = measurer.width(lifeline.name, true);
+        double nameWidth = measurer.width(lifeline.name, true) + iconReserve;
         return Math.max(MIN_HEAD_WIDTH, Math.max(nameWidth, rowsWidth) + 2 * HEAD_PADDING_X);
     }
 
     /** The stereotype as one centered line, none if there is nothing to show. */
-    private List<SceneText> stereotypeTexts(LifelineModel_V001 lifeline, String stereotype, double headWidth,
-                                            double top) {
+    private List<SceneText> stereotypeTexts(String stereotype, double headWidth, double top, LifelineColors colors) {
         if (stereotype == null) {
             return List.of();
         }
         String line = TextWrapper.oneLine(stereotype);
         return List.of(new SceneText(headWidth / 2, top + measurer.ascent(), line, false, TextAnchor.MIDDLE,
-            measurer.width(line, false), lifeline.isRemoved() ? VEILED_TEXT : null, font));
+            measurer.width(line, false), colors.text, font));
     }
 
-    /** The name as centered lines, wrapped at spaces where they don't fit into the content width. */
-    private List<SceneText> nameTexts(LifelineModel_V001 lifeline, double headWidth, double contentWidth,
-                                      double top) {
-        String color = lifeline.isRemoved() ? VEILED_MARKED_TEXT : null;
+    /** The name as lines centered at the given x, wrapped at spaces where they don't fit into the width. */
+    private List<SceneText> nameTexts(LifelineModel_V001 lifeline, double centerX, double width, double top,
+                                      LifelineColors colors) {
         List<SceneText> names = new ArrayList<>();
         double baseline = top + measurer.ascent();
-        for (String line : wrapper.wrap(lifeline.name, contentWidth, contentWidth, true)) {
-            names.add(new SceneText(headWidth / 2, baseline, line, true, TextAnchor.MIDDLE,
-                measurer.width(line, true), color, font));
+        for (String line : wrapper.wrap(lifeline.name, width, width, true)) {
+            names.add(new SceneText(centerX, baseline, line, true, TextAnchor.MIDDLE, measurer.width(line, true),
+                colors.name, font));
             baseline += measurer.lineHeight();
         }
         return names;
     }
 
     /** The colon and the type as two texts on one line, so that the mark of a changed type covers the type only. */
-    private List<SceneText> typeTexts(LifelineModel_V001 lifeline, double headWidth, double baseline) {
-        String color = lifeline.isRemoved() ? VEILED_TEXT : null;
+    private List<SceneText> typeTexts(LifelineModel_V001 lifeline, double headWidth, double baseline,
+                                      LifelineColors colors) {
         double prefixWidth = measurer.width(TYPE_PREFIX, false);
         double typeWidth = measurer.width(lifeline.type, false);
         double left = (headWidth - prefixWidth - typeWidth) / 2;
         return List.of(
-            new SceneText(left, baseline, TYPE_PREFIX, false, TextAnchor.START, prefixWidth, color, font),
-            new SceneText(left + prefixWidth, baseline, lifeline.type, false, TextAnchor.START, typeWidth, color, font));
+            new SceneText(left, baseline, TYPE_PREFIX, false, TextAnchor.START, prefixWidth, colors.text, font),
+            new SceneText(left + prefixWidth, baseline, lifeline.type, false, TextAnchor.START, typeWidth, colors.text,
+                font));
     }
 
     private List<SceneRectangle> backgrounds(LifelineModel_V001 lifeline, List<SceneText> stereotypeTexts,
-                                             List<SceneText> names, List<SceneText> typeTexts) {
+                                             List<SceneText> names, List<SceneText> typeTexts,
+                                             SceneVectorImage iconElement) {
         if (lifeline.isRemoved()) {
             return highlighter.wholeHighlights(lifeline.change.changeSet, names);
         }
         List<SceneRectangle> marks = new ArrayList<>(StereotypeRow.backgrounds(highlighter,
             lifeline.stereotypeElementChange, lifeline.stereotypeChange, stereotypeTexts));
+        if (iconElement != null) {
+            marks.addAll(StereotypeRow.iconBackgrounds(palette, lifeline.stereotypeElementChange,
+                lifeline.stereotypeChange, iconElement));
+        }
         marks.addAll(highlighter.changeHighlights(lifeline.nameChange, lifeline.name, names));
         if (!typeTexts.isEmpty()) {
             marks.addAll(highlighter.changeHighlights(lifeline.typeChange, lifeline.type, List.of(typeTexts.get(1))));
@@ -167,14 +186,15 @@ final class LifelineHeadLayouter {
     }
 
     private List<AbstractSceneElement> strikes(LifelineModel_V001 lifeline, List<SceneText> stereotypeTexts,
-                                               List<SceneText> names) {
+                                               List<SceneText> names, SceneVectorImage iconElement) {
         if (lifeline.isRemoved()) {
             return new ArrayList<>(highlighter.strikes(names));
         }
-        return new ArrayList<>(StereotypeRow.strikes(highlighter, lifeline.stereotypeElementChange, stereotypeTexts));
-    }
-
-    private String veiledFill() {
-        return ColorMix.blend(HEAD_FILL, WHITE, VEIL_SHARE);
+        List<AbstractSceneElement> strikes = new ArrayList<>(
+            StereotypeRow.strikes(highlighter, lifeline.stereotypeElementChange, stereotypeTexts));
+        if (iconElement != null) {
+            strikes.addAll(StereotypeRow.iconStrikes(lifeline.stereotypeElementChange, iconElement));
+        }
+        return strikes;
     }
 }

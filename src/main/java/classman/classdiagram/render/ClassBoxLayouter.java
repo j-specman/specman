@@ -24,7 +24,6 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
-import classman.common.model.v001.StereotypeReference_V001;
 import classman.classdiagram.model.v001.TaggedValueModel_V001;
 
 import java.awt.geom.Rectangle2D;
@@ -39,10 +38,7 @@ import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.classdiagram.render.ClassDiagramStyle.MIN_BOX_WIDTH;
 import static classman.common.render.DiagramStyle.PADDING_X;
 import static classman.common.render.DiagramStyle.PADDING_Y;
-import static classman.common.render.DiagramStyle.HIGHLIGHT_MARGIN;
-import static classman.classdiagram.render.ClassDiagramStyle.STEREOTYPE_ICON_GAP;
-import static classman.common.render.DiagramStyle.STRIKE_COLOR;
-import static classman.common.render.DiagramStyle.STRIKE_WIDTH;
+import static classman.common.render.DiagramStyle.STEREOTYPE_ICON_GAP;
 import static classman.common.render.DiagramStyle.STROKE;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 import static classman.common.render.DiagramStyle.VEILED_STROKE;
@@ -240,11 +236,7 @@ public class ClassBoxLayouter {
     /** @return the icon of the configuration which the stereotype refers to, null if there is none. A reference to a
      * configuration which the host doesn't know gets an icon which says so. */
     private VectorImage iconOf(ClassModel_V001 model) {
-        if (!StereotypeReference_V001.isReference(model.stereotype)) {
-            return null;
-        }
-        StereotypeLook look = lookOf(model);
-        return look != null ? look.icon : ProblemIcon.get();
+        return StereotypeRow.iconOf(model.stereotype, lookOf(model));
     }
 
     /** Puts the icon in the height of the first line of the name, right of its longest line, so that it can be seen to
@@ -256,12 +248,7 @@ public class ClassBoxLayouter {
         if (icon == null) {
             return null;
         }
-        double nameRight = nameCenteringWidth / 2;
-        for (SceneText line : nameLines) {
-            nameRight = Math.max(nameRight, line.left() + line.width);
-        }
-        double x = nameRight + STEREOTYPE_ICON_GAP;
-        SceneVectorImage placed = new SceneVectorImage(x, nameTop, iconSize, iconSize, icon);
+        SceneVectorImage placed = StereotypeRow.iconRightOfName(icon, nameLines, nameCenteringWidth, nameTop, iconSize);
         elements.add(placed);
         return placed;
     }
@@ -273,18 +260,9 @@ public class ClassBoxLayouter {
         if (icon == null) {
             return;
         }
-        ChangeModel_V001 elementChange = model.stereotypeElementChange;
-        String changeSet = elementChange != null ? elementChange.changeSet
-            : model.stereotypeChange != null ? model.stereotypeChange.changeSet : null;
-        if (changeSet == null) {
-            return;
-        }
-        backgrounds.add(new SceneRectangle(icon.x - HIGHLIGHT_MARGIN, icon.y, icon.width + 2 * HIGHLIGHT_MARGIN,
-            icon.height, palette.strong(changeSet), null, STROKE_WIDTH).keepingVisible());
-        if (elementChange != null && elementChange.type == ChangeType_V001.REMOVED) {
-            double y = icon.y + icon.height / 2;
-            overlays.add(new SceneLine(icon.x - 1, y, icon.x + icon.width + 1, y, false, STRIKE_COLOR, STRIKE_WIDTH));
-        }
+        backgrounds.addAll(StereotypeRow.iconBackgrounds(palette, model.stereotypeElementChange,
+            model.stereotypeChange, icon));
+        overlays.addAll(StereotypeRow.iconStrikes(model.stereotypeElementChange, icon));
     }
 
     // ---- texts ----

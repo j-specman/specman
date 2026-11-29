@@ -2,6 +2,7 @@ package classman.classdiagram.render;
 
 import classman.common.render.Scene;
 import classman.common.render.AbstractSceneElement;
+import classman.common.render.ProblemIcon;
 import classman.common.render.SceneText;
 import classman.common.render.SceneVectorImage;
 import classman.common.render.TextAnchor;

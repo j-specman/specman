@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.DiagramStyle;
 import classman.common.render.StereotypeLook;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
@@ -67,7 +68,7 @@ class StereotypeIconLayoutTest {
     SceneVectorImage icon = all(scene, SceneVectorImage.class).get(0);
 
     assertTrue(second.y > first.y);
-    assertEquals(first.left() + first.width + ClassDiagramStyle.STEREOTYPE_ICON_GAP, icon.x, 0.01);
+    assertEquals(first.left() + first.width + DiagramStyle.STEREOTYPE_ICON_GAP, icon.x, 0.01);
     assertTrue(icon.y <= first.y && first.y <= icon.y + icon.height);
     assertTrue(icon.y + icon.height <= second.y - MEASURER.ascent() + 0.01);
   }

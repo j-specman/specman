@@ -7,6 +7,8 @@ public final class DiagramStyle {
     /** The space between the text of a box and its border. */
     public static final double PADDING_X = 6;
     public static final double PADDING_Y = 4;
+    /** The space between a name and the icon of its stereotype. */
+    public static final double STEREOTYPE_ICON_GAP = 4;
 
     /** Length and half width of the arrowhead at the end of a line. */
     public static final double ARROW_LENGTH = 12;
