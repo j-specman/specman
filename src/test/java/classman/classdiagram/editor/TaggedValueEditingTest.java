@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.DiagramCanvas;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;

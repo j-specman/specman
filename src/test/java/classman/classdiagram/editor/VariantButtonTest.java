@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorIcons;
+import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.RelationType_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,9 +26,9 @@ class VariantButtonTest {
 
   private VariantButton<RelationType_V001> button(String name) {
     return new VariantButton<>(texts, List.of(
-      new PaletteVariant<>("association", RelationType_V001.ASSOCIATION, EditorIcons.ASSOCIATION),
-      new PaletteVariant<>("aggregation", RelationType_V001.AGGREGATION, EditorIcons.AGGREGATION),
-      new PaletteVariant<>("composition", RelationType_V001.COMPOSITION, EditorIcons.COMPOSITION)), name, type -> { });
+      new PaletteVariant<>("association", RelationType_V001.ASSOCIATION, ClassEditorIcons.ASSOCIATION),
+      new PaletteVariant<>("aggregation", RelationType_V001.AGGREGATION, ClassEditorIcons.AGGREGATION),
+      new PaletteVariant<>("composition", RelationType_V001.COMPOSITION, ClassEditorIcons.COMPOSITION)), name, type -> { });
   }
 
   /** Nobody has chosen yet: the first kind. */

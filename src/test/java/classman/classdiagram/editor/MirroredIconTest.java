@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorIcons;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.Icon;
@@ -17,7 +18,7 @@ class MirroredIconTest {
    * give one, or the entry has no icon at all. */
   @Test
   void disabledIconIsMirroredToo() {
-    MirroredIcon icon = new MirroredIcon(EditorIcons.read(EditorIcons.COMPOSITION, 20));
+    MirroredIcon icon = new MirroredIcon(EditorIcons.read(ClassEditorIcons.COMPOSITION, 20));
 
     Icon disabled = icon.getDisabledIcon();
 

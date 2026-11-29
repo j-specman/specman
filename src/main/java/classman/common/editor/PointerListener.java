@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import java.awt.Cursor;
 import java.awt.geom.Point2D;

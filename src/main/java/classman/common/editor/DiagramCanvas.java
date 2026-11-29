@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
@@ -114,7 +114,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   }
 
   /** @return the point of the diagram which the given point of the canvas shows */
-  Point2D toDiagram(Point canvasPoint) {
+  public Point2D toDiagram(Point canvasPoint) {
     return new Point2D.Double(canvasPoint.x / zoom + originX, canvasPoint.y / zoom + originY);
   }
 
@@ -131,12 +131,12 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   }
 
   /** Zooms in to the next multiple of 10 percent. */
-  void zoomIn() {
+  public void zoomIn() {
     zoomTo((Math.floor(zoom * 10 + ZOOM_ROUNDING_TOLERANCE) + 1) / 10);
   }
 
   /** Zooms out to the previous multiple of 10 percent. */
-  void zoomOut() {
+  public void zoomOut() {
     zoomTo((Math.ceil(zoom * 10 - ZOOM_ROUNDING_TOLERANCE) - 1) / 10);
   }
 
@@ -249,7 +249,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
 
   /** @return how far, in pixels of the screen, the dashed rectangle of a place for a missing text reaches out of the
    * area of the text */
-  int placeholderMargin() { return PLACEHOLDER_GAP; }
+  public int placeholderMargin() { return PLACEHOLDER_GAP; }
 
   /** Small white circles outlined in the color of the selection, as large on the screen at every zoom. */
   private void paintHandles(Graphics2D g) {

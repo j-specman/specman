@@ -1,5 +1,9 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.DiagramCanvas;
+import classman.common.editor.EditorIcons;
+import classman.common.editor.EditorTexts;
+import classman.common.editor.WindowPlacement;
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;

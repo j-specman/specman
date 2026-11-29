@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorIcons;
+import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.EndType_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;
@@ -62,10 +64,10 @@ class LineEndContextMenu extends JPopupMenu {
 
   private static Icon iconOf(EndType_V001 type, RelationEnd_V001 end) {
     String path = switch (type) {
-      case NAVIGABLE -> EditorIcons.NAVIGABLE;
-      case ASSOCIATION -> EditorIcons.ASSOCIATION;
-      case COMPOSITION -> EditorIcons.COMPOSITION;
-      case AGGREGATION -> EditorIcons.AGGREGATION;
+      case NAVIGABLE -> ClassEditorIcons.NAVIGABLE;
+      case ASSOCIATION -> ClassEditorIcons.ASSOCIATION;
+      case COMPOSITION -> ClassEditorIcons.COMPOSITION;
+      case AGGREGATION -> ClassEditorIcons.AGGREGATION;
     };
     Icon icon = EditorIcons.read(path, TYPE_ICON_SIZE);
     boolean isOnOtherSide = type.isDiamond() ? end == RelationEnd_V001.TO

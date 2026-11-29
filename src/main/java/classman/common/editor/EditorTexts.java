@@ -1,11 +1,11 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import java.util.Locale;
 import java.util.ResourceBundle;
 
 /** The texts of the editor, in the language the host asks for. */
 public class EditorTexts {
-  private static final String BUNDLE = "classman.classdiagram.editor.messages";
+  private static final String BUNDLE = "classman.common.editor.messages";
 
   private final ResourceBundle bundle;
 

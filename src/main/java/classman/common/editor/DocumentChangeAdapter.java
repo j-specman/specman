@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;

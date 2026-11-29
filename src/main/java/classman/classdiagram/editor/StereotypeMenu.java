@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.ClassModel_V001;
 
 import javax.swing.ButtonGroup;

@@ -1,5 +1,8 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorTexts;
+import classman.common.editor.ElementIds;
+import classman.common.editor.SelectionMarks;
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;

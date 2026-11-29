@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.Compartment_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import org.junit.jupiter.api.Test;

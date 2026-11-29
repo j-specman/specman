@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorTexts;
 import classman.classdiagram.render.SceneTextArea;
 
 import javax.swing.JCheckBoxMenuItem;

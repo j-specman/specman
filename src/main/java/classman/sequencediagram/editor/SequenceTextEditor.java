@@ -1,8 +1,8 @@
 package classman.sequencediagram.editor;
 
-import classman.classdiagram.editor.DiagramCanvas;
-import classman.classdiagram.editor.DocumentChangeAdapter;
-import classman.classdiagram.editor.FocusLostAdapter;
+import classman.common.editor.DiagramCanvas;
+import classman.common.editor.DocumentChangeAdapter;
+import classman.common.editor.FocusLostAdapter;
 import classman.common.render.DiagramFonts;
 import classman.common.render.TextFont;
 import classman.sequencediagram.render.MessageArea;

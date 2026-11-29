@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.EditorIcons;
+import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 
@@ -80,16 +82,16 @@ class EditorPalette extends JToolBar {
 
     addClassButton(classDropped);
     addRelationButton("variantAssociation", relationToolToggled, relationTypeChosen,
-      new PaletteVariant<>("association", RelationType_V001.ASSOCIATION, EditorIcons.ASSOCIATION),
-      new PaletteVariant<>("aggregation", RelationType_V001.AGGREGATION, EditorIcons.AGGREGATION),
-      new PaletteVariant<>("composition", RelationType_V001.COMPOSITION, EditorIcons.COMPOSITION));
+      new PaletteVariant<>("association", RelationType_V001.ASSOCIATION, ClassEditorIcons.ASSOCIATION),
+      new PaletteVariant<>("aggregation", RelationType_V001.AGGREGATION, ClassEditorIcons.AGGREGATION),
+      new PaletteVariant<>("composition", RelationType_V001.COMPOSITION, ClassEditorIcons.COMPOSITION));
     addRelationButton("variantInheritance", relationToolToggled, relationTypeChosen,
-      new PaletteVariant<>("extends", RelationType_V001.EXTENDS, EditorIcons.EXTENDS),
-      new PaletteVariant<>("implements", RelationType_V001.IMPLEMENTS, EditorIcons.IMPLEMENTS));
-    addDragButton("note", EditorIcons.NOTE, noteDropped);
-    addToolButton("anchor", EditorIcons.ANCHOR, anchorToolButton, anchorToolToggled);
-    addToolButton("assocclass", EditorIcons.ASSOC_CLASS, assocClassToolButton, assocClassToolToggled);
-    addToolButton("dependency", EditorIcons.DEPENDENCY, dependencyToolButton, dependencyToolToggled);
+      new PaletteVariant<>("extends", RelationType_V001.EXTENDS, ClassEditorIcons.EXTENDS),
+      new PaletteVariant<>("implements", RelationType_V001.IMPLEMENTS, ClassEditorIcons.IMPLEMENTS));
+    addDragButton("note", ClassEditorIcons.NOTE, noteDropped);
+    addToolButton("anchor", ClassEditorIcons.ANCHOR, anchorToolButton, anchorToolToggled);
+    addToolButton("assocclass", ClassEditorIcons.ASSOC_CLASS, assocClassToolButton, assocClassToolToggled);
+    addToolButton("dependency", ClassEditorIcons.DEPENDENCY, dependencyToolButton, dependencyToolToggled);
     addSeparator();
     addToolButton("formatpainter", EditorIcons.FORMAT_PAINTER, formatPainterButton, formatPainterToggled);
     formatPainterButton.setEnabled(false);
@@ -118,9 +120,9 @@ class EditorPalette extends JToolBar {
 
   private void addClassButton(BiConsumer<ClassKind_V001, Point> dropped) {
     VariantButton<ClassKind_V001> button = new VariantButton<>(texts, List.of(
-      new PaletteVariant<>("class", ClassKind_V001.CLASS, EditorIcons.CLASS),
-      new PaletteVariant<>("interface", ClassKind_V001.INTERFACE, EditorIcons.INTERFACE),
-      new PaletteVariant<>("enum", ClassKind_V001.ENUM, EditorIcons.ENUM)), "variantClass", kind -> { });
+      new PaletteVariant<>("class", ClassKind_V001.CLASS, ClassEditorIcons.CLASS),
+      new PaletteVariant<>("interface", ClassKind_V001.INTERFACE, ClassEditorIcons.INTERFACE),
+      new PaletteVariant<>("enum", ClassKind_V001.ENUM, ClassEditorIcons.ENUM)), "variantClass", kind -> { });
     PaletteDragAdapter dragAdapter = new PaletteDragAdapter(button::currentLabel,
       () -> EditorIcons.read(button.currentIconPath(), EditorIcons.SIZE),
       screenPoint -> dropped.accept(button.currentValue(), screenPoint), dragSourcePressed);

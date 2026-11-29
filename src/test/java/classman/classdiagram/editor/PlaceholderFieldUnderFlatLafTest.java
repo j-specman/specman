@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.DiagramCanvas;
 import classman.classdiagram.render.SceneTextArea;
 import classman.classdiagram.render.TextKind;
 import com.formdev.flatlaf.FlatLightLaf;

@@ -1,7 +1,7 @@
 package classman.sequencediagram.editor;
 
-import classman.classdiagram.editor.ElementIds;
-import classman.classdiagram.editor.SelectionMarks;
+import classman.common.editor.ElementIds;
+import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.render.Scene;

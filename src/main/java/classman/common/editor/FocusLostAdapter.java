@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;

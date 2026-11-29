@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.DiagramCanvas;
+import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.render.TextKind;
