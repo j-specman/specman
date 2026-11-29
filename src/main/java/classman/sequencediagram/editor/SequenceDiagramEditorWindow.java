@@ -2,19 +2,17 @@ package classman.sequencediagram.editor;
 
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.EditorIcons;
+import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.WindowPlacement;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 
-import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JScrollPane;
-import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 
 /** The window in which a sequence diagram is edited. It is modal: While it is open the rest of the application can't
@@ -53,12 +51,10 @@ public class SequenceDiagramEditorWindow extends JDialog {
 
     pack();
     setSize(Math.max(MIN_WIDTH, getWidth()), Math.max(MIN_HEIGHT, getHeight()));
-    getRootPane().registerKeyboardAction(e -> escape(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
-      JComponent.WHEN_IN_FOCUSED_WINDOW);
-    bindKey(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK, editing::undo);
-    bindKey(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK, editing::redo);
-    bindKey(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK, editing::redo);
-    bindKey(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
+    EditorKeys keys = new EditorKeys(getRootPane(), textEditor::isEditing, this::showDiagram);
+    keys.bindEscape(this::escape);
+    keys.bindUndoRedo(editing);
+    keys.bind(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
     WindowPlacement.placeNear(this, owner, scrollPane);
   }
 
@@ -96,16 +92,5 @@ public class SequenceDiagramEditorWindow extends JDialog {
   /** Lets the user type the text of the message which has just been drawn, at once. */
   private void typeTextOfNewMessage() {
     textEditor.start(editing.pendingMessageArea(), true);
-  }
-
-  /** Runs the operation on the key and shows the diagram as it is afterwards. While a text is typed, the keys belong to
-   * the text field. */
-  private void bindKey(int keyCode, int modifiers, Runnable operation) {
-    getRootPane().registerKeyboardAction(e -> {
-      if (!textEditor.isEditing()) {
-        operation.run();
-        showDiagram();
-      }
-    }, KeyStroke.getKeyStroke(keyCode, modifiers), JComponent.WHEN_IN_FOCUSED_WINDOW);
   }
 }

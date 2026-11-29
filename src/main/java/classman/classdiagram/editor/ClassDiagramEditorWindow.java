@@ -2,6 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.EditorIcons;
+import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.WindowPlacement;
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
@@ -15,13 +16,11 @@ import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.common.render.SceneBitmap;
 import classman.classdiagram.render.SceneTextArea;
 
-import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JViewport;
-import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -80,15 +79,13 @@ public class ClassDiagramEditorWindow extends JDialog {
 
     pack();
     setSize(Math.max(MIN_WIDTH, getWidth()), Math.max(MIN_HEIGHT, getHeight()));
-    getRootPane().registerKeyboardAction(e -> escape(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
-      JComponent.WHEN_IN_FOCUSED_WINDOW);
-    bindKey(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK, editing::undo);
-    bindKey(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK, editing::redo);
-    bindKey(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
-    bindKey(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK, editing::selectAllBoxes);
-    bindKey(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK, editing::redo);
-    bindKey(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
-    bindKey(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
+    EditorKeys keys = new EditorKeys(getRootPane(), textEditor::isEditing, this::showDiagram);
+    keys.bindEscape(this::escape);
+    keys.bindUndoRedo(editing);
+    keys.bind(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
+    keys.bind(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK, editing::selectAllBoxes);
+    keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
+    keys.bind(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
     WindowPlacement.placeNear(this, owner, scrollPane);
   }
 
@@ -121,17 +118,6 @@ public class ClassDiagramEditorWindow extends JDialog {
       editing.isAnchorToolArmed(), editing.isAssocClassToolArmed(), editing.isDependencyToolArmed(),
       editing.isFormatPainterArmed(), editing.canPickUpFormat());
     canvas.refreshCursor();
-  }
-
-  /** Runs the operation on the key and shows the diagram as it is afterwards. While a name is typed, the keys belong
-   * to the text field. */
-  private void bindKey(int keyCode, int modifiers, Runnable operation) {
-    getRootPane().registerKeyboardAction(e -> {
-      if (!textEditor.isEditing()) {
-        operation.run();
-        showDiagram();
-      }
-    }, KeyStroke.getKeyStroke(keyCode, modifiers), JComponent.WHEN_IN_FOCUSED_WINDOW);
   }
 
   private void showContextMenu(Point2D at) {

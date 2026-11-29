@@ -1,5 +1,6 @@
 package classman.sequencediagram.editor;
 
+import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.ElementIds;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
@@ -31,13 +32,12 @@ import java.util.Set;
 /** The operations of the sequence diagram editor on the diagram, without any window. Each operation writes the new
  * source and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the
  * sources which this editing reported itself, so they never reach back to what happened before the editor was opened. */
-public class SequenceDiagramEditing {
+public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagramParseException> {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final SequenceEditorHost host;
   private final SequenceDiagramSerializer_V001 serializer = new SequenceDiagramSerializer_V001();
   private SequenceDiagramModel_V001 model;
   private SequenceDiagramLayout layout;
-  private String source;
   private LifelineModel_V001 selected;
   private MessageModel_V001 selectedMessage;
   private final ElementIds ids = new ElementIds(new SecureRandom());
@@ -48,20 +48,19 @@ public class SequenceDiagramEditing {
   private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
   private MessageModel_V001 pendingMessage;
   private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
-  private int undoableSteps;
-  private int redoableSteps;
 
   /** @throws SequenceDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to a lifeline which it doesn't have */
   public SequenceDiagramEditing(String source, SequenceEditorHost host) throws SequenceDiagramParseException {
+    super(host);
     this.host = host;
-    load(source);
+    open(source);
   }
 
-  private void load(String newSource) throws SequenceDiagramParseException {
+  @Override
+  protected void load(String newSource) throws SequenceDiagramParseException {
     model = new SequenceDiagramParser_V001().parse(newSource);
     layout = host.renderer().laidOut(model);
-    source = newSource;
     selected = null;
     selectedMessage = null;
     drag = null;
@@ -71,46 +70,11 @@ public class SequenceDiagramEditing {
     lifelinesGivenId.clear();
   }
 
-  public String source() { return source; }
-
   /** @return the name which the diagram has in its source, null if it has none. The editor doesn't change it. */
   public String diagramName() { return model.name; }
 
   /** @return the picture of the diagram as it is now */
   public Scene scene() { return layout.scene; }
-
-  public boolean canUndo() { return undoableSteps > 0; }
-
-  public boolean canRedo() { return redoableSteps > 0; }
-
-  /** Takes back the last operation, if there is one of this editing. */
-  public void undo() {
-    if (canUndo()) {
-      host.undo();
-      undoableSteps--;
-      redoableSteps++;
-      reloadFromHost();
-    }
-  }
-
-  /** Does again the operation which was taken back last, if nothing was done since. */
-  public void redo() {
-    if (canRedo()) {
-      host.redo();
-      redoableSteps--;
-      undoableSteps++;
-      reloadFromHost();
-    }
-  }
-
-  private void reloadFromHost() {
-    try {
-      load(host.source());
-    }
-    catch (SequenceDiagramParseException e) {
-      throw new IllegalStateException("The host holds a source which the editor wrote and can't read", e);
-    }
-  }
 
   /** Selects the lifeline whose head is at the point of the diagram, or whose line is at most the tolerance away, or
    * else the message whose text is there or whose arrow is at most the tolerance away, or nothing if there is none.
@@ -382,11 +346,6 @@ public class SequenceDiagramEditing {
   private void publish() {
     String newSource = serializer.serialize(model);
     layout = host.renderer().laidOut(model);
-    if (!newSource.equals(source)) {
-      undoableSteps++;
-      redoableSteps = 0;
-    }
-    source = newSource;
-    host.sourceChanged(source);
+    report(newSource);
   }
 }

@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementIds;
 import classman.common.editor.SelectionMarks;
@@ -63,7 +64,7 @@ import java.util.function.BiFunction;
 /** The operations of the diagram editor on the diagram, without any window. Each operation writes the new source
  * and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the sources
  * which this editing reported itself, so they never reach back to what happened before the editor was opened. */
-public class DiagramEditing {
+public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseException> {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final ClassEditorHost host;
   private final EditorTexts texts;
@@ -78,7 +79,6 @@ public class DiagramEditing {
   private TaggedValueEditing taggedValueEditing;
   private PendingStereotype pendingStereotype;
   private AbstractBoxModel_V001 pendingBox;
-  private String source;
   private ClassDiagramScene scene;
   private AbstractDiagramElementModel_V001 selected;
   private AbstractMemberModel_V001 selectedMember;
@@ -91,18 +91,18 @@ public class DiagramEditing {
   private Tool armedTool = Tool.NONE;
   private final FormatPainter formatPainter = new FormatPainter();
   private RelationType_V001 armedRelationType = RelationType_V001.ASSOCIATION;
-  private int undoableSteps;
-  private int redoableSteps;
 
   /** @throws ClassDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
   public DiagramEditing(String source, ClassEditorHost host) throws ClassDiagramParseException {
+    super(host);
     this.host = host;
     this.texts = new EditorTexts(host.locale());
-    load(source);
+    open(source);
   }
 
-  private void load(String newSource) throws ClassDiagramParseException {
+  @Override
+  protected void load(String newSource) throws ClassDiagramParseException {
     model = new ClassDiagramParser_V001().parse(newSource);
     memberEditings.put(Compartment_V001.ATTRIBUTES, new AttributeEditing(model));
     memberEditings.put(Compartment_V001.METHODS, new MethodEditing(model));
@@ -110,15 +110,12 @@ public class DiagramEditing {
     pendingStereotype = new PendingStereotype();
     pendingBox = null;
     scene = host.renderer().layout(model);
-    source = newSource;
     select(null);
     band = null;
     drag = null;
     drawing = null;
     armedTool = Tool.NONE;
   }
-
-  public String source() { return source; }
 
   /** @return the name which the diagram has in its source, null if it has none. The editor doesn't change it. */
   public String diagramName() { return model.name; }
@@ -140,39 +137,6 @@ public class DiagramEditing {
 
   /** @return the picture of the diagram as it is now, without any mark of the editing, for what leaves the editor */
   public ClassDiagramScene plainScene() { return scene; }
-
-  public boolean canUndo() { return undoableSteps > 0; }
-
-  public boolean canRedo() { return redoableSteps > 0; }
-
-  /** Takes back the last operation, if there is one of this editing. */
-  public void undo() {
-    if (canUndo()) {
-      host.undo();
-      undoableSteps--;
-      redoableSteps++;
-      reloadFromHost();
-    }
-  }
-
-  /** Does again the operation which was taken back last, if nothing was done since. */
-  public void redo() {
-    if (canRedo()) {
-      host.redo();
-      redoableSteps--;
-      undoableSteps++;
-      reloadFromHost();
-    }
-  }
-
-  private void reloadFromHost() {
-    try {
-      load(host.source());
-    }
-    catch (ClassDiagramParseException e) {
-      throw new IllegalStateException("The host holds a source which the editor wrote and can't read", e);
-    }
-  }
 
   /** Selects the box at the point of the diagram, or else the relation whose line is at most the tolerance away, or
    * nothing if there is none. A box wins over a line, so that a click near the border of a box selects the box. The
@@ -1795,12 +1759,7 @@ public class DiagramEditing {
       group.retain(this::isDrawn);
       selectBoxes(group.members());
     }
-    if (!newSource.equals(source)) {
-      undoableSteps++;
-      redoableSteps = 0;
-    }
-    source = newSource;
-    host.sourceChanged(source);
+    report(newSource);
   }
 
   /** Boxes, dashed lines and dependencies which hang on hidden attributes only are not in the picture, so they can't
