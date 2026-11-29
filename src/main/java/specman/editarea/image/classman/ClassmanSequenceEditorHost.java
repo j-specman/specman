@@ -1,7 +1,7 @@
 package specman.editarea.image.classman;
 
-import classman.sequence.editor.SequenceEditorHost;
-import classman.sequence.render.SequenceDiagramRenderer;
+import classman.sequencediagram.editor.SequenceEditorHost;
+import classman.sequencediagram.render.SequenceDiagramRenderer;
 
 /** What the Classman sequence diagram editor gets from Specman: it reports its source to the edit area, which records
  * it as an undoable edit. */

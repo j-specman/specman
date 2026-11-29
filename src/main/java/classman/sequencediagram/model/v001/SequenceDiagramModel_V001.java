@@ -1,0 +1,40 @@
+package classman.sequencediagram.model.v001;
+
+import classman.model.v001.TextChangeModel_V001;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Model of a sequence diagram as written in a sequencediagram source. The elements keep their source order. */
+public class SequenceDiagramModel_V001 {
+    /** Null for a diagram without a name. */
+    public String name;
+    /** Null if no change set changed the name. */
+    public TextChangeModel_V001 nameChange;
+    /** 8 hex characters without parentheses, null for a diagram without an ID. */
+    public String id;
+    public final List<AbstractSequenceElementModel_V001> elements = new ArrayList<>();
+
+    public SequenceDiagramModel_V001(String name) {
+        this.name = name;
+    }
+
+    public List<LifelineModel_V001> lifelines() {
+        return elementsOfType(LifelineModel_V001.class);
+    }
+
+    /** The messages and returns in the order of the source, which is the order in time. */
+    public List<MessageModel_V001> messages() {
+        return elementsOfType(MessageModel_V001.class);
+    }
+
+    private <T extends AbstractSequenceElementModel_V001> List<T> elementsOfType(Class<T> type) {
+        List<T> result = new ArrayList<>();
+        for (AbstractSequenceElementModel_V001 element : elements) {
+            if (type.isInstance(element)) {
+                result.add(type.cast(element));
+            }
+        }
+        return result;
+    }
+}

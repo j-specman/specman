@@ -4,9 +4,9 @@ import classman.model.v001.ClassDiagramModel_V001;
 import classman.model.v001.io.ClassDiagramParseException;
 import classman.model.v001.io.ClassDiagramParser_V001;
 import classman.model.v001.io.DiagramForm_V001;
-import classman.sequence.model.v001.SequenceDiagramModel_V001;
-import classman.sequence.model.v001.io.SequenceDiagramParseException;
-import classman.sequence.model.v001.io.SequenceDiagramParser_V001;
+import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import specman.editarea.image.SourceValidator;
 
 import static specman.i18n.Messages.i18n;

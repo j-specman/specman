@@ -1,0 +1,143 @@
+package classman.sequencediagram.model.v001.io;
+
+import classman.model.v001.ChangeModel_V001;
+import classman.model.v001.ChangeType_V001;
+import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.io.SyntaxErrorCollector;
+import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
+import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.model.v001.MessageKind_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.BackupTextContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ChangeMarkContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.DiagramNameContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ElementContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NameContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SequenceDiagramContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TextChangeContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.WordOrStringContext;
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.CommonTokenStream;
+import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.tree.TerminalNode;
+
+import static classman.model.v001.io.SourceText_V001.idText;
+import static classman.model.v001.io.SourceText_V001.unquote;
+
+/** Reads the text of a sequence diagram, see SequenceDiagram_V001.g4, into the model. */
+public class SequenceDiagramParser_V001 {
+
+    /** @throws SequenceDiagramParseException if the content has a syntax error. */
+    public SequenceDiagramModel_V001 parse(String content) throws SequenceDiagramParseException {
+        SyntaxErrorCollector errors = new SyntaxErrorCollector();
+        SequenceDiagram_V001Lexer lexer = new SequenceDiagram_V001Lexer(CharStreams.fromString(content));
+        lexer.removeErrorListeners();
+        lexer.addErrorListener(errors);
+        SequenceDiagram_V001Parser parser = new SequenceDiagram_V001Parser(new CommonTokenStream(lexer));
+        parser.removeErrorListeners();
+        parser.addErrorListener(errors);
+        SequenceDiagramContext tree = parser.sequenceDiagram();
+        if (errors.hasError()) {
+            throw new SequenceDiagramParseException(errors.firstError());
+        }
+        return buildDiagram(tree);
+    }
+
+    private SequenceDiagramModel_V001 buildDiagram(SequenceDiagramContext tree) throws SequenceDiagramParseException {
+        DiagramNameContext name = tree.diagramName();
+        SequenceDiagramModel_V001 model = new SequenceDiagramModel_V001(name == null ? null : text(name));
+        model.nameChange = textChange(tree.nameChange);
+        model.id = idText(tree.diagramId);
+        for (ElementContext element : tree.element()) {
+            model.elements.add(buildElement(element));
+        }
+        return model;
+    }
+
+    private AbstractSequenceElementModel_V001 buildElement(ElementContext element)
+            throws SequenceDiagramParseException {
+        if (element.lifeline() != null) {
+            return buildLifeline(element.lifeline());
+        }
+        return buildMessage(element.message());
+    }
+
+    private LifelineModel_V001 buildLifeline(LifelineContext ctx) throws SequenceDiagramParseException {
+        LifelineModel_V001 model = new LifelineModel_V001(text(ctx.name()));
+        model.nameChange = textChange(ctx.nameChange);
+        model.id = idText(ctx.lifelineId);
+        model.change = change(ctx.lifelineMark);
+        if (ctx.position() != null) {
+            model.x = Integer.valueOf(ctx.position().NUMBER().getText());
+        }
+        if (ctx.lifelineType() != null) {
+            model.type = text(ctx.lifelineType().wordOrString());
+            model.typeChange = textChange(ctx.lifelineType().typeChange);
+            if (ctx.lifelineType().typeReference() != null) {
+                model.typeId = idText(ctx.lifelineType().typeReference().ELEMENT_ID().getSymbol());
+            }
+        }
+        return model;
+    }
+
+    private MessageModel_V001 buildMessage(MessageContext ctx) throws SequenceDiagramParseException {
+        MessageKind_V001 kind = ctx.kind.getType() == SequenceDiagram_V001Lexer.RETURN
+            ? MessageKind_V001.RETURN : MessageKind_V001.MESSAGE;
+        MessageModel_V001 model = new MessageModel_V001(kind, ctx.from.getText(), ctx.to.getText());
+        model.id = id(ctx.ELEMENT_ID());
+        model.change = change(ctx.changeMark());
+        model.text = ctx.text == null ? null : unquote(ctx.text.getText());
+        model.textChange = textChange(ctx.textChange());
+        return model;
+    }
+
+    // ---- small parts ----
+
+    private ChangeModel_V001 change(ChangeMarkContext changeMark) throws SequenceDiagramParseException {
+        if (changeMark == null) {
+            return null;
+        }
+        String typeWord = changeMark.changeType.getText();
+        ChangeType_V001 type = ChangeType_V001.fromKeyword(typeWord);
+        if (type == null) {
+            Token start = changeMark.changeType.getStart();
+            throw new SequenceDiagramParseException("line " + start.getLine() + ":" + start.getCharPositionInLine()
+                + " Unknown change type " + typeWord + ", expected added or removed.");
+        }
+        return new ChangeModel_V001(type, text(changeMark.changeSet));
+    }
+
+    private String id(TerminalNode elementId) {
+        return elementId == null ? null : idText(elementId.getSymbol());
+    }
+
+    private TextChangeModel_V001 textChange(TextChangeContext textChange) {
+        if (textChange == null) {
+            return null;
+        }
+        String backup = textChange.backup == null ? null : backupText(textChange.backup);
+        return new TextChangeModel_V001(text(textChange.changeSet), backup);
+    }
+
+    private String backupText(BackupTextContext backup) {
+        return backup.wordOrString() != null ? text(backup.wordOrString()) : backup.getText();
+    }
+
+    private String text(NameContext name) {
+        return name.QUOTED_STRING() != null ? unquote(name.QUOTED_STRING().getText()) : name.getText();
+    }
+
+    private String text(DiagramNameContext name) {
+        return name.QUOTED_STRING() != null ? unquote(name.QUOTED_STRING().getText()) : name.getText();
+    }
+
+    private String text(WordOrStringContext wordOrString) {
+        return wordOrString.word() != null ? wordOrString.word().getText()
+            : unquote(wordOrString.QUOTED_STRING().getText());
+    }
+}

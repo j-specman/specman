@@ -1,0 +1,82 @@
+package classman.sequencediagram.render;
+
+import classman.render.Scene;
+import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
+
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.util.List;
+
+/** A laid out sequence diagram: the scene, and where its lifelines are, for whoever has to find them with the mouse. */
+public class SequenceDiagramLayout {
+    public final Scene scene;
+    /** The lifelines in the order of the source, which is the order they are drawn. */
+    public final List<LifelineArea> lifelineAreas;
+    /** The messages in the order of the source, which is the order in time. */
+    public final List<MessageArea> messageAreas;
+
+    public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas) {
+        this.scene = scene;
+        this.lifelineAreas = List.copyOf(lifelineAreas);
+        this.messageAreas = List.copyOf(messageAreas);
+    }
+
+    /** @return where the lifeline is, null if it is not a lifeline of this layout */
+    public LifelineArea areaOf(LifelineModel_V001 lifeline) {
+        for (LifelineArea area : lifelineAreas) {
+            if (area.lifeline == lifeline) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return true if the head of the lifeline is closer to the head of another lifeline of this layout than
+     * {@link SequenceStyle#MIN_HEAD_DISTANCE}, which also holds for heads which overlap. Heads which are just that far
+     * apart are fine. */
+    public boolean isTooCloseToAnother(LifelineModel_V001 lifeline) {
+        Rectangle2D.Double head = areaOf(lifeline).head;
+        double room = SequenceStyle.MIN_HEAD_DISTANCE;
+        Rectangle2D.Double withRoom = new Rectangle2D.Double(head.x - room, head.y - room, head.width + 2 * room,
+            head.height + 2 * room);
+        for (LifelineArea other : lifelineAreas) {
+            if (other.lifeline != lifeline && other.head.intersects(withRoom)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** @return where the message is, null if it is not a message of this layout */
+    public MessageArea areaOf(MessageModel_V001 message) {
+        for (MessageArea area : messageAreas) {
+            if (area.message == message) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return the message whose text is at the point, or whose arrow is at most the tolerance away from it, the latest
+     * one if there are several, null if there is none */
+    public MessageArea messageAreaAt(Point2D point, double tolerance) {
+        for (int i = messageAreas.size() - 1; i >= 0; i--) {
+            if (messageAreas.get(i).contains(point, tolerance)) {
+                return messageAreas.get(i);
+            }
+        }
+        return null;
+    }
+
+    /** @return the lifeline whose head contains the point, or whose line is at most the tolerance away from it, the one
+     * drawn on top if there are several, null if there is none */
+    public LifelineArea areaAt(Point2D point, double tolerance) {
+        for (int i = lifelineAreas.size() - 1; i >= 0; i--) {
+            if (lifelineAreas.get(i).contains(point, tolerance)) {
+                return lifelineAreas.get(i);
+            }
+        }
+        return null;
+    }
+}

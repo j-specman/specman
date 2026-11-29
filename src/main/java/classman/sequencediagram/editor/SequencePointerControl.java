@@ -1,0 +1,106 @@
+package classman.sequencediagram.editor;
+
+import classman.editor.PointerListener;
+import classman.sequencediagram.render.MessageArea;
+
+import java.awt.Cursor;
+import java.awt.geom.Point2D;
+import java.util.function.Consumer;
+import java.util.function.DoubleUnaryOperator;
+
+/** What the mouse does in the sequence diagram editor: a press selects the lifeline below it, dragging moves it
+ * sideways. While the tool for messages is armed, a press on a lifeline starts a message, which is drawn by dragging to
+ * another lifeline. Distances which the user judges on the screen are given in pixels and turned into units of the
+ * diagram, so they feel the same at every zoom. */
+class SequencePointerControl implements PointerListener {
+  static final double HIT_PIXELS = 4;
+
+  private final SequenceDiagramEditing editing;
+  private final Runnable showDiagram;
+  private final Runnable messageDrawn;
+  private final Consumer<MessageArea> editMessage;
+  private final DoubleUnaryOperator toDiagramLength;
+
+  /** @param showDiagram shows the diagram and the selection as the editing has them now
+   * @param messageDrawn is run when the user has drawn a message from one lifeline to another, so that it can ask for
+   * its text (which is typed at once)
+   * @param editMessage lets the user change the text of a message
+   * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
+  SequencePointerControl(SequenceDiagramEditing editing, Runnable showDiagram, Runnable messageDrawn,
+                         Consumer<MessageArea> editMessage,
+                         DoubleUnaryOperator toDiagramLength) {
+    this.editing = editing;
+    this.showDiagram = showDiagram;
+    this.messageDrawn = messageDrawn;
+    this.editMessage = editMessage;
+    this.toDiagramLength = toDiagramLength;
+  }
+
+  /** The cursor is a cross while the tool for messages is armed. */
+  @Override
+  public Cursor cursorAt(Point2D at) {
+    return Cursor.getPredefinedCursor(editing.isMessageToolArmed() ? Cursor.CROSSHAIR_CURSOR : Cursor.DEFAULT_CURSOR);
+  }
+
+  /** A press selects what is below it. Dragging moves the selected lifeline. While the tool for messages is armed, a
+   * press on a lifeline starts a message instead, and nothing is selected. */
+  @Override
+  public void pressed(Point2D at) {
+    double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
+    if (editing.isMessageToolArmed()) {
+      editing.startDrawing(at, tolerance);
+    }
+    else {
+      editing.selectAt(at, tolerance);
+      editing.startDrag(at);
+    }
+    showDiagram.run();
+  }
+
+  /** There is only one lifeline selected at a time, so Ctrl makes no difference. */
+  @Override
+  public void pressedWithCtrl(Point2D at) {
+    pressed(at);
+  }
+
+  @Override
+  public void dragged(Point2D at) {
+    editing.dragTo(at);
+    showDiagram.run();
+  }
+
+  @Override
+  public void released(Point2D at) {
+    editing.endDrag();
+    showDiagram.run();
+    if (editing.hasPendingMessage()) {
+      messageDrawn.run();
+    }
+  }
+
+  /** A double click on the text of a message, or on its arrow, lets the user change the text. Anywhere else it only
+   * selects, and nothing happens while the tool is armed. */
+  @Override
+  public void doubleClicked(Point2D at) {
+    if (editing.isMessageToolArmed()) {
+      return;
+    }
+    double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
+    MessageArea message = editing.editableMessageAt(at, tolerance);
+    if (message != null) {
+      editMessage.accept(message);
+      return;
+    }
+    editing.selectAt(at, tolerance);
+    showDiagram.run();
+  }
+
+  /** There is no context menu yet. */
+  @Override
+  public void contextMenuRequested(Point2D at) {
+    if (!editing.isMessageToolArmed()) {
+      editing.selectAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
+      showDiagram.run();
+    }
+  }
+}
