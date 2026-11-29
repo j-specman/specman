@@ -118,13 +118,13 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     return new Point2D.Double(canvasPoint.x / zoom + originX, canvasPoint.y / zoom + originY);
   }
 
-  double zoom() { return zoom; }
+  public double zoom() { return zoom; }
 
   /** @return the length in the diagram which covers the given number of pixels of the screen */
   public double toDiagramLength(double pixels) { return pixels / zoom; }
 
   /** @return the area of the canvas which shows the given area of the diagram */
-  Rectangle toCanvas(Rectangle2D diagramArea) {
+  public Rectangle toCanvas(Rectangle2D diagramArea) {
     return new Rectangle((int) Math.round((diagramArea.getX() - originX) * zoom),
       (int) Math.round((diagramArea.getY() - originY) * zoom),
       (int) Math.round(diagramArea.getWidth() * zoom), (int) Math.round(diagramArea.getHeight() * zoom));

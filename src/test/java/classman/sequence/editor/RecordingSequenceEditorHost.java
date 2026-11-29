@@ -9,6 +9,8 @@ import java.util.Locale;
 
 /** A host with a simple history of the sources the editor reported, like the history of Specman. */
 class RecordingSequenceEditorHost implements SequenceEditorHost {
+  /** The change set the editor writes the marks of, null if changes are not tracked. */
+  String trackedChangeSet;
   /** The first one is the source the editor was opened with. */
   final List<String> history = new ArrayList<>();
   private int current;
@@ -49,6 +51,11 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
   @Override
   public SequenceDiagramRenderer renderer() {
     return new SequenceDiagramRenderer(ChangeColors.NONE, "Can't be drawn");
+  }
+
+  @Override
+  public String trackedChangeSet() {
+    return trackedChangeSet;
   }
 
   @Override

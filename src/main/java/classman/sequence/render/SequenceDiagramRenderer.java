@@ -2,6 +2,7 @@ package classman.sequence.render;
 
 import classman.render.AwtTextMeasurer;
 import classman.render.ChangeColors;
+import classman.render.ChangePalette;
 import classman.render.ProblemScene;
 import classman.render.Scene;
 import classman.sequence.model.v001.SequenceDiagramModel_V001;
@@ -35,7 +36,12 @@ public final class SequenceDiagramRenderer {
     return laidOut(model).scene;
   }
 
-  /** @return the scene of the diagram and where its lifelines are, for the editor
+  /** @return the pale variant of the color of the change set as #rrggbb, for backgrounds */
+  public String paleColorOf(String changeSet) {
+    return new ChangePalette(changeColors).pale(changeSet);
+  }
+
+  /** @return the scene of the diagram and where its lifelines and messages are, for the editor
    * @throws IllegalArgumentException if the model refers to a lifeline which it doesn't have */
   public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
     return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors).laidOut(model);

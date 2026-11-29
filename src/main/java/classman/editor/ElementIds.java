@@ -6,14 +6,14 @@ import java.util.Random;
 import java.util.Set;
 
 /** Makes up the IDs of new diagram elements, see {@link ElementId_V001}. */
-class ElementIds {
+public class ElementIds {
   private final Random random;
 
-  ElementIds(Random random) {
+  public ElementIds(Random random) {
     this.random = random;
   }
 
-  String newIdNotIn(Set<String> taken) {
+  public String newIdNotIn(Set<String> taken) {
     String id;
     do {
       id = ElementId_V001.random(random);

@@ -2,6 +2,7 @@ package classman.sequence.render;
 
 import classman.render.Scene;
 import classman.sequence.model.v001.LifelineModel_V001;
+import classman.sequence.model.v001.MessageModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -12,10 +13,13 @@ public class SequenceDiagramLayout {
     public final Scene scene;
     /** The lifelines in the order of the source, which is the order they are drawn. */
     public final List<LifelineArea> lifelineAreas;
+    /** The messages in the order of the source, which is the order in time. */
+    public final List<MessageArea> messageAreas;
 
-    public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas) {
+    public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
+        this.messageAreas = List.copyOf(messageAreas);
     }
 
     /** @return where the lifeline is, null if it is not a lifeline of this layout */
@@ -42,6 +46,27 @@ public class SequenceDiagramLayout {
             }
         }
         return false;
+    }
+
+    /** @return where the message is, null if it is not a message of this layout */
+    public MessageArea areaOf(MessageModel_V001 message) {
+        for (MessageArea area : messageAreas) {
+            if (area.message == message) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return the message whose text is at the point, or whose arrow is at most the tolerance away from it, the latest
+     * one if there are several, null if there is none */
+    public MessageArea messageAreaAt(Point2D point, double tolerance) {
+        for (int i = messageAreas.size() - 1; i >= 0; i--) {
+            if (messageAreas.get(i).contains(point, tolerance)) {
+                return messageAreas.get(i);
+            }
+        }
+        return null;
     }
 
     /** @return the lifeline whose head contains the point, or whose line is at most the tolerance away from it, the one

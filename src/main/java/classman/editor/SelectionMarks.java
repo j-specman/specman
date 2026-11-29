@@ -50,4 +50,9 @@ public class SelectionMarks {
   public static SelectionMarks framing(List<Rectangle2D> frames) {
     return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, null, null, null, null);
   }
+
+  /** The marks of a form of diagram while a connection is drawn: the frames of what it would end at, and the line. */
+  public static SelectionMarks drawing(List<Rectangle2D> frames, Line2D connectionLine) {
+    return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, connectionLine, null, null, null);
+  }
 }

@@ -19,6 +19,7 @@ import java.util.List;
 
 import static classman.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.render.DiagramStyle.STROKE_WIDTH;
+import static classman.sequence.render.SequenceStyle.EMPTY_TEXT_WIDTH;
 import static classman.sequence.render.SequenceStyle.TEXT_ARROW_GAP;
 
 /** Lays out a message or a return: the arrow between two lifelines with its text above it. A return is dashed. */
@@ -50,17 +51,27 @@ final class MessageLayouter {
         elements.add(Arrowheads.open(end, directionIntoLine, color));
         elements.addAll(texts);
         elements.addAll(markLayouter.overlay(message, texts, new Point2D.Double((fromX + toX) / 2, arrowY)));
-        return new MessageLayout(elements, arrowY, boundsOf(texts, fromX, toX, arrowY));
+        Rectangle2D.Double textArea = textAreaOf(texts, (fromX + toX) / 2, top);
+        return new MessageLayout(elements, arrowY, boundsOf(texts, textArea, fromX, toX, arrowY), textArea);
     }
 
-    private Rectangle2D.Double boundsOf(List<SceneText> texts, double fromX, double toX, double arrowY) {
+    /** The area which the text covers, or where it would stand if there is none: as wide as a short text, centered. */
+    private Rectangle2D.Double textAreaOf(List<SceneText> texts, double middle, double top) {
+        Rectangle2D.Double area = null;
+        for (SceneText text : texts) {
+            area = BoxGeometry.union(area, new Rectangle2D.Double(text.left(), text.y - measurer.ascent(), text.width,
+                measurer.lineHeight()));
+        }
+        return area != null ? area
+            : new Rectangle2D.Double(middle - EMPTY_TEXT_WIDTH / 2, top, EMPTY_TEXT_WIDTH, measurer.lineHeight());
+    }
+
+    /** The area of the arrow, and of the text if there is one: the place for a missing text is no part of the picture. */
+    private Rectangle2D.Double boundsOf(List<SceneText> texts, Rectangle2D.Double textArea, double fromX, double toX,
+                                        double arrowY) {
         Rectangle2D.Double bounds = new Rectangle2D.Double(Math.min(fromX, toX), arrowY - ARROW_HALF_WIDTH,
             Math.abs(toX - fromX), 2 * ARROW_HALF_WIDTH);
-        for (SceneText text : texts) {
-            bounds = BoxGeometry.union(bounds, new Rectangle2D.Double(text.left(), text.y - measurer.ascent(),
-                text.width, measurer.lineHeight()));
-        }
-        return bounds;
+        return texts.isEmpty() ? bounds : BoxGeometry.union(bounds, textArea);
     }
 
     private List<String> linesOf(MessageModel_V001 message) {

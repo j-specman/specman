@@ -10,10 +10,14 @@ final class MessageLayout {
     final List<AbstractSceneElement> elements;
     final double arrowY;
     final Rectangle2D.Double bounds;
+    /** The area of the text, or where it would stand if the message has none. */
+    final Rectangle2D.Double textArea;
 
-    MessageLayout(List<AbstractSceneElement> elements, double arrowY, Rectangle2D.Double bounds) {
+    MessageLayout(List<AbstractSceneElement> elements, double arrowY, Rectangle2D.Double bounds,
+                  Rectangle2D.Double textArea) {
         this.elements = elements;
         this.arrowY = arrowY;
         this.bounds = bounds;
+        this.textArea = textArea;
     }
 }

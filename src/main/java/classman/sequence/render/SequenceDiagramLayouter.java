@@ -64,13 +64,16 @@ public class SequenceDiagramLayouter {
         double headsBottom = heads.values().stream().mapToDouble(head -> head.height).max().orElse(0);
 
         List<AbstractSceneElement> messageElements = new ArrayList<>();
+        List<MessageArea> messageAreas = new ArrayList<>();
         Rectangle2D.Double covered = headsArea(heads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
         double lastArrowY = headsBottom;
         for (MessageModel_V001 message : model.messages()) {
             checkNoSelfCall(message);
-            MessageLayout layout = messageLayouter.layout(message, centerOf(message.fromId, centers),
-                centerOf(message.toId, centers), top);
+            double fromX = centerOf(message.fromId, centers);
+            double toX = centerOf(message.toId, centers);
+            MessageLayout layout = messageLayouter.layout(message, fromX, toX, top);
+            messageAreas.add(new MessageArea(message, layout.textArea, fromX, toX, layout.arrowY));
             messageElements.addAll(layout.elements);
             covered = BoxGeometry.union(covered, layout.bounds);
             top = layout.arrowY + MESSAGE_GAP;
@@ -84,11 +87,11 @@ public class SequenceDiagramLayouter {
         }
         elements.addAll(messageElements);
         if (covered == null) {
-            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of());
+            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of());
         }
         covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
-            areas(heads, lefts, lifelineBottom));
+            areas(heads, lefts, lifelineBottom), messageAreas);
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, BoxLayout> heads,

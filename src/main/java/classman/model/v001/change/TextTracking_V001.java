@@ -11,13 +11,13 @@ import java.util.Objects;
  * is the text from before this change. The empty text removes an optional text, which then stays as the empty text
  * with its mark.
  */
-final class TextTracking_V001 {
+public final class TextTracking_V001 {
 
     private TextTracking_V001() {
     }
 
     /** Gives the text the new content, with the mark of the change set if there is one and the text can carry it. */
-    static void set(TextSlot_V001 slot, String newText, String changeSet, boolean markable) {
+    public static void set(TextSlot_V001 slot, String newText, String changeSet, boolean markable) {
         if (changeSet == null) {
             plain(slot, newText);
         }

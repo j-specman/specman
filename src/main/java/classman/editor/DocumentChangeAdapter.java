@@ -4,10 +4,10 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 /** Runs something after every change of a document. */
-class DocumentChangeAdapter implements DocumentListener {
+public class DocumentChangeAdapter implements DocumentListener {
   private final Runnable changed;
 
-  DocumentChangeAdapter(Runnable changed) {
+  public DocumentChangeAdapter(Runnable changed) {
     this.changed = changed;
   }
 

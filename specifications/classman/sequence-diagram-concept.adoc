@@ -2,7 +2,7 @@
 
 # Sequence Diagram: Concept of the Spike
 
-*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, steps 1 to 4a committed, step 4c built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
+*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, steps 1 to 4a and 4c committed, step 4b built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
 
 ## Goal
 A second diagram form next to the class diagram, fragmentary, to learn where the seams between diagram forms lie. It is no full feature, but built so that it can be extended into one.
@@ -62,7 +62,7 @@ Each step ends with a stop, the work is reviewed line by line before the next on
 |1 |Grammar, model classes, parser, serializer; round-trip test, grammar test, two error cases. |built, committed
 |2 |Layouter producing the existing `Scene` (painter and SVG writer are probably generic); find out which facade `DiagramRenderer` needs per form; render to PNG headless to check by eye. Split in 2a: lifelines and messages and 2b: change marks. |built, committed
 |3 |Read-only display in Specman. Dispatch by the first word of the source: `image type=classman` stays, no Specman grammar change. Find where the image edit areas branch per form. |built, committed
-|4 |Minimal editor, in small steps: 4a select and move a lifeline (changes `at(x)`), 4c window and wiring in Specman (moved up, so that 4a can be tried by hand), 4b add a message, 4d findings. Forces the split of `DiagramEditing` into a generic core and the class-specific part. The spike ends here. |4a committed, 4c built, in review
+|4 |Minimal editor, in small steps: 4a select and move a lifeline (changes `at(x)`), 4c window and wiring in Specman (moved up, so that 4a can be tried by hand), 4b add a message, 4d findings. Forces the split of `DiagramEditing` into a generic core and the class-specific part. The spike ends here. |4a and 4c committed, 4b built, in review
 |===
 
 ## Findings: Seams between Diagram Forms
@@ -139,6 +139,17 @@ Step 4c (window and wiring in Specman, moved before 4b so that moving can be tri
 * *Specman side:* `ClassmanAreaHost` is the base class of both host adapters. It holds what every form gets from the edit area: `sourceChanged`, `source`, `undo`, `redo`, `locale`. `ClassmanEditorHost` and `ClassmanSequenceEditorHost` only add what is form specific (the renderer, and for the class diagram the change sets and stereotype configurations). The two host interfaces are still two, each with the neutral methods repeated, and one base class in Specman implements them for both: this is the shape of the base class which is to be split off.
 * *Texts:* The title of the window has a key of its own (`window.title.sequence`) in the editor bundles.
 * *Not there yet:* palette, zoom buttons (Ctrl+wheel zooms), context menu, text editing, deleting. The cursor is always the arrow.
+
+
+Step 4b (add a message) is built.
+
+* *Tool:* `SequencePalette` (a vertical tool bar with a toggle button for *Message* and one for *Return*) arms the tool. With it armed, a press on a lifeline (head, or at most 4 pixels from its line) starts a `MessageDrawing`: a line from the lifeline to the mouse, and a frame around the lifeline it would end at. Releasing on another lifeline makes the pending message; releasing on empty ground or on the starting lifeline adds nothing (a message from a lifeline to itself isn't supported yet). The cursor is a cross while the tool is armed.
+* *Text, typed at once:* When the message has been drawn, a text field lies over the place for its text (centered above the arrow) and has the focus, like the text of a new class in the class editor (`SequenceTextEditor`; Return or leaving the field accepts, Esc cancels, Ctrl+Return or Shift+Return make a line break). Until the text is typed the message is *pending*: it is in the model and in the picture, but not reported to the host (`hasPendingMessage`, `pendingMessageArea`, `completeMessage(text)`, `cancelPendingMessage`). An empty text, Esc, or leaving the field empty drops the message again, with the IDs which its lifelines got for it, so the history gets no entry. Otherwise the message and its text are one undo step.
+* *Changing the text of a message:* A double click on the text of a message or on its arrow opens the same field (`editableMessageAt`, `setMessageText`). The empty text removes the text, the message stays. While changes are tracked, the new text carries `was(changeSet, "old text")`; the mark keeps the text from before the change set started and goes away if the text is set back; a message which a change set added has no mark for its text. This reuses `TextTracking_V001` and `TextSlot_V001` of the class diagram, which became public, through the small `MessageTextChanger_V001` (the counterpart of `ElementTextChanger_V001`). Accepting and rejecting such marks is not built for sequence diagrams.
+* *Layout result:* `SequenceDiagramLayout` has a `MessageArea` for each message now (text area or the place of a missing text, 80 units wide; the x of both lifelines; the y of the arrow), with the hit test for a double click.
+* *Where it goes:* The message is added at the end of the source, so at the end of time. The place where the mouse is released doesn't matter yet; inserting between two messages by the y of the release is the obvious next step (it needs the y of the arrows in the layout result).
+* *IDs and marks:* The message gets a random ID. A lifeline without an ID gets one when a message is drawn at it, in the same undo step, because messages refer to their lifelines by ID. While changes are tracked, the message is marked `change(added, <change set>)`. The tool is put away after each message.
+* *Made public for the second form:* `ElementIds` (random IDs which aren't taken), `SelectionMarks.drawing(frames, line)`, `DocumentChangeAdapter`, `FocusLostAdapter`, `DiagramCanvas.zoom` and `toCanvas`. `trackedChangeSet()` is part of `SequenceEditorHost` now, and `ClassmanAreaHost` implements it for both Specman adapters; it moved out of `ClassmanEditorHost`. That is one more method of the neutral part of the host.
 
 ## Not Part of the Spike
 * The extraction of the common grammar core (after the spike).

@@ -7,7 +7,6 @@ import specman.metatag.generic.config.MetaTagConfig;
 
 import java.util.List;
 
-import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 
 /** What the Classman class diagram editor gets from Specman: it reports its source to the edit area, which records it
@@ -21,11 +20,6 @@ public class ClassmanEditorHost extends ClassmanAreaHost implements EditorHost {
   @Override
   public DiagramRenderer renderer() {
     return ClassmanRenderer.renderer();
-  }
-
-  @Override
-  public String trackedChangeSet() {
-    return editor().aenderungenVerfolgen() ? changeset().name : null;
   }
 
   @Override

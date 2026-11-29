@@ -24,6 +24,9 @@ public interface SequenceEditorHost {
   /** @return the renderer which knows the colors of the host's change sets and the words of its language */
   SequenceDiagramRenderer renderer();
 
+  /** @return the name of the change set whose marks the editor writes, null if the host doesn't track changes */
+  String trackedChangeSet();
+
   /** @return the language of the editor's texts */
   Locale locale();
 }
