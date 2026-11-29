@@ -66,6 +66,9 @@ public class SequenceDiagramSerializer_V001 {
         if (lifeline.x != null) {
             out.append(" at(").append(lifeline.x).append(')');
         }
+        if (lifeline.width != null) {
+            out.append(" width=").append(lifeline.width);
+        }
         if (lifeline.type != null) {
             out.append(" : ").append(word(lifeline.type));
             appendTextChange(out, lifeline.typeChange);

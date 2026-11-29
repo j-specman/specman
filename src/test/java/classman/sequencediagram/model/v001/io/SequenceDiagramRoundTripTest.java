@@ -53,6 +53,23 @@ class SequenceDiagramRoundTripTest {
     assertEquals(source, roundTrip(source));
   }
 
+  /** The width is written behind the position and before the type, and read again. */
+  @Test
+  void lifelineWidthKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A at(100) width=120 : Person }");
+
+    assertTrue(written.contains("    lifeline A at(100) width=120 : Person\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
+  /** A lifeline can be named width: the name is quoted, a type of that name isn't. */
+  @Test
+  void widthAsName() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"width\" : width }");
+
+    assertTrue(written.contains("    lifeline \"width\" : width\n"), written);
+  }
+
   /** The first line is the JSON envelope comment with the version and the model type. */
   @Test
   void envelopeComment() throws SequenceDiagramParseException {

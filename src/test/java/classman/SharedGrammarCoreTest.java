@@ -22,9 +22,10 @@ class SharedGrammarCoreTest {
 
   /** Rules and tokens which a form takes over unchanged, if it has them. */
   private static final List<String> SHARED = List.of(
-    "diagramName", "name", "wordOrString", "changeMark", "textChange", "backupText", "bareMultiplicity",
+    "diagramName", "name", "wordOrString", "changeMark", "textChange", "backupText", "bareMultiplicity", "widthSpec",
     "ELEMENT_ID", "HEX_ID", "NUMBER", "NAME", "QUOTED_STRING", "WS", "LINE_COMMENT", "HEX",
-    "WAS", "CHANGE", "AT", "ARROW", "DOTDOT", "STAR", "COMMA", "COLON", "LPAREN", "RPAREN", "LBRACE", "RBRACE");
+    "WAS", "CHANGE", "AT", "WIDTH", "ARROW", "DOTDOT", "STAR", "COMMA", "COLON", "EQUALS", "LPAREN", "RPAREN", "LBRACE",
+    "RBRACE");
 
   /** Same name, same body in every grammar which has it. */
   @Test

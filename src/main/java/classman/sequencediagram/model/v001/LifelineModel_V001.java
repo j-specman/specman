@@ -10,6 +10,8 @@ public class LifelineModel_V001 extends AbstractElementModel_V001 {
     public TextChangeModel_V001 nameChange;
     /** The horizontal position of the middle of the lifeline, null if the layout places it right of the previous one. */
     public Integer x;
+    /** The width of the head, null if the texts decide. */
+    public Integer width;
     /** Free text, null if the lifeline has no type. A removed type is the empty string with the mark. */
     public String type;
     /** Null if no change set changed the type. Only for a lifeline which has a type text. */

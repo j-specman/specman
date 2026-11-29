@@ -48,6 +48,17 @@ class SequenceDiagramParserTest {
     assertEquals("yellow", backend.change.changeSet);
   }
 
+  /** The width of a lifeline head stands behind the position and before the type, and is null without it. */
+  @Test
+  void lifelineWidth() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse(
+      "sequencediagram { lifeline A at(100) width=120 : Person lifeline B at(300) }");
+
+    assertEquals(120, diagram.lifelines().get(0).width);
+    assertEquals("Person", diagram.lifelines().get(0).type);
+    assertNull(diagram.lifelines().get(1).width);
+  }
+
   /** The fields of the messages: kind, ends, text and the mark of a changed text. */
   @Test
   void messageFields() throws Exception {

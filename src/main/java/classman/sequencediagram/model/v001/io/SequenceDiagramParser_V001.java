@@ -75,6 +75,9 @@ public class SequenceDiagramParser_V001 {
         if (ctx.position() != null) {
             model.x = Integer.valueOf(ctx.position().NUMBER().getText());
         }
+        if (ctx.widthSpec() != null) {
+            model.width = Integer.valueOf(ctx.widthSpec().NUMBER().getText());
+        }
         if (ctx.lifelineType() != null) {
             model.type = text(ctx.lifelineType().wordOrString());
             model.typeChange = textChange(ctx.lifelineType().typeChange);

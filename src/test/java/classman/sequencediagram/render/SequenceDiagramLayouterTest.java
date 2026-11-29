@@ -4,10 +4,12 @@ import classman.common.render.FixedTextMeasurer;
 import classman.common.render.Scene;
 import classman.common.render.SceneLine;
 import classman.common.render.ScenePolyline;
+import classman.common.render.SceneText;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
 
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,6 +52,44 @@ class SequenceDiagramLayouterTest {
 
     assertEquals(40, lifelineLines(scene).get(0).x1);
     assertEquals(180, lifelineLines(scene).get(1).x1);
+  }
+
+  private Rectangle2D headOf(String lifeline) throws SequenceDiagramParseException {
+    return layouter.laidOut(parser.parse("sequencediagram {\n" + lifeline + "\n}")).lifelineAreas.get(0).head;
+  }
+
+  /** A head with a width of its own has that width, also if it is wider or narrower than the texts would make it. */
+  @Test
+  void widthOfItsOwn() throws Exception {
+    assertEquals(200, headOf("lifeline A at(200) width=200").getWidth());
+    assertEquals(40, headOf("lifeline A at(200) width=40").getWidth());
+  }
+
+  /** A head isn't made narrower than the widest word of its name: Employee, 8 characters of 10, and the padding. */
+  @Test
+  void widthNotBelowLongestWord() throws Exception {
+    assertEquals(8 * 10 + 2 * SequenceDiagramStyle.HEAD_PADDING_X,
+      headOf("lifeline \"Employee Portal\" width=20").getWidth());
+  }
+
+  /** The name is wrapped at spaces where the width doesn't allow it in one line: the head is one line higher. */
+  @Test
+  void nameWrapped() throws Exception {
+    double oneLine = headOf("lifeline \"Employee Portal\"").getHeight();
+
+    assertEquals(oneLine + 20, headOf("lifeline \"Employee Portal\" width=130").getHeight());
+  }
+
+  /** The type is cut off where it doesn't fit, so it makes the head neither wider nor higher. */
+  @Test
+  void typeClipped() throws Exception {
+    String lifeline = "lifeline A width=100 : VeryLongTypeName";
+    Scene scene = layout(lifeline);
+
+    assertEquals(100, headOf(lifeline).getWidth());
+    assertEquals(headOf("lifeline A : Person").getHeight(), headOf(lifeline).getHeight());
+    assertTrue(scene.elements.stream().filter(SceneText.class::isInstance).map(SceneText.class::cast)
+      .noneMatch(text -> text.text.equals("VeryLongTypeName")));
   }
 
   /** The arrow of a message leads from the middle of one lifeline to the middle of the other, with the head at the end. */

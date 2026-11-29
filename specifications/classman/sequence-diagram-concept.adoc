@@ -170,3 +170,35 @@ Deleting is built.
 * The extraction of the common grammar core (after the spike).
 * What else the stand-alone model contains besides classes (open decision).
 * The stand-alone live model itself.
+
+## Completing the Form
+Branch `feature/sequence-diagramm`, started 2026-11-29 after the refactoring (common core, form register, editing base class, style split) was merged into master. The grammar `SequenceDiagram_V001.g4` is delivered with a release only when the form is complete.
+
+### Order
+. *Head of the lifeline:* width, actor lifelines, stereotypes. The stereotype pieces of the class diagram move to `classman.common` first, as a purely mechanical step of their own.
+. *Notes,* shared with the class diagram, see below.
+. Self calls and asynchronous messages.
+. Activations and the end of a lifeline.
+. Fragments (alt, opt, loop, par, ref), the biggest piece, because they enclose messages.
+. In between, whenever it fits: insert a new empty sequence diagram, copy and export from the editor window, insert a message at a y position, the vertical distances of the messages.
+
+Every step stops for the review, the design of a step is written down here before the code.
+
+### Width of a Lifeline Head
+* Spelled like with classes and notes: `width=120`, behind `at(x)`. Without it the head is as wide as its texts, as now.
+* *Built (format and display, 2026-11-29):* `LifelineModel_V001.width`, rule `widthSpec` (spelled like in the class grammar, `widthSpec`, `WIDTH` and `EQUALS` are on the list of `SharedGrammarCoreTest`). With a width of its own the head has exactly that width, the 80 as the least width doesn't apply then. The name is wrapped at spaces, the type is cut off like a stereotype of a class, so only the widest word of the name keeps the head from getting narrower. A head can therefore be higher than the others, the lifelines start at the bottom of their own head as before.
+* The editor gives the head handles on the left and the right side, like `BoxResize` of the class diagram: *the opposite side stays where it is*. Because `at(x)` is the middle of the lifeline, dragging a side moves `at(x)` by half of the change of the width. The head isn't made narrower than its widest word.
+* A lifeline which has been resized has a position afterwards, like a box in the class diagram (the other lifelines are frozen where they are, see `LifelinePositionFreezer`).
+* For an actor the width only wraps the text, the figure keeps its size (assumption of the design, not yet built).
+
+### Actor Lifelines
+* A second keyword, `actor Employee (11111111) at(40)`, like `class`, `interface` and `enum` in the class diagram, in the model a `LifelineKind_V001` (`LIFELINE`, `ACTOR`).
+* A stick figure with the name below it. Messages are not affected, they hang on the middle of the lifeline.
+
+### Stereotypes
+* For lifelines and actors, with the same rules as for classes: `<<Name>>` as a free text, `<<:name>>` as a reference to a meta tag configuration with label, icon and colors.
+* `StereotypeReference_V001`, `StereotypeResolver`, `StereotypeLook` and the menu of the editor are used by both forms, so they move to `classman.common`. The token `STEREOTYPE` becomes one more shared token of the grammars and goes on the list of `SharedGrammarCoreTest`.
+
+### Notes
+* The class diagram has notes already, and the sequence diagram needs them. What they have in common: the box with the folded corner, width, style, change marks, the text editing and the dashed line to what the note is about. What differs is the place: in a sequence diagram the vertical place follows from the order in the source, like with messages, and the horizontal place needs a rule (`at(x)`, or at a lifeline: left of, right of, over).
+* Design before code: where a note stands, what it can be attached to (lifeline, message), and which parts of `NoteModel_V001` and `NoteBoxLayouter` move to the common core.

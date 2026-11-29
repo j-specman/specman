@@ -14,7 +14,7 @@ grammar SequenceDiagram_V001;
 //
 // Elements, in the order of the source:
 //   lifeline Employee (11111111) at(40) : Person
-//   lifeline Portal (22222222) at(220) : "Time Portal" type(0a0b0c0d)
+//   lifeline Portal (22222222) at(220) width=140 : "Time Portal" type(0a0b0c0d)
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
 //   return 22222222 -> 11111111 "balance ok"
 //
@@ -22,6 +22,8 @@ grammar SequenceDiagram_V001;
 //   * The order of the messages and returns in the source is the time, from top to bottom.
 //   * at(x) is the horizontal position of the middle of a lifeline and gives their order and distance. A lifeline
 //     without it is placed right of the previous one with a default gap.
+//   * width=N is the width of the head of a lifeline. Without it the texts decide. The name is wrapped at spaces, the
+//     type is cut off where it doesn't fit, and the head is never narrower than the widest word of the name.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
@@ -60,7 +62,8 @@ element
 
 // Fixed order. The type is optional, its change mark and the reference to a class come behind its text.
 lifeline
-    : LIFELINE name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? lifelineType?
+    : LIFELINE name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? widthSpec?
+      lifelineType?
     ;
 
 lifelineType
@@ -73,6 +76,10 @@ typeReference
 
 position
     : AT LPAREN NUMBER RPAREN
+    ;
+
+widthSpec
+    : WIDTH EQUALS NUMBER
     ;
 
 // ------------------------------------------------------------ messages
@@ -124,7 +131,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | MESSAGE | RETURN | TYPE | AT
+    | SEQUENCEDIAGRAM | LIFELINE | MESSAGE | RETURN | TYPE | AT | WIDTH
     ;
 
 // ============================================================
@@ -139,13 +146,15 @@ TYPE         : 'type' ;
 WAS          : 'was' ;
 CHANGE       : 'change' ;
 AT           : 'at' ;
+WIDTH        : 'width' ;
 
 ARROW        : '->' ;
 DOTDOT       : '..' ;
 STAR         : '*' ;
 COMMA        : ',' ;
 COLON        : ':' ;
-LPAREN       : '(' ;
+EQUALS       : '=' ;
+LPAREN      : '(' ;
 RPAREN       : ')' ;
 LBRACE       : '{' ;
 RBRACE       : '}' ;
