@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
@@ -32,6 +33,11 @@ public class SequenceDiagramModel_V001 {
     /** The notes in the order of the source, which is the order of the stack of the notes without a place. */
     public List<SequenceNoteModel_V001> notes() {
         return elementsOfType(SequenceNoteModel_V001.class);
+    }
+
+    /** The anchor lines of the notes in the order of the source. */
+    public List<AnchorLineModel_V001> anchorLines() {
+        return elementsOfType(AnchorLineModel_V001.class);
     }
 
     private <T extends AbstractElementModel_V001> List<T> elementsOfType(Class<T> type) {

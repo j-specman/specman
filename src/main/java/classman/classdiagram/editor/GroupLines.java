@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 

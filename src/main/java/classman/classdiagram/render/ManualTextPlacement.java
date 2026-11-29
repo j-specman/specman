@@ -4,6 +4,7 @@ import classman.common.render.SceneText;
 import classman.common.render.TextAnchor;
 import classman.common.render.TextMeasurer;
 import classman.classdiagram.model.v001.TextPlaceModel_V001;
+import classman.common.render.PathGeometry;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;

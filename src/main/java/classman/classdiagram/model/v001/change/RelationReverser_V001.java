@@ -1,8 +1,8 @@
 package classman.classdiagram.model.v001.change;
 
-import classman.classdiagram.model.v001.AnchorModel_V001;
+import classman.common.model.v001.AnchorModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.classdiagram.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;

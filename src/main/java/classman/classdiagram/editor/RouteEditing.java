@@ -1,9 +1,9 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.render.AnchorGeometry;
+import classman.common.render.AnchorGeometry;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.AttachLineModel_V001;
-import classman.classdiagram.model.v001.AnchorModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;

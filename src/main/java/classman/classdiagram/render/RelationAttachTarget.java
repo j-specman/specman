@@ -1,6 +1,8 @@
 package classman.classdiagram.render;
 
-import classman.classdiagram.model.v001.AnchorModel_V001;
+import classman.common.model.v001.AnchorModel_V001;
+import classman.common.render.AttachTarget;
+import classman.common.render.PathGeometry;
 
 import java.awt.geom.Point2D;
 import java.util.List;

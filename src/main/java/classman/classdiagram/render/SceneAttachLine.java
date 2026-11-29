@@ -2,7 +2,7 @@ package classman.classdiagram.render;
 
 import classman.common.render.ScenePolyline;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
-import classman.classdiagram.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 
 import java.util.List;
 

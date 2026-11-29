@@ -1,4 +1,4 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
 import org.junit.jupiter.api.Test;
 

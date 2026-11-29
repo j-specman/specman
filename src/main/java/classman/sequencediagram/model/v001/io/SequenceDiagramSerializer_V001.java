@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -60,6 +61,8 @@ public class SequenceDiagramSerializer_V001 {
             appendMessage(out, message);
         } else if (element instanceof SequenceNoteModel_V001 note) {
             appendNote(out, note);
+        } else if (element instanceof AnchorLineModel_V001 line) {
+            appendAnchorLine(out, line);
         } else {
             throw new IllegalArgumentException("Unknown diagram element: " + element.getClass().getName());
         }
@@ -96,6 +99,13 @@ public class SequenceDiagramSerializer_V001 {
         out.append(' ').append(quoted(note.text));
         appendTextChange(out, note.textChange);
         out.append('\n');
+    }
+
+    private void appendAnchorLine(StringBuilder out, AnchorLineModel_V001 line) {
+        out.append(INDENT).append("anchor");
+        appendId(out, line.id);
+        appendChange(out, line.change);
+        out.append(' ').append(line.startId).append(" -- ").append(line.targetId).append('\n');
     }
 
     private void appendMessage(StringBuilder out, MessageModel_V001 message) {

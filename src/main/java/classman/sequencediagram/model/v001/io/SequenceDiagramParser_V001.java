@@ -6,6 +6,7 @@ import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
@@ -16,6 +17,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AnchorLineContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.BackupTextContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ChangeMarkContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.DiagramNameContext;
@@ -74,6 +76,9 @@ public class SequenceDiagramParser_V001 {
         }
         if (element.note() != null) {
             return buildNote(element.note());
+        }
+        if (element.anchorLine() != null) {
+            return buildAnchorLine(element.anchorLine());
         }
         return buildMessage(element.message());
     }
@@ -148,6 +153,13 @@ public class SequenceDiagramParser_V001 {
             model.width = Integer.valueOf(ctx.widthSpec().NUMBER().getText());
         }
         model.textChange = textChange(ctx.textChange());
+        return model;
+    }
+
+    private AnchorLineModel_V001 buildAnchorLine(AnchorLineContext ctx) throws SequenceDiagramParseException {
+        AnchorLineModel_V001 model = new AnchorLineModel_V001(ctx.noteRef.getText(), ctx.targetRef.getText());
+        model.id = id(ctx.ELEMENT_ID());
+        model.change = change(ctx.changeMark());
         return model;
     }
 

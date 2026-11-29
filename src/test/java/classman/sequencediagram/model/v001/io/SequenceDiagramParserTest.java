@@ -1,5 +1,6 @@
 package classman.sequencediagram.model.v001.io;
 
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
@@ -122,6 +123,31 @@ class SequenceDiagramParserTest {
   @Test
   void noteNeedsText() {
     assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { note at(1, 2) }"));
+  }
+
+  /** An anchor line names the note and its target by their IDs and has an optional ID and change mark. */
+  @Test
+  void anchorLineFields() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n"
+      + "  anchor (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222\n"
+      + "  anchor bbbbbbb1 -- aaaaaaa1\n}");
+
+    assertEquals(2, diagram.anchorLines().size());
+    AnchorLineModel_V001 marked = diagram.anchorLines().get(0);
+    assertEquals("cccccc01", marked.id);
+    assertEquals(ChangeType_V001.ADDED, marked.change.type);
+    assertEquals("bbbbbbb1", marked.startId);
+    assertEquals("22222222", marked.targetId);
+    AnchorLineModel_V001 plain = diagram.anchorLines().get(1);
+    assertNull(plain.id);
+    assertNull(plain.change);
+    assertEquals("aaaaaaa1", plain.targetId);
+  }
+
+  /** An anchor line without its target is no anchor line. */
+  @Test
+  void anchorLineNeedsBothEnds() {
+    assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { anchor bbbbbbb1 -- }"));
   }
 
   /** A stereotype which begins with a colon refers to a configuration and needs a valid name, like with a class. */

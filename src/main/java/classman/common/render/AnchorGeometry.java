@@ -1,13 +1,12 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
-import classman.classdiagram.model.v001.AnchorModel_V001;
-import classman.classdiagram.model.v001.Side_V001;
-import classman.common.render.BoxGeometry;
+import classman.common.model.v001.AnchorModel_V001;
+import classman.common.model.v001.Side_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
-/** Points on the sides of a box, where the ends of the lines of a class diagram are anchored. */
+/** Points on the sides of a box, where the ends of the lines of a diagram are anchored. */
 public final class AnchorGeometry {
 
     private AnchorGeometry() {

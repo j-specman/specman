@@ -1,8 +1,8 @@
 package classman.classdiagram.editor;
 
 import classman.common.editor.EditorTexts;
-import classman.classdiagram.model.v001.ElementStyleModel_V001;
-import classman.classdiagram.model.v001.StyleProperty_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.StyleProperty_V001;
 import classman.classdiagram.render.DiagramRenderer;
 import classman.common.render.Scene;
 

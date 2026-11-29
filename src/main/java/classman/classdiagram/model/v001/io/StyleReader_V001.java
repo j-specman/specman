@@ -3,9 +3,9 @@ package classman.classdiagram.model.v001.io;
 import classman.classdiagram.model.v001.ClassDiagram_V001Lexer;
 import classman.classdiagram.model.v001.ClassDiagram_V001Parser.StyleEntryContext;
 import classman.classdiagram.model.v001.ClassDiagram_V001Parser.StyleSpecContext;
-import classman.classdiagram.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.FontFamily_V001;
-import classman.classdiagram.model.v001.StyleProperty_V001;
+import classman.common.model.v001.StyleProperty_V001;
 import org.antlr.v4.runtime.Token;
 
 import java.util.Locale;

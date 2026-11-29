@@ -8,13 +8,15 @@ import classman.common.render.TextMeasurer;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
-import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.common.model.v001.PositionModel_V001;
+import classman.common.render.AttachLineLayouter;
+import classman.common.render.AttachLineMarkLayouter;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

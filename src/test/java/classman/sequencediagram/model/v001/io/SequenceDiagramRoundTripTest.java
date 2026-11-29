@@ -124,6 +124,27 @@ class SequenceDiagramRoundTripTest {
     assertTrue(written.contains("    lifeline \"note\" : note\n"), written);
   }
 
+  /** An anchor line keeps its ID, mark and both ends, and stands where it was between the other elements. */
+  @Test
+  void anchorLineKept() throws Exception {
+    String source = "sequencediagram { note (bbbbbbb1) \"x\" anchor (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222 "
+      + "anchor bbbbbbb1 -- aaaaaaa1 lifeline B }";
+    String written = roundTrip(source);
+
+    assertTrue(written.contains("    anchor (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222\n"
+      + "    anchor bbbbbbb1 -- aaaaaaa1\n    lifeline B\n"), written);
+    assertEquals(written, roundTrip(written));
+    assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
+  }
+
+  /** A lifeline named like the keyword anchor is quoted, a type of that name isn't. */
+  @Test
+  void anchorAsName() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"anchor\" : anchor }");
+
+    assertTrue(written.contains("    lifeline \"anchor\" : anchor\n"), written);
+  }
+
   /** The first line is the JSON envelope comment with the version and the model type. */
   @Test
   void envelopeComment() throws SequenceDiagramParseException {

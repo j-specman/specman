@@ -3,6 +3,7 @@ package classman.classdiagram.render;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.TextPlaceModel_V001;
+import classman.common.render.PathGeometry;
 
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;

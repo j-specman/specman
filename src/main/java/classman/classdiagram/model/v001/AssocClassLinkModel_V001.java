@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.AttachLineModel_V001;
+
 /**
  * Model of the dashed line from a class to the relation it is the association class of. It looks like an anchor line
  * but means something else: the class stays an ordinary class, the line makes it the association class of the

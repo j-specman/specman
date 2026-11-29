@@ -2,8 +2,8 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.TextPlaceModel_V001;
-import classman.classdiagram.render.PathGeometry;
-import classman.classdiagram.render.PathSpot;
+import classman.common.render.PathGeometry;
+import classman.common.render.PathSpot;
 import classman.classdiagram.render.TextKind;
 
 import java.awt.Dimension;

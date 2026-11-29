@@ -5,7 +5,8 @@ import classman.common.render.TextMeasurer;
 import classman.common.render.TextFont;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.classdiagram.model.v001.Side_V001;
+import classman.common.model.v001.Side_V001;
+import classman.common.render.PathGeometry;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

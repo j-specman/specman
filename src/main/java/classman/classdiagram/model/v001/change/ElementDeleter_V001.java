@@ -2,9 +2,9 @@ package classman.classdiagram.model.v001.change;
 
 import classman.common.model.v001.change.AbstractElementDeleter_V001;
 import classman.common.model.v001.change.ChangeResolution_V001;
-import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;

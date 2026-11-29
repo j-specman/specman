@@ -121,7 +121,7 @@ class CenterEndTest {
     assertTrue(editing.hasSelection(), "the anchor line is selected");
   }
 
-  private classman.classdiagram.model.v001.AnchorLineModel_V001 anchorLine() throws ClassDiagramParseException {
+  private classman.common.model.v001.AnchorLineModel_V001 anchorLine() throws ClassDiagramParseException {
     return new ClassDiagramParser_V001().parse(editing.source()).anchorLines().get(0);
   }
 

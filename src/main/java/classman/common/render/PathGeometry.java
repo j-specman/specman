@@ -1,11 +1,11 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Questions about the path of a relation. */
+/** Questions about the path of a relation or another line. */
 public final class PathGeometry {
 
     private PathGeometry() {

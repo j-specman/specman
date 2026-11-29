@@ -56,17 +56,17 @@ class SequencePointerControl implements PointerListener {
   }
 
   /** The cursor is a cross while the tool for messages is armed, and shows the change of the width at the left or right
-   * side of a head. */
+   * side of a head or a note. */
   @Override
   public Cursor cursorAt(Point2D at) {
     if (editing.isMessageToolArmed()) {
       return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
     }
-    LifelineEdge edge = editing.resizeEdgeAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
-    if (edge == null) {
+    ResizeSide side = editing.resizeSideAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
+    if (side == null) {
       return Cursor.getDefaultCursor();
     }
-    return Cursor.getPredefinedCursor(edge.side == ResizeSide.LEFT ? Cursor.W_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR);
+    return Cursor.getPredefinedCursor(side == ResizeSide.LEFT ? Cursor.W_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR);
   }
 
   /** A press selects what is below it. Dragging moves the selected lifeline, or changes the width of a head if the

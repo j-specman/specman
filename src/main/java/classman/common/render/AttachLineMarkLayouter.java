@@ -1,11 +1,6 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
-import classman.common.render.AbstractSceneElement;
-import classman.common.render.SceneLine;
-import classman.common.render.ScenePolyline;
-import classman.common.render.ChangePalette;
-import classman.common.render.DiagramStyle;
-import classman.classdiagram.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 
 import java.awt.geom.Point2D;

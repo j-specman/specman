@@ -1,8 +1,10 @@
 package classman.classdiagram.render;
 
 import classman.common.render.BoxGeometry;
-import classman.classdiagram.model.v001.AnchorModel_V001;
-import classman.classdiagram.model.v001.Side_V001;
+import classman.common.model.v001.AnchorModel_V001;
+import classman.common.model.v001.Side_V001;
+import classman.common.render.AnchorGeometry;
+import classman.common.render.AttachTarget;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

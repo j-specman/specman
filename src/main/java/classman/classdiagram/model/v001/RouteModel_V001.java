@@ -1,6 +1,7 @@
 package classman.classdiagram.model.v001;
 
 import classman.common.model.v001.PositionModel_V001;
+import classman.common.model.v001.AnchorModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;

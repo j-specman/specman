@@ -2,7 +2,7 @@ package classman.classdiagram.render;
 
 import classman.common.render.TextMeasurer;
 import classman.common.render.TextFont;
-import classman.classdiagram.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 
 import java.util.HashMap;
 import java.util.Map;

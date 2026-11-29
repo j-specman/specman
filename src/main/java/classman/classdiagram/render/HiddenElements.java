@@ -1,7 +1,7 @@
 package classman.classdiagram.render;
 
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;

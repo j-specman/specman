@@ -1,6 +1,9 @@
 package classman.classdiagram.model.v001;
 
 import classman.common.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.AttachLineModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;

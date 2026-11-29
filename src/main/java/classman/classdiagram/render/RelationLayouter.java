@@ -10,6 +10,7 @@ import classman.common.render.ChangePalette;
 import classman.common.render.DiagramStyle;
 import classman.common.render.TextFont;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
+import classman.common.render.PathGeometry;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

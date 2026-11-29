@@ -1,4 +1,4 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
 /** Where a point stands in relation to the path of a relation: along it and across it. */
 public final class PathSpot {

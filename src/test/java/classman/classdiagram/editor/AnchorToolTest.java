@@ -1,7 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.RelationType_V001;
-import classman.classdiagram.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;

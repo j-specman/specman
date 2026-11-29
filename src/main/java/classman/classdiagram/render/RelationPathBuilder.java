@@ -4,6 +4,7 @@ import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
+import classman.common.render.AttachTarget;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorTexts;
-import classman.classdiagram.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.EndType_V001;
 import classman.classdiagram.model.v001.RelationEnd_V001;
 

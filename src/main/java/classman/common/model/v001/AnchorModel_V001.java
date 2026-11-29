@@ -1,4 +1,4 @@
-package classman.classdiagram.model.v001;
+package classman.common.model.v001;
 
 /**
  * Where a route, or the dashed line of a note, starts or ends. Either on a side of the box with this ID, with a pixel

@@ -1,6 +1,8 @@
 package classman.classdiagram.model.v001;
 
 import classman.common.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
+import classman.common.model.v001.StyleProperty_V001;
 
 import java.util.Set;
 

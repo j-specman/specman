@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.classdiagram.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
@@ -124,7 +124,7 @@ class AnchorLineSelectionTest {
     control.released(along);
 
     assertEquals("33333333", anchorLine().start.classId);
-    assertEquals(classman.classdiagram.model.v001.Side_V001.TOP, anchorLine().start.side);
+    assertEquals(classman.common.model.v001.Side_V001.TOP, anchorLine().start.side);
     assertNull(anchorLine().end);
     assertEquals(1, host.reportedSources.size());
   }

@@ -182,12 +182,16 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   // ---- moving a lifeline ----
 
-  /** Starts to drag, from the point where the mouse was pressed: the selected note, or a side of a head, if the point is at most the
+  /** Starts to drag, from the point where the mouse was pressed: the selected note, or a side of it, or a side of a head, if the point is at most the
    * tolerance away from it, which makes that lifeline the selected one, else the selected lifeline, if there is one.
    * Nothing is dragged if the user only clicks. */
   public void startDrag(Point2D at, double tolerance) {
     if (selectedNote != null) {
-      drag = new NoteDrag(selectedNote, model.notes(), at, layout);
+      NotePositionFreezer freezer = new NotePositionFreezer(layout, model.notes());
+      NoteEdge noteEdge = noteEdgeAt(at, tolerance);
+      drag = noteEdge != null && noteEdge.note == selectedNote
+        ? new NoteResize(selectedNote, noteEdge.side, layout, minimumWidthOf(selectedNote), freezer)
+        : new NoteDrag(selectedNote, at, layout, freezer);
       return;
     }
     LifelineEdge edge = resizeEdgeAt(at, tolerance);
@@ -207,6 +211,36 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** Starts to drag the selected lifeline, if there is one, from the point where the mouse was pressed. */
   public void startDrag(Point2D at) {
     startDrag(at, DEFAULT_LINE_TOLERANCE);
+  }
+
+  /** @return the side of a note which the point is at, where dragging changes its width: at most the tolerance away
+   * from the left or right side, along the height of the note. The note which is drawn on top wins. Null if the point
+   * is at none. */
+  NoteEdge noteEdgeAt(Point2D point, double tolerance) {
+    List<NoteArea> areas = layout.noteAreas;
+    for (int i = areas.size() - 1; i >= 0; i--) {
+      Rectangle2D frame = areas.get(i).frame;
+      if (point.getY() < frame.getMinY() || point.getY() > frame.getMaxY()) {
+        continue;
+      }
+      double toLeft = Math.abs(point.getX() - frame.getMinX());
+      double toRight = Math.abs(point.getX() - frame.getMaxX());
+      if (Math.min(toLeft, toRight) <= tolerance) {
+        return new NoteEdge(areas.get(i).note, toLeft < toRight ? ResizeSide.LEFT : ResizeSide.RIGHT);
+      }
+    }
+    return null;
+  }
+
+  /** @return the side of a note or a head which the point is at, where dragging changes the width, null if it is at
+   * none */
+  ResizeSide resizeSideAt(Point2D point, double tolerance) {
+    NoteEdge noteEdge = noteEdgeAt(point, tolerance);
+    if (noteEdge != null) {
+      return noteEdge.side;
+    }
+    LifelineEdge edge = resizeEdgeAt(point, tolerance);
+    return edge != null ? edge.side : null;
   }
 
   /** @return the side of a head which the point is at, where dragging changes its width: at most the tolerance away
@@ -229,6 +263,15 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       }
     }
     return null;
+  }
+
+  /** @return the width below which the note can't be made: what the layout makes of it with the least width */
+  private double minimumWidthOf(SequenceNoteModel_V001 note) {
+    Integer widthBefore = note.width;
+    note.width = 1;
+    double minimum = host.renderer().laidOut(model).areaOf(note).frame.width;
+    note.width = widthBefore;
+    return minimum;
   }
 
   /** @return the width below which the head can't be made: what the layout makes of it with the least width */

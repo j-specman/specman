@@ -6,7 +6,7 @@ import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
-import classman.classdiagram.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.MethodModel_V001;
 import classman.classdiagram.model.v001.change.MethodLineFormat_V001;
 

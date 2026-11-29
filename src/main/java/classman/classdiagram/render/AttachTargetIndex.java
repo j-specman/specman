@@ -2,6 +2,7 @@ package classman.classdiagram.render;
 
 import java.util.HashMap;
 import java.util.Map;
+import classman.common.render.AttachTarget;
 
 /** The things notes can be attached to, found by their IDs. */
 public class AttachTargetIndex {

@@ -1,8 +1,8 @@
 package classman.classdiagram.model.v001.io;
 
-import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.AnchorLineModel_V001;
 import classman.classdiagram.model.v001.AssocClassLinkModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.AttributeModel_V001;
@@ -15,7 +15,7 @@ import classman.classdiagram.model.v001.ImplementsRelationModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.common.model.v001.TextChangeModel_V001;
-import classman.classdiagram.model.v001.Side_V001;
+import classman.common.model.v001.Side_V001;
 import classman.classdiagram.model.v001.Visibility_V001;
 import org.junit.jupiter.api.Test;
 

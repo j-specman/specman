@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.common.model.v001.PositionModel_V001;
-import classman.classdiagram.model.v001.Side_V001;
+import classman.common.model.v001.Side_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import org.junit.jupiter.api.Test;

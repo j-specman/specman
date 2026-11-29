@@ -3,7 +3,7 @@ package classman.classdiagram.editor;
 import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.Compartment_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
-import classman.classdiagram.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.FontFamily_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;

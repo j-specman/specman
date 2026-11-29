@@ -1,9 +1,6 @@
-package classman.classdiagram.render;
+package classman.common.render;
 
-import classman.common.render.BoxGeometry;
-import classman.common.render.ScenePolyline;
-import classman.common.render.DiagramStyle;
-import classman.classdiagram.model.v001.AnchorModel_V001;
+import classman.common.model.v001.AnchorModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

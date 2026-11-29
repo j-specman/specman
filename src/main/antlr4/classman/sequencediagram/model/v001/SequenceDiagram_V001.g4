@@ -20,6 +20,7 @@ grammar SequenceDiagram_V001;
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
 //   return 22222222 -> 11111111 "balance ok"
 //   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
+//   anchor (cccccc01) bbbbbbb1 -- 22222222
 //
 // Rules the renderer applies, not expressed in the grammar:
 //   * The order of the messages and returns in the source is the time, from top to bottom.
@@ -37,6 +38,10 @@ grammar SequenceDiagram_V001;
 //   * A note has its own place at(x, y), the top left corner in the pixels of the diagram, and does not take part in the
 //     time of the messages. A note without it is placed in a column right of everything else, the unplaced notes
 //     one below the other in source order. width=N and the text work as in a note of ClassDiagram_V001.g4.
+//   * A note is attached to what it is about by an anchor line, an element of its own like a message which names the
+//     note and the target by their IDs: anchor bbbbbbb1 -- 22222222. The target is a lifeline, a message or a
+//     return. The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
+//     (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222. Where the line ends is computed by the renderer.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
@@ -70,6 +75,7 @@ element
     : lifeline
     | message
     | note
+    | anchorLine
     ;
 
 // ------------------------------------------------------------ lifelines
@@ -128,6 +134,13 @@ notePosition
     : AT LPAREN NUMBER COMMA NUMBER RPAREN
     ;
 
+// ------------------------------------------------------------ anchor lines
+
+// The dashed line from a note to a lifeline, message or return, as in ClassDiagram_V001.g4 without the route.
+anchorLine
+    : ANCHOR ELEMENT_ID? changeMark? noteRef=HEX_ID LINE targetRef=HEX_ID
+    ;
+
 // ------------------------------------------------------------ marks and words
 
 changeMark
@@ -171,7 +184,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | NOTE | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | NOTE | ANCHOR | TYPE | AT | WIDTH
     ;
 
 // ============================================================
@@ -184,13 +197,15 @@ ACTOR        : 'actor' ;
 MESSAGE      : 'message' ;
 RETURN       : 'return' ;
 NOTE         : 'note' ;
-TYPE         : 'type' ;
+ANCHOR       : 'anchor' ;
+TYPE        : 'type' ;
 WAS          : 'was' ;
 CHANGE       : 'change' ;
 AT           : 'at' ;
 WIDTH        : 'width' ;
 
 ARROW        : '->' ;
+LINE         : '--' ;
 DOTDOT       : '..' ;
 STAR         : '*' ;
 COMMA        : ',' ;

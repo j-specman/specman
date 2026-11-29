@@ -1,13 +1,13 @@
 package classman.classdiagram.editor;
 
 import classman.common.editor.EditorTexts;
-import classman.classdiagram.model.v001.AbstractDiagramElementModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
-import classman.classdiagram.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.FontFamily_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
-import classman.classdiagram.model.v001.StyleProperty_V001;
+import classman.common.model.v001.StyleProperty_V001;
 import classman.common.render.DiagramFonts;
 import classman.classdiagram.render.DiagramRenderer;
 import classman.common.render.Scene;
