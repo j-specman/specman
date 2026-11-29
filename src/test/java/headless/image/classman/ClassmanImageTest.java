@@ -41,6 +41,15 @@ class ClassmanImageTest {
     }
     """;
   private static final String MESSAGE_KEY_REFUSED = "msg.classman.file.invalid";
+  private static final String VACATION = """
+    // {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
+    sequencediagram "Request vacation" {
+        lifeline Employee (11111111) : Person
+        lifeline Portal (22222222)
+        message 11111111 -> 22222222 "submit request"
+        return 22222222 -> 11111111 "confirmed"
+    }
+    """;
 
   /** Scenario: The user chooses a class diagram file with the image button. The diagram is added after the text and
    * rendered, and a single undo takes it out again. */
@@ -157,6 +166,40 @@ class ClassmanImageTest {
 
     assertTrue(reloadedDiagram().getSource().contains("clas OrderLine"), "the source must be kept as it is");
     assertTrue(reloadedDiagram().getFullSizeImage().getWidth() > 0, "a picture of the problem must be shown");
+  }
+
+  /** Scenario: A sequence diagram file is chosen like a class diagram file. It is shown as a diagram, painted, and its
+   * source survives saving and loading. */
+  @Test
+  void testSequenceDiagramIsAddedAndPersisted(@TempDir Path directory) throws IOException {
+    EditContainer container = containerOfNewStep();
+
+    addImage(classdiagramFile(directory, VACATION));
+
+    ClassmanImageEditArea diagram = (ClassmanImageEditArea) container.getEditAreaAt(1);
+    assertEquals(VACATION, diagram.getSource());
+    assertTrue(hasVisiblePixel(diagram.getFullSizeImage()), "the sequence diagram must be painted");
+    assertEquals(List.of(), specman.shownMessages());
+
+    save(directory);
+    specman.diagrammLaden(directory.resolve("classman.nsd").toFile());
+
+    assertEquals(VACATION, reloadedDiagram().getSource());
+  }
+
+  /** Scenario: The texts of a sequence diagram are real PDF text too. */
+  @Test
+  void testSequenceDiagramTextsAreRealPdfText(@TempDir Path directory) throws IOException {
+    containerOfNewStep();
+    addImage(classdiagramFile(directory, VACATION));
+    File pdf = directory.resolve("sequence.pdf").toFile();
+
+    specman.exportPdf(pdf, "A4", true, false);
+
+    assertEquals(List.of(), specman.shownMessages());
+    String pdfText = text(pdf);
+    assertTrue(pdfText.contains("submit request"), pdfText);
+    assertTrue(pdfText.contains("Employee"), pdfText);
   }
 
   /** Scenario: The texts of the diagram are real PDF text, because the diagram is a vector graphic in the PDF. */

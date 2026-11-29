@@ -4,7 +4,8 @@ grammar SequenceDiagram_V001;
 //
 // First line of a file: JSON envelope comment, skipped like any comment, read separately:
 //   // {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
-// The model type tells which grammar reads the source, see ClassDiagram_V001.g4 for the same envelope.
+// The first word of a source, sequencediagram, tells which grammar reads it, see DiagramForm_V001. The envelope is
+// information about the version only.
 //
 // The diagram may have a name and an ID, both optional and in this order:  sequencediagram "Name" (0a1b2c3d) { ... }
 //

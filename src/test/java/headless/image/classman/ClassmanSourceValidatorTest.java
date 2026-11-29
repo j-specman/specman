@@ -46,4 +46,27 @@ class ClassmanSourceValidatorTest {
   void diagramWithoutContentIsRefused() {
     assertNotNull(validator.problemOf("classdiagram {\n\n}"));
   }
+
+  @Test
+  void validSequenceSourceHasNoProblem() {
+    assertNull(validator.problemOf(
+      "sequencediagram {\n  lifeline A (aaaaaaaa)\n  lifeline B (bbbbbbbb)\n  message aaaaaaaa -> bbbbbbbb\n}"));
+  }
+
+  @Test
+  void unknownLifelineIdIsReported() {
+    String problem = validator.problemOf(
+      "sequencediagram {\n  lifeline A (aaaaaaaa)\n  message aaaaaaaa -> 99999999\n}");
+
+    assertNotNull(problem);
+    assertTrue(problem.contains("99999999"), problem);
+  }
+
+  @Test
+  void unknownDiagramTypeIsReported() {
+    String problem = validator.problemOf("flowdiagram { }");
+
+    assertNotNull(problem);
+    assertTrue(problem.contains("flowdiagram"), problem);
+  }
 }

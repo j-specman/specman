@@ -6,6 +6,7 @@ import classman.editor.ClassDiagramEditorWindow;
 import classman.model.v001.change.SourceMarks_V001;
 import classman.model.v001.change.StereotypeReferences_V001;
 import classman.model.v001.io.ClassDiagramParseException;
+import classman.model.v001.io.DiagramForm_V001;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
 import specman.ChangeSet;
@@ -125,9 +126,13 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
     openDiagramEditor();
   }
 
-  /** @return false if the source can't be drawn, so the editor didn't open */
+  /** @return false if the source can't be drawn, or is no class diagram, so the editor didn't open. There is no
+   * editor for the other forms of diagram yet. */
   private boolean openDiagramEditor() {
     try {
+      if (DiagramForm_V001.of(getSource()) != DiagramForm_V001.CLASS_DIAGRAM) {
+        return false;
+      }
       new ClassDiagramEditorWindow(this, getSource(), new ClassmanEditorHost(this)).setVisible(true);
       return true;
     }

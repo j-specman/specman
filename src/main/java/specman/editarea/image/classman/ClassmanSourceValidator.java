@@ -3,6 +3,10 @@ package specman.editarea.image.classman;
 import classman.model.v001.ClassDiagramModel_V001;
 import classman.model.v001.io.ClassDiagramParseException;
 import classman.model.v001.io.ClassDiagramParser_V001;
+import classman.model.v001.io.DiagramForm_V001;
+import classman.sequence.model.v001.SequenceDiagramModel_V001;
+import classman.sequence.model.v001.io.SequenceDiagramParseException;
+import classman.sequence.model.v001.io.SequenceDiagramParser_V001;
 import specman.editarea.image.SourceValidator;
 
 import static specman.i18n.Messages.i18n;
@@ -20,6 +24,18 @@ public class ClassmanSourceValidator implements SourceValidator {
       return i18n(BACKTICK_MESSAGE_KEY);
     }
     try {
+      return switch (DiagramForm_V001.of(source)) {
+        case CLASS_DIAGRAM -> classDiagramProblemOf(source);
+        case SEQUENCE_DIAGRAM -> sequenceDiagramProblemOf(source);
+      };
+    }
+    catch (IllegalArgumentException unknownForm) {
+      return unknownForm.getMessage();
+    }
+  }
+
+  private String classDiagramProblemOf(String source) {
+    try {
       ClassDiagramModel_V001 model = new ClassDiagramParser_V001().parse(source);
       if (model.elements.isEmpty()) {
         return i18n(EMPTY_MESSAGE_KEY);
@@ -28,6 +44,20 @@ public class ClassmanSourceValidator implements SourceValidator {
       return null;
     }
     catch (ClassDiagramParseException | IllegalArgumentException problem) {
+      return problem.getMessage();
+    }
+  }
+
+  private String sequenceDiagramProblemOf(String source) {
+    try {
+      SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse(source);
+      if (model.elements.isEmpty()) {
+        return i18n(EMPTY_MESSAGE_KEY);
+      }
+      ClassmanRenderer.sequenceRenderer().layout(model);
+      return null;
+    }
+    catch (SequenceDiagramParseException | IllegalArgumentException problem) {
       return problem.getMessage();
     }
   }

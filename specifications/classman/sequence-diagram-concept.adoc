@@ -2,7 +2,7 @@
 
 # Sequence Diagram: Concept of the Spike
 
-*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, step 1 and 2a committed, step 2b built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
+*Status: 2026-11-29, spike on branch `spike/sequence-diagram`, step 1 and 2 committed, step 3 built and in review. Describes the goal, the approved source format and rules, the steps, and (as it happens) what the spike teaches about the seams between diagram forms. The structure follows `classman-editor-concept.adoc`, so that both documents can be merged after a successful spike.*
 
 ## Goal
 A second diagram form next to the class diagram, fragmentary, to learn where the seams between diagram forms lie. It is no full feature, but built so that it can be extended into one.
@@ -15,7 +15,7 @@ The shared grammar core is *not* defined in advance. It is extracted after the s
 It is maximally different from the class diagram: a time axis and lifelines instead of free placed boxes. A lifeline has a type which in the Classman stand-alone references a model class. In Specman there is no central model, so the type stays free text.
 
 ## Source Format
-Same envelope as the class diagram, the model type in the JSON line decides which parser reads the source.
+The first word of the source, `sequencediagram`, tells the form and so which parser reads it. The JSON envelope on the first line has the same form as in the class diagram, but it is secondary information: the version, not the form.
 
 ```
 // {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
@@ -59,9 +59,9 @@ Each step ends with a stop, the work is reviewed line by line before the next on
 |===
 |Step |Content |Status
 
-|1 |Grammar, model classes, parser, serializer; round-trip test, grammar test, two error cases. |built, in review
-|2 |Layouter producing the existing `Scene` (painter and SVG writer are probably generic); find out which facade `DiagramRenderer` needs per form; render to PNG headless to check by eye. Split in 2a: lifelines and messages (committed) and 2b: change marks (built, in review). |2b built, in review
-|3 |Read-only display in Specman. Dispatch by the model type in the JSON envelope: `image type=classman` stays, no Specman grammar change. Find where the image edit areas branch per form. |open
+|1 |Grammar, model classes, parser, serializer; round-trip test, grammar test, two error cases. |built, committed
+|2 |Layouter producing the existing `Scene` (painter and SVG writer are probably generic); find out which facade `DiagramRenderer` needs per form; render to PNG headless to check by eye. Split in 2a: lifelines and messages and 2b: change marks. |built, committed
+|3 |Read-only display in Specman. Dispatch by the first word of the source: `image type=classman` stays, no Specman grammar change. Find where the image edit areas branch per form. |built, in review
 |4 |Minimal editor: select, move a lifeline (changes `at(x)`), add a message. Forces the split of `DiagramEditing` into a generic core and the class-specific part. The spike ends here. |open
 |===
 
@@ -76,7 +76,7 @@ Built in step 1. What the second form showed:
 * *A multiplicity leaks into the common part:* The text change mark accepts a bare number, range or star as its backup (`was(yellow, 5)`), because the shared writer writes them bare. That comes from the class diagram's multiplicities. The common core should either know it as "bare text" or write the backup always in quotes.
 * *Base class of the elements:* `AbstractDiagramElementModel_V001` mixes ID and change mark (common) with the style (class diagram only). The sequence diagram has its own base `AbstractSequenceElementModel_V001` with the ID and the change mark only. The common part would be a base class of just those two.
 * *Test helper:* `ClassDiagramDump` (reflection dump of a model) works for both forms and is public now; it would be renamed when the core is extracted.
-* *File extension:* One extension for all diagram forms, `.cld`. The form is told by the model type in the JSON envelope on the first line, not by the file name. The test sources of the sequence diagram use `.cld` too.
+* *File extension:* One extension for all diagram forms, `.cld`. The form is told by the first word of the content, `classdiagram` or `sequencediagram`, not by the file name and not by the envelope comment. The test sources of the sequence diagram use `.cld` too.
 
 ### Layout and Display
 Built in step 2a (lifelines, messages, returns; the change marks follow below). The layouter `SequenceDiagramLayouter` in `classman.sequence.render` produces the existing `Scene`, `SceneGraphicsPainter` paints it unchanged. Checked by eye with a throwaway program which paints the scene into a PNG.
@@ -100,7 +100,17 @@ Step 2b added the change marks:
 * *Rules decided:* The head of an added or removed lifeline has a frame, a removed one is veiled with its name struck through. The line of an added or removed lifeline and the arrow of an added or removed message lie on a thick line in the color of the change set. A removed message has its text struck through and a cross on its arrow, its line is veiled. A changed text gets a background, but not in an added or removed element, like in the class diagram.
 
 ### Integration in Specman
-_open (step 3)_
+Built in step 3: a sequence diagram is shown read-only in Specman. It is an ordinary `image(type=classman)` in the model, no change to the Specman grammar. Added from a `.cld` file with the image button, saved, loaded and exported to PDF like a class diagram (covered by headless tests, and checked by eye with a scratch `.nsd`).
+
+* *The form is told by the first word:* `DiagramForm_V001.of(source)` reads the first word of the source, skipping blanks and comments, the JSON envelope among them (decided 2026-11-29: the comment is secondary information, the content decides). `classdiagram` is a class diagram, `sequencediagram` a sequence diagram, any other first word is refused with a message which names the existing ones. A source without any word is left to the class diagram parser, which reports its syntax error. The envelope is still written, it carries the version; nobody needs to read it to tell the form.
+* *Where Specman branches:* three places in `specman.editarea.image.classman` ask for the form: `ClassmanRenderer.renderScene` (picture), `ClassmanSourceValidator` (what is accepted when importing, pasting and editing) and `ClassmanImageEditArea.openDiagramEditor` (no editor for the sequence diagram yet, so *Edit* and the double click do nothing). The rest of the edit area is generic: `ScenePicture`, the persistence of the source, scaling, clipboard, PDF/SVG export.
+* *Facade per form:* `SequenceDiagramRenderer` mirrors `DiagramRenderer` (change colors, problem title, `render(source)`, `layout(model)`). `ProblemScene` is public now, `DiagramRenderer.problemScene` shows a problem the host found before the form was known. The title of the problem picture has a key per form (`msg.sequence.render.error`).
+* *The switch is in Specman, not in Classman:* A host which has to switch on the form in each place will grow a switch per form. A register in Classman (form: parser, validator, renderer, editor) would give the host one call; it would be the first thing to build after the spike.
+* *Not done, silently does nothing for a sequence diagram:*
+** Accepting, rejecting and renaming change sets: `SourceRewriter_V001` parses with the class diagram parser and keeps a source it can't read. The marks of a sequence diagram stay.
+** `StereotypeReferences_V001` (configurations used in a diagram) finds none, which is right: a sequence diagram has no stereotypes.
+** Linked diagrams (`classman://` to a `.cld` file): `ClassmanLinkResolver` parses with the class diagram parser, so a link to a sequence diagram file is reported as invalid. It needs the ID and the name of the diagram, which both forms have, so a common header (ID, name) read per form would do.
+** Inserting a new, empty sequence diagram, and the meta tag configurations: not looked at.
 
 ### Editor
 _open (step 4)_
