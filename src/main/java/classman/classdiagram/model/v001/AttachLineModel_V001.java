@@ -1,7 +1,5 @@
 package classman.classdiagram.model.v001;
 
-import classman.common.model.v001.ChangeType_V001;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,10 +23,5 @@ public abstract class AttachLineModel_V001 extends AbstractDiagramElementModel_V
     protected AttachLineModel_V001(String startId, String targetId) {
         this.startId = startId;
         this.targetId = targetId;
-    }
-
-    /** @return true if a change set has marked the line as removed */
-    public boolean isRemoved() {
-        return change != null && change.type == ChangeType_V001.REMOVED;
     }
 }

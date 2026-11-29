@@ -1,5 +1,6 @@
 package classman.sequencediagram.model.v001;
 
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
@@ -13,7 +14,7 @@ public class SequenceDiagramModel_V001 {
     public TextChangeModel_V001 nameChange;
     /** 8 hex characters without parentheses, null for a diagram without an ID. */
     public String id;
-    public final List<AbstractSequenceElementModel_V001> elements = new ArrayList<>();
+    public final List<AbstractElementModel_V001> elements = new ArrayList<>();
 
     public SequenceDiagramModel_V001(String name) {
         this.name = name;
@@ -28,9 +29,9 @@ public class SequenceDiagramModel_V001 {
         return elementsOfType(MessageModel_V001.class);
     }
 
-    private <T extends AbstractSequenceElementModel_V001> List<T> elementsOfType(Class<T> type) {
+    private <T extends AbstractElementModel_V001> List<T> elementsOfType(Class<T> type) {
         List<T> result = new ArrayList<>();
-        for (AbstractSequenceElementModel_V001 element : elements) {
+        for (AbstractElementModel_V001 element : elements) {
             if (type.isInstance(element)) {
                 result.add(type.cast(element));
             }

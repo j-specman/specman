@@ -3,7 +3,7 @@ package classman.sequencediagram.model.v001.change;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.classdiagram.model.v001.change.ChangeResolution_V001;
 import classman.classdiagram.model.v001.change.TextSlotResolver_V001;
-import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -31,7 +31,7 @@ public class SequenceChangeResolver_V001 {
 
     private void resolve(SequenceDiagramModel_V001 model, String changeSet, ChangeResolution_V001 resolution) {
         removeVanishing(model, changeSet, resolution);
-        for (AbstractSequenceElementModel_V001 element : model.elements) {
+        for (AbstractElementModel_V001 element : model.elements) {
             if (isMine(element.change, changeSet)) {
                 element.change = null;
             }

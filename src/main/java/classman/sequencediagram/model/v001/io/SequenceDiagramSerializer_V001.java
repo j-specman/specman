@@ -1,6 +1,6 @@
 package classman.sequencediagram.model.v001.io;
 
-import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -42,13 +42,13 @@ public class SequenceDiagramSerializer_V001 {
         }
         appendId(out, model.id);
         out.append(" {\n");
-        for (AbstractSequenceElementModel_V001 element : model.elements) {
+        for (AbstractElementModel_V001 element : model.elements) {
             appendElement(out, element);
         }
         return out.append("}\n").toString();
     }
 
-    private void appendElement(StringBuilder out, AbstractSequenceElementModel_V001 element) {
+    private void appendElement(StringBuilder out, AbstractElementModel_V001 element) {
         if (element instanceof LifelineModel_V001 lifeline) {
             appendLifeline(out, lifeline);
         } else if (element instanceof MessageModel_V001 message) {

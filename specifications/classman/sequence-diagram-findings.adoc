@@ -41,7 +41,7 @@ Jeder Eintrag existiert zweimal in derselben Form. Sie sind die Arbeitsliste des
 |Klassendiagramm |Sequenzdiagramm |Gemeinsamer Teil, wie der Spike ihn sieht
 
 |Regeln in `ClassDiagram_V001.g4` |`SequenceDiagram_V001.g4` |Grammatik-Kern: Diagrammname, `element`-Auswahl, `name`, `word`, `plainWord`, `wordOrString`, `changeMark`, `textChange`, `backupText`, Tokens für IDs, Zahlen, Namen, Strings, Kommentare. Der Diff der beiden Grammatiken ist der Kern. Offen: die nackte Multiplizität im Backup-Text (siehe unten).
-|`AbstractDiagramElementModel_V001` |`AbstractSequenceElementModel_V001` |Basisklasse mit ID, Änderungsmarke und `isRemoved()`. Die Klassen-Variante bringt zusätzlich den Style mit.
+|`AbstractDiagramElementModel_V001` |`AbstractSequenceElementModel_V001` |*Erledigt (Refactoring A2):* gemeinsame Basisklasse `AbstractElementModel_V001` in `classman.common.model.v001` mit ID, Änderungsmarke, `isRemoved()` und `isAdded()`. Die Klassen-Variante erbt davon und behält den Style, die Sequenz-Variante ist entfallen.
 |Undo-Buchhaltung, `publish()`, Drag-Ablauf in `DiagramEditing` |Dasselbe in `SequenceDiagramEditing` (etwa 40 Zeilen für Undo und Redo) |Basisklasse der Editing-Klassen: Laden, Quelle, Undo/Redo-Zähler, `reloadFromHost`, `publish` (serialisieren, neu layouten, zählen, melden). Diese Aufteilung hast du geplant.
 |`EditorHost` |`SequenceEditorHost` |Neutraler Teil: `sourceChanged`, `source`, `undo`, `redo`, `locale`, `trackedChangeSet`. Nur `renderer()` ist artspezifisch und liefert verschiedene Typen.
 |`TextSlots_V001` |`SequenceTextSlots_V001` |„Jeder Text des Diagramms, den ein Change-Set ändern kann.“

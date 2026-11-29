@@ -5,7 +5,7 @@ import classman.classdiagram.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.render.Scene;
-import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -164,7 +164,7 @@ public class SequenceDiagramEditing {
    * operation, and selects nothing afterwards. While changes are tracked, what the change set has added is removed and
    * the rest is marked as removed, so that the deletion can be rejected. Nothing happens if nothing is selected. */
   public void deleteSelected() {
-    AbstractSequenceElementModel_V001 element = selected != null ? selected : selectedMessage;
+    AbstractElementModel_V001 element = selected != null ? selected : selectedMessage;
     if (element == null) {
       return;
     }

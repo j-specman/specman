@@ -4,7 +4,7 @@ import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.classdiagram.model.v001.io.SyntaxErrorCollector;
-import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -59,7 +59,7 @@ public class SequenceDiagramParser_V001 {
         return model;
     }
 
-    private AbstractSequenceElementModel_V001 buildElement(ElementContext element)
+    private AbstractElementModel_V001 buildElement(ElementContext element)
             throws SequenceDiagramParseException {
         if (element.lifeline() != null) {
             return buildLifeline(element.lifeline());

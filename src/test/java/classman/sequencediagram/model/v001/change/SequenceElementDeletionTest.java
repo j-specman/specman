@@ -1,7 +1,7 @@
 package classman.sequencediagram.model.v001.change;
 
 import classman.common.model.v001.ChangeType_V001;
-import classman.sequencediagram.model.v001.AbstractSequenceElementModel_V001;
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -32,7 +32,7 @@ class SequenceElementDeletionTest {
     return new SequenceDiagramParser_V001().parse(SOURCE);
   }
 
-  private static AbstractSequenceElementModel_V001 element(SequenceDiagramModel_V001 model, String id) {
+  private static AbstractElementModel_V001 element(SequenceDiagramModel_V001 model, String id) {
     return model.elements.stream().filter(element -> id.equals(element.id)).findFirst().orElseThrow();
   }
 
@@ -40,7 +40,7 @@ class SequenceElementDeletionTest {
     return model.elements.stream().map(element -> element.id).toList();
   }
 
-  private static String removedBy(AbstractSequenceElementModel_V001 element) {
+  private static String removedBy(AbstractElementModel_V001 element) {
     return element.isRemoved() ? element.change.changeSet : null;
   }
 
