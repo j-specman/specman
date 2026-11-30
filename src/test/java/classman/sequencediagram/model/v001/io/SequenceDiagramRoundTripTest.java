@@ -248,6 +248,28 @@ class SequenceDiagramRoundTripTest {
     assertTrue(written.contains("    lifeline \"anchor\" : anchor\n"), written);
   }
 
+  /** An activation with all its parts is written again as it was read, one without an end message too. */
+  @Test
+  void activationKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111)\n  lifeline B (22222222)\n"
+      + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\"\n"
+      + "  return (aaaaaaa2) 22222222 -> 11111111 \"ok\"\n"
+      + "  activation (eeeeee01) change(added, yellow) 22222222 from aaaaaaa1 to aaaaaaa2\n"
+      + "  activation 22222222 from aaaaaaa1 }");
+
+    assertTrue(written.contains("    activation (eeeeee01) change(added, yellow) 22222222 from aaaaaaa1 to aaaaaaa2\n"), written);
+    assertTrue(written.contains("    activation 22222222 from aaaaaaa1\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
+  /** The words of an activation are keywords: as lifeline names they are quoted, as types they aren't. */
+  @Test
+  void activationWordsAsNames() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"activation\" : from lifeline \"to\" : to }");
+
+    assertTrue(written.contains("    lifeline \"activation\" : from\n    lifeline \"to\" : to\n"), written);
+  }
+
   /** The first line is the JSON envelope comment with the version and the model type. */
   @Test
   void envelopeComment() throws SequenceDiagramParseException {

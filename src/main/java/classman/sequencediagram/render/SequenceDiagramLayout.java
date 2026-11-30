@@ -25,16 +25,19 @@ public class SequenceDiagramLayout {
     public final List<AnchorLineArea> anchorLineAreas;
     /** The destroys in the order of the source. */
     public final List<DestroyArea> destroyAreas;
+    /** The activations in the order of the source. */
+    public final List<ActivationArea> activationAreas;
 
     public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas,
                                  List<NoteArea> noteAreas, List<AnchorLineArea> anchorLineAreas,
-                                 List<DestroyArea> destroyAreas) {
+                                 List<DestroyArea> destroyAreas, List<ActivationArea> activationAreas) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
         this.messageAreas = List.copyOf(messageAreas);
         this.noteAreas = List.copyOf(noteAreas);
         this.anchorLineAreas = List.copyOf(anchorLineAreas);
         this.destroyAreas = List.copyOf(destroyAreas);
+        this.activationAreas = List.copyOf(activationAreas);
     }
 
     /** @return where the destroy is, null if it is not a destroy of this layout */

@@ -2,6 +2,7 @@ package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -65,6 +66,8 @@ public class SequenceDiagramSerializer_V001 {
             appendMessage(out, message);
         } else if (element instanceof DestroyModel_V001 destroy) {
             appendDestroy(out, destroy);
+        } else if (element instanceof ActivationModel_V001 activation) {
+            appendActivation(out, activation);
         } else if (element instanceof SequenceNoteModel_V001 note) {
             appendNote(out, note);
         } else if (element instanceof AnchorLineModel_V001 line) {
@@ -123,6 +126,18 @@ public class SequenceDiagramSerializer_V001 {
         appendId(out, destroy.id);
         appendChange(out, destroy.change);
         out.append(' ').append(destroy.lifelineId).append('\n');
+    }
+
+    private void appendActivation(StringBuilder out, ActivationModel_V001 activation) {
+        out.append(INDENT).append("activation");
+        appendId(out, activation.id);
+        appendChange(out, activation.change);
+        out.append(' ').append(activation.lifelineId)
+            .append(" from ").append(activation.fromId);
+        if (activation.toId != null) {
+            out.append(" to ").append(activation.toId);
+        }
+        out.append('\n');
     }
 
     private void appendMessage(StringBuilder out, MessageModel_V001 message) {

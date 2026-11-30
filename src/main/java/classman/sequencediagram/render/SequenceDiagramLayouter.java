@@ -41,6 +41,7 @@ public class SequenceDiagramLayouter {
     private final LifelineLineLayouter lineLayouter;
     private final DestroyLayouter destroyLayouter;
     private final MessageLayouter messageLayouter;
+    private final ActivationLayouter activationLayouter;
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
     private final LifelinePlacer placer = new LifelinePlacer();
@@ -63,6 +64,7 @@ public class SequenceDiagramLayouter {
         this.lineLayouter = new LifelineLineLayouter(palette);
         this.destroyLayouter = new DestroyLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
+        this.activationLayouter = new ActivationLayouter(palette);
         this.notePlacer = new NotePlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
     }
@@ -75,7 +77,8 @@ public class SequenceDiagramLayouter {
     /** @return the scene of the diagram and where its lifelines are
      * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
      * same lifeline, which isn't supported yet, or a create isn't the first message which touches its lifeline, or a
-     * message touches a lifeline after a delete destroyed it, or an
+     * message touches a lifeline after a delete destroyed it, or an activation refers to an ID which no lifeline or
+     * message has, to a message which doesn't touch its lifeline, or ends before it starts, or an
      * anchor line starts at an ID which no note has or leads to an ID which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
         Map<LifelineModel_V001, LifelineHeadLayout> heads = new LinkedHashMap<>();
@@ -144,15 +147,20 @@ public class SequenceDiagramLayouter {
         }
         double lifelineBottom = lowestY + LIFELINE_TAIL;
         Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, headTops, endYs, lifelineBottom);
+        List<LifelineArea> lifelineAreas = areas(heads, lefts, headTops, dashedLines);
+        List<ActivationArea> activationAreas = activationLayouter.areas(model.activations(), lifelineAreas, messageAreas);
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
+        for (ActivationArea activationArea : activationAreas) {
+            elements.addAll(activationLayouter.layout(activationArea));
+            covered = BoxGeometry.union(covered, activationArea.bar);
+        }
         for (Map.Entry<LifelineModel_V001, LifelineHeadLayout> head : heads.entrySet()) {
             elements.addAll(head.getValue().placedAt(lefts.get(head.getKey()), headTops.getOrDefault(head.getKey(), 0.0)));
         }
         elements.addAll(messageElements);
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
-        List<LifelineArea> lifelineAreas = areas(heads, lefts, headTops, dashedLines);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
             messageAreas);
         elements.addAll(anchorLines.elements);
@@ -160,13 +168,13 @@ public class SequenceDiagramLayouter {
         covered = BoxGeometry.union(notes.covered, anchorLines.covered);
         if (covered == null) {
             return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(),
-                List.of(), destroyAreas);
+                List.of(), destroyAreas, activationAreas);
         }
         if (!heads.isEmpty()) {
             covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         }
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
-            lifelineAreas, messageAreas, notes.areas, anchorLines.areas, destroyAreas);
+            lifelineAreas, messageAreas, notes.areas, anchorLines.areas, destroyAreas, activationAreas);
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, LifelineHeadLayout> heads,

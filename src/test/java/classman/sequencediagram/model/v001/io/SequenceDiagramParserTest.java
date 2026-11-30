@@ -6,6 +6,7 @@ import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.FontFamily_V001;
 import classman.common.model.v001.Side_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -382,6 +383,35 @@ class SequenceDiagramParserTest {
   void bothEndsOpen() {
     assertThrows(SequenceDiagramParseException.class,
       () -> parser.parse("sequencediagram { message found -> lost }"));
+  }
+
+  /** An activation names its lifeline, the message which starts it and the one which ends it, the last one may be
+   * missing. */
+  @Test
+  void activationParts() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  lifeline B (22222222)\n  message (aaaaaaa1) 11111111 -> 22222222 \"call\"\n"
+      + "  return (aaaaaaa2) 22222222 -> 11111111 \"ok\"\n"
+      + "  activation (eeeeee01) change(added, yellow) 22222222 from aaaaaaa1 to aaaaaaa2\n"
+      + "  activation 22222222 from aaaaaaa1 }");
+
+    ActivationModel_V001 activation = diagram.activations().get(0);
+    assertEquals(2, diagram.activations().size());
+    assertEquals("22222222", activation.lifelineId);
+    assertEquals("aaaaaaa1", activation.fromId);
+    assertEquals("aaaaaaa2", activation.toId);
+    assertEquals("eeeeee01", activation.id);
+    assertEquals("added", activation.change.type.keyword());
+    assertNull(diagram.activations().get(1).toId);
+  }
+
+  /** An activation needs its two keywords from and to. */
+  @Test
+  void activationMistakes() {
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { activation 22222222 aaaaaaa1 to aaaaaaa2 }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { activation 22222222 from aaaaaaa1 aaaaaaa2 }"));
   }
 
   /** The text of a message which the user has moved has a place behind it and behind its change mark. */

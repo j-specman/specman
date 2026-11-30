@@ -45,6 +45,11 @@ public class SequenceDiagramModel_V001 {
         return elementsOfType(DestroyModel_V001.class);
     }
 
+    /** The activations in the order of the source. They are no events of the time: they span rows. */
+    public List<ActivationModel_V001> activations() {
+        return elementsOfType(ActivationModel_V001.class);
+    }
+
     /** @return true if a delete targets the lifeline or a destroy names it: no later event may touch it */
     public boolean isEnded(String lifelineId) {
         if (lifelineId == null) {

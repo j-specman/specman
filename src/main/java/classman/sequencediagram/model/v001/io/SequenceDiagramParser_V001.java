@@ -13,6 +13,7 @@ import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.Side_V001;
 import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -22,6 +23,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ActivationContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AnchorContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AnchorLineContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachAnchorContext;
@@ -101,11 +103,22 @@ public class SequenceDiagramParser_V001 {
         if (element.destroy() != null) {
             return buildDestroy(element.destroy());
         }
+        if (element.activation() != null) {
+            return buildActivation(element.activation());
+        }
         return buildMessage(element.message());
     }
 
     private DestroyModel_V001 buildDestroy(DestroyContext ctx) throws SequenceDiagramParseException {
         DestroyModel_V001 model = new DestroyModel_V001(ctx.HEX_ID().getText());
+        model.id = id(ctx.ELEMENT_ID());
+        model.change = change(ctx.changeMark());
+        return model;
+    }
+
+    private ActivationModel_V001 buildActivation(ActivationContext ctx) throws SequenceDiagramParseException {
+        ActivationModel_V001 model = new ActivationModel_V001(ctx.lifelineRef.getText(), ctx.fromRef.getText(),
+            ctx.toRef != null ? ctx.toRef.getText() : null);
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
         return model;

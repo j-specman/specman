@@ -31,6 +31,13 @@ final class SequenceDiagramStyle {
     /** Half the width and height of the X at the end of a lifeline. */
     static final double END_CROSS_HALF = 2 * ARROW_HALF_WIDTH;
 
+    /** The width of the bar of an activation. */
+    static final double ACTIVATION_WIDTH = 2 * ARROW_HALF_WIDTH;
+    /** How far a bar which overlaps another one of its lifeline stands right of it. */
+    static final double ACTIVATION_NESTING_SHIFT = ACTIVATION_WIDTH / 2;
+    /** The fill of the bar of an activation, the same as that of a lifeline head. */
+    static final String ACTIVATION_FILL = HEAD_FILL;
+
     /** The width of the place for the text of a message which has none, which the editor shows to type it into. */
     static final double EMPTY_TEXT_WIDTH = 80;
 
