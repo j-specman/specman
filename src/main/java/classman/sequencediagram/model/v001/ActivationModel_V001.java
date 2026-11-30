@@ -14,6 +14,9 @@ public class ActivationModel_V001 extends AbstractElementModel_V001 {
     public String fromId;
     /** The ID of the message which ends the bar, null if it runs to the end of the lifeline. */
     public String toId;
+    /** How many units the bar reaches further down than the message which ends it needs, 0 if it ends as the
+     * layout lets it. Only has a meaning if there is an end message. */
+    public int extension;
 
     public ActivationModel_V001(String lifelineId, String fromId, String toId) {
         this.lifelineId = lifelineId;

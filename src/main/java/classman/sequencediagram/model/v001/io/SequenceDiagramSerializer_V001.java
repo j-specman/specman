@@ -136,6 +136,9 @@ public class SequenceDiagramSerializer_V001 {
             .append(" from ").append(activation.fromId);
         if (activation.toId != null) {
             out.append(" to ").append(activation.toId);
+            if (activation.extension > 0) {
+                out.append(" extend=").append(activation.extension);
+            }
         }
         out.append('\n');
     }

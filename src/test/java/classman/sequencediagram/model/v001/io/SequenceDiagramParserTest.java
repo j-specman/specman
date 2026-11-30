@@ -414,6 +414,28 @@ class SequenceDiagramParserTest {
       () -> parser.parse("sequencediagram { activation 22222222 from aaaaaaa1 aaaaaaa2 }"));
   }
 
+  /** The extension of an activation is a number of units behind its end message, 0 if it has none. */
+  @Test
+  void activationExtension() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  lifeline B (22222222)\n  message (aaaaaaa1) 11111111 -> 22222222 \"call\"\n"
+      + "  return (aaaaaaa2) 22222222 -> 11111111 \"ok\"\n"
+      + "  activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa2 extend=12\n"
+      + "  activation (eeeeee02) 22222222 from aaaaaaa1 to aaaaaaa2 }");
+
+    assertEquals(12, diagram.activations().get(0).extension);
+    assertEquals(0, diagram.activations().get(1).extension);
+  }
+
+  /** An extension needs an end message to extend from, and a number. */
+  @Test
+  void activationExtensionMistakes() {
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { activation 22222222 from aaaaaaa1 extend=12 }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { activation 22222222 from aaaaaaa1 to aaaaaaa2 extend=x }"));
+  }
+
   /** The text of a message which the user has moved has a place behind it and behind its change mark. */
   @Test
   void textPlaceOfMessage() throws Exception {

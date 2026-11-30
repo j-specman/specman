@@ -24,6 +24,7 @@ grammar SequenceDiagram_V001;
 //   destroy (ddddddd1) 33333333
 //   activation (eeeeee01) change(added, yellow) 33333333 from a1 to a2
 //   activation 33333333 from a1
+//   activation 33333333 from a1 to a2 extend=12
 //   async (aaaaaaa4) 22222222 -> 11111111 "notify" at(70%, -14)
 //   async found at(320) -> 33333333 "alarm"
 //   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
@@ -221,8 +222,14 @@ destroy
 // the message which ends it (usually the return), both named by their ID. The message which ends it may be missing: the
 // bar runs to the end of the lifeline (its destroy, else the bottom). An activation is no event of the time and stands
 // at the top level of the source, never inside the block of a fragment, because it can span the borders of one.
+// extend=N lets the bar reach N units further down than the message which ends it needs, which the user sets by
+// dragging the bottom of the bar. It needs an ending message.
 activation
-    : ACTIVATION ELEMENT_ID? changeMark? lifelineRef=HEX_ID FROM fromRef=HEX_ID (TO toRef=HEX_ID)?
+    : ACTIVATION ELEMENT_ID? changeMark? lifelineRef=HEX_ID FROM fromRef=HEX_ID (TO toRef=HEX_ID extendSpec?)?
+    ;
+
+extendSpec
+    : EXTEND EQUALS NUMBER
     ;
 
 // ------------------------------------------------------------ notes
@@ -320,7 +327,7 @@ plainWord
     : NAME
     | HEX_ID
     | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
-    | ACTIVATION | FROM | TO
+    | ACTIVATION | FROM | TO | EXTEND
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -354,6 +361,7 @@ WAS          : 'was' ;
 CHANGE       : 'change' ;
 AT           : 'at' ;
 WIDTH        : 'width' ;
+EXTEND       : 'extend' ;
 STYLE        : 'style' ;
 FILL         : 'fill' ;
 TEXTCOLOR    : 'textcolor' ;

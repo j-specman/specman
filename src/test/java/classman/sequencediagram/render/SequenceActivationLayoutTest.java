@@ -84,6 +84,19 @@ class SequenceActivationLayoutTest {
         0.001);
   }
 
+  /** The extension makes the bar longer than its end message needs, and the lifelines reach below it. */
+  @Test
+  void extendedBar() throws Exception {
+    SequenceDiagramLayout plain = laidOut(TWO_LIFELINES + CALL_AND_RETURN
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa2");
+    SequenceDiagramLayout extended = laidOut(TWO_LIFELINES + CALL_AND_RETURN
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa2 extend=20");
+
+    ActivationArea bar = extended.activationAreas.get(0);
+    assertEquals(plain.activationAreas.get(0).bar.height + 20, bar.bar.height, 0.001);
+    assertEquals(bar.bar.getMaxY() + LIFELINE_TAIL, extended.lifelineAreas.get(1).lineBottom, 0.001);
+  }
+
   /** The messages only give the rows of a bar, they needn't touch its lifeline. */
   @Test
   void rowsOfMessagesOfOtherLifelines() throws Exception {

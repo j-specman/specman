@@ -181,9 +181,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * arrow is at most the tolerance away, or else the destroy whose X is at most the tolerance away from it, or else
   * the activation whose bar the point is on (before the lifeline and the message, whose line and arrow reach it), or else
   * the anchor line which is at most the tolerance away, or nothing if there is none. Only one thing is selected at a
-  * time. A point on a handle of the selected anchor line keeps it selected. */
+  * time. A point on a handle of the selected anchor line, or at the bottom of the bar of the selected activation,
+  * keeps it selected. */
  public void selectAt(Point2D point, double tolerance) {
-   if (isOnHandle(point, tolerance)) {
+   if (isOnHandle(point, tolerance) || isOnActivationEnd(point, tolerance)) {
      return;
    }
    if (movableMessageTextAt(point) != null && layout.noteAreaAt(point, tolerance) == null) {
@@ -223,6 +224,24 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public boolean hasSelection() {
    return selected != null || selectedMessage != null || selectedNote != null || selectedAnchorLine != null
      || selectedDestroy != null || selectedActivation != null;
+ }
+
+ /** @return true if the point is at the bottom of the bar of the selected activation, at most the tolerance away from
+  * it, where dragging puts the bottom somewhere else */
+ boolean isOnActivationEnd(Point2D point, double tolerance) {
+   ActivationArea area = selectedActivation != null ? layout.areaOf(selectedActivation) : null;
+   if (area == null) {
+     return false;
+   }
+   Rectangle2D.Double bar = area.bar;
+   return Math.abs(point.getY() - bar.getMaxY()) <= tolerance
+     && point.getX() >= bar.x - tolerance && point.getX() <= bar.getMaxX() + tolerance;
+ }
+
+ private DiagramGesture activationResize(Point2D at) {
+   ActivationArea area = layout.areaOf(selectedActivation);
+   return new ActivationResize(selectedActivation, ActivationEndChoices.of(selectedActivation, layout),
+     ActivationReach.of(area, layout), area.bar.getMaxY() - at.getY(), this::ensureId);
  }
 
  public LifelineModel_V001 selectedLifeline() { return selected; }
@@ -376,6 +395,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public void startDrag(Point2D at, double tolerance) {
    if (selectedAnchorLine != null) {
      drag = anchorLineHandleDrag(at, tolerance);
+     return;
+   }
+   if (selectedActivation != null) {
+     drag = isOnActivationEnd(at, tolerance) ? activationResize(at) : null;
      return;
    }
    if (selectedNote != null) {

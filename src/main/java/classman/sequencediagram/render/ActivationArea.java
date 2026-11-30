@@ -5,8 +5,14 @@ import classman.sequencediagram.model.v001.ActivationModel_V001;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_BOTTOM;
+
 /** Where an activation is: its bar on the lifeline. */
 public class ActivationArea {
+    /** The space which the editor leaves between the bottom of a bar and the bottom of the bar which holds it. */
+    public static final double NESTING_GAP = ACTIVATION_OVERHANG_BOTTOM;
+
     public final ActivationModel_V001 activation;
     /** The bar, shifted right of the middle of the lifeline by its level. */
     public final Rectangle2D.Double bar;
@@ -17,6 +23,13 @@ public class ActivationArea {
         this.activation = activation;
         this.bar = bar;
         this.level = level;
+    }
+
+    /** @return the bottom of a bar which starts at the top and ends at the message whose arrow is at endArrowY, without
+     * an extension and if it isn't cut off at the end of its lifeline: a little below that arrow, but not so near the
+     * top that the bar is shorter than its least height */
+    public static double bottomEndingAt(double top, double endArrowY) {
+        return Math.max(endArrowY + ACTIVATION_OVERHANG_BOTTOM, top + ACTIVATION_MIN_HEIGHT);
     }
 
     /** @return true if the point is on the bar */

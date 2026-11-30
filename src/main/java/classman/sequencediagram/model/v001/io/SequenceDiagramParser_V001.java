@@ -121,6 +121,9 @@ public class SequenceDiagramParser_V001 {
             ctx.toRef != null ? ctx.toRef.getText() : null);
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
+        if (ctx.extendSpec() != null) {
+            model.extension = Integer.parseInt(ctx.extendSpec().NUMBER().getText());
+        }
         return model;
     }
 

@@ -21,7 +21,6 @@ import static classman.common.render.DiagramStyle.VEILED_STROKE;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_FILL;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_NESTING_SHIFT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
-import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_BOTTOM;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_TOP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_WIDTH;
 
@@ -118,14 +117,15 @@ final class ActivationLayouter {
     }
 
     /** The bottom of a bar starting at the top, if it isn't cut off at the end of its lifeline: below the arrow of its last
-     * message, but not lower than the least height of a bar requires; without an end message just that least height. */
+     * message, but not lower than the least height of a bar requires, plus its extension; without an end message just
+     * that least height. */
     private double bottomOf(ActivationModel_V001 activation, double top, List<MessageArea> messages) {
         double leastBottom = top + ACTIVATION_MIN_HEIGHT;
         if (activation.toId == null) {
             return leastBottom;
         }
         double endArrowY = messages.get(indexOfMessage(activation, activation.toId, messages)).arrowY;
-        return Math.max(endArrowY + ACTIVATION_OVERHANG_BOTTOM, leastBottom);
+        return ActivationArea.bottomEndingAt(top, endArrowY) + activation.extension;
     }
 
     /** The bar on the lifeline itself, whatever it overlaps: from a little above the arrow of the first message to a little

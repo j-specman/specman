@@ -270,6 +270,28 @@ class SequenceDiagramRoundTripTest {
     assertTrue(written.contains("    lifeline \"activation\" : from\n    lifeline \"to\" : to\n"), written);
   }
 
+  /** The extension of an activation is written again behind its end message, and not at all if it is 0. */
+  @Test
+  void activationExtensionKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111)\n  lifeline B (22222222)\n"
+      + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\"\n"
+      + "  return (aaaaaaa2) 22222222 -> 11111111 \"ok\"\n"
+      + "  activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa2 extend=12\n"
+      + "  activation (eeeeee02) 22222222 from aaaaaaa1 to aaaaaaa2 }");
+
+    assertTrue(written.contains("    activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa2 extend=12\n"), written);
+    assertTrue(written.contains("    activation (eeeeee02) 22222222 from aaaaaaa1 to aaaaaaa2\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
+  /** The word extend is a keyword: as a lifeline name it is quoted, as a type it isn't. */
+  @Test
+  void extendWordAsName() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"extend\" : extend }");
+
+    assertTrue(written.contains("    lifeline \"extend\" : extend\n"), written);
+  }
+
   /** The first line is the JSON envelope comment with the version and the model type. */
   @Test
   void envelopeComment() throws SequenceDiagramParseException {
