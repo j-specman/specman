@@ -2,6 +2,8 @@ package classman.classdiagram.editor;
 
 import classman.common.render.AnchorGeometry;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
+import classman.common.editor.AttachCandidate;
+import classman.common.editor.EndHanging;
 import classman.common.editor.PointSnapper;
 import classman.common.editor.WaypointEndRepair;
 import classman.common.model.v001.AnchorModel_V001;
@@ -12,7 +14,6 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /** The dragging of one handle of a relation: a waypoint goes where the mouse takes it, an end slides along the border
  * of its class. The point follows the mouse by the distance between where the handle was grabbed and its center, so
@@ -31,8 +32,7 @@ class HandleDrag extends Drag {
   private final Point2D pressedAt;
   private final Rectangle2D fromArea;
   private final Rectangle2D toArea;
-  private final Map<String, Rectangle2D> reachableClasses;
-  private final String ownClassId;
+  private final EndHanging hanging;
   private final WaypointEndRepair endRepair;
   private boolean moved;
   private List<StraightEnd> straightEnds = List.of();
@@ -41,16 +41,14 @@ class HandleDrag extends Drag {
   private AnchorModel_V001 endBefore;
   private String fromIdBefore;
   private String toIdBefore;
-  private String hungOntoClassId;
 
   /** @param path the points of the line as it is drawn at the start, the handles are these points
    * @param handle the index of the dragged point in the path: 0 is the start, the last the end
    * @param fromArea where the source class is, toArea where the target class is
-   * @param reachableClasses the classes, by ID, which the dragged end may be hung onto, in the order of drawing: all of
-   * them, or only its own if the relation can't be hung onto another class now
+   * @param hanging what the dragged end hangs on, and what it may be hung onto; null if a waypoint is dragged
    * @param endRepair keeps the ends next to a dragged waypoint out of their boxes */
   HandleDrag(RouteEditing routeEditing, AbstractRelationModel_V001 relation, List<Point2D> path, int handle,
-             Point2D pressedAt, Rectangle2D fromArea, Rectangle2D toArea, Map<String, Rectangle2D> reachableClasses,
+             Point2D pressedAt, Rectangle2D fromArea, Rectangle2D toArea, EndHanging hanging,
              WaypointEndRepair endRepair) {
     this.routeEditing = routeEditing;
     this.relation = relation;
@@ -59,10 +57,8 @@ class HandleDrag extends Drag {
     this.pressedAt = pressedAt;
     this.fromArea = fromArea;
     this.toArea = toArea;
-    this.reachableClasses = reachableClasses;
+    this.hanging = hanging;
     this.endRepair = endRepair;
-    this.ownClassId = handle == 0 ? relation.fromId : relation.toId;
-    this.hungOntoClassId = ownClassId;
   }
 
   @Override
@@ -88,12 +84,12 @@ class HandleDrag extends Drag {
     Point2D target = PointSnapper.snapped(new Point2D.Double(grabbed.getX() + at.getX() - pressedAt.getX(),
       grabbed.getY() + at.getY() - pressedAt.getY()), neighbors(), tolerance);
     if (handle == 0) {
-      hungOntoClassId = classAt(at, tolerance);
-      routeEditing.attachStart(relation, hungOntoClassId, reachableClasses.get(hungOntoClassId), target);
+      AttachCandidate hungOnto = hanging.follow(at, tolerance);
+      routeEditing.attachStart(relation, hungOnto.id(), hungOnto.target().box(), target);
     }
     else if (handle == path.size() - 1) {
-      hungOntoClassId = classAt(at, tolerance);
-      routeEditing.attachEnd(relation, hungOntoClassId, reachableClasses.get(hungOntoClassId), target);
+      AttachCandidate hungOnto = hanging.follow(at, tolerance);
+      routeEditing.attachEnd(relation, hungOnto.id(), hungOnto.target().box(), target);
     }
     else {
       routeEditing.moveWaypoint(relation, handle - 1, target);
@@ -112,35 +108,30 @@ class HandleDrag extends Drag {
   private Point2D placedHandle() {
     RouteModel_V001 route = relation.route;
     if (handle == 0) {
-      return AnchorGeometry.sidePoint(reachableClasses.get(route.start.classId), route.start.side, route.start.offset);
+      return AnchorGeometry.sidePoint(hanging.current().target().box(), route.start.side, route.start.offset);
     }
     if (handle == path.size() - 1) {
-      return AnchorGeometry.sidePoint(reachableClasses.get(route.end.classId), route.end.side, route.end.offset);
+      return AnchorGeometry.sidePoint(hanging.current().target().box(), route.end.side, route.end.offset);
     }
     PositionModel_V001 waypoint = route.waypoints.get(handle - 1);
     return new Point2D.Double(waypoint.x, waypoint.y);
   }
 
-  /** @return where the class is which the dragged end is hung onto now, if that is not the class it was hung onto when
-   * the drag started, null otherwise */
+  /** @return where the class or attribute is which the dragged end hangs on now, also the one it hung on when the drag
+   * started, so that the user sees what he has to hit; null while a waypoint is dragged */
   @Override
   Rectangle2D connectionTarget() {
-    boolean otherClass = !hungOntoClassId.equals(ownClassId);
-    return otherClass ? reachableClasses.get(hungOntoClassId) : null;
+    return isEndDragged() ? hanging.current().frame() : null;
+  }
+
+  private boolean isEndDragged() {
+    return handle == 0 || handle == path.size() - 1;
   }
 
   private void rememberState() {
     routeBefore = routeEditing.copyOf(relation.route);
     fromIdBefore = relation.fromId;
     toIdBefore = relation.toId;
-  }
-
-  /** @return the ID of the class which is closest to the point, if the point is on it or at most the tolerance away
-   * from it, the topmost one if several are equally close, otherwise the ID of the class the end hangs on now, so the
-   * end keeps the class it caught last and doesn't jump back while the mouse is in the open */
-  private String classAt(Point2D point, double tolerance) {
-    String closest = ClassPicker.closest(reachableClasses, point, tolerance);
-    return closest != null ? closest : hungOntoClassId;
   }
 
   /** The points before and after the dragged one in the line. They stay where they were while it is dragged. */
@@ -161,8 +152,10 @@ class HandleDrag extends Drag {
       relation.route = routeBefore;
       relation.fromId = fromIdBefore;
       relation.toId = toIdBefore;
-      hungOntoClassId = ownClassId;
       moved = false;
+    }
+    if (hanging != null) {
+      hanging.putBack();
     }
   }
 }

@@ -268,6 +268,54 @@ class DependencyToolTest {
     assertEquals("11111111", dependency.fromId);
   }
 
+  /** An attribute without an ID can be hung onto too: it gets one, and Esc takes it away again. */
+  @Test
+  void endHungOntoAttributeWithoutId() throws ClassDiagramParseException {
+    open("  dependency (55555555) 11111111 -> 33333333\n");
+    select(middleOfLine());
+    Point2D end = editing.selectedHandles().get(1);
+
+    editing.startDrag(end, TOLERANCE);
+    editing.dragTo(onAttribute("plain"), 6);
+    editing.endDrag();
+
+    String idOfPlain = model().classes().get(1).attributes.get(1).id;
+    assertNotNull(idOfPlain);
+    assertEquals(idOfPlain, onlyDependency().toId);
+  }
+
+  /** What is given an ID while the end is dragged loses it again when the drag is cancelled. */
+  @Test
+  void cancelTakesGivenIdBack() throws ClassDiagramParseException {
+    open("  dependency (55555555) 11111111 -> 33333333\n");
+    select(middleOfLine());
+    Point2D end = editing.selectedHandles().get(1);
+
+    editing.startDrag(end, TOLERANCE);
+    editing.dragTo(onAttribute("plain"), 6);
+    assertTrue(editing.cancelDrag());
+    editing.deleteSelected();
+
+    assertNull(model().classes().get(1).attributes.get(1).id);
+  }
+
+  /** While the end is dragged, what it hangs on is framed, also at the start, before it has moved to another target. */
+  @Test
+  void ownTargetFramedWhileDragging() throws ClassDiagramParseException {
+    open("  dependency (55555555) 11111111 -> 33333333\n");
+    select(middleOfLine());
+    Point2D end = editing.selectedHandles().get(1);
+
+    editing.startDrag(end, TOLERANCE);
+
+    assertNotNull(editing.connectionTargetArea());
+    assertTrue(editing.connectionTargetArea().contains(inClass("C")));
+    editing.dragTo(onAttribute("plain"), 6);
+    assertTrue(editing.connectionTargetArea().contains(onAttribute("plain")));
+    editing.endDrag();
+    assertNull(editing.connectionTargetArea());
+  }
+
   /** An end can't be hung onto the class of the other end, nor onto its attributes. */
   @Test
   void endNotHungOntoClassOfOtherEnd() throws ClassDiagramParseException {

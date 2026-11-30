@@ -71,14 +71,15 @@ class RelationReconnectionTest {
     assertEquals("33333333", relationOf(editing.source()).toId);
   }
 
-  /** The class which the end will hang on is framed while the mouse is on it. */
+  /** The class which the end hangs on is framed while the end is dragged: first its own, then the one the mouse is on. */
   @Test
   void targetFramedWhileHovering() throws ClassDiagramParseException {
     DiagramEditing editing = selectedAt(ROUTED);
+    Rectangle2D classB = areaOfClassAt(editing, 305, 25);
     Rectangle2D classC = areaOfClassAt(editing, 305, 255);
 
     editing.startDrag(endOf(editing), TOLERANCE);
-    assertNull(editing.connectionTargetArea());
+    assertEquals(classB, editing.connectionTargetArea());
     editing.dragTo(new Point2D.Double(classC.getCenterX(), classC.getCenterY()), CAPTURE);
 
     assertEquals(classC, editing.connectionTargetArea());
@@ -131,16 +132,16 @@ class RelationReconnectionTest {
     assertNull(editing.connectionTargetArea());
   }
 
-  /** The own class is no target either while the mouse is on it. */
+  /** While the mouse is on the own class the end stays on it, and the class is framed all the same. */
   @Test
-  void ownClassIsNoTarget() throws ClassDiagramParseException {
+  void ownClassFramedWhileHovering() throws ClassDiagramParseException {
     DiagramEditing editing = selectedAt(ROUTED);
     Rectangle2D classB = areaOfClassAt(editing, 305, 25);
 
     editing.startDrag(endOf(editing), TOLERANCE);
     editing.dragTo(new Point2D.Double(classB.getCenterX(), classB.getCenterY()), CAPTURE);
 
-    assertNull(editing.connectionTargetArea());
+    assertEquals(classB, editing.connectionTargetArea());
     assertEquals("22222222", relationOf(editing.source()).toId);
   }
 
@@ -166,11 +167,12 @@ class RelationReconnectionTest {
   void notWhileTracking() throws ClassDiagramParseException {
     host.trackedChangeSet = "yellow";
     DiagramEditing editing = selectedAt(ROUTED);
+    Rectangle2D classB = areaOfClassAt(editing, 305, 25);
     Rectangle2D classC = areaOfClassAt(editing, 305, 255);
 
     editing.startDrag(endOf(editing), TOLERANCE);
     editing.dragTo(new Point2D.Double(classC.getCenterX(), classC.getCenterY()), CAPTURE);
-    assertNull(editing.connectionTargetArea());
+    assertEquals(classB, editing.connectionTargetArea());
     editing.endDrag();
 
     assertEquals("22222222", relationOf(editing.source()).toId);

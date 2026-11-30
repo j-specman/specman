@@ -2,6 +2,9 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.ClassModel_V001;
 
+import classman.classdiagram.render.ClassAttachTarget;
+import classman.common.render.AttachTarget;
+
 import java.awt.geom.Rectangle2D;
 import java.util.function.Supplier;
 
@@ -28,4 +31,13 @@ class ClassTarget extends ConnectionTarget {
     }
     return box.id;
   }
+
+  @Override
+  String id() { return box.id; }
+
+  @Override
+  void takeIdBack() { box.id = null; }
+
+  @Override
+  AttachTarget attachTarget() { return new ClassAttachTarget(asDouble(area)); }
 }

@@ -1,6 +1,8 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.AbstractDiagramEditing;
+import classman.common.editor.AttachCandidate;
+import classman.common.editor.AttachCandidatePicker;
 import classman.common.editor.AttachLineHandleMover;
 import classman.common.editor.AttachLineRouting;
 import classman.common.editor.Can;
@@ -191,7 +193,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       return SelectionMarks.drawing(drawing.frames(), drawing.line());
     }
     if (selectedAnchorLine != null) {
-      return SelectionMarks.handles(selectedHandles());
+      Rectangle2D connectionTarget = drag != null ? drag.connectionTarget() : null;
+      return SelectionMarks.handles(selectedHandles(),
+        connectionTarget != null ? List.of(connectionTarget) : List.of());
     }
     if (selected != null) {
       return SelectionMarks.framing(List.of(selectedArea()));
@@ -324,8 +328,30 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     List<Point2D> path = selectedHandles();
     WaypointEndRepair endRepair = new WaypointEndRepair(handle, path.size(), noteArea,
       endLifeline != null ? endLifeline.head : null);
-    return new AnchorLineHandleDrag(new AttachLineHandleMover(selectedAnchorLine, noteArea, handle, path, at, target,
-      target, endRepair), tolerance);
+    AttachCandidate own = new AttachCandidate(selectedAnchorLine.targetId, target,
+      layout.attachFrameWithId(selectedAnchorLine.targetId));
+    return new AnchorLineHandleDrag(new AttachLineHandleMover(selectedAnchorLine, noteArea, handle, path, at, own,
+      anchorLinePicker(selectedAnchorLine, note), endRepair), tolerance);
+  }
+
+  /** @return what decides which lifeline or message the end of the line is hung onto: any one the note is not attached
+   * to by another line, but while changes are tracked none, unless a change set has added the line, because the
+   * format can't mark a changed target, and none for a line which a change set has removed. A target without an ID is
+   * given one when the end is hung onto it. */
+  private AttachCandidatePicker anchorLinePicker(AnchorLineModel_V001 line, SequenceNoteModel_V001 note) {
+    if (line.isRemoved() || host.trackedChangeSet() != null && line.change == null) {
+      return (point, tolerance) -> null;
+    }
+    Set<String> takenIds = attachedIdsOf(note, line);
+    return (point, tolerance) -> {
+      AnchorTargetPick pick = AnchorTargetPick.at(layout, point, tolerance, takenIds);
+      if (pick == null) {
+        return null;
+      }
+      AbstractElementModel_V001 element = pick.element;
+      return new AttachCandidate(() -> element.id, () -> ensureId(element), () -> element.id = null, pick.target,
+        pick.frame);
+    };
   }
 
   /** @return the side of a note which the point is at, where dragging changes its width: at most the tolerance away
@@ -466,7 +492,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     if (isAnchorToolArmed) {
       NoteArea note = layout.noteAreaAt(at, tolerance);
       if (note != null) {
-        drawing = new AnchorDrawing(note, at, attachedIdsOf(note.note), tolerance);
+        drawing = new AnchorDrawing(note, at, attachedIdsOf(note.note, null), tolerance);
       }
       return;
     }
@@ -476,10 +502,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     }
   }
 
-  private Set<String> attachedIdsOf(SequenceNoteModel_V001 note) {
+  /** @param ignored an anchor line of the note which doesn't count, null if all of them do
+   * @return the IDs of what the note is attached to */
+  private Set<String> attachedIdsOf(SequenceNoteModel_V001 note, AnchorLineModel_V001 ignored) {
     Set<String> attached = new HashSet<>();
     for (AnchorLineModel_V001 line : model.anchorLines()) {
-      if (line.startId.equals(note.id)) {
+      if (line != ignored && line.startId.equals(note.id)) {
         attached.add(line.targetId);
       }
     }

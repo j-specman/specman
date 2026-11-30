@@ -17,6 +17,12 @@ public abstract class SceneConnectionLine {
         this.decorations = List.copyOf(decorations);
     }
 
+    /** @return the polylines which are drawn for the line: the line itself, or the pieces it is cut into where other
+     * lines cross it, in the order of the line */
+    public List<ScenePolyline> drawnLines() {
+        return List.of(line);
+    }
+
     /** @return the same line and marks, all drawn with another stroke width and with round corners, so that the sharp
      * tips of the marks don't poke far into the box they point at */
     public abstract SceneConnectionLine withStrokeWidth(double width);

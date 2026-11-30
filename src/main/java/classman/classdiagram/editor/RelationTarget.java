@@ -1,7 +1,10 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.RelationAttachTarget;
 import classman.classdiagram.render.SceneRelationLine;
+import classman.common.render.AttachTarget;
 
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.function.Supplier;
 
@@ -28,5 +31,17 @@ class RelationTarget extends ConnectionTarget {
       relationLine.relation.id = newId.get();
     }
     return relationLine.relation.id;
+  }
+
+  @Override
+  String id() { return relationLine.relation.id; }
+
+  @Override
+  void takeIdBack() { relationLine.relation.id = null; }
+
+  @Override
+  AttachTarget attachTarget() {
+    return new RelationAttachTarget(relationLine.points().stream()
+      .map(point -> new Point2D.Double(point.getX(), point.getY())).toList());
   }
 }

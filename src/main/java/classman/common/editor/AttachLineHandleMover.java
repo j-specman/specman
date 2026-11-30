@@ -3,7 +3,7 @@ package classman.common.editor;
 import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.PositionModel_V001;
-import classman.common.render.AttachTarget;
+import classman.common.render.SceneConnectionLine;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -11,10 +11,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** What happens to the route of a dashed line when one of its handles is dragged: a waypoint goes where the mouse takes
- * it, the start slides along the border of its box, the end slides along the target the line leads to. The point
- * follows the mouse by the distance between where the handle was grabbed and its center, so it doesn't jump, and snaps
- * to the line of its neighbors if it comes close. Hanging the end onto another element is the business of the form of
- * diagram, see {@link #isEndWithoutSlideTarget()}. Cancelling takes the waypoints and the ends back. */
+ * it, the start slides along the border of its box, the end slides along the target the line leads to, or is hung onto
+ * another target while the mouse is on one (see {@link AttachCandidatePicker}) and keeps the target it caught last when
+ * the mouse is on none. The point follows the mouse by the distance between where the handle was grabbed and its
+ * center, so it doesn't jump, and snaps to the line of its neighbors if it comes close. Cancelling takes the waypoints,
+ * the ends and the target back. */
 public class AttachLineHandleMover {
   private final AttachLineRouting routing = new AttachLineRouting();
   private final AttachLineModel_V001 attachLine;
@@ -22,8 +23,8 @@ public class AttachLineHandleMover {
   private final int handle;
   private final List<Point2D> path;
   private final Point2D pressedAt;
-  private final AttachTarget slideTarget;
-  private final AttachTarget ownTarget;
+  private final AttachCandidate own;
+  private final EndHanging hanging;
   private final WaypointEndRepair endRepair;
   private final boolean startIsComputed;
   private final boolean endIsComputed;
@@ -36,20 +37,19 @@ public class AttachLineHandleMover {
   /** @param boxArea where the box is which the line starts at
    * @param handle the index of the dragged point in the path: 0 is the start, the last the end
    * @param path the points of the line as it is drawn at the start: the start, the waypoints, the end
-   * @param slideTarget what the line leads to, whose border or line the end slides along without leaving it, null if
-   * the end can be hung onto something else
-   * @param ownTarget what the line leads to when the drag starts
+   * @param own what the line leads to when the drag starts
+   * @param picker which target the end is hung onto while the mouse is on one
    * @param endRepair keeps the ends next to a dragged waypoint out of their boxes */
   public AttachLineHandleMover(AttachLineModel_V001 attachLine, Rectangle2D boxArea, int handle, List<Point2D> path,
-                               Point2D pressedAt, AttachTarget slideTarget, AttachTarget ownTarget,
+                               Point2D pressedAt, AttachCandidate own, AttachCandidatePicker picker,
                                WaypointEndRepair endRepair) {
     this.attachLine = attachLine;
     this.boxArea = boxArea;
     this.handle = handle;
     this.path = path;
     this.pressedAt = pressedAt;
-    this.slideTarget = slideTarget;
-    this.ownTarget = ownTarget;
+    this.own = own;
+    this.hanging = new EndHanging(own, picker);
     this.endRepair = endRepair;
     this.startIsComputed = attachLine.start == null;
     this.endIsComputed = attachLine.end == null;
@@ -62,14 +62,22 @@ public class AttachLineHandleMover {
   /** @return true once the first move has changed the line */
   public boolean hasMoved() { return moved; }
 
-  /** @return true if the dragged handle is the end of a line which can be hung onto something else: the mover leaves
-   * that end alone, the caller moves it */
-  public boolean isEndWithoutSlideTarget() {
-    return handle == path.size() - 1 && slideTarget == null;
+  /** @return what the frame is to be drawn around while the end is dragged: the target it hangs on now, also the one it
+   * hung on at the start, so that the user sees what he has to hit; null while another point is dragged or if the
+   * target has no frame */
+  public Rectangle2D connectionTarget() {
+    return handle == path.size() - 1 ? hanging.current().frame() : null;
+  }
+
+  /** @return the line which is to be drawn thick while the end is dragged: the line it hangs on now, null while another
+   * point is dragged or if the target is no line */
+  public SceneConnectionLine connectionLine() {
+    return handle == path.size() - 1 ? hanging.current().thickLine() : null;
   }
 
   /** Moves the dragged handle to where it is when the mouse is at the given point.
-   * @param tolerance how close the point has to come to the line of a neighbor to snap to it
+   * @param tolerance how close the point has to come to the line of a neighbor to snap to it, and how close the mouse
+   * has to come to a target to hang the end onto it
    * @return the point the handle is at now, after snapping */
   public Point2D to(Point2D at, double tolerance) {
     moved = true;
@@ -87,9 +95,9 @@ public class AttachLineHandleMover {
       routing.fixStart(attachLine, boxArea, target);
     }
     else if (handle == path.size() - 1) {
-      if (slideTarget != null) {
-        attachLine.end = slideTarget.anchorNear(ownTargetId, target);
-      }
+      AttachCandidate current = hanging.follow(at, tolerance);
+      attachLine.targetId = current.id();
+      attachLine.end = current.target().anchorNear(attachLine.targetId, target);
     }
     else {
       routing.moveWaypoint(attachLine, handle - 1, target);
@@ -99,12 +107,14 @@ public class AttachLineHandleMover {
     return target;
   }
 
-  /** Takes the waypoints and the ends back to where they were before the first move. */
+  /** Takes the waypoints and the ends back to where they were before the first move, and the IDs which were given. */
   public void cancel() {
+    hanging.putBack();
     attachLine.waypoints.clear();
     attachLine.waypoints.addAll(waypointsBefore);
     attachLine.start = startBefore;
     attachLine.end = endBefore;
+    attachLine.targetId = ownTargetId;
     moved = false;
   }
 
@@ -130,8 +140,8 @@ public class AttachLineHandleMover {
       y = boxArea.getCenterY();
     }
     else if (index == path.size() - 1 && endIsComputed) {
-      x = ownTarget.alignmentX();
-      y = ownTarget.alignmentY();
+      x = own.target().alignmentX();
+      y = own.target().alignmentY();
     }
     if (x != null) {
       xs.add(x);

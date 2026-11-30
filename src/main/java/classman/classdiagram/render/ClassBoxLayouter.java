@@ -127,12 +127,13 @@ public class ClassBoxLayouter {
         Map<String, Rectangle2D.Double> memberAreas = new LinkedHashMap<>();
         Map<AbstractMemberModel_V001, Rectangle2D.Double> attributeLineAreas = new LinkedHashMap<>();
         Map<AbstractMemberModel_V001, Rectangle2D.Double> methodLineAreas = new LinkedHashMap<>();
+        Map<AbstractMemberModel_V001, Rectangle2D.Double> textBoxes = new LinkedHashMap<>();
         for (CompartmentLines compartment : List.of(attributes, methods)) {
             if (compartment.isShown) {
                 elements.add(new SceneLine(0, y, width, y, false, lineColor, STROKE_WIDTH));
                 y += PADDING_Y;
                 y = addMembers(elements, backgrounds, overlays, model, compartment, width, y, memberAreas,
-                    compartment == attributes ? attributeLineAreas : methodLineAreas, textColor);
+                    compartment == attributes ? attributeLineAreas : methodLineAreas, textBoxes, textColor);
                 y += PADDING_Y;
             }
         }
@@ -163,8 +164,8 @@ public class ClassBoxLayouter {
         }
         textAreas.put(TextKind.CLASS_NAME, new Rectangle2D.Double(PADDING_X, nameTop, contentWidth, nameBottom - nameTop));
         return new ClassBoxLayout(width, y, all, memberAreas, change == null ? 0 : FRAME_REACH, textAreas,
-            new MemberLineAreas(TextKind.ATTRIBUTE_LINE, attributeLineAreas),
-            new MemberLineAreas(TextKind.METHOD_LINE, methodLineAreas), new TaggedValueAreas(taggedAreas));
+            new MemberLineAreas(TextKind.ATTRIBUTE_LINE, attributeLineAreas, textBoxes),
+            new MemberLineAreas(TextKind.METHOD_LINE, methodLineAreas, textBoxes), new TaggedValueAreas(taggedAreas));
     }
 
     private SceneRectangle frame(double width, double height, ChangeModel_V001 change) {
@@ -329,14 +330,15 @@ public class ClassBoxLayouter {
 
     /**
      * An empty compartment still gets one blank line. The box around the text of each member with an ID is noted in
-     * memberAreas (the box of the line "..." also for the hidden members with an ID), the whole line of each member
-     * which can be changed in lineAreas, the blank line of an empty compartment under the key null. The members are
+     * memberAreas (the box of the line "..." also for the hidden members with an ID), the same box of every member
+     * in textBoxes, the whole line of each member which can be changed in lineAreas, the blank line of an empty compartment under the key null. The members are
      * marked unless the class as a whole is removed. Returns the y below the last line.
      */
     private double addMembers(List<AbstractSceneElement> elements, List<AbstractSceneElement> backgrounds,
                               List<AbstractSceneElement> overlays, ClassModel_V001 model, CompartmentLines compartment,
                               double boxWidth, double y, Map<String, Rectangle2D.Double> memberAreas,
-                              Map<AbstractMemberModel_V001, Rectangle2D.Double> lineAreas, String textColor) {
+                              Map<AbstractMemberModel_V001, Rectangle2D.Double> lineAreas,
+                              Map<AbstractMemberModel_V001, Rectangle2D.Double> textBoxes, String textColor) {
         double contentWidth = boxWidth - 2 * PADDING_X;
         if (compartment.members.isEmpty()) {
             lineAreas.put(null, new Rectangle2D.Double(PADDING_X, y, contentWidth, measurer.lineHeight()));
@@ -359,6 +361,7 @@ public class ClassBoxLayouter {
             }
             Rectangle2D.Double textBox = new Rectangle2D.Double(PADDING_X - ATTRIBUTE_ATTACH_GAP, top,
                 textRight - PADDING_X + 2 * ATTRIBUTE_ATTACH_GAP, lineY - top);
+            textBoxes.put(member, textBox);
             if (member.id != null) {
                 memberAreas.put(member.id, textBox);
             }

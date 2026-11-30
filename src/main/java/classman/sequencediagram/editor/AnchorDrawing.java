@@ -2,8 +2,6 @@ package classman.sequencediagram.editor;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
-import classman.sequencediagram.render.LifelineArea;
-import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.NoteArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
@@ -20,8 +18,7 @@ class AnchorDrawing implements ConnectionDrawing {
   private final Set<String> attachedIds;
   private final double tolerance;
   private Point2D at;
-  private AbstractElementModel_V001 target;
-  private Rectangle2D targetFrame;
+  private AnchorTargetPick pick;
 
   /** @param attachedIds the IDs of what the note is attached to already
    * @param tolerance how far from a line or arrow the mouse may be to be at it */
@@ -35,32 +32,12 @@ class AnchorDrawing implements ConnectionDrawing {
   SequenceNoteModel_V001 from() { return from.note; }
 
   /** @return the lifeline or message the line would end at, null if the mouse is at none */
-  AbstractElementModel_V001 target() { return target; }
+  AbstractElementModel_V001 target() { return pick != null ? pick.element : null; }
 
   @Override
   public void to(Point2D point, SequenceDiagramLayout layout) {
     at = point;
-    target = null;
-    targetFrame = null;
-    if (layout.noteAreaAt(point, tolerance) != null) {
-      return;
-    }
-    LifelineArea lifeline = layout.areaAt(point, tolerance);
-    if (lifeline != null) {
-      keepIfFree(lifeline.lifeline, lifeline.head);
-      return;
-    }
-    MessageArea message = layout.messageAreaAt(point, tolerance);
-    if (message != null) {
-      keepIfFree(message.message, message.frame());
-    }
-  }
-
-  private void keepIfFree(AbstractElementModel_V001 candidate, Rectangle2D frame) {
-    if (candidate.id == null || !attachedIds.contains(candidate.id)) {
-      target = candidate;
-      targetFrame = frame;
-    }
+    pick = AnchorTargetPick.at(layout, point, tolerance, attachedIds);
   }
 
   /** @return the line from the middle of the note to the mouse */
@@ -71,6 +48,6 @@ class AnchorDrawing implements ConnectionDrawing {
 
   @Override
   public List<Rectangle2D> frames() {
-    return targetFrame != null ? List.of(targetFrame) : List.of();
+    return pick != null ? List.of(pick.frame) : List.of();
   }
 }

@@ -10,10 +10,10 @@ import java.util.List;
 
 /** A message as the target of an anchor line: the line ends on its arrow at the x of the point it comes from, kept
  * between the two ends of the arrow, or at the point which an anchor gives. */
-class MessageAttachTarget extends AttachTarget {
+public class MessageAttachTarget extends AttachTarget {
     private final MessageArea area;
 
-    MessageAttachTarget(MessageArea area) {
+    public MessageAttachTarget(MessageArea area) {
         this.area = area;
     }
 

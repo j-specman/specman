@@ -3,6 +3,7 @@ package classman.sequencediagram.editor;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 
 /** A drag of one element of the diagram, which changes the model as the mouse moves and can put it back. */
 interface DiagramGesture {
@@ -18,5 +19,10 @@ interface DiagramGesture {
   /** @return false if the diagram, laid out after the drag, is not fine to keep, so the drag is cancelled at its end */
   default boolean isAcceptable(SequenceDiagramLayout layout) {
     return true;
+  }
+
+  /** @return what is to be framed because the dragged end would be hung onto it, null if nothing is */
+  default Rectangle2D connectionTarget() {
+    return null;
   }
 }

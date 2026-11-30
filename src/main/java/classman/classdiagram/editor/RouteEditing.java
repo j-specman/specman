@@ -49,13 +49,6 @@ class RouteEditing {
     }
   }
 
-  /** Fixes the end of an anchor line at the point of the border of the class which is closest to the given point. The
-   * anchor line leads to that class from then on. */
-  void attachLineEnd(AttachLineModel_V001 attachLine, String classId, Rectangle2D classArea, Point2D to) {
-    attachLine.targetId = classId;
-    attachLine.end = anchorAt(classId, classArea, to);
-  }
-
   /** @param waypointIndex the index in the waypoints of the route */
   void moveWaypoint(AbstractRelationModel_V001 relation, int waypointIndex, Point2D to) {
     relation.route.waypoints.set(waypointIndex, DiagramPositions.within(to));

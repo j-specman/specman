@@ -3,6 +3,9 @@ package classman.classdiagram.editor;
 import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 
+import classman.classdiagram.render.MemberAttachTarget;
+import classman.common.render.AttachTarget;
+
 import java.awt.geom.Rectangle2D;
 import java.util.function.Supplier;
 
@@ -10,19 +13,19 @@ import java.util.function.Supplier;
 class MemberTarget extends ConnectionTarget {
   final ClassModel_V001 owner;
   final AbstractMemberModel_V001 member;
-  private final Rectangle2D line;
+  private final Rectangle2D textBox;
 
-  MemberTarget(ClassModel_V001 owner, AbstractMemberModel_V001 member, Rectangle2D line) {
+  MemberTarget(ClassModel_V001 owner, AbstractMemberModel_V001 member, Rectangle2D textBox) {
     this.owner = owner;
     this.member = member;
-    this.line = line;
+    this.textBox = textBox;
   }
 
   @Override
   Object element() { return member; }
 
   @Override
-  Rectangle2D frame() { return line; }
+  Rectangle2D frame() { return textBox; }
 
   @Override
   String ensureId(Supplier<String> newId) {
@@ -31,4 +34,13 @@ class MemberTarget extends ConnectionTarget {
     }
     return member.id;
   }
+
+  @Override
+  String id() { return member.id; }
+
+  @Override
+  void takeIdBack() { member.id = null; }
+
+  @Override
+  AttachTarget attachTarget() { return new MemberAttachTarget(asDouble(textBox)); }
 }

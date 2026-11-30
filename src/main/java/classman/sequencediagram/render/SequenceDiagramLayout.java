@@ -115,6 +115,20 @@ public class SequenceDiagramLayout {
         return AttachTargets.find(id, lifelineAreas, messageAreas);
     }
 
+    /** @return the frame of the lifeline (its head) or message with the ID, null if there is none */
+    public Rectangle2D attachFrameWithId(String id) {
+        LifelineArea lifeline = lifelineAreaWithId(id);
+        if (lifeline != null) {
+            return lifeline.head;
+        }
+        for (MessageArea message : messageAreas) {
+            if (id.equals(message.message.id)) {
+                return message.frame();
+            }
+        }
+        return null;
+    }
+
     /** @return where the anchor line is, null if it is not an anchor line of this layout */
     public AnchorLineArea areaOf(AnchorLineModel_V001 anchorLine) {
         for (AnchorLineArea area : anchorLineAreas) {

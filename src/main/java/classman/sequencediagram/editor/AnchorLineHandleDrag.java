@@ -3,9 +3,10 @@ package classman.sequencediagram.editor;
 import classman.common.editor.AttachLineHandleMover;
 
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 
-/** The dragging of one handle of an anchor line: the work is done by the {@link AttachLineHandleMover}. The end slides
- * along the lifeline or message the line leads to, it is not hung onto another one. */
+/** The dragging of one handle of an anchor line: the work is done by the {@link AttachLineHandleMover}, which also hangs
+ * the end onto another lifeline or message while the mouse is on one. */
 class AnchorLineHandleDrag implements DiagramGesture {
   private final AttachLineHandleMover mover;
   private final double snapTolerance;
@@ -23,6 +24,9 @@ class AnchorLineHandleDrag implements DiagramGesture {
   public void to(Point2D at) {
     mover.to(at, snapTolerance);
   }
+
+  @Override
+  public Rectangle2D connectionTarget() { return mover.connectionTarget(); }
 
   @Override
   public void cancel() {

@@ -28,4 +28,10 @@ class NoteTarget extends ConnectionTarget {
     }
     return note.id;
   }
+
+  @Override
+  String id() { return note.id; }
+
+  @Override
+  void takeIdBack() { note.id = null; }
 }

@@ -17,10 +17,10 @@ import java.util.List;
  * the place of the note decides, not where the user dropped the end of the line. An anchor fixes the end at a point of
  * the head or of the dashed line instead.
  */
-class LifelineAttachTarget extends AttachTarget {
+public class LifelineAttachTarget extends AttachTarget {
     private final LifelineArea area;
 
-    LifelineAttachTarget(LifelineArea area) {
+    public LifelineAttachTarget(LifelineArea area) {
         this.area = area;
     }
 

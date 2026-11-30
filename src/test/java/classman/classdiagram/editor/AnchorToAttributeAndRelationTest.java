@@ -159,7 +159,8 @@ class AnchorToAttributeAndRelationTest {
     assertEquals(relationId, attachedTo());
   }
 
-  /** While the mouse is on an attribute its line is framed, on a relation the line of the relation is drawn thick. */
+  /** While the mouse is on an attribute the box around its text is framed, on a relation the line of the relation is
+   * drawn thick. */
   @Test
   void targetIsShownWhileDragging() throws ClassDiagramParseException {
     open(DIAGRAM);
@@ -167,7 +168,7 @@ class AnchorToAttributeAndRelationTest {
 
     control.pressed(noteCenter());
     control.dragged(center(lineOfAttribute("age")));
-    assertEquals(lineOfAttribute("age"), editing.connectionTargetArea());
+    assertEquals(editing.plainScene().attachTargets.find("0a0a0a0a").box(), editing.connectionTargetArea());
     assertEquals(plainWidth, editing.scene().relationLines.get(0).line.strokeWidth);
 
     control.dragged(onRelation());

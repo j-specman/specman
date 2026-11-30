@@ -1,6 +1,10 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.AttachCandidate;
+import classman.common.editor.AttachCandidatePicker;
+import classman.common.editor.AttachLineHandleMover;
 import classman.common.editor.AttachLineRouting;
+import classman.common.editor.EndHanging;
 import classman.common.editor.Can;
 import classman.common.editor.HandleSelection;
 import classman.common.editor.ResizeEdge;
@@ -69,6 +73,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
+import java.util.stream.Collectors;
 
 /** The operations of the diagram editor on the diagram, without any window. Each operation writes the new source
  * and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the sources
@@ -139,11 +145,18 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (selectedLine != null) {
       shown = shown.withStrokeWidth(selectedLine, DiagramStyle.SELECTED_LINE_WIDTH);
     }
-    SceneConnectionLine targetLine = drawing != null ? drawing.targetLine() : null;
+    SceneConnectionLine targetLine = drawing != null ? drawing.targetLine() : lineHungOnto();
     if (targetLine != null && targetLine != selectedLine) {
       shown = shown.withStrokeWidth(targetLine, DiagramStyle.SELECTED_LINE_WIDTH);
     }
     return shown;
+  }
+
+  /** @return the line of the relation which the dragged end of an anchor is going to be hung onto, as it is in the
+   * picture now (the drag lays the diagram out again at every move), null if it is hung onto none */
+  private SceneConnectionLine lineHungOnto() {
+    SceneConnectionLine line = drag != null ? drag.connectionLine() : null;
+    return line instanceof SceneRelationLine relationLine ? scene.relationLineOf(relationLine.relation) : null;
   }
 
   /** @return the picture of the diagram as it is now, without any mark of the editing, for what leaves the editor */
@@ -437,11 +450,6 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   public List<Point2D> selectedHandles() {
     SceneConnectionLine selectedLine = selectedLine();
     return selectedLine != null ? selectedLine.points() : List.of();
-  }
-
-  /** An anchor line leads to a class if the ID it refers to is the ID of a class, else to an attribute or a relation. */
-  private boolean leadsToClass(AttachLineModel_V001 attachLine) {
-    return model.classes().stream().anyMatch(box -> attachLine.targetId.equals(box.id));
   }
 
   /** @return where the line is drawn of the selected relation or anchor, null if none is selected */
@@ -1136,21 +1144,22 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   private Drag handleDrag(int handle, Point2D at) {
     if (selected instanceof AttachLineModel_V001 attachLine) {
-      AttachTarget slideTarget = leadsToClass(attachLine) ? null : scene.attachTargets.find(attachLine.targetId);
       Rectangle2D startArea = scene.elementAreaOf(model.boxWithId(attachLine.startId)).area;
       WaypointEndRepair endRepair = new WaypointEndRepair(handle, selectedLine().points().size(), startArea,
         boxAreaOrNull(attachLine.targetId));
-      return new AttachLineHandleDrag(routeEditing, attachLine, startArea,
-        handle, selectedLine().points(), at, classesAnAttachLineMayHangOnto(attachLine), slideTarget,
-        scene.attachTargets.find(attachLine.targetId), endRepair);
+      return new AttachLineHandleDrag(new AttachLineHandleMover(attachLine, startArea, handle,
+        selectedLine().points(), at, ownCandidate(attachLine.targetId), attachLinePicker(attachLine), endRepair));
     }
     SceneRelationLine line = scene.relationLineOf(selected);
     AbstractRelationModel_V001 relation = line.relation;
     boolean isEnd = handle == 0 || handle == line.points().size() - 1;
     WaypointEndRepair endRepair = new WaypointEndRepair(handle, line.points().size(), boxAreaOrNull(relation.fromId),
       boxAreaOrNull(relation.toId));
+    EndHanging hanging = isEnd
+      ? new EndHanging(ownCandidate(handle == 0 ? relation.fromId : relation.toId), endPicker(relation, handle == 0))
+      : null;
     return new HandleDrag(routeEditing, relation, line.points(), handle, at, endArea(relation.fromId),
-      endArea(relation.toId), isEnd ? classesAnEndMayHangOnto(relation, handle == 0) : Map.of(), endRepair);
+      endArea(relation.toId), hanging, endRepair);
   }
 
   /** @return where the box with the ID is, null if the ID is none of a box, but of an attribute or a relation */
@@ -1160,42 +1169,34 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return area != null ? area.area : null;
   }
 
-  /** The classes by ID in the order of drawing which an end of the relation may be hung onto: all of them, but while
-   * changes are tracked only the class it hangs on, because hanging a relation onto another class is no change which
-   * the format can mark. The user deletes the relation and adds a new one then. The end of a dependency may also be
-   * hung onto the attributes which the classes show, each after its class so that it wins where it is. */
-  private Map<String, Rectangle2D> classesAnEndMayHangOnto(AbstractRelationModel_V001 relation, boolean start) {
-    Map<String, Rectangle2D> ends = new LinkedHashMap<>();
+  /** @return what decides which class the end of the relation is hung onto, for a dependency which attribute or method
+   * as well: the one a new connection would end at, but none which a change set has removed, and for a dependency not
+   * the class which the other end belongs to. While changes are tracked the end stays where it is, because hanging a
+   * relation onto another class is no change which the format can mark. The user deletes the relation and adds a new
+   * one then. What the end hangs on already is always allowed. */
+  private AttachCandidatePicker endPicker(AbstractRelationModel_V001 relation, boolean start) {
     String ownEndId = start ? relation.fromId : relation.toId;
-    String otherEndId = start ? relation.toId : relation.fromId;
     boolean isDependency = relation.type == RelationType_V001.DEPENDENCY;
-    ClassModel_V001 otherOwner = isDependency ? ownerOfEnd(otherEndId) : null;
-    for (ClassModel_V001 box : model.classes()) {
-      boolean isFree = host.trackedChangeSet() == null && box != otherOwner;
-      if (box.id != null && (isFree || ownEndId.equals(box.id))) {
-        ends.put(box.id, scene.elementAreaOf(box).area);
-      }
-      if (isDependency) {
-        addMemberEnds(ends, box, ownEndId, isFree);
-      }
-    }
-    return ends;
+    ClassModel_V001 otherOwner = isDependency ? ownerOfEnd(start ? relation.toId : relation.fromId) : null;
+    boolean isFree = host.trackedChangeSet() == null;
+    BiPredicate<ClassModel_V001, AbstractMemberModel_V001> allowed = (box, member) ->
+      ownEndId.equals(member != null ? member.id : box.id)
+        || isFree && DependencyRules.canEndAt(otherOwner, box, member) && (member == null || !member.hidden);
+    ConnectionTargets targets = new ConnectionTargets(model, scene);
+    return (point, tolerance) -> {
+      ConnectionTarget target = isDependency ? targets.closestForDependency(point, tolerance, allowed)
+        : targets.closestClass(point, tolerance, box -> allowed.test(box, null));
+      return target != null ? target.asCandidate(this::newId) : null;
+    };
   }
 
-  /** Adds the attributes and methods which the class shows and which an end of a dependency may hang on, the one it
-   * hangs on already in any case. */
-  private void addMemberEnds(Map<String, Rectangle2D> ends, ClassModel_V001 box, String ownEndId, boolean isFree) {
-    for (Compartment_V001 compartment : Compartment_V001.values()) {
-      if (!compartment.isShownIn(box)) {
-        continue;
-      }
-      for (AbstractMemberModel_V001 member : box.members(compartment)) {
-        boolean isShown = !member.hidden && !member.hiddenMarker && !isRemoved(member.change);
-        if (member.id != null && (ownEndId.equals(member.id) || isShown && isFree)) {
-          ends.put(member.id, endArea(member.id));
-        }
-      }
-    }
+  /** @return what the end of a line hangs on at the start of a drag: the class, attribute, method or relation with the
+   * ID, whose frame is shown while the end is dragged, or whose line is drawn thick if it is a relation */
+  private AttachCandidate ownCandidate(String id) {
+    AttachTarget target = scene.attachTargets.find(id);
+    AbstractRelationModel_V001 relation = model.relations().stream()
+      .filter(candidate -> id.equals(candidate.id)).findFirst().orElse(null);
+    return new AttachCandidate(id, target, target.box(), relation != null ? scene.relationLineOf(relation) : null);
   }
 
   /** Takes away the blank lines for new attributes and methods.
@@ -1223,18 +1224,20 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return change != null && change.type == ChangeType_V001.REMOVED;
   }
 
-  /** The classes by ID in the order of drawing which the end of the anchor line may be hung onto: all of them, but
-   * while changes are tracked only the class it leads to, unless a change set has added the line. */
-  private Map<String, Rectangle2D> classesAnAttachLineMayHangOnto(AttachLineModel_V001 attachLine) {
+  /** @return what decides which class, attribute, method or relation the end of the line is hung onto: the one a new
+   * anchor would end at, but not one the note is attached to by another line. While changes are tracked the line stays
+   * where it is, unless a change set has added it, because the format can't mark a changed target. A line which a
+   * change set has removed is not hung onto anything: it is as good as gone. The link of an association class is not
+   * hung onto anything else. */
+  private AttachCandidatePicker attachLinePicker(AttachLineModel_V001 attachLine) {
     boolean mayChange = host.trackedChangeSet() == null || attachLine.change != null;
-    Map<String, Rectangle2D> classes = new LinkedHashMap<>();
-    for (ClassModel_V001 box : model.classes()) {
-      boolean allowed = mayChange || attachLine.targetId.equals(box.id);
-      if (box.id != null && allowed) {
-        classes.put(box.id, scene.elementAreaOf(box).area);
-      }
+    if (!(attachLine instanceof AnchorLineModel_V001) || !mayChange || attachLine.isRemoved()) {
+      return (point, tolerance) -> null;
     }
-    return classes;
+    Set<String> takenIds = model.attachLines().stream()
+      .filter(other -> other != attachLine && !other.isRemoved() && other.startId.equals(attachLine.startId))
+      .map(other -> other.targetId).collect(Collectors.toSet());
+    return new AnchorEndPicker(new ConnectionTargets(model, scene), takenIds, this::newId);
   }
 
   /** @return where the class is which the end of a relation which is being dragged is going to be hung onto, null if

@@ -1,6 +1,7 @@
 package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
+import classman.common.render.SceneConnectionLine;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -26,4 +27,8 @@ abstract class Drag {
 
   /** @return the box which the dragged thing is going to be hung onto, null if it is not hung onto anything else */
   Rectangle2D connectionTarget() { return null; }
+
+  /** @return the line of the relation which the dragged thing is going to be hung onto, to be drawn thick, null if it
+   * is not hung onto a relation */
+  SceneConnectionLine connectionLine() { return null; }
 }

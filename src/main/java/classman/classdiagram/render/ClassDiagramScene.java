@@ -119,7 +119,9 @@ public class ClassDiagramScene extends Scene {
     public ClassDiagramScene withStrokeWidth(SceneConnectionLine connectionLine, double strokeWidth) {
         SceneConnectionLine wider = connectionLine.withStrokeWidth(strokeWidth);
         Map<AbstractSceneElement, AbstractSceneElement> replacements = new IdentityHashMap<>();
-        replacements.put(connectionLine.line, wider.line);
+        for (int i = 0; i < wider.drawnLines().size(); i++) {
+            replacements.put(connectionLine.drawnLines().get(i), wider.drawnLines().get(i));
+        }
         for (int i = 0; i < wider.decorations.size(); i++) {
             replacements.put(connectionLine.decorations.get(i), wider.decorations.get(i));
         }

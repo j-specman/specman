@@ -29,6 +29,14 @@ class CrossingGaps {
      * @return the elements, each line which is crossed replaced by its pieces
      */
     List<AbstractSceneElement> withGaps(List<AbstractSceneElement> elements, List<ScenePolyline> lines) {
+        return withGaps(elements, piecesOfCrossed(lines));
+    }
+
+    /**
+     * @param lines the lines of the relations in the order they are drawn
+     * @return for each line which is crossed by a line drawn later the pieces it is cut into, the other lines are not in it
+     */
+    Map<ScenePolyline, List<ScenePolyline>> piecesOfCrossed(List<ScenePolyline> lines) {
         Map<ScenePolyline, List<ScenePolyline>> pieces = new IdentityHashMap<>();
         for (int i = 0; i < lines.size(); i++) {
             List<double[]> gaps = gapsOf(lines.get(i), lines.subList(i + 1, lines.size()));
@@ -36,6 +44,13 @@ class CrossingGaps {
                 pieces.put(lines.get(i), piecesOf(lines.get(i), gaps));
             }
         }
+        return pieces;
+    }
+
+    /** @param pieces what {@link #piecesOfCrossed} found
+     * @return the elements, each line which is crossed replaced by its pieces */
+    List<AbstractSceneElement> withGaps(List<AbstractSceneElement> elements,
+                                        Map<ScenePolyline, List<ScenePolyline>> pieces) {
         List<AbstractSceneElement> result = new ArrayList<>();
         for (AbstractSceneElement element : elements) {
             List<ScenePolyline> cut = element instanceof ScenePolyline line ? pieces.get(line) : null;

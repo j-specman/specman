@@ -47,17 +47,18 @@ class ConnectionTargets {
 
   /** @return what the anchor of a note can end at below the point: the attribute or method whose line the point is on, else a
    * relation whose line is at most the tolerance away, else a class like {@link #closestClass} finds it. The attribute
-   * wins over its class, so the user takes the class by its name or by the space around the attributes. */
+   * wins over its class, so the user takes the class by its name or by the space around the attributes. What a change
+   * set has removed is no target, nor are the attributes of a class which it has removed. */
   ConnectionTarget closestForAnchor(Point2D point, double tolerance) {
     MemberTarget member = memberAt(point);
-    if (member != null) {
+    if (member != null && !member.owner.isRemoved()) {
       return member;
     }
     RelationTarget relation = closestRelation(point, tolerance, candidate -> true);
     if (relation != null) {
       return relation;
     }
-    return closestClass(point, tolerance);
+    return closestClass(point, tolerance, box -> !box.isRemoved());
   }
 
   /** @param allowed tells for a class, and for an attribute with its class, whether a dependency may start or end
@@ -80,7 +81,7 @@ class ConnectionTargets {
       SceneTextArea text = scene.textAreas.get(i);
       if (isMemberLineOfClass(text) && text.area.contains(point)
         && (text.member.change == null || text.member.change.type != ChangeType_V001.REMOVED)) {
-        return new MemberTarget((ClassModel_V001) text.element, text.member, text.area);
+        return new MemberTarget((ClassModel_V001) text.element, text.member, text.attachArea);
       }
     }
     return null;

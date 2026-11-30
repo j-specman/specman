@@ -107,7 +107,10 @@ public class ClassDiagramLayouter {
             drawnLines.add(relationLayout.line);
             attachTargets.add(relation.id, new RelationAttachTarget(relationLayout.path));
         }
-        elements = crossingGaps.withGaps(elements, drawnLines);
+        Map<ScenePolyline, List<ScenePolyline>> crossedLines = crossingGaps.piecesOfCrossed(drawnLines);
+        elements = crossingGaps.withGaps(elements, crossedLines);
+        relationLines.replaceAll(relationLine ->
+            relationLine.withDrawnLines(crossedLines.getOrDefault(relationLine.line, List.of(relationLine.line))));
         List<SceneAttachLine> attachLines = attachLines(model, areas, attachTargets, hidden);
         for (SceneAttachLine attachLine : attachLines) {
             underlays.addAll(attachLineMarkLayouter.underlay(attachLine.attachLine, attachLine.line));
