@@ -34,6 +34,11 @@ grammar SequenceDiagram_V001;
 //   * A message or async can be lost, its arrow ends in a filled dot which belongs to no lifeline, or found, its arrow
 //     starts in such a dot. The dot stands right of the lifeline at the other end, or where at(x) puts its middle.
 //     A return can't be lost or found, and a message has at most one open end.
+//   * create (a2) 11111111 -> 44444444 constructs the lifeline at its end: a dashed line with an open arrowhead which ends
+//     at the middle of the left or right side of the head of that lifeline (of an actor: at its arms). The head stands
+//     lower then, its y is derived and never in the source. It can't be lost or found. A lifeline is the target of at
+//     most one create, and the create must be the first message which touches the lifeline, else the layouter reports
+//     an error.
 //   * The text of a message stands centered above its arrow. A text which the user has moved has a place behind it (and
 //     behind its change mark) at(40%, -12): the percent of the length of the arrow from its start and the distance from
 //     the line, positive to the left of it seen from the start to the end. Beyond the ends of the arrow it is
@@ -162,7 +167,7 @@ styleEntry
 // ------------------------------------------------------------ messages
 
 message
-    : kind=(MESSAGE | ASYNC | RETURN) ELEMENT_ID? changeMark? messageEnds
+    : kind=(MESSAGE | ASYNC | RETURN | CREATE) ELEMENT_ID? changeMark? messageEnds
       (text=QUOTED_STRING textChange? textPlace=labelPosition?)?
     ;
 
@@ -285,7 +290,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -299,6 +304,7 @@ ACTOR        : 'actor' ;
 MESSAGE      : 'message' ;
 ASYNC        : 'async' ;
 RETURN       : 'return' ;
+CREATE       : 'create' ;
 LOST         : 'lost' ;
 FOUND        : 'found' ;
 NOTE      : 'note' ;

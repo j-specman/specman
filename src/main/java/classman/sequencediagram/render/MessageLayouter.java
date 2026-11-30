@@ -25,7 +25,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.EMPTY_TEXT_WI
 import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_RADIUS;
 import static classman.sequencediagram.render.SequenceDiagramStyle.TEXT_ARROW_GAP;
 
-/** Lays out a message or a return: the arrow between two lifelines with its text above it. A return is dashed. */
+/** Lays out a message or a return: the arrow between two lifelines with its text above it. A return and a create are dashed. */
 final class MessageLayouter {
     private final TextMeasurer measurer;
     private final TextFont font;
@@ -53,7 +53,7 @@ final class MessageLayouter {
         double lineToX = message.isLost() ? toX - direction * OPEN_END_RADIUS : toX;
 
         List<AbstractSceneElement> elements = new ArrayList<>(markLayouter.underlay(message, List.of(start, end), texts));
-        SceneLine line = new SceneLine(lineFromX, arrowY, lineToX, arrowY, message.kind == MessageKind_V001.RETURN,
+        SceneLine line = new SceneLine(lineFromX, arrowY, lineToX, arrowY, isDashed(message.kind),
             color, STROKE_WIDTH);
         elements.add(line);
         List<AbstractSceneElement> marks = new ArrayList<>();
@@ -70,6 +70,10 @@ final class MessageLayouter {
         Rectangle2D.Double textArea = textAreaOf(texts, (fromX + toX) / 2, top);
         return new MessageLayout(elements, line, marks, arrowY,
             boundsOf(message, texts, textArea, fromX, toX, arrowY), textArea);
+    }
+
+    private boolean isDashed(MessageKind_V001 kind) {
+        return kind == MessageKind_V001.RETURN || kind == MessageKind_V001.CREATE;
     }
 
     /** The filled arrowhead of a synchronous call, the open one of the other kinds. */

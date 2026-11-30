@@ -25,6 +25,16 @@ public class SequenceDiagramModel_V001 {
         return elementsOfType(LifelineModel_V001.class);
     }
 
+    /** @return the lifeline with the ID, null if there is none */
+    public LifelineModel_V001 lifelineWithId(String lifelineId) {
+        for (LifelineModel_V001 lifeline : lifelines()) {
+            if (lifelineId.equals(lifeline.id)) {
+                return lifeline;
+            }
+        }
+        return null;
+    }
+
     /** The messages and returns in the order of the source, which is the order in time. */
     public List<MessageModel_V001> messages() {
         return elementsOfType(MessageModel_V001.class);

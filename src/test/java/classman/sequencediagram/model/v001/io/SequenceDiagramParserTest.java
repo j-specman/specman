@@ -354,6 +354,18 @@ class SequenceDiagramParserTest {
     assertTrue(error.getMessage().startsWith("line 3:"), error.getMessage());
   }
 
+  /** A create is a message kind with the same parts, but it can't be lost or found. */
+  @Test
+  void createMessage() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  lifeline B (22222222)\n  create (aaaaaaa1) 11111111 -> 22222222 \"new\" }");
+
+    assertEquals(MessageKind_V001.CREATE, diagram.messages().get(0).kind);
+    assertEquals("22222222", diagram.messages().get(0).toId);
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111)\n  create 11111111 -> lost }"));
+  }
+
   /** A message can't have two open ends. */
   @Test
   void bothEndsOpen() {

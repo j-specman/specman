@@ -7,7 +7,9 @@ public enum MessageKind_V001 {
     /** An asynchronous message: solid line, open arrowhead. */
     ASYNC("async"),
     /** The answer to a call: dashed line, open arrowhead. */
-    RETURN("return");
+    RETURN("return"),
+    /** The construction of a lifeline: dashed line, open arrowhead, ends at the head of the lifeline it creates. */
+    CREATE("create");
 
     /** The word the text format uses. */
     public final String keyword;

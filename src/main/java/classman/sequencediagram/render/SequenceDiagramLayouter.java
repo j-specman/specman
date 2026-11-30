@@ -11,14 +11,17 @@ import classman.common.render.StereotypeResolver;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.FIRST_MESSAGE_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.LIFELINE_TAIL;
@@ -66,8 +69,8 @@ public class SequenceDiagramLayouter {
 
     /** @return the scene of the diagram and where its lifelines are
      * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
-     * same lifeline, which isn't supported yet, or an anchor line starts at an ID which no note has or leads to an ID
-     * which no lifeline or message has */
+     * same lifeline, which isn't supported yet, or a create isn't the first message which touches its lifeline, or an
+     * anchor line starts at an ID which no note has or leads to an ID which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
         Map<LifelineModel_V001, LifelineHeadLayout> heads = new LinkedHashMap<>();
         for (LifelineModel_V001 lifeline : model.lifelines()) {
@@ -75,35 +78,51 @@ public class SequenceDiagramLayouter {
         }
         Map<LifelineModel_V001, Double> lefts = placer.leftsOf(heads);
         Map<String, Double> centers = centersById(heads, lefts);
-        double headsBottom = heads.values().stream().mapToDouble(head -> head.height).max().orElse(0);
+        Map<LifelineModel_V001, LifelineHeadLayout> topHeads = withoutConstructed(heads, model);
+        double headsBottom = topHeads.values().stream().mapToDouble(head -> head.height).max().orElse(0);
 
         List<AbstractSceneElement> messageElements = new ArrayList<>();
         List<MessageArea> messageAreas = new ArrayList<>();
-        Rectangle2D.Double covered = headsArea(heads, lefts);
+        Map<LifelineModel_V001, Double> headTops = new LinkedHashMap<>();
+        Set<String> started = new HashSet<>();
+        Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
-        double lastArrowY = headsBottom;
+        double lowestY = headsBottom;
         for (MessageModel_V001 message : model.messages()) {
             checkNoSelfCall(message);
+            checkConstructionFirst(message, started);
             double fromX = endX(message, message.fromId, centers);
-            double toX = endX(message, message.toId, centers);
+            double toX = message.kind == MessageKind_V001.CREATE ? constructionEndX(message, centers, heads, model)
+                : endX(message, message.toId, centers);
             MessageLayout layout = messageLayouter.layout(message, fromX, toX, top);
+            double messageBottom = layout.arrowY;
+            if (message.kind == MessageKind_V001.CREATE) {
+                LifelineModel_V001 constructed = model.lifelineWithId(message.toId);
+                LifelineHeadLayout head = heads.get(constructed);
+                double shift = Math.max(0, top + head.constructionY - layout.arrowY);
+                layout = shift > 0 ? messageLayouter.layout(message, fromX, toX, top + shift) : layout;
+                double headTop = layout.arrowY - head.constructionY;
+                headTops.put(constructed, headTop);
+                covered = BoxGeometry.union(covered, head.coveredAt(lefts.get(constructed), headTop));
+                messageBottom = headTop + head.height;
+            }
             messageAreas.add(new MessageArea(message, layout.textArea, fromX, toX, layout.arrowY, layout.line, layout.marks));
             messageElements.addAll(layout.elements);
             covered = BoxGeometry.union(covered, layout.bounds);
-            top = layout.arrowY + MESSAGE_GAP;
-            lastArrowY = layout.arrowY;
+            lowestY = Math.max(layout.arrowY, messageBottom);
+            top = lowestY + MESSAGE_GAP;
         }
-        double lifelineBottom = lastArrowY + LIFELINE_TAIL;
-        Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, lifelineBottom);
+        double lifelineBottom = lowestY + LIFELINE_TAIL;
+        Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, headTops, lifelineBottom);
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
         for (Map.Entry<LifelineModel_V001, LifelineHeadLayout> head : heads.entrySet()) {
-            elements.addAll(head.getValue().placedAt(lefts.get(head.getKey()), 0));
+            elements.addAll(head.getValue().placedAt(lefts.get(head.getKey()), headTops.getOrDefault(head.getKey(), 0.0)));
         }
         elements.addAll(messageElements);
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
-        List<LifelineArea> lifelineAreas = areas(heads, lefts, lifelineBottom, dashedLines);
+        List<LifelineArea> lifelineAreas = areas(heads, lefts, headTops, lifelineBottom, dashedLines);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
             messageAreas);
         elements.addAll(anchorLines.elements);
@@ -160,6 +179,43 @@ public class SequenceDiagramLayouter {
         }
     }
 
+    /** A create must be the first message which touches its lifeline, which also rules out a second create. */
+    private void checkConstructionFirst(MessageModel_V001 message, Set<String> started) {
+        if (message.kind == MessageKind_V001.CREATE && started.contains(message.toId)) {
+            throw new IllegalArgumentException("The lifeline " + message.toId
+                + " is constructed by a create, but an earlier message touches it");
+        }
+        if (message.fromId != null) {
+            started.add(message.fromId);
+        }
+        if (message.toId != null) {
+            started.add(message.toId);
+        }
+    }
+
+    /** The x where a create ends: the side of the head of the lifeline which faces the lifeline it starts at. */
+    private double constructionEndX(MessageModel_V001 message, Map<String, Double> centers,
+                                    Map<LifelineModel_V001, LifelineHeadLayout> heads, SequenceDiagramModel_V001 model) {
+        double fromCenter = centerOf(message.fromId, centers);
+        double toCenter = centerOf(message.toId, centers);
+        double reach = heads.get(model.lifelineWithId(message.toId)).constructionReach;
+        return fromCenter < toCenter ? toCenter - reach : toCenter + reach;
+    }
+
+    /** The heads which stand at the top: all but those of lifelines which a create constructs further down. */
+    private Map<LifelineModel_V001, LifelineHeadLayout> withoutConstructed(
+        Map<LifelineModel_V001, LifelineHeadLayout> heads, SequenceDiagramModel_V001 model) {
+        Set<String> constructedIds = new HashSet<>();
+        for (MessageModel_V001 message : model.messages()) {
+            if (message.kind == MessageKind_V001.CREATE) {
+                constructedIds.add(message.toId);
+            }
+        }
+        Map<LifelineModel_V001, LifelineHeadLayout> topHeads = new LinkedHashMap<>(heads);
+        topHeads.keySet().removeIf(lifeline -> constructedIds.contains(lifeline.id));
+        return topHeads;
+    }
+
     private Rectangle2D.Double headsArea(Map<LifelineModel_V001, LifelineHeadLayout> heads,
                                          Map<LifelineModel_V001, Double> lefts) {
         Rectangle2D.Double area = null;
@@ -170,21 +226,25 @@ public class SequenceDiagramLayouter {
     }
 
     private List<LifelineArea> areas(Map<LifelineModel_V001, LifelineHeadLayout> heads, Map<LifelineModel_V001, Double> lefts,
-                                     double lifelineBottom, Map<LifelineModel_V001, SceneLine> dashedLines) {
+                                     Map<LifelineModel_V001, Double> headTops, double lifelineBottom,
+                                     Map<LifelineModel_V001, SceneLine> dashedLines) {
         List<LifelineArea> areas = new ArrayList<>();
-        heads.forEach((lifeline, head) -> areas.add(new LifelineArea(lifeline,
-            new Rectangle2D.Double(lefts.get(lifeline), 0, head.width, head.height),
-            head.stereotypeRowAt(lefts.get(lifeline), 0), head.stereotypeTextAt(lefts.get(lifeline), 0),
-            head.taggedValueRowsAt(lefts.get(lifeline), 0),
-            lifelineBottom, dashedLines.get(lifeline))));
+        heads.forEach((lifeline, head) -> {
+            double left = lefts.get(lifeline);
+            double headTop = headTops.getOrDefault(lifeline, 0.0);
+            areas.add(new LifelineArea(lifeline, new Rectangle2D.Double(left, headTop, head.width, head.height),
+                head.stereotypeRowAt(left, headTop), head.stereotypeTextAt(left, headTop),
+                head.taggedValueRowsAt(left, headTop), lifelineBottom, dashedLines.get(lifeline)));
+        });
         return areas;
     }
 
     private Map<LifelineModel_V001, SceneLine> dashedLinesOf(Map<LifelineModel_V001, LifelineHeadLayout> heads,
-                                                             Map<LifelineModel_V001, Double> lefts, double bottom) {
+                                                             Map<LifelineModel_V001, Double> lefts,
+                                                             Map<LifelineModel_V001, Double> headTops, double bottom) {
         Map<LifelineModel_V001, SceneLine> lines = new LinkedHashMap<>();
-        heads.forEach((lifeline, head) -> lines.put(lifeline,
-            lineLayouter.dashedLine(lifeline, lefts.get(lifeline) + head.width / 2, head.height, bottom)));
+        heads.forEach((lifeline, head) -> lines.put(lifeline, lineLayouter.dashedLine(lifeline,
+            lefts.get(lifeline) + head.width / 2, headTops.getOrDefault(lifeline, 0.0) + head.height, bottom)));
         return lines;
     }
 }

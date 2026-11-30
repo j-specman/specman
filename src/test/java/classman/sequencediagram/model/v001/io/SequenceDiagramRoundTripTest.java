@@ -53,6 +53,15 @@ class SequenceDiagramRoundTripTest {
     assertEquals(source, roundTrip(source));
   }
 
+  /** A create is written with its keyword and read again. */
+  @Test
+  void createKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111)\n lifeline B (22222222)\n"
+      + " create 11111111 -> 22222222 \"new\" }");
+
+    assertTrue(written.contains("  create 11111111 -> 22222222 \"new\"\n"), written);
+  }
+
   /** The width is written behind the position and before the type, and read again. */
   @Test
   void lifelineWidthKept() throws Exception {

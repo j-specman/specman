@@ -27,6 +27,7 @@ import java.util.List;
 import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.common.render.DiagramStyle.PADDING_Y;
 import static classman.common.render.DiagramStyle.STEREOTYPE_ICON_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_ARM_REACH;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_FIGURE_HEIGHT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_TEXT_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_PADDING_X;
@@ -107,7 +108,8 @@ final class LifelineHeadLayouter {
         SceneText stereotypeRow = stereotypeTexts.isEmpty() ? null : stereotypeTexts.get(0);
         Rectangle2D.Double stereotypeText = stereotypeRow == null ? null : stereotypeTextArea(stereotypeRow, top);
         return new LifelineHeadLayout(width, height, elements, outset,
-            stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText, tags.areas);
+            stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText, tags.areas,
+            isActor ? ACTOR_FIGURE_HEIGHT / 2 : height / 2, isActor ? ACTOR_ARM_REACH : width / 2);
     }
 
     /** The area of the stereotype row with its angle brackets. */

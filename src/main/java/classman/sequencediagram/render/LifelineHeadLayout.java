@@ -18,14 +18,21 @@ final class LifelineHeadLayout extends BoxLayout {
     final Rectangle2D.Double stereotypeText;
     /** The rows of the tagged values which the user can change, relative to the top left corner of the head. */
     final Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows;
+    /** The y, relative to the top of the head, where the arrow which constructs the lifeline ends. */
+    final double constructionY;
+    /** How far from the middle of the lifeline that arrow ends: at the side of the box, at the arms of an actor. */
+    final double constructionReach;
 
     LifelineHeadLayout(double width, double height, List<AbstractSceneElement> elements, double outset,
                        Rectangle2D.Double stereotypeRow, Rectangle2D.Double stereotypeText,
-                       Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows) {
+                       Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows, double constructionY,
+                       double constructionReach) {
         super(width, height, elements, outset);
         this.stereotypeRow = stereotypeRow;
         this.stereotypeText = stereotypeText;
         this.taggedValueRows = taggedValueRows;
+        this.constructionY = constructionY;
+        this.constructionReach = constructionReach;
     }
 
     /** @return the row of the stereotype with the head at the given point, null if there is none */
