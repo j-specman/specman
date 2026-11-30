@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.render.Scene;
@@ -14,7 +14,7 @@ import java.util.function.BiFunction;
 
 /** Shows an element in a style, as the diagram would draw it, or as if a change set had marked it. The picture is
  * painted smaller if it doesn't fit. What the picture is, is the business of the dialog which owns the preview. */
-class StylePreview extends JComponent {
+public class StylePreview extends JComponent {
   private static final Dimension SIZE = new Dimension(260, 170);
 
   private final BiFunction<ElementStyleModel_V001, String, Scene> scenes;
@@ -23,7 +23,7 @@ class StylePreview extends JComponent {
   private String changeSet;
 
   /** @param scenes gives the picture for a style and a change set, null for the unmarked element */
-  StylePreview(BiFunction<ElementStyleModel_V001, String, Scene> scenes) {
+  public StylePreview(BiFunction<ElementStyleModel_V001, String, Scene> scenes) {
     this.scenes = scenes;
     setOpaque(true);
     setBackground(Color.WHITE);
@@ -31,14 +31,14 @@ class StylePreview extends JComponent {
   }
 
   /** @param newChangeSet the change set whose marks are shown, null for none */
-  void show(ElementStyleModel_V001 newStyle, String newChangeSet) {
+  public void show(ElementStyleModel_V001 newStyle, String newChangeSet) {
     style = newStyle.copy();
     changeSet = newChangeSet;
     repaint();
   }
 
   /** @return what the preview paints, without the margin */
-  Scene scene() {
+  public Scene scene() {
     return scenes.apply(style, changeSet);
   }
 

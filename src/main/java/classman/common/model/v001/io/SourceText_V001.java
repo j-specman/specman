@@ -3,12 +3,14 @@ package classman.common.model.v001.io;
 import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import org.antlr.v4.runtime.Token;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
@@ -150,6 +152,29 @@ public final class SourceText_V001 {
     public static void appendWidth(StringBuilder out, Integer width) {
         if (width != null) {
             out.append(" width=").append(width);
+        }
+    }
+
+    /** Writes the parts of the style which are set, style(fill="#ffffff", font=Roboto), nothing if none is. */
+    public static void appendStyle(StringBuilder out, ElementStyleModel_V001 style) {
+        List<String> entries = new ArrayList<>();
+        if (style.fill != null) {
+            entries.add("fill=" + quoted(style.fill));
+        }
+        if (style.textColor != null) {
+            entries.add("textcolor=" + quoted(style.textColor));
+        }
+        if (style.lineColor != null) {
+            entries.add("linecolor=" + quoted(style.lineColor));
+        }
+        if (style.font != null) {
+            entries.add("font=" + style.font.sourceName);
+        }
+        if (style.fontSize != null) {
+            entries.add("fontsize=" + style.fontSize);
+        }
+        if (!entries.isEmpty()) {
+            out.append(" style(").append(String.join(", ", entries)).append(')');
         }
     }
 

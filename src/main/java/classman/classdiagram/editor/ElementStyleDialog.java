@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.StylePreview;
+import classman.common.editor.StandardColors;
 import classman.common.editor.EditorTexts;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;

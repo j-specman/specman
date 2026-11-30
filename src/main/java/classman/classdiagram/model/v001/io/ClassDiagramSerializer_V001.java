@@ -15,7 +15,6 @@ import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassDiagram_V001Lexer;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.CompartmentVisibility_V001;
-import classman.common.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.InfoModel_V001;
 import classman.classdiagram.model.v001.MethodModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
@@ -40,6 +39,7 @@ import static classman.common.model.v001.io.SourceText_V001.appendId;
 import static classman.common.model.v001.io.SourceText_V001.appendPosition;
 import static classman.common.model.v001.io.SourceText_V001.appendWidth;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
+import static classman.common.model.v001.io.SourceText_V001.appendStyle;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
 import static classman.common.model.v001.io.SourceText_V001.appendWaypoints;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
@@ -289,28 +289,6 @@ public class ClassDiagramSerializer_V001 {
     }
 
     // ---- small parts ----
-
-    private void appendStyle(StringBuilder out, ElementStyleModel_V001 style) {
-        List<String> entries = new ArrayList<>();
-        if (style.fill != null) {
-            entries.add("fill=" + quoted(style.fill));
-        }
-        if (style.textColor != null) {
-            entries.add("textcolor=" + quoted(style.textColor));
-        }
-        if (style.lineColor != null) {
-            entries.add("linecolor=" + quoted(style.lineColor));
-        }
-        if (style.font != null) {
-            entries.add("font=" + style.font.sourceName);
-        }
-        if (style.fontSize != null) {
-            entries.add("fontsize=" + style.fontSize);
-        }
-        if (!entries.isEmpty()) {
-            out.append(" style(").append(String.join(", ", entries)).append(')');
-        }
-    }
 
     /** A class or diagram name: quoted if it has special characters or is a keyword. An attribute name or type,
      * tagged value key or value is written with {@link SourceText_V001#word}: keywords are fine there. */

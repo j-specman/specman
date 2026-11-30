@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.render.ClassDiagramStyle;
+import classman.common.editor.StandardColors;
 import classman.common.editor.EditorTexts;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.StyleProperty_V001;
@@ -19,7 +21,7 @@ class ClassStyleDialog extends ElementStyleDialog {
   ClassStyleDialog(Window owner, ElementStyleModel_V001 start, DiagramRenderer renderer, List<String> changeSets,
                    EditorTexts texts, String stereotype) {
     super(owner, start, renderer, changeSets, texts, "style.dialog.title.class", StyleProperty_V001.ALL,
-      StandardColors.forClass(renderer.stereotypeLookOf(stereotype)));
+      StandardColors.forStereotype(ClassDiagramStyle.CLASS_FILL, renderer.stereotypeLookOf(stereotype)));
     this.stereotype = stereotype;
   }
 

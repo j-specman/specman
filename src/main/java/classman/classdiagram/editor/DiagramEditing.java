@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.FormatPainter;
 import classman.common.editor.AttachCandidate;
 import classman.common.editor.AttachCandidatePicker;
 import classman.common.editor.AttachLineHandleMover;

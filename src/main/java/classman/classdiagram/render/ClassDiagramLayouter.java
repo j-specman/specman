@@ -1,5 +1,6 @@
 package classman.classdiagram.render;
 
+import classman.common.render.FontLayouters;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.BoxGeometry;
 import classman.common.render.AbstractSceneElement;
