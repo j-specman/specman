@@ -789,36 +789,58 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   public boolean isFormatPainterArmed() { return isFormatPainterArmed; }
 
-  /** @return true if a note is selected, whose style the format painter can pick up */
+  /** @return true if a note or a lifeline is selected, whose style the format painter can pick up */
   public boolean canPickUpFormat() {
-    return selectedNote != null;
+    return selectedStyled() != null;
   }
 
-  /** Arms the format painter with the style of the selected note, or disarms it if it is armed. Nothing happens if no
-   * element which has a style is selected. */
+  /** @return the selected note or lifeline, null if there is none: what has a style */
+  private AbstractDiagramElementModel_V001 selectedStyled() {
+    return selectedNote != null ? selectedNote : selected;
+  }
+
+  /** Arms the format painter with the style of the selected note or lifeline, or disarms it if it is armed. Nothing
+   * happens if no element which has a style is selected. */
   public void toggleFormatPainter() {
     if (isFormatPainterArmed) {
       isFormatPainterArmed = false;
     }
     else if (canPickUpFormat()) {
-      formatPainter.pickUp(selectedNote);
+      formatPainter.pickUp(selectedStyled());
       armedMessageKind = null;
       isAnchorToolArmed = false;
       isFormatPainterArmed = true;
     }
   }
 
-  /** Gives the note at the point the style which the format painter has picked up, and leaves the tool. The target is
-   * selected. One operation, which is none if the target looks like that already. Nothing happens, and the tool stays
-   * armed so that the user can try again, if there is no note at the point or a change set has removed it. */
+  /** Gives the note or lifeline at the point the style which the format painter has picked up, as far as the two have the
+   * same parts, and leaves the tool. The target is selected. One operation, which is none if the target looks like that
+   * already. Nothing happens, and the tool stays armed so that the user can try again, if there is no note or lifeline
+   * at the point or a change set has removed it. A note is found before a lifeline, as when selecting. */
   public void paintFormatAt(Point2D at, double tolerance) {
-    NoteArea target = layout.noteAreaAt(at, tolerance);
-    if (target == null || !canChangeStyle(target.note).can()) {
+    NoteArea noteHit = layout.noteAreaAt(at, tolerance);
+    if (noteHit != null) {
+      paint(noteHit.note, canChangeStyle(noteHit.note));
       return;
     }
-    setStyle(target.note, formatPainter.styleFor(target.note));
+    LifelineArea lifelineHit = layout.areaAt(at, tolerance);
+    if (lifelineHit != null) {
+      paint(lifelineHit.lifeline, canChangeStyle(lifelineHit.lifeline));
+    }
+  }
+
+  private void paint(AbstractDiagramElementModel_V001 target, Can can) {
+    if (!can.can()) {
+      return;
+    }
+    setStyle(target, can, formatPainter.styleFor(target));
     deselect();
-    selectedNote = target.note;
+    if (target instanceof SequenceNoteModel_V001 note) {
+      selectedNote = note;
+    }
+    else {
+      selected = (LifelineModel_V001) target;
+    }
     isFormatPainterArmed = false;
   }
 

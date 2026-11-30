@@ -48,11 +48,18 @@ final class MessageLayouter {
         elements.add(new SceneLine(fromX, arrowY, toX, arrowY, message.kind == MessageKind_V001.RETURN, color,
             STROKE_WIDTH));
         double[] directionIntoLine = {fromX < toX ? -1 : 1, 0};
-        elements.add(Arrowheads.open(end, directionIntoLine, color));
+        elements.add(arrowhead(message.kind, end, directionIntoLine, color));
         elements.addAll(texts);
         elements.addAll(markLayouter.overlay(message, texts, new Point2D.Double((fromX + toX) / 2, arrowY)));
         Rectangle2D.Double textArea = textAreaOf(texts, (fromX + toX) / 2, top);
         return new MessageLayout(elements, arrowY, boundsOf(texts, textArea, fromX, toX, arrowY), textArea);
+    }
+
+    /** The filled arrowhead of a synchronous call, the open one of the other kinds. */
+    private AbstractSceneElement arrowhead(MessageKind_V001 kind, Point2D.Double tip, double[] directionIntoLine,
+                                           String color) {
+        return kind == MessageKind_V001.MESSAGE
+            ? Arrowheads.filled(tip, directionIntoLine, color) : Arrowheads.open(tip, directionIntoLine, color);
     }
 
     /** The area which the text covers, or where it would stand if there is none: as wide as a short text, centered. */

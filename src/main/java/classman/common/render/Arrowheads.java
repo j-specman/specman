@@ -6,7 +6,7 @@ import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.common.render.DiagramStyle.ARROW_LENGTH;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 
-/** The open arrowhead which lines of all diagram forms end in. */
+/** The arrowheads which lines of all diagram forms end in: open, and filled. */
 public final class Arrowheads {
 
     private Arrowheads() {
@@ -20,6 +20,17 @@ public final class Arrowheads {
         return new ScenePolyline(
             new double[]{base[0] - sideX, tip.x, base[0] + sideX},
             new double[]{base[1] - sideY, tip.y, base[1] + sideY}, false, stroke, STROKE_WIDTH);
+    }
+
+    /** @param direction the unit vector from the tip back into the line
+     * @return a filled triangle of the size of the open arrowhead, in the one color */
+    public static ScenePolygon filled(Point2D.Double tip, double[] direction, String color) {
+        double[] base = along(tip, direction, ARROW_LENGTH);
+        double sideX = -direction[1] * ARROW_HALF_WIDTH;
+        double sideY = direction[0] * ARROW_HALF_WIDTH;
+        return new ScenePolygon(
+            new double[]{tip.x, base[0] - sideX, base[0] + sideX},
+            new double[]{tip.y, base[1] - sideY, base[1] + sideY}, color, color);
     }
 
     /** @return the point which is the distance away from the start in the direction, a unit vector */

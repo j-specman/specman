@@ -18,6 +18,7 @@ grammar SequenceDiagram_V001;
 //   lifeline Portal (22222222) at(220) width=140 : "Time Portal" type(0a0b0c0d)
 //   lifeline Backend (33333333) <<Service>> : Store {OWNER=hr, TIER=2}
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
+//   async (aaaaaaa3) 22222222 -> 33333333 "notify"
 //   return 22222222 -> 11111111 "balance ok"
 //   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
 //   anchor (cccccc01) bbbbbbb1 -- 22222222
@@ -25,6 +26,8 @@ grammar SequenceDiagram_V001;
 //
 // Rules the renderer applies, not expressed in the grammar:
 //   * The order of the messages and returns in the source is the time, from top to bottom.
+//   * message is a synchronous call (solid line, filled arrowhead), async an asynchronous message (solid line, open
+//     arrowhead), return the answer to a call (dashed line, open arrowhead). All three have the same parts.
 //   * An actor is a lifeline which is drawn as a figure with its texts below it, instead of a box. It has the same
 //     parts as a lifeline and is spelled the same, only with the keyword actor.
 //   * A lifeline has the same style(...) as a note, behind width= and before the stereotype:
@@ -146,7 +149,7 @@ styleEntry
 // ------------------------------------------------------------ messages
 
 message
-    : kind=(MESSAGE | RETURN) ELEMENT_ID? changeMark? from=HEX_ID ARROW to=HEX_ID (text=QUOTED_STRING textChange?)?
+    : kind=(MESSAGE | ASYNC | RETURN) ELEMENT_ID? changeMark? from=HEX_ID ARROW to=HEX_ID (text=QUOTED_STRING textChange?)?
     ;
 
 // ------------------------------------------------------------ notes
@@ -243,7 +246,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -255,6 +258,7 @@ SEQUENCEDIAGRAM : 'sequencediagram' ;
 LIFELINE     : 'lifeline' ;
 ACTOR        : 'actor' ;
 MESSAGE      : 'message' ;
+ASYNC        : 'async' ;
 RETURN       : 'return' ;
 NOTE         : 'note' ;
 ANCHOR       : 'anchor' ;

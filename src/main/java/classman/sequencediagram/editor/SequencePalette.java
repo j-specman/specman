@@ -8,14 +8,15 @@ import javax.swing.JButton;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
 import java.awt.Point;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message and one for
  * the anchor line of a note and the format painter, which are switched on and then used on the diagram, and the button of a note, which is
  * dragged onto the diagram. */
 class SequencePalette extends JToolBar {
-  private final JToggleButton messageButton;
-  private final JToggleButton returnButton;
+  private final Map<MessageKind_V001, JToggleButton> kindButtons = new EnumMap<>(MessageKind_V001.class);
   private final JToggleButton anchorButton;
   private final JToggleButton formatPainterButton;
 
@@ -30,10 +31,11 @@ class SequencePalette extends JToolBar {
                   Consumer<Point> noteDropped, Runnable dragSourcePressed) {
     super(JToolBar.VERTICAL);
     setFloatable(false);
-    messageButton = toolButton(texts, "message", MessageKind_V001.MESSAGE, toolToggled);
-    returnButton = toolButton(texts, "return", MessageKind_V001.RETURN, toolToggled);
-    add(messageButton);
-    add(returnButton);
+    for (MessageKind_V001 kind : MessageKind_V001.values()) {
+      JToggleButton button = toolButton(texts, kind.keyword, kind, toolToggled);
+      kindButtons.put(kind, button);
+      add(button);
+    }
     anchorButton = anchorButton(texts, anchorToolToggled);
     add(anchorButton);
     add(noteButton(texts, noteDropped, dragSourcePressed));
@@ -90,7 +92,6 @@ class SequencePalette extends JToolBar {
     formatPainterButton.setSelected(isFormatPainterArmed);
     formatPainterButton.setEnabled(isFormatPainterArmed || canPickUpFormat);
     anchorButton.setSelected(isAnchorToolArmed);
-    messageButton.setSelected(armed == MessageKind_V001.MESSAGE);
-    returnButton.setSelected(armed == MessageKind_V001.RETURN);
+    kindButtons.forEach((kind, button) -> button.setSelected(armed == kind));
   }
 }

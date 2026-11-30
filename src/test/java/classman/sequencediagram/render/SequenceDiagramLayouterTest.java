@@ -6,6 +6,7 @@ import classman.common.render.Scene;
 import classman.common.render.SceneLine;
 import classman.common.render.ScenePolygon;
 import classman.common.render.ScenePolyline;
+import classman.common.render.ScenePolygon;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -158,9 +159,29 @@ class SequenceDiagramLayouterTest {
     SceneLine line = arrowLines(scene).get(0);
     assertEquals(40, line.x1);
     assertEquals(180, line.x2);
-    ScenePolyline head = scene.elements.stream().filter(ScenePolyline.class::isInstance)
-        .map(ScenePolyline.class::cast).findFirst().orElseThrow();
-    assertEquals(180, head.xs[1]);
+    ScenePolygon head = scene.elements.stream().filter(ScenePolygon.class::isInstance)
+        .map(ScenePolygon.class::cast).filter(polygon -> polygon.fill != null && polygon.fill.equals(polygon.stroke))
+        .findFirst().orElseThrow();
+    assertEquals(180, head.xs[0]);
+  }
+
+  /** A synchronous message ends in a filled arrowhead, an asynchronous message and a return in an open one. */
+  @Test
+  void arrowheadsOfTheKinds() throws Exception {
+    String messages = TWO_LIFELINES + "message 11111111 -> 22222222\nasync 11111111 -> 22222222\n"
+        + "return 22222222 -> 11111111";
+    Scene scene = layout(messages);
+
+    List<ScenePolygon> filled = scene.elements.stream().filter(ScenePolygon.class::isInstance)
+        .map(ScenePolygon.class::cast).filter(polygon -> polygon.fill != null && polygon.fill.equals(polygon.stroke))
+        .toList();
+    List<ScenePolyline> open = scene.elements.stream().filter(ScenePolyline.class::isInstance)
+        .map(ScenePolyline.class::cast).toList();
+    assertEquals(1, filled.size());
+    assertEquals(2, open.size());
+    assertEquals(180, filled.get(0).xs[0]);
+    assertEquals(180, open.get(0).xs[1]);
+    assertEquals(40, open.get(1).xs[1]);
   }
 
   /** The messages stand below each other in source order, and a return is dashed. */

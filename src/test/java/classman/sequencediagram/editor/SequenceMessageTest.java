@@ -95,6 +95,19 @@ class SequenceMessageTest {
     assertEquals("22222222", added.fromId);
   }
 
+  /** The tool for asynchronous messages draws an async message. */
+  @Test
+  void asyncKind() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+
+    draw(editing, MessageKind_V001.ASYNC, ON_A, ON_B);
+    editing.completeMessage("notify");
+
+    MessageModel_V001 added = parsed(editing.source()).messages().get(1);
+    assertEquals(MessageKind_V001.ASYNC, added.kind);
+    assertTrue(editing.source().contains("async ("), editing.source());
+  }
+
   /** The message waits for its text with a place for it, centered between the lifelines. It is not reported yet. */
   @Test
   void pendingMessageWaitsForText() throws SequenceDiagramParseException {

@@ -148,14 +148,24 @@ public class SequenceDiagramParser_V001 {
     }
 
     private MessageModel_V001 buildMessage(MessageContext ctx) throws SequenceDiagramParseException {
-        MessageKind_V001 kind = ctx.kind.getType() == SequenceDiagram_V001Lexer.RETURN
-            ? MessageKind_V001.RETURN : MessageKind_V001.MESSAGE;
+        MessageKind_V001 kind = messageKind(ctx.kind.getType());
         MessageModel_V001 model = new MessageModel_V001(kind, ctx.from.getText(), ctx.to.getText());
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
         model.text = ctx.text == null ? null : unquote(ctx.text.getText());
         model.textChange = textChange(ctx.textChange());
         return model;
+    }
+
+    private MessageKind_V001 messageKind(int tokenType) {
+        switch (tokenType) {
+            case SequenceDiagram_V001Lexer.ASYNC:
+                return MessageKind_V001.ASYNC;
+            case SequenceDiagram_V001Lexer.RETURN:
+                return MessageKind_V001.RETURN;
+            default:
+                return MessageKind_V001.MESSAGE;
+        }
     }
 
     private SequenceNoteModel_V001 buildNote(NoteContext ctx) throws SequenceDiagramParseException {

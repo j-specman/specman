@@ -143,6 +143,17 @@ class SequenceDiagramRoundTripTest {
     assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
   }
 
+  /** An async message is written with its own word, and a lifeline named async is quoted. */
+  @Test
+  void asyncKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"async\" (11111111) lifeline B (22222222) "
+      + "async (aaaaaaa1) 11111111 -> 22222222 \"go\" }");
+
+    assertTrue(written.contains("    lifeline \"async\" (11111111)\n"), written);
+    assertTrue(written.contains("    async (aaaaaaa1) 11111111 -> 22222222 \"go\"\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** A lifeline named like the keyword note is quoted, a type of that name isn't. */
   @Test
   void noteAsName() throws Exception {

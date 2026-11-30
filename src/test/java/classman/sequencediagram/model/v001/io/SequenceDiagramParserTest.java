@@ -307,6 +307,24 @@ class SequenceDiagramParserTest {
     assertNull(balanceOk.id);
   }
 
+  /** message, async and return have the same parts and differ in the kind; async is usable as a type. */
+  @Test
+  void messageKinds() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111) : async\n"
+      + "  lifeline B (22222222)\n  message 11111111 -> 22222222\n"
+      + "  async (aaaaaaa1) change(added, yellow) 11111111 -> 22222222 \"notify\" was(yellow, old)\n"
+      + "  return 22222222 -> 11111111 }");
+
+    assertEquals("async", diagram.lifelines().get(0).type);
+    assertEquals(MessageKind_V001.MESSAGE, diagram.messages().get(0).kind);
+    MessageModel_V001 async = diagram.messages().get(1);
+    assertEquals(MessageKind_V001.ASYNC, async.kind);
+    assertEquals("aaaaaaa1", async.id);
+    assertEquals("notify", async.text);
+    assertEquals("old", async.textChange.backup);
+    assertEquals(MessageKind_V001.RETURN, diagram.messages().get(2).kind);
+  }
+
   /** A type reference without a type text is rejected with the line of the error. */
   @Test
   void typeReferenceWithoutType() {
