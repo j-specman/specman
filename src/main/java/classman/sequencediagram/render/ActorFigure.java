@@ -1,6 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.render.AbstractSceneElement;
+import classman.common.render.Circles;
 import classman.common.render.DiagramStyle;
 import classman.common.render.ScenePolygon;
 import classman.common.render.ScenePolyline;
@@ -14,8 +15,6 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.ACTOR_HEAD_RA
 /** The figure of an actor: a round head, a body with arms, and two legs. It reaches from y = 0 down to
  * {@link SequenceDiagramStyle#ACTOR_FIGURE_HEIGHT}. */
 final class ActorFigure {
-    private static final int HEAD_CORNERS = 16;
-
     private ActorFigure() {
     }
 
@@ -35,14 +34,7 @@ final class ActorFigure {
     }
 
     private static ScenePolygon head(double centerX, String fill, String stroke) {
-        double[] xs = new double[HEAD_CORNERS];
-        double[] ys = new double[HEAD_CORNERS];
-        for (int i = 0; i < HEAD_CORNERS; i++) {
-            double angle = 2 * Math.PI * i / HEAD_CORNERS;
-            xs[i] = centerX + ACTOR_HEAD_RADIUS * Math.cos(angle);
-            ys[i] = ACTOR_HEAD_RADIUS + ACTOR_HEAD_RADIUS * Math.sin(angle);
-        }
-        return new ScenePolygon(xs, ys, fill, stroke);
+        return Circles.at(centerX, ACTOR_HEAD_RADIUS, ACTOR_HEAD_RADIUS, fill, stroke);
     }
 
     private static ScenePolyline line(String stroke, double[] xs, double[] ys) {

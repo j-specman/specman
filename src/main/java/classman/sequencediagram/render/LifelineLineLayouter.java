@@ -24,16 +24,21 @@ final class LifelineLineLayouter {
         this.palette = palette;
     }
 
-    List<AbstractSceneElement> layout(LifelineModel_V001 lifeline, double center, double top, double bottom) {
+    /** @return the dashed line, which {@link #layout} puts into the scene and the area of the lifeline keeps */
+    SceneLine dashedLine(LifelineModel_V001 lifeline, double center, double top, double bottom) {
+        return new SceneLine(center, top, center, bottom, true,
+            new StyleColors(null, lifeline.style.lineColor, null, null, STROKE, VEILED_LINE).line(lifeline.isRemoved()),
+            STROKE_WIDTH);
+    }
+
+    List<AbstractSceneElement> layout(LifelineModel_V001 lifeline, SceneLine dashedLine) {
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (lifeline.change != null) {
             elements.add(LineMarks.thickLine(
-                List.of(new Point2D.Double(center, top), new Point2D.Double(center, bottom)),
+                List.of(new Point2D.Double(dashedLine.x1, dashedLine.y1), new Point2D.Double(dashedLine.x2, dashedLine.y2)),
                 palette.strong(lifeline.change.changeSet)));
         }
-        elements.add(new SceneLine(center, top, center, bottom, true,
-            new StyleColors(null, lifeline.style.lineColor, null, null, STROKE, VEILED_LINE).line(lifeline.isRemoved()),
-            STROKE_WIDTH));
+        elements.add(dashedLine);
         return elements;
     }
 }

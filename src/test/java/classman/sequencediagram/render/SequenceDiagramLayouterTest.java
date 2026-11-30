@@ -195,6 +195,44 @@ class SequenceDiagramLayouterTest {
     assertEquals(true, arrows.get(1).dashed);
   }
 
+  /** A lost message ends in a dot right of its lifeline, a gap of half the lifeline gap away; the arrow stops at the dot. */
+  @Test
+  void lostMessage() throws Exception {
+    Scene scene = layout(TWO_LIFELINES + "message 11111111 -> lost");
+
+    SceneLine arrow = arrowLines(scene).get(0);
+    double dotX = 40 + SequenceDiagramStyle.OPEN_END_DISTANCE;
+    assertEquals(40, arrow.x1);
+    assertEquals(dotX - SequenceDiagramStyle.OPEN_END_RADIUS, arrow.x2);
+    ScenePolygon dot = dots(scene).get(0);
+    assertEquals(dotX, (dot.xs[0] + dot.xs[8]) / 2, 0.001);
+  }
+
+  /** A found message starts in a dot, the arrow points to the lifeline and ends there; the dot has the place it says. */
+  @Test
+  void foundMessageWithPlace() throws Exception {
+    Scene scene = layout(TWO_LIFELINES + "async found at(100) -> 22222222");
+
+    SceneLine arrow = arrowLines(scene).get(0);
+    assertEquals(100 + SequenceDiagramStyle.OPEN_END_RADIUS, arrow.x1);
+    assertEquals(180, arrow.x2);
+    ScenePolygon dot = dots(scene).get(0);
+    assertEquals(100, (dot.xs[0] + dot.xs[8]) / 2, 0.001);
+  }
+
+  /** A message between two lifelines has no dot. */
+  @Test
+  void noDotWithoutOpenEnd() throws Exception {
+    assertEquals(0, dots(layout(TWO_LIFELINES + "message 11111111 -> 22222222")).size());
+  }
+
+  /** The filled polygons which are no arrowhead: three corners make an arrowhead, the dot has more. */
+  private static List<ScenePolygon> dots(Scene scene) {
+    return scene.elements.stream().filter(ScenePolygon.class::isInstance).map(ScenePolygon.class::cast)
+        .filter(polygon -> polygon.fill != null && polygon.fill.equals(polygon.stroke) && polygon.xs.length > 3)
+        .toList();
+  }
+
   /** A message which refers to an ID that no lifeline has can't be laid out. */
   @Test
   void unknownLifeline() {

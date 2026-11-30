@@ -1,5 +1,8 @@
 package classman.sequencediagram.editor;
 
+import classman.common.render.Scene;
+import classman.common.render.SceneLine;
+import classman.common.render.ScenePolygon;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -7,7 +10,9 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
+import java.util.List;
 
+import static classman.common.render.DiagramStyle.SELECTED_LINE_WIDTH;
 import static classman.sequencediagram.editor.SequenceSelectingTest.THREE_LIFELINES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -45,7 +50,7 @@ class SequenceDeletingTest {
     throw new AssertionError("No message found");
   }
 
-  /** A press on the arrow of a message selects it, and the canvas gets a frame which holds the arrow. */
+  /** A press on the arrow of a message selects it. It gets no frame, its line is drawn thicker. */
   @Test
   void arrowSelectsMessage() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editing();
@@ -55,7 +60,26 @@ class SequenceDeletingTest {
 
     assertEquals("go", editing.selectedMessage().text);
     assertNull(editing.selectedLifeline());
-    assertTrue(editing.selectionMarks().frames.get(0).contains(onArrow));
+    assertTrue(editing.selectionMarks().frames.isEmpty());
+    assertEquals(List.of(SELECTED_LINE_WIDTH), horizontalLineWidths(editing.scene()));
+  }
+
+  /** The arrowhead of a selected message is drawn thicker with round corners, like the marks of a selected relation. */
+  @Test
+  void selectedMessageThickArrowhead() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+    editing.selectAt(onArrow(editing), 4);
+
+    ScenePolygon arrowhead = editing.scene().elements.stream().filter(ScenePolygon.class::isInstance)
+      .map(ScenePolygon.class::cast).filter(polygon -> polygon.xs.length == 3).findFirst().orElseThrow();
+
+    assertEquals(SELECTED_LINE_WIDTH, arrowhead.strokeWidth);
+    assertTrue(arrowhead.roundCorners);
+  }
+
+  private static List<Double> horizontalLineWidths(Scene scene) {
+    return scene.elements.stream().filter(SceneLine.class::isInstance).map(SceneLine.class::cast)
+      .filter(line -> line.y1 == line.y2).map(line -> line.strokeWidth).toList();
   }
 
   /** Deleting the selected message takes it out of the diagram, as one operation which can be undone. */

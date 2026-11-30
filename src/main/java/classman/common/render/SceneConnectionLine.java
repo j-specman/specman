@@ -27,6 +27,18 @@ public abstract class SceneConnectionLine {
      * tips of the marks don't poke far into the box they point at */
     public abstract SceneConnectionLine withStrokeWidth(double width);
 
+    /** @return the mark (an arrowhead, a diamond, a dot) drawn with another stroke width and with round corners, so that
+     * its sharp tip doesn't poke far into what it points at; an element which isn't a polygon or polyline stays as it is */
+    public static AbstractSceneElement widened(AbstractSceneElement mark, double width) {
+        if (mark instanceof ScenePolygon polygon) {
+            return polygon.withStrokeWidth(width).withRoundCorners();
+        }
+        if (mark instanceof ScenePolyline polyline) {
+            return polyline.withStrokeWidth(width).withRoundCorners();
+        }
+        return mark;
+    }
+
     /** @return the points of the line: where it starts, its waypoints, where it ends */
     public List<Point2D> points() {
         List<Point2D> points = new ArrayList<>();

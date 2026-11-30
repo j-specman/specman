@@ -46,8 +46,13 @@ class AnchorTargetPick {
 
   /** @return true if a change set has removed the message or a lifeline it hangs on */
   private static boolean isGone(SequenceDiagramLayout layout, MessageModel_V001 message) {
-    return message.isRemoved() || layout.lifelineAreaWithId(message.fromId).lifeline.isRemoved()
-      || layout.lifelineAreaWithId(message.toId).lifeline.isRemoved();
+    return message.isRemoved() || isOnRemovedLifeline(layout, message.fromId)
+      || isOnRemovedLifeline(layout, message.toId);
+  }
+
+  /** @param lifelineId null for the open end of a lost or found message, which hangs on nothing */
+  private static boolean isOnRemovedLifeline(SequenceDiagramLayout layout, String lifelineId) {
+    return lifelineId != null && layout.lifelineAreaWithId(lifelineId).lifeline.isRemoved();
   }
 
   private static boolean isFree(AbstractElementModel_V001 candidate, Set<String> takenIds) {

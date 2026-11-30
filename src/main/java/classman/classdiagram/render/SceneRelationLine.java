@@ -2,7 +2,6 @@ package classman.classdiagram.render;
 
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.ScenePolyline;
-import classman.common.render.ScenePolygon;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.common.render.SceneConnectionLine;
 
@@ -40,7 +39,7 @@ public class SceneRelationLine extends SceneConnectionLine {
     public SceneRelationLine withStrokeWidth(double width) {
         List<AbstractSceneElement> widerDecorations = new ArrayList<>();
         for (AbstractSceneElement decoration : decorations) {
-            widerDecorations.add(withStrokeWidth(decoration, width));
+            widerDecorations.add(widened(decoration, width));
         }
         ScenePolyline widerLine = line.withStrokeWidth(width).withRoundCorners();
         List<ScenePolyline> widerDrawnLines = new ArrayList<>();
@@ -48,15 +47,5 @@ public class SceneRelationLine extends SceneConnectionLine {
             widerDrawnLines.add(piece == line ? widerLine : piece.withStrokeWidth(width).withRoundCorners());
         }
         return new SceneRelationLine(relation, widerLine, widerDecorations, widerDrawnLines);
-    }
-
-    private static AbstractSceneElement withStrokeWidth(AbstractSceneElement element, double width) {
-        if (element instanceof ScenePolygon polygon) {
-            return polygon.withStrokeWidth(width).withRoundCorners();
-        }
-        if (element instanceof ScenePolyline polyline) {
-            return polyline.withStrokeWidth(width).withRoundCorners();
-        }
-        return element;
     }
 }

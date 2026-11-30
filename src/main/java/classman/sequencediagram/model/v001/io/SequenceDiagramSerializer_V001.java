@@ -118,12 +118,27 @@ public class SequenceDiagramSerializer_V001 {
         out.append(INDENT).append(message.kind.keyword);
         appendId(out, message.id);
         appendChange(out, message.change);
-        out.append(' ').append(message.fromId).append(" -> ").append(message.toId);
+        out.append(' ');
+        appendEnd(out, message.fromId, "found", message.isFound() ? message.openEndX : null);
+        out.append(" -> ");
+        appendEnd(out, message.toId, "lost", message.isLost() ? message.openEndX : null);
         if (message.text != null || message.textChange != null) {
             out.append(' ').append(quoted(message.text == null ? "" : message.text));
             appendTextChange(out, message.textChange);
         }
         out.append('\n');
+    }
+
+    /** A lifeline by its ID, or the keyword of the open end of a lost or found message with the place of its dot. */
+    private void appendEnd(StringBuilder out, String lifelineId, String openEndKeyword, Integer openEndX) {
+        if (lifelineId != null) {
+            out.append(lifelineId);
+            return;
+        }
+        out.append(openEndKeyword);
+        if (openEndX != null) {
+            out.append(" at(").append(openEndX).append(')');
+        }
     }
 
     /** A lifeline or diagram name: quoted if it has special characters or is a keyword. A type is written with

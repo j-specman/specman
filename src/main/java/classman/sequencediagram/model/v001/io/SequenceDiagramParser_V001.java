@@ -31,9 +31,11 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ElementCon
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LinePointContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageEndsContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NameContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NoteContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NotePositionContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.PositionContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SequenceDiagramContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TaggedValueContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TextChangeContext;
@@ -149,7 +151,18 @@ public class SequenceDiagramParser_V001 {
 
     private MessageModel_V001 buildMessage(MessageContext ctx) throws SequenceDiagramParseException {
         MessageKind_V001 kind = messageKind(ctx.kind.getType());
-        MessageModel_V001 model = new MessageModel_V001(kind, ctx.from.getText(), ctx.to.getText());
+        MessageEndsContext ends = ctx.messageEnds();
+        MessageModel_V001 model = new MessageModel_V001(kind, ends.from == null ? null : ends.from.getText(),
+            ends.to == null ? null : ends.to.getText());
+        PositionContext dotPosition = ends.lostEnd() != null ? ends.lostEnd().position()
+            : ends.foundEnd() != null ? ends.foundEnd().position() : null;
+        if (dotPosition != null) {
+            model.openEndX = Integer.valueOf(dotPosition.NUMBER().getText());
+        }
+        if (kind == MessageKind_V001.RETURN && (model.isLost() || model.isFound())) {
+            throw new SequenceDiagramParseException("line " + ctx.kind.getLine() + ":" + ctx.kind.getCharPositionInLine()
+                + " A return can't be lost or found, only message and async can.");
+        }
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
         model.text = ctx.text == null ? null : unquote(ctx.text.getText());

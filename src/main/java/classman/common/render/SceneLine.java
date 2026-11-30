@@ -24,6 +24,11 @@ public class SceneLine extends AbstractSceneElement {
         this.strokeWidth = strokeWidth;
     }
 
+    /** @return the same line with another width */
+    public SceneLine withStrokeWidth(double width) {
+        return new SceneLine(x1, y1, x2, y2, dashed, stroke, width);
+    }
+
     @Override
     public SceneLine translated(double dx, double dy) {
         return new SceneLine(x1 + dx, y1 + dy, x2 + dx, y2 + dy, dashed, stroke, strokeWidth);

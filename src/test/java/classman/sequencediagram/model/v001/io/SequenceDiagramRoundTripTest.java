@@ -154,6 +154,18 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** Lost and found messages keep their open end and the place of its dot, and lifelines named like them are quoted. */
+  @Test
+  void lostAndFoundKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"lost\" (11111111) "
+      + "message 11111111 -> lost at(120) \"gone\" async (aaaaaaa1) found -> 11111111 }");
+
+    assertTrue(written.contains("    lifeline \"lost\" (11111111)\n"), written);
+    assertTrue(written.contains("    message 11111111 -> lost at(120) \"gone\"\n"), written);
+    assertTrue(written.contains("    async (aaaaaaa1) found -> 11111111\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** A lifeline named like the keyword note is quoted, a type of that name isn't. */
   @Test
   void noteAsName() throws Exception {

@@ -20,6 +20,8 @@ grammar SequenceDiagram_V001;
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
 //   async (aaaaaaa3) 22222222 -> 33333333 "notify"
 //   return 22222222 -> 11111111 "balance ok"
+//   message 22222222 -> lost "timeout"
+//   async found at(320) -> 33333333 "alarm"
 //   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
 //   anchor (cccccc01) bbbbbbb1 -- 22222222
 //   anchor bbbbbbb1 -- 22222222 route bbbbbbb1.right@10 (120, 40) 22222222.bottom@20
@@ -28,6 +30,9 @@ grammar SequenceDiagram_V001;
 //   * The order of the messages and returns in the source is the time, from top to bottom.
 //   * message is a synchronous call (solid line, filled arrowhead), async an asynchronous message (solid line, open
 //     arrowhead), return the answer to a call (dashed line, open arrowhead). All three have the same parts.
+//   * A message or async can be lost, its arrow ends in a filled dot which belongs to no lifeline, or found, its arrow
+//     starts in such a dot. The dot stands right of the lifeline at the other end, or where at(x) puts its middle.
+//     A return can't be lost or found, and a message has at most one open end.
 //   * An actor is a lifeline which is drawn as a figure with its texts below it, instead of a box. It has the same
 //     parts as a lifeline and is spelled the same, only with the keyword actor.
 //   * A lifeline has the same style(...) as a note, behind width= and before the stereotype:
@@ -149,7 +154,23 @@ styleEntry
 // ------------------------------------------------------------ messages
 
 message
-    : kind=(MESSAGE | ASYNC | RETURN) ELEMENT_ID? changeMark? from=HEX_ID ARROW to=HEX_ID (text=QUOTED_STRING textChange?)?
+    : kind=(MESSAGE | ASYNC | RETURN) ELEMENT_ID? changeMark? messageEnds (text=QUOTED_STRING textChange?)?
+    ;
+
+// Both ends are lifelines, or one end is open: a lost message ends in a dot which belongs to no lifeline, a found message
+// starts in one. The dot has an optional place at(x), the x of its middle in the pixels of the diagram.
+messageEnds
+    : from=HEX_ID ARROW to=HEX_ID
+    | from=HEX_ID ARROW lostEnd
+    | foundEnd ARROW to=HEX_ID
+    ;
+
+lostEnd
+    : LOST position?
+    ;
+
+foundEnd
+    : FOUND position?
     ;
 
 // ------------------------------------------------------------ notes
@@ -246,7 +267,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -260,7 +281,9 @@ ACTOR        : 'actor' ;
 MESSAGE      : 'message' ;
 ASYNC        : 'async' ;
 RETURN       : 'return' ;
-NOTE         : 'note' ;
+LOST         : 'lost' ;
+FOUND        : 'found' ;
+NOTE      : 'note' ;
 ANCHOR       : 'anchor' ;
 ROUTE        : 'route' ;
 TOP          : 'top' ;

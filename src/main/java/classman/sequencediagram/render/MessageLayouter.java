@@ -4,6 +4,7 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.Arrowheads;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangePalette;
+import classman.common.render.Circles;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneText;
 import classman.common.render.TextAnchor;
@@ -20,6 +21,7 @@ import java.util.List;
 import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 import static classman.sequencediagram.render.SequenceDiagramStyle.EMPTY_TEXT_WIDTH;
+import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_RADIUS;
 import static classman.sequencediagram.render.SequenceDiagramStyle.TEXT_ARROW_GAP;
 
 /** Lays out a message or a return: the arrow between two lifelines with its text above it. A return is dashed. */
@@ -35,7 +37,9 @@ final class MessageLayouter {
         this.markLayouter = new MessageMarkLayouter(measurer, palette);
     }
 
-    /** @param top where the text of the message starts. A message without text takes the room of one line. */
+    /** @param top where the text of the message starts. A message without text takes the room of one line.
+     * @param fromX the x where the arrow starts, the middle of the dot of a found message
+     * @param toX the x where the arrow ends, the middle of the dot of a lost message */
     MessageLayout layout(MessageModel_V001 message, double fromX, double toX, double top) {
         List<String> lines = linesOf(message);
         double arrowY = top + Math.max(1, lines.size()) * measurer.lineHeight() + TEXT_ARROW_GAP;
@@ -43,16 +47,28 @@ final class MessageLayouter {
         Point2D.Double start = new Point2D.Double(fromX, arrowY);
         Point2D.Double end = new Point2D.Double(toX, arrowY);
         String color = markLayouter.lineColor(message);
+        double direction = fromX < toX ? 1 : -1;
+        double lineFromX = message.isFound() ? fromX + direction * OPEN_END_RADIUS : fromX;
+        double lineToX = message.isLost() ? toX - direction * OPEN_END_RADIUS : toX;
 
         List<AbstractSceneElement> elements = new ArrayList<>(markLayouter.underlay(message, List.of(start, end), texts));
-        elements.add(new SceneLine(fromX, arrowY, toX, arrowY, message.kind == MessageKind_V001.RETURN, color,
-            STROKE_WIDTH));
-        double[] directionIntoLine = {fromX < toX ? -1 : 1, 0};
-        elements.add(arrowhead(message.kind, end, directionIntoLine, color));
+        SceneLine line = new SceneLine(lineFromX, arrowY, lineToX, arrowY, message.kind == MessageKind_V001.RETURN,
+            color, STROKE_WIDTH);
+        elements.add(line);
+        List<AbstractSceneElement> marks = new ArrayList<>();
+        marks.add(arrowhead(message.kind, new Point2D.Double(lineToX, arrowY), new double[] {-direction, 0}, color));
+        if (message.isFound()) {
+            marks.add(Circles.at(fromX, arrowY, OPEN_END_RADIUS, color, color));
+        }
+        if (message.isLost()) {
+            marks.add(Circles.at(toX, arrowY, OPEN_END_RADIUS, color, color));
+        }
+        elements.addAll(marks);
         elements.addAll(texts);
         elements.addAll(markLayouter.overlay(message, texts, new Point2D.Double((fromX + toX) / 2, arrowY)));
         Rectangle2D.Double textArea = textAreaOf(texts, (fromX + toX) / 2, top);
-        return new MessageLayout(elements, arrowY, boundsOf(texts, textArea, fromX, toX, arrowY), textArea);
+        return new MessageLayout(elements, line, marks, arrowY,
+            boundsOf(message, texts, textArea, fromX, toX, arrowY), textArea);
     }
 
     /** The filled arrowhead of a synchronous call, the open one of the other kinds. */
@@ -73,11 +89,13 @@ final class MessageLayouter {
             : new Rectangle2D.Double(middle - EMPTY_TEXT_WIDTH / 2, top, EMPTY_TEXT_WIDTH, measurer.lineHeight());
     }
 
-    /** The area of the arrow, and of the text if there is one: the place for a missing text is no part of the picture. */
-    private Rectangle2D.Double boundsOf(List<SceneText> texts, Rectangle2D.Double textArea, double fromX, double toX,
-                                        double arrowY) {
-        Rectangle2D.Double bounds = new Rectangle2D.Double(Math.min(fromX, toX), arrowY - ARROW_HALF_WIDTH,
-            Math.abs(toX - fromX), 2 * ARROW_HALF_WIDTH);
+    /** The area of the arrow, and of the text if there is one: the place for a missing text is no part of the picture.
+     * The dot of a lost or found message reaches beyond the middle which gives its place. */
+    private Rectangle2D.Double boundsOf(MessageModel_V001 message, List<SceneText> texts,
+                                        Rectangle2D.Double textArea, double fromX, double toX, double arrowY) {
+        double reach = message.isLost() || message.isFound() ? OPEN_END_RADIUS : 0;
+        Rectangle2D.Double bounds = new Rectangle2D.Double(Math.min(fromX, toX) - reach, arrowY - ARROW_HALF_WIDTH,
+            Math.abs(toX - fromX) + 2 * reach, 2 * ARROW_HALF_WIDTH);
         return texts.isEmpty() ? bounds : BoxGeometry.union(bounds, textArea);
     }
 

@@ -6,6 +6,7 @@ import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.common.render.FontLayouters;
 import classman.common.render.Scene;
+import classman.common.render.SceneLine;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
@@ -22,6 +23,7 @@ import java.util.Map;
 import static classman.sequencediagram.render.SequenceDiagramStyle.FIRST_MESSAGE_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.LIFELINE_TAIL;
 import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_DISTANCE;
 
 /**
  * Turns a sequence diagram model into a scene. The lifelines stand side by side with their heads at the top and a
@@ -82,24 +84,26 @@ public class SequenceDiagramLayouter {
         double lastArrowY = headsBottom;
         for (MessageModel_V001 message : model.messages()) {
             checkNoSelfCall(message);
-            double fromX = centerOf(message.fromId, centers);
-            double toX = centerOf(message.toId, centers);
+            double fromX = endX(message, message.fromId, centers);
+            double toX = endX(message, message.toId, centers);
             MessageLayout layout = messageLayouter.layout(message, fromX, toX, top);
-            messageAreas.add(new MessageArea(message, layout.textArea, fromX, toX, layout.arrowY));
+            messageAreas.add(new MessageArea(message, layout.textArea, fromX, toX, layout.arrowY, layout.line, layout.marks));
             messageElements.addAll(layout.elements);
             covered = BoxGeometry.union(covered, layout.bounds);
             top = layout.arrowY + MESSAGE_GAP;
             lastArrowY = layout.arrowY;
         }
         double lifelineBottom = lastArrowY + LIFELINE_TAIL;
+        Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, lifelineBottom);
 
-        List<AbstractSceneElement> elements = new ArrayList<>(lifelineLines(heads, lefts, lifelineBottom));
+        List<AbstractSceneElement> elements = new ArrayList<>();
+        dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
         for (Map.Entry<LifelineModel_V001, LifelineHeadLayout> head : heads.entrySet()) {
             elements.addAll(head.getValue().placedAt(lefts.get(head.getKey()), 0));
         }
         elements.addAll(messageElements);
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
-        List<LifelineArea> lifelineAreas = areas(heads, lefts, lifelineBottom);
+        List<LifelineArea> lifelineAreas = areas(heads, lefts, lifelineBottom, dashedLines);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
             messageAreas);
         elements.addAll(anchorLines.elements);
@@ -136,8 +140,21 @@ public class SequenceDiagramLayouter {
         return center;
     }
 
+    /** The x of an end of the message: the middle of its lifeline, or for the open end of a lost or found message the
+     * middle of its dot, which stands where the message says or right of the lifeline at the other end. */
+    private double endX(MessageModel_V001 message, String lifelineId, Map<String, Double> centers) {
+        if (lifelineId != null) {
+            return centerOf(lifelineId, centers);
+        }
+        if (message.openEndX != null) {
+            return message.openEndX;
+        }
+        String otherId = message.isFound() ? message.toId : message.fromId;
+        return centerOf(otherId, centers) + OPEN_END_DISTANCE;
+    }
+
     private void checkNoSelfCall(MessageModel_V001 message) {
-        if (message.fromId.equals(message.toId)) {
+        if (message.fromId != null && message.fromId.equals(message.toId)) {
             throw new IllegalArgumentException("A message from the lifeline " + message.fromId
                 + " to itself isn't supported yet");
         }
@@ -153,21 +170,21 @@ public class SequenceDiagramLayouter {
     }
 
     private List<LifelineArea> areas(Map<LifelineModel_V001, LifelineHeadLayout> heads, Map<LifelineModel_V001, Double> lefts,
-                                     double lifelineBottom) {
+                                     double lifelineBottom, Map<LifelineModel_V001, SceneLine> dashedLines) {
         List<LifelineArea> areas = new ArrayList<>();
         heads.forEach((lifeline, head) -> areas.add(new LifelineArea(lifeline,
             new Rectangle2D.Double(lefts.get(lifeline), 0, head.width, head.height),
             head.stereotypeRowAt(lefts.get(lifeline), 0), head.stereotypeTextAt(lefts.get(lifeline), 0),
             head.taggedValueRowsAt(lefts.get(lifeline), 0),
-            lifelineBottom)));
+            lifelineBottom, dashedLines.get(lifeline))));
         return areas;
     }
 
-    private List<AbstractSceneElement> lifelineLines(Map<LifelineModel_V001, LifelineHeadLayout> heads,
-                                                     Map<LifelineModel_V001, Double> lefts, double bottom) {
-        List<AbstractSceneElement> lines = new ArrayList<>();
-        heads.forEach((lifeline, head) ->
-            lines.addAll(lineLayouter.layout(lifeline, lefts.get(lifeline) + head.width / 2, head.height, bottom)));
+    private Map<LifelineModel_V001, SceneLine> dashedLinesOf(Map<LifelineModel_V001, LifelineHeadLayout> heads,
+                                                             Map<LifelineModel_V001, Double> lefts, double bottom) {
+        Map<LifelineModel_V001, SceneLine> lines = new LinkedHashMap<>();
+        heads.forEach((lifeline, head) -> lines.put(lifeline,
+            lineLayouter.dashedLine(lifeline, lefts.get(lifeline) + head.width / 2, head.height, bottom)));
         return lines;
     }
 }

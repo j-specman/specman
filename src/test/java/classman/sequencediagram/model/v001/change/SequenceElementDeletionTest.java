@@ -54,6 +54,24 @@ class SequenceElementDeletionTest {
     assertEquals(List.of("aaaaaaaa", "cccccccc"), ids(model));
   }
 
+  /** A lost or found message hangs on its one lifeline and goes with it, the others stay. */
+  @Test
+  void lifelineWithItsLostAndFoundMessages() throws SequenceDiagramParseException {
+    SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse("""
+        sequencediagram {
+            lifeline A (aaaaaaaa)
+            lifeline B (bbbbbbbb)
+            message (11111111) aaaaaaaa -> lost
+            message (22222222) found -> aaaaaaaa
+            message (33333333) bbbbbbbb -> lost
+        }
+        """);
+
+    deleter.delete(model, element(model, "aaaaaaaa"));
+
+    assertEquals(List.of("bbbbbbbb", "33333333"), ids(model));
+  }
+
   /** Without tracking, a message goes alone. */
   @Test
   void messageAlone() throws SequenceDiagramParseException {

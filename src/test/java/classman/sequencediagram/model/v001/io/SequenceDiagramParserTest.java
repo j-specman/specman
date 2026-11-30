@@ -325,6 +325,41 @@ class SequenceDiagramParserTest {
     assertEquals(MessageKind_V001.RETURN, diagram.messages().get(2).kind);
   }
 
+  /** A lost message has no lifeline at its end, a found one none at its start; the dot may have a place. */
+  @Test
+  void lostAndFoundMessages() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111) : lost\n"
+      + "  message 11111111 -> lost \"timeout\"\n  async (aaaaaaa1) found at(-30) -> 11111111 }");
+
+    MessageModel_V001 lost = diagram.messages().get(0);
+    assertEquals("11111111", lost.fromId);
+    assertNull(lost.toId);
+    assertTrue(lost.isLost());
+    assertNull(lost.openEndX);
+    assertEquals("timeout", lost.text);
+    MessageModel_V001 found = diagram.messages().get(1);
+    assertNull(found.fromId);
+    assertEquals("11111111", found.toId);
+    assertTrue(found.isFound());
+    assertEquals(-30, found.openEndX);
+    assertEquals("lost", diagram.lifelines().get(0).type);
+  }
+
+  /** Only message and async can be lost or found, a return can't, and the error names the line. */
+  @Test
+  void returnWithOpenEnd() {
+    SequenceDiagramParseException error = assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram {\n  lifeline A (11111111)\n  return 11111111 -> lost\n}"));
+    assertTrue(error.getMessage().startsWith("line 3:"), error.getMessage());
+  }
+
+  /** A message can't have two open ends. */
+  @Test
+  void bothEndsOpen() {
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { message found -> lost }"));
+  }
+
   /** A type reference without a type text is rejected with the line of the error. */
   @Test
   void typeReferenceWithoutType() {

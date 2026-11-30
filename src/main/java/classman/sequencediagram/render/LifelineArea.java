@@ -1,6 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.common.render.SceneLine;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.awt.geom.Point2D;
@@ -21,16 +22,19 @@ public class LifelineArea {
     public final Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows;
     /** The y of the lower end of the dashed line. */
     public final double lineBottom;
+    /** The dashed line as it is in the scene, so that it can be found there and drawn thicker. */
+    public final SceneLine line;
 
     public LifelineArea(LifelineModel_V001 lifeline, Rectangle2D.Double head, Rectangle2D.Double stereotypeRow,
                         Rectangle2D.Double stereotypeText, Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows,
-                        double lineBottom) {
+                        double lineBottom, SceneLine line) {
         this.lifeline = lifeline;
         this.head = head;
         this.stereotypeRow = stereotypeRow;
         this.stereotypeText = stereotypeText;
         this.taggedValueRows = Collections.unmodifiableMap(new LinkedHashMap<>(taggedValueRows));
         this.lineBottom = lineBottom;
+        this.line = line;
     }
 
     /** The x of the middle of the lifeline, which is what at(x) tells. */

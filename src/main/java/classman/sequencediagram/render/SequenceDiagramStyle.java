@@ -1,5 +1,6 @@
 package classman.sequencediagram.render;
 
+import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.common.render.DiagramStyle.PADDING_Y;
 
@@ -22,6 +23,11 @@ final class SequenceDiagramStyle {
     static final double MESSAGE_GAP = 14;
     /** How far a lifeline reaches below its last arrow. */
     static final double LIFELINE_TAIL = 30;
+
+    /** The x distance between a lifeline and the dot of a lost or found message which has no position of its own. */
+    static final double OPEN_END_DISTANCE = LIFELINE_GAP / 2;
+    /** The radius of the dot of a lost or found message. */
+    static final double OPEN_END_RADIUS = ARROW_HALF_WIDTH;
 
     /** The width of the place for the text of a message which has none, which the editor shows to type it into. */
     static final double EMPTY_TEXT_WIDTH = 80;

@@ -26,6 +26,8 @@ import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
 import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
+import classman.common.render.SceneConnectionLine;
+import classman.common.render.SceneLine;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
@@ -125,14 +127,28 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** @return the name which the diagram has in its source, null if it has none. The editor doesn't change it. */
   public String diagramName() { return model.name; }
 
-  /** @return the picture of the diagram as it is now, with the line of the selected anchor line drawn thicker */
+  /** @return the picture of the diagram as it is now, with the line of the selected anchor line, message or lifeline
+   * drawn thicker */
   public Scene scene() {
-    if (selectedAnchorLine == null) {
+    Map<AbstractSceneElement, AbstractSceneElement> replacements = new IdentityHashMap<>();
+    if (selectedAnchorLine != null) {
+      AnchorLineArea area = layout.areaOf(selectedAnchorLine);
+      replacements.put(area.line, area.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH).line);
+    }
+    if (selectedMessage != null) {
+      MessageArea area = layout.areaOf(selectedMessage);
+      replacements.put(area.line, area.line.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH));
+      for (AbstractSceneElement mark : area.marks) {
+        replacements.put(mark, SceneConnectionLine.widened(mark, DiagramStyle.SELECTED_LINE_WIDTH));
+      }
+    }
+    if (selected != null) {
+      SceneLine line = layout.areaOf(selected).line;
+      replacements.put(line, line.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH));
+    }
+    if (replacements.isEmpty()) {
       return layout.scene;
     }
-    AnchorLineArea area = layout.areaOf(selectedAnchorLine);
-    Map<AbstractSceneElement, AbstractSceneElement> replacements = new IdentityHashMap<>();
-    replacements.put(area.line, area.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH).line);
     Scene plain = layout.scene;
     return new Scene(plain.elementsReplacing(replacements), plain.x, plain.y, plain.width, plain.height);
   }
@@ -193,8 +209,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   }
 
   /** @return what the canvas shows to mark the selection: a frame around the head of the selected lifeline, or around
-   * the text and the arrow of the selected message, or around the box of the selected note, and while a message is drawn the line of the message and a frame
-   * around the lifeline it would end at */
+   * the box of the selected note, and while a message is drawn the line of the message and a frame
+   * around the lifeline it would end at. A selected message has no frame, its line is drawn thicker, see {@link #scene}. */
   public SelectionMarks selectionMarks() {
     if (drawing != null) {
       return SelectionMarks.drawing(drawing.frames(), drawing.line());
@@ -207,11 +223,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     if (selected != null) {
       return SelectionMarks.framing(List.of(selectedArea()));
     }
-    if (selectedNote != null) {
-      return SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame));
-    }
-    return selectedMessage != null
-      ? SelectionMarks.framing(List.of(layout.areaOf(selectedMessage).frame()))
+    return selectedNote != null
+      ? SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame))
       : SelectionMarks.none();
   }
 
