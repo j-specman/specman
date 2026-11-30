@@ -11,7 +11,7 @@ import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.common.model.v001.ElementStyleModel_V001;
-import classman.classdiagram.model.v001.RelationEnd_V001;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.common.render.SceneBitmap;

@@ -5,7 +5,7 @@ import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
-import classman.classdiagram.model.v001.RelationEnd_V001;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import org.junit.jupiter.api.Test;
 

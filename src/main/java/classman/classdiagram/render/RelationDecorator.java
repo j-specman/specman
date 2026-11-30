@@ -6,7 +6,7 @@ import classman.common.render.Arrowheads;
 import classman.common.render.DiagramStyle;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.classdiagram.model.v001.RelationEnd_V001;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 
 import java.awt.geom.Point2D;

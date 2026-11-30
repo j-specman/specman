@@ -1,10 +1,11 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.CenterEndMenuItem;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorTexts;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.classdiagram.model.v001.EndType_V001;
-import classman.classdiagram.model.v001.RelationEnd_V001;
+import classman.common.model.v001.RelationEnd_V001;
 
 import javax.swing.Icon;
 import javax.swing.JMenu;
@@ -31,13 +32,10 @@ class LineEndContextMenu extends JPopupMenu {
     if (editing.isRelationSelected() && editing.offersEndTypes()) {
       add(typeMenu(editing, end, texts, showDiagram));
     }
-    JMenuItem center = new JMenuItem(texts.get("menu.line.end.center"));
-    editing.canCenterEnd(end).applyTo(center);
-    center.addActionListener(e -> {
+    add(new CenterEndMenuItem(texts, editing.canCenterEnd(end), () -> {
       editing.centerEnd(end);
       showDiagram.run();
-    });
-    add(center);
+    }));
     if (editing.isRelationSelected()) {
       addSeparator();
       add(new StyleMenuEntry(editing, editing.selectedRelation(), texts, stylePicker, showDiagram));

@@ -7,7 +7,7 @@ import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
-import classman.classdiagram.model.v001.RelationEnd_V001;
+import classman.common.model.v001.RelationEnd_V001;
 
 /**
  * Gives a class a new name, a note a new text, a relation a new label or multiplicity. While changes are tracked, the

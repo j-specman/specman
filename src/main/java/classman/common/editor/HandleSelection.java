@@ -1,5 +1,7 @@
 package classman.common.editor;
 
+import classman.common.model.v001.RelationEnd_V001;
+
 import java.awt.geom.Point2D;
 import java.util.List;
 
@@ -20,5 +22,18 @@ public interface HandleSelection {
   /** @return true if the point is at most the tolerance away from a handle of the selected line */
   default boolean isOnHandle(Point2D point, double tolerance) {
     return handleIndexAt(point, tolerance) >= 0;
+  }
+
+  /** @return the end of the selected line whose handle is at the point: the handle at the start of the line is the end
+   * FROM, the one at its end the end TO. Null if the point is on no handle or on one which is a waypoint. */
+  default RelationEnd_V001 endHandleAt(Point2D point, double tolerance) {
+    int handle = handleIndexAt(point, tolerance);
+    if (handle < 0) {
+      return null;
+    }
+    if (handle == 0) {
+      return RelationEnd_V001.FROM;
+    }
+    return handle == selectedHandles().size() - 1 ? RelationEnd_V001.TO : null;
   }
 }

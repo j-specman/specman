@@ -1,5 +1,7 @@
 package classman.classdiagram.model.v001;
 
+import classman.common.model.v001.RelationEnd_V001;
+
 public enum RelationType_V001 {
     ASSOCIATION,
     AGGREGATION,

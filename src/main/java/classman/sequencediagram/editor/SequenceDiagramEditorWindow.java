@@ -6,6 +6,7 @@ import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.WindowPlacement;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 
@@ -93,10 +94,14 @@ public class SequenceDiagramEditorWindow extends JDialog {
     canvas.refreshCursor();
   }
 
-  /** Shows the menu of the selected lifeline at the point of the diagram. */
+  /** Shows the menu of the end handle of the selected anchor line if the point is on one, else the menu of the selected
+   * lifeline, at the point of the diagram. */
   private void showContextMenu(Point2D at) {
     Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
-    JPopupMenu menu = new LifelineContextMenu(editing, editing.selectedLifeline(), textEditor, texts, this::showDiagram);
+    RelationEnd_V001 end = editing.endHandleAt(at, canvas.toDiagramLength(SequencePointerControl.HIT_PIXELS));
+    JPopupMenu menu = end != null
+      ? new AnchorLineEndContextMenu(editing, end, texts, this::showDiagram)
+      : new LifelineContextMenu(editing, editing.selectedLifeline(), textEditor, texts, this::showDiagram);
     menu.show(canvas, where.x, where.y);
   }
 

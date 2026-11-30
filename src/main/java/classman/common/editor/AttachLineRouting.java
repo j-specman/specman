@@ -2,6 +2,7 @@ package classman.common.editor;
 
 import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.common.render.AnchorGeometry;
 
 import java.awt.geom.Point2D;
@@ -30,13 +31,21 @@ public class AttachLineRouting {
     attachLine.start = AnchorGeometry.nearestAnchor(attachLine.startId, boxArea, to);
   }
 
-  /** Lets the layout work out the start of the line again, where it leaves its box. */
-  public void resetStart(AttachLineModel_V001 attachLine) {
-    attachLine.start = null;
+  /** @return whether the end of the line is fixed at a point, so that the layout can work it out again: for the start
+   * where the line leaves its box, for the end where it meets its target. The reason is the answer to a no. */
+  public Can canReset(AttachLineModel_V001 attachLine, RelationEnd_V001 end, EditorTexts texts) {
+    boolean isFixed = (end == RelationEnd_V001.FROM ? attachLine.start : attachLine.end) != null;
+    return Can.IF(isFixed, texts.get("reason.center.already"));
   }
 
-  /** Lets the layout work out the end of the line again, where it meets its target. */
-  public void resetEnd(AttachLineModel_V001 attachLine) {
-    attachLine.end = null;
+  /** Lets the layout work out the end of the line again: for the start where the line leaves its box, for the end
+   * where it meets its target. */
+  public void reset(AttachLineModel_V001 attachLine, RelationEnd_V001 end) {
+    if (end == RelationEnd_V001.FROM) {
+      attachLine.start = null;
+    }
+    else {
+      attachLine.end = null;
+    }
   }
 }

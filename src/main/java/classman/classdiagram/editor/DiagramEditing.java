@@ -39,7 +39,7 @@ import classman.classdiagram.model.v001.ExtendsRelationModel_V001;
 import classman.classdiagram.model.v001.ImplementsRelationModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.common.model.v001.PositionModel_V001;
-import classman.classdiagram.model.v001.RelationEnd_V001;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
@@ -546,23 +546,6 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return selected instanceof AbstractRelationModel_V001;
   }
 
-  /** @return the end of the selected relation or anchor line whose handle is at the point: the handle at the start of
-   * its line is the end FROM (for an anchor line the end on the note), the one at the end of its line the end TO (the
-   * end on the target). Null if the point is on no such handle or no such line is selected. */
-  public RelationEnd_V001 endHandleAt(Point2D point, double tolerance) {
-    if (!(selected instanceof AbstractRelationModel_V001) && !(selected instanceof AttachLineModel_V001)) {
-      return null;
-    }
-    int handle = handleIndexAt(point, tolerance);
-    if (handle < 0) {
-      return null;
-    }
-    if (handle == 0) {
-      return RelationEnd_V001.FROM;
-    }
-    return handle == selectedHandles().size() - 1 ? RelationEnd_V001.TO : null;
-  }
-
   /** @return true if the end handle menu of the selected relation offers the types of its ends: for an association,
    * aggregation or composition, but not if it runs to or from an enum, which doesn't know who uses it, so it is
    * only ever the target of a directed association and nothing can be chosen */
@@ -622,10 +605,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * point of the line of a relation, for the end of an anchor line on a relation), so that it can be linked to the
    * center of the box again */
   public Can canCenterEnd(RelationEnd_V001 end) {
-    String centeredAlready = texts.get("reason.center.already");
     if (selected instanceof AttachLineModel_V001 attachLine) {
-      return Can.IF((end == RelationEnd_V001.FROM ? attachLine.start : attachLine.end) != null, centeredAlready);
+      return attachLineRouting.canReset(attachLine, end, texts);
     }
+    String centeredAlready = texts.get("reason.center.already");
     if (!(selected instanceof AbstractRelationModel_V001 relation)) {
       return Can.NOT;
     }

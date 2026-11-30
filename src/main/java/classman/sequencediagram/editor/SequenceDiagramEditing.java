@@ -21,6 +21,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.PositionModel_V001;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
@@ -274,6 +275,25 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     attachLineRouting.insertWaypoint(selectedAnchorLine, segment, area.nearestPointOnSegment(segment, point));
     publish();
     return true;
+  }
+
+  /** @return whether the end of the selected anchor line is fixed at a point, so that it can be linked to the center of
+   * the note or the derived point on the target again; no if no anchor line is selected */
+  public Can canCenterEnd(RelationEnd_V001 end) {
+    if (selectedAnchorLine == null) {
+      return Can.NOT;
+    }
+    return attachLineRouting.canReset(selectedAnchorLine, end, texts);
+  }
+
+  /** Lets the layout work out the end of the selected anchor line again. Not marked as a change, a route never is. One
+   * operation. Nothing happens if the user may not. */
+  public void centerEnd(RelationEnd_V001 end) {
+    if (!canCenterEnd(end).can()) {
+      return;
+    }
+    attachLineRouting.reset(selectedAnchorLine, end);
+    publish();
   }
 
   // ---- moving a lifeline ----

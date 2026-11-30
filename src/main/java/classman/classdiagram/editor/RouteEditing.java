@@ -7,7 +7,7 @@ import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.PositionModel_V001;
-import classman.classdiagram.model.v001.RelationEnd_V001;
+import classman.common.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 
 import java.awt.geom.Point2D;
@@ -92,12 +92,7 @@ class RouteEditing {
 
   /** Lets the layout work out the end of an anchor line again, where it leaves its box or meets its target. */
   void centerEnd(AttachLineModel_V001 attachLine, RelationEnd_V001 end) {
-    if (end == RelationEnd_V001.FROM) {
-      attachLineRouting.resetStart(attachLine);
-    }
-    else {
-      attachLineRouting.resetEnd(attachLine);
-    }
+    attachLineRouting.reset(attachLine, end);
   }
 
   /** @return a copy of the route which doesn't change when the route does, null if there is none */
