@@ -666,10 +666,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   }
 
   /** Reports the pending message with the text which the user typed, as one operation, and puts the tool away. An empty
-   * text is no message: it is dropped, see {@link #cancelPendingMessage()}. Changes which are tracked mark the message
-   * as added. */
+   * text is no message, unless its kind can have no text: it is dropped, see {@link #cancelPendingMessage()}. Changes
+   * which are tracked mark the message as added. */
   public void completeMessage(String text) {
-    if (text == null || text.isBlank()) {
+    boolean isEmpty = text == null || text.isBlank();
+    if (isEmpty && !pendingMessage.kind.canHaveNoText()) {
       cancelPendingMessage();
       return;
     }
@@ -677,7 +678,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     pendingMessage = null;
     lifelinesGivenId.clear();
     armedMessageKind = null;
-    completed.text = text;
+    completed.text = isEmpty ? null : text;
     String changeSet = host.trackedChangeSet();
     if (changeSet != null) {
       completed.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);

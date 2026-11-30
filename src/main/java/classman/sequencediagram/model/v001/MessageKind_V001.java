@@ -19,4 +19,9 @@ public enum MessageKind_V001 {
     MessageKind_V001(String keyword) {
         this.keyword = keyword;
     }
+
+    /** @return true if a message of this kind is complete without a text: the arrow of a construction or destruction says enough */
+    public boolean canHaveNoText() {
+        return this == CREATE || this == DELETE;
+    }
 }

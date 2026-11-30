@@ -256,6 +256,51 @@ class SequenceMessageTest {
     assertEquals(source, endedAtB.source());
   }
 
+  /** A delete is complete without a text: the empty text keeps it, and the target has ended. */
+  @Test
+  void deleteWithoutText() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+
+    draw(editing, MessageKind_V001.DELETE, ON_A, ON_B);
+    editing.completeMessage("");
+
+    MessageModel_V001 added = parsed(editing.source()).messages().get(1);
+    assertEquals(MessageKind_V001.DELETE, added.kind);
+    assertEquals("22222222", added.toId);
+    assertNull(added.text);
+    assertEquals(1, host.reportedCount());
+    assertFalse(editing.isMessageToolArmed());
+    assertTrue(parsed(editing.source()).isEnded("22222222"));
+  }
+
+  /** A delete may have a text, and while changes are tracked it is marked as added. */
+  @Test
+  void deleteWithTextInChangeMode() throws SequenceDiagramParseException {
+    host.trackedChangeSet = "yellow";
+    SequenceDiagramEditing editing = editing();
+
+    draw(editing, MessageKind_V001.DELETE, ON_A, ON_B);
+    editing.completeMessage("close");
+
+    MessageModel_V001 added = parsed(editing.source()).messages().get(1);
+    assertEquals("close", added.text);
+    assertEquals(ChangeType_V001.ADDED, added.change.type);
+  }
+
+  /** The lifeline which a delete has destroyed takes no further delete. */
+  @Test
+  void noSecondDelete() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+    draw(editing, MessageKind_V001.DELETE, ON_A, ON_B);
+    editing.completeMessage("");
+    String withDelete = editing.source();
+
+    draw(editing, MessageKind_V001.DELETE, ON_A, ON_B);
+
+    assertFalse(editing.hasPendingMessage());
+    assertEquals(withDelete, editing.source());
+  }
+
   private static void drag(SequenceDiagramEditing editing, Point2D from, Point2D to) {
     editing.startDrawing(from, 4);
     editing.dragTo(to);
