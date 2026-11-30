@@ -6,6 +6,7 @@ import classman.common.model.v001.change.ChangeResolution_V001;
 import classman.common.model.v001.change.TextSlotResolver_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -19,6 +20,7 @@ import java.util.Set;
  * grammar. The model is changed in place. Marks of other change sets stay as they are.
  * <p>
  * A message or a destroy goes along with a lifeline which goes: it can't stay without the lifeline it starts or ends at. An
+ * activation goes along with its lifeline and with each of the two messages which start and end it. An
  * anchor line goes along with a note, lifeline or message which goes, for the same reason.
  */
 public class SequenceChangeResolver_V001 {
@@ -97,6 +99,7 @@ public class SequenceChangeResolver_V001 {
         }
         model.elements.removeIf(element -> resolution.removesElement(element.change, changeSet)
             || hangsOnOneOf(element, vanishingLifelineIds)
+            || element instanceof ActivationModel_V001 activation && activation.refersToOneOf(vanishingIds)
             || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(vanishingIds));
     }
 

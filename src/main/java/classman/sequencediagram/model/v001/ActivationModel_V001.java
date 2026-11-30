@@ -2,6 +2,8 @@ package classman.sequencediagram.model.v001;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 
+import java.util.Collection;
+
 /** Model of an activation, the bar on a lifeline which shows that the lifeline is busy processing: from the message
  * which starts it (usually the call) to the message which ends it (usually the return). The bar is no event of the
  * time, it spans rows. */
@@ -17,5 +19,11 @@ public class ActivationModel_V001 extends AbstractElementModel_V001 {
         this.lifelineId = lifelineId;
         this.fromId = fromId;
         this.toId = toId;
+    }
+
+    /** @return true if the activation stands on a lifeline with one of the IDs, or starts or ends at a message with one
+     * of them: it can't stay without them */
+    public boolean refersToOneOf(Collection<String> ids) {
+        return ids.contains(lifelineId) || ids.contains(fromId) || toId != null && ids.contains(toId);
     }
 }

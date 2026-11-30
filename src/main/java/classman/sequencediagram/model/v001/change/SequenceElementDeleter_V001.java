@@ -3,6 +3,7 @@ package classman.sequencediagram.model.v001.change;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.change.AbstractElementDeleter_V001;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -13,8 +14,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Deletes a lifeline, a message, a note or an anchor line from a sequence diagram, together with what hangs on it: the
- * messages and destroys which start or end at a lifeline, and the anchor lines which start or end at a note, lifeline or message
+ * Deletes a lifeline, a message, a note, an activation or an anchor line from a sequence diagram, together with what hangs on it: the
+ * messages and destroys which start or end at a lifeline, the activations which stand on a lifeline or start or end at a
+ * message which goes, and the anchor lines which start or end at a note, lifeline or message
  * which goes. See {@link AbstractElementDeleter_V001} for the rules with and without change tracking.
  */
 public class SequenceElementDeleter_V001
@@ -45,6 +47,11 @@ public class SequenceElementDeleter_V001
             }
         }
         List<String> goingIds = going.stream().map(goingElement -> goingElement.id).filter(Objects::nonNull).toList();
+        for (ActivationModel_V001 activation : model.activations()) {
+            if (activation != element && activation.refersToOneOf(goingIds)) {
+                going.add(activation);
+            }
+        }
         for (AnchorLineModel_V001 line : model.anchorLines()) {
             if (line != element && line.refersToOneOf(goingIds)) {
                 going.add(line);
