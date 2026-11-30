@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.classdiagram.model.v001.AbstractBoxModel_V001;
+import classman.common.editor.ResizeEdge;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.PointerListener;
 import classman.classdiagram.render.SceneTextArea;
@@ -49,8 +51,8 @@ class PointerControl implements PointerListener {
       return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
     }
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
-    ResizeTarget edge = editing.resizeTargetAt(at, tolerance);
-    if (edge == null || editing.isOnHandle(at, tolerance)) {
+    ResizeEdge<AbstractBoxModel_V001> edge = editing.resizeTargetAt(at, tolerance);
+    if (edge == null) {
       return Cursor.getDefaultCursor();
     }
     return Cursor.getPredefinedCursor(edge.side == ResizeSide.LEFT ? Cursor.W_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR);

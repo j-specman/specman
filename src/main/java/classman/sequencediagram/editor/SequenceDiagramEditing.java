@@ -2,8 +2,11 @@ package classman.sequencediagram.editor;
 
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.AttachLineHandleMover;
+import classman.common.editor.AttachLineRouting;
 import classman.common.editor.Can;
-import classman.common.editor.Handles;
+import classman.common.editor.HandleSelection;
+import classman.common.editor.ResizeEdge;
+import classman.common.editor.ResizeEdges;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementIds;
 import classman.common.editor.PendingStereotype;
@@ -54,7 +57,8 @@ import java.util.Set;
 /** The operations of the sequence diagram editor on the diagram, without any window. Each operation writes the new
  * source and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the
  * sources which this editing reported itself, so they never reach back to what happened before the editor was opened. */
-public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagramParseException> {
+public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagramParseException>
+    implements HandleSelection {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final SequenceEditorHost host;
   private final SequenceDiagramSerializer_V001 serializer = new SequenceDiagramSerializer_V001();
@@ -76,6 +80,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private PendingStereotype pendingStereotype = new PendingStereotype();
   private TaggedValueEditing taggedValueEditing = new TaggedValueEditing();
   private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
+  private final AttachLineRouting attachLineRouting = new AttachLineRouting();
   private MessageModel_V001 pendingMessage;
   private SequenceNoteModel_V001 pendingNote;
   private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
@@ -129,7 +134,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    * there is none. Only one thing is selected at a time. A point on a handle of the selected anchor line keeps it
    * selected. */
   public void selectAt(Point2D point, double tolerance) {
-    if (selectedAnchorLine != null && Handles.indexAt(selectedHandles(), point, tolerance) >= 0) {
+    if (isOnHandle(point, tolerance)) {
       return;
     }
     NoteArea noteHit = layout.noteAreaAt(point, tolerance);
@@ -168,6 +173,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public AnchorLineModel_V001 selectedAnchorLine() { return selectedAnchorLine; }
 
   /** @return the points of the selected anchor line where it starts, bends and ends, empty if none is selected */
+  @Override
   public List<Point2D> selectedHandles() {
     return selectedAnchorLine != null ? layout.areaOf(selectedAnchorLine).points() : List.of();
   }
@@ -231,6 +237,41 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     return selectedNote != null ? selectedNote : selectedAnchorLine;
   }
 
+  // ---- the waypoints of an anchor line ----
+
+  /** Deletes the waypoint of the selected anchor line which the point is on, as one operation. The handles at the ends
+   * of the line are no waypoints. Not marked as a change, a route never is.
+   * @return true if a waypoint was deleted */
+  public boolean deleteWaypointAt(Point2D point, double tolerance) {
+    if (selectedAnchorLine == null) {
+      return false;
+    }
+    int handle = handleIndexAt(point, tolerance);
+    boolean isWaypoint = handle > 0 && handle <= selectedAnchorLine.waypoints.size();
+    if (isWaypoint) {
+      attachLineRouting.deleteWaypoint(selectedAnchorLine, handle - 1);
+      publish();
+    }
+    return isWaypoint;
+  }
+
+  /** Puts a new waypoint on the selected anchor line, at the point of the line which is closest to the given point, if
+   * that is at most the tolerance away from it and not on a handle, as one operation. Not marked as a change.
+   * @return true if a waypoint was added */
+  public boolean insertWaypointAt(Point2D point, double tolerance) {
+    if (selectedAnchorLine == null) {
+      return false;
+    }
+    AnchorLineArea area = layout.areaOf(selectedAnchorLine);
+    if (area.distanceTo(point) > tolerance || handleIndexAt(point, tolerance) >= 0) {
+      return false;
+    }
+    int segment = area.nearestSegment(point);
+    attachLineRouting.insertWaypoint(selectedAnchorLine, segment, area.nearestPointOnSegment(segment, point));
+    publish();
+    return true;
+  }
+
   // ---- moving a lifeline ----
 
   /** Starts to drag, from the point where the mouse was pressed: the selected note, or a side of it, or a side of a head, if the point is at most the
@@ -243,18 +284,18 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     }
     if (selectedNote != null) {
       NotePositionFreezer freezer = new NotePositionFreezer(layout, model.notes());
-      NoteEdge noteEdge = noteEdgeAt(at, tolerance);
-      drag = noteEdge != null && noteEdge.note == selectedNote
+      ResizeEdge<NoteArea> noteEdge = noteEdgeAt(at, tolerance);
+      drag = noteEdge != null && noteEdge.item.note == selectedNote
         ? new NoteResize(selectedNote, noteEdge.side, layout, minimumWidthOf(selectedNote), freezer)
         : new NoteDrag(selectedNote, at, layout, freezer);
       return;
     }
-    LifelineEdge edge = resizeEdgeAt(at, tolerance);
+    ResizeEdge<LifelineArea> edge = resizeEdgeAt(at, tolerance);
     if (edge != null) {
-      selected = edge.lifeline;
+      selected = edge.item.lifeline;
       selectedMessage = null;
       selectedAnchorLine = null;
-      drag = new LifelineResize(edge.lifeline, edge.side, layout, minimumWidthOf(edge.lifeline),
+      drag = new LifelineResize(edge.item.lifeline, edge.side, layout, minimumWidthOf(edge.item.lifeline),
         new LifelinePositionFreezer(layout, model.lifelines()));
     }
     else {
@@ -271,7 +312,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   /** @return the drag of the handle of the selected anchor line which the point is at, null if it is at none */
   private DiagramGesture anchorLineHandleDrag(Point2D at, double tolerance) {
-    int handle = Handles.indexAt(selectedHandles(), at, tolerance);
+    int handle = handleIndexAt(at, tolerance);
     SequenceNoteModel_V001 note = model.notes().stream()
       .filter(candidate -> selectedAnchorLine.startId.equals(candidate.id)).findFirst().orElse(null);
     AttachTarget target = layout.attachTargetWithId(selectedAnchorLine.targetId);
@@ -290,53 +331,29 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** @return the side of a note which the point is at, where dragging changes its width: at most the tolerance away
    * from the left or right side, along the height of the note. The note which is drawn on top wins. Null if the point
    * is at none. */
-  NoteEdge noteEdgeAt(Point2D point, double tolerance) {
-    List<NoteArea> areas = layout.noteAreas;
-    for (int i = areas.size() - 1; i >= 0; i--) {
-      Rectangle2D frame = areas.get(i).frame;
-      if (point.getY() < frame.getMinY() || point.getY() > frame.getMaxY()) {
-        continue;
-      }
-      double toLeft = Math.abs(point.getX() - frame.getMinX());
-      double toRight = Math.abs(point.getX() - frame.getMaxX());
-      if (Math.min(toLeft, toRight) <= tolerance) {
-        return new NoteEdge(areas.get(i).note, toLeft < toRight ? ResizeSide.LEFT : ResizeSide.RIGHT);
-      }
-    }
-    return null;
+  ResizeEdge<NoteArea> noteEdgeAt(Point2D point, double tolerance) {
+    return ResizeEdges.at(this, layout.noteAreas, area -> area.frame, point, tolerance);
   }
 
   /** @return the side of a note or a head which the point is at, where dragging changes the width, null if it is at
    * none */
   ResizeSide resizeSideAt(Point2D point, double tolerance) {
-    NoteEdge noteEdge = noteEdgeAt(point, tolerance);
+    ResizeEdge<NoteArea> noteEdge = noteEdgeAt(point, tolerance);
     if (noteEdge != null) {
       return noteEdge.side;
     }
-    LifelineEdge edge = resizeEdgeAt(point, tolerance);
+    ResizeEdge<LifelineArea> edge = resizeEdgeAt(point, tolerance);
     return edge != null ? edge.side : null;
   }
 
   /** @return the side of a head which the point is at, where dragging changes its width: at most the tolerance away
    * from the left or right side, along the height of the head. The head which is drawn on top wins. Null if the point is
    * at none or over a note. */
-  LifelineEdge resizeEdgeAt(Point2D point, double tolerance) {
+  ResizeEdge<LifelineArea> resizeEdgeAt(Point2D point, double tolerance) {
     if (layout.noteAreaAt(point, tolerance) != null) {
       return null;
     }
-    List<LifelineArea> areas = layout.lifelineAreas;
-    for (int i = areas.size() - 1; i >= 0; i--) {
-      Rectangle2D head = areas.get(i).head;
-      if (point.getY() < head.getMinY() || point.getY() > head.getMaxY()) {
-        continue;
-      }
-      double toLeft = Math.abs(point.getX() - head.getMinX());
-      double toRight = Math.abs(point.getX() - head.getMaxX());
-      if (Math.min(toLeft, toRight) <= tolerance) {
-        return new LifelineEdge(areas.get(i).lifeline, toLeft < toRight ? ResizeSide.LEFT : ResizeSide.RIGHT);
-      }
-    }
-    return null;
+    return ResizeEdges.at(this, layout.lifelineAreas, area -> area.head, point, tolerance);
   }
 
   /** @return the width below which the note can't be made: what the layout makes of it with the least width */

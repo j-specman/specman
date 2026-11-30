@@ -50,7 +50,7 @@ class SequenceResizeTest {
     assertEquals(ResizeSide.RIGHT, editing.resizeEdgeAt(B_RIGHT_EDGE, TOLERANCE).side);
     assertEquals(ResizeSide.RIGHT, editing.resizeEdgeAt(new Point2D.Double(283, 1), TOLERANCE).side);
     assertEquals(ResizeSide.LEFT, editing.resizeEdgeAt(new Point2D.Double(197, 5), TOLERANCE).side);
-    assertEquals("B", editing.resizeEdgeAt(B_LEFT_EDGE, TOLERANCE).lifeline.name);
+    assertEquals("B", editing.resizeEdgeAt(B_LEFT_EDGE, TOLERANCE).item.lifeline.name);
     assertNull(editing.resizeEdgeAt(new Point2D.Double(240, 5), TOLERANCE));
     assertNull(editing.resizeEdgeAt(new Point2D.Double(286, 5), TOLERANCE));
     assertNull(editing.resizeEdgeAt(new Point2D.Double(280, 200), TOLERANCE));

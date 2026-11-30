@@ -55,14 +55,15 @@ class SequencePointerControl implements PointerListener {
     this.toDiagramLength = toDiagramLength;
   }
 
-  /** The cursor is a cross while the tool for messages is armed, and shows the change of the width at the left or right
-   * side of a head or a note. */
+  /** The cursor is a cross while a tool is armed, and shows the change of the width at the left or right side of a head
+   * or a note, but not on a handle of the selected anchor line, which is dragged instead. */
   @Override
   public Cursor cursorAt(Point2D at) {
     if (editing.isToolArmed()) {
       return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
     }
-    ResizeSide side = editing.resizeSideAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
+    double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
+    ResizeSide side = editing.resizeSideAt(at, tolerance);
     if (side == null) {
       return Cursor.getDefaultCursor();
     }
@@ -106,7 +107,8 @@ class SequencePointerControl implements PointerListener {
     }
   }
 
-  /** A double click on a note lets the user change its text, one on the text of a message, or on its arrow, the text of
+  /** A double click on a waypoint of the selected anchor line deletes it, one on the line itself puts a new waypoint
+   * there. A double click on a note lets the user change its text, one on the text of a message, or on its arrow, the text of
    * the message, and so does one on the free text stereotype or on a tagged value of the selected lifeline. Anywhere else it only selects, and nothing
    * happens while the tool is armed. */
   @Override
@@ -115,6 +117,10 @@ class SequencePointerControl implements PointerListener {
       return;
     }
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
+    if (editing.deleteWaypointAt(at, tolerance) || editing.insertWaypointAt(at, tolerance)) {
+      showDiagram.run();
+      return;
+    }
     NoteArea note = editing.editableNoteAt(at, tolerance);
     if (note != null) {
       editNote.accept(note);

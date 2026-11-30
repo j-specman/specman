@@ -2,7 +2,9 @@ package classman.classdiagram.editor;
 
 import classman.common.editor.AttachLineRouting;
 import classman.common.editor.Can;
-import classman.common.editor.Handles;
+import classman.common.editor.HandleSelection;
+import classman.common.editor.ResizeEdge;
+import classman.common.editor.ResizeEdges;
 import classman.common.editor.PendingStereotype;
 import classman.common.editor.WaypointEndRepair;
 import classman.common.editor.TaggedValueEditing;
@@ -71,7 +73,8 @@ import java.util.function.BiFunction;
 /** The operations of the diagram editor on the diagram, without any window. Each operation writes the new source
  * and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the sources
  * which this editing reported itself, so they never reach back to what happened before the editor was opened. */
-public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseException> {
+public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseException>
+    implements HandleSelection {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final ClassEditorHost host;
   private final EditorTexts texts;
@@ -160,9 +163,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
         || movableTextAt(point) != null) {
       return;
     }
-    ResizeTarget edge = resizeTargetAt(point, tolerance);
+    ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(point, tolerance);
     if (edge != null) {
-      select(edge.box);
+      select(edge.item);
       return;
     }
     if (selectMemberAt(point)) {
@@ -192,17 +195,6 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * units away at most, or nothing if there is none. */
   public void selectAt(Point2D point) {
     selectAt(point, DEFAULT_LINE_TOLERANCE);
-  }
-
-  /** @return true if the point is at most the tolerance away from a handle of the selected relation or anchor */
-  public boolean isOnHandle(Point2D point, double tolerance) {
-    return handleIndexAt(point, tolerance) >= 0;
-  }
-
-  /** @return the index in {@link #selectedHandles()} of the handle which is at most the tolerance away from the
-   * point, the closest one if there are several, -1 if there is none */
-  private int handleIndexAt(Point2D point, double tolerance) {
-    return Handles.indexAt(selectedHandles(), point, tolerance);
   }
 
   /** Deletes the waypoint of the selected relation or anchor at the point, if there is one: the handles at the ends of a
@@ -277,9 +269,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (group.isEmpty()) {
       return null;
     }
-    ResizeTarget edge = resizeTargetAt(point, tolerance);
+    ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(point, tolerance);
     SceneElementArea hit = scene.elementAreaAt(point);
-    AbstractBoxModel_V001 box = edge != null ? edge.box
+    AbstractBoxModel_V001 box = edge != null ? edge.item
       : hit != null && hit.element instanceof AbstractBoxModel_V001 hitBox ? hitBox : null;
     return box != null && group.contains(box) ? box : null;
   }
@@ -334,9 +326,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return the box which the point is on, or at its left or right side, null if there is none */
   private AbstractBoxModel_V001 boxAt(Point2D point, double tolerance) {
-    ResizeTarget edge = resizeTargetAt(point, tolerance);
+    ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(point, tolerance);
     if (edge != null) {
-      return edge.box;
+      return edge.item;
     }
     SceneElementArea hit = scene.elementAreaAt(point);
     return hit != null && hit.element instanceof AbstractBoxModel_V001 box ? box : null;
@@ -1081,7 +1073,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
         new GroupLines(model, group.members()).waypointLists());
     }
     int handle = handleIndexAt(at, tolerance);
-    ResizeTarget edge = resizeTargetAt(at, tolerance);
+    ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(at, tolerance);
     SceneTextArea movableText = movableTextAt(at);
     if (handle >= 0) {
       return handleDrag(handle, at);
@@ -1091,7 +1083,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
         movableText.area);
     }
     if (edge != null) {
-      return new BoxResize(edge.box, edge.side, scene, minimumWidthOf(edge.box), positionFreezer());
+      return new BoxResize(edge.item, edge.side, scene, minimumWidthOf(edge.item), positionFreezer());
     }
     SceneTextArea selectedRow = memberRowAt(at);
     if (selectedRow != null && selectedRow.member == selectedMember && !isMemberSelectedByThisPress) {
@@ -1118,21 +1110,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** @return the side of a class or note of the diagram which the point is at, where dragging changes the width of
    * the box: at most the tolerance away from the left or right side, along its whole height. The box which is drawn on
    * top wins. Null if the point is at none. */
-  ResizeTarget resizeTargetAt(Point2D point, double tolerance) {
-    List<AbstractBoxModel_V001> boxes = model.boxes();
-    for (int i = boxes.size() - 1; i >= 0; i--) {
-      AbstractBoxModel_V001 box = boxes.get(i);
-      SceneElementArea boxArea = box == pendingBox ? null : scene.elementAreaOf(box);
-      if (boxArea == null || point.getY() < boxArea.area.getMinY() || point.getY() > boxArea.area.getMaxY()) {
-        continue;
-      }
-      double toLeft = Math.abs(point.getX() - boxArea.area.getMinX());
-      double toRight = Math.abs(point.getX() - boxArea.area.getMaxX());
-      if (Math.min(toLeft, toRight) <= tolerance) {
-        return new ResizeTarget(box, toLeft < toRight ? ResizeSide.LEFT : ResizeSide.RIGHT);
-      }
-    }
-    return null;
+  ResizeEdge<AbstractBoxModel_V001> resizeTargetAt(Point2D point, double tolerance) {
+    return ResizeEdges.at(this, model.boxes(),
+      box -> box == pendingBox ? null : scene.elementAreaOf(box) == null ? null : scene.elementAreaOf(box).area,
+      point, tolerance);
   }
 
   /** @return true if the box has a width of its own, which the user has set, and not the one of its content */

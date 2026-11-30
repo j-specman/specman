@@ -1,6 +1,8 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.ResizeEdge;
 import classman.common.editor.ResizeSide;
+import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
@@ -62,12 +64,12 @@ class NoteResizeTest {
     open(FIXED);
     PointerControl control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
 
-    ResizeTarget right = editing.resizeTargetAt(rightEdge(), TOLERANCE);
-    ResizeTarget left = editing.resizeTargetAt(leftEdge(), TOLERANCE);
+    ResizeEdge<AbstractBoxModel_V001> right = editing.resizeTargetAt(rightEdge(), TOLERANCE);
+    ResizeEdge<AbstractBoxModel_V001> left = editing.resizeTargetAt(leftEdge(), TOLERANCE);
 
     assertEquals(ResizeSide.RIGHT, right.side);
     assertEquals(ResizeSide.LEFT, left.side);
-    assertEquals(NoteModel_V001.class, right.box.getClass());
+    assertEquals(NoteModel_V001.class, right.item.getClass());
     assertEquals(Cursor.E_RESIZE_CURSOR, control.cursorAt(rightEdge()).getType());
     assertNull(editing.resizeTargetAt(new Point2D.Double(noteArea().getCenterX(), noteArea().getCenterY()), TOLERANCE));
   }
@@ -145,5 +147,23 @@ class NoteResizeTest {
     assertNull(noteOf(0).width);
     assertFalse(editing.hasFixedWidth(editing.selectedNote()));
     assertEquals(1, host.reportedSources.size());
+  }
+
+  /** A handle of the selected anchor line at the side of its note wins over the side: no width is changed there, and the
+   * cursor is the arrow. */
+  @Test
+  void handleAtSideOfNoteIsNoResize() throws ClassDiagramParseException {
+    open("classdiagram {\n  class A (22222222) at(300, 20)\n  note (11111111) at(10, 20) width=120 \"alpha\"\n"
+      + "  anchor 11111111 -- 22222222 route 11111111.right@10\n}");
+    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
+    Point2D handle = new Point2D.Double(10 + 120, 30);
+    assertEquals(ResizeSide.RIGHT, editing.resizeTargetAt(handle, TOLERANCE).side);
+    java.util.List<Point2D> points = editing.scene().attachLines.get(0).points();
+    editing.selectAt(new Point2D.Double((points.get(0).getX() + points.get(1).getX()) / 2,
+      (points.get(0).getY() + points.get(1).getY()) / 2), TOLERANCE);
+
+    assertTrue(editing.isOnHandle(handle, TOLERANCE));
+    assertNull(editing.resizeTargetAt(handle, TOLERANCE));
+    assertEquals(Cursor.DEFAULT_CURSOR, control.cursorAt(handle).getType());
   }
 }

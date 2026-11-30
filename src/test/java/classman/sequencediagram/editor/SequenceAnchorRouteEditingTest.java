@@ -9,6 +9,7 @@ import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 import org.junit.jupiter.api.Test;
 
+import java.awt.Cursor;
 import java.awt.geom.Point2D;
 import java.util.List;
 
@@ -165,5 +166,100 @@ class SequenceAnchorRouteEditingTest {
 
     assertEquals(0, host.reportedCount());
     assertFalse(editing.cancelDrag());
+  }
+
+  private static Point2D middleOfFirstPart(SequenceDiagramEditing editing) {
+    List<Point2D> points = editing.selectedHandles();
+    return new Point2D.Double((points.get(0).getX() + points.get(1).getX()) / 2,
+      (points.get(0).getY() + points.get(1).getY()) / 2);
+  }
+
+  /** A new waypoint is put on the line where it was double clicked, before the waypoint which the part leads to. */
+  @Test
+  void waypointInserted() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = withSelectedLine();
+    Point2D middle = middleOfFirstPart(editing);
+
+    assertTrue(editing.insertWaypointAt(new Point2D.Double(middle.getX() + 1, middle.getY()), TOLERANCE));
+
+    AnchorLineModel_V001 line = lineOf(editing);
+    assertEquals(2, line.waypoints.size());
+    assertEquals(300, line.waypoints.get(1).x);
+    assertEquals(Math.round(middle.getX()), line.waypoints.get(0).x, 1);
+    assertEquals(1, host.reportedCount());
+    assertEquals(4, editing.selectedHandles().size());
+
+    editing.undo();
+
+    assertEquals(SOURCE, editing.source());
+  }
+
+  /** Nothing is inserted away from the line, on a handle, or while no line is selected. */
+  @Test
+  void waypointNotInserted() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = withSelectedLine();
+    Point2D middle = middleOfFirstPart(editing);
+
+    assertFalse(editing.insertWaypointAt(new Point2D.Double(middle.getX(), middle.getY() + 50), TOLERANCE));
+    assertFalse(editing.insertWaypointAt(new Point2D.Double(300, 150), TOLERANCE));
+    editing.deselect();
+    assertFalse(editing.insertWaypointAt(middle, TOLERANCE));
+    assertEquals(0, host.reportedCount());
+  }
+
+  /** A waypoint is deleted by a double click on its handle, as one operation. */
+  @Test
+  void waypointDeleted() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = withSelectedLine();
+
+    assertTrue(editing.deleteWaypointAt(new Point2D.Double(300, 150), TOLERANCE));
+
+    assertTrue(lineOf(editing).waypoints.isEmpty());
+    assertEquals(1, host.reportedCount());
+    assertEquals(2, editing.selectedHandles().size());
+
+    editing.undo();
+
+    assertEquals(SOURCE, editing.source());
+  }
+
+  /** The handles at the ends of the line are no waypoints, and nothing is deleted away from a handle. */
+  @Test
+  void endsAreNoWaypoints() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = withSelectedLine();
+
+    assertFalse(editing.deleteWaypointAt(editing.selectedHandles().get(0), TOLERANCE));
+    assertFalse(editing.deleteWaypointAt(editing.selectedHandles().get(2), TOLERANCE));
+    assertFalse(editing.deleteWaypointAt(middleOfFirstPart(editing), TOLERANCE));
+    assertEquals(0, host.reportedCount());
+  }
+
+  /** A handle at the right side of a note: the cursor does not offer the change of the width there while the line is
+   * selected, and dragging the handle along the side leaves the width of the note alone. */
+  @Test
+  void handleAtSideOfNoteIsNoResize() throws SequenceDiagramParseException {
+    String source = "sequencediagram {\n  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
+      + "  note (aaaaaaa1) at(400, 200) width=100 \"placed\"\n"
+      + "  anchor (cccccc01) aaaaaaa1 -- 22222222 route aaaaaaa1.right@10\n}";
+    RecordingSequenceEditorHost sideHost = new RecordingSequenceEditorHost(source);
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(source, sideHost);
+    SequencePointerControl pointer = new SequencePointerControl(editing, () -> { }, () -> { }, area -> { },
+      note -> { }, lifeline -> { }, tag -> { }, point -> { }, pixels -> pixels);
+    Point2D handle = new Point2D.Double(500, 210);
+    assertEquals(Cursor.E_RESIZE_CURSOR, pointer.cursorAt(handle).getType());
+    List<Point2D> points = sideHost.renderer().laidOut(new SequenceDiagramParser_V001().parse(source))
+      .anchorLineAreas.get(0).points();
+    editing.selectAt(new Point2D.Double((points.get(0).getX() + points.get(1).getX()) / 2,
+      (points.get(0).getY() + points.get(1).getY()) / 2), TOLERANCE);
+
+    assertEquals(Cursor.DEFAULT_CURSOR, pointer.cursorAt(handle).getType());
+    assertTrue(editing.isOnHandle(handle, TOLERANCE));
+    editing.selectAt(handle, TOLERANCE);
+    editing.startDrag(handle, TOLERANCE);
+    editing.dragTo(new Point2D.Double(530, 230));
+    editing.endDrag();
+
+    assertEquals(Integer.valueOf(100), new SequenceDiagramParser_V001().parse(editing.source()).notes().get(0).width);
+    assertEquals(500, editing.selectedHandles().get(0).getX(), 0.001);
   }
 }
