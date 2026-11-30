@@ -8,6 +8,7 @@ import classman.common.editor.EditorTexts;
 import classman.common.editor.WindowPlacement;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
+import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 
@@ -111,7 +112,9 @@ public class SequenceDiagramEditorWindow extends JDialog {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
     }
     else {
-      menu = new LifelineContextMenu(editing, editing.selectedLifeline(), textEditor, texts, this::showDiagram);
+      LifelineModel_V001 lifeline = editing.selectedLifeline();
+      menu = new LifelineContextMenu(editing, lifeline, textEditor, texts,
+        start -> chooseLifelineStyle(lifeline, start), this::showDiagram);
     }
     menu.show(canvas, where.x, where.y);
   }
@@ -119,6 +122,12 @@ public class SequenceDiagramEditorWindow extends JDialog {
   /** Asks the user for the style of a note, starting from the given one. @return null if the user cancels */
   private ElementStyleModel_V001 chooseNoteStyle(ElementStyleModel_V001 start) {
     return SequenceStyleDialogs.forNote(this, start, host.renderer(), host.changeSets(), texts).choose();
+  }
+
+  /** Asks the user for the style of the lifeline, starting from the given one. @return null if the user cancels */
+  private ElementStyleModel_V001 chooseLifelineStyle(LifelineModel_V001 lifeline, ElementStyleModel_V001 start) {
+    return SequenceStyleDialogs.forLifeline(this, lifeline, start, host.renderer(), host.changeSets(), texts)
+      .choose();
   }
 
   private void messageToolToggled(MessageKind_V001 kind) {

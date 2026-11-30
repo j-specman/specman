@@ -5,7 +5,9 @@ import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
+import classman.common.render.StereotypeLook;
 import classman.common.render.StereotypeResolver;
+import classman.common.render.StereotypeRow;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -54,6 +56,17 @@ public final class SequenceDiagramRenderer {
   /** @return the pale variant of the color of the change set as #rrggbb, for backgrounds */
   public String paleColorOf(String changeSet) {
     return new ChangePalette(changeColors).pale(changeSet);
+  }
+
+  /** @return the fill of the head of a lifeline which has no color of its own and no configuration with one */
+  public String standardHeadFill() {
+    return SequenceDiagramStyle.HEAD_FILL;
+  }
+
+  /** @return what the configuration which the stereotype refers to looks like, null if the stereotype is no reference
+   * or the host doesn't know the configuration */
+  public StereotypeLook stereotypeLookOf(String stereotype) {
+    return StereotypeRow.lookOf(stereotype, stereotypes);
   }
 
   /** @return the scene of the diagram and where its lifelines and messages are, for the editor

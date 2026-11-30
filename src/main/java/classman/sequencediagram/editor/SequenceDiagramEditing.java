@@ -27,6 +27,7 @@ import classman.common.model.v001.RelationEnd_V001;
 import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.AttachTarget;
@@ -753,19 +754,33 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     publish();
   }
 
-  // ---- the style of a note ----
+  // ---- the style of a note or a lifeline ----
 
   /** @return whether the note can get a style of its own: no change set has removed it */
   public Can canChangeStyle(SequenceNoteModel_V001 note) {
     return Can.IF(!note.isRemoved(), texts.get("reason.note.removed"));
   }
 
+  /** @return whether the lifeline can get a style of its own: no change set has removed it */
+  public Can canChangeStyle(LifelineModel_V001 lifeline) {
+    return Can.IF(!lifeline.isRemoved(), texts.get("reason.lifeline.removed"));
+  }
+
   /** Gives the note the style, a style without any part gives it the standard look. Not marked as a change, like the
    * width. One operation, none if the note looks like that already. The note keeps a copy, so the style can't be
    * changed from outside. Nothing happens if the user may not. */
   public void setStyle(SequenceNoteModel_V001 note, ElementStyleModel_V001 style) {
-    if (canChangeStyle(note).can() && !note.style.equals(style)) {
-      note.style = style.copy();
+    setStyle(note, canChangeStyle(note), style);
+  }
+
+  /** Gives the lifeline the style, with the same rules as for a note. */
+  public void setStyle(LifelineModel_V001 lifeline, ElementStyleModel_V001 style) {
+    setStyle(lifeline, canChangeStyle(lifeline), style);
+  }
+
+  private void setStyle(AbstractDiagramElementModel_V001 element, Can can, ElementStyleModel_V001 style) {
+    if (can.can() && !element.style.equals(style)) {
+      element.style = style.copy();
       publish();
     }
   }
