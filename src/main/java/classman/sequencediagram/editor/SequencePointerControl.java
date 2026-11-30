@@ -56,10 +56,14 @@ class SequencePointerControl implements PointerListener {
     this.toDiagramLength = toDiagramLength;
   }
 
-  /** The cursor is a cross while a tool is armed, and shows the change of the width at the left or right side of a head
-   * or a note, but not on a handle of the selected anchor line, which is dragged instead. */
+  /** The cursor is a hand while the format painter is armed, a cross while another tool is armed, and shows the change
+   * of the width at the left or right side of a head or a note, but not on a handle of the selected anchor line, which
+   * is dragged instead. */
   @Override
   public Cursor cursorAt(Point2D at) {
+    if (editing.isFormatPainterArmed()) {
+      return Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
+    }
     if (editing.isToolArmed()) {
       return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
     }
@@ -73,11 +77,15 @@ class SequencePointerControl implements PointerListener {
 
   /** A press selects what is below it. Dragging moves the selected lifeline, or changes the width of a head if the
    * press was at its left or right side. While the tool for messages is armed, a
-   * press on a lifeline starts a message instead, and nothing is selected. */
+   * press on a lifeline starts a message instead, and nothing is selected. A press while the format painter is armed
+   * gives the note below it the style which was picked up. */
   @Override
   public void pressed(Point2D at) {
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
-    if (editing.isToolArmed()) {
+    if (editing.isFormatPainterArmed()) {
+      editing.paintFormatAt(at, tolerance);
+    }
+    else if (editing.isToolArmed()) {
       editing.startDrawing(at, tolerance);
     }
     else {

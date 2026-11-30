@@ -11,19 +11,22 @@ import java.awt.Point;
 import java.util.function.Consumer;
 
 /** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message and one for
- * the anchor line of a note, which are switched on and then used on the diagram, and the button of a note, which is
+ * the anchor line of a note and the format painter, which are switched on and then used on the diagram, and the button of a note, which is
  * dragged onto the diagram. */
 class SequencePalette extends JToolBar {
   private final JToggleButton messageButton;
   private final JToggleButton returnButton;
   private final JToggleButton anchorButton;
+  private final JToggleButton formatPainterButton;
 
   /** @param toolToggled is run with the kind of message when its button is pressed
    * @param anchorToolToggled is run when the button of the anchor line is pressed
+   * @param formatPainterToggled is run when the button of the format painter is pressed
    * @param noteDropped gets the point on the screen where the note button was released
    * @param dragSourcePressed is run when the mouse is pressed on the note button, which is dragged and not switched
    * on, so that a tool which is armed is put away */
   SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled, Runnable anchorToolToggled,
+                  Runnable formatPainterToggled,
                   Consumer<Point> noteDropped, Runnable dragSourcePressed) {
     super(JToolBar.VERTICAL);
     setFloatable(false);
@@ -34,6 +37,9 @@ class SequencePalette extends JToolBar {
     anchorButton = anchorButton(texts, anchorToolToggled);
     add(anchorButton);
     add(noteButton(texts, noteDropped, dragSourcePressed));
+    addSeparator();
+    formatPainterButton = formatPainterButton(texts, formatPainterToggled);
+    add(formatPainterButton);
   }
 
   private JButton noteButton(EditorTexts texts, Consumer<Point> noteDropped, Runnable dragSourcePressed) {
@@ -44,6 +50,15 @@ class SequencePalette extends JToolBar {
       noteDropped, dragSourcePressed);
     button.addMouseListener(dragAdapter);
     button.addMouseMotionListener(dragAdapter);
+    return button;
+  }
+
+  private JToggleButton formatPainterButton(EditorTexts texts, Runnable formatPainterToggled) {
+    JToggleButton button = new JToggleButton(texts.get("palette.label.formatpainter"));
+    button.setToolTipText(texts.get("palette.create.formatpainter"));
+    button.setFocusable(false);
+    button.setEnabled(false);
+    button.addActionListener(e -> formatPainterToggled.run());
     return button;
   }
 
@@ -66,8 +81,14 @@ class SequencePalette extends JToolBar {
 
   /** Shows which tool is armed.
    * @param armed the kind of message which the armed tool draws, null if no tool or the anchor tool is armed
-   * @param isAnchorToolArmed true if the tool for the anchor line is armed */
-  void showToolArmed(MessageKind_V001 armed, boolean isAnchorToolArmed) {
+   * @param isAnchorToolArmed true if the tool for the anchor line is armed
+   * @param isFormatPainterArmed true if the format painter is armed
+   * @param canPickUpFormat true if an element is selected whose style the format painter can pick up; the button
+   * can be pressed while it is armed or while that is so */
+  void showToolArmed(MessageKind_V001 armed, boolean isAnchorToolArmed, boolean isFormatPainterArmed,
+                     boolean canPickUpFormat) {
+    formatPainterButton.setSelected(isFormatPainterArmed);
+    formatPainterButton.setEnabled(isFormatPainterArmed || canPickUpFormat);
     anchorButton.setSelected(isAnchorToolArmed);
     messageButton.setSelected(armed == MessageKind_V001.MESSAGE);
     returnButton.setSelected(armed == MessageKind_V001.RETURN);

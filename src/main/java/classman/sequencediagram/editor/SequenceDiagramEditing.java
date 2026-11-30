@@ -10,6 +10,7 @@ import classman.common.editor.HandleSelection;
 import classman.common.editor.ResizeEdge;
 import classman.common.editor.ResizeEdges;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.FormatPainter;
 import classman.common.editor.ElementIds;
 import classman.common.editor.PendingStereotype;
 import classman.common.editor.ResizeSide;
@@ -76,6 +77,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   private DiagramGesture drag;
   private MessageKind_V001 armedMessageKind;
   private boolean isAnchorToolArmed;
+  private boolean isFormatPainterArmed;
+  private final FormatPainter formatPainter = new FormatPainter();
   private ConnectionDrawing drawing;
   private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
   private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
@@ -109,6 +112,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     drag = null;
     armedMessageKind = null;
     isAnchorToolArmed = false;
+    isFormatPainterArmed = false;
     drawing = null;
     pendingMessage = null;
     pendingNote = null;
@@ -478,13 +482,14 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public void toggleMessageTool(MessageKind_V001 kind) {
     armedMessageKind = armedMessageKind == kind ? null : kind;
     isAnchorToolArmed = false;
+    isFormatPainterArmed = false;
     deselect();
   }
 
   public boolean isMessageToolArmed() { return armedMessageKind != null; }
 
-  /** @return true if a tool is armed, the one for a message or the one for an anchor line */
-  public boolean isToolArmed() { return armedMessageKind != null || isAnchorToolArmed; }
+  /** @return true if a tool is armed, the one for a message, the one for an anchor line or the format painter */
+  public boolean isToolArmed() { return armedMessageKind != null || isAnchorToolArmed || isFormatPainterArmed; }
 
   /** @return the kind of message which the armed tool draws, null if no tool is armed */
   public MessageKind_V001 armedMessageKind() { return armedMessageKind; }
@@ -492,6 +497,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public void disarmTool() {
     armedMessageKind = null;
     isAnchorToolArmed = false;
+    isFormatPainterArmed = false;
   }
 
   // ---- adding an anchor line ----
@@ -500,6 +506,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public void toggleAnchorTool() {
     isAnchorToolArmed = !isAnchorToolArmed;
     armedMessageKind = null;
+    isFormatPainterArmed = false;
     deselect();
   }
 
@@ -761,6 +768,43 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       note.style = style.copy();
       publish();
     }
+  }
+
+  // ---- the format painter ----
+
+  public boolean isFormatPainterArmed() { return isFormatPainterArmed; }
+
+  /** @return true if a note is selected, whose style the format painter can pick up */
+  public boolean canPickUpFormat() {
+    return selectedNote != null;
+  }
+
+  /** Arms the format painter with the style of the selected note, or disarms it if it is armed. Nothing happens if no
+   * element which has a style is selected. */
+  public void toggleFormatPainter() {
+    if (isFormatPainterArmed) {
+      isFormatPainterArmed = false;
+    }
+    else if (canPickUpFormat()) {
+      formatPainter.pickUp(selectedNote);
+      armedMessageKind = null;
+      isAnchorToolArmed = false;
+      isFormatPainterArmed = true;
+    }
+  }
+
+  /** Gives the note at the point the style which the format painter has picked up, and leaves the tool. The target is
+   * selected. One operation, which is none if the target looks like that already. Nothing happens, and the tool stays
+   * armed so that the user can try again, if there is no note at the point or a change set has removed it. */
+  public void paintFormatAt(Point2D at, double tolerance) {
+    NoteArea target = layout.noteAreaAt(at, tolerance);
+    if (target == null || !canChangeStyle(target.note).can()) {
+      return;
+    }
+    setStyle(target.note, formatPainter.styleFor(target.note));
+    deselect();
+    selectedNote = target.note;
+    isFormatPainterArmed = false;
   }
 
   // ---- the stereotype of a lifeline ----
