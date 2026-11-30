@@ -10,9 +10,12 @@ import classman.sequencediagram.model.v001.change.SequenceChangeResolver_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
 import org.junit.jupiter.api.Test;
 
+import java.awt.geom.Point2D;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -89,5 +92,20 @@ class SequenceDestroyTest {
     new SequenceElementDeleter_V001().delete(model, model.lifelines().get(1));
 
     assertEquals(0, model.destroys().size());
+  }
+
+  /** The layout tells where the X of the destroy is, in the middle of its lifeline and at the end of its line. */
+  @Test
+  void destroyArea() throws Exception {
+    SequenceDiagramModel_V001 model = parse(THREE_LIFELINES + "destroy 22222222");
+    SequenceDiagramLayout layout = layouter.laidOut(model);
+
+    DestroyArea area = layout.destroyAreas.get(0);
+    assertEquals(layout.lifelineAreas.get(1).centerX(), area.x, 0.001);
+    assertEquals(layout.lifelineAreas.get(1).lineBottom, area.y, 0.001);
+    assertTrue(area.contains(new Point2D.Double(area.x + 3, area.y), 4));
+    assertFalse(area.contains(new Point2D.Double(area.x + 20, area.y), 4));
+    assertSame(area, layout.destroyAreaAt(new Point2D.Double(area.x, area.y), 4));
+    assertSame(area, layout.areaOf(model.destroys().get(0)));
   }
 }

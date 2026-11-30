@@ -63,6 +63,19 @@ public class SequenceDiagramModel_V001 {
         return false;
     }
 
+    /** @return the destroy which ends the lifeline, null if a delete ends it or nothing does */
+    public DestroyModel_V001 destroyOf(String lifelineId) {
+        if (lifelineId == null) {
+            return null;
+        }
+        for (DestroyModel_V001 destroy : destroys()) {
+            if (lifelineId.equals(destroy.lifelineId)) {
+                return destroy;
+            }
+        }
+        return null;
+    }
+
     /** @return true if a message starts or ends at the lifeline: a create must be the first message which touches its
      * lifeline, so a lifeline which a message touches can't be constructed any more */
     public boolean isTouched(String lifelineId) {

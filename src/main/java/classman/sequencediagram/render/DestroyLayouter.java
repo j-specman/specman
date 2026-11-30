@@ -22,8 +22,9 @@ final class DestroyLayouter {
         this.palette = palette;
     }
 
-    /** @return what is drawn for the destroy, whose X has its middle at the point */
-    List<AbstractSceneElement> layout(DestroyModel_V001 destroy, double x, double y) {
+    /** @return the X of the destroy with its marks, whose middle is at the point. The lines of the X are the ones
+     * which the editor can draw thicker. */
+    List<AbstractSceneElement> layout(DestroyModel_V001 destroy, double x, double y, List<SceneLine> crossOut) {
         List<SceneLine> cross = EndCross.at(x, y, destroy.isRemoved() ? VEILED_LINE : STROKE);
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (destroy.change != null) {
@@ -34,6 +35,7 @@ final class DestroyLayouter {
             }
         }
         elements.addAll(cross);
+        crossOut.addAll(cross);
         return elements;
     }
 }

@@ -3,6 +3,7 @@ package classman.sequencediagram.render;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.render.AttachTarget;
 import classman.common.render.Scene;
+import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
@@ -22,14 +23,39 @@ public class SequenceDiagramLayout {
     public final List<NoteArea> noteAreas;
     /** The anchor lines in the order of the source. */
     public final List<AnchorLineArea> anchorLineAreas;
+    /** The destroys in the order of the source. */
+    public final List<DestroyArea> destroyAreas;
 
     public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas,
-                                 List<NoteArea> noteAreas, List<AnchorLineArea> anchorLineAreas) {
+                                 List<NoteArea> noteAreas, List<AnchorLineArea> anchorLineAreas,
+                                 List<DestroyArea> destroyAreas) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
         this.messageAreas = List.copyOf(messageAreas);
         this.noteAreas = List.copyOf(noteAreas);
         this.anchorLineAreas = List.copyOf(anchorLineAreas);
+        this.destroyAreas = List.copyOf(destroyAreas);
+    }
+
+    /** @return where the destroy is, null if it is not a destroy of this layout */
+    public DestroyArea areaOf(DestroyModel_V001 destroy) {
+        for (DestroyArea area : destroyAreas) {
+            if (area.destroy == destroy) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return the destroy whose X is at most the tolerance away from the point, the latest one if there are several,
+     * null if there is none */
+    public DestroyArea destroyAreaAt(Point2D point, double tolerance) {
+        for (int i = destroyAreas.size() - 1; i >= 0; i--) {
+            if (destroyAreas.get(i).contains(point, tolerance)) {
+                return destroyAreas.get(i);
+            }
+        }
+        return null;
     }
 
     /** @return where the lifeline is, null if it is not a lifeline of this layout */

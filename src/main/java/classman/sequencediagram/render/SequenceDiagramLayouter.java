@@ -89,6 +89,7 @@ public class SequenceDiagramLayouter {
 
         List<AbstractSceneElement> messageElements = new ArrayList<>();
         List<MessageArea> messageAreas = new ArrayList<>();
+        List<DestroyArea> destroyAreas = new ArrayList<>();
         Map<LifelineModel_V001, Double> headTops = new LinkedHashMap<>();
         Set<String> started = new HashSet<>();
         Set<String> ended = new HashSet<>();
@@ -103,7 +104,9 @@ public class SequenceDiagramLayouter {
                 checkOrder(destroy.lifelineId, started, ended);
                 ended.add(destroy.lifelineId);
                 endYs.put(model.lifelineWithId(destroy.lifelineId), y);
-                messageElements.addAll(destroyLayouter.layout(destroy, x, y));
+                List<SceneLine> cross = new ArrayList<>();
+                messageElements.addAll(destroyLayouter.layout(destroy, x, y, cross));
+                destroyAreas.add(new DestroyArea(destroy, x, y, cross));
                 covered = BoxGeometry.union(covered, new Rectangle2D.Double(x - END_CROSS_HALF, y - END_CROSS_HALF,
                     2 * END_CROSS_HALF, 2 * END_CROSS_HALF));
                 lowestY = y;
@@ -157,13 +160,13 @@ public class SequenceDiagramLayouter {
         covered = BoxGeometry.union(notes.covered, anchorLines.covered);
         if (covered == null) {
             return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(),
-                List.of());
+                List.of(), destroyAreas);
         }
         if (!heads.isEmpty()) {
             covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         }
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
-            lifelineAreas, messageAreas, notes.areas, anchorLines.areas);
+            lifelineAreas, messageAreas, notes.areas, anchorLines.areas, destroyAreas);
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, LifelineHeadLayout> heads,
