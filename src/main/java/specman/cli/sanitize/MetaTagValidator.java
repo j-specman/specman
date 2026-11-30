@@ -1,7 +1,7 @@
 package specman.cli.sanitize;
 
-import classman.form.DiagramForms;
-import specman.editarea.image.classman.ClassmanForms;
+import classman.kind.DiagramKinds;
+import specman.editarea.image.classman.ClassmanKinds;
 import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;
 import specman.model.v002.AbstractEditAreaModel_V002;
@@ -107,11 +107,11 @@ public class MetaTagValidator extends AbstractModelValidator {
   }
 
   private static void checkStereotypesOfDiagram(String source, Site site, Set<String> configNames, List<String> errors) {
-    DiagramForms forms = ClassmanForms.forms();
-    for (String configName : forms.configsUsedIn(source)) {
+    DiagramKinds kinds = ClassmanKinds.kinds();
+    for (String configName : kinds.configsUsedIn(source)) {
       if (!configNames.contains(configName)) {
-        for (String elementName : forms.usersOf(source, configName)) {
-          errors.add(describe(site) + ": " + forms.userWordOf(source) + " '" + elementName
+        for (String elementName : kinds.usersOf(source, configName)) {
+          errors.add(describe(site) + ": " + kinds.userWordOf(source) + " '" + elementName
             + "' has a stereotype of the tag '" + configName + "' which has no configuration");
         }
       }

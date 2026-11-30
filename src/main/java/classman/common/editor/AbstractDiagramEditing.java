@@ -1,10 +1,10 @@
 package classman.common.editor;
 
-/** What the editing of a diagram has in common, whatever its form: it knows the current source, reports each operation
+/** What the editing of a diagram has in common, whatever its kind: it knows the current source, reports each operation
  * to the host, and counts its own undo steps. The host keeps the history: undo and redo are forwarded to it, but only
  * for the sources which this editing reported itself, so they never reach back to what happened before the editor was
  * opened.
- * @param <E> what the parser of the form throws if a source has a syntax error */
+ * @param <E> what the parser of the kind throws if a source has a syntax error */
 public abstract class AbstractDiagramEditing<E extends Exception> {
   private final EditorHost host;
   private String source;

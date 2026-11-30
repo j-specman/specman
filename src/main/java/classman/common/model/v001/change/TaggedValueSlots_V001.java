@@ -5,7 +5,7 @@ import classman.common.model.v001.TaggedValueModel_V001;
 import static classman.common.model.v001.change.TextSlot_V001.mandatory;
 import static classman.common.model.v001.change.TextSlot_V001.optional;
 
-/** Knows the texts of a tagged value which a change set can change, for every form of diagram which has them. */
+/** Knows the texts of a tagged value which a change set can change, for every kind of diagram which has them. */
 public final class TaggedValueSlots_V001 {
 
     private TaggedValueSlots_V001() {

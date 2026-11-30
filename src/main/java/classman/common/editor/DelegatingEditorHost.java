@@ -2,8 +2,8 @@ package classman.common.editor;
 
 import java.util.Locale;
 
-/** The base of the hosts a form of diagram makes from the general host: it passes on everything which every diagram
- * editor gets, so that the subclass adds only what its form needs. */
+/** The base of the hosts a kind of diagram makes from the general host: it passes on everything which every diagram
+ * editor gets, so that the subclass adds only what its kind needs. */
 public abstract class DelegatingEditorHost implements EditorHost {
   private final EditorHost base;
 

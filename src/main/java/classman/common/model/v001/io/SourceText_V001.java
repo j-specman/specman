@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** The elementary parts of a diagram source which all diagram forms share: strings, words, IDs and change marks. */
+/** The elementary parts of a diagram source which all diagram kinds share: strings, words, IDs and change marks. */
 public final class SourceText_V001 {
     private static final Pattern NAME = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*(?:[-/][\\p{L}\\p{N}_]+)*");
     private static final Pattern INTEGER = Pattern.compile("-?[0-9]+");

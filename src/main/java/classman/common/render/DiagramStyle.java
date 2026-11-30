@@ -1,6 +1,6 @@
 package classman.common.render;
 
-/** The measures and colors which every form of diagram shares: lines, texts, and the look of the change marks. What
+/** The measures and colors which every kind of diagram shares: lines, texts, and the look of the change marks. What
  * only one form needs is in the style class of that form, see ClassDiagramStyle and SequenceDiagramStyle. Fonts are
  * the business of the TextMeasurer. */
 public final class DiagramStyle {

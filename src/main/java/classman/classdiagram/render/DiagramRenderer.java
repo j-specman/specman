@@ -38,7 +38,7 @@ public final class DiagramRenderer {
     }
   }
 
-  /** @param problem what is wrong with a source which the host found itself, before it knew the form of the diagram
+  /** @param problem what is wrong with a source which the host found itself, before it knew the kind of the diagram
    * @return the picture to show instead of the diagram */
   public Scene problemScene(String problem) {
     return new ProblemScene(new AwtTextMeasurer()).of(problemTitle, problem);

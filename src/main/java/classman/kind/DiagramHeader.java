@@ -1,6 +1,6 @@
-package classman.form;
+package classman.kind;
 
-/** What identifies a diagram, whatever its form: the ID which links refer to, and the name which they tell. Either
+/** What identifies a diagram, whatever its kind: the ID which links refer to, and the name which they tell. Either
  * one may be missing. */
 public class DiagramHeader {
   public final String id;

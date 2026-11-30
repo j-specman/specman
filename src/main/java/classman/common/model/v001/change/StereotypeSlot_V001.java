@@ -7,7 +7,7 @@ import java.util.function.Supplier;
 
 /**
  * The stereotype of an element of a diagram together with everything which belongs to it: the text with the mark of a
- * changed text, the mark of an added or removed stereotype, and its ID. Every diagram form which has stereotypes tells
+ * changed text, the mark of an added or removed stereotype, and its ID. Every diagram kind which has stereotypes tells
  * where it keeps them, so that they are changed in one place.
  */
 public final class StereotypeSlot_V001 {

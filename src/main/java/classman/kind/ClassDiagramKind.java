@@ -1,4 +1,4 @@
-package classman.form;
+package classman.kind;
 
 import classman.classdiagram.editor.ClassDiagramEditorWindow;
 import classman.classdiagram.editor.ClassEditorHost;
@@ -17,13 +17,13 @@ import classman.common.render.Scene;
 import java.awt.Component;
 
 /** The class diagram, beginning with classdiagram. */
-public final class ClassDiagramForm implements DiagramForm {
+public final class ClassDiagramKind implements DiagramKind {
   private static final SourceMarks_V001 MARKS = new SourceMarks_V001();
   private static final StereotypeReferences_V001 REFERENCES = new StereotypeReferences_V001();
 
   private final ClassmanServices services;
 
-  ClassDiagramForm(ClassmanServices services) {
+  ClassDiagramKind(ClassmanServices services) {
     this.services = services;
   }
 

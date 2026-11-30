@@ -23,7 +23,7 @@ import java.util.Set;
 
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
-import static specman.editarea.image.classman.ClassmanForms.forms;
+import static specman.editarea.image.classman.ClassmanKinds.kinds;
 import static specman.graphics.Styles.BACKGROUND_COLOR_STANDARD;
 
 /** An edit area showing a Classman class diagram, painted with Graphics2D so it stays sharp at any zoom level; the PDF
@@ -81,24 +81,24 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   public Set<String> metaTagConfigNamesInUse() {
-    return forms().configsUsedIn(getSource());
+    return kinds().configsUsedIn(getSource());
   }
 
   @Override
   public List<String> metaTagConfigUserNames(String configName) {
-    return forms().usersOf(getSource(), configName);
+    return kinds().usersOf(getSource(), configName);
   }
 
   /** The stereotypes which refer to the configuration are taken away, without a change mark: the configuration is
    * not part of the content. */
   @Override
   public void removeMetaTagConfigUseUDBL(String configName) {
-    changeSourceUDBL(forms().withoutConfigs(getSource(), Set.of(configName)));
+    changeSourceUDBL(kinds().withoutConfigs(getSource(), Set.of(configName)));
   }
 
   @Override
   protected Picture pictureOf(String source) {
-    return new ScenePicture(forms().render(source));
+    return new ScenePicture(kinds().render(source));
   }
 
   /** The diagram as source for pasting into Specman, and as picture for everything else. */
@@ -121,7 +121,7 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   /** @return false if the source can't be drawn, so the editor didn't open */
   private boolean openDiagramEditor() {
-    return forms().openEditor(this, getSource(), new ClassmanAreaHost(this));
+    return kinds().openEditor(this, getSource(), new ClassmanAreaHost(this));
   }
 
   /** For a diagram which has just been inserted empty: opens the diagram editor right away. The relayout which the
@@ -153,25 +153,25 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   public int aenderungenUebernehmen() {
-    int changes = changeSourceUDBL(forms().accepted(getSource(), changeset().name));
+    int changes = changeSourceUDBL(kinds().accepted(getSource(), changeset().name));
     return changes + super.aenderungenUebernehmen();
   }
 
   @Override
   public int aenderungenVerwerfen() {
-    int changes = changeSourceUDBL(forms().rejected(getSource(), changeset().name));
+    int changes = changeSourceUDBL(kinds().rejected(getSource(), changeset().name));
     return changes + super.aenderungenVerwerfen();
   }
 
   @Override
   public void mergeChangeSetUDBL(@NotNull ChangeSet target, @NotNull ChangeSet source, boolean withMarkups) {
-    changeSourceUDBL(forms().renamed(getSource(), source.name, target.name));
+    changeSourceUDBL(kinds().renamed(getSource(), source.name, target.name));
     super.mergeChangeSetUDBL(target, source, withMarkups);
   }
 
   /** @return true if the source has marks of the change set, which accepting, rejecting and merging would change */
   protected boolean hasMarksOf(ChangeSet changeSet) {
-    return !forms().accepted(getSource(), changeSet.name).equals(getSource());
+    return !kinds().accepted(getSource(), changeSet.name).equals(getSource());
   }
 
   /** @return 1 if the source changed, otherwise 0 */

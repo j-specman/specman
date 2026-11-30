@@ -3,7 +3,7 @@ package classman.common.model.v001.change;
 import java.util.function.Consumer;
 
 /** Changes the model of a diagram source and writes it back, for the operations which the host does on a source without
- * the editor. The form of diagram says how its source is read and written. */
+ * the editor. The kind of diagram says how its source is read and written. */
 public abstract class AbstractSourceRewriter_V001<M> {
 
     /** @return the model of the source, null if it can't be read */

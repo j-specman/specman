@@ -5,7 +5,7 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import org.junit.jupiter.api.Test;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 import specman.editarea.image.classman.ClassmanAreaHost;
-import specman.editarea.image.classman.ClassmanForms;
+import specman.editarea.image.classman.ClassmanKinds;
 
 import java.awt.geom.Point2D;
 
@@ -20,7 +20,7 @@ class SequenceEditorSessionTest extends AbstractClassmanTest {
 
   private SequenceDiagramEditing movedB(ClassmanImageEditArea diagram) throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = new SequenceDiagramEditing(diagram.getSource(),
-      ClassmanForms.forms().sequenceDiagram.editorHost(new ClassmanAreaHost(diagram)));
+      ClassmanKinds.kinds().sequenceDiagram.editorHost(new ClassmanAreaHost(diagram)));
     Point2D grab = new Point2D.Double(240, 5);
     editing.selectAt(grab);
     editing.startDrag(grab);

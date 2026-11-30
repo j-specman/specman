@@ -63,6 +63,20 @@ public class SequenceDiagramModel_V001 {
         return false;
     }
 
+    /** @return true if a message starts or ends at the lifeline: a create must be the first message which touches its
+     * lifeline, so a lifeline which a message touches can't be constructed any more */
+    public boolean isTouched(String lifelineId) {
+        if (lifelineId == null) {
+            return false;
+        }
+        for (MessageModel_V001 message : messages()) {
+            if (lifelineId.equals(message.fromId) || lifelineId.equals(message.toId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The notes in the order of the source, which is the order of the stack of the notes without a place. */
     public List<SequenceNoteModel_V001> notes() {
         return elementsOfType(SequenceNoteModel_V001.class);

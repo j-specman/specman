@@ -1,6 +1,6 @@
 package classman.classdiagram.render;
 
-/** The measures and colors which only the class diagram needs. What every form shares is in DiagramStyle. */
+/** The measures and colors which only the class diagram needs. What every kind shares is in DiagramStyle. */
 public final class ClassDiagramStyle {
     /** The space between two classes or notes which the layout stacks. */
     public static final double STACK_GAP = 40;

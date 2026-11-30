@@ -1,6 +1,7 @@
 package specman.cli;
 
 import specman.cli.sanitize.ChangeTrackingValidator;
+import specman.cli.sanitize.DiagramSourceValidator;
 import specman.cli.sanitize.DuplicateIdValidator;
 import specman.cli.sanitize.LinkedDiagramValidator;
 import specman.cli.sanitize.MetaTagValidator;
@@ -71,6 +72,7 @@ public class SanitizeCLO extends AbstractCLO {
     ClassmanLinkResolver resolver = new ClassmanLinkResolver(file);
     new LinkedDiagramValidator(model, resolver).validate();
     new MetaTagValidator(model, resolver).validate();
+    new DiagramSourceValidator(model).validate();
 
     Renumbering renumbering = renumberSteps(model);
     SanitizeResult result = ModelStepnumberRewriter_V002.rewrite(model, renumbering.toNumberMapping());

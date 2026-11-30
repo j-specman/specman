@@ -46,12 +46,12 @@ public class SelectionMarks {
     return new SelectionMarks(List.of(), List.of(), List.of(), List.of(), null, null, null, null, null);
   }
 
-  /** The marks of a form of diagram whose selection is only framed. */
+  /** The marks of a kind of diagram whose selection is only framed. */
   public static SelectionMarks framing(List<Rectangle2D> frames) {
     return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, null, null, null, null);
   }
 
-  /** The marks of a form of diagram whose selected line shows the points where it can be taken hold of, and frames what
+  /** The marks of a kind of diagram whose selected line shows the points where it can be taken hold of, and frames what
    * the dragged end would be hung onto. */
   public static SelectionMarks handles(List<Point2D> handles, List<Rectangle2D> frames) {
     return new SelectionMarks(frames, handles, List.of(), List.of(), null, null, null, null, null);
@@ -62,7 +62,7 @@ public class SelectionMarks {
     return new SelectionMarks(List.of(), List.of(), List.of(), leaders, null, null, null, null, null);
   }
 
-  /** The marks of a form of diagram while a connection is drawn: the frames of what it would end at, and the line. */
+  /** The marks of a kind of diagram while a connection is drawn: the frames of what it would end at, and the line. */
   public static SelectionMarks drawing(List<Rectangle2D> frames, Line2D connectionLine) {
     return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, connectionLine, null, null, null);
   }

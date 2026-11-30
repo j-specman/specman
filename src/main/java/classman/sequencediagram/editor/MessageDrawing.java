@@ -22,7 +22,8 @@ class MessageDrawing implements ConnectionDrawing {
   private Point2D at;
   private LifelineArea target;
 
-  /** @param model the diagram, which tells the lifelines that have ended and take no more messages
+  /** @param model the diagram, which tells the lifelines that have ended and take no more messages, and those which a
+   * message has touched, so that a create can't end at them
    * @param tolerance how far from the line of a lifeline the mouse may be to be at it */
   MessageDrawing(SequenceDiagramModel_V001 model, MessageKind_V001 kind, LifelineArea from, Point2D pressedAt,
                  double tolerance) {
@@ -39,14 +40,16 @@ class MessageDrawing implements ConnectionDrawing {
   LifelineModel_V001 from() { return from.lifeline; }
 
   /** @return the lifeline the message would end at, null if the mouse is at none, or at the one it started at: a message
-   * from a lifeline to itself isn't supported yet, or at one which has ended */
+   * from a lifeline to itself isn't supported yet, or at one which has ended, or for a create at one which a message
+   * has touched already */
   LifelineModel_V001 target() { return target != null ? target.lifeline : null; }
 
   @Override
   public void to(Point2D point, SequenceDiagramLayout layout) {
     at = point;
     LifelineArea hit = layout.areaAt(point, tolerance);
-    boolean isTarget = hit != null && hit.lifeline != from.lifeline && !model.isEnded(hit.lifeline.id);
+    boolean isTarget = hit != null && hit.lifeline != from.lifeline && !model.isEnded(hit.lifeline.id)
+      && (kind != MessageKind_V001.CREATE || !model.isTouched(hit.lifeline.id));
     target = isTarget ? hit : null;
   }
 

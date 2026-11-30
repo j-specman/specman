@@ -1,11 +1,11 @@
-package classman.form;
+package classman.kind;
 
 import classman.common.render.StereotypeResolver;
 import classman.common.render.ChangeColors;
 
 import java.util.List;
 
-/** Services of an application which tells nothing: enough for forms which are only asked what they are. */
+/** Services of an application which tells nothing: enough for kinds which are only asked what they are. */
 class NoServices implements ClassmanServices {
   @Override
   public ChangeColors changeColors() {

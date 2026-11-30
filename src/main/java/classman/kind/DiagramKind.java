@@ -1,4 +1,4 @@
-package classman.form;
+package classman.kind;
 
 import classman.common.editor.EditorHost;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
@@ -7,9 +7,9 @@ import classman.common.render.Scene;
 
 import java.awt.Component;
 
-/** What the application can do with the source of one form of diagram, whatever the form. */
-public interface DiagramForm {
-  /** @return the word which a source of this form begins with */
+/** What the application can do with the source of one kind of diagram, whatever the kind. */
+public interface DiagramKind {
+  /** @return the word which a source of this kind begins with */
   String keyword();
 
   /** @return a message telling the user what is wrong with the source, or null if it is fine */
@@ -20,7 +20,7 @@ public interface DiagramForm {
 
   AbstractSourceMarks_V001<?> sourceMarks();
 
-  /** @return which configurations of the host the stereotypes of the diagrams of this form refer to */
+  /** @return which configurations of the host the stereotypes of the diagrams of this kind refer to */
   AbstractStereotypeReferences_V001<?> stereotypeReferences();
 
   /** @return the ID and the name of the diagram

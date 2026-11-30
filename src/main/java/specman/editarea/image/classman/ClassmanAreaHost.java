@@ -7,7 +7,7 @@ import java.util.Locale;
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 
-/** What every Classman diagram editor gets from Specman, whatever the form of the diagram: it reports its source to
+/** What every Classman diagram editor gets from Specman, whatever the kind of the diagram: it reports its source to
  * the edit area, which records it as an undoable edit, asks Specman's history for undo and redo, and tells which
  * change set it tracks. */
 public class ClassmanAreaHost implements EditorHost {

@@ -6,7 +6,7 @@ import classman.common.model.v001.TaggedValueModel_V001;
 import java.util.ArrayList;
 import java.util.List;
 
-/** What every diagram form shows of its tagged values: one row {key=value} for each, marked if a change set added,
+/** What every diagram kind shows of its tagged values: one row {key=value} for each, marked if a change set added,
  * removed or changed it. */
 public final class TaggedValueRows {
 

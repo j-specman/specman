@@ -9,6 +9,7 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 
 import static classman.sequencediagram.editor.SequenceSelectingTest.THREE_LIFELINES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,6 +26,7 @@ class SequenceMessageTest {
 
   private static final Point2D ON_A = new Point2D.Double(100, 5);
   private static final Point2D ON_B = new Point2D.Double(240, 5);
+  private static final Point2D ON_C = new Point2D.Double(380, 5);
   private static final Point2D ON_NOTHING = new Point2D.Double(900, 400);
 
   private final RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(THREE_LIFELINES);
@@ -299,6 +301,72 @@ class SequenceMessageTest {
 
     assertFalse(editing.hasPendingMessage());
     assertEquals(withDelete, editing.source());
+  }
+
+  /** A create is drawn like a message, complete without a text, and moves the head of its lifeline down. */
+  @Test
+  void createKind() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+
+    draw(editing, MessageKind_V001.CREATE, ON_A, ON_C);
+    editing.completeMessage("");
+
+    MessageModel_V001 added = parsed(editing.source()).messages().get(1);
+    assertEquals(MessageKind_V001.CREATE, added.kind);
+    assertEquals("33333333", added.toId);
+    assertNull(added.text);
+    assertTrue(editing.source().contains("create ("), editing.source());
+    assertEquals(1, host.reportedCount());
+  }
+
+  /** A create ends only at a lifeline which no message has touched yet, so the diagram stays valid. */
+  @Test
+  void createOnlyAtUntouchedLifeline() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+
+    draw(editing, MessageKind_V001.CREATE, ON_A, ON_B);
+
+    assertFalse(editing.hasPendingMessage());
+    assertEquals(THREE_LIFELINES, editing.source());
+    assertEquals(0, host.reportedCount());
+  }
+
+  /** The tool for a create refuses a lifeline which a delete has destroyed too. */
+  @Test
+  void createAtEndedLifeline() throws SequenceDiagramParseException {
+    String source = THREE_LIFELINES.substring(0, THREE_LIFELINES.length() - 1)
+      + "  delete 11111111 -> 22222222\n}";
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(source, new RecordingSequenceEditorHost(source));
+
+    draw(editing, MessageKind_V001.CREATE, ON_A, ON_B);
+
+    assertFalse(editing.hasPendingMessage());
+    assertEquals(source, editing.source());
+  }
+
+  /** The head of a constructed lifeline stands lower, at the height of the create arrow, and dragging works there. */
+  @Test
+  void draggingAConstructedHead() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+    draw(editing, MessageKind_V001.CREATE, ON_A, ON_C);
+    editing.completeMessage("");
+
+    Rectangle2D.Double headBefore = headOfC(editing);
+    assertTrue(headBefore.getY() > 0, "the head of the constructed lifeline stands lower");
+
+    editing.selectAt(new Point2D.Double(headBefore.getCenterX(), headBefore.getY() + 1));
+    assertEquals("C", editing.selectedLifeline().name);
+    editing.startDrag(new Point2D.Double(headBefore.getCenterX(), headBefore.getY() + 1));
+    editing.dragTo(new Point2D.Double(headBefore.getCenterX() + 40, headBefore.getY() + 1));
+    editing.endDrag();
+
+    assertEquals(2, host.reportedCount());
+    assertEquals(headBefore.getY(), headOfC(editing).getY(), 0.001, "the head keeps its height when moved");
+  }
+
+  private Rectangle2D.Double headOfC(SequenceDiagramEditing editing) throws SequenceDiagramParseException {
+    return host.renderer().laidOut(parsed(editing.source())).lifelineAreas.stream()
+      .filter(area -> area.lifeline.name.equals("C")).findFirst().get().head;
   }
 
   private static void drag(SequenceDiagramEditing editing, Point2D from, Point2D to) {

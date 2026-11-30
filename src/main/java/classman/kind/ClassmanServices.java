@@ -1,11 +1,11 @@
-package classman.form;
+package classman.kind;
 
 import classman.common.render.StereotypeResolver;
 import classman.common.render.ChangeColors;
 
 import java.util.List;
 
-/** What the forms of diagram need from the application they run in, and nobody else can tell: the colors of the
+/** What the kinds of diagram need from the application they run in, and nobody else can tell: the colors of the
  * change sets, the stereotype configurations, and the words of the user's language. */
 public interface ClassmanServices {
   /** Keys of the texts which {@link #text(String)} is asked for. */

@@ -2,7 +2,7 @@ package specman.editarea.image.classman;
 
 import classman.common.render.StereotypeResolver;
 import classman.common.render.ChangeColors;
-import classman.form.ClassmanServices;
+import classman.kind.ClassmanServices;
 import specman.ChangeSet;
 import specman.metatag.generic.config.MetaTagConfig;
 

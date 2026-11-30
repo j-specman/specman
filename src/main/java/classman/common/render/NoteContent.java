@@ -3,7 +3,7 @@ package classman.common.render;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
-/** What the layout of a note needs to know about it, whichever form of diagram it belongs to. */
+/** What the layout of a note needs to know about it, whichever kind of diagram it belongs to. */
 public class NoteContent {
     /** Line breaks are real newline characters. */
     public final String text;

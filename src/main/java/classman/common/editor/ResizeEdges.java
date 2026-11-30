@@ -5,7 +5,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.function.Function;
 
-/** Finds the side of a box where the width is changed. The one place which decides it, for all forms of diagram, so that
+/** Finds the side of a box where the width is changed. The one place which decides it, for all kinds of diagram, so that
  * the rule that a handle of the selected line wins over such a side can't be forgotten by one of them. */
 public final class ResizeEdges {
 

@@ -2,7 +2,7 @@ package specman.editarea.image.classman;
 
 import specman.editarea.image.SourceValidator;
 
-import static specman.editarea.image.classman.ClassmanForms.forms;
+import static specman.editarea.image.classman.ClassmanKinds.kinds;
 import static specman.i18n.Messages.i18n;
 
 /** The rules Classman diagram source must follow to be accepted by Specman. A diagram without content is rendered as
@@ -16,6 +16,6 @@ public class ClassmanSourceValidator implements SourceValidator {
     if (source.indexOf('`') >= 0) {
       return i18n(BACKTICK_MESSAGE_KEY);
     }
-    return forms().problemOf(source);
+    return kinds().problemOf(source);
   }
 }

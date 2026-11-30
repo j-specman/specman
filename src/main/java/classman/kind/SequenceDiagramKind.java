@@ -1,4 +1,4 @@
-package classman.form;
+package classman.kind;
 
 import classman.common.editor.EditorHost;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
@@ -17,13 +17,13 @@ import classman.sequencediagram.render.SequenceDiagramRenderer;
 import java.awt.Component;
 
 /** The sequence diagram, beginning with sequencediagram. */
-public final class SequenceDiagramForm implements DiagramForm {
+public final class SequenceDiagramKind implements DiagramKind {
   private static final SequenceSourceMarks_V001 MARKS = new SequenceSourceMarks_V001();
   private static final SequenceStereotypeReferences_V001 REFERENCES = new SequenceStereotypeReferences_V001();
 
   private final ClassmanServices services;
 
-  SequenceDiagramForm(ClassmanServices services) {
+  SequenceDiagramKind(ClassmanServices services) {
     this.services = services;
   }
 

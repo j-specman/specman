@@ -6,7 +6,7 @@ import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.common.render.DiagramStyle.ARROW_LENGTH;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 
-/** The arrowheads which lines of all diagram forms end in: open, and filled. */
+/** The arrowheads which lines of all diagram kinds end in: open, and filled. */
 public final class Arrowheads {
 
     private Arrowheads() {

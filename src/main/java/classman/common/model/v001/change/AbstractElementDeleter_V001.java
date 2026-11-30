@@ -15,7 +15,7 @@ import java.util.List;
  * change can be rejected.
  * <p>
  * The removal is done by marking the element as removed by a change set which can't be written in a source, and
- * accepting that. The form of diagram says how it accepts and what hangs on an element.
+ * accepting that. The kind of diagram says how it accepts and what hangs on an element.
  */
 public abstract class AbstractElementDeleter_V001<M, E extends AbstractElementModel_V001> {
     protected static final String DELETING = "\0deleting";

@@ -7,7 +7,7 @@ import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.List;
 
-/** What every diagram form shows of a stereotype: a row of text with angle brackets above the name, which is marked
+/** What every diagram kind shows of a stereotype: a row of text with angle brackets above the name, which is marked
  * if the stereotype is added, removed or changed. */
 public final class StereotypeRow {
     /** What is drawn in front of and behind the text, which the user doesn't type. */

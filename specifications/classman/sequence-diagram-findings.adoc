@@ -19,7 +19,7 @@ Diese Klassen gibt es nur einmal, beide Arten nutzen sie.
 
 |`SourceText_V001` |Ent- und Anführungszeichen von Strings, einfache Wörter, ID-Text, Schreiben von IDs, Änderungsmarken und Text-Änderungsmarken.
 |`SyntaxErrorCollector` |Sammeln der ANTLR-Fehler (früher `ClassDiagramSyntaxErrorCollector`).
-|`DiagramForm_V001` |Die Diagrammart einer Quelle, erkannt am ersten Wort.
+|`DiagramKinds` |Die Diagrammart einer Quelle, erkannt am ersten Wort (früher `DiagramForm_V001`, 2026-11-30 auf `kind` umbenannt).
 |`Arrowheads` |Die offene Pfeilspitze (war privat in `RelationDecorator`).
 |`LineMarks` |Dicke Linie unter einer hinzugefügten oder entfernten Zeile, Kreuz auf einer entfernten (war in `RelationMarkLayouter`).
 |`ColorMix` |Jetzt öffentlich.
