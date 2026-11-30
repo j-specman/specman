@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.classdiagram.model.v001.TextPlaceModel_V001;
+import classman.common.model.v001.TextPlaceModel_V001;
 import classman.classdiagram.render.TextKind;
 
 /** The places which the user has put the texts of a relation at: the label, and the multiplicities of an association,

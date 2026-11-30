@@ -8,6 +8,7 @@ import classman.common.model.v001.Multiplicity_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextPlaceModel_V001;
 import org.antlr.v4.runtime.Token;
 
 import java.util.ArrayList;
@@ -111,6 +112,13 @@ public final class SourceText_V001 {
     public static void appendPosition(StringBuilder out, PositionModel_V001 position) {
         if (position != null) {
             out.append(" at(").append(position.x).append(", ").append(position.y).append(')');
+        }
+    }
+
+    /** Writes ` at(40%, -12)` for a label or message text which the user has put somewhere, nothing for one without. */
+    public static void appendLabelPlace(StringBuilder out, TextPlaceModel_V001 place) {
+        if (place != null) {
+            out.append(" at(").append(place.along).append("%, ").append(place.across).append(')');
         }
     }
 

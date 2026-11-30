@@ -14,6 +14,7 @@ import java.util.Set;
 import static classman.common.model.v001.io.SourceText_V001.appendAttachRoute;
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendLabelPlace;
 import static classman.common.model.v001.io.SourceText_V001.appendPosition;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendTaggedValues;
@@ -125,6 +126,7 @@ public class SequenceDiagramSerializer_V001 {
         if (message.text != null || message.textChange != null) {
             out.append(' ').append(quoted(message.text == null ? "" : message.text));
             appendTextChange(out, message.textChange);
+            appendLabelPlace(out, message.textPlace);
         }
         out.append('\n');
     }

@@ -5,6 +5,7 @@ import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
@@ -131,7 +132,8 @@ public class ClassDiagramEditorWindow extends JDialog {
         this::showDiagram);
     }
     else if (text != null) {
-      menu = new TextContextMenu(editing, text, texts, this::showDiagram);
+      menu = new TextPlaceContextMenu(editing.hasFixedPlace(text), () -> editing.resetPlace(text), texts,
+        this::showDiagram);
     }
     else if (editing.selectedClass() != null) {
       menu = new ClassContextMenu(editing, editing.selectedClass(), textEditor, texts,

@@ -6,7 +6,7 @@ import classman.common.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
-import classman.classdiagram.model.v001.TextPlaceModel_V001;
+import classman.common.model.v001.TextPlaceModel_V001;
 
 import java.util.ArrayList;
 import java.util.Collections;

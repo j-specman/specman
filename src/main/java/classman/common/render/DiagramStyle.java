@@ -11,6 +11,9 @@ public final class DiagramStyle {
     public static final int NEW_BOX_WIDTH = 140;
     /** The width of the line of a selected relation or anchor line. */
     public static final double SELECTED_LINE_WIDTH = 2.5;
+    /** How far a text which the user has moved may stand from its line before the editor shows a thin dashed line which
+     * joins it to it while the relation or message is selected. */
+    public static final double TEXT_LEADER_DISTANCE = 30;
     /** The least width of a box which a text decides about. */
     public static final double MIN_BOX_WIDTH = 40;
     /** The size of the folded corner of a note. */

@@ -25,9 +25,11 @@ import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
 import classman.common.render.DiagramStyle;
+import classman.common.render.PathGeometry;
 import classman.common.render.Scene;
 import classman.common.render.SceneConnectionLine;
 import classman.common.render.SceneLine;
+import classman.common.render.TextLeader;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
@@ -52,6 +54,7 @@ import classman.sequencediagram.render.NoteArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.Color;
+import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.security.SecureRandom;
@@ -162,6 +165,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     if (isOnHandle(point, tolerance)) {
       return;
     }
+    if (movableMessageTextAt(point) != null && layout.noteAreaAt(point, tolerance) == null) {
+      return;
+    }
     NoteArea noteHit = layout.noteAreaAt(point, tolerance);
     LifelineArea hit = noteHit == null ? layout.areaAt(point, tolerance) : null;
     MessageArea messageHit = noteHit == null && hit == null ? layout.messageAreaAt(point, tolerance) : null;
@@ -223,9 +229,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     if (selected != null) {
       return SelectionMarks.framing(List.of(selectedArea()));
     }
-    return selectedNote != null
-      ? SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame))
-      : SelectionMarks.none();
+    if (selectedNote != null) {
+      return SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame));
+    }
+    if (selectedMessage != null) {
+      return SelectionMarks.leaders(selectedMessageLeaders());
+    }
+    return SelectionMarks.none();
   }
 
   // ---- deleting ----
@@ -331,6 +341,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       drag = noteEdge != null && noteEdge.item.note == selectedNote
         ? new NoteResize(selectedNote, noteEdge.side, layout, minimumWidthOf(selectedNote), freezer)
         : new NoteDrag(selectedNote, at, layout, freezer);
+      return;
+    }
+    MessageArea movableText = movableMessageTextAt(at);
+    if (movableText != null) {
+      drag = new MessageTextDrag(movableText, at, tolerance);
       return;
     }
     ResizeEdge<LifelineArea> edge = resizeEdgeAt(at, tolerance);
@@ -488,6 +503,45 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     cancelled.cancel();
     layout = host.renderer().laidOut(model);
     return true;
+  }
+
+  // ---- moving the text of a message ----
+
+  /** @return the area of the selected message if the point is on its text and the message has one: the user can move
+   * that text along the arrow. Null if not. */
+  public MessageArea movableMessageTextAt(Point2D point) {
+    if (selectedMessage == null || selectedMessage.text == null || selectedMessage.text.isEmpty()) {
+      return null;
+    }
+    MessageArea area = layout.areaOf(selectedMessage);
+    return area.textArea.contains(point) ? area : null;
+  }
+
+  /** @return true if the user has put the text of the message somewhere, so that the layout doesn't place it */
+  public boolean hasFixedTextPlace(MessageModel_V001 message) {
+    return message.textPlace != null;
+  }
+
+  /** Gives the text of the message back to the layout, which centers it above the arrow. Not marked as a change while
+   * changes are tracked, as moving it isn't. One operation. */
+  public void resetTextPlace(MessageModel_V001 message) {
+    if (hasFixedTextPlace(message)) {
+      message.textPlace = null;
+      publish();
+    }
+  }
+
+  /** @return the thin line which joins the text of the selected message to its arrow if the user has put it far from
+   * it, none otherwise */
+  private List<Line2D> selectedMessageLeaders() {
+    if (selectedMessage == null || selectedMessage.textPlace == null) {
+      return List.of();
+    }
+    MessageArea area = layout.areaOf(selectedMessage);
+    List<Point2D> arrow = List.of(new Point2D.Double(area.fromX, area.arrowY), new Point2D.Double(area.toX, area.arrowY));
+    Line2D.Double leader = TextLeader.of(arrow, area.textArea, selectedMessage.textPlace.across,
+      PathGeometry.length(arrow) * selectedMessage.textPlace.along / 100);
+    return leader == null ? List.of() : List.of(leader);
   }
 
   // ---- adding a message ----

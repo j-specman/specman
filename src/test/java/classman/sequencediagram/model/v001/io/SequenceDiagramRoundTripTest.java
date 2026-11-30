@@ -166,6 +166,17 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** The place of a message text is written behind the text and its change mark. */
+  @Test
+  void textPlaceKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111) lifeline B (22222222) "
+      + "message (aaaaaaa1) 11111111 -> 22222222 \"go\" was(yellow, old) at(30%, -12) }");
+
+    assertTrue(written.contains("    message (aaaaaaa1) 11111111 -> 22222222 \"go\" was(yellow, old) at(30%, -12)\n"),
+      written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** A lifeline named like the keyword note is quoted, a type of that name isn't. */
   @Test
   void noteAsName() throws Exception {

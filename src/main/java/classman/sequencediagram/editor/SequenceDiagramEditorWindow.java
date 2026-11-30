@@ -5,11 +5,13 @@ import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 
 import javax.swing.JDialog;
@@ -107,6 +109,11 @@ public class SequenceDiagramEditorWindow extends JDialog {
     JPopupMenu menu;
     if (end != null) {
       menu = new AnchorLineEndContextMenu(editing, end, texts, this::showDiagram);
+    }
+    else if (editing.movableMessageTextAt(at) != null) {
+      MessageModel_V001 message = editing.selectedMessage();
+      menu = new TextPlaceContextMenu(editing.hasFixedTextPlace(message), () -> editing.resetTextPlace(message), texts,
+        this::showDiagram);
     }
     else if (editing.selectedNote() != null) {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);

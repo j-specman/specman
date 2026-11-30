@@ -1,6 +1,6 @@
 package classman.classdiagram.render;
 
-import classman.classdiagram.model.v001.TextPlaceModel_V001;
+import classman.common.model.v001.TextPlaceModel_V001;
 
 /** A text of a relation to be placed, and the place where the user has put it, null if the layout decides. */
 final class RelationText {

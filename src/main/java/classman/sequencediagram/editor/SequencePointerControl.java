@@ -154,7 +154,7 @@ class SequencePointerControl implements PointerListener {
     showDiagram.run();
   }
 
-  /** The context menu selects what is below the point, like a press, and is shown if that is a note or a lifeline, or a handle at
+  /** The context menu selects what is below the point, like a press, and is shown if that is a note or a lifeline, the text of the selected message, or a handle at
    * an end of the selected anchor line (the press doesn't select anything else there). Nothing else has a menu yet, and
    * nothing happens while the tool for messages is armed. */
   @Override
@@ -166,7 +166,7 @@ class SequencePointerControl implements PointerListener {
     editing.selectAt(at, tolerance);
     showDiagram.run();
     if (editing.selectedLifeline() != null || editing.selectedNote() != null
-        || editing.endHandleAt(at, tolerance) != null) {
+        || editing.movableMessageTextAt(at) != null || editing.endHandleAt(at, tolerance) != null) {
       showContextMenu.accept(at);
     }
   }

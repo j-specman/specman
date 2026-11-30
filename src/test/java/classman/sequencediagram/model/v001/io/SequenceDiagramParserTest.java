@@ -360,6 +360,26 @@ class SequenceDiagramParserTest {
       () -> parser.parse("sequencediagram { message found -> lost }"));
   }
 
+  /** The text of a message which the user has moved has a place behind it and behind its change mark. */
+  @Test
+  void textPlaceOfMessage() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  message 11111111 -> lost \"far\" was(yellow, near) at(70%, -14)\n  message 11111111 -> lost \"plain\" }");
+
+    MessageModel_V001 moved = diagram.messages().get(0);
+    assertEquals(70, moved.textPlace.along);
+    assertEquals(-14, moved.textPlace.across);
+    assertEquals("near", moved.textChange.backup);
+    assertNull(diagram.messages().get(1).textPlace);
+  }
+
+  /** A place needs a text it belongs to. */
+  @Test
+  void textPlaceWithoutText() {
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111) message 11111111 -> lost at(70%, 5) }"));
+  }
+
   /** A type reference without a type text is rejected with the line of the error. */
   @Test
   void typeReferenceWithoutType() {

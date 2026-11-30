@@ -4,6 +4,7 @@ import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.TextPlaceModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
@@ -167,6 +168,10 @@ public class SequenceDiagramParser_V001 {
         model.change = change(ctx.changeMark());
         model.text = ctx.text == null ? null : unquote(ctx.text.getText());
         model.textChange = textChange(ctx.textChange());
+        if (ctx.textPlace != null) {
+            model.textPlace = new TextPlaceModel_V001(Integer.parseInt(ctx.textPlace.NUMBER(0).getText()),
+                Integer.parseInt(ctx.textPlace.NUMBER(1).getText()));
+        }
         return model;
     }
 

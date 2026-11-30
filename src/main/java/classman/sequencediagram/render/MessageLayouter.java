@@ -5,6 +5,7 @@ import classman.common.render.Arrowheads;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangePalette;
 import classman.common.render.Circles;
+import classman.common.render.PathGeometry;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneText;
 import classman.common.render.TextAnchor;
@@ -43,9 +44,9 @@ final class MessageLayouter {
     MessageLayout layout(MessageModel_V001 message, double fromX, double toX, double top) {
         List<String> lines = linesOf(message);
         double arrowY = top + Math.max(1, lines.size()) * measurer.lineHeight() + TEXT_ARROW_GAP;
-        List<SceneText> texts = texts(lines, (fromX + toX) / 2, top);
         Point2D.Double start = new Point2D.Double(fromX, arrowY);
         Point2D.Double end = new Point2D.Double(toX, arrowY);
+        List<SceneText> texts = textsAt(message, lines, start, end, top);
         String color = markLayouter.lineColor(message);
         double direction = fromX < toX ? 1 : -1;
         double lineFromX = message.isFound() ? fromX + direction * OPEN_END_RADIUS : fromX;
@@ -104,6 +105,18 @@ final class MessageLayouter {
             return List.of();
         }
         return List.of(message.text.split("\n", -1));
+    }
+
+    /** The text stands centered above the arrow, or where the user has put it: its middle at a percent of the length of
+     * the arrow and a distance from it. The row of the message is the same either way, see {@link #layout}. */
+    private List<SceneText> textsAt(MessageModel_V001 message, List<String> lines, Point2D.Double start,
+                                    Point2D.Double end, double top) {
+        if (message.textPlace == null || lines.isEmpty()) {
+            return texts(lines, (start.x + end.x) / 2, top);
+        }
+        double distance = PathGeometry.length(List.of(start, end)) * message.textPlace.along / 100;
+        Point2D.Double middle = PathGeometry.pointBeside(List.of(start, end), distance, message.textPlace.across);
+        return texts(lines, middle.x, middle.y - lines.size() * measurer.lineHeight() / 2);
     }
 
     private List<SceneText> texts(List<String> lines, double middle, double top) {

@@ -21,6 +21,7 @@ grammar SequenceDiagram_V001;
 //   async (aaaaaaa3) 22222222 -> 33333333 "notify"
 //   return 22222222 -> 11111111 "balance ok"
 //   message 22222222 -> lost "timeout"
+//   async (aaaaaaa4) 22222222 -> 11111111 "notify" at(70%, -14)
 //   async found at(320) -> 33333333 "alarm"
 //   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
 //   anchor (cccccc01) bbbbbbb1 -- 22222222
@@ -33,6 +34,11 @@ grammar SequenceDiagram_V001;
 //   * A message or async can be lost, its arrow ends in a filled dot which belongs to no lifeline, or found, its arrow
 //     starts in such a dot. The dot stands right of the lifeline at the other end, or where at(x) puts its middle.
 //     A return can't be lost or found, and a message has at most one open end.
+//   * The text of a message stands centered above its arrow. A text which the user has moved has a place behind it (and
+//     behind its change mark) at(40%, -12): the percent of the length of the arrow from its start and the distance from
+//     the line, positive to the left of it seen from the start to the end. The middle of the text stands there. The row
+//     of the message and the space the arrow takes stay as if the text stood above it. A place is written only for a
+//     text which exists.
 //   * An actor is a lifeline which is drawn as a figure with its texts below it, instead of a box. It has the same
 //     parts as a lifeline and is spelled the same, only with the keyword actor.
 //   * A lifeline has the same style(...) as a note, behind width= and before the stereotype:
@@ -154,7 +160,15 @@ styleEntry
 // ------------------------------------------------------------ messages
 
 message
-    : kind=(MESSAGE | ASYNC | RETURN) ELEMENT_ID? changeMark? messageEnds (text=QUOTED_STRING textChange?)?
+    : kind=(MESSAGE | ASYNC | RETURN) ELEMENT_ID? changeMark? messageEnds
+      (text=QUOTED_STRING textChange? textPlace=labelPosition?)?
+    ;
+
+// The text of a message which the user has moved: at(40%, -12) is 40 percent of the length of the arrow from its start,
+// 12 units left of the line (seen from the start to the end of the arrow; a negative number is right of it). It says
+// where the middle of the text stands. A text without it stands centered above the arrow.
+labelPosition
+    : AT LPAREN NUMBER PERCENT COMMA NUMBER RPAREN
     ;
 
 // Both ends are lifelines, or one end is open: a lost message ends in a dot which belongs to no lifeline, a found message

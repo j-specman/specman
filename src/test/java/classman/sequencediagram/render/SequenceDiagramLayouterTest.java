@@ -233,6 +233,36 @@ class SequenceDiagramLayouterTest {
         .toList();
   }
 
+  private static SceneText textOf(Scene scene, String text) {
+    return scene.elements.stream().filter(SceneText.class::isInstance).map(SceneText.class::cast)
+        .filter(candidate -> candidate.text.equals(text)).findFirst().orElseThrow();
+  }
+
+  /** A text with a place stands at that percent of the arrow, the distance from it to the left, seen from the start of
+   * the arrow: above it for an arrow which points to the right. */
+  @Test
+  void textPlace() throws Exception {
+    SceneText onLine = textOf(layout(TWO_LIFELINES + "message 11111111 -> 22222222 \"go\" at(25%, 0)"), "go");
+    SceneText above = textOf(layout(TWO_LIFELINES + "message 11111111 -> 22222222 \"go\" at(25%, 20)"), "go");
+    SceneText returned = textOf(layout(TWO_LIFELINES + "return 22222222 -> 11111111 \"go\" at(25%, 20)"), "go");
+
+    assertEquals(40 + 0.25 * 140, onLine.x, 0.001);
+    assertEquals(20, onLine.y - above.y, 0.001);
+    assertEquals(180 - 0.25 * 140, returned.x, 0.001);
+    assertEquals(20, returned.y - onLine.y, 0.001);
+  }
+
+  /** A moved text doesn't change the row of its message: the arrows are where they were. */
+  @Test
+  void textPlaceKeepsRows() throws Exception {
+    String twoMessages = TWO_LIFELINES + "message 11111111 -> 22222222 \"go\"%s\nreturn 22222222 -> 11111111 \"back\"";
+    List<SceneLine> plain = arrowLines(layout(String.format(twoMessages, "")));
+    List<SceneLine> moved = arrowLines(layout(String.format(twoMessages, " at(60%, 80)")));
+
+    assertEquals(plain.get(0).y1, moved.get(0).y1);
+    assertEquals(plain.get(1).y1, moved.get(1).y1);
+  }
+
   /** A message which refers to an ID that no lifeline has can't be laid out. */
   @Test
   void unknownLifeline() {

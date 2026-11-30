@@ -22,7 +22,7 @@ import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
-import classman.classdiagram.model.v001.TextPlaceModel_V001;
+import classman.common.model.v001.TextPlaceModel_V001;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.Token;
 
@@ -36,6 +36,7 @@ import static classman.common.model.v001.io.SourceText_V001.anchorText;
 import static classman.common.model.v001.io.SourceText_V001.appendAttachRoute;
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendLabelPlace;
 import static classman.common.model.v001.io.SourceText_V001.appendPosition;
 import static classman.common.model.v001.io.SourceText_V001.appendWidth;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
@@ -234,10 +235,7 @@ public class ClassDiagramSerializer_V001 {
         if (relation.label != null || relation.labelChange != null) {
             out.append(' ').append(quoted(relation.label == null ? "" : relation.label));
             appendTextChange(out, relation.labelChange);
-            if (relation.labelPlace != null) {
-                out.append(" at(").append(relation.labelPlace.along).append("%, ").append(relation.labelPlace.across)
-                    .append(')');
-            }
+            appendLabelPlace(out, relation.labelPlace);
         }
         out.append('\n');
         if (relation.route != null) {
