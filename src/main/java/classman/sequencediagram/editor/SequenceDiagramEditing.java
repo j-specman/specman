@@ -35,6 +35,7 @@ import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.AttachTarget;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -49,6 +50,7 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.sequencediagram.render.AnchorLineArea;
+import classman.sequencediagram.render.ActivationArea;
 import classman.sequencediagram.render.DestroyArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
@@ -82,6 +84,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private SequenceNoteModel_V001 selectedNote;
  private AnchorLineModel_V001 selectedAnchorLine;
  private DestroyModel_V001 selectedDestroy;
+ private ActivationModel_V001 selectedActivation;
  private final ElementIds ids = new ElementIds(new SecureRandom());
  private DiagramGesture drag;
  private MessageKind_V001 armedMessageKind;
@@ -119,6 +122,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedNote = null;
    selectedAnchorLine = null;
    selectedDestroy = null;
+   selectedActivation = null;
    drag = null;
    armedMessageKind = null;
    isAnchorToolArmed = false;
@@ -168,6 +172,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** Selects the note whose box is at the point of the diagram, which is drawn on top of the rest, or else the lifeline
   * whose head is there or whose line is at most the tolerance away, or else the message whose text is there or whose
   * arrow is at most the tolerance away, or else the destroy whose X is at most the tolerance away from it, or else
+  * the activation whose bar the point is on (before the lifeline and the message, whose line and arrow reach it), or else
   * the anchor line which is at most the tolerance away, or nothing if there is none. Only one thing is selected at a
   * time. A point on a handle of the selected anchor line keeps it selected. */
  public void selectAt(Point2D point, double tolerance) {
@@ -179,18 +184,22 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    NoteArea noteHit = layout.noteAreaAt(point, tolerance);
    DestroyArea destroyHit = noteHit == null ? layout.destroyAreaAt(point, tolerance) : null;
-   LifelineArea hit = noteHit == null && destroyHit == null ? layout.areaAt(point, tolerance) : null;
-   MessageArea messageHit = noteHit == null && hit == null ? layout.messageAreaAt(point, tolerance) : null;
-   AnchorLineArea lineHit = noteHit == null && hit == null && messageHit == null
-       ? layout.anchorLineAreaAt(point, tolerance) : null;
+   ActivationArea activationHit = noteHit == null && destroyHit == null ? layout.activationAreaAt(point) : null;
+   LifelineArea hit = noteHit == null && destroyHit == null && activationHit == null
+       ? layout.areaAt(point, tolerance) : null;
+   MessageArea messageHit = noteHit == null && destroyHit == null && activationHit == null && hit == null
+       ? layout.messageAreaAt(point, tolerance) : null;
+   AnchorLineArea lineHit = noteHit == null && destroyHit == null && activationHit == null && hit == null
+       && messageHit == null ? layout.anchorLineAreaAt(point, tolerance) : null;
    selectedNote = noteHit != null ? noteHit.note : null;
    selectedDestroy = destroyHit != null ? destroyHit.destroy : null;
+   selectedActivation = activationHit != null ? activationHit.activation : null;
    selected = hit != null ? hit.lifeline : null;
    selectedMessage = messageHit != null ? messageHit.message : null;
    selectedAnchorLine = lineHit != null ? lineHit.anchorLine : null;
  }
 
- /** Selects the note, lifeline, message, destroy or anchor line at the point, or nothing if there is none. */
+ /** Selects the note, lifeline, message, destroy, activation or anchor line at the point, or nothing if there is none. */
  public void selectAt(Point2D point) {
    selectAt(point, DEFAULT_LINE_TOLERANCE);
  }
@@ -201,11 +210,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedNote = null;
    selectedAnchorLine = null;
    selectedDestroy = null;
+   selectedActivation = null;
  }
 
  public boolean hasSelection() {
    return selected != null || selectedMessage != null || selectedNote != null || selectedAnchorLine != null
-     || selectedDestroy != null;
+     || selectedDestroy != null || selectedActivation != null;
  }
 
  public LifelineModel_V001 selectedLifeline() { return selected; }
@@ -213,6 +223,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public MessageModel_V001 selectedMessage() { return selectedMessage; }
 
  public DestroyModel_V001 selectedDestroy() { return selectedDestroy; }
+
+ public ActivationModel_V001 selectedActivation() { return selectedActivation; }
 
  public SequenceNoteModel_V001 selectedNote() { return selectedNote; }
 
@@ -247,6 +259,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (selectedNote != null) {
      return SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame));
    }
+   if (selectedActivation != null) {
+     return SelectionMarks.framing(List.of(layout.areaOf(selectedActivation).bar));
+   }
    if (selectedMessage != null) {
      return SelectionMarks.leaders(selectedMessageLeaders());
    }
@@ -255,9 +270,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  // ---- deleting ----
 
- /** Deletes the selected lifeline with the messages which start or end at it, or the selected message, note or anchor
+ /** Deletes the selected lifeline with the messages which start or end at it, or the selected message, note, activation or anchor
   * line, as one operation, and selects nothing afterwards. What hangs on the element goes with it: the anchor lines of
-  * a note, lifeline or message. While changes are tracked, what the change set has added is removed and
+  * a note, lifeline or message, and the activations of a lifeline or message. While changes are tracked, what the change set has added is removed and
   * the rest is marked as removed, so that the deletion can be rejected. Nothing happens if nothing is selected. */
  public void deleteSelected() {
    AbstractElementModel_V001 element = selectedElement();
@@ -286,7 +301,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (selectedNote != null) {
      return selectedNote;
    }
-   return selectedAnchorLine != null ? selectedAnchorLine : selectedDestroy;
+   return selectedAnchorLine != null ? selectedAnchorLine : selectedDestroy != null ? selectedDestroy : selectedActivation;
  }
 
  // ---- the waypoints of an anchor line ----

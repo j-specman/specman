@@ -3,6 +3,7 @@ package classman.sequencediagram.render;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.render.AttachTarget;
 import classman.common.render.Scene;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -38,6 +39,28 @@ public class SequenceDiagramLayout {
         this.anchorLineAreas = List.copyOf(anchorLineAreas);
         this.destroyAreas = List.copyOf(destroyAreas);
         this.activationAreas = List.copyOf(activationAreas);
+    }
+
+    /** @return where the activation is, null if it is not an activation of this layout */
+    public ActivationArea areaOf(ActivationModel_V001 activation) {
+        for (ActivationArea area : activationAreas) {
+            if (area.activation == activation) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return the activation whose bar the point is on, the innermost one if bars lie on each other, null if there is
+     * none */
+    public ActivationArea activationAreaAt(Point2D point) {
+        ActivationArea hit = null;
+        for (ActivationArea area : activationAreas) {
+            if (area.contains(point) && (hit == null || area.level >= hit.level)) {
+                hit = area;
+            }
+        }
+        return hit;
     }
 
     /** @return where the destroy is, null if it is not a destroy of this layout */

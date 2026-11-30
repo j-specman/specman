@@ -2,6 +2,7 @@ package classman.sequencediagram.render;
 
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
 /** Where an activation is: its bar on the lifeline. */
@@ -16,5 +17,10 @@ public class ActivationArea {
         this.activation = activation;
         this.bar = bar;
         this.level = level;
+    }
+
+    /** @return true if the point is on the bar */
+    public boolean contains(Point2D point) {
+        return bar.contains(point);
     }
 }

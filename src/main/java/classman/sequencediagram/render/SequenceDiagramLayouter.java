@@ -19,6 +19,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -173,7 +174,8 @@ public class SequenceDiagramLayouter {
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
-        for (ActivationArea activationArea : activationAreas) {
+        List<ActivationArea> lowestFirst = activationAreas.stream().sorted(Comparator.comparingInt(area -> area.level)).toList();
+        for (ActivationArea activationArea : lowestFirst) {
             elements.addAll(activationLayouter.layout(activationArea));
             covered = BoxGeometry.union(covered, activationArea.bar);
         }
