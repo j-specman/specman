@@ -13,6 +13,7 @@ import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.Side_V001;
 import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -27,6 +28,7 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachAnch
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachRouteContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.BackupTextContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ChangeMarkContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.DestroyContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.DiagramNameContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ElementContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineContext;
@@ -96,7 +98,17 @@ public class SequenceDiagramParser_V001 {
         if (element.anchorLine() != null) {
             return buildAnchorLine(element.anchorLine());
         }
+        if (element.destroy() != null) {
+            return buildDestroy(element.destroy());
+        }
         return buildMessage(element.message());
+    }
+
+    private DestroyModel_V001 buildDestroy(DestroyContext ctx) throws SequenceDiagramParseException {
+        DestroyModel_V001 model = new DestroyModel_V001(ctx.HEX_ID().getText());
+        model.id = id(ctx.ELEMENT_ID());
+        model.change = change(ctx.changeMark());
+        return model;
     }
 
     private LifelineModel_V001 buildLifeline(LifelineContext ctx) throws SequenceDiagramParseException {

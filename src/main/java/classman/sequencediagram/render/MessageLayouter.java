@@ -44,7 +44,7 @@ final class MessageLayouter {
      * @param toX the x where the arrow ends, the middle of the dot of a lost message */
     MessageLayout layout(MessageModel_V001 message, double fromX, double toX, double top) {
         List<String> lines = linesOf(message);
-        double arrowY = top + Math.max(1, lines.size()) * measurer.lineHeight() + TEXT_ARROW_GAP;
+        double arrowY = arrowY(top, lines.size());
         Point2D.Double start = new Point2D.Double(fromX, arrowY);
         Point2D.Double end = new Point2D.Double(toX, arrowY);
         List<SceneText> texts = textsAt(message, lines, start, end, top);
@@ -74,6 +74,11 @@ final class MessageLayouter {
         Rectangle2D.Double textArea = textAreaOf(texts, (fromX + toX) / 2, top);
         return new MessageLayout(elements, line, marks, arrowY,
             boundsOf(message, texts, textArea, fromX, toX, arrowY), textArea);
+    }
+
+    /** @return the y of an arrow below a text of the given number of lines starting at top; no text takes one line */
+    double arrowY(double top, int lineCount) {
+        return top + Math.max(1, lineCount) * measurer.lineHeight() + TEXT_ARROW_GAP;
     }
 
     private boolean isDashed(MessageKind_V001 kind) {

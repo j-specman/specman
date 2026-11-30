@@ -40,6 +40,11 @@ public class SequenceDiagramModel_V001 {
         return elementsOfType(MessageModel_V001.class);
     }
 
+    /** The destroys in the order of the source; with the messages they make the time, see {@link #elements}. */
+    public List<DestroyModel_V001> destroys() {
+        return elementsOfType(DestroyModel_V001.class);
+    }
+
     /** The notes in the order of the source, which is the order of the stack of the notes without a place. */
     public List<SequenceNoteModel_V001> notes() {
         return elementsOfType(SequenceNoteModel_V001.class);

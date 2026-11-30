@@ -2,6 +2,7 @@ package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
+import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -62,6 +63,8 @@ public class SequenceDiagramSerializer_V001 {
             appendLifeline(out, lifeline);
         } else if (element instanceof MessageModel_V001 message) {
             appendMessage(out, message);
+        } else if (element instanceof DestroyModel_V001 destroy) {
+            appendDestroy(out, destroy);
         } else if (element instanceof SequenceNoteModel_V001 note) {
             appendNote(out, note);
         } else if (element instanceof AnchorLineModel_V001 line) {
@@ -113,6 +116,13 @@ public class SequenceDiagramSerializer_V001 {
         out.append(' ').append(line.startId).append(" -- ").append(line.targetId);
         appendAttachRoute(out, line);
         out.append('\n');
+    }
+
+    private void appendDestroy(StringBuilder out, DestroyModel_V001 destroy) {
+        out.append(INDENT).append("destroy");
+        appendId(out, destroy.id);
+        appendChange(out, destroy.change);
+        out.append(' ').append(destroy.lifelineId).append('\n');
     }
 
     private void appendMessage(StringBuilder out, MessageModel_V001 message) {

@@ -1,5 +1,6 @@
 package classman.sequencediagram.render;
 
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangeColors;
@@ -10,6 +11,7 @@ import classman.common.render.SceneLine;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
+import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import static classman.sequencediagram.render.SequenceDiagramStyle.END_CROSS_HALF;
 import static classman.sequencediagram.render.SequenceDiagramStyle.FIRST_MESSAGE_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.LIFELINE_TAIL;
 import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
@@ -36,6 +39,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_DIST
 public class SequenceDiagramLayouter {
     private final FontLayouters<LifelineHeadLayouter> headLayouters;
     private final LifelineLineLayouter lineLayouter;
+    private final DestroyLayouter destroyLayouter;
     private final MessageLayouter messageLayouter;
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
@@ -57,6 +61,7 @@ public class SequenceDiagramLayouter {
         this.headLayouters = new FontLayouters<>(measurer,
             (headMeasurer, font) -> new LifelineHeadLayouter(headMeasurer, font, palette, stereotypes));
         this.lineLayouter = new LifelineLineLayouter(palette);
+        this.destroyLayouter = new DestroyLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
         this.notePlacer = new NotePlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
@@ -91,7 +96,23 @@ public class SequenceDiagramLayouter {
         Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
         double lowestY = headsBottom;
-        for (MessageModel_V001 message : model.messages()) {
+        for (AbstractElementModel_V001 element : model.elements) {
+            if (element instanceof DestroyModel_V001 destroy) {
+                double y = messageLayouter.arrowY(top, 0);
+                double x = centerOf(destroy.lifelineId, centers);
+                checkOrder(destroy.lifelineId, started, ended);
+                ended.add(destroy.lifelineId);
+                endYs.put(model.lifelineWithId(destroy.lifelineId), y);
+                messageElements.addAll(destroyLayouter.layout(destroy, x, y));
+                covered = BoxGeometry.union(covered, new Rectangle2D.Double(x - END_CROSS_HALF, y - END_CROSS_HALF,
+                    2 * END_CROSS_HALF, 2 * END_CROSS_HALF));
+                lowestY = y;
+                top = y + MESSAGE_GAP;
+                continue;
+            }
+            if (!(element instanceof MessageModel_V001 message)) {
+                continue;
+            }
             checkNoSelfCall(message);
             checkOrder(message, started, ended);
             double fromX = endX(message, message.fromId, centers);
@@ -193,17 +214,22 @@ public class SequenceDiagramLayouter {
                 + " is constructed by a create, but an earlier message touches it");
         }
         for (String lifelineId : new String[] {message.fromId, message.toId}) {
-            if (lifelineId != null && ended.contains(lifelineId)) {
-                throw new IllegalArgumentException("The lifeline " + lifelineId
-                    + " is destroyed by a delete, but a later message touches it");
-            }
             if (lifelineId != null) {
-                started.add(lifelineId);
+                checkOrder(lifelineId, started, ended);
             }
         }
         if (message.kind == MessageKind_V001.DELETE) {
             ended.add(message.toId);
         }
+    }
+
+    /** A lifeline can't be touched after it has ended. */
+    private void checkOrder(String lifelineId, Set<String> started, Set<String> ended) {
+        if (ended.contains(lifelineId)) {
+            throw new IllegalArgumentException("The lifeline " + lifelineId
+                + " is destroyed by a delete or destroy, but a later event touches it");
+        }
+        started.add(lifelineId);
     }
 
     /** The x where a create ends: the side of the head of the lifeline which faces the lifeline it starts at. */

@@ -6,6 +6,7 @@ import classman.common.model.v001.change.ChangeResolution_V001;
 import classman.common.model.v001.change.TextSlotResolver_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -17,7 +18,7 @@ import java.util.Set;
  * Accepts or rejects the change marks of one change set in a whole sequence diagram, see change(...) and was(...) in the
  * grammar. The model is changed in place. Marks of other change sets stay as they are.
  * <p>
- * A message goes along with a lifeline which goes: a message can't stay without the lifeline it starts or ends at. An
+ * A message or a destroy goes along with a lifeline which goes: it can't stay without the lifeline it starts or ends at. An
  * anchor line goes along with a note, lifeline or message which goes, for the same reason.
  */
 public class SequenceChangeResolver_V001 {
@@ -90,13 +91,19 @@ public class SequenceChangeResolver_V001 {
         for (AbstractElementModel_V001 element : model.elements) {
             if (element.id != null && !(element instanceof AnchorLineModel_V001)
                 && (resolution.removesElement(element.change, changeSet)
-                    || element instanceof MessageModel_V001 message && endsAtOneOf(message, vanishingLifelineIds))) {
+                    || hangsOnOneOf(element, vanishingLifelineIds))) {
                 vanishingIds.add(element.id);
             }
         }
         model.elements.removeIf(element -> resolution.removesElement(element.change, changeSet)
-            || element instanceof MessageModel_V001 message && endsAtOneOf(message, vanishingLifelineIds)
+            || hangsOnOneOf(element, vanishingLifelineIds)
             || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(vanishingIds));
+    }
+
+    /** A message or a destroy can't stay without its lifeline. */
+    private boolean hangsOnOneOf(AbstractElementModel_V001 element, Set<String> lifelineIds) {
+        return element instanceof MessageModel_V001 message && endsAtOneOf(message, lifelineIds)
+            || element instanceof DestroyModel_V001 destroy && lifelineIds.contains(destroy.lifelineId);
     }
 
     private boolean endsAtOneOf(MessageModel_V001 message, Set<String> lifelineIds) {

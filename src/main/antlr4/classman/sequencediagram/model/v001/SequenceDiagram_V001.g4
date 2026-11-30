@@ -21,6 +21,7 @@ grammar SequenceDiagram_V001;
 //   async (aaaaaaa3) 22222222 -> 33333333 "notify"
 //   return 22222222 -> 11111111 "balance ok"
 //   message 22222222 -> lost "timeout"
+//   destroy (ddddddd1) 33333333
 //   async (aaaaaaa4) 22222222 -> 11111111 "notify" at(70%, -14)
 //   async found at(320) -> 33333333 "alarm"
 //   note (bbbbbbb1) at(300, 90) width=140 "Check the balance"
@@ -42,6 +43,9 @@ grammar SequenceDiagram_V001;
 //   * delete (a3) 11111111 -> 44444444 destroys the lifeline at its end: a solid line with a filled arrowhead which ends in
 //     an X on the lifeline, and the lifeline ends there. It can't be lost or found. A lifeline is the target of at most
 //     one delete, and the delete must be the last message which touches the lifeline, else the layouter reports an error.
+//   * destroy (d1) 44444444 is the other way to end a lifeline, without an arrow: an X on the lifeline in a row of the time
+//     of its own, as high as a message without text. It can have an ID and a change mark like a message. The same rule: at
+//     most one delete or destroy per lifeline, and it must be the last event on it.
 //   * The text of a message stands centered above its arrow. A text which the user has moved has a place behind it (and
 //     behind its change mark) at(40%, -12): the percent of the length of the arrow from its start and the distance from
 //     the line, positive to the left of it seen from the start to the end. Beyond the ends of the arrow it is
@@ -111,6 +115,7 @@ diagramName
 element
     : lifeline
     | message
+    | destroy
     | note
     | anchorLine
     ;
@@ -197,6 +202,14 @@ lostEnd
 
 foundEnd
     : FOUND position?
+    ;
+
+// ------------------------------------------------------------ destroy
+
+// The end of a lifeline which no message causes: an X on the lifeline in a row of the time of its own, like a message
+// without text.
+destroy
+    : DESTROY ELEMENT_ID? changeMark? HEX_ID
     ;
 
 // ------------------------------------------------------------ notes
@@ -293,7 +306,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -309,6 +322,7 @@ ASYNC        : 'async' ;
 RETURN       : 'return' ;
 CREATE       : 'create' ;
 DELETE       : 'delete' ;
+DESTROY      : 'destroy' ;
 LOST         : 'lost' ;
 FOUND        : 'found' ;
 NOTE      : 'note' ;
