@@ -593,8 +593,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       return;
     }
     LifelineArea hit = layout.areaAt(at, tolerance);
-    if (hit != null && armedMessageKind != null) {
-      drawing = new MessageDrawing(armedMessageKind, hit, at, tolerance);
+    if (hit != null && armedMessageKind != null && !model.isEnded(hit.lifeline.id)) {
+      drawing = new MessageDrawing(model, armedMessageKind, hit, at, tolerance);
     }
   }
 

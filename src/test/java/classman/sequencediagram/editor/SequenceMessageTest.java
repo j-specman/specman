@@ -40,9 +40,7 @@ class SequenceMessageTest {
   /** Arms the tool for the kind, and draws from one point to the other. */
   private static void draw(SequenceDiagramEditing editing, MessageKind_V001 kind, Point2D from, Point2D to) {
     editing.toggleMessageTool(kind);
-    editing.startDrawing(from, 4);
-    editing.dragTo(to);
-    editing.endDrag();
+    drag(editing, from, to);
   }
 
   /** While the message is drawn, the canvas gets its line and a frame around the lifeline it would end at. */
@@ -231,6 +229,37 @@ class SequenceMessageTest {
     editing.redo();
 
     assertEquals(withMessage, editing.source());
+  }
+
+  /** A lifeline which a delete has destroyed takes no message, neither at its start nor at its end. */
+  @Test
+  void noMessageAtDeletedLifeline() throws SequenceDiagramParseException {
+    assertNoMessageAtLifelineB("  delete 11111111 -> 22222222\n}");
+  }
+
+  /** A lifeline which a destroy has ended takes no message, neither at its start nor at its end. */
+  @Test
+  void noMessageAtDestroyedLifeline() throws SequenceDiagramParseException {
+    assertNoMessageAtLifelineB("  destroy 22222222\n}");
+  }
+
+  private static void assertNoMessageAtLifelineB(String ending) throws SequenceDiagramParseException {
+    String source = THREE_LIFELINES.substring(0, THREE_LIFELINES.length() - 1) + ending;
+    SequenceDiagramEditing endedAtB = new SequenceDiagramEditing(source, new RecordingSequenceEditorHost(source));
+
+    endedAtB.toggleMessageTool(MessageKind_V001.MESSAGE);
+    drag(endedAtB, ON_A, ON_B);
+    assertFalse(endedAtB.hasPendingMessage());
+
+    drag(endedAtB, ON_B, ON_A);
+    assertFalse(endedAtB.hasPendingMessage());
+    assertEquals(source, endedAtB.source());
+  }
+
+  private static void drag(SequenceDiagramEditing editing, Point2D from, Point2D to) {
+    editing.startDrawing(from, 4);
+    editing.dragTo(to);
+    editing.endDrag();
   }
 
   /** Arming the same tool a second time puts it away. */

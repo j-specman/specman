@@ -45,6 +45,24 @@ public class SequenceDiagramModel_V001 {
         return elementsOfType(DestroyModel_V001.class);
     }
 
+    /** @return true if a delete targets the lifeline or a destroy names it: no later event may touch it */
+    public boolean isEnded(String lifelineId) {
+        if (lifelineId == null) {
+            return false;
+        }
+        for (MessageModel_V001 message : messages()) {
+            if (message.kind == MessageKind_V001.DELETE && lifelineId.equals(message.toId)) {
+                return true;
+            }
+        }
+        for (DestroyModel_V001 destroy : destroys()) {
+            if (lifelineId.equals(destroy.lifelineId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** The notes in the order of the source, which is the order of the stack of the notes without a place. */
     public List<SequenceNoteModel_V001> notes() {
         return elementsOfType(SequenceNoteModel_V001.class);

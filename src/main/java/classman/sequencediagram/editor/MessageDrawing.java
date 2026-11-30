@@ -2,6 +2,7 @@ package classman.sequencediagram.editor;
 
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
+import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
@@ -13,6 +14,7 @@ import java.util.List;
 /** The drawing of a message from one lifeline to another with the mouse: where it started, where the mouse is, and
  * which other lifeline it would end at. */
 class MessageDrawing implements ConnectionDrawing {
+  private final SequenceDiagramModel_V001 model;
   private final MessageKind_V001 kind;
   private final LifelineArea from;
   private final Point2D pressedAt;
@@ -20,8 +22,11 @@ class MessageDrawing implements ConnectionDrawing {
   private Point2D at;
   private LifelineArea target;
 
-  /** @param tolerance how far from the line of a lifeline the mouse may be to be at it */
-  MessageDrawing(MessageKind_V001 kind, LifelineArea from, Point2D pressedAt, double tolerance) {
+  /** @param model the diagram, which tells the lifelines that have ended and take no more messages
+   * @param tolerance how far from the line of a lifeline the mouse may be to be at it */
+  MessageDrawing(SequenceDiagramModel_V001 model, MessageKind_V001 kind, LifelineArea from, Point2D pressedAt,
+                 double tolerance) {
+    this.model = model;
     this.kind = kind;
     this.from = from;
     this.pressedAt = pressedAt;
@@ -34,14 +39,15 @@ class MessageDrawing implements ConnectionDrawing {
   LifelineModel_V001 from() { return from.lifeline; }
 
   /** @return the lifeline the message would end at, null if the mouse is at none, or at the one it started at: a message
-   * from a lifeline to itself isn't supported yet */
+   * from a lifeline to itself isn't supported yet, or at one which has ended */
   LifelineModel_V001 target() { return target != null ? target.lifeline : null; }
 
   @Override
   public void to(Point2D point, SequenceDiagramLayout layout) {
     at = point;
     LifelineArea hit = layout.areaAt(point, tolerance);
-    target = hit != null && hit.lifeline != from.lifeline ? hit : null;
+    boolean isTarget = hit != null && hit.lifeline != from.lifeline && !model.isEnded(hit.lifeline.id);
+    target = isTarget ? hit : null;
   }
 
   /** @return the line from the lifeline the message starts at to the mouse */
