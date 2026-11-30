@@ -27,7 +27,10 @@ grammar SequenceDiagram_V001;
 //   * The order of the messages and returns in the source is the time, from top to bottom.
 //   * An actor is a lifeline which is drawn as a figure with its texts below it, instead of a box. It has the same
 //     parts as a lifeline and is spelled the same, only with the keyword actor.
-//   * A stereotype <<Name>> stands behind the width and before the type, as a row above the name. <<:name>> refers to a
+//   * A lifeline has the same style(...) as a note, behind width= and before the stereotype:
+//     lifeline Portal style(fill="#e8f0ff", linecolor="#003399") <<Service>> : Store. Its parts are the fill of the head,
+//     the color of the text, the color of the lines of the head and of the dashed line, the font and the font size.
+//   * A stereotype <<Name>> stands behind the style and before the type, as a row above the name. <<:name>> refers to a
 //     configuration of the host application (label, icon, colors), a text without the colon is free text. Same rules
 //     as in ClassDiagram_V001.g4.
 //   * Tagged values {KEY=value, ...} come last, behind the type, and are shown as one row {KEY=value} each below the
@@ -90,11 +93,12 @@ element
 
 // ------------------------------------------------------------ lifelines
 
-// Fixed order. The stereotype is optional, like in a class head: its change mark, its ID and the mark of the stereotype
+// Fixed order. The style is optional, like the one of a note. The stereotype is optional, like in a class head: its change mark, its ID and the mark of the stereotype
 // as a whole come behind its text. The type is optional, its change mark and the reference to a class come behind its text.
 // The tagged values come last, as in ClassDiagram_V001.g4.
 lifeline
     : kind=(LIFELINE | ACTOR) name nameChange=textChange? lifelineId=ELEMENT_ID? lifelineMark=changeMark? position? widthSpec?
+      styleSpec?
       (STEREOTYPE stereotypeChange=textChange? stereotypeId=ELEMENT_ID? stereotypeMark=changeMark?)?
       lifelineType? taggedValues?
     ;
@@ -127,7 +131,7 @@ widthSpec
     : WIDTH EQUALS NUMBER
     ;
 
-// The look of a note. A color is a string "#rrggbb" or "#rrggbbaa", the font a word, the font size a number, which the
+// The look of a lifeline or note. A color is a string "#rrggbb" or "#rrggbbaa", the font a word, the font size a number, which the
 // parser checks. Each entry may stand once.
 styleSpec
     : STYLE LPAREN styleEntry (COMMA styleEntry)* RPAREN

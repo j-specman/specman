@@ -4,6 +4,7 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
+import classman.common.render.FontLayouters;
 import classman.common.render.Scene;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.TextFont;
@@ -28,7 +29,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
  * with its text above it. The notes stand where their position says or in a column right of everything else.
  */
 public class SequenceDiagramLayouter {
-    private final LifelineHeadLayouter headLayouter;
+    private final FontLayouters<LifelineHeadLayouter> headLayouters;
     private final LifelineLineLayouter lineLayouter;
     private final MessageLayouter messageLayouter;
     private final NotePlacer notePlacer;
@@ -48,7 +49,8 @@ public class SequenceDiagramLayouter {
     public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes) {
         TextMeasurer fontMeasurer = measurer.forFont(TextFont.DEFAULT);
         ChangePalette palette = new ChangePalette(changeColors);
-        this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT, palette, stereotypes);
+        this.headLayouters = new FontLayouters<>(measurer,
+            (headMeasurer, font) -> new LifelineHeadLayouter(headMeasurer, font, palette, stereotypes));
         this.lineLayouter = new LifelineLineLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
         this.notePlacer = new NotePlacer(measurer, palette);
@@ -67,7 +69,7 @@ public class SequenceDiagramLayouter {
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
         Map<LifelineModel_V001, LifelineHeadLayout> heads = new LinkedHashMap<>();
         for (LifelineModel_V001 lifeline : model.lifelines()) {
-            heads.put(lifeline, headLayouter.layout(lifeline));
+            heads.put(lifeline, headLayouters.of(lifeline.style).layout(lifeline));
         }
         Map<LifelineModel_V001, Double> lefts = placer.leftsOf(heads);
         Map<String, Double> centers = centersById(heads, lefts);

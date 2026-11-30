@@ -52,7 +52,8 @@ import static classman.common.model.v001.io.SourceText_V001.unquote;
 /** Reads the text of a sequence diagram, see SequenceDiagram_V001.g4, into the model. */
 public class SequenceDiagramParser_V001 {
     private final SequenceStyleReader_V001 noteStyleReader = new SequenceStyleReader_V001("note", StyleProperty_V001.ALL);
-
+    private final SequenceStyleReader_V001 lifelineStyleReader =
+        new SequenceStyleReader_V001("lifeline", StyleProperty_V001.ALL);
 
     /** @throws SequenceDiagramParseException if the content has a syntax error. */
     public SequenceDiagramModel_V001 parse(String content) throws SequenceDiagramParseException {
@@ -108,7 +109,8 @@ public class SequenceDiagramParser_V001 {
         if (ctx.widthSpec() != null) {
             model.width = Integer.valueOf(ctx.widthSpec().NUMBER().getText());
         }
-        model.stereotype = stereotype(ctx.STEREOTYPE());
+        model.style = lifelineStyleReader.read(ctx.styleSpec());
+        model.stereotype =stereotype(ctx.STEREOTYPE());
         model.stereotypeChange = textChange(ctx.stereotypeChange);
         model.stereotypeId = idText(ctx.stereotypeId);
         model.stereotypeElementChange = change(ctx.stereotypeMark);

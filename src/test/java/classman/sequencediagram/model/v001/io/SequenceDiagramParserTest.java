@@ -160,6 +160,32 @@ class SequenceDiagramParserTest {
     assertTrue(e.getMessage().contains(message), e.getMessage());
   }
 
+  /** A lifeline and an actor have a style behind their width and before the stereotype; without one it is standard. */
+  @Test
+  void lifelineStyle() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {"
+      + " lifeline A (11111111) at(40) width=120 style(fill=\"#E8F0FF\", font=Roboto, fontsize=14) <<Service>> : T\n"
+      + " actor B style(linecolor=\"#003399\")\n lifeline C }");
+
+    LifelineModel_V001 styled = diagram.lifelines().get(0);
+    assertEquals("#e8f0ff", styled.style.fill);
+    assertEquals(FontFamily_V001.ROBOTO, styled.style.font);
+    assertEquals(Integer.valueOf(14), styled.style.fontSize);
+    assertEquals("Service", styled.stereotype);
+    assertEquals("T", styled.type);
+    assertEquals("#003399", diagram.lifelines().get(1).style.lineColor);
+    assertNull(diagram.lifelines().get(2).style.fill);
+  }
+
+  /** A mistake in the style of a lifeline is reported as such, with the word lifeline. */
+  @Test
+  void lifelineStyleMistake() {
+    SequenceDiagramParseException e = assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A style(font=Comic) }"));
+
+    assertTrue(e.getMessage().contains("The font of a lifeline must be one of"), e.getMessage());
+  }
+
   /** The words of a style are usable as a type and in tagged values, and as the name of a lifeline when quoted. */
   @Test
   void styleWordsAsNames() throws Exception {

@@ -129,6 +129,20 @@ class SequenceDiagramRoundTripTest {
     assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
   }
 
+  /** A lifeline keeps its style, written between the width and the stereotype. */
+  @Test
+  void lifelineStyleKept() throws Exception {
+    String source = "sequencediagram { actor B (22222222) style(linecolor=\"#003399\") "
+      + "lifeline A (11111111) at(40) width=120 style(fontsize=14, fill=\"#E8F0FF\") <<Service>> : T {K=v} }";
+    String written = roundTrip(source);
+
+    assertTrue(written.contains("    actor B (22222222) style(linecolor=\"#003399\")\n"), written);
+    assertTrue(written.contains("    lifeline A (11111111) at(40) width=120 style(fill=\"#e8f0ff\", fontsize=14) "
+      + "<<Service>> : T {K=v}\n"), written);
+    assertEquals(written, roundTrip(written));
+    assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
+  }
+
   /** A lifeline named like the keyword note is quoted, a type of that name isn't. */
   @Test
   void noteAsName() throws Exception {

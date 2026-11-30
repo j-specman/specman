@@ -1,0 +1,113 @@
+package classman.sequencediagram.render;
+
+import classman.common.model.v001.FontFamily_V001;
+import classman.common.render.ChangeColors;
+import classman.common.render.FixedTextMeasurer;
+import classman.common.render.ScenePolygon;
+import classman.common.render.ScenePolyline;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.StereotypeLook;
+import classman.common.render.TextFont;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The style of a lifeline: colors and font of its head, the color of its dashed line. */
+class SequenceLifelineStyleLayoutTest {
+  private static final Map<String, StereotypeLook> LOOKS = Map.of(
+    "red", new StereotypeLook("Red", null).withColors("#ff0000", "#00ff00", "#0000ff"));
+
+  private final SequenceDiagramParser_V001 parser = new SequenceDiagramParser_V001();
+  private final SequenceDiagramLayouter layouter =
+    new SequenceDiagramLayouter(new FixedTextMeasurer(), ChangeColors.NONE, LOOKS::get);
+
+  private SequenceDiagramLayout layout(String lifelines) throws SequenceDiagramParseException {
+    return layouter.laidOut(parser.parse("sequencediagram {\n" + lifelines + "\n}"));
+  }
+
+  private static <T> List<T> all(SequenceDiagramLayout layout, Class<T> type) {
+    return layout.scene.elements.stream().filter(type::isInstance).map(type::cast).toList();
+  }
+
+  private static SceneText textNamed(SequenceDiagramLayout layout, String text) {
+    return all(layout, SceneText.class).stream().filter(t -> t.text.equals(text)).findFirst().orElseThrow();
+  }
+
+  private static SceneLine dashedLine(SequenceDiagramLayout layout) {
+    return all(layout, SceneLine.class).stream().filter(line -> line.dashed).findFirst().orElseThrow();
+  }
+
+  /** The style reaches the box, the texts, the font and the dashed line below the head. */
+  @Test
+  void styleReachesTheScene() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout("lifeline Portal at(100) style(fill=\"#336699\", textcolor=\"#102030\", "
+      + "linecolor=\"#cc0000\", font=CourierPrime, fontsize=16) : Store");
+
+    SceneRectangle box = all(layout, SceneRectangle.class).get(0);
+    assertEquals("#336699", box.fill);
+    assertEquals("#cc0000", box.stroke);
+    SceneText name = textNamed(layout, "Portal");
+    assertEquals("#102030", name.fill);
+    assertEquals(new TextFont(FontFamily_V001.COURIER, 16), name.font);
+    assertEquals("#102030", textNamed(layout, "Store").fill);
+    assertEquals("#cc0000", dashedLine(layout).stroke);
+  }
+
+  /** The style colors the figure of an actor: the fill its head, the line color all its lines. */
+  @Test
+  void styleReachesTheFigure() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout("actor Clerk at(100) style(fill=\"#336699\", linecolor=\"#cc0000\")");
+
+    ScenePolygon head = all(layout, ScenePolygon.class).get(0);
+    assertEquals("#336699", head.fill);
+    assertEquals("#cc0000", head.stroke);
+    assertEquals("#cc0000", all(layout, ScenePolyline.class).get(0).stroke);
+  }
+
+  /** What the style says wins over the configuration of the stereotype, the configuration fills in the rest. */
+  @Test
+  void styleWinsOverConfiguration() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout("lifeline Portal at(100) style(fill=\"#336699\") <<:red>>");
+
+    SceneRectangle box = all(layout, SceneRectangle.class).get(0);
+    assertEquals("#336699", box.fill);
+    assertEquals("#00ff00", box.stroke, "border of the configuration");
+    assertEquals("#0000ff", textNamed(layout, "Portal").fill, "text color of the configuration");
+  }
+
+  /** Without a style the dashed line keeps its color, also if the configuration has a border color. */
+  @Test
+  void configurationDoesNotColorTheDashedLine() throws SequenceDiagramParseException {
+    assertEquals(dashedLine(layout("lifeline A")).stroke, dashedLine(layout("lifeline A <<:red>>")).stroke);
+  }
+
+  /** A removed lifeline shows its colors veiled. */
+  @Test
+  void removedLifelineIsVeiled() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout("lifeline Portal (11111111) change(removed, yellow) "
+      + "style(fill=\"#336699\", linecolor=\"#cc0000\")");
+
+    SceneRectangle box = all(layout, SceneRectangle.class).stream().filter(r -> r.fill != null).findFirst().orElseThrow();
+    assertNotEquals("#336699", box.fill);
+    assertNotEquals("#cc0000", box.stroke);
+    assertNotEquals("#cc0000", dashedLine(layout).stroke);
+  }
+
+  /** A larger font makes the head larger and each head is measured in its own font. */
+  @Test
+  void fontSizeChangesTheHead() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout("lifeline A at(100)\nlifeline B at(400) style(fontsize=20)");
+
+    assertTrue(layout.lifelineAreas.get(1).head.getHeight() > layout.lifelineAreas.get(0).head.getHeight());
+    assertTrue(layout.lifelineAreas.get(1).head.getWidth() >= layout.lifelineAreas.get(0).head.getWidth());
+  }
+}

@@ -79,6 +79,7 @@ public class SequenceDiagramSerializer_V001 {
             out.append(" at(").append(lifeline.x).append(')');
         }
         appendWidth(out, lifeline.width);
+        appendStyle(out, lifeline.style);
         appendStereotype(out, lifeline.stereotype, lifeline.stereotypeChange, lifeline.stereotypeId,
             lifeline.stereotypeElementChange);
         if (lifeline.type != null) {

@@ -1,15 +1,17 @@
 package classman.sequencediagram.model.v001;
 
-import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /** Model of a lifeline: the box at the top with the vertical line below it, for a participant of the sequence. */
-public class LifelineModel_V001 extends AbstractElementModel_V001 {
+public class LifelineModel_V001 extends AbstractDiagramElementModel_V001 {
     public LifelineKind_V001 kind = LifelineKind_V001.LIFELINE;
     public String name;
     /** Null if no change set changed the name. */
@@ -39,5 +41,10 @@ public class LifelineModel_V001 extends AbstractElementModel_V001 {
 
     public LifelineModel_V001(String name) {
         this.name = name;
+    }
+
+    @Override
+    public Set<StyleProperty_V001> styleProperties() {
+        return StyleProperty_V001.ALL;
     }
 }

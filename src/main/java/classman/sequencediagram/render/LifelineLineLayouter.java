@@ -4,6 +4,7 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.ChangePalette;
 import classman.common.render.LineMarks;
 import classman.common.render.SceneLine;
+import classman.common.render.StyleColors;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 
 import java.awt.geom.Point2D;
@@ -14,7 +15,8 @@ import static classman.common.render.DiagramStyle.STROKE;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 import static classman.common.render.DiagramStyle.VEILED_LINE;
 
-/** Lays out the dashed line below the head of a lifeline. An added or removed lifeline has a thick colored line under it. */
+/** Lays out the dashed line below the head of a lifeline, in the line color of its style. An added or removed lifeline
+ * has a thick colored line under it. */
 final class LifelineLineLayouter {
     private final ChangePalette palette;
 
@@ -29,7 +31,8 @@ final class LifelineLineLayouter {
                 List.of(new Point2D.Double(center, top), new Point2D.Double(center, bottom)),
                 palette.strong(lifeline.change.changeSet)));
         }
-        elements.add(new SceneLine(center, top, center, bottom, true, lifeline.isRemoved() ? VEILED_LINE : STROKE,
+        elements.add(new SceneLine(center, top, center, bottom, true,
+            new StyleColors(null, lifeline.style.lineColor, null, null, STROKE, VEILED_LINE).line(lifeline.isRemoved()),
             STROKE_WIDTH));
         return elements;
     }
