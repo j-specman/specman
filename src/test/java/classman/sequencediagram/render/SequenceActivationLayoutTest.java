@@ -71,6 +71,63 @@ class SequenceActivationLayoutTest {
     assertEquals(outer.bar.x, next.bar.x, 0.001);
   }
 
+  /** The call ends at the border of the bar which faces its start, and the return starts there. */
+  @Test
+  void arrowsMeetTheBar() throws Exception {
+    SequenceDiagramLayout layout = laidOut(TWO_LIFELINES + CALL_AND_RETURN
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa2");
+
+    ActivationArea area = layout.activationAreas.get(0);
+    assertEquals(layout.lifelineAreas.get(0).centerX(), layout.messageAreas.get(0).fromX, 0.001);
+    assertEquals(area.bar.x, layout.messageAreas.get(0).toX, 0.001);
+    assertEquals(area.bar.x, layout.messageAreas.get(0).line.x2, 0.001);
+    assertEquals(area.bar.x, layout.messageAreas.get(1).fromX, 0.001);
+  }
+
+  /** An arrow meets the bar which its message starts or ends, also the shifted one of a nested pair, which it reaches
+   * across the bar below. */
+  @Test
+  void arrowsMeetTheirOwnNestedBar() throws Exception {
+    SequenceDiagramLayout layout = laidOut(TWO_LIFELINES
+        + "message (aaaaaaa1) 11111111 -> 22222222\nmessage (aaaaaaa2) 11111111 -> 22222222\n"
+        + "return (aaaaaaa3) 22222222 -> 11111111\nreturn (aaaaaaa4) 22222222 -> 11111111\n"
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa4\nactivation 22222222 from aaaaaaa2 to aaaaaaa3");
+
+    ActivationArea outer = layout.activationAreas.get(0);
+    ActivationArea inner = layout.activationAreas.get(1);
+    assertEquals(outer.bar.x, layout.messageAreas.get(0).toX, 0.001);
+    assertEquals(inner.bar.x, layout.messageAreas.get(1).toX, 0.001);
+    assertEquals(inner.bar.x, layout.messageAreas.get(2).fromX, 0.001);
+    assertEquals(outer.bar.x, layout.messageAreas.get(3).fromX, 0.001);
+  }
+
+  /** A message which neither starts nor ends a bar meets the innermost bar which is there. */
+  @Test
+  void arrowInsideNestedBars() throws Exception {
+    SequenceDiagramLayout layout = laidOut(TWO_LIFELINES
+        + "message (aaaaaaa1) 11111111 -> 22222222\nmessage (aaaaaaa2) 11111111 -> 22222222\n"
+        + "message 11111111 -> 22222222\n"
+        + "return (aaaaaaa3) 22222222 -> 11111111\nreturn (aaaaaaa4) 22222222 -> 11111111\n"
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa4\nactivation 22222222 from aaaaaaa2 to aaaaaaa3");
+
+    assertEquals(layout.activationAreas.get(1).bar.x, layout.messageAreas.get(2).toX, 0.001);
+  }
+
+  /** From the right, an arrow meets the right border of its bar. */
+  @Test
+  void arrowsFromTheRightMeetTheShiftedBar() throws Exception {
+    SequenceDiagramLayout layout = laidOut(TWO_LIFELINES + "lifeline C (33333333)\n"
+        + "message (aaaaaaa1) 11111111 -> 22222222\nmessage (aaaaaaa2) 33333333 -> 22222222\n"
+        + "return (aaaaaaa3) 22222222 -> 33333333\nreturn (aaaaaaa4) 22222222 -> 11111111\n"
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa4\nactivation 22222222 from aaaaaaa2 to aaaaaaa3");
+
+    ActivationArea outer = layout.activationAreas.get(0);
+    ActivationArea inner = layout.activationAreas.get(1);
+    assertEquals(outer.bar.x, layout.messageAreas.get(0).toX, 0.001);
+    assertEquals(inner.bar.getMaxX(), layout.messageAreas.get(1).toX, 0.001);
+    assertEquals(inner.bar.getMaxX(), layout.messageAreas.get(2).fromX, 0.001);
+  }
+
   /** The references of an activation must lead to the lifeline and to messages which touch it, in the right order. */
   @Test
   void referencesWhichDontFit() {

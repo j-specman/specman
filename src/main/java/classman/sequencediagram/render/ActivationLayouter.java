@@ -51,6 +51,41 @@ final class ActivationLayouter {
         return areas;
     }
 
+    /** @param bars the bars of the diagram
+     * @param messageId the ID of the message, null if it has none
+     * @param lifelineId the lifeline the end is at, null for the dot of a lost or found message
+     * @param y the y of the arrow
+     * @param middleX the x of the middle of the end
+     * @param otherX the x of the other end of the arrow
+     * @return the x where the end of the arrow stands: the middle, or the border of a bar which faces the other end.
+     * That is the bar which the message starts or ends, of several the innermost one, else the innermost bar which is
+     * there at the y of the arrow. The arrow may cross bars of lower levels to reach it. */
+    static double arrowEndX(List<ActivationArea> bars, String messageId, String lifelineId, double y, double middleX,
+                            double otherX) {
+        ActivationArea own = null;
+        ActivationArea covering = null;
+        for (ActivationArea area : bars) {
+            if (!area.activation.lifelineId.equals(lifelineId)) {
+                continue;
+            }
+            if (messageId != null && (messageId.equals(area.activation.fromId) || messageId.equals(area.activation.toId))) {
+                own = innermost(own, area);
+            }
+            if (y >= area.bar.y && y <= area.bar.getMaxY()) {
+                covering = innermost(covering, area);
+            }
+        }
+        ActivationArea meeting = own != null ? own : covering;
+        if (meeting == null) {
+            return middleX;
+        }
+        return otherX < middleX ? meeting.bar.x : meeting.bar.getMaxX();
+    }
+
+    private static ActivationArea innermost(ActivationArea known, ActivationArea other) {
+        return known == null || other.level > known.level ? other : known;
+    }
+
     List<AbstractSceneElement> layout(ActivationArea area) {
         Rectangle2D.Double bar = area.bar;
         boolean isRemoved = area.activation.isRemoved();

@@ -81,6 +81,16 @@ public class SequenceDiagramLayouter {
      * message has, to a message which doesn't touch its lifeline, or ends before it starts, or an
      * anchor line starts at an ID which no note has or leads to an ID which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
+        SequenceDiagramLayout withoutBars = laidOut(model, List.of());
+        if (withoutBars.activationAreas.isEmpty()) {
+            return withoutBars;
+        }
+        return laidOut(model, withoutBars.activationAreas);
+    }
+
+    /** @param bars the bars of the activations, where the arrows which touch them end. The rows don't depend on where
+     * the arrows end, so the bars of a layout without bars are the bars of the one with them. */
+    private SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model, List<ActivationArea> bars) {
         Map<LifelineModel_V001, LifelineHeadLayout> heads = new LinkedHashMap<>();
         for (LifelineModel_V001 lifeline : model.lifelines()) {
             heads.put(lifeline, headLayouters.of(lifeline.style).layout(lifeline));
@@ -126,15 +136,26 @@ public class SequenceDiagramLayouter {
                 : endX(message, message.toId, centers);
             MessageLayout layout = messageLayouter.layout(message, fromX, toX, top);
             double messageBottom = layout.arrowY;
+            double messageTop = top;
             if (message.kind == MessageKind_V001.CREATE) {
                 LifelineModel_V001 constructed = model.lifelineWithId(message.toId);
                 LifelineHeadLayout head = heads.get(constructed);
                 double shift = Math.max(0, top + head.constructionY - layout.arrowY);
-                layout = shift > 0 ? messageLayouter.layout(message, fromX, toX, top + shift) : layout;
+                messageTop = top + shift;
+                layout = shift > 0 ? messageLayouter.layout(message, fromX, toX, messageTop) : layout;
                 double headTop = layout.arrowY - head.constructionY;
                 headTops.put(constructed, headTop);
                 covered = BoxGeometry.union(covered, head.coveredAt(lefts.get(constructed), headTop));
                 messageBottom = headTop + head.height;
+            }
+            boolean endsAtMiddle = message.kind == MessageKind_V001.CREATE || message.kind == MessageKind_V001.DELETE;
+            double barFromX = ActivationLayouter.arrowEndX(bars, message.id, message.fromId, layout.arrowY, fromX, toX);
+            double barToX = endsAtMiddle ? toX
+                : ActivationLayouter.arrowEndX(bars, message.id, message.toId, layout.arrowY, toX, fromX);
+            if (barFromX != fromX || barToX != toX) {
+                fromX = barFromX;
+                toX = barToX;
+                layout = messageLayouter.layout(message, fromX, toX, messageTop);
             }
             if (message.kind == MessageKind_V001.DELETE) {
                 endYs.put(model.lifelineWithId(message.toId), layout.arrowY);
