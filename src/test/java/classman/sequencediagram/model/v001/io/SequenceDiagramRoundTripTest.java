@@ -116,6 +116,19 @@ class SequenceDiagramRoundTripTest {
     assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
   }
 
+  /** A note keeps its style, written in the canonical order of the parts, behind the width. */
+  @Test
+  void noteStyleKept() throws Exception {
+    String source = "sequencediagram { note width=140 style(fontsize=14, font=Roboto, linecolor=\"#CC0000\", "
+      + "textcolor=\"#112233\", fill=\"#ffee00\") \"styled\" note \"plain\" }";
+    String written = roundTrip(source);
+
+    assertTrue(written.contains("    note width=140 style(fill=\"#ffee00\", textcolor=\"#112233\", "
+      + "linecolor=\"#cc0000\", font=Roboto, fontsize=14) \"styled\"\n    note \"plain\"\n"), written);
+    assertEquals(written, roundTrip(written));
+    assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
+  }
+
   /** A lifeline named like the keyword note is quoted, a type of that name isn't. */
   @Test
   void noteAsName() throws Exception {

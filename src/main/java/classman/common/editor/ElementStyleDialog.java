@@ -1,17 +1,10 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
-import classman.common.editor.StylePreview;
-import classman.common.editor.StandardColors;
-import classman.common.editor.EditorTexts;
-import classman.common.model.v001.AbstractDiagramElementModel_V001;
-import classman.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.FontFamily_V001;
-import classman.classdiagram.model.v001.NoteModel_V001;
 import classman.common.model.v001.StyleProperty_V001;
+import classman.common.render.ChangePalette;
 import classman.common.render.DiagramFonts;
-import classman.classdiagram.render.DiagramRenderer;
 import classman.common.render.Scene;
 import classman.common.render.TextFont;
 import com.jgoodies.forms.factories.CC;
@@ -27,27 +20,25 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
-import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.awt.Color;
-import java.awt.Component;
 import java.awt.Window;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
-/** The dialog in which the user chooses the look of a class, note or relation: colors, font and font size, as far as
- * the element has them. A preview shows the element in the style, and next to it the user can switch to each change
+/** The dialog in which the user chooses the look of an element of a diagram: colors, font and font size, as far as the
+ * element has them. A preview shows the element in the style, and next to it the user can switch to each change
  * set, to see whether the colors go with the colors of the change marks. The dialog works on a copy of the style.
- * What the preview shows is the business of the subclass for the kind of element. */
-abstract class ElementStyleDialog extends JDialog {
+ * What the preview shows is the business of the form of the diagram, which gives the dialog the function for it. */
+public class ElementStyleDialog extends JDialog {
   private static final int PREVIEW_FONT_SIZE = 14;
 
-  /** Lays out the preview and knows the colors of the change sets. */
-  protected final DiagramRenderer renderer;
+  private final ChangePalette palette;
   private final EditorTexts texts;
   private final ElementStyleModel_V001 style;
   private final Set<StyleProperty_V001> properties;
@@ -63,19 +54,23 @@ abstract class ElementStyleDialog extends JDialog {
   private String shownChangeSet;
 
   /** @param start the style of the element, which the dialog doesn't change
+   * @param palette the colors of the change sets
    * @param changeSets the names of the change sets the preview can show
    * @param titleKey the key of the title of the dialog
    * @param properties the parts of the style which the element has, there is a row for each of them
-   * @param standard the colors of the element without colors of its own */
-  protected ElementStyleDialog(Window owner, ElementStyleModel_V001 start, DiagramRenderer renderer,
-                               List<String> changeSets, EditorTexts texts, String titleKey,
-                               Set<StyleProperty_V001> properties, StandardColors standard) {
+   * @param standard the colors of the element without colors of its own
+   * @param previewScenes gives the picture of the element in a style, with the marks of a change set if there is one,
+   * null for the unmarked element. It is called when the preview is painted, never while the dialog is built. */
+  public ElementStyleDialog(Window owner, ElementStyleModel_V001 start, ChangePalette palette,
+                            List<String> changeSets, EditorTexts texts, String titleKey,
+                            Set<StyleProperty_V001> properties, StandardColors standard,
+                            BiFunction<ElementStyleModel_V001, String, Scene> previewScenes) {
     super(owner, texts.get(titleKey), ModalityType.APPLICATION_MODAL);
-    this.renderer = renderer;
+    this.palette = palette;
     this.texts = texts;
     this.style = start.copy();
     this.properties = properties;
-    this.preview = new StylePreview(this::previewScene);
+    this.preview = new StylePreview(previewScenes);
     this.okButton = new JButton(UIManager.getString("OptionPane.okButtonText"));
     this.resetButton = new JButton(texts.get("style.dialog.standard.all"));
     prepareFontCombo();
@@ -91,31 +86,12 @@ abstract class ElementStyleDialog extends JDialog {
     setLocationRelativeTo(owner);
   }
 
-  /** @return the dialog for the kind of element */
-  static ElementStyleDialog forElement(Component parent, AbstractDiagramElementModel_V001 element,
-                                       ElementStyleModel_V001 start, DiagramRenderer renderer,
-                                       List<String> changeSets, EditorTexts texts) {
-    Window owner = SwingUtilities.getWindowAncestor(parent);
-    if (element instanceof NoteModel_V001) {
-      return new NoteStyleDialog(owner, start, renderer, changeSets, texts);
-    }
-    if (element instanceof AbstractRelationModel_V001) {
-      return new RelationStyleDialog(owner, start, renderer, changeSets, texts);
-    }
-    String stereotype = element instanceof ClassModel_V001 box ? box.stereotype : null;
-    return new ClassStyleDialog(owner, start, renderer, changeSets, texts, stereotype);
-  }
-
   /** Shows the dialog and waits for the user.
    * @return the style the user has chosen, null if the user cancels */
-  ElementStyleModel_V001 choose() {
+  public ElementStyleModel_V001 choose() {
     setVisible(true);
     return result;
   }
-
-  /** @return the picture of the element in the style, with the marks of the change set if there is one. It is called
-   * when the preview is painted, never while the dialog is built. */
-  protected abstract Scene previewScene(ElementStyleModel_V001 previewStyle, String changeSet);
 
   /** @return the style the user has confirmed, null while the user hasn't */
   ElementStyleModel_V001 result() { return result; }
@@ -245,10 +221,10 @@ abstract class ElementStyleDialog extends JDialog {
     JPanel row = new JPanel(new FormLayout("2px, left:pref", "center:pref:grow"));
     row.add(button, CC.xy(2, 1));
     if (changeSet != null) {
-      button.setText("<html><table cellspacing='0' cellpadding='1'><tr><td bgcolor='" + renderer.strongColorOf(changeSet)
+      button.setText("<html><table cellspacing='0' cellpadding='1'><tr><td bgcolor='" + palette.strong(changeSet)
         + "'>" + label + "</td></tr></table></html>");
       button.setOpaque(false);
-      row.setBackground(Color.decode(renderer.paleColorOf(changeSet)));
+      row.setBackground(Color.decode(palette.pale(changeSet)));
     }
     return row;
   }

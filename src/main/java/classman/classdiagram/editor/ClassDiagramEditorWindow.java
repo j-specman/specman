@@ -146,7 +146,7 @@ public class ClassDiagramEditorWindow extends JDialog {
 
   /** @return what asks the user for the style of the element, with the dialog for its kind */
   private UnaryOperator<ElementStyleModel_V001> stylePickerFor(AbstractDiagramElementModel_V001 element) {
-    return start -> ElementStyleDialog.forElement(this, element, start, host.renderer(), host.changeSets(), texts)
+    return start -> ClassStyleDialogs.forElement(this, element, start, host.renderer(), host.changeSets(), texts)
       .choose();
   }
 

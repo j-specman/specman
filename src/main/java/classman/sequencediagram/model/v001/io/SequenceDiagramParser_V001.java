@@ -10,6 +10,7 @@ import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.Side_V001;
+import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -50,6 +51,8 @@ import static classman.common.model.v001.io.SourceText_V001.unquote;
 
 /** Reads the text of a sequence diagram, see SequenceDiagram_V001.g4, into the model. */
 public class SequenceDiagramParser_V001 {
+    private final SequenceStyleReader_V001 noteStyleReader = new SequenceStyleReader_V001("note", StyleProperty_V001.ALL);
+
 
     /** @throws SequenceDiagramParseException if the content has a syntax error. */
     public SequenceDiagramModel_V001 parse(String content) throws SequenceDiagramParseException {
@@ -158,6 +161,7 @@ public class SequenceDiagramParser_V001 {
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
         model.position = position(ctx.notePosition());
+        model.style = noteStyleReader.read(ctx.styleSpec());
         if (ctx.widthSpec() != null) {
             model.width = Integer.valueOf(ctx.widthSpec().NUMBER().getText());
         }

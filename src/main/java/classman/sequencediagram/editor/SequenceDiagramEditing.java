@@ -18,6 +18,7 @@ import classman.common.editor.WaypointEndRepair;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.StereotypeReference_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.PositionModel_V001;
@@ -743,6 +744,23 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
       noteTextChanger.setText(note, newText);
     }
     publish();
+  }
+
+  // ---- the style of a note ----
+
+  /** @return whether the note can get a style of its own: no change set has removed it */
+  public Can canChangeStyle(SequenceNoteModel_V001 note) {
+    return Can.IF(!note.isRemoved(), texts.get("reason.note.removed"));
+  }
+
+  /** Gives the note the style, a style without any part gives it the standard look. Not marked as a change, like the
+   * width. One operation, none if the note looks like that already. The note keeps a copy, so the style can't be
+   * changed from outside. Nothing happens if the user may not. */
+  public void setStyle(SequenceNoteModel_V001 note, ElementStyleModel_V001 style) {
+    if (canChangeStyle(note).can() && !note.style.equals(style)) {
+      note.style = style.copy();
+      publish();
+    }
   }
 
   // ---- the stereotype of a lifeline ----

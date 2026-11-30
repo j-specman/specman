@@ -3,10 +3,10 @@ package classman.sequencediagram.render;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangePalette;
+import classman.common.render.FontLayouters;
 import classman.common.render.NoteBoxLayout;
 import classman.common.render.NoteContent;
 import classman.common.render.NoteLayouter;
-import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
@@ -22,10 +22,11 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.NOTE_STACK_GA
  * of everything else, including the notes with a position, one below the other in source order from the top.
  */
 class NotePlacer {
-    private final NoteLayouter layouter;
+    private final FontLayouters<NoteLayouter> layouters;
 
-    NotePlacer(TextMeasurer measurer, ChangePalette palette, TextFont font) {
-        this.layouter = new NoteLayouter(measurer, palette, font);
+    /** @param measurer the measurer of the diagram, which gives one for the font of each note */
+    NotePlacer(TextMeasurer measurer, ChangePalette palette) {
+        this.layouters = new FontLayouters<>(measurer, (fontMeasurer, font) -> new NoteLayouter(fontMeasurer, palette, font));
     }
 
     /** @param covered the area of the lifelines and messages, null if the diagram has none */
@@ -33,7 +34,7 @@ class NotePlacer {
         List<NoteBoxLayout> layouts = new ArrayList<>();
         Rectangle2D.Double area = covered;
         for (SequenceNoteModel_V001 note : notes) {
-            NoteBoxLayout layout = layouter.layout(contentOf(note));
+            NoteBoxLayout layout = layouters.of(note.style).layout(contentOf(note));
             layouts.add(layout);
             if (note.position != null) {
                 area = BoxGeometry.union(area, layout.coveredAt(note.position.x, note.position.y));
@@ -61,6 +62,6 @@ class NotePlacer {
 
     private NoteContent contentOf(SequenceNoteModel_V001 note) {
         return new NoteContent(note.text, note.textChange, note.change, note.isRemoved(), note.width,
-            NoteLayouter.standardColors(null, null, null));
+            NoteLayouter.standardColors(note.style.fill, note.style.lineColor, note.style.textColor));
     }
 }

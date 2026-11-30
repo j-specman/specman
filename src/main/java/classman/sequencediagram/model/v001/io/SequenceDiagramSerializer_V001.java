@@ -18,6 +18,7 @@ import static classman.common.model.v001.io.SourceText_V001.appendPosition;
 import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendTaggedValues;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.common.model.v001.io.SourceText_V001.appendStyle;
 import static classman.common.model.v001.io.SourceText_V001.appendWidth;
 import static classman.common.model.v001.io.SourceText_V001.isPlainName;
 import static classman.common.model.v001.io.SourceText_V001.quoted;
@@ -97,6 +98,7 @@ public class SequenceDiagramSerializer_V001 {
         appendChange(out, note.change);
         appendPosition(out, note.position);
         appendWidth(out, note.width);
+        appendStyle(out, note.style);
         out.append(' ').append(quoted(note.text));
         appendTextChange(out, note.textChange);
         out.append('\n');

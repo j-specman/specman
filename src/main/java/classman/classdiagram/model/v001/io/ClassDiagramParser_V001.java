@@ -93,10 +93,10 @@ import static classman.common.model.v001.io.SourceText_V001.unquote;
 
 /** Reads the text of a class diagram, see ClassDiagram_V001.g4, into the model. */
 public class ClassDiagramParser_V001 {
-    private final StyleReader_V001 classStyleReader = new StyleReader_V001("class", StyleProperty_V001.ALL);
-    private final StyleReader_V001 noteStyleReader = new StyleReader_V001("note", StyleProperty_V001.ALL);
-    private final StyleReader_V001 relationStyleReader =
-        new StyleReader_V001("relation", StyleProperty_V001.WITHOUT_FILL);
+    private final ClassStyleReader_V001 classStyleReader = new ClassStyleReader_V001("class", StyleProperty_V001.ALL);
+    private final ClassStyleReader_V001 noteStyleReader = new ClassStyleReader_V001("note", StyleProperty_V001.ALL);
+    private final ClassStyleReader_V001 relationStyleReader =
+        new ClassStyleReader_V001("relation", StyleProperty_V001.WITHOUT_FILL);
 
     /** @throws ClassDiagramParseException if the content has a syntax error, or two attributes in one line. */
     public ClassDiagramModel_V001 parse(String content) throws ClassDiagramParseException {

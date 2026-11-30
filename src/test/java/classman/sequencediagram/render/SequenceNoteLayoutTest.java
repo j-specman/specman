@@ -1,12 +1,17 @@
 package classman.sequencediagram.render;
 
+import classman.common.model.v001.FontFamily_V001;
 import classman.common.render.ChangeColors;
 import classman.common.render.FixedTextMeasurer;
+import classman.common.render.ScenePolygon;
+import classman.common.render.SceneText;
+import classman.common.render.TextFont;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
+import java.util.List;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.NOTE_COLUMN_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.NOTE_STACK_GAP;
@@ -87,5 +92,32 @@ class SequenceNoteLayoutTest {
     assertSame(layout.noteAreas.get(1), layout.noteAreaAt(new Point2D.Double(60, 30), 0));
     assertSame(layout.noteAreas.get(0), layout.noteAreaAt(new Point2D.Double(12, 12), 0));
     assertNull(layout.noteAreaAt(new Point2D.Double(400, 400), 3));
+  }
+
+  private static <T> List<T> all(SequenceDiagramLayout layout, Class<T> type) {
+    return layout.scene.elements.stream().filter(type::isInstance).map(type::cast).toList();
+  }
+
+  /** The style of a note reaches its outline, its fold and its text. */
+  @Test
+  void styleReachesTheScene() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout("note at(0, 0) style(fill=\"#336699\", textcolor=\"#102030\", "
+      + "linecolor=\"#cc0000\", font=CourierPrime, fontsize=16) \"hello\"");
+
+    List<ScenePolygon> polygons = all(layout, ScenePolygon.class);
+    assertEquals("#336699", polygons.get(0).fill);
+    assertEquals("#cc0000", polygons.get(0).stroke);
+    assertEquals("#cc0000", polygons.get(1).stroke, "the fold");
+    SceneText text = all(layout, SceneText.class).get(0);
+    assertEquals("#102030", text.fill);
+    assertEquals(new TextFont(FontFamily_V001.COURIER, 16), text.font);
+  }
+
+  /** A larger font makes the note larger, and each note is measured in its own font. */
+  @Test
+  void fontSizeChangesTheBox() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout("note at(0, 0) \"hello\"\nnote at(200, 0) style(fontsize=20) \"hello\"");
+
+    assertTrue(layout.noteAreas.get(1).frame.height > layout.noteAreas.get(0).frame.height);
   }
 }

@@ -46,6 +46,11 @@ public final class SequenceDiagramRenderer {
     return laidOut(model).scene;
   }
 
+  /** @return the colors of the change marks of the host's change sets */
+  public ChangePalette changePalette() {
+    return new ChangePalette(changeColors);
+  }
+
   /** @return the pale variant of the color of the change set as #rrggbb, for backgrounds */
   public String paleColorOf(String changeSet) {
     return new ChangePalette(changeColors).pale(changeSet);

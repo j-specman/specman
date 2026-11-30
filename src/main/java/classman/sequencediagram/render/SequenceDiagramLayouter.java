@@ -51,7 +51,7 @@ public class SequenceDiagramLayouter {
         this.headLayouter = new LifelineHeadLayouter(fontMeasurer, TextFont.DEFAULT, palette, stereotypes);
         this.lineLayouter = new LifelineLineLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
-        this.notePlacer = new NotePlacer(fontMeasurer, palette, TextFont.DEFAULT);
+        this.notePlacer = new NotePlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
     }
 

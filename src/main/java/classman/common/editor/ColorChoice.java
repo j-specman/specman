@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import classman.common.editor.EditorTexts;
 import classman.common.render.SceneColor;

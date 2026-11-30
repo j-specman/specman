@@ -71,6 +71,11 @@ public final class DiagramRenderer {
     return changeColors.selectionColorOf(changeSet);
   }
 
+  /** @return the colors of the change marks of the host's change sets */
+  public ChangePalette changePalette() {
+    return new ChangePalette(changeColors);
+  }
+
   /** @return the strong variant of the color of the change set as #rrggbb, for marks */
   public String strongColorOf(String changeSet) {
     return new ChangePalette(changeColors).strong(changeSet);

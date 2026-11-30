@@ -2,6 +2,8 @@ package classman.sequencediagram.model.v001.io;
 
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.FontFamily_V001;
 import classman.common.model.v001.Side_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
@@ -124,6 +126,50 @@ class SequenceDiagramParserTest {
   @Test
   void noteNeedsText() {
     assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { note at(1, 2) }"));
+  }
+
+  /** A note has the style of a class diagram note, behind its width and before its text; without one it is standard. */
+  @Test
+  void noteStyle() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n"
+      + "  note width=140 style(fill=\"#FFEE00\", textcolor=\"#112233\", linecolor=\"#cc0000aa\", font=Roboto, "
+      + "fontsize=14) \"styled\"\n  note \"plain\"\n}");
+
+    ElementStyleModel_V001 style = diagram.notes().get(0).style;
+    assertEquals("#ffee00", style.fill);
+    assertEquals("#112233", style.textColor);
+    assertEquals("#cc0000aa", style.lineColor);
+    assertEquals(FontFamily_V001.ROBOTO, style.font);
+    assertEquals(Integer.valueOf(14), style.fontSize);
+    assertNull(diagram.notes().get(1).style.fill);
+  }
+
+  /** An entry which stands twice, a color which isn't one, an unknown font or size are mistakes with a position. */
+  @Test
+  void noteStyleMistakes() {
+    assertStyleMistake("style(fill=\"#ffee00\", fill=\"#ffffff\")", "line 1:", "\"fill\" twice");
+    assertStyleMistake("style(fill=\"yellow\")", "line 1:", "must be a color");
+    assertStyleMistake("style(font=Comic)", "line 1:", "The font of a note must be one of");
+    assertStyleMistake("style(fontsize=15)", "line 1:", "The font size of a note must be one of");
+  }
+
+  private void assertStyleMistake(String style, String position, String message) {
+    SequenceDiagramParseException e = assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { note " + style + " \"n\" }"));
+    assertTrue(e.getMessage().contains(position), e.getMessage());
+    assertTrue(e.getMessage().contains(message), e.getMessage());
+  }
+
+  /** The words of a style are usable as a type and in tagged values, and as the name of a lifeline when quoted. */
+  @Test
+  void styleWordsAsNames() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline \"fill\" : font {style=fontsize} }");
+
+    LifelineModel_V001 lifeline = diagram.lifelines().get(0);
+    assertEquals("fill", lifeline.name);
+    assertEquals("font", lifeline.type);
+    assertEquals("style", lifeline.taggedValues.get(0).key);
+    assertEquals("fontsize", lifeline.taggedValues.get(0).value);
   }
 
   /** An anchor line names the note and its target by their IDs and has an optional ID and change mark. */

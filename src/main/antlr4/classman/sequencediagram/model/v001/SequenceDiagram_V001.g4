@@ -39,6 +39,8 @@ grammar SequenceDiagram_V001;
 //   * A note has its own place at(x, y), the top left corner in the pixels of the diagram, and does not take part in the
 //     time of the messages. A note without it is placed in a column right of everything else, the unplaced notes
 //     one below the other in source order. width=N and the text work as in a note of ClassDiagram_V001.g4.
+//   * A note has the same style(...) as a note of ClassDiagram_V001.g4, behind width= and before its text:
+//     note style(fill="#fff2b3", textcolor="#222222", linecolor="#cc0000", font=Roboto, fontsize=14) "text".
 //   * A note is attached to what it is about by an anchor line, an element of its own like a message which names the
 //     note and the target by their IDs: anchor bbbbbbb1 -- 22222222. The target is a lifeline, a message or a
 //     return. The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
@@ -125,6 +127,18 @@ widthSpec
     : WIDTH EQUALS NUMBER
     ;
 
+// The look of a note. A color is a string "#rrggbb" or "#rrggbbaa", the font a word, the font size a number, which the
+// parser checks. Each entry may stand once.
+styleSpec
+    : STYLE LPAREN styleEntry (COMMA styleEntry)* RPAREN
+    ;
+
+styleEntry
+    : colorKey=(FILL | TEXTCOLOR | LINECOLOR) EQUALS QUOTED_STRING
+    | FONT EQUALS word
+    | FONTSIZE EQUALS NUMBER
+    ;
+
 // ------------------------------------------------------------ messages
 
 message
@@ -133,9 +147,9 @@ message
 
 // ------------------------------------------------------------ notes
 
-// Like a note of ClassDiagram_V001.g4 without the style. It has its own place at(x, y), the top left corner.
+// Like a note of ClassDiagram_V001.g4. It has its own place at(x, y), the top left corner.
 note
-    : NOTE ELEMENT_ID? changeMark? notePosition? widthSpec? QUOTED_STRING textChange?
+    : NOTE ELEMENT_ID? changeMark? notePosition? widthSpec? styleSpec? QUOTED_STRING textChange?
     ;
 
 notePosition
@@ -226,6 +240,7 @@ plainWord
     : NAME
     | HEX_ID
     | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | RETURN | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
 // ============================================================
@@ -249,6 +264,12 @@ WAS          : 'was' ;
 CHANGE       : 'change' ;
 AT           : 'at' ;
 WIDTH        : 'width' ;
+STYLE        : 'style' ;
+FILL         : 'fill' ;
+TEXTCOLOR    : 'textcolor' ;
+LINECOLOR    : 'linecolor' ;
+FONT         : 'font' ;
+FONTSIZE     : 'fontsize' ;
 
 ARROW        : '->' ;
 LINE         : '--' ;
