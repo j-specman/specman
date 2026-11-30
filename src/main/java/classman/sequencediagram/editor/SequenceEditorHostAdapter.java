@@ -11,18 +11,25 @@ import java.util.function.Supplier;
  * only the sequence diagram editor asks the application for. */
 public final class SequenceEditorHostAdapter extends DelegatingEditorHost implements SequenceEditorHost {
   private final SequenceDiagramRenderer renderer;
+  private final Supplier<List<String>> changeSets;
   private final Supplier<List<String>> stereotypeConfigs;
 
-  public SequenceEditorHostAdapter(EditorHost base, SequenceDiagramRenderer renderer,
+  public SequenceEditorHostAdapter(EditorHost base, SequenceDiagramRenderer renderer, Supplier<List<String>> changeSets,
       Supplier<List<String>> stereotypeConfigs) {
     super(base);
     this.renderer = renderer;
+    this.changeSets = changeSets;
     this.stereotypeConfigs = stereotypeConfigs;
   }
 
   @Override
   public SequenceDiagramRenderer renderer() {
     return renderer;
+  }
+
+  @Override
+  public List<String> changeSets() {
+    return changeSets.get();
   }
 
   @Override

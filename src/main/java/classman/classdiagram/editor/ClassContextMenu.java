@@ -39,7 +39,7 @@ class ClassContextMenu extends JPopupMenu {
       add(visibleMembersMenu(editing, box, compartment, texts, showDiagram));
     }
     addSeparator();
-    add(new StyleMenuEntry(editing, box, texts, stylePicker, showDiagram));
+    add(ClassStyleMenuEntry.of(editing, box, texts, stylePicker, showDiagram));
     addSeparator();
     add(new AutomaticWidthMenuItem(editing, box, texts, showDiagram));
   }

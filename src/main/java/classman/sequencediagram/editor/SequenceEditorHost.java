@@ -10,6 +10,10 @@ public interface SequenceEditorHost extends EditorHost {
   /** @return the renderer which knows the colors of the host's change sets and the words of its language */
   SequenceDiagramRenderer renderer();
 
+  /** @return the names of all change sets which the host knows, so that the editor can show what their colors look
+   * like */
+  List<String> changeSets();
+
   /** @return the names of the configurations which the user can choose a stereotype from, in the order the user
    * sees them */
   List<String> stereotypeConfigs();

@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.FramedScene;
+import classman.common.editor.StylePreview;
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.common.render.Scene;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
@@ -13,8 +15,6 @@ import java.awt.geom.Rectangle2D;
 
 /** The diagram which the style dialog of a note shows: one note. With a change set, the end of its text is changed. */
 final class NotePreview {
-  private static final String TEXT = "Lorem ipsum dolor sit amet";
-  private static final String TEXT_BEFORE = "Lorem ipsum";
 
   private NotePreview() {
   }
@@ -36,10 +36,10 @@ final class NotePreview {
    * @return a diagram with a note which has a copy of the style. Its text is Latin filler, the same in every
    * language, so the preview needs no texts of its own. */
   private static ClassDiagramModel_V001 of(ElementStyleModel_V001 style, String changeSet) {
-    NoteModel_V001 note = new NoteModel_V001(TEXT);
+    NoteModel_V001 note = new NoteModel_V001(StylePreview.NOTE_TEXT);
     note.style = style.copy();
     if (changeSet != null) {
-      note.textChange = new TextChangeModel_V001(changeSet, TEXT_BEFORE);
+      note.textChange = new TextChangeModel_V001(changeSet, StylePreview.NOTE_TEXT_BEFORE);
     }
     ClassDiagramModel_V001 diagram = new ClassDiagramModel_V001(null);
     diagram.elements.add(note);

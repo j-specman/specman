@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.DiagramStyle;
@@ -9,14 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** A scene with the frame of an added element below it, for the previews of the style dialogs. */
-final class FramedScene {
+public final class FramedScene {
 
   private FramedScene() {
   }
 
   /** @param frameAtOrigin the frame, which lies at the origin and is moved to the area of the element
    * @return the scene, grown by what the frame reaches out of it */
-  static Scene of(Scene laidOut, AbstractSceneElement frameAtOrigin, Rectangle2D.Double area) {
+  public static Scene of(Scene laidOut, AbstractSceneElement frameAtOrigin, Rectangle2D.Double area) {
     List<AbstractSceneElement> elements = new ArrayList<>();
     elements.add(frameAtOrigin.translated(area.x, area.y));
     elements.addAll(laidOut.elements);

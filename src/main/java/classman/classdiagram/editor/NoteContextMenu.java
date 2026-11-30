@@ -15,7 +15,7 @@ class NoteContextMenu extends JPopupMenu {
    * @param showDiagram shows the diagram as the editing has it now */
   NoteContextMenu(DiagramEditing editing, NoteModel_V001 note, EditorTexts texts,
                   UnaryOperator<ElementStyleModel_V001> stylePicker, Runnable showDiagram) {
-    add(new StyleMenuEntry(editing, note, texts, stylePicker, showDiagram));
+    add(ClassStyleMenuEntry.of(editing, note, texts, stylePicker, showDiagram));
     add(new AutomaticWidthMenuItem(editing, note, texts, showDiagram));
   }
 }

@@ -6,6 +6,7 @@ import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.WindowPlacement;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -29,6 +30,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
   private static final int MIN_WIDTH = 700;
   private static final int MIN_HEIGHT = 450;
 
+  private final SequenceEditorHost host;
   private final EditorTexts texts;
   private final SequenceDiagramEditing editing;
   private final DiagramCanvas canvas;
@@ -42,6 +44,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
       throws SequenceDiagramParseException {
     super(SwingUtilities.getWindowAncestor(owner), ModalityType.APPLICATION_MODAL);
     setIconImages(EditorIcons.logoImages());
+    this.host = host;
     texts = new EditorTexts(host.locale());
     editing = new SequenceDiagramEditing(source, host);
     setTitle(editing.diagramName() == null
@@ -95,14 +98,26 @@ public class SequenceDiagramEditorWindow extends JDialog {
   }
 
   /** Shows the menu of the end handle of the selected anchor line if the point is on one, else the menu of the selected
-   * lifeline, at the point of the diagram. */
+   * note or lifeline, at the point of the diagram. */
   private void showContextMenu(Point2D at) {
     Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
     RelationEnd_V001 end = editing.endHandleAt(at, canvas.toDiagramLength(SequencePointerControl.HIT_PIXELS));
-    JPopupMenu menu = end != null
-      ? new AnchorLineEndContextMenu(editing, end, texts, this::showDiagram)
-      : new LifelineContextMenu(editing, editing.selectedLifeline(), textEditor, texts, this::showDiagram);
+    JPopupMenu menu;
+    if (end != null) {
+      menu = new AnchorLineEndContextMenu(editing, end, texts, this::showDiagram);
+    }
+    else if (editing.selectedNote() != null) {
+      menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
+    }
+    else {
+      menu = new LifelineContextMenu(editing, editing.selectedLifeline(), textEditor, texts, this::showDiagram);
+    }
     menu.show(canvas, where.x, where.y);
+  }
+
+  /** Asks the user for the style of a note, starting from the given one. @return null if the user cancels */
+  private ElementStyleModel_V001 chooseNoteStyle(ElementStyleModel_V001 start) {
+    return SequenceStyleDialogs.forNote(this, start, host.renderer(), host.changeSets(), texts).choose();
   }
 
   private void messageToolToggled(MessageKind_V001 kind) {

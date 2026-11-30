@@ -137,10 +137,10 @@ class NoteAndRelationAppearanceTest {
     editing.selectAt(onRelationLine(), 4);
     EditorTexts texts = new EditorTexts(host.locale());
 
-    new StyleMenuEntry(editing, editing.selectedRelation(), texts, start -> null, () -> { }).doClick(0);
+    ClassStyleMenuEntry.of(editing, editing.selectedRelation(), texts, start -> null, () -> { }).doClick(0);
     assertTrue(host.reportedSources.isEmpty());
 
-    new StyleMenuEntry(editing, editing.selectedRelation(), texts, start -> style(), () -> { }).doClick(0);
+    ClassStyleMenuEntry.of(editing, editing.selectedRelation(), texts, start -> style(), () -> { }).doClick(0);
     assertEquals("#cc0000", new ClassDiagramParser_V001().parse(editing.source()).relations().get(0).style.lineColor);
     assertNull(new ClassDiagramParser_V001().parse(editing.source()).relations().get(0).style.font);
   }

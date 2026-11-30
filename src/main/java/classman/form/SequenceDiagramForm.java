@@ -92,6 +92,6 @@ public final class SequenceDiagramForm implements DiagramForm {
 
   /** @return the host which the sequence diagram editor needs, made from the general one */
   public SequenceEditorHost editorHost(EditorHost host) {
-    return new SequenceEditorHostAdapter(host, renderer(), services::stereotypeConfigs);
+    return new SequenceEditorHostAdapter(host, renderer(), services::changeSets, services::stereotypeConfigs);
   }
 }

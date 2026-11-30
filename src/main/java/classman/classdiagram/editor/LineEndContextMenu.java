@@ -38,7 +38,7 @@ class LineEndContextMenu extends JPopupMenu {
     }));
     if (editing.isRelationSelected()) {
       addSeparator();
-      add(new StyleMenuEntry(editing, editing.selectedRelation(), texts, stylePicker, showDiagram));
+      add(ClassStyleMenuEntry.of(editing, editing.selectedRelation(), texts, stylePicker, showDiagram));
     }
   }
 

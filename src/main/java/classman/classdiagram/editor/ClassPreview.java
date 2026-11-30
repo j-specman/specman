@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.FramedScene;
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.common.render.ChangeFrame;
 import classman.common.render.Scene;

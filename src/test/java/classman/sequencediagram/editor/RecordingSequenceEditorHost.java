@@ -11,6 +11,8 @@ import java.util.Locale;
 class RecordingSequenceEditorHost implements SequenceEditorHost {
   /** The change set the editor writes the marks of, null if changes are not tracked. */
   String trackedChangeSet;
+  /** The names of the change sets which the host knows. */
+  List<String> changeSets = List.of();
   /** The names of the configurations which a stereotype can refer to. */
   List<String> stereotypeConfigs = List.of();
   /** The first one is the source the editor was opened with. */
@@ -58,6 +60,11 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
   @Override
   public String trackedChangeSet() {
     return trackedChangeSet;
+  }
+
+  @Override
+  public List<String> changeSets() {
+    return changeSets;
   }
 
   @Override

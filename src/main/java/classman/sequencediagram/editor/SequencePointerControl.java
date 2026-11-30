@@ -36,7 +36,7 @@ class SequencePointerControl implements PointerListener {
    * @param editNote lets the user change the text of a note
    * @param editStereotype lets the user type the stereotype of a lifeline
    * @param editTaggedValue lets the user change a tagged value of the selected lifeline
-   * @param showContextMenu shows the menu of the selected lifeline, or of the end handle of the selected anchor line,
+   * @param showContextMenu shows the menu of the selected note or lifeline, or of the end handle of the selected anchor line,
    * at the point of the diagram
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
   SequencePointerControl(SequenceDiagramEditing editing, Runnable showDiagram, Runnable messageDrawn,
@@ -146,7 +146,7 @@ class SequencePointerControl implements PointerListener {
     showDiagram.run();
   }
 
-  /** The context menu selects what is below the point, like a press, and is shown if that is a lifeline, or a handle at
+  /** The context menu selects what is below the point, like a press, and is shown if that is a note or a lifeline, or a handle at
    * an end of the selected anchor line (the press doesn't select anything else there). Nothing else has a menu yet, and
    * nothing happens while the tool for messages is armed. */
   @Override
@@ -157,7 +157,8 @@ class SequencePointerControl implements PointerListener {
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
     editing.selectAt(at, tolerance);
     showDiagram.run();
-    if (editing.selectedLifeline() != null || editing.endHandleAt(at, tolerance) != null) {
+    if (editing.selectedLifeline() != null || editing.selectedNote() != null
+        || editing.endHandleAt(at, tolerance) != null) {
       showContextMenu.accept(at);
     }
   }
