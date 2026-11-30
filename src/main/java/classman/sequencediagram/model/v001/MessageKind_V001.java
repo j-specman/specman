@@ -9,7 +9,9 @@ public enum MessageKind_V001 {
     /** The answer to a call: dashed line, open arrowhead. */
     RETURN("return"),
     /** The construction of a lifeline: dashed line, open arrowhead, ends at the head of the lifeline it creates. */
-    CREATE("create");
+    CREATE("create"),
+    /** The destruction of a lifeline: solid line, filled arrowhead, ends in an X on the target, where the lifeline ends. */
+    DELETE("delete");
 
     /** The word the text format uses. */
     public final String keyword;

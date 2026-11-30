@@ -366,6 +366,17 @@ class SequenceDiagramParserTest {
       () -> parser.parse("sequencediagram { lifeline A (11111111)\n  create 11111111 -> lost }"));
   }
 
+  /** A delete is a message kind like create and can't be lost or found either. */
+  @Test
+  void deleteMessage() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  lifeline B (22222222)\n  delete (aaaaaaa1) 11111111 -> 22222222 }");
+
+    assertEquals(MessageKind_V001.DELETE, diagram.messages().get(0).kind);
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111)\n  delete found -> 11111111 }"));
+  }
+
   /** A message can't have two open ends. */
   @Test
   void bothEndsOpen() {

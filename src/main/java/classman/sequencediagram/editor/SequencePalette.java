@@ -32,7 +32,7 @@ class SequencePalette extends JToolBar {
     super(JToolBar.VERTICAL);
     setFloatable(false);
     for (MessageKind_V001 kind : MessageKind_V001.values()) {
-      if (kind == MessageKind_V001.CREATE) {
+      if (kind == MessageKind_V001.CREATE || kind == MessageKind_V001.DELETE) {
         continue;
       }
       JToggleButton button = toolButton(texts, kind.keyword, kind, toolToggled);

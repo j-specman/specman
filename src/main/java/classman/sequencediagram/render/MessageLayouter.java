@@ -22,6 +22,7 @@ import java.util.List;
 import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 import static classman.sequencediagram.render.SequenceDiagramStyle.EMPTY_TEXT_WIDTH;
+import static classman.sequencediagram.render.SequenceDiagramStyle.END_CROSS_HALF;
 import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_RADIUS;
 import static classman.sequencediagram.render.SequenceDiagramStyle.TEXT_ARROW_GAP;
 
@@ -50,7 +51,7 @@ final class MessageLayouter {
         String color = markLayouter.lineColor(message);
         double direction = fromX < toX ? 1 : -1;
         double lineFromX = message.isFound() ? fromX + direction * OPEN_END_RADIUS : fromX;
-        double lineToX = message.isLost() ? toX - direction * OPEN_END_RADIUS : toX;
+        double lineToX = toX - direction * endGap(message);
 
         List<AbstractSceneElement> elements = new ArrayList<>(markLayouter.underlay(message, List.of(start, end), texts));
         SceneLine line = new SceneLine(lineFromX, arrowY, lineToX, arrowY, isDashed(message.kind),
@@ -64,6 +65,9 @@ final class MessageLayouter {
         if (message.isLost()) {
             marks.add(Circles.at(toX, arrowY, OPEN_END_RADIUS, color, color));
         }
+        if (message.kind == MessageKind_V001.DELETE) {
+            marks.addAll(EndCross.at(toX, arrowY, color));
+        }
         elements.addAll(marks);
         elements.addAll(texts);
         elements.addAll(markLayouter.overlay(message, texts, new Point2D.Double((fromX + toX) / 2, arrowY)));
@@ -76,10 +80,18 @@ final class MessageLayouter {
         return kind == MessageKind_V001.RETURN || kind == MessageKind_V001.CREATE;
     }
 
-    /** The filled arrowhead of a synchronous call, the open one of the other kinds. */
+    /** How far the arrow stops before the middle of its end: at the dot of a lost message, at the cross of a delete. */
+    private double endGap(MessageModel_V001 message) {
+        if (message.isLost()) {
+            return OPEN_END_RADIUS;
+        }
+        return message.kind == MessageKind_V001.DELETE ? END_CROSS_HALF : 0;
+    }
+
+    /** The filled arrowhead of a synchronous call and of a delete, the open one of the other kinds. */
     private AbstractSceneElement arrowhead(MessageKind_V001 kind, Point2D.Double tip, double[] directionIntoLine,
                                            String color) {
-        return kind == MessageKind_V001.MESSAGE
+        return kind == MessageKind_V001.MESSAGE || kind == MessageKind_V001.DELETE
             ? Arrowheads.filled(tip, directionIntoLine, color) : Arrowheads.open(tip, directionIntoLine, color);
     }
 
@@ -101,6 +113,10 @@ final class MessageLayouter {
         double reach = message.isLost() || message.isFound() ? OPEN_END_RADIUS : 0;
         Rectangle2D.Double bounds = new Rectangle2D.Double(Math.min(fromX, toX) - reach, arrowY - ARROW_HALF_WIDTH,
             Math.abs(toX - fromX) + 2 * reach, 2 * ARROW_HALF_WIDTH);
+        if (message.kind == MessageKind_V001.DELETE) {
+            bounds = BoxGeometry.union(bounds, new Rectangle2D.Double(toX - END_CROSS_HALF, arrowY - END_CROSS_HALF,
+                2 * END_CROSS_HALF, 2 * END_CROSS_HALF));
+        }
         return texts.isEmpty() ? bounds : BoxGeometry.union(bounds, textArea);
     }
 

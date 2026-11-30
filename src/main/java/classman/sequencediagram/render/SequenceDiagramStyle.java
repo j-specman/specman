@@ -28,6 +28,8 @@ final class SequenceDiagramStyle {
     static final double OPEN_END_DISTANCE = LIFELINE_GAP / 2;
     /** The radius of the dot of a lost or found message. */
     static final double OPEN_END_RADIUS = ARROW_HALF_WIDTH;
+    /** Half the width and height of the X at the end of a lifeline. */
+    static final double END_CROSS_HALF = 2 * ARROW_HALF_WIDTH;
 
     /** The width of the place for the text of a message which has none, which the editor shows to type it into. */
     static final double EMPTY_TEXT_WIDTH = 80;

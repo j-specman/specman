@@ -69,7 +69,8 @@ public class SequenceDiagramLayouter {
 
     /** @return the scene of the diagram and where its lifelines are
      * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
-     * same lifeline, which isn't supported yet, or a create isn't the first message which touches its lifeline, or an
+     * same lifeline, which isn't supported yet, or a create isn't the first message which touches its lifeline, or a
+     * message touches a lifeline after a delete destroyed it, or an
      * anchor line starts at an ID which no note has or leads to an ID which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
         Map<LifelineModel_V001, LifelineHeadLayout> heads = new LinkedHashMap<>();
@@ -85,12 +86,14 @@ public class SequenceDiagramLayouter {
         List<MessageArea> messageAreas = new ArrayList<>();
         Map<LifelineModel_V001, Double> headTops = new LinkedHashMap<>();
         Set<String> started = new HashSet<>();
+        Set<String> ended = new HashSet<>();
+        Map<LifelineModel_V001, Double> endYs = new LinkedHashMap<>();
         Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
         double lowestY = headsBottom;
         for (MessageModel_V001 message : model.messages()) {
             checkNoSelfCall(message);
-            checkConstructionFirst(message, started);
+            checkOrder(message, started, ended);
             double fromX = endX(message, message.fromId, centers);
             double toX = message.kind == MessageKind_V001.CREATE ? constructionEndX(message, centers, heads, model)
                 : endX(message, message.toId, centers);
@@ -106,6 +109,9 @@ public class SequenceDiagramLayouter {
                 covered = BoxGeometry.union(covered, head.coveredAt(lefts.get(constructed), headTop));
                 messageBottom = headTop + head.height;
             }
+            if (message.kind == MessageKind_V001.DELETE) {
+                endYs.put(model.lifelineWithId(message.toId), layout.arrowY);
+            }
             messageAreas.add(new MessageArea(message, layout.textArea, fromX, toX, layout.arrowY, layout.line, layout.marks));
             messageElements.addAll(layout.elements);
             covered = BoxGeometry.union(covered, layout.bounds);
@@ -113,7 +119,7 @@ public class SequenceDiagramLayouter {
             top = lowestY + MESSAGE_GAP;
         }
         double lifelineBottom = lowestY + LIFELINE_TAIL;
-        Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, headTops, lifelineBottom);
+        Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, headTops, endYs, lifelineBottom);
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
@@ -122,7 +128,7 @@ public class SequenceDiagramLayouter {
         }
         elements.addAll(messageElements);
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
-        List<LifelineArea> lifelineAreas = areas(heads, lefts, headTops, lifelineBottom, dashedLines);
+        List<LifelineArea> lifelineAreas = areas(heads, lefts, headTops, dashedLines);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
             messageAreas);
         elements.addAll(anchorLines.elements);
@@ -179,17 +185,24 @@ public class SequenceDiagramLayouter {
         }
     }
 
-    /** A create must be the first message which touches its lifeline, which also rules out a second create. */
-    private void checkConstructionFirst(MessageModel_V001 message, Set<String> started) {
+    /** A create must be the first message which touches its lifeline, which also rules out a second create. A delete
+     * must be the last, so no message may touch a lifeline which a delete has destroyed. */
+    private void checkOrder(MessageModel_V001 message, Set<String> started, Set<String> ended) {
         if (message.kind == MessageKind_V001.CREATE && started.contains(message.toId)) {
             throw new IllegalArgumentException("The lifeline " + message.toId
                 + " is constructed by a create, but an earlier message touches it");
         }
-        if (message.fromId != null) {
-            started.add(message.fromId);
+        for (String lifelineId : new String[] {message.fromId, message.toId}) {
+            if (lifelineId != null && ended.contains(lifelineId)) {
+                throw new IllegalArgumentException("The lifeline " + lifelineId
+                    + " is destroyed by a delete, but a later message touches it");
+            }
+            if (lifelineId != null) {
+                started.add(lifelineId);
+            }
         }
-        if (message.toId != null) {
-            started.add(message.toId);
+        if (message.kind == MessageKind_V001.DELETE) {
+            ended.add(message.toId);
         }
     }
 
@@ -226,25 +239,29 @@ public class SequenceDiagramLayouter {
     }
 
     private List<LifelineArea> areas(Map<LifelineModel_V001, LifelineHeadLayout> heads, Map<LifelineModel_V001, Double> lefts,
-                                     Map<LifelineModel_V001, Double> headTops, double lifelineBottom,
+                                     Map<LifelineModel_V001, Double> headTops,
                                      Map<LifelineModel_V001, SceneLine> dashedLines) {
         List<LifelineArea> areas = new ArrayList<>();
         heads.forEach((lifeline, head) -> {
             double left = lefts.get(lifeline);
             double headTop = headTops.getOrDefault(lifeline, 0.0);
+            SceneLine dashedLine = dashedLines.get(lifeline);
             areas.add(new LifelineArea(lifeline, new Rectangle2D.Double(left, headTop, head.width, head.height),
                 head.stereotypeRowAt(left, headTop), head.stereotypeTextAt(left, headTop),
-                head.taggedValueRowsAt(left, headTop), lifelineBottom, dashedLines.get(lifeline)));
+                head.taggedValueRowsAt(left, headTop), dashedLine.y2, dashedLine));
         });
         return areas;
     }
 
+    /** The dashed lines: from the bottom of the head to the end of the lifeline, which is the X of a delete if it has one. */
     private Map<LifelineModel_V001, SceneLine> dashedLinesOf(Map<LifelineModel_V001, LifelineHeadLayout> heads,
                                                              Map<LifelineModel_V001, Double> lefts,
-                                                             Map<LifelineModel_V001, Double> headTops, double bottom) {
+                                                             Map<LifelineModel_V001, Double> headTops,
+                                                             Map<LifelineModel_V001, Double> endYs, double bottom) {
         Map<LifelineModel_V001, SceneLine> lines = new LinkedHashMap<>();
         heads.forEach((lifeline, head) -> lines.put(lifeline, lineLayouter.dashedLine(lifeline,
-            lefts.get(lifeline) + head.width / 2, headTops.getOrDefault(lifeline, 0.0) + head.height, bottom)));
+            lefts.get(lifeline) + head.width / 2, headTops.getOrDefault(lifeline, 0.0) + head.height,
+            endYs.getOrDefault(lifeline, bottom))));
         return lines;
     }
 }

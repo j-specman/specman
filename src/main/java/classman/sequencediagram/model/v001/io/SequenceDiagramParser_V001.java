@@ -160,7 +160,7 @@ public class SequenceDiagramParser_V001 {
         if (dotPosition != null) {
             model.openEndX = Integer.valueOf(dotPosition.NUMBER().getText());
         }
-        if ((kind == MessageKind_V001.RETURN || kind == MessageKind_V001.CREATE) && (model.isLost() || model.isFound())) {
+        if (kind != MessageKind_V001.MESSAGE && kind != MessageKind_V001.ASYNC && (model.isLost() || model.isFound())) {
             throw new SequenceDiagramParseException("line " + ctx.kind.getLine() + ":" + ctx.kind.getCharPositionInLine()
                 + " A " + kind.keyword + " can't be lost or found, only message and async can.");
         }
@@ -183,6 +183,8 @@ public class SequenceDiagramParser_V001 {
                 return MessageKind_V001.RETURN;
             case SequenceDiagram_V001Lexer.CREATE:
                 return MessageKind_V001.CREATE;
+            case SequenceDiagram_V001Lexer.DELETE:
+                return MessageKind_V001.DELETE;
             default:
                 return MessageKind_V001.MESSAGE;
         }

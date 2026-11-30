@@ -39,6 +39,9 @@ grammar SequenceDiagram_V001;
 //     lower then, its y is derived and never in the source. It can't be lost or found. A lifeline is the target of at
 //     most one create, and the create must be the first message which touches the lifeline, else the layouter reports
 //     an error.
+//   * delete (a3) 11111111 -> 44444444 destroys the lifeline at its end: a solid line with a filled arrowhead which ends in
+//     an X on the lifeline, and the lifeline ends there. It can't be lost or found. A lifeline is the target of at most
+//     one delete, and the delete must be the last message which touches the lifeline, else the layouter reports an error.
 //   * The text of a message stands centered above its arrow. A text which the user has moved has a place behind it (and
 //     behind its change mark) at(40%, -12): the percent of the length of the arrow from its start and the distance from
 //     the line, positive to the left of it seen from the start to the end. Beyond the ends of the arrow it is
@@ -167,7 +170,7 @@ styleEntry
 // ------------------------------------------------------------ messages
 
 message
-    : kind=(MESSAGE | ASYNC | RETURN | CREATE) ELEMENT_ID? changeMark? messageEnds
+    : kind=(MESSAGE | ASYNC | RETURN | CREATE | DELETE) ELEMENT_ID? changeMark? messageEnds
       (text=QUOTED_STRING textChange? textPlace=labelPosition?)?
     ;
 
@@ -290,7 +293,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -305,6 +308,7 @@ MESSAGE      : 'message' ;
 ASYNC        : 'async' ;
 RETURN       : 'return' ;
 CREATE       : 'create' ;
+DELETE       : 'delete' ;
 LOST         : 'lost' ;
 FOUND        : 'found' ;
 NOTE      : 'note' ;
