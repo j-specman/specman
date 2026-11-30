@@ -51,6 +51,11 @@ public class SelectionMarks {
     return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, null, null, null, null);
   }
 
+  /** The marks of a form of diagram whose selected line shows the points where it can be taken hold of. */
+  public static SelectionMarks handles(List<Point2D> handles) {
+    return new SelectionMarks(List.of(), handles, List.of(), List.of(), null, null, null, null, null);
+  }
+
   /** The marks of a form of diagram while a connection is drawn: the frames of what it would end at, and the line. */
   public static SelectionMarks drawing(List<Rectangle2D> frames, Line2D connectionLine) {
     return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, connectionLine, null, null, null);

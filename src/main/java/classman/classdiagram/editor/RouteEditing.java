@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.AttachLineRouting;
+import classman.common.editor.DiagramPositions;
 import classman.common.render.AnchorGeometry;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
@@ -16,6 +18,7 @@ import java.util.List;
 /** Changes the route of a relation or an anchor line. A route is no change which a change set tracks, so nothing
  * here is marked. */
 class RouteEditing {
+  private final AttachLineRouting attachLineRouting = new AttachLineRouting();
 
   /** Removes a waypoint. With the last one the route is gone, and the relation runs as if it never had one.
    * @param waypointIndex the index in the waypoints of the route */
@@ -34,7 +37,7 @@ class RouteEditing {
   void insertWaypoint(AbstractRelationModel_V001 relation, List<Point2D> path, int segment, Point2D at,
                       Rectangle2D fromArea, Rectangle2D toArea) {
     ensureRoute(relation, path, fromArea, toArea);
-    relation.route.waypoints.add(segment, positionWithinDiagram(at));
+    relation.route.waypoints.add(segment, DiagramPositions.within(at));
   }
 
   /** Gives a relation without a route one which runs along the path it has now: its ends become anchors where the
@@ -46,25 +49,6 @@ class RouteEditing {
     }
   }
 
-  /** Removes a waypoint of an anchor line or association class link. Without waypoints the anchor line is straight. */
-  void deleteWaypoint(AttachLineModel_V001 attachLine, int waypointIndex) {
-    attachLine.waypoints.remove(waypointIndex);
-  }
-
-  /** Puts a new waypoint into an anchor line, as the waypoint with the given index. */
-  void insertWaypoint(AttachLineModel_V001 attachLine, int waypointIndex, Point2D at) {
-    attachLine.waypoints.add(waypointIndex, positionWithinDiagram(at));
-  }
-
-  void moveWaypoint(AttachLineModel_V001 attachLine, int waypointIndex, Point2D to) {
-    attachLine.waypoints.set(waypointIndex, positionWithinDiagram(to));
-  }
-
-  /** Fixes the start of an anchor line or association class link at the point of the border of its box which is closest to the given point. */
-  void attachLineStart(AttachLineModel_V001 attachLine, Rectangle2D boxArea, Point2D to) {
-    attachLine.start = anchorAt(attachLine.startId, boxArea, to);
-  }
-
   /** Fixes the end of an anchor line at the point of the border of the class which is closest to the given point. The
    * anchor line leads to that class from then on. */
   void attachLineEnd(AttachLineModel_V001 attachLine, String classId, Rectangle2D classArea, Point2D to) {
@@ -74,7 +58,7 @@ class RouteEditing {
 
   /** @param waypointIndex the index in the waypoints of the route */
   void moveWaypoint(AbstractRelationModel_V001 relation, int waypointIndex, Point2D to) {
-    relation.route.waypoints.set(waypointIndex, positionWithinDiagram(to));
+    relation.route.waypoints.set(waypointIndex, DiagramPositions.within(to));
   }
 
   /** Hangs the start of the route onto the class, at the point of its border which is closest to the given point. It
@@ -116,10 +100,10 @@ class RouteEditing {
   /** Lets the layout work out the end of an anchor line again, where it leaves its box or meets its target. */
   void centerEnd(AttachLineModel_V001 attachLine, RelationEnd_V001 end) {
     if (end == RelationEnd_V001.FROM) {
-      attachLine.start = null;
+      attachLineRouting.resetStart(attachLine);
     }
     else {
-      attachLine.end = null;
+      attachLineRouting.resetEnd(attachLine);
     }
   }
 
@@ -136,13 +120,6 @@ class RouteEditing {
     }
     return new RouteModel_V001(anchorAt(relation.fromId, fromArea, path.get(0)), waypoints,
       anchorAt(relation.toId, toArea, path.get(path.size() - 1)));
-  }
-
-  /** The position of a waypoint which the user puts at the point: not left of or above the top left corner of the
-   * diagram, which is at (0, 0). */
-  private static PositionModel_V001 positionWithinDiagram(Point2D point) {
-    return new PositionModel_V001(Math.max(0, (int) Math.round(point.getX())),
-      Math.max(0, (int) Math.round(point.getY())));
   }
 
   private static PositionModel_V001 positionOf(Point2D point) {

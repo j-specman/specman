@@ -1,12 +1,15 @@
 package classman.sequencediagram.render;
 
+import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.Side_V001;
 import classman.common.render.AnchorGeometry;
 import classman.common.render.AttachTarget;
 import classman.common.render.BoxGeometry;
+import classman.common.render.PathGeometry;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 
 /**
  * A lifeline as the target of an anchor line. A line which comes from a point not below the bottom of the head ends on
@@ -33,6 +36,30 @@ class LifelineAttachTarget extends AttachTarget {
     @Override
     public Point2D.Double center() {
         return BoxGeometry.center(area.head);
+    }
+
+    /** The x which a waypoint needs for the line to the head to run vertically. */
+    @Override
+    public Double alignmentX() {
+        return area.centerX();
+    }
+
+    /** The y which a waypoint needs for the line to the head to run horizontally. */
+    @Override
+    public Double alignmentY() {
+        return area.head.getCenterY();
+    }
+
+    /** The point of the border of the head or of the dashed line which is closest to the point. */
+    @Override
+    public AnchorModel_V001 anchorNear(String id, Point2D point) {
+        AnchorModel_V001 onHead = AnchorGeometry.nearestAnchor(id, area.head, point);
+        double top = area.head.getMaxY();
+        List<Point2D.Double> line = List.of(new Point2D.Double(area.centerX(), top),
+            new Point2D.Double(area.centerX(), area.lineBottom));
+        AnchorModel_V001 onLine = AnchorModel_V001.onLine(id, (int) Math.round(PathGeometry.percentNear(line, point)));
+        double toHead = anchorPoint(onHead.side, onHead.offset).distance(point);
+        return toHead <= pointAlong(onLine.offset).distance(point) ? onHead : onLine;
     }
 
     /** A point of the border of the head. */

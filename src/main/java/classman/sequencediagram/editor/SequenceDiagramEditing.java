@@ -1,12 +1,15 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.AbstractDiagramEditing;
+import classman.common.editor.AttachLineHandleMover;
 import classman.common.editor.Can;
+import classman.common.editor.Handles;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementIds;
 import classman.common.editor.PendingStereotype;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.TaggedValueEditing;
+import classman.common.editor.WaypointEndRepair;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
@@ -18,6 +21,7 @@ import classman.common.render.Scene;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.render.AbstractSceneElement;
+import classman.common.render.AttachTarget;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -122,8 +126,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** Selects the note whose box is at the point of the diagram, which is drawn on top of the rest, or else the lifeline
    * whose head is there or whose line is at most the tolerance away, or else the message whose text is there or whose
    * arrow is at most the tolerance away, or else the anchor line which is at most the tolerance away, or nothing if
-   * there is none. Only one thing is selected at a time. */
+   * there is none. Only one thing is selected at a time. A point on a handle of the selected anchor line keeps it
+   * selected. */
   public void selectAt(Point2D point, double tolerance) {
+    if (selectedAnchorLine != null && Handles.indexAt(selectedHandles(), point, tolerance) >= 0) {
+      return;
+    }
     NoteArea noteHit = layout.noteAreaAt(point, tolerance);
     LifelineArea hit = noteHit == null ? layout.areaAt(point, tolerance) : null;
     MessageArea messageHit = noteHit == null && hit == null ? layout.messageAreaAt(point, tolerance) : null;
@@ -159,6 +167,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
   public AnchorLineModel_V001 selectedAnchorLine() { return selectedAnchorLine; }
 
+  /** @return the points of the selected anchor line where it starts, bends and ends, empty if none is selected */
+  public List<Point2D> selectedHandles() {
+    return selectedAnchorLine != null ? layout.areaOf(selectedAnchorLine).points() : List.of();
+  }
+
   /** @return the head of the selected lifeline, null if none is selected */
   public Rectangle2D selectedArea() {
     return selected != null ? layout.areaOf(selected).head : null;
@@ -170,6 +183,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   public SelectionMarks selectionMarks() {
     if (drawing != null) {
       return SelectionMarks.drawing(drawing.frames(), drawing.line());
+    }
+    if (selectedAnchorLine != null) {
+      return SelectionMarks.handles(selectedHandles());
     }
     if (selected != null) {
       return SelectionMarks.framing(List.of(selectedArea()));
@@ -221,6 +237,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    * tolerance away from it, which makes that lifeline the selected one, else the selected lifeline, if there is one.
    * Nothing is dragged if the user only clicks. */
   public void startDrag(Point2D at, double tolerance) {
+    if (selectedAnchorLine != null) {
+      drag = anchorLineHandleDrag(at, tolerance);
+      return;
+    }
     if (selectedNote != null) {
       NotePositionFreezer freezer = new NotePositionFreezer(layout, model.notes());
       NoteEdge noteEdge = noteEdgeAt(at, tolerance);
@@ -247,6 +267,24 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   /** Starts to drag the selected lifeline, if there is one, from the point where the mouse was pressed. */
   public void startDrag(Point2D at) {
     startDrag(at, DEFAULT_LINE_TOLERANCE);
+  }
+
+  /** @return the drag of the handle of the selected anchor line which the point is at, null if it is at none */
+  private DiagramGesture anchorLineHandleDrag(Point2D at, double tolerance) {
+    int handle = Handles.indexAt(selectedHandles(), at, tolerance);
+    SequenceNoteModel_V001 note = model.notes().stream()
+      .filter(candidate -> selectedAnchorLine.startId.equals(candidate.id)).findFirst().orElse(null);
+    AttachTarget target = layout.attachTargetWithId(selectedAnchorLine.targetId);
+    if (handle < 0 || note == null || target == null) {
+      return null;
+    }
+    Rectangle2D noteArea = layout.areaOf(note).frame;
+    LifelineArea endLifeline = layout.lifelineAreaWithId(selectedAnchorLine.targetId);
+    List<Point2D> path = selectedHandles();
+    WaypointEndRepair endRepair = new WaypointEndRepair(handle, path.size(), noteArea,
+      endLifeline != null ? endLifeline.head : null);
+    return new AnchorLineHandleDrag(new AttachLineHandleMover(selectedAnchorLine, noteArea, handle, path, at, target,
+      target, endRepair), tolerance);
   }
 
   /** @return the side of a note which the point is at, where dragging changes its width: at most the tolerance away

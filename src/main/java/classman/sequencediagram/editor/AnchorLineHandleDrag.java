@@ -1,0 +1,31 @@
+package classman.sequencediagram.editor;
+
+import classman.common.editor.AttachLineHandleMover;
+
+import java.awt.geom.Point2D;
+
+/** The dragging of one handle of an anchor line: the work is done by the {@link AttachLineHandleMover}. The end slides
+ * along the lifeline or message the line leads to, it is not hung onto another one. */
+class AnchorLineHandleDrag implements DiagramGesture {
+  private final AttachLineHandleMover mover;
+  private final double snapTolerance;
+
+  /** @param snapTolerance how close the dragged point has to come to the line of a neighbor to snap to it */
+  AnchorLineHandleDrag(AttachLineHandleMover mover, double snapTolerance) {
+    this.mover = mover;
+    this.snapTolerance = snapTolerance;
+  }
+
+  @Override
+  public boolean hasMoved() { return mover.hasMoved(); }
+
+  @Override
+  public void to(Point2D at) {
+    mover.to(at, snapTolerance);
+  }
+
+  @Override
+  public void cancel() {
+    mover.cancel();
+  }
+}

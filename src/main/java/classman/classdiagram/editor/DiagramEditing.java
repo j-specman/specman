@@ -1,7 +1,10 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.AttachLineRouting;
 import classman.common.editor.Can;
+import classman.common.editor.Handles;
 import classman.common.editor.PendingStereotype;
+import classman.common.editor.WaypointEndRepair;
 import classman.common.editor.TaggedValueEditing;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.AbstractDiagramEditing;
@@ -77,6 +80,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private final ElementTextChanger_V001 textChanger = new ElementTextChanger_V001();
   private final RelationEndTypeChanger_V001 endTypeChanger = new RelationEndTypeChanger_V001();
   private final RouteEditing routeEditing = new RouteEditing();
+  private final AttachLineRouting attachLineRouting = new AttachLineRouting();
   private final ElementIds ids = new ElementIds(new SecureRandom());
   private ClassDiagramModel_V001 model;
   private final Map<Compartment_V001, MemberEditing<?, ?>> memberEditings = new EnumMap<>(Compartment_V001.class);
@@ -198,17 +202,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** @return the index in {@link #selectedHandles()} of the handle which is at most the tolerance away from the
    * point, the closest one if there are several, -1 if there is none */
   private int handleIndexAt(Point2D point, double tolerance) {
-    List<Point2D> handles = selectedHandles();
-    int closest = -1;
-    double closestDistance = tolerance;
-    for (int i = 0; i < handles.size(); i++) {
-      double distance = handles.get(i).distance(point);
-      if (distance <= closestDistance) {
-        closest = i;
-        closestDistance = distance;
-      }
-    }
-    return closest;
+    return Handles.indexAt(selectedHandles(), point, tolerance);
   }
 
   /** Deletes the waypoint of the selected relation or anchor at the point, if there is one: the handles at the ends of a
@@ -221,7 +215,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (selected instanceof AttachLineModel_V001 attachLine) {
       boolean isAttachLineWaypoint = handle > 0 && handle <= attachLine.waypoints.size();
       if (isAttachLineWaypoint) {
-        routeEditing.deleteWaypoint(attachLine, handle - 1);
+        attachLineRouting.deleteWaypoint(attachLine, handle - 1);
         publish();
       }
       return isAttachLineWaypoint;
@@ -250,7 +244,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     int segment = line.nearestSegment(point);
     Point2D onLine = line.nearestPointOnSegment(segment, point);
     if (selected instanceof AttachLineModel_V001 attachLine) {
-      routeEditing.insertWaypoint(attachLine, segment, onLine);
+      attachLineRouting.insertWaypoint(attachLine, segment, onLine);
     }
     else {
       AbstractRelationModel_V001 relation = ((SceneRelationLine) line).relation;

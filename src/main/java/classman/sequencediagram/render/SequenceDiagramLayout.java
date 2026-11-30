@@ -1,6 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.model.v001.AnchorLineModel_V001;
+import classman.common.render.AttachTarget;
 import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -97,6 +98,21 @@ public class SequenceDiagramLayout {
             }
         }
         return null;
+    }
+
+    /** @return where the lifeline with the ID is, null if there is none */
+    public LifelineArea lifelineAreaWithId(String id) {
+        for (LifelineArea area : lifelineAreas) {
+            if (id.equals(area.lifeline.id)) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return what an anchor line to the lifeline or message with the ID leads to, null if there is none */
+    public AttachTarget attachTargetWithId(String id) {
+        return AttachTargets.find(id, lifelineAreas, messageAreas);
     }
 
     /** @return where the anchor line is, null if it is not an anchor line of this layout */

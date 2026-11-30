@@ -1,15 +1,14 @@
 package classman.classdiagram.editor;
 
-import classman.common.render.AnchorGeometry;
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
+import classman.common.editor.AnchorRepair;
 import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
-import classman.common.render.BoxGeometry;
 import classman.common.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneElementArea;
 
@@ -200,18 +199,7 @@ class LineEndRepair {
     }
     AbstractBoxModel_V001 box = model.boxWithId(anchor.classId);
     SceneElementArea boxArea = box != null ? scene.elementAreaOf(box) : null;
-    return boxArea != null ? repaired(anchor, boxArea.area, neighbor) : anchor;
+    return boxArea != null ? AnchorRepair.repaired(anchor, boxArea.area, neighbor) : anchor;
   }
 
-  /** @param area where the box is which the anchor is fixed on
-   * @param neighbor the next point of the line, a waypoint or the other end
-   * @return the anchor itself if the line leaves the box properly, or an anchor where the line enters the box */
-  static AnchorModel_V001 repaired(AnchorModel_V001 anchor, Rectangle2D area, Point2D neighbor) {
-    if (anchor == null || anchor.center || anchor.isOnLine()) {
-      return anchor;
-    }
-    Point2D endPoint = AnchorGeometry.sidePoint(area, anchor.side, anchor.offset);
-    Point2D entry = BoxGeometry.entryIntoInterior(area, neighbor, endPoint);
-    return entry != null ? AnchorGeometry.nearestAnchor(anchor.classId, area, entry) : anchor;
-  }
 }

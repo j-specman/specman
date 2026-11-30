@@ -63,17 +63,11 @@ class AnchorLineLayouter {
     }
 
     private AttachTarget targetWithId(String id, List<LifelineArea> lifelines, List<MessageArea> messages) {
-        for (LifelineArea lifeline : lifelines) {
-            if (id.equals(lifeline.lifeline.id)) {
-                return new LifelineAttachTarget(lifeline);
-            }
+        AttachTarget target = AttachTargets.find(id, lifelines, messages);
+        if (target == null) {
+            throw new IllegalArgumentException("The diagram has no lifeline or message with the ID " + id
+                + ", an anchor line leads to it");
         }
-        for (MessageArea message : messages) {
-            if (id.equals(message.message.id)) {
-                return new MessageAttachTarget(message);
-            }
-        }
-        throw new IllegalArgumentException("The diagram has no lifeline or message with the ID " + id
-            + ", an anchor line leads to it");
+        return target;
     }
 }
