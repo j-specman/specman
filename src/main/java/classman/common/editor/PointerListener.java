@@ -24,4 +24,8 @@ public interface PointerListener {
 
   /** @return the cursor which the mouse has at the point, when it is moved without a button pressed */
   Cursor cursorAt(Point2D at);
+
+  /** Called when the mouse is moved without a button pressed, with the point of the diagram it is at. */
+  default void hovered(Point2D at) {
+  }
 }

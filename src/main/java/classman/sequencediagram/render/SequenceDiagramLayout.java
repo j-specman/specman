@@ -63,6 +63,16 @@ public class SequenceDiagramLayout {
         return hit;
     }
 
+    /** @return true if a bar of an activation of the lifeline is there at the y, edges included */
+    public boolean hasBarAt(String lifelineId, double y) {
+        for (ActivationArea area : activationAreas) {
+            if (area.activation.lifelineId.equals(lifelineId) && y >= area.bar.y && y <= area.bar.getMaxY()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** @return where the destroy is, null if it is not a destroy of this layout */
     public DestroyArea areaOf(DestroyModel_V001 destroy) {
         for (DestroyArea area : destroyAreas) {

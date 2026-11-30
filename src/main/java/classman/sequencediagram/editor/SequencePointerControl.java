@@ -75,6 +75,15 @@ class SequencePointerControl implements PointerListener {
     return Cursor.getPredefinedCursor(side == ResizeSide.LEFT ? Cursor.W_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR);
   }
 
+  /** While the tool for messages is armed, the lifeline which a press would start a message at is marked, so that the
+   * user sees whether the mouse has caught one. */
+  @Override
+  public void hovered(Point2D at) {
+    if (editing.hoverAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS))) {
+      showDiagram.run();
+    }
+  }
+
   /** A press selects what is below it. Dragging moves the selected lifeline, or changes the width of a head if the
    * press was at its left or right side. While the tool for messages is armed, a
    * press on a lifeline starts a message instead, and nothing is selected. A press while the format painter is armed

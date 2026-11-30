@@ -53,10 +53,10 @@ class MessageDrawing implements ConnectionDrawing {
     target = isTarget ? hit : null;
   }
 
-  /** @return the line from the lifeline the message starts at to the mouse */
+  /** @return the line from the lifeline the message starts at to the x of the mouse, horizontal like the message will be */
   @Override
   public Line2D line() {
-    return new Line2D.Double(from.centerX(), pressedAt.getY(), at.getX(), at.getY());
+    return new Line2D.Double(from.centerX(), pressedAt.getY(), at.getX(), pressedAt.getY());
   }
 
   /** @return the frame around the head of the lifeline the message would end at, none if there is none */

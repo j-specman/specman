@@ -45,6 +45,9 @@ class PointerAdapter extends MouseAdapter {
   @Override
   public void mouseMoved(MouseEvent e) {
     lastAt = e.getPoint();
+    if (listener != null) {
+      listener.hovered(toDiagram.apply(lastAt));
+    }
     updateCursor(e.getComponent());
   }
 

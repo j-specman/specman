@@ -1,6 +1,7 @@
 package classman.sequencediagram.editor;
 
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.render.SceneLine;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -11,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
+import static classman.common.render.DiagramStyle.SELECTED_LINE_WIDTH;
+import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 import static classman.sequencediagram.editor.SequenceSelectingTest.THREE_LIFELINES;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -373,6 +376,67 @@ class SequenceMessageTest {
     editing.startDrawing(from, 4);
     editing.dragTo(to);
     editing.endDrag();
+  }
+
+  /** While the tool is armed, the lifeline under the mouse is marked before anything is pressed: a frame around its head
+   * and a thicker line, so that the user sees whether the mouse has caught it. Nothing else is marked. */
+  @Test
+  void hoveredLifelineIsMarked() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+    editing.toggleMessageTool(MessageKind_V001.MESSAGE);
+
+    assertTrue(editing.hoverAt(ON_B, 4));
+
+    assertEquals(1, editing.selectionMarks().frames.size());
+    assertEquals(240, editing.selectionMarks().frames.get(0).getCenterX(), 0.001);
+    assertEquals(SELECTED_LINE_WIDTH, lifelineLineWidth(editing, 1), 0.001);
+    assertEquals(STROKE_WIDTH, lifelineLineWidth(editing, 0), 0.001);
+    assertFalse(editing.hoverAt(ON_B, 4), "nothing changed, the canvas needn't be drawn again");
+
+    assertTrue(editing.hoverAt(ON_NOTHING, 4));
+    assertTrue(editing.selectionMarks().frames.isEmpty());
+    assertEquals(STROKE_WIDTH, lifelineLineWidth(editing, 1), 0.001);
+  }
+
+  /** Without an armed tool nothing is marked by hovering, and a press which starts a message takes the mark away. */
+  @Test
+  void hoverMarksOnlyForTheArmedTool() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+
+    assertFalse(editing.hoverAt(ON_B, 4));
+    assertTrue(editing.selectionMarks().frames.isEmpty());
+
+    editing.toggleMessageTool(MessageKind_V001.MESSAGE);
+    editing.hoverAt(ON_A, 4);
+    editing.startDrawing(ON_A, 4);
+
+    assertTrue(editing.selectionMarks().frames.isEmpty(), "only the lifeline which the message would end at is marked");
+    assertEquals(STROKE_WIDTH, lifelineLineWidth(editing, 0), 0.001);
+  }
+
+  /** While the message is drawn, the line of the lifeline it would end at is thicker, and the preview line is horizontal
+   * at the height of the press, like the message will be. */
+  @Test
+  void targetLineAndPreviewWhileDrawing() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing();
+    editing.toggleMessageTool(MessageKind_V001.MESSAGE);
+    editing.startDrawing(ON_A, 4);
+
+    editing.dragTo(new Point2D.Double(240, 50));
+
+    assertEquals(SELECTED_LINE_WIDTH, lifelineLineWidth(editing, 1), 0.001);
+    assertEquals(STROKE_WIDTH, lifelineLineWidth(editing, 2), 0.001);
+    assertEquals(ON_A.getY(), editing.selectionMarks().connectionLine.getY1(), 0.001);
+    assertEquals(ON_A.getY(), editing.selectionMarks().connectionLine.getY2(), 0.001);
+    assertEquals(240, editing.selectionMarks().connectionLine.getX2(), 0.001);
+  }
+
+  /** @return the width of the dashed line of the lifeline with the index, as the canvas draws it now */
+  private double lifelineLineWidth(SequenceDiagramEditing editing, int lifelineIndex)
+      throws SequenceDiagramParseException {
+    double centerX = host.renderer().laidOut(parsed(editing.source())).lifelineAreas.get(lifelineIndex).centerX();
+    return editing.scene().elements.stream().filter(SceneLine.class::isInstance).map(SceneLine.class::cast)
+      .filter(line -> line.x1 == centerX && line.x2 == centerX && line.dashed).findFirst().orElseThrow().strokeWidth;
   }
 
   /** Arming the same tool a second time puts it away. */

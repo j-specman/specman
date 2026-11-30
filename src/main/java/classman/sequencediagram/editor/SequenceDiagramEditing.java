@@ -92,6 +92,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private boolean isFormatPainterArmed;
  private final FormatPainter formatPainter = new FormatPainter();
  private ConnectionDrawing drawing;
+ private LifelineModel_V001 hoveredLifeline;
  private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
  private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
  private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
@@ -128,6 +129,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
    drawing = null;
+   hoveredLifeline = null;
    pendingMessage = null;
    pendingNote = null;
    pendingStereotype = new PendingStereotype();
@@ -139,7 +141,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public String diagramName() { return model.name; }
 
  /** @return the picture of the diagram as it is now, with the line of the selected anchor line, message or lifeline
-  * drawn thicker */
+  * drawn thicker, and the line of the lifeline which a message that is drawn would end at */
  public Scene scene() {
    Map<AbstractSceneElement, AbstractSceneElement> replacements = new IdentityHashMap<>();
    if (selectedAnchorLine != null) {
@@ -155,6 +157,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selected != null) {
      SceneLine line = layout.areaOf(selected).line;
+     replacements.put(line, line.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH));
+   }
+   LifelineModel_V001 dropCandidate = dropCandidate();
+   if (dropCandidate != null) {
+     SceneLine line = layout.areaOf(dropCandidate).line;
      replacements.put(line, line.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH));
    }
    if (selectedDestroy != null) {
@@ -247,6 +254,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public SelectionMarks selectionMarks() {
    if (drawing != null) {
      return SelectionMarks.drawing(drawing.frames(), drawing.line());
+   }
+   if (dropCandidate() != null) {
+     return SelectionMarks.framing(List.of(layout.areaOf(dropCandidate()).head));
    }
    if (selectedAnchorLine != null) {
      Rectangle2D connectionTarget = drag != null ? drag.connectionTarget() : null;
@@ -584,7 +594,29 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    armedMessageKind = armedMessageKind == kind ? null : kind;
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
+   hoveredLifeline = null;
    deselect();
+ }
+
+ /** Remembers the lifeline which a press at the point would start a message at, while the tool for messages is armed
+  * and no message is drawn yet: the one whose head is there or whose line is at most the tolerance away, unless it has
+  * ended. It is marked like the lifeline which a message that is drawn would end at.
+  * @return true if that changed the lifeline which is marked, so that the canvas must show the diagram again */
+ public boolean hoverAt(Point2D at, double tolerance) {
+   LifelineArea hit = armedMessageKind != null && drawing == null ? layout.areaAt(at, tolerance) : null;
+   LifelineModel_V001 hovered = hit != null && !model.isEnded(hit.lifeline.id) ? hit.lifeline : null;
+   boolean isChanged = hovered != hoveredLifeline;
+   hoveredLifeline = hovered;
+   return isChanged;
+ }
+
+ /** @return the lifeline which is marked as the place a message would start or end at: the one which the mouse hovers
+  * over while the tool is armed, or the one which the message that is drawn would end at, null if there is none */
+ private LifelineModel_V001 dropCandidate() {
+   if (drawing instanceof MessageDrawing messageDrawing) {
+     return messageDrawing.target();
+   }
+   return armedMessageKind != null && drawing == null ? hoveredLifeline : null;
  }
 
  public boolean isMessageToolArmed() { return armedMessageKind != null; }
@@ -669,6 +701,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * none. Drag to the lifeline, or for an anchor line also the message, which the line is to end at. */
  public void startDrawing(Point2D at, double tolerance) {
    drawing = null;
+   hoveredLifeline = null;
    if (isAnchorToolArmed) {
      NoteArea note = layout.noteAreaAt(at, tolerance);
      if (note != null) {
@@ -767,7 +800,20 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (changeSet != null) {
      completed.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
    }
+   addImplicitActivations(completed, changeSet);
    publish();
+ }
+
+ /** Gives the new message the short bars it ends at, see {@link ImplicitActivations}. They are added with the message,
+  * marked as added like it. */
+ private void addImplicitActivations(MessageModel_V001 message, String changeSet) {
+   for (ActivationModel_V001 activation : ImplicitActivations.forNewMessage(message, layout)) {
+     activation.id = ids.newIdNotIn(takenIds());
+     if (changeSet != null) {
+       activation.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+     }
+     model.elements.add(activation);
+   }
  }
 
  /** Takes the pending message out of the diagram again, with the IDs which its lifelines got for it: the user didn't

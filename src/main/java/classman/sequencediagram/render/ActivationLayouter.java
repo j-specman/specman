@@ -6,7 +6,6 @@ import classman.common.render.ChangePalette;
 import classman.common.render.SceneRectangle;
 import classman.common.render.StyleColors;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
-import classman.sequencediagram.model.v001.MessageModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -21,10 +20,14 @@ import static classman.common.render.DiagramStyle.STROKE;
 import static classman.common.render.DiagramStyle.VEILED_STROKE;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_FILL;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_NESTING_SHIFT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_BOTTOM;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_TOP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_WIDTH;
 
-/** Lays out the bars of the activations. A bar stands on its lifeline from the arrow of the message which starts it to
- * the arrow of the message which ends it, or to the end of the lifeline. A bar which overlaps another bar of its
+/** Lays out the bars of the activations. A bar stands on its lifeline from a little above the arrow of the message which
+ * starts it to some way below the arrow of the message which ends it, which may be the same message, or to the end of
+ * the lifeline. The messages needn't touch the lifeline, they only give the rows. A bar which overlaps another bar of its
  * lifeline stands right of it, by half a bar width for each bar it overlaps on its way there. An added or removed
  * activation gets a frame, a removed one is veiled. */
 final class ActivationLayouter {
@@ -35,8 +38,8 @@ final class ActivationLayouter {
     }
 
     /** @return the areas of the activations in the order of the source
-     * @throws IllegalArgumentException if an activation refers to an ID which no lifeline or message has, to a message
-     * which doesn't touch its lifeline, or ends before it starts */
+     * @throws IllegalArgumentException if an activation refers to an ID which no lifeline or message has, or ends before
+     * it starts */
     List<ActivationArea> areas(List<ActivationModel_V001> activations, List<LifelineArea> lifelines,
                                List<MessageArea> messages) {
         List<ActivationArea> unshifted = new ArrayList<>();
@@ -100,24 +103,51 @@ final class ActivationLayouter {
         return elements;
     }
 
-    /** The bar on the lifeline itself, whatever it overlaps. */
+    /** @return the y below which no bar reaches, when none is cut off at the end of its lifeline and one without an end
+     * message counts as a short one; negative infinity if there is no activation. The lifelines end a stretch below it,
+     * so that there is room to add messages under the lowest bar.
+     * @throws IllegalArgumentException if an activation refers to a message which the diagram doesn't have */
+    double lowestBottom(List<ActivationModel_V001> activations, List<MessageArea> messages) {
+        double lowest = Double.NEGATIVE_INFINITY;
+        for (ActivationModel_V001 activation : activations) {
+            double top = messages.get(indexOfMessage(activation, activation.fromId, messages)).arrowY
+                - ACTIVATION_OVERHANG_TOP;
+            lowest = Math.max(lowest, bottomOf(activation, top, messages));
+        }
+        return lowest;
+    }
+
+    /** The bottom of a bar starting at the top, if it isn't cut off at the end of its lifeline: below the arrow of its last
+     * message, but not lower than the least height of a bar requires; without an end message just that least height. */
+    private double bottomOf(ActivationModel_V001 activation, double top, List<MessageArea> messages) {
+        double leastBottom = top + ACTIVATION_MIN_HEIGHT;
+        if (activation.toId == null) {
+            return leastBottom;
+        }
+        double endArrowY = messages.get(indexOfMessage(activation, activation.toId, messages)).arrowY;
+        return Math.max(endArrowY + ACTIVATION_OVERHANG_BOTTOM, leastBottom);
+    }
+
+    /** The bar on the lifeline itself, whatever it overlaps: from a little above the arrow of the first message to a little
+     * below the arrow of the last one, or down to the end of the lifeline. It never reaches out of the line of the
+     * lifeline, which starts below its head and ends at its X. A bar which would have no room there, as at the head
+     * which a create constructs, is flat. */
     private ActivationArea unshiftedArea(ActivationModel_V001 activation, List<LifelineArea> lifelines,
                                          List<MessageArea> messages) {
         LifelineArea lifeline = lifelineOf(activation, lifelines);
         int startIndex = indexOfMessage(activation, activation.fromId, messages);
-        double top = messages.get(startIndex).arrowY;
+        double top = Math.max(messages.get(startIndex).arrowY - ACTIVATION_OVERHANG_TOP, lifeline.line.y1);
         double bottom = lifeline.lineBottom;
         if (activation.toId != null) {
-            int endIndex = indexOfMessage(activation, activation.toId, messages);
-            if (endIndex <= startIndex) {
+            if (indexOfMessage(activation, activation.toId, messages) < startIndex) {
                 throw new IllegalArgumentException("The activation of the lifeline " + activation.lifelineId
-                    + " ends at the message " + activation.toId + ", which doesn't come after the message "
+                    + " ends at the message " + activation.toId + ", which comes before the message "
                     + activation.fromId + " where it starts");
             }
-            bottom = messages.get(endIndex).arrowY;
+            bottom = Math.min(bottomOf(activation, top, messages), lifeline.lineBottom);
         }
         Rectangle2D.Double bar = new Rectangle2D.Double(lifeline.centerX() - ACTIVATION_WIDTH / 2, top, ACTIVATION_WIDTH,
-            bottom - top);
+            Math.max(0, bottom - top));
         return new ActivationArea(activation, bar, 0);
     }
 
@@ -133,12 +163,7 @@ final class ActivationLayouter {
 
     private int indexOfMessage(ActivationModel_V001 activation, String messageId, List<MessageArea> messages) {
         for (int i = 0; i < messages.size(); i++) {
-            MessageModel_V001 message = messages.get(i).message;
-            if (messageId.equals(message.id)) {
-                if (!activation.lifelineId.equals(message.fromId) && !activation.lifelineId.equals(message.toId)) {
-                    throw new IllegalArgumentException("The message " + messageId + " doesn't touch the lifeline "
-                        + activation.lifelineId + ", but its activation starts or ends there");
-                }
+            if (messageId.equals(messages.get(i).message.id)) {
                 return i;
             }
         }

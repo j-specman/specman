@@ -15,13 +15,25 @@ final class SequenceDiagramStyle {
     static final double HEAD_PADDING_X = 12;
     /** The space between the right side of a lifeline head and the left side of the next one which has no position. */
     static final double LIFELINE_GAP = 60;
+    /** The width of the bar of an activation. */
+    static final double ACTIVATION_WIDTH = 2 * ARROW_HALF_WIDTH;
+    /** How far a bar reaches above the arrow which starts it: just a little. */
+    static final double ACTIVATION_OVERHANG_TOP = ARROW_HALF_WIDTH;
+    /** How far a bar reaches below the arrow which ends it: just a little, like above. */
+    static final double ACTIVATION_OVERHANG_BOTTOM = ARROW_HALF_WIDTH;
+    /** The least height of a bar. A bar which starts and ends at one arrow, as the editor makes it, has this height, so
+     * that the user can grip it and stretch it. */
+    static final double ACTIVATION_MIN_HEIGHT = 3 * ACTIVATION_WIDTH;
+
     /** The space between the bottom of the heads and the text of the first message. */
     static final double FIRST_MESSAGE_GAP = 10;
     /** The space between the baseline of the text of a message and its arrow. */
     static final double TEXT_ARROW_GAP = 4;
-    /** The space between an arrow and the text of the next message. */
-    static final double MESSAGE_GAP = 14;
-    /** How far a lifeline reaches below its last arrow. */
+    /** The space between an arrow and the text of the next message. With one-line texts (about 15 high) the short bars of
+     * two rows are then about a text line apart: the rows are this gap plus line plus TEXT_ARROW_GAP apart, a short bar
+     * is ACTIVATION_MIN_HEIGHT high and starts ACTIVATION_OVERHANG_TOP above its arrow. */
+    static final double MESSAGE_GAP = ACTIVATION_MIN_HEIGHT - ACTIVATION_OVERHANG_TOP;
+    /** How far a lifeline reaches below its last arrow, or below its lowest bar if that is lower. */
     static final double LIFELINE_TAIL = 30;
 
     /** The x distance between a lifeline and the dot of a lost or found message which has no position of its own. */
@@ -31,8 +43,6 @@ final class SequenceDiagramStyle {
     /** Half the width and height of the X at the end of a lifeline. */
     static final double END_CROSS_HALF = 2 * ARROW_HALF_WIDTH;
 
-    /** The width of the bar of an activation. */
-    static final double ACTIVATION_WIDTH = 2 * ARROW_HALF_WIDTH;
     /** How far a bar which overlaps another one of its lifeline stands right of it. */
     static final double ACTIVATION_NESTING_SHIFT = ACTIVATION_WIDTH / 2;
     /** The fill of the bar of an activation, the same as that of a lifeline head. */

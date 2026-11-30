@@ -79,7 +79,7 @@ public class SequenceDiagramLayouter {
      * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
      * same lifeline, which isn't supported yet, or a create isn't the first message which touches its lifeline, or a
      * message touches a lifeline after a delete destroyed it, or an activation refers to an ID which no lifeline or
-     * message has, to a message which doesn't touch its lifeline, or ends before it starts, or an
+     * message has, or ends before it starts, or an
      * anchor line starts at an ID which no note has or leads to an ID which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
         SequenceDiagramLayout withoutBars = laidOut(model, List.of());
@@ -167,7 +167,8 @@ public class SequenceDiagramLayouter {
             lowestY = Math.max(layout.arrowY, messageBottom);
             top = lowestY + MESSAGE_GAP;
         }
-        double lifelineBottom = lowestY + LIFELINE_TAIL;
+        double lifelineBottom = Math.max(lowestY, activationLayouter.lowestBottom(model.activations(), messageAreas))
+            + LIFELINE_TAIL;
         Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, headTops, endYs, lifelineBottom);
         List<LifelineArea> lifelineAreas = areas(heads, lefts, headTops, dashedLines);
         List<ActivationArea> activationAreas = activationLayouter.areas(model.activations(), lifelineAreas, messageAreas);
