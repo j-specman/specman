@@ -540,7 +540,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
     MessageArea area = layout.areaOf(selectedMessage);
     List<Point2D> arrow = List.of(new Point2D.Double(area.fromX, area.arrowY), new Point2D.Double(area.toX, area.arrowY));
     Line2D.Double leader = TextLeader.of(arrow, area.textArea, selectedMessage.textPlace.across,
-      PathGeometry.length(arrow) * selectedMessage.textPlace.along / 100);
+      selectedMessage.textPlace.distanceAlong(PathGeometry.length(arrow)));
     return leader == null ? List.of() : List.of(leader);
   }
 

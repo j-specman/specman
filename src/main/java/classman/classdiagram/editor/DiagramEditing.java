@@ -52,6 +52,7 @@ import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import classman.common.render.AttachTarget;
 import classman.common.render.DiagramStyle;
+import classman.common.render.PathGeometry;
 import classman.classdiagram.render.SceneAttachLine;
 import classman.common.render.SceneConnectionLine;
 import classman.classdiagram.render.SceneRelationLine;
@@ -588,7 +589,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (!canSetEndType(end, type).can()) {
       return;
     }
-    endTypeChanger.set(model, (AssociationRelationModel_V001) selected, end, type);
+    endTypeChanger.set(model, (AssociationRelationModel_V001) selected, end, type,
+      PathGeometry.length(selectedLine().points()));
     publish();
   }
 

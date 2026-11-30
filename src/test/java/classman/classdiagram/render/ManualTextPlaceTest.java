@@ -55,6 +55,17 @@ class ManualTextPlaceTest {
     assertEquals(-12, (first - 15 + second - 15 + 20) / 2, 1e-9);
   }
 
+  /** A label which has no percent sign stands that many units from the start of the line, beyond its end if that is
+   * more than the length, before its start if the number is negative: on the extension of the line. */
+  @Test
+  void labelBeyondTheEnds() throws ClassDiagramParseException {
+    ClassDiagramScene beyondEnd = layout(SIDE_BY_SIDE + "association aaaaaaaa -- bbbbbbbb \"owns\" at(300, 20)");
+    ClassDiagramScene beforeStart = layout(SIDE_BY_SIDE + "association aaaaaaaa -- bbbbbbbb \"owns\" at(-30, -20)");
+
+    assertEquals(new Point2D.Double(340, 8), middleOf(beyondEnd, "owns"));
+    assertEquals(new Point2D.Double(10, 48), middleOf(beforeStart, "owns"));
+  }
+
   /** A multiplicity is placed along the line from the end where it belongs. */
   @Test
   void multiplicitiesFromTheirEnds() throws ClassDiagramParseException {

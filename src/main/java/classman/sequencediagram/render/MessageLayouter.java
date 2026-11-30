@@ -114,8 +114,9 @@ final class MessageLayouter {
         if (message.textPlace == null || lines.isEmpty()) {
             return texts(lines, (start.x + end.x) / 2, top);
         }
-        double distance = PathGeometry.length(List.of(start, end)) * message.textPlace.along / 100;
-        Point2D.Double middle = PathGeometry.pointBeside(List.of(start, end), distance, message.textPlace.across);
+        List<Point2D.Double> arrow = List.of(start, end);
+        double distance = message.textPlace.distanceAlong(PathGeometry.length(arrow));
+        Point2D.Double middle = PathGeometry.pointBesideExtended(arrow, distance, message.textPlace.across);
         return texts(lines, middle.x, middle.y - lines.size() * measurer.lineHeight() / 2);
     }
 

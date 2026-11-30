@@ -36,7 +36,9 @@ grammar SequenceDiagram_V001;
 //     A return can't be lost or found, and a message has at most one open end.
 //   * The text of a message stands centered above its arrow. A text which the user has moved has a place behind it (and
 //     behind its change mark) at(40%, -12): the percent of the length of the arrow from its start and the distance from
-//     the line, positive to the left of it seen from the start to the end. The middle of the text stands there. The row
+//     the line, positive to the left of it seen from the start to the end. Beyond the ends of the arrow it is
+//     at(340, -12): the percent sign is missing and the number is the distance in units from the start, negative before
+//     it. The middle of the text stands there. The row
 //     of the message and the space the arrow takes stay as if the text stood above it. A place is written only for a
 //     text which exists.
 //   * An actor is a lifeline which is drawn as a figure with its texts below it, instead of a box. It has the same
@@ -165,10 +167,12 @@ message
     ;
 
 // The text of a message which the user has moved: at(40%, -12) is 40 percent of the length of the arrow from its start,
-// 12 units left of the line (seen from the start to the end of the arrow; a negative number is right of it). It says
-// where the middle of the text stands. A text without it stands centered above the arrow.
+// 12 units to the right of it (seen from the start to the end of the arrow; a positive number is left of it). A text
+// which the user has put beyond the start or the end of the arrow has no percent sign: at(340, -12) is 340 units from
+// the start of the arrow, measured along its extension (a negative number is before the start). It says where the
+// middle of the text stands. A text without it stands centered above the arrow.
 labelPosition
-    : AT LPAREN NUMBER PERCENT COMMA NUMBER RPAREN
+    : AT LPAREN NUMBER PERCENT? COMMA NUMBER RPAREN
     ;
 
 // Both ends are lifelines, or one end is open: a lost message ends in a dot which belongs to no lifeline, a found message

@@ -19,10 +19,11 @@ class ManualTextPlacement {
         this.measurer = measurer;
     }
 
-    /** @return the lines of a label which stands at a percent of the length of the route */
+    /** @return the lines of a label which stands at a percent of the length of the route, or at a distance from its
+     * start which may be beyond the ends of the route */
     List<SceneText> label(String label, TextPlaceModel_V001 place, List<Point2D.Double> path) {
-        double distance = PathGeometry.length(path) * place.along / 100;
-        return around(PathGeometry.pointBeside(path, distance, place.across), label.split("\n", -1));
+        double distance = place.distanceAlong(PathGeometry.length(path));
+        return around(PathGeometry.pointBesideExtended(path, distance, place.across), label.split("\n", -1));
     }
 
     /** @return a multiplicity which stands a distance along the route from the end where it belongs

@@ -17,12 +17,17 @@ public final class TextLeader {
      * @param path the points of the line the text belongs to
      * @param area where the text is, null if it has none
      * @param across the distance of the text from the line, as its place says
-     * @param distanceAlong the distance along the path of the point which the place of the text belongs to
-     * @return the line from that point to the closest point of the text, null if the text stands no more than
-     * {@link DiagramStyle#TEXT_LEADER_DISTANCE} from its line
+     * @param distanceAlong the distance along the path of the point which the place of the text belongs to, which may
+     * be before the start or beyond the end of the path
+     * @return the line from the point of the path which is closest to that one to the closest point of the text, null if
+     * the text stands no more than {@link DiagramStyle#TEXT_LEADER_DISTANCE} from it. Beyond the ends of the path that
+     * is the end, and the line is slanted then, the sign for the user that the text no longer follows the line
+     * along.
      */
     public static Line2D.Double of(List<? extends Point2D> path, Rectangle2D area, int across, double distanceAlong) {
-        if (area == null || Math.abs(across) <= TEXT_LEADER_DISTANCE) {
+        double length = PathGeometry.length(path);
+        double beyondEnds = Math.max(0, Math.max(-distanceAlong, distanceAlong - length));
+        if (area == null || Math.hypot(across, beyondEnds) <= TEXT_LEADER_DISTANCE) {
             return null;
         }
         Point2D.Double onLine = PathGeometry.pointAtDistance(path, distanceAlong);

@@ -32,7 +32,7 @@ public final class TextLeaders {
         double length = PathGeometry.length(path);
         if (relation.labelPlace != null) {
             add(leaders, path, textAreas.get(TextKind.RELATION_LABEL), relation.labelPlace,
-                length * relation.labelPlace.along / 100);
+                relation.labelPlace.distanceAlong(length));
         }
         if (relation instanceof AssociationRelationModel_V001 association) {
             if (association.fromMultiplicityPlace != null) {

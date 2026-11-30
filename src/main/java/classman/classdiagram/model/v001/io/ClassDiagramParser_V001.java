@@ -406,13 +406,13 @@ public class ClassDiagramParser_V001 {
         model.labelChange = textChange(labelChange);
         model.labelPlace = labelPlace == null ? null
             : new TextPlaceModel_V001(Integer.parseInt(labelPlace.NUMBER(0).getText()),
-                Integer.parseInt(labelPlace.NUMBER(1).getText()));
+                Integer.parseInt(labelPlace.NUMBER(1).getText()), labelPlace.PERCENT() != null);
         model.route = route == null ? null : buildRoute(route);
     }
 
     private TextPlaceModel_V001 place(PositionContext position) {
         return position == null ? null : new TextPlaceModel_V001(Integer.parseInt(position.NUMBER(0).getText()),
-            Integer.parseInt(position.NUMBER(1).getText()));
+            Integer.parseInt(position.NUMBER(1).getText()), false);
     }
 
     private String multiplicity(MultiplicityContext multiplicity) {

@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -369,8 +370,21 @@ class SequenceDiagramParserTest {
     MessageModel_V001 moved = diagram.messages().get(0);
     assertEquals(70, moved.textPlace.along);
     assertEquals(-14, moved.textPlace.across);
+    assertTrue(moved.textPlace.isPercent);
     assertEquals("near", moved.textChange.backup);
     assertNull(diagram.messages().get(1).textPlace);
+  }
+
+  /** A place without a percent sign is a distance in units from the start of the arrow, which may be negative. */
+  @Test
+  void textPlaceInUnits() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  message 11111111 -> lost \"a\" at(340, 12)\n  message 11111111 -> lost \"b\" at(-35, -12) }");
+
+    assertFalse(diagram.messages().get(0).textPlace.isPercent);
+    assertEquals(340, diagram.messages().get(0).textPlace.along);
+    assertEquals(-35, diagram.messages().get(1).textPlace.along);
+    assertEquals(-12, diagram.messages().get(1).textPlace.across);
   }
 
   /** A place needs a text it belongs to. */

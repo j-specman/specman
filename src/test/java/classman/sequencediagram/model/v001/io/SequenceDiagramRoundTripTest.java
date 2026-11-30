@@ -177,6 +177,17 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** A text beyond the ends of its arrow has a place in units, written without a percent sign. */
+  @Test
+  void textPlaceInUnitsKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111) lifeline B (22222222) "
+      + "message 11111111 -> 22222222 \"far\" at(340, 12) message 11111111 -> 22222222 \"before\" at(-35, -12) }");
+
+    assertTrue(written.contains("\"far\" at(340, 12)\n"), written);
+    assertTrue(written.contains("\"before\" at(-35, -12)\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** A lifeline named like the keyword note is quoted, a type of that name isn't. */
   @Test
   void noteAsName() throws Exception {

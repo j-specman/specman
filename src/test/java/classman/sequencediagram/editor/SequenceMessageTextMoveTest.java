@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.awt.geom.Point2D;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -108,6 +109,41 @@ class SequenceMessageTextMoveTest {
 
     assertNull(message(editing).textPlace);
     assertEquals(0, host.reportedCount());
+  }
+
+  /** A text which is dragged beyond the end of the arrow gets a place in units from the start, one which is dragged back
+   * next to the arrow a place in percent again. */
+  @Test
+  void textBeyondTheEnd() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editing(SOURCE);
+    Point2D middle = pressOnText(editing, area(editing));
+
+    editing.dragTo(movedBy(middle, 400, -30));
+    editing.endDrag();
+
+    assertFalse(message(editing).textPlace.isPercent);
+    assertTrue(message(editing).textPlace.along > 300, "along: " + message(editing).textPlace.along);
+    assertTrue(editing.source().contains("\"go\" at(" + message(editing).textPlace.along + ", "), editing.source());
+
+    MessageArea moved = area(editing);
+    editing.startDrag(middleOfText(moved), TOLERANCE);
+    editing.dragTo(movedBy(middleOfText(moved), -400, 0));
+    editing.endDrag();
+
+    assertTrue(message(editing).textPlace.isPercent);
+  }
+
+  /** The thin line joins a text which stands beyond the arrow to its end, slanted, from 30 units on. */
+  @Test
+  void leaderBeyondTheEnd() throws SequenceDiagramParseException {
+    SequenceDiagramEditing far = editing(HEAD + "  message (aaaaaaa1) 11111111 -> 22222222 \"go\" at(400, 10)\n}");
+    SequenceDiagramEditing close = editing(HEAD + "  message (aaaaaaa1) 11111111 -> 22222222 \"go\" at(310, 10)\n}");
+    far.selectAt(middleOfText(area(far)), TOLERANCE);
+    close.selectAt(middleOfText(area(close)), TOLERANCE);
+
+    assertEquals(1, far.selectionMarks().leaders.size());
+    assertEquals(400, far.selectionMarks().leaders.get(0).getX1(), 0.001);
+    assertTrue(close.selectionMarks().leaders.isEmpty());
   }
 
   /** A message without a text has nothing to move. */

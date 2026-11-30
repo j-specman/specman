@@ -76,6 +76,19 @@ class TextMoveTest {
     assertEquals(50, relationOf(editing).labelPlace.along);
   }
 
+  /** A label which is dragged beyond the end of the line, as a short line with a long text needs it, gets a place in
+   * units from the start of the line instead of a percent. */
+  @Test
+  void labelBeyondTheEnd() throws ClassDiagramParseException {
+    DiagramEditing editing = new DiagramEditing(SOURCE, host);
+
+    drag(editing, TextKind.RELATION_LABEL, 300, -40, 0);
+
+    assertFalse(relationOf(editing).labelPlace.isPercent);
+    assertTrue(relationOf(editing).labelPlace.along > 0);
+    assertFalse(editing.source().contains("%"), editing.source());
+  }
+
   /** A text can't be dragged left of or above the top left corner of the diagram, which is at (0, 0). */
   @Test
   void textStopsAtTopLeftCorner() throws ClassDiagramParseException {

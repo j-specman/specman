@@ -115,10 +115,13 @@ public final class SourceText_V001 {
         }
     }
 
-    /** Writes ` at(40%, -12)` for a label or message text which the user has put somewhere, nothing for one without. */
+    /** Writes ` at(40%, -12)` for a label or message text which the user has put somewhere next to its line, and
+     * ` at(340, -12)`, the distance in units from its start, for one which stands beyond the ends of the line. Nothing
+     * for one without a place. */
     public static void appendLabelPlace(StringBuilder out, TextPlaceModel_V001 place) {
         if (place != null) {
-            out.append(" at(").append(place.along).append("%, ").append(place.across).append(')');
+            out.append(" at(").append(place.along).append(place.isPercent ? "%" : "").append(", ").append(place.across)
+                .append(')');
         }
     }
 

@@ -13,7 +13,7 @@ import java.util.List;
  * it was grabbed and the middle of the text, so it doesn't jump. Its place is worked out from the point of the line
  * which is closest to the middle of the text, and the distance from the line; the text doesn't go left of or above the
  * top left corner of the diagram. A label snaps to the middle of the line if it comes close, so that it can be put back
- * there easily.
+ * there easily. A label can also be put beyond the ends of its line, which is what a short line with a long text needs.
  */
 public class TextMover {
   private static final int MIDDLE_PERCENT = 50;
@@ -41,17 +41,27 @@ public class TextMover {
 
   /** @return where the line is closest to the middle of the text when the mouse is at the point */
   public PathSpot spotAt(Point2D at) {
-    Point2D middle = new Point2D.Double(
+    return PathGeometry.spotNear(path, middleAt(at));
+  }
+
+  private Point2D middleAt(Point2D at) {
+    return new Point2D.Double(
       Math.max(halfWidth, textMiddle.getX() + at.getX() - pressedAt.getX()),
       Math.max(halfHeight, textMiddle.getY() + at.getY() - pressedAt.getY()));
-    return PathGeometry.spotNear(path, middle);
   }
 
   /** @param snapTolerance how close to the middle of the line a label has to come to snap to it
-   * @return the place of a label, which says the percent of the length of the line */
+   * @return the place of a label. While the middle of the text is next to the line, it says the percent of the length
+   * of the line. Beyond the start or the end of the line it says the distance in units from the start, measured from
+   * the extension of the line, so the text can be put wherever the user wants. */
   public TextPlaceModel_V001 labelPlaceAt(Point2D at, double snapTolerance) {
-    PathSpot spot = spotAt(at);
-    return new TextPlaceModel_V001(percentAlong(spot.along, length(), snapTolerance), (int) Math.round(spot.across));
+    PathSpot spot = PathGeometry.spotNearExtended(path, middleAt(at));
+    int across = (int) Math.round(spot.across);
+    double length = length();
+    if (spot.along < 0 || spot.along > length) {
+      return new TextPlaceModel_V001((int) Math.round(spot.along), across, false);
+    }
+    return new TextPlaceModel_V001(percentAlong(spot.along, length, snapTolerance), across, true);
   }
 
   private static int percentAlong(double along, double length, double snapTolerance) {

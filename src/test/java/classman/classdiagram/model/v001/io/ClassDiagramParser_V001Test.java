@@ -484,6 +484,26 @@ class ClassDiagramParser_V001Test {
     assertNull(plain.fromMultiplicityPlace);
   }
 
+  /** A label with a percent sign is a place in percent of the line, one without it a distance in units from the start,
+   * which may be negative; a multiplicity is never in percent. */
+  @Test
+  void labelPlaceInUnits() throws ClassDiagramParseException {
+    ClassDiagramModel_V001 diagram = parse("""
+        class A (aaaaaaaa)
+        class B (bbbbbbbb)
+        association aaaaaaaa 1 at(14, -8) -> bbbbbbbb "percent" at(40%, -12)
+        association aaaaaaaa -> bbbbbbbb "units" at(340, 12)
+        association aaaaaaaa -> bbbbbbbb "before" at(-35, 12)
+        """);
+    AssociationRelationModel_V001 percent = (AssociationRelationModel_V001) diagram.relations().get(0);
+    assertTrue(percent.labelPlace.isPercent);
+    assertFalse(percent.fromMultiplicityPlace.isPercent);
+    AssociationRelationModel_V001 units = (AssociationRelationModel_V001) diagram.relations().get(1);
+    assertFalse(units.labelPlace.isPercent);
+    assertEquals(340, units.labelPlace.along);
+    assertEquals(-35, ((AssociationRelationModel_V001) diagram.relations().get(2)).labelPlace.along);
+  }
+
   /** The visibility sign of an attribute takes a was mark right behind it, the sign before is the backup. */
   @Test
   void visibilityChange() throws ClassDiagramParseException {

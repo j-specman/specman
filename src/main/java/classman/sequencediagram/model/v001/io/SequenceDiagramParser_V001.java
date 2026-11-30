@@ -170,7 +170,7 @@ public class SequenceDiagramParser_V001 {
         model.textChange = textChange(ctx.textChange());
         if (ctx.textPlace != null) {
             model.textPlace = new TextPlaceModel_V001(Integer.parseInt(ctx.textPlace.NUMBER(0).getText()),
-                Integer.parseInt(ctx.textPlace.NUMBER(1).getText()));
+                Integer.parseInt(ctx.textPlace.NUMBER(1).getText()), ctx.textPlace.PERCENT() != null);
         }
         return model;
     }

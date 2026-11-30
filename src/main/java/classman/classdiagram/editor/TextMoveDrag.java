@@ -46,8 +46,8 @@ class TextMoveDrag extends Drag {
       PathSpot spot = mover.spotAt(at);
       int across = (int) Math.round(spot.across);
       place = kind == TextKind.FROM_MULTIPLICITY
-        ? new TextPlaceModel_V001((int) Math.round(spot.along), across)
-        : new TextPlaceModel_V001((int) Math.round(mover.length() - spot.along), across);
+        ? new TextPlaceModel_V001((int) Math.round(spot.along), across, false)
+        : new TextPlaceModel_V001((int) Math.round(mover.length() - spot.along), across, false);
     }
     TextPlaces.set(relation, kind, place);
   }

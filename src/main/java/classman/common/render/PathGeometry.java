@@ -101,6 +101,44 @@ public final class PathGeometry {
         return new Point2D.Double(onLine.x + direction.y * across, onLine.y - direction.x * across);
     }
 
+    /** Like {@link #pointBeside}, but a distance before the start or beyond the end of the path puts the text on the
+     * extension of the first or last part of it, so that the text can stand anywhere beside the line and beyond it. */
+    public static Point2D.Double pointBesideExtended(List<? extends Point2D> path, double distance, double across) {
+        double total = length(path);
+        if (distance >= 0 && distance <= total) {
+            return pointBeside(path, distance, across);
+        }
+        boolean beforeStart = distance < 0;
+        Point2D end = path.get(beforeStart ? 0 : path.size() - 1);
+        Point2D.Double direction = directionAtDistance(path, beforeStart ? 0 : total);
+        double beyond = beforeStart ? distance : distance - total;
+        return new Point2D.Double(end.getX() + direction.x * beyond + direction.y * across,
+            end.getY() + direction.y * beyond - direction.x * across);
+    }
+
+    /** Like {@link #spotNear}, but where the closest point of the path is its start or its end and the point lies
+     * before or beyond it, the spot is measured from the extension of the first or last part: the distance along
+     * is negative or more than the length, and the distance across is the one from that extension. */
+    public static PathSpot spotNearExtended(List<? extends Point2D> path, Point2D point) {
+        PathSpot spot = spotNear(path, point);
+        double total = length(path);
+        if (spot.along <= 0) {
+            PathSpot before = spotOnExtension(path.get(0), directionAtDistance(path, 0), point, 0);
+            return before.along < 0 ? before : spot;
+        }
+        if (spot.along >= total) {
+            PathSpot beyond = spotOnExtension(path.get(path.size() - 1), directionAtDistance(path, total), point, total);
+            return beyond.along > total ? beyond : spot;
+        }
+        return spot;
+    }
+
+    private static PathSpot spotOnExtension(Point2D origin, Point2D.Double direction, Point2D point, double alongOrigin) {
+        double dx = point.getX() - origin.getX();
+        double dy = point.getY() - origin.getY();
+        return new PathSpot(alongOrigin + dx * direction.x + dy * direction.y, dx * direction.y - dy * direction.x);
+    }
+
     /** The unit vector in which the path runs at the given distance from its start, in the part which the distance
      * falls into, in the last one for a distance beyond the path. A path without length runs to the right. */
     public static Point2D.Double directionAtDistance(List<? extends Point2D> path, double distance) {

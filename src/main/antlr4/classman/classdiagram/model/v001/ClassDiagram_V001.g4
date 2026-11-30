@@ -316,12 +316,14 @@ dependencyRelation
     ;
 
 // A relation label which the user has moved: at(40%, -12) is 40 percent of the length of the route from its start, 12
-// units to the right of the line seen from the source to the target (a negative number is left of it). A multiplicity
-// which the user has moved has an at(14, -8) behind its text (and its change mark): 14 units along the route from the
-// end where it belongs, 8 units left of the line. Both give where the middle of the text stands. A text without it is
-// placed by the layout.
+// units to the right of the line seen from the source to the target (a positive number is left of it). A label which
+// the user has put beyond the start or the end of the line has no percent sign: at(340, -12) is 340 units from the
+// start of the line, measured along the extension of its first or last part (a negative number is before the start).
+// A multiplicity which the user has moved has an at(14, -8) behind its text (and its change mark): 14 units along the
+// route from the end where it belongs, 8 units left of the line. All give where the middle of the text stands. A text
+// without it is placed by the layout.
 labelPosition
-    : AT LPAREN NUMBER PERCENT COMMA NUMBER RPAREN
+    : AT LPAREN NUMBER PERCENT? COMMA NUMBER RPAREN
     ;
 
 multiplicity

@@ -162,6 +162,20 @@ class ClassDiagramSerializer_V001Test {
     assertTrue(written.contains("extends aaaaaaaa -> bbbbbbbb \"is\" at(70%, 5)\n"), written);
   }
 
+  /** A label beyond the ends of its line is written without a percent sign, also a negative distance. */
+  @Test
+  void labelPlaceInUnitsWritten() throws ClassDiagramParseException {
+    String written = roundTrip("""
+        classdiagram {
+          class A (aaaaaaaa)
+          class B (bbbbbbbb)
+          extends aaaaaaaa -> bbbbbbbb "is" at(340, 5)
+          extends aaaaaaaa -> bbbbbbbb "was" at(-35, -5)
+        }""");
+    assertTrue(written.contains("extends aaaaaaaa -> bbbbbbbb \"is\" at(340, 5)\n"), written);
+    assertTrue(written.contains("extends aaaaaaaa -> bbbbbbbb \"was\" at(-35, -5)\n"), written);
+  }
+
   /** The mark of a visibility sign stands behind the sign, and the name follows after a blank. */
   @Test
   void visibilityChangeWritten() throws ClassDiagramParseException {

@@ -27,11 +27,12 @@ public class RelationEndTypeChanger_V001 {
     }
 
     /** Gives the end the type. A diamond which the other end has already has to go first, as a relation has one diamond
-     * at most. An end which loses its diamond makes the relation an association. */
+     * at most. An end which loses its diamond makes the relation an association.
+     * @param routeLength the length of the line of the relation, see {@link RelationReverser_V001#reverse} */
     public void set(ClassDiagramModel_V001 model, AssociationRelationModel_V001 relation, RelationEnd_V001 end,
-                    EndType_V001 type) {
+                    EndType_V001 type, double routeLength) {
         if (type.isDiamond()) {
-            setDiamond(model, relation, end, type);
+            setDiamond(model, relation, end, type, routeLength);
         }
         else {
             if (relation.type != RelationType_V001.ASSOCIATION && end == RelationEnd_V001.FROM) {
@@ -48,9 +49,9 @@ public class RelationEndTypeChanger_V001 {
     }
 
     private void setDiamond(ClassDiagramModel_V001 model, AssociationRelationModel_V001 relation, RelationEnd_V001 end,
-                            EndType_V001 type) {
+                            EndType_V001 type, double routeLength) {
         if (end == RelationEnd_V001.TO) {
-            reverser.reverse(model, relation);
+            reverser.reverse(model, relation, routeLength);
         }
         relation.type = type == EndType_V001.COMPOSITION ? RelationType_V001.COMPOSITION : RelationType_V001.AGGREGATION;
         relation.fromArrow = false;

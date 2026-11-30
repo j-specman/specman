@@ -20,13 +20,15 @@ import java.util.List;
 public class RelationReverser_V001 {
     private static final int FULL_LENGTH_PERCENT = 100;
 
-    public void reverse(ClassDiagramModel_V001 model, AssociationRelationModel_V001 relation) {
+    /** @param routeLength the length of the line of the relation, which a label beyond the ends of the line needs: its
+     * distance from the start is measured from the other end then */
+    public void reverse(ClassDiagramModel_V001 model, AssociationRelationModel_V001 relation, double routeLength) {
         String formerSourceId = relation.fromId;
         relation.fromId = relation.toId;
         relation.toId = formerSourceId;
         reverseRoute(relation);
         reverseEnds(relation);
-        relation.labelPlace = mirrored(relation.labelPlace, true);
+        relation.labelPlace = mirroredLabel(relation.labelPlace, routeLength);
         reverseAttachedLines(model, relation);
     }
 
@@ -46,8 +48,8 @@ public class RelationReverser_V001 {
         var multiplicityChange = relation.fromMultiplicityChange;
         relation.fromMultiplicityChange = relation.toMultiplicityChange;
         relation.toMultiplicityChange = multiplicityChange;
-        TextPlaceModel_V001 place = mirrored(relation.fromMultiplicityPlace, false);
-        relation.fromMultiplicityPlace = mirrored(relation.toMultiplicityPlace, false);
+        TextPlaceModel_V001 place = mirroredMultiplicity(relation.fromMultiplicityPlace);
+        relation.fromMultiplicityPlace = mirroredMultiplicity(relation.toMultiplicityPlace);
         relation.toMultiplicityPlace = place;
         boolean arrow = relation.fromArrow;
         relation.fromArrow = relation.toArrow;
@@ -64,14 +66,19 @@ public class RelationReverser_V001 {
         }
     }
 
-    /** The place as seen from the other direction: left and right change sides. A place along the line measured in
-     * percent from its start is measured from the other end then; a distance from the end where the multiplicity
-     * belongs stays, because the end goes with the multiplicity. */
-    private static TextPlaceModel_V001 mirrored(TextPlaceModel_V001 place, boolean alongIsPercent) {
+    /** The place of a label as seen from the other direction: left and right change sides. A place along the line
+     * measured from its start is measured from the other end then, in percent or in units. */
+    private static TextPlaceModel_V001 mirroredLabel(TextPlaceModel_V001 place, double routeLength) {
         if (place == null) {
             return null;
         }
-        int along = alongIsPercent ? FULL_LENGTH_PERCENT - place.along : place.along;
-        return new TextPlaceModel_V001(along, -place.across);
+        int along = place.isPercent ? FULL_LENGTH_PERCENT - place.along : (int) Math.round(routeLength - place.along);
+        return new TextPlaceModel_V001(along, -place.across, place.isPercent);
+    }
+
+    /** The place of a multiplicity as seen from the other direction: left and right change sides. A distance from the
+     * end where the multiplicity belongs stays, because the end goes with the multiplicity. */
+    private static TextPlaceModel_V001 mirroredMultiplicity(TextPlaceModel_V001 place) {
+        return place == null ? null : new TextPlaceModel_V001(place.along, -place.across, false);
     }
 }

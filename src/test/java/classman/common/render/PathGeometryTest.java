@@ -51,6 +51,30 @@ class PathGeometryTest {
     assertEquals(new Point2D.Double(0, 0), PathGeometry.pointAtDistance(BENT, -5));
   }
 
+  /** Before the start or beyond the end the text stands on the extension of the first or last part of the path. */
+  @Test
+  void pointBesideExtendedPath() {
+    assertEquals(new Point2D.Double(50, -10), PathGeometry.pointBesideExtended(BENT, 50, 10));
+    assertEquals(new Point2D.Double(-20, -10), PathGeometry.pointBesideExtended(BENT, -20, 10));
+    assertEquals(new Point2D.Double(110, 130), PathGeometry.pointBesideExtended(BENT, 230, 10));
+  }
+
+  /** The spot beyond the ends is measured from the extension, so that it leads back to the same point; next to the
+   * path it is the same as the usual spot. */
+  @Test
+  void spotNearExtendedPath() {
+    PathSpot before = PathGeometry.spotNearExtended(BENT, new Point2D.Double(-20, -10));
+    assertEquals(-20, before.along, 1e-9);
+    assertEquals(10, before.across, 1e-9);
+    PathSpot beyond = PathGeometry.spotNearExtended(BENT, new Point2D.Double(130, 130));
+    assertEquals(230, beyond.along, 1e-9);
+    assertEquals(30, beyond.across, 1e-9);
+    PathSpot beside = PathGeometry.spotNearExtended(BENT, new Point2D.Double(50, -10));
+    assertEquals(50, beside.along, 1e-9);
+    assertEquals(10, beside.across, 1e-9);
+    assertEquals(new Point2D.Double(130, 130), PathGeometry.pointBesideExtended(BENT, beyond.along, beyond.across));
+  }
+
   /** The spot of a point is the distance along the path and the signed distance from the line. */
   @Test
   void spotNearPoint() {
