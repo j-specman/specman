@@ -301,23 +301,39 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** Deletes the selected lifeline with the messages which start or end at it, or the selected message, note, activation or anchor
   * line, as one operation, and selects nothing afterwards. What hangs on the element goes with it: the anchor lines of
-  * a note, lifeline or message, and the activations of a lifeline or message. While changes are tracked, what the change set has added is removed and
+  * a note, lifeline or message, and the activations of a lifeline or message. A deleted activation takes the messages with
+  * it which start or end at its bar. While changes are tracked, what the change set has added is removed and
   * the rest is marked as removed, so that the deletion can be rejected. Nothing happens if nothing is selected. */
  public void deleteSelected() {
    AbstractElementModel_V001 element = selectedElement();
    if (element == null) {
      return;
    }
+   List<MessageModel_V001> attached = selectedActivation != null
+     ? layout.messagesAtBar(layout.areaOf(selectedActivation)) : List.of();
    String changeSet = host.trackedChangeSet();
    if (changeSet != null) {
      ensureId(element);
-     deleter.delete(model, element, changeSet);
+     attached.forEach(this::ensureId);
+     deleteTracked(element, attached, changeSet);
+   }
+   else if (selectedActivation != null) {
+     deleter.delete(model, selectedActivation, attached);
    }
    else {
      deleter.delete(model, element);
    }
    deselect();
    publish();
+ }
+
+ private void deleteTracked(AbstractElementModel_V001 element, List<MessageModel_V001> attached, String changeSet) {
+   if (element == selectedActivation) {
+     deleter.delete(model, selectedActivation, attached, changeSet);
+   }
+   else {
+     deleter.delete(model, element, changeSet);
+   }
  }
 
  private AbstractElementModel_V001 selectedElement() {
@@ -827,10 +843,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    publish();
  }
 
- /** Gives the new message the short bars it ends at, see {@link ImplicitActivations}. They are added with the message,
-  * marked as added like it. */
+ /** Gives the new message the bars it ends at, see {@link ImplicitActivations}: the bars of the call which a return
+  * answers reach down to it, any other end gets a short bar. New bars are added with the message, marked as added
+  * like it. */
  private void addImplicitActivations(MessageModel_V001 message, String changeSet) {
-   for (ActivationModel_V001 activation : ImplicitActivations.forNewMessage(message, layout)) {
+   Set<String> extended = ImplicitActivations.extendBarsOfAnsweredCall(message, model, layout, changeSet);
+   for (ActivationModel_V001 activation : ImplicitActivations.forNewMessage(message, layout, extended)) {
      activation.id = ids.newIdNotIn(takenIds());
      if (changeSet != null) {
        activation.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);

@@ -2,6 +2,8 @@ package classman.sequencediagram.model.v001.change;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
+import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.change.AbstractElementDeleter_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
@@ -26,6 +28,26 @@ public class SequenceElementDeleter_V001
     @Override
     protected void accept(SequenceDiagramModel_V001 model, String changeSet) {
         resolver.accept(model, changeSet);
+    }
+
+    /** Deletes the activation with the messages which start or end at its bar, and what hangs on them: the other bars of
+     * those messages and their anchor lines. The model is changed in place. */
+    public void delete(SequenceDiagramModel_V001 model, ActivationModel_V001 activation,
+                       List<MessageModel_V001> attached) {
+        for (MessageModel_V001 message : attached) {
+            message.change = new ChangeModel_V001(ChangeType_V001.REMOVED, DELETING);
+        }
+        delete(model, activation);
+    }
+
+    /** Like {@link #delete(SequenceDiagramModel_V001, ActivationModel_V001, List)}, with change tracking, see
+     * {@link #delete(SequenceDiagramModel_V001, AbstractElementModel_V001, String)}. */
+    public void delete(SequenceDiagramModel_V001 model, ActivationModel_V001 activation,
+                       List<MessageModel_V001> attached, String changeSet) {
+        for (MessageModel_V001 message : attached) {
+            delete(model, message, changeSet);
+        }
+        delete(model, activation, changeSet);
     }
 
     /** The element, for a lifeline the messages which start or end at it, and the anchor lines of all of them. */

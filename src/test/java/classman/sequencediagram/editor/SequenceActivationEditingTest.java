@@ -75,7 +75,8 @@ class SequenceActivationEditingTest {
     assertEquals("eeeeee02", editing.selectedActivation().id);
   }
 
-  /** The Delete key deletes the selected activation alone, as one operation. */
+  /** The Delete key deletes the selected activation with the messages which start or end at its bar, as one operation.
+   * A message which only touches the lifeline below the bar stays. */
   @Test
   void deleteKey() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = new SequenceDiagramEditing(ONE_BAR, host);
@@ -86,11 +87,26 @@ class SequenceActivationEditingTest {
 
     assertNull(editing.selectedActivation());
     assertEquals(0, parse(editing.source()).activations().size());
-    assertEquals(3, parse(editing.source()).messages().size());
+    assertEquals(List.of("aaaaaaa3"), parse(editing.source()).messages().stream().map(message -> message.id).toList());
     assertEquals(1, host.reportedCount());
   }
 
-  /** While changes are tracked, the activation is marked as removed and stays. */
+  /** The messages which meet an inner bar belong to it: deleting the bar which holds it takes only its own messages,
+   * and the inner bar stays with them. */
+  @Test
+  void deletingOuterBarKeepsInnerOnes() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(NESTED_BARS, host);
+    Rectangle2D.Double outer = bars(editing).get(1).bar;
+    editing.selectAt(new Point2D.Double(outer.x + 1, outer.y + 2));
+
+    editing.deleteSelected();
+
+    SequenceDiagramModel_V001 model = parse(editing.source());
+    assertEquals(List.of("aaaaaaa2", "aaaaaaa3"), model.messages().stream().map(message -> message.id).toList());
+    assertEquals(List.of("eeeeee01"), model.activations().stream().map(activation -> activation.id).toList());
+  }
+
+  /** While changes are tracked, the activation and its messages are marked as removed and stay. */
   @Test
   void trackedDeletion() throws SequenceDiagramParseException {
     host.trackedChangeSet = "yellow";
@@ -102,5 +118,8 @@ class SequenceActivationEditingTest {
 
     assertEquals("removed", parse(editing.source()).activations().get(0).change.type.keyword());
     assertEquals("yellow", parse(editing.source()).activations().get(0).change.changeSet);
+    assertEquals(List.of("removed", "removed"), parse(editing.source()).messages().subList(0, 2).stream()
+      .map(message -> message.change.type.keyword()).toList());
+    assertNull(parse(editing.source()).messages().get(2).change);
   }
 }

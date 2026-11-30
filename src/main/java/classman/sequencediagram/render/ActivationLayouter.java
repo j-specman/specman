@@ -64,6 +64,16 @@ final class ActivationLayouter {
      * there at the y of the arrow. The arrow may cross bars of lower levels to reach it. */
     static double arrowEndX(List<ActivationArea> bars, String messageId, String lifelineId, double y, double middleX,
                             double otherX) {
+        ActivationArea meeting = barAt(bars, messageId, lifelineId, y);
+        if (meeting == null) {
+            return middleX;
+        }
+        return otherX < middleX ? meeting.bar.x : meeting.bar.getMaxX();
+    }
+
+    /** @return the bar which the end of an arrow meets: the bar which the message starts or ends, of several the
+     * innermost one, else the innermost bar which is there at the y of the arrow; null if there is none */
+    static ActivationArea barAt(List<ActivationArea> bars, String messageId, String lifelineId, double y) {
         ActivationArea own = null;
         ActivationArea covering = null;
         for (ActivationArea area : bars) {
@@ -77,11 +87,7 @@ final class ActivationLayouter {
                 covering = innermost(covering, area);
             }
         }
-        ActivationArea meeting = own != null ? own : covering;
-        if (meeting == null) {
-            return middleX;
-        }
-        return otherX < middleX ? meeting.bar.x : meeting.bar.getMaxX();
+        return own != null ? own : covering;
     }
 
     private static ActivationArea innermost(ActivationArea known, ActivationArea other) {

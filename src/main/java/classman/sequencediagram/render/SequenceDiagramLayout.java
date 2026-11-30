@@ -6,11 +6,13 @@ import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
 import java.util.List;
 
 /** A laid out sequence diagram: the scene, and where its lifelines are, for whoever has to find them with the mouse. */
@@ -61,6 +63,25 @@ public class SequenceDiagramLayout {
             }
         }
         return hit;
+    }
+
+    /** @return the messages whose arrow starts or ends at the bar, in the order of the time: where it meets the bar, as
+     * the layout lets it. The end of a create or a delete at the middle of a lifeline is at no bar. */
+    public List<MessageModel_V001> messagesAtBar(ActivationArea bar) {
+        List<MessageModel_V001> messages = new ArrayList<>();
+        for (MessageArea area : messageAreas) {
+            MessageModel_V001 message = area.message;
+            boolean endsAtMiddle = message.kind == MessageKind_V001.CREATE || message.kind == MessageKind_V001.DELETE;
+            if (meets(area, message.fromId, bar) || !endsAtMiddle && meets(area, message.toId, bar)) {
+                messages.add(message);
+            }
+        }
+        return messages;
+    }
+
+    private boolean meets(MessageArea area, String lifelineId, ActivationArea bar) {
+        return lifelineId != null
+            && ActivationLayouter.barAt(activationAreas, area.message.id, lifelineId, area.arrowY) == bar;
     }
 
     /** @return true if a bar of an activation of the lifeline is there at the y, edges included */
