@@ -241,7 +241,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private DiagramGesture activationResize(Point2D at) {
    ActivationArea area = layout.areaOf(selectedActivation);
    return new ActivationResize(selectedActivation, ActivationEndChoices.of(selectedActivation, layout),
-     ActivationReach.of(area, layout), area.bar.getMaxY() - at.getY(), this::ensureId);
+     ActivationReach.of(area, layout, model.isEnded(selectedActivation.lifelineId)), area.bar.getMaxY() - at.getY(), this::ensureId);
  }
 
  public LifelineModel_V001 selectedLifeline() { return selected; }

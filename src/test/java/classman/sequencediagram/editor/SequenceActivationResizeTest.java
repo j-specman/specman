@@ -120,6 +120,56 @@ class SequenceActivationResizeTest {
     assertEquals(0, host.reportedCount());
   }
 
+  /** The bar follows the mouse as far down as the user wants, the lifelines grow with it and keep a stretch of dashed
+   * line below the bar, as far below it as below the lowest bar of a diagram nobody stretched. */
+  @Test
+  void pullingFarDownGrowsTheLifelines() throws SequenceDiagramParseException {
+    String single = LIFELINES + "  message (aaaaaaa1) 11111111 -> 22222222\n"
+      + "  activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa1\n}";
+    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(single);
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(single, host);
+    SequenceDiagramLayout before = layoutOf(host, editing);
+    double tail = before.lifelineAreaWithId("22222222").lineBottom - barOf(before, "eeeeee01").bar.getMaxY();
+
+    dragBottom(host, editing, "eeeeee01", 5000, 20000);
+
+    SequenceDiagramLayout after = layoutOf(host, editing);
+    assertEquals(20000, barOf(after, "eeeeee01").bar.getMaxY(), 1);
+    for (String lifelineId : new String[] {"11111111", "22222222", "33333333"}) {
+      assertEquals(20000 + tail, after.lifelineAreaWithId(lifelineId).lineBottom, 1);
+    }
+  }
+
+  /** In one drag the bar can be pulled far down and pushed back together again, so that the user can make room first
+   * and give it up later. */
+  @Test
+  void pullDownAndPushBack() throws SequenceDiagramParseException {
+    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(CALL_RETURN_BAR);
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(CALL_RETURN_BAR, host);
+    double start = barOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY();
+
+    dragBottom(host, editing, "eeeeee01", start + 3000, start);
+
+    assertEquals("aaaaaaa2", activationOf(editing, "eeeeee01").toId);
+    assertEquals(0, activationOf(editing, "eeeeee01").extension);
+  }
+
+  /** A lifeline which a delete message ends has a bottom, the bar stops at it. */
+  @Test
+  void barOnEndedLifelineStopsAtTheEnd() throws SequenceDiagramParseException {
+    String source = LIFELINES + "  message (aaaaaaa1) 11111111 -> 22222222\n"
+      + "  delete (aaaaaaa2) 11111111 -> 22222222\n"
+      + "  activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa1\n}";
+    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(source);
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(source, host);
+    double end = layoutOf(host, editing).lifelineAreaWithId("22222222").lineBottom;
+
+    dragBottom(host, editing, "eeeeee01", end + 500);
+
+    SequenceDiagramLayout after = layoutOf(host, editing);
+    assertTrue(barOf(after, "eeeeee01").bar.getMaxY() <= after.lifelineAreaWithId("22222222").lineBottom + 0.001);
+  }
+
   /** A press just below the bottom keeps the bar selected, and the bar doesn't jump while the mouse stays where it
    * was pressed. */
   @Test

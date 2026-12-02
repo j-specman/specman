@@ -11,7 +11,7 @@ import java.util.List;
 /** How far down the bottom of a bar may be put while the user drags it, given the other bars of its lifeline: a bar
  * holds the bars which it holds now, so it stays a gap lower than they are; it is held by a bar which holds it now, so
  * it stays a gap higher than that; it doesn't end inside a bar which lies below it, but at its top or at its bottom; and it
- * doesn't reach beyond the end of its lifeline. */
+ * doesn't reach beyond the X which ends its lifeline, if it has one. */
 final class ActivationReach {
   /** The extension is a whole number, so a bar may stand a little less than a unit lower than it was put. */
   private static final double ROUNDING = 1;
@@ -25,10 +25,12 @@ final class ActivationReach {
     this.barsBelow = barsBelow;
   }
 
-  static ActivationReach of(ActivationArea own, SequenceDiagramLayout layout) {
+  /** @param isLifelineEnded true if a delete or destroy ends the lifeline of the bar: only then there is a bottom to
+   * stop at, otherwise the lifeline grows below the bar as far as the user pulls it */
+  static ActivationReach of(ActivationArea own, SequenceDiagramLayout layout, boolean isLifelineEnded) {
     LifelineArea lifeline = layout.lifelineAreaWithId(own.activation.lifelineId);
     double lowest = own.bar.getY();
-    double highest = lifeline.lineBottom;
+    double highest = isLifelineEnded ? lifeline.lineBottom : Double.POSITIVE_INFINITY;
     List<Rectangle2D> barsBelow = new ArrayList<>();
     for (ActivationArea other : layout.activationAreas) {
       if (other == own || !other.activation.lifelineId.equals(own.activation.lifelineId)) {
