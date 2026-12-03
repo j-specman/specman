@@ -25,6 +25,14 @@ grammar SequenceDiagram_V001;
 //   return 22222222 -> 11111111 "balance ok"
 //   message 22222222 -> lost "timeout"
 //   destroy (ddddddd1) 33333333
+//   fragment (fffffff1) y=200 alt covers 11111111 22222222 {
+//       operand (0f000001) height=80 "balance ok" at(10%, 20%) {
+//           message 22222222 -> 33333333 "book"
+//       }
+//       operand "else" {
+//           message 22222222 -> 11111111 "reject"
+//       }
+//   }
 //   activation (eeeeee01) change(added, yellow) 33333333 from a1 to a2
 //   activation 33333333 from a1
 //   activation 33333333 from a1 to a2 extend=12
@@ -105,6 +113,20 @@ grammar SequenceDiagram_V001;
 //     a lifeline or of the arrow of a message (id@40%, percent of its length). A single anchor belongs to the start if
 //     it names the note, else to the end. An end without an anchor is computed. An anchor which doesn't fit the target
 //     is ignored by the renderer.
+//   * A fragment (combined fragment) is a block of events: messages, destroys and further fragments. It is an event of the
+//     time itself, so it stands where the source puts it, and the events of its operands are the time of the diagram in
+//     the order of the source, depth first. Activations, notes and anchor lines never stand inside of a fragment. The
+//     operator is one of alt, opt, loop, par, break, critical, neg, assert, ignore, consider, seq, strict; ref is left out
+//     on purpose. A fragment has at least one operand, which are drawn one below the other. The operator and its text
+//     stand in the pentagon at the top left corner, the guard of an operand in square brackets (the brackets belong to the
+//     drawing, the model stores the text between them). covers names the lifelines the box spans, which stays so when
+//     they move: the box follows them. A message must stand wholly inside or outside one operand and a message into a
+//     nested fragment is not allowed; the layout keeps these rules (not built yet, the layout lays out the events of the
+//     operands as if the fragments weren't there). y=N is the y of the top of the box, height=N the height of an operand
+//     box; the layout fills in what they don't give. at(10%, 20%) puts the guard: the percent of the width and of the
+//     height of the operand box from its top left corner; a guard which doesn't fit the box is moved left. Fragments and
+//     operands have an ID and a change mark like a message, the guard a text change mark, was(...), like a message text;
+//     moving a guard, changing a width or a height is no change which a change set tracks.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
@@ -136,11 +158,17 @@ diagramName
 
 element
     : lifeline
-    | message
-    | destroy
+    | event
     | note
     | anchorLine
     | activation
+    ;
+
+// What takes a row of the time. The source order is the time, so a fragment, which encloses events, is a block.
+event
+    : message
+    | destroy
+    | combinedFragment
     ;
 
 // ------------------------------------------------------------ lifelines
@@ -256,6 +284,41 @@ destroy
     : DESTROY ELEMENT_ID? changeMark? ySpec? HEX_ID
     ;
 
+// ------------------------------------------------------------ combined fragments
+
+// A box around events of some lifelines, divided into operands: fragment (f1) alt "text" covers 11111111 22222222 { ... }.
+// The operator is a plain word which the parser checks against the list in FragmentOperator_V001, so none of them is
+// reserved. The text behind it is shown with it (for loop the repeat counts). covers names the lifelines the box spans
+// by their IDs, bare like the ones of a message; without it the layout derives them from the events inside. y=N is
+// the y of the top of the box, as for a message; without it the box starts directly below the event before. The box
+// ends where its last operand ends.
+combinedFragment
+    : FRAGMENT ELEMENT_ID? changeMark? ySpec? operator=NAME fragmentText=QUOTED_STRING? coversSpec? LBRACE operand+ RBRACE
+    ;
+
+coversSpec
+    : COVERS HEX_ID+
+    ;
+
+// One part of a fragment, with the events of the case it covers. The guard is the text in square brackets which tells
+// the case ("balance ok" is shown as [balance ok]): the text is stored without the brackets, a removed guard stays as
+// an empty string with the mark, like a removed message text. height=N is the height of the operand box in pixels,
+// without it the contents decide. at(10%, 20%) is where the user has put the guard, the percent of the width and of
+// the height of the operand box; it says where the top left corner of the text stands. A guard stands in the top left
+// corner without it. Events only: activations, notes and anchor lines stand at the top level of the source, because
+// they aren't events of the time or can span the borders of a fragment.
+operand
+    : OPERAND ELEMENT_ID? changeMark? heightSpec? (guard=QUOTED_STRING guardChange=textChange? guardPlace?)? LBRACE event* RBRACE
+    ;
+
+heightSpec
+    : HEIGHT EQUALS NUMBER
+    ;
+
+guardPlace
+    : AT LPAREN NUMBER PERCENT COMMA NUMBER PERCENT RPAREN
+    ;
+
 // ------------------------------------------------------------ activations
 
 // An activation shows that a lifeline is busy processing, drawn as a bar on the lifeline, from the message which starts it
@@ -367,7 +430,7 @@ plainWord
     : NAME
     | HEX_ID
     | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
-    | ACTIVATION | FROM | TO | EXTEND | Y | LEAVES | ARRIVES
+    | ACTIVATION | FROM | TO | EXTEND | Y | LEAVES | ARRIVES | FRAGMENT | OPERAND | COVERS | HEIGHT
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -405,7 +468,11 @@ EXTEND       : 'extend' ;
 Y            : 'y' ;
 LEAVES       : 'leaves' ;
 ARRIVES      : 'arrives' ;
-STYLE        : 'style' ;
+FRAGMENT     : 'fragment' ;
+OPERAND      : 'operand' ;
+COVERS       : 'covers' ;
+HEIGHT       : 'height' ;
+STYLE       : 'style' ;
 FILL         : 'fill' ;
 TEXTCOLOR    : 'textcolor' ;
 LINECOLOR    : 'linecolor' ;

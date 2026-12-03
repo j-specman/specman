@@ -12,7 +12,7 @@ public class SequenceChangeSetRenamer_V001 {
 
     /** Renames the change set of all element marks and text marks of a diagram. The model is changed in place. */
     public void rename(SequenceDiagramModel_V001 model, String from, String to) {
-        for (AbstractElementModel_V001 element : model.elements) {
+        for (AbstractElementModel_V001 element : model.allElements()) {
             element.change = ChangeMarkRenamer_V001.renamed(element.change, from, to);
         }
         for (LifelineModel_V001 lifeline : model.lifelines()) {

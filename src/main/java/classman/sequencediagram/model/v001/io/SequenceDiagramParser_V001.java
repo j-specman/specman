@@ -15,10 +15,15 @@ import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.FragmentOperator_V001;
+import classman.sequencediagram.model.v001.GuardPlaceModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
@@ -33,6 +38,8 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ChangeMark
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.DestroyContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.DiagramNameContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.ElementContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.EventContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.CombinedFragmentContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.LinePointContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageContext;
@@ -40,6 +47,7 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.MessageEnd
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NameContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NoteContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.NotePositionContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.OperandContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.PositionContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SequenceDiagramContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TaggedValueContext;
@@ -101,13 +109,68 @@ public class SequenceDiagramParser_V001 {
         if (element.anchorLine() != null) {
             return buildAnchorLine(element.anchorLine());
         }
-        if (element.destroy() != null) {
-            return buildDestroy(element.destroy());
-        }
         if (element.activation() != null) {
             return buildActivation(element.activation());
         }
-        return buildMessage(element.message());
+        return buildEvent(element.event());
+    }
+
+    private EventModel_V001 buildEvent(EventContext event) throws SequenceDiagramParseException {
+        if (event.destroy() != null) {
+            return buildDestroy(event.destroy());
+        }
+        if (event.combinedFragment() != null) {
+            return buildFragment(event.combinedFragment());
+        }
+        return buildMessage(event.message());
+    }
+
+    private FragmentModel_V001 buildFragment(CombinedFragmentContext ctx) throws SequenceDiagramParseException {
+        FragmentOperator_V001 operator = FragmentOperator_V001.fromKeyword(ctx.operator.getText());
+        if (operator == null) {
+            throw mistake(ctx.operator, "Unknown fragment operator " + ctx.operator.getText() + ", expected "
+                + FragmentOperator_V001.keywords() + ".");
+        }
+        FragmentModel_V001 model = new FragmentModel_V001(operator);
+        model.id = id(ctx.ELEMENT_ID());
+        model.change = change(ctx.changeMark());
+        model.y = y(ctx.ySpec());
+        model.text = ctx.fragmentText == null ? null : unquote(ctx.fragmentText.getText());
+        if (ctx.coversSpec() != null) {
+            for (TerminalNode lifeline : ctx.coversSpec().HEX_ID()) {
+                model.coveredLifelineIds.add(lifeline.getText());
+            }
+        }
+        for (OperandContext operand : ctx.operand()) {
+            model.operands.add(buildOperand(operand));
+        }
+        return model;
+    }
+
+    private OperandModel_V001 buildOperand(OperandContext ctx) throws SequenceDiagramParseException {
+        OperandModel_V001 model = new OperandModel_V001();
+        model.id = id(ctx.ELEMENT_ID());
+        model.change = change(ctx.changeMark());
+        if (ctx.heightSpec() != null) {
+            model.height = Integer.valueOf(ctx.heightSpec().NUMBER().getText());
+        }
+        if (ctx.guard != null) {
+            model.guard = unquote(ctx.guard.getText());
+            model.guardChange = textChange(ctx.guardChange);
+        }
+        if (ctx.guardPlace() != null) {
+            model.guardPlace = new GuardPlaceModel_V001(Integer.parseInt(ctx.guardPlace().NUMBER(0).getText()),
+                Integer.parseInt(ctx.guardPlace().NUMBER(1).getText()));
+        }
+        for (EventContext event : ctx.event()) {
+            model.events.add(buildEvent(event));
+        }
+        return model;
+    }
+
+    private SequenceDiagramParseException mistake(Token token, String message) {
+        return new SequenceDiagramParseException("line " + token.getLine() + ":" + token.getCharPositionInLine() + " "
+            + message);
     }
 
     private DestroyModel_V001 buildDestroy(DestroyContext ctx) throws SequenceDiagramParseException {

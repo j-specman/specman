@@ -1,6 +1,5 @@
 package classman.sequencediagram.render;
 
-import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangeColors;
@@ -13,6 +12,7 @@ import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -114,7 +114,7 @@ public class SequenceDiagramLayouter {
         Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
         double lowestY = headsBottom;
-        for (AbstractElementModel_V001 element : model.elements) {
+        for (EventModel_V001 element : model.timeline()) {
             if (element instanceof DestroyModel_V001 destroy) {
                 double y = messageLayouter.arrowY(top, 0, destroy.y);
                 double x = centerOf(destroy.lifelineId, centers);

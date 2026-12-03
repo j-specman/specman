@@ -17,6 +17,8 @@ public class SequenceDiagramModel_V001 {
     public TextChangeModel_V001 nameChange;
     /** 8 hex characters without parentheses, null for a diagram without an ID. */
     public String id;
+    /** The top level of the source in its order. A fragment holds the events inside of it itself; {@link #allElements}
+     * walks through them. */
     public final List<AbstractElementModel_V001> elements = new ArrayList<>();
 
     public SequenceDiagramModel_V001(String name) {
@@ -37,7 +39,7 @@ public class SequenceDiagramModel_V001 {
         return null;
     }
 
-    /** The messages and returns in the order of the source, which is the order in time. */
+    /** The messages and returns in the order of the source, which is the order in time, also the ones inside of fragments. */
     public List<MessageModel_V001> messages() {
         return elementsOfType(MessageModel_V001.class);
     }
@@ -45,6 +47,22 @@ public class SequenceDiagramModel_V001 {
     /** The destroys in the order of the source; with the messages they make the time, see {@link #elements}. */
     public List<DestroyModel_V001> destroys() {
         return elementsOfType(DestroyModel_V001.class);
+    }
+
+    /** The fragments, an outer one before the ones inside of it. */
+    public List<FragmentModel_V001> fragments() {
+        return elementsOfType(FragmentModel_V001.class);
+    }
+
+    /** The messages and destroys in the order of the time, which is the order of the source, depth first. */
+    public List<EventModel_V001> timeline() {
+        List<EventModel_V001> events = new ArrayList<>();
+        for (AbstractElementModel_V001 element : allElements()) {
+            if (element instanceof MessageModel_V001 || element instanceof DestroyModel_V001) {
+                events.add((EventModel_V001) element);
+            }
+        }
+        return events;
     }
 
     /** The activations in the order of the source. They are no events of the time: they span rows. */
@@ -126,11 +144,44 @@ public class SequenceDiagramModel_V001 {
 
     private <T extends AbstractElementModel_V001> List<T> elementsOfType(Class<T> type) {
         List<T> result = new ArrayList<>();
-        for (AbstractElementModel_V001 element : elements) {
+        for (AbstractElementModel_V001 element : allElements()) {
             if (type.isInstance(element)) {
                 result.add(type.cast(element));
             }
         }
         return result;
+    }
+
+    /** Every element depth first: a fragment is followed by its operands, each followed by its events. */
+    public List<AbstractElementModel_V001> allElements() {
+        List<AbstractElementModel_V001> result = new ArrayList<>();
+        collect(elements, result);
+        return result;
+    }
+
+    private void collect(List<? extends AbstractElementModel_V001> level, List<AbstractElementModel_V001> result) {
+        for (AbstractElementModel_V001 element : level) {
+            result.add(element);
+            if (element instanceof FragmentModel_V001 fragment) {
+                for (OperandModel_V001 operand : fragment.operands) {
+                    result.add(operand);
+                    collect(operand.events, result);
+                }
+            }
+        }
+    }
+
+    /** The IDs which are taken: the one of the diagram and the ones of all elements, also inside of fragments. */
+    public Set<String> usedIds() {
+        Set<String> used = new HashSet<>();
+        if (id != null) {
+            used.add(id);
+        }
+        for (AbstractElementModel_V001 element : allElements()) {
+            if (element.id != null) {
+                used.add(element.id);
+            }
+        }
+        return used;
     }
 }

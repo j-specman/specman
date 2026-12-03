@@ -10,10 +10,8 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Completes the activations of a diagram which only has messages, as an agent writes it, by the call stack: a synchronous
@@ -212,21 +210,8 @@ public final class SequenceActivationCompleter_V001 {
 
     private String giveId(AbstractElementModel_V001 element) {
         if (element.id == null) {
-            element.id = ids.newIdNotIn(takenIds());
+            element.id = ids.newIdNotIn(model.usedIds());
         }
         return element.id;
-    }
-
-    private Set<String> takenIds() {
-        Set<String> taken = new HashSet<>();
-        if (model.id != null) {
-            taken.add(model.id);
-        }
-        for (AbstractElementModel_V001 element : model.elements) {
-            if (element.id != null) {
-                taken.add(element.id);
-            }
-        }
-        return taken;
     }
 }

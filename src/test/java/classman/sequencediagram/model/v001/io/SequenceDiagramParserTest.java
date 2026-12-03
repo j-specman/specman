@@ -7,10 +7,13 @@ import classman.common.model.v001.FontFamily_V001;
 import classman.common.model.v001.Side_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import org.junit.jupiter.api.Test;
@@ -536,5 +539,92 @@ class SequenceDiagramParserTest {
     SequenceDiagramParseException error = assertThrows(SequenceDiagramParseException.class,
         () -> parser.parse("sequencediagram { lifeline A (11111111) change(moved, yellow) }"));
     assertTrue(error.getMessage().contains("Unknown change type moved"), error.getMessage());
+  }
+
+  private static final String FRAGMENT_LIFELINES = "lifeline A (11111111)\nlifeline B (22222222)\n";
+
+  /** All parts of a fragment and its operands, and an inner fragment inside of an operand. */
+  @Test
+  void fragmentParts() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n" + FRAGMENT_LIFELINES
+      + "fragment (fffffff1) change(added, yellow) y=200 loop \"1, *\" covers 11111111 22222222 {\n"
+      + "  operand (0f000001) change(added, yellow) height=80 \"balance ok\" was(blue, \"ok\") at(10%, 20%) {\n"
+      + "    message (aaaaaaa1) 11111111 -> 22222222 \"book\"\n"
+      + "    fragment opt { operand { destroy 22222222 } }\n"
+      + "  }\n"
+      + "  operand \"else\" { message (aaaaaaa2) 22222222 -> 11111111 \"reject\" }\n"
+      + "}\n}");
+
+    FragmentModel_V001 fragment = (FragmentModel_V001) diagram.elements.get(2);
+    assertEquals(FragmentOperator_V001.LOOP, fragment.operator);
+    assertEquals("fffffff1", fragment.id);
+    assertEquals(ChangeType_V001.ADDED, fragment.change.type);
+    assertEquals(200, fragment.y);
+    assertEquals("1, *", fragment.text);
+    assertEquals(List.of("11111111", "22222222"), fragment.coveredLifelineIds);
+    assertEquals(2, fragment.operands.size());
+    OperandModel_V001 first = fragment.operands.get(0);
+    assertEquals("0f000001", first.id);
+    assertEquals(ChangeType_V001.ADDED, first.change.type);
+    assertEquals(80, first.height);
+    assertEquals("balance ok", first.guard);
+    assertEquals("ok", first.guardChange.backup);
+    assertEquals(10, first.guardPlace.xPercent);
+    assertEquals(20, first.guardPlace.yPercent);
+    assertEquals(2, first.events.size());
+    FragmentModel_V001 inner = (FragmentModel_V001) first.events.get(1);
+    assertEquals(FragmentOperator_V001.OPT, inner.operator);
+    assertTrue(inner.coveredLifelineIds.isEmpty());
+    assertNull(inner.operands.get(0).guard);
+    assertNull(inner.operands.get(0).height);
+    assertEquals(1, inner.operands.get(0).events.size());
+    assertEquals("else", fragment.operands.get(1).guard);
+  }
+
+  /** The messages and destroys inside of fragments are part of the flat lists, in the order of the source. */
+  @Test
+  void eventsInsideOfFragments() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n" + FRAGMENT_LIFELINES
+      + "message (aaaaaaa1) 11111111 -> 22222222 \"one\"\n"
+      + "fragment alt { operand { message (aaaaaaa2) 11111111 -> 22222222 \"two\" }\n"
+      + "  operand { fragment par { operand { message (aaaaaaa3) 22222222 -> 11111111 \"three\" } } } }\n"
+      + "destroy (ddddddd1) 22222222\n}");
+
+    assertEquals(List.of("aaaaaaa1", "aaaaaaa2", "aaaaaaa3"), diagram.messages().stream().map(m -> m.id).toList());
+    assertEquals(4, diagram.timeline().size());
+    assertEquals(2, diagram.fragments().size());
+    assertEquals(FragmentOperator_V001.ALT, diagram.fragments().get(0).operator);
+    assertEquals(FragmentOperator_V001.PAR, diagram.fragments().get(1).operator);
+    assertEquals(5, diagram.elements.size(), "the fragment holds its events itself");
+  }
+
+  /** The operator must be one of the list, a fragment needs an operand, and only events stand inside of an operand. */
+  @Test
+  void fragmentMistakes() {
+    SequenceDiagramParseException unknown = assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram {\n fragment ref { operand { } }\n}"));
+    assertTrue(unknown.getMessage().startsWith("line 2:"), unknown.getMessage());
+    assertTrue(unknown.getMessage().contains("Unknown fragment operator ref, expected alt, opt, loop"),
+      unknown.getMessage());
+    assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { fragment alt { } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt { message 11111111 -> lost } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt { operand { activation 22222222 from aaaaaaa1 } } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt { operand { note \"x\" } } }"));
+  }
+
+  /** The guard place is two percents and needs a guard; a height needs its number. */
+  @Test
+  void operandMistakes() {
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt { operand \"g\" at(10, 20) { } } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt { operand at(10%, 20%) { } } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt { operand height=x { } } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt { operand \"g\" height=80 { } } }"));
   }
 }

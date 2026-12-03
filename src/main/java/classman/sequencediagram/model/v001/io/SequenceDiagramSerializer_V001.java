@@ -4,8 +4,11 @@ import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Lexer;
@@ -62,10 +65,8 @@ public class SequenceDiagramSerializer_V001 {
     private void appendElement(StringBuilder out, AbstractElementModel_V001 element) {
         if (element instanceof LifelineModel_V001 lifeline) {
             appendLifeline(out, lifeline);
-        } else if (element instanceof MessageModel_V001 message) {
-            appendMessage(out, message);
-        } else if (element instanceof DestroyModel_V001 destroy) {
-            appendDestroy(out, destroy);
+        } else if (element instanceof EventModel_V001 event) {
+            appendEvent(out, event, INDENT);
         } else if (element instanceof ActivationModel_V001 activation) {
             appendActivation(out, activation);
         } else if (element instanceof SequenceNoteModel_V001 note) {
@@ -75,6 +76,59 @@ public class SequenceDiagramSerializer_V001 {
         } else {
             throw new IllegalArgumentException("Unknown diagram element: " + element.getClass().getName());
         }
+    }
+
+    private void appendEvent(StringBuilder out, EventModel_V001 event, String indent) {
+        if (event instanceof MessageModel_V001 message) {
+            appendMessage(out, message, indent);
+        } else if (event instanceof DestroyModel_V001 destroy) {
+            appendDestroy(out, destroy, indent);
+        } else if (event instanceof FragmentModel_V001 fragment) {
+            appendFragment(out, fragment, indent);
+        } else {
+            throw new IllegalArgumentException("Unknown diagram event: " + event.getClass().getName());
+        }
+    }
+
+    private void appendFragment(StringBuilder out, FragmentModel_V001 fragment, String indent) {
+        out.append(indent).append("fragment");
+        appendId(out, fragment.id);
+        appendChange(out, fragment.change);
+        appendY(out, fragment.y);
+        out.append(' ').append(fragment.operator.keyword);
+        if (fragment.text != null) {
+            out.append(' ').append(quoted(fragment.text));
+        }
+        if (!fragment.coveredLifelineIds.isEmpty()) {
+            out.append(" covers ").append(String.join(" ", fragment.coveredLifelineIds));
+        }
+        out.append(" {\n");
+        for (OperandModel_V001 operand : fragment.operands) {
+            appendOperand(out, operand, indent + INDENT);
+        }
+        out.append(indent).append("}\n");
+    }
+
+    private void appendOperand(StringBuilder out, OperandModel_V001 operand, String indent) {
+        out.append(indent).append("operand");
+        appendId(out, operand.id);
+        appendChange(out, operand.change);
+        if (operand.height != null) {
+            out.append(" height=").append(operand.height);
+        }
+        if (operand.guard != null || operand.guardChange != null) {
+            out.append(' ').append(quoted(operand.guard == null ? "" : operand.guard));
+            appendTextChange(out, operand.guardChange);
+            if (operand.guardPlace != null) {
+                out.append(" at(").append(operand.guardPlace.xPercent).append("%, ")
+                    .append(operand.guardPlace.yPercent).append("%)");
+            }
+        }
+        out.append(" {\n");
+        for (EventModel_V001 event : operand.events) {
+            appendEvent(out, event, indent + INDENT);
+        }
+        out.append(indent).append("}\n");
     }
 
     private void appendLifeline(StringBuilder out, LifelineModel_V001 lifeline) {
@@ -121,8 +175,8 @@ public class SequenceDiagramSerializer_V001 {
         out.append('\n');
     }
 
-    private void appendDestroy(StringBuilder out, DestroyModel_V001 destroy) {
-        out.append(INDENT).append("destroy");
+    private void appendDestroy(StringBuilder out, DestroyModel_V001 destroy, String indent) {
+        out.append(indent).append("destroy");
         appendId(out, destroy.id);
         appendChange(out, destroy.change);
         appendY(out, destroy.y);
@@ -150,8 +204,8 @@ public class SequenceDiagramSerializer_V001 {
         out.append('\n');
     }
 
-    private void appendMessage(StringBuilder out, MessageModel_V001 message) {
-        out.append(INDENT).append(message.kind.keyword);
+    private void appendMessage(StringBuilder out, MessageModel_V001 message, String indent) {
+        out.append(indent).append(message.kind.keyword);
         appendId(out, message.id);
         appendChange(out, message.change);
         appendY(out, message.y);

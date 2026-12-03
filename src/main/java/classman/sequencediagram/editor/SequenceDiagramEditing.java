@@ -1321,16 +1321,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  }
 
  private Set<String> takenIds() {
-   Set<String> taken = new HashSet<>();
-   if (model.id != null) {
-     taken.add(model.id);
-   }
-   model.elements.forEach(element -> {
-     if (element.id != null) {
-       taken.add(element.id);
-     }
-   });
-   return taken;
+   return model.usedIds();
  }
 
  private void publish() {

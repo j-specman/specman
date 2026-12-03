@@ -331,6 +331,44 @@ class SequenceDiagramRoundTripTest {
     assertTrue(written.contains("    lifeline \"extend\" : extend\n"), written);
   }
 
+  /** A fragment with everything it can have is written in the canonical form, with the events indented inside. */
+  @Test
+  void fragmentKept() throws Exception {
+    String source = "sequencediagram { lifeline A (11111111)\n lifeline B (22222222)\n"
+      + "fragment (fffffff1) change(added, yellow) y=200 loop \"1, *\" covers 11111111 22222222 {\n"
+      + " operand (0f000001) change(added, yellow) height=80 \"ok\" was(blue, \"fine\") at(10%, 20%) {\n"
+      + "  message (aaaaaaa1) 11111111 -> 22222222 \"book\"\n"
+      + "  fragment opt { operand { destroy (ddddddd1) y=300 22222222 } }\n"
+      + " }\n operand \"\" was(blue, \"else\") { }\n}\n}";
+    String written = roundTrip(source);
+
+    assertEquals("    fragment (fffffff1) change(added, yellow) y=200 loop \"1, *\" covers 11111111 22222222 {\n"
+      + "        operand (0f000001) change(added, yellow) height=80 \"ok\" was(blue, fine) at(10%, 20%) {\n"
+      + "            message (aaaaaaa1) 11111111 -> 22222222 \"book\"\n"
+      + "            fragment opt {\n"
+      + "                operand {\n"
+      + "                    destroy (ddddddd1) y=300 22222222\n"
+      + "                }\n"
+      + "            }\n"
+      + "        }\n"
+      + "        operand \"\" was(blue, else) {\n"
+      + "        }\n"
+      + "    }\n", written.substring(written.indexOf("    fragment"), written.lastIndexOf("}")));
+    assertEquals(written, roundTrip(written));
+    assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
+  }
+
+  /** The words fragment, operand, covers and height are keywords: quoted as lifeline names, free as types and operators. */
+  @Test
+  void fragmentWordsAsNames() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"fragment\" : operand {covers=height}\n"
+      + "lifeline \"loop\" (11111111)\n lifeline alt (22222222)\n }");
+
+    assertTrue(written.contains("    lifeline \"fragment\" : operand {covers=height}\n"), written);
+    assertTrue(written.contains("    lifeline loop (11111111)\n"), written);
+    assertTrue(written.contains("    lifeline alt (22222222)\n"), written);
+  }
+
   /** The first line is the JSON envelope comment with the version and the model type. */
   @Test
   void envelopeComment() throws SequenceDiagramParseException {
