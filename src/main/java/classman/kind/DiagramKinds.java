@@ -70,6 +70,13 @@ public final class DiagramKinds {
     }
   }
 
+  /** @return the source repaired as far as its kind can, see {@link DiagramKind#sanitized}; the given source
+   * itself if nothing is to be repaired or its kind is not known */
+  public String sanitized(String source) {
+    DiagramKind kind = knownKindOf(source);
+    return kind != null ? kind.sanitized(source) : source;
+  }
+
   /** @return the ID and the name of the diagram
    * @throws IllegalArgumentException if the kind is not known or the source can't be read, the message tells why */
   public DiagramHeader headerOf(String source) {

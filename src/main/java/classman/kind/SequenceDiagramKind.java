@@ -1,6 +1,7 @@
 package classman.kind;
 
 import classman.common.editor.EditorHost;
+import classman.common.editor.ElementIds;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
 import classman.common.model.v001.change.AbstractStereotypeReferences_V001;
 import classman.sequencediagram.model.v001.change.SequenceStereotypeReferences_V001;
@@ -9,12 +10,15 @@ import classman.sequencediagram.editor.SequenceDiagramEditorWindow;
 import classman.sequencediagram.editor.SequenceEditorHost;
 import classman.sequencediagram.editor.SequenceEditorHostAdapter;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.change.SequenceActivationCompleter_V001;
 import classman.sequencediagram.model.v001.change.SequenceSourceMarks_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
+import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.sequencediagram.render.SequenceDiagramRenderer;
 
 import java.awt.Component;
+import java.security.SecureRandom;
 
 /** The sequence diagram, beginning with sequencediagram. */
 public final class SequenceDiagramKind implements DiagramKind {
@@ -44,6 +48,23 @@ public final class SequenceDiagramKind implements DiagramKind {
     }
     catch (SequenceDiagramParseException | IllegalArgumentException problem) {
       return problem.getMessage();
+    }
+  }
+
+  /** Completes the activations and the names of the activations of the message ends which the source leaves out, see {@link
+   * SequenceActivationCompleter_V001}. The source is only written anew if something was missing. */
+  @Override
+  public String sanitized(String source) {
+    try {
+      SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse(source);
+      SequenceDiagramSerializer_V001 serializer = new SequenceDiagramSerializer_V001();
+      String before = serializer.serialize(model);
+      new SequenceActivationCompleter_V001(new ElementIds(new SecureRandom())).complete(model);
+      String after = serializer.serialize(model);
+      return after.equals(before) ? source : after;
+    }
+    catch (SequenceDiagramParseException problem) {
+      return source;
     }
   }
 

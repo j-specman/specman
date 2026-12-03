@@ -8,6 +8,8 @@ public class SanitizeResult {
     public final List<SteplinkUpdate> steplinkUpdates;
     public final List<String> brokenRefs;
     public int plainTextUpdates = 0;
+    /** How many embedded Classman diagrams were changed: something which their source left out was added. */
+    public int sanitizedDiagrams = 0;
 
     public SanitizeResult(List<SteplinkUpdate> steplinkUpdates, List<String> brokenRefs) {
         this.steplinkUpdates = steplinkUpdates;
@@ -15,6 +17,6 @@ public class SanitizeResult {
     }
 
     public boolean hasChanges() {
-        return !stepNumberChanges.isEmpty() || !steplinkUpdates.isEmpty() || plainTextUpdates > 0;
+        return !stepNumberChanges.isEmpty() || !steplinkUpdates.isEmpty() || plainTextUpdates > 0 || sanitizedDiagrams > 0;
     }
 }

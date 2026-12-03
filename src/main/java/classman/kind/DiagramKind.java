@@ -15,6 +15,11 @@ public interface DiagramKind {
   /** @return a message telling the user what is wrong with the source, or null if it is fine */
   String problemOf(String source);
 
+  /** @return the source repaired as far as the kind can: what it can derive and an author who writes by hand or an agent
+   * left out is added (a sequence diagram completes its activations); the given source itself if nothing is to be
+   * repaired or the source can't be read */
+  String sanitized(String source);
+
   /** @return the scene of the diagram, or a picture of the problem if the source can't be drawn */
   Scene render(String source);
 

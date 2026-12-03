@@ -48,6 +48,11 @@ public final class ClassDiagramKind implements DiagramKind {
   }
 
   @Override
+  public String sanitized(String source) {
+    return source;
+  }
+
+  @Override
   public Scene render(String source) {
     return renderer().render(source);
   }

@@ -331,6 +331,22 @@ public class SanitizeTest {
     assertERROR(result, "Invalid meta tags", "Step 1", "class 'Customer'", "'" + UNKNOWN_TAG + "' which has no configuration");
   }
 
+  /** An agent writes only the messages of a sequence diagram, the sanitizer adds the activations and names the ends. */
+  @Test
+  void testSequenceDiagramGetsItsActivations() throws IOException {
+    String messagesOnly = "sequencediagram {\n    lifeline A (aaaaaaaa)\n    lifeline B (bbbbbbbb)\n"
+      + "    message (11111111) aaaaaaaa -> bbbbbbbb \"call\"\n    return (22222222) bbbbbbbb -> aaaaaaaa\n}\n";
+    File nsdFile = diagramm()
+      .withMainSequence(sequence().withStep(simple("first").withClassmanDiagram(messagesOnly)))
+      .persist();
+
+    CLIResult result = sanitize(nsdFile);
+
+    assertSANITIZED(result, "Classman diagrams sanitized");
+    assertTrue(Files.readString(nsdFile.toPath()).contains("activation"));
+    assertOK(sanitize(nsdFile));
+  }
+
   /** The stereotype of a lifeline in a sequence diagram is looked at as well, and the lifeline is named as such. */
   @Test
   void testStereotypeOfLifelineWithoutConfiguration() {

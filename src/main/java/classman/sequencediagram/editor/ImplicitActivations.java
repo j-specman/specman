@@ -3,6 +3,7 @@ package classman.sequencediagram.editor;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.ReturnedCall_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
@@ -30,7 +31,7 @@ final class ImplicitActivations {
                                                 SequenceDiagramLayout layout, String changeSet) {
         Set<String> extended = new HashSet<>();
         MessageModel_V001 call = message.kind == MessageKind_V001.RETURN
-            ? ReturnedCall.answeredBy(message, model.messages()) : null;
+            ? ReturnedCall_V001.answeredBy(message, model.messages()) : null;
         if (call == null || call.id == null) {
             return extended;
         }

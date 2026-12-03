@@ -1,6 +1,7 @@
 package specman.cli;
 
 import specman.cli.sanitize.ChangeTrackingValidator;
+import specman.cli.sanitize.DiagramSourceSanitizer;
 import specman.cli.sanitize.DiagramSourceValidator;
 import specman.cli.sanitize.DuplicateIdValidator;
 import specman.cli.sanitize.LinkedDiagramValidator;
@@ -81,6 +82,7 @@ public class SanitizeCLO extends AbstractCLO {
     result.stepNumberChanges = ModelRenumberer_V002.buildStepNumberChanges(
       model.mainSequence, renumbering.savedNumbers, renumbering.computedNumbers);
     result.plainTextUpdates = PlainTextSynchronizer_V002.updateAllPlainTexts(model);
+    result.sanitizedDiagrams = DiagramSourceSanitizer.sanitize(model);
     new ChangeTrackingValidator(outcome).validate();
 
     writeIfChanged(file, model, result);
@@ -131,6 +133,14 @@ public class SanitizeCLO extends AbstractCLO {
     printStepNumberChanges(result.stepNumberChanges);
     printSteplinkUpdates(result.steplinkUpdates);
     printPlainTextUpdates(result.plainTextUpdates);
+    printSanitizedDiagrams(result.sanitizedDiagrams);
+  }
+
+  private void printSanitizedDiagrams(int sanitizedDiagrams) {
+    if (sanitizedDiagrams > 0) {
+      out.println();
+      out.println("Classman diagrams sanitized (activations added or named): " + sanitizedDiagrams);
+    }
   }
 
   private void printStepNumberChanges(List<StepNumberChange> changes) {
