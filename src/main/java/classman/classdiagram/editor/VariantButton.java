@@ -2,6 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.PlatformInput;
 import javax.swing.Icon;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -132,7 +133,7 @@ class VariantButton<T> extends JToggleButton {
   protected void processMouseEvent(MouseEvent e) {
     boolean isPress = e.getID() == MouseEvent.MOUSE_PRESSED || e.getID() == MouseEvent.MOUSE_RELEASED
       || e.getID() == MouseEvent.MOUSE_CLICKED;
-    if (isPress && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
+    if (isPress && PlatformInput.isPrimaryButton(e) && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
       if (e.getID() == MouseEvent.MOUSE_PRESSED && isEnabled()) {
         openMenu();
       }

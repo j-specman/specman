@@ -1,7 +1,8 @@
 package specman.editarea;
 
-import specman.Specman;
 import specman.undo.manager.UndoRecording;
+import specman.util.MouseEvents;
+import specman.util.Shortcuts;
 
 import javax.swing.*;
 import java.awt.*;
@@ -64,6 +65,9 @@ public class TableEditAreaSelectionTracker implements MouseListener, MouseMotion
   @Override public void mouseDragged(MouseEvent e) {}
 
   @Override public void mouseClicked(MouseEvent e) {
+    if (!MouseEvents.isPrimaryButton(e)) {
+      return;
+    }
     try(UndoRecording ur = editor().composeUndo()) {
       if (selectionOperation != null) {
         setEditAreaCursor(null);
@@ -116,13 +120,13 @@ public class TableEditAreaSelectionTracker implements MouseListener, MouseMotion
     if (e.getID() != KeyEvent.KEY_PRESSED || selectionOperation != Operation.RemoveTable) {
       return false;
     }
-    if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_C) {
+    if (Shortcuts.isShortcut(e, KeyEvent.VK_C)) {
       return performAndConsume(e, () -> editor().copyTableToClipboard(editArea));
     }
-    if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_X) {
+    if (Shortcuts.isShortcut(e, KeyEvent.VK_X)) {
       return performAndConsume(e, () -> editor().cutTableToClipboard(editArea));
     }
-    if (e.getKeyCode() == KeyEvent.VK_DELETE) {
+    if (Shortcuts.isDeleteKey(e)) {
       return performAndConsume(e, this::removeTableWithUndo);
     }
     return false;

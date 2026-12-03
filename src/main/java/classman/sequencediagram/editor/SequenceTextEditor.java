@@ -3,6 +3,7 @@ package classman.sequencediagram.editor;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DocumentChangeAdapter;
 import classman.common.editor.FocusLostAdapter;
+import classman.common.editor.PlatformInput;
 import classman.common.render.DiagramFonts;
 import classman.common.render.TextFont;
 import classman.sequencediagram.render.MessageArea;
@@ -83,7 +84,7 @@ class SequenceTextEditor {
     component.registerKeyboardAction(e -> commit(), KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0),
       JComponent.WHEN_FOCUSED);
     component.registerKeyboardAction(e -> component.replaceSelection("\n"),
-      KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), JComponent.WHEN_FOCUSED);
+      PlatformInput.menuShortcut(KeyEvent.VK_ENTER), JComponent.WHEN_FOCUSED);
     component.registerKeyboardAction(e -> component.replaceSelection("\n"),
       KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK), JComponent.WHEN_FOCUSED);
     component.registerKeyboardAction(e -> cancel(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),

@@ -1,5 +1,7 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.PlatformInput;
+
 import javax.swing.AbstractButton;
 import javax.swing.Icon;
 import javax.swing.JLabel;
@@ -40,12 +42,19 @@ class PaletteDragAdapter extends MouseAdapter {
 
   @Override
   public void mousePressed(MouseEvent e) {
+    pressedAt = null;
+    if (!PlatformInput.isPrimaryButton(e)) {
+      return;
+    }
     pressedAt = e.getLocationOnScreen();
     pressed.run();
   }
 
   @Override
   public void mouseDragged(MouseEvent e) {
+    if (pressedAt == null) {
+      return;
+    }
     Point at = e.getLocationOnScreen();
     if (ghost == null && pressedAt.distance(at) < DRAG_THRESHOLD) {
       return;
@@ -59,6 +68,7 @@ class PaletteDragAdapter extends MouseAdapter {
 
   @Override
   public void mouseReleased(MouseEvent e) {
+    pressedAt = null;
     if (ghost == null) {
       return;
     }

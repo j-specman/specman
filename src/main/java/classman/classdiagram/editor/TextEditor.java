@@ -3,6 +3,7 @@ package classman.classdiagram.editor;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DocumentChangeAdapter;
 import classman.common.editor.FocusLostAdapter;
+import classman.common.editor.PlatformInput;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
@@ -103,7 +104,7 @@ class TextEditor {
     }
     else {
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
-        KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), JComponent.WHEN_FOCUSED);
+        PlatformInput.menuShortcut(KeyEvent.VK_ENTER), JComponent.WHEN_FOCUSED);
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
         KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK), JComponent.WHEN_FOCUSED);
     }
