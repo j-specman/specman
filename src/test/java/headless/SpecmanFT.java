@@ -31,6 +31,8 @@ import specman.ops.buttons.CreateCatchSequenceADBLOpButton;
 import specman.ops.buttons.CreateBreakStepOpButton;
 import specman.ops.buttons.CreateSimpleStepOpButton;
 import specman.ops.buttons.CreateSubsequenceStepOpButton;
+import specman.util.MouseEvents;
+import specman.util.Shortcuts;
 import specman.view.AbstractSchrittView;
 import specman.view.BreakSchrittView;
 import specman.view.EinfacherSchrittView;
@@ -397,7 +399,7 @@ public class SpecmanFT extends Specman {
     return StepnumberContextMenu.popupMenu().getComponents();
   }
 
-  private StepnumberLabel findStepnumberLabel(AbstractSchrittView step) {
+  public StepnumberLabel findStepnumberLabel(AbstractSchrittView step) {
     List<StepnumberLabel> labels = new ArrayList<>();
     collectComponents(this, StepnumberLabel.class, labels);
     for (StepnumberLabel label : labels) {
@@ -415,9 +417,26 @@ public class SpecmanFT extends Specman {
     waitForEventsProcessed();
   }
 
-  private static void rightClick(Component component) {
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(),
-      MouseEvent.BUTTON3_DOWN_MASK, 1, 1, 1, false, MouseEvent.BUTTON3));
+  public static void rightClick(Component component) {
+    long now = System.currentTimeMillis();
+    boolean mac = MouseEvents.isMac();
+    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, now,
+      MouseEvent.BUTTON3_DOWN_MASK, 1, 1, 1, mac, MouseEvent.BUTTON3));
+    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED, now,
+      0, 1, 1, 1, !mac, MouseEvent.BUTTON3));
+    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_CLICKED, now,
+      0, 1, 1, 1, false, MouseEvent.BUTTON3));
+  }
+
+  public static void ctrlLeftClick(Component component) {
+    long now = System.currentTimeMillis();
+    boolean mac = MouseEvents.isMac();
+    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, now,
+      MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, 1, 1, 1, mac, MouseEvent.BUTTON1));
+    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED, now,
+      MouseEvent.CTRL_DOWN_MASK, 1, 1, 1, false, MouseEvent.BUTTON1));
+    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_CLICKED, now,
+      MouseEvent.CTRL_DOWN_MASK, 1, 1, 1, false, MouseEvent.BUTTON1));
   }
 
   private static <T extends Component> void collectComponents(Container container, Class<T> type, List<T> result) {
@@ -727,9 +746,9 @@ public class SpecmanFT extends Specman {
     addressesOpenedInBrowser.add(address);
   }
 
-  /** Simulates the user pressing the mouse button on the first visible character of the text while holding CTRL. */
+  /** Simulates the user pressing the mouse button on the first visible character of the text while holding the platform link modifier (Cmd on macOS, Ctrl elsewhere). */
   public void ctrlClickOnFirstCharacter(TextEditArea text) {
-    pressMouseOnFirstCharacter(text, MouseEvent.CTRL_DOWN_MASK);
+    pressMouseOnFirstCharacter(text, Shortcuts.menuShortcutMask());
   }
 
   /** Simulates the user pressing the mouse button on the first visible character of the text. */

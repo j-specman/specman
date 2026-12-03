@@ -82,8 +82,8 @@ public class ClassDiagramEditorWindow extends JDialog {
     EditorKeys keys = new EditorKeys(getRootPane(), textEditor::isEditing, this::showDiagram);
     keys.bindEscape(this::escape);
     keys.bindUndoRedo(editing);
-    keys.bind(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
-    keys.bind(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK, editing::selectAllBoxes);
+    keys.bindDelete(editing::deleteSelected);
+    keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllBoxes);
     keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
     keys.bind(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
     WindowPlacement.placeNear(this, owner, scrollPane);
@@ -140,7 +140,9 @@ public class ClassDiagramEditorWindow extends JDialog {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, stylePickerFor(editing.selectedNote()),
         this::showDiagram);
     }
-    menu.show(canvas, where.x, where.y);
+    if (canvas.isShowing()) {
+      menu.show(canvas, where.x, where.y);
+    }
   }
 
   /** @return what asks the user for the style of the element, with the dialog for its kind */

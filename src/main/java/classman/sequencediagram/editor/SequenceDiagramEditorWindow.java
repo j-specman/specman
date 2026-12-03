@@ -13,7 +13,6 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.event.KeyEvent;
 
 /** The window in which a sequence diagram is edited. It is modal: While it is open the rest of the application can't
  * be operated, so nothing else changes the diagram. Esc and closing the window leave the editor, every operation has
@@ -54,7 +53,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
     EditorKeys keys = new EditorKeys(getRootPane(), textEditor::isEditing, this::showDiagram);
     keys.bindEscape(this::escape);
     keys.bindUndoRedo(editing);
-    keys.bind(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
+    keys.bindDelete(editing::deleteSelected);
     WindowPlacement.placeNear(this, owner, scrollPane);
   }
 

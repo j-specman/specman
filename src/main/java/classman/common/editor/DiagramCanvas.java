@@ -17,13 +17,12 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
-import java.awt.event.InputEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
-/** Paints the scene of the diagram with Graphics2D. Mouse wheel with Ctrl zooms. If the diagram is smaller than the
+/** Paints the scene of the diagram with Graphics2D. Mouse wheel with Cmd (macOS) or Ctrl zooms. If the diagram is smaller than the
  * window, the canvas fills the window, so there is room to drop things where the diagram has none yet. */
 public class DiagramCanvas extends JPanel implements Scrollable {
   private static final double ZOOM_STEP = 1.1;
@@ -71,7 +70,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     addMouseListener(pointer);
     addMouseMotionListener(pointer);
     addMouseWheelListener(e -> {
-      if ((e.getModifiersEx() & InputEvent.CTRL_DOWN_MASK) != 0) {
+      if (PlatformInput.isMenuShortcutDown(e)) {
         zoomBy(e.getWheelRotation() < 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
       }
       else {

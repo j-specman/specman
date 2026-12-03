@@ -2,7 +2,10 @@ package specman.editarea.image;
 
 import org.apache.commons.lang.StringEscapeUtils;
 import specman.graphics.Styles;
+import specman.i18n.Messages;
+import specman.util.MouseEvents;
 import specman.util.NoteEditorPopup;
+import specman.util.Shortcuts;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
@@ -62,6 +65,9 @@ public class SourceEditorPopup extends NoteEditorPopup {
     setBelowText(statusLabel);
     problemCheckTimer.setRepeats(false);
     bindKey(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), "preview", this::preview);
+    if (MouseEvents.isMac()) {
+      bindKey(Shortcuts.menuShortcut(KeyEvent.VK_R), "preview", this::preview);
+    }
   }
 
   /** The font is given for 100% zoom and follows the editor's zoom. It is proportional, because a monospaced font is
@@ -105,7 +111,9 @@ public class SourceEditorPopup extends NoteEditorPopup {
 
   private void showStatus(String problem) {
     statusLabel.setForeground(problem != null ? Styles.PROBLEM_COLOR : HINT_COLOR);
-    statusLabel.setText(wrappedToTextWidth(problem != null ? problem : i18n(hintMessageKey)));
+    String macHintKey = hintMessageKey + ".mac";
+    String effectiveHintKey = MouseEvents.isMac() && Messages.hasKey(macHintKey) ? macHintKey : hintMessageKey;
+    statusLabel.setText(wrappedToTextWidth(problem != null ? problem : i18n(effectiveHintKey)));
     pack();
   }
 

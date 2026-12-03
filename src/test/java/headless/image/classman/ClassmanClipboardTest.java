@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import specman.editarea.EditContainer;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 import specman.metatag.generic.config.MetaTagConfig;
+import specman.util.Shortcuts;
 
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
@@ -13,7 +14,6 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 
 import static headless.HeadlessExtension.specman;
-import static java.awt.event.KeyEvent.CTRL_DOWN_MASK;
 import static java.awt.event.KeyEvent.VK_C;
 import static java.awt.event.KeyEvent.VK_V;
 import static java.awt.event.KeyEvent.VK_X;
@@ -29,13 +29,13 @@ class ClassmanClipboardTest extends AbstractClassmanTest {
 
   private static void pressOnDiagram(ClassmanImageEditArea diagram, int keyCode) {
     specman.focus(diagram);
-    specman.press(keyCode, CTRL_DOWN_MASK);
+    specman.press(keyCode, Shortcuts.menuShortcutMask());
   }
 
   /** Pastes into the text of a new step and returns its container. */
   private static EditContainer pasteIntoNewStep() {
     EditContainer target = containerOfNewStep();
-    specman.press(VK_V, CTRL_DOWN_MASK);
+    specman.press(VK_V, Shortcuts.menuShortcutMask());
     specman.layoutComponents();
     return target;
   }
