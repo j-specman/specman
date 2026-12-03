@@ -200,6 +200,9 @@ public class SequenceDiagramLayouter {
         List<ActivationArea> activationAreas = activationLayouter.areas(model.activations(), lifelineAreas, messageAreas);
 
         List<AbstractSceneElement> elements = new ArrayList<>();
+        for (FragmentArea fragmentArea : fragmentRows.areas()) {
+            elements.addAll(fragmentLayouter.background(fragmentArea));
+        }
         dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
         covered = BoxGeometry.union(covered, fragmentRows.covered());
         List<ActivationArea> lowestFirst = activationAreas.stream().sorted(Comparator.comparingInt(area -> area.level)).toList();
@@ -213,6 +216,9 @@ public class SequenceDiagramLayouter {
         elements.addAll(messageElements);
         for (FragmentArea fragmentArea : fragmentRows.areas()) {
             elements.addAll(fragmentLayouter.layout(fragmentArea));
+        }
+        for (FragmentArea fragmentArea : fragmentRows.areas()) {
+            elements.addAll(fragmentLayouter.glass(fragmentArea));
         }
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,

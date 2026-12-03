@@ -3,6 +3,8 @@ package classman.sequencediagram.render;
 import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 import static classman.common.render.DiagramStyle.FRAME_REACH;
 import static classman.common.render.DiagramStyle.PADDING_Y;
+import static classman.common.render.DiagramStyle.PALE_SHARE;
+import static classman.common.render.DiagramStyle.WHITE;
 
 /** The measures and colors which only the sequence diagram needs. What every form shares is in DiagramStyle. */
 final class SequenceDiagramStyle {
@@ -80,6 +82,9 @@ final class SequenceDiagramStyle {
     static final double FRAGMENT_INSET = 2 * ACTIVATION_WIDTH;
     /** The slanted corner at the bottom right of the pentagon which shows the operator of a fragment. */
     static final double PENTAGON_SLANT = ARROW_HALF_WIDTH;
+    /** The glass over what a removed fragment or operand holds: white as opaque as the share of white in a pale variant of
+     * a change color, so everything below looks washed out. */
+    static final String REMOVED_GLASS = WHITE + String.format("%02x", Math.round(255 * PALE_SHARE));
 
     private SequenceDiagramStyle() {
     }

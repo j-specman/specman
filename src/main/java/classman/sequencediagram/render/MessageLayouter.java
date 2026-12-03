@@ -54,8 +54,8 @@ final class MessageLayouter {
             : straight(message, lines, fromX, toX, arrowY, top);
     }
 
-    private MessageLayout straight(MessageModel_V001 message, List<String> lines, double fromX, double toX,
-                                   double arrowY, double top) {
+    private MessageLayout straight(MessageModel_V001 message, List<String> lines, double fromX,
+                                   double toX, double arrowY, double top) {
         Point2D.Double start = new Point2D.Double(fromX, arrowY);
         Point2D.Double end = new Point2D.Double(toX, arrowY);
         List<Point2D.Double> path = List.of(start, end);
@@ -86,8 +86,8 @@ final class MessageLayouter {
     /** The loop of a message from a lifeline to itself: out to the right, down by {@link
      * SequenceDiagramStyle#SELF_LOOP_HEIGHT}, back to the left. Its text stands above the arrow which leaves, starting
      * at the bar. */
-    private MessageLayout loop(MessageModel_V001 message, List<String> lines, double fromX, double toX, double arrowY,
-                               double top) {
+    private MessageLayout loop(MessageModel_V001 message, List<String> lines, double fromX,
+                               double toX, double arrowY, double top) {
         double loopX = Math.max(fromX, toX) + SELF_LOOP_REACH;
         double arrivalY = arrowY + SELF_LOOP_HEIGHT;
         List<Point2D.Double> path = List.of(new Point2D.Double(fromX, arrowY), new Point2D.Double(loopX, arrowY),
@@ -105,8 +105,8 @@ final class MessageLayouter {
             texts.isEmpty() ? bounds : BoxGeometry.union(bounds, textArea), textArea);
     }
 
-    private MessageLayout assembled(MessageModel_V001 message, List<Point2D.Double> path, List<SceneText> texts,
-                                    AbstractSceneElement line, List<AbstractSceneElement> marks,
+    private MessageLayout assembled(MessageModel_V001 message, List<Point2D.Double> path,
+                                    List<SceneText> texts, AbstractSceneElement line, List<AbstractSceneElement> marks,
                                     Point2D.Double crossCenter, Rectangle2D.Double bounds, Rectangle2D.Double textArea) {
         List<AbstractSceneElement> elements = new ArrayList<>(markLayouter.underlay(message, path, texts));
         elements.add(line);

@@ -19,4 +19,16 @@ public class OperandModel_V001 extends AbstractElementModel_V001 {
     public GuardPlaceModel_V001 guardPlace;
     /** The events of the operand in the order of the source, which is the time: messages, destroys, fragments. */
     public final List<EventModel_V001> events = new ArrayList<>();
+
+    /** @return the events of the operand, each followed by what stands inside of it if it is a fragment, depth first */
+    public List<AbstractElementModel_V001> contents() {
+        List<AbstractElementModel_V001> contents = new ArrayList<>();
+        for (EventModel_V001 event : events) {
+            contents.add(event);
+            if (event instanceof FragmentModel_V001 inner) {
+                contents.addAll(inner.contents());
+            }
+        }
+        return contents;
+    }
 }

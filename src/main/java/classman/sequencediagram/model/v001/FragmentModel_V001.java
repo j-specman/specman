@@ -1,5 +1,7 @@
 package classman.sequencediagram.model.v001;
 
+import classman.common.model.v001.AbstractElementModel_V001;
+
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,6 +31,16 @@ public class FragmentModel_V001 extends EventModel_V001 {
 
     public FragmentModel_V001(FragmentOperator_V001 operator) {
         this.operator = operator;
+    }
+
+    /** @return everything inside of the fragment: each operand followed by its contents, depth first */
+    public List<AbstractElementModel_V001> contents() {
+        List<AbstractElementModel_V001> contents = new ArrayList<>();
+        for (OperandModel_V001 operand : operands) {
+            contents.add(operand);
+            contents.addAll(operand.contents());
+        }
+        return contents;
     }
 
     /** @return the IDs of the lifelines which the events inside touch, nested fragments included, in the order of the

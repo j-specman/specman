@@ -54,6 +54,11 @@ public class SequenceDiagramModel_V001 {
         return elementsOfType(FragmentModel_V001.class);
     }
 
+    /** The operands of all fragments, an outer fragment's before the ones of the fragments inside of it. */
+    public List<OperandModel_V001> operands() {
+        return elementsOfType(OperandModel_V001.class);
+    }
+
     /** The messages and destroys in the order of the time, which is the order of the source, depth first. */
     public List<EventModel_V001> timeline() {
         List<EventModel_V001> events = new ArrayList<>();

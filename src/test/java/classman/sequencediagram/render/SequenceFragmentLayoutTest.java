@@ -16,6 +16,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -273,18 +274,91 @@ class SequenceFragmentLayoutTest {
     assertFalse(layout.noteAreas.get(0).frame.intersects(layout.fragmentAreas.get(0).box));
   }
 
-  /** An added fragment gets the thick frame of its change set around the box, below the box. */
+  /** An added fragment gets the thick frame of its change set completely outside of the box. */
   @Test
   void addedFragmentHasFrame() throws Exception {
     long plain = frames(laidOut("fragment alt { operand { } }"));
     SequenceDiagramLayout marked = laidOut("fragment change(added, yellow) alt { operand { } }");
 
     assertEquals(plain + 1, frames(marked));
+    Rectangle2D.Double box = marked.fragmentAreas.get(0).box;
+    SceneRectangle frame = marked.scene.elements.stream().filter(SceneRectangle.class::isInstance)
+        .map(SceneRectangle.class::cast).filter(rectangle -> rectangle.strokeWidth == DiagramStyle.FRAME_REACH)
+        .findFirst().orElseThrow();
+    assertEquals(box.x - DiagramStyle.FRAME_REACH / 2, frame.x, DELTA);
+    assertEquals(box.width + DiagramStyle.FRAME_REACH, frame.width, DELTA);
+  }
+
+  /** An added operand is filled with the pale color of its change set, below the bars, and has no frame. */
+  @Test
+  void markedOperandIsFilledBelowTheBars() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand change(added, yellow) {\n"
+        + "message (aaaaaaa1) 11111111 -> 22222222 \"call\"\nreturn (aaaaaaa2) 22222222 -> 11111111 \"back\" } }\n"
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa2");
+
+    Rectangle2D.Double operandBox = layout.fragmentAreas.get(0).operands.get(0).box;
+    List<AbstractSceneElement> elements = layout.scene.elements;
+    int fillIndex = indexOfRectangle(elements, operandBox);
+    SceneRectangle fill = (SceneRectangle) elements.get(fillIndex);
+    assertNotNull(fill.fill);
+    assertNull(fill.stroke);
+    assertTrue(fillIndex < indexOfRectangle(elements, layout.activationAreas.get(0).bar));
+    assertEquals(0, frames(layout));
+  }
+
+  /** The guard of an added operand is highlighted like the text of a new step, on top of the pale operand. */
+  @Test
+  void markedOperandGuardIsHighlighted() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand change(added, yellow) \"g\" { } }");
+
+    OperandArea operand = layout.fragmentAreas.get(0).operands.get(0);
+    assertTrue(layout.scene.elements.stream().filter(SceneRectangle.class::isInstance).map(SceneRectangle.class::cast)
+        .anyMatch(rectangle -> rectangle.fill != null && rectangle.width < operand.box.width
+            && new Rectangle2D.Double(rectangle.x, rectangle.y, rectangle.width, rectangle.height)
+                .intersects(operand.guardArea)));
+  }
+
+  /** A removed fragment has a glass over its whole box, above the bars and arrows and the fragments inside. */
+  @Test
+  void removedFragmentHasGlass() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment change(removed, yellow) alt { operand {\n"
+        + "message (aaaaaaa1) 11111111 -> 22222222 \"call\"\nreturn (aaaaaaa2) 22222222 -> 11111111 \"back\"\n"
+        + "fragment opt { operand { } } } }\n"
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa2");
+
+    List<AbstractSceneElement> elements = layout.scene.elements;
+    List<SceneRectangle> glasses = glassesOf(layout);
+    assertEquals(1, glasses.size());
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    assertEquals(box.height, glasses.get(0).height, DELTA);
+    int glassIndex = elements.indexOf(glasses.get(0));
+    assertTrue(glassIndex > indexOfRectangle(elements, layout.activationAreas.get(0).bar));
+    assertTrue(glassIndex > indexOfRectangle(elements, layout.fragmentAreas.get(1).box));
+  }
+
+  /** A removed operand has the glass over itself only. */
+  @Test
+  void removedOperandHasGlassOverItself() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt {\n"
+        + "operand { message (aaaaaaa1) 11111111 -> 22222222 \"stays\" }\n"
+        + "operand change(removed, yellow) { message (aaaaaaa2) 11111111 -> 22222222 \"goes\" } }");
+
+    List<SceneRectangle> glasses = glassesOf(layout);
+    assertEquals(1, glasses.size());
+    Rectangle2D.Double operandBox = layout.fragmentAreas.get(0).operands.get(1).box;
+    assertEquals(operandBox.y, glasses.get(0).y, DELTA);
+    assertEquals(operandBox.height, glasses.get(0).height, DELTA);
+  }
+
+  private static List<SceneRectangle> glassesOf(SequenceDiagramLayout layout) {
+    return layout.scene.elements.stream().filter(SceneRectangle.class::isInstance).map(SceneRectangle.class::cast)
+        .filter(rectangle -> SequenceDiagramStyle.REMOVED_GLASS.equals(rectangle.fill)).toList();
   }
 
   private static long frames(SequenceDiagramLayout layout) {
     return layout.scene.elements.stream().filter(SceneRectangle.class::isInstance).map(SceneRectangle.class::cast)
-        .filter(rectangle -> rectangle.strokeWidth == DiagramStyle.FRAME_STROKE_WIDTH).count();
+        .filter(rectangle -> rectangle.strokeWidth == DiagramStyle.FRAME_STROKE_WIDTH
+            || rectangle.strokeWidth == DiagramStyle.FRAME_REACH).count();
   }
 
   /** A removed fragment is veiled and its texts are struck through. */

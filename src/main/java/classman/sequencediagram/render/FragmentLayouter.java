@@ -27,6 +27,7 @@ import static classman.common.render.DiagramStyle.VEILED_TEXT;
 import static classman.common.render.DiagramStyle.WHITE;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.PENTAGON_SLANT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.REMOVED_GLASS;
 
 /**
  * Measures and draws the box of a combined fragment: the frame, the pentagon with the operator at its top left corner, a
@@ -105,6 +106,18 @@ final class FragmentLayouter {
         return "[" + (operand.guard == null ? "" : operand.guard.replace('\n', ' ')) + "]";
     }
 
+    /** The pale area of each operand which a change set added or removed, drawn below everything else of the diagram. */
+    List<AbstractSceneElement> background(FragmentArea area) {
+        List<AbstractSceneElement> elements = new ArrayList<>();
+        for (OperandArea operand : area.operands) {
+            if (operand.operand.change != null) {
+                elements.add(new SceneRectangle(operand.box.x, operand.box.y, operand.box.width, operand.box.height,
+                    palette.pale(operand.operand.change.changeSet), null));
+            }
+        }
+        return elements;
+    }
+
     List<AbstractSceneElement> layout(FragmentArea area) {
         FragmentModel_V001 fragment = area.fragment;
         Rectangle2D.Double box = area.box;
@@ -112,14 +125,8 @@ final class FragmentLayouter {
         String lineColor = isRemoved ? VEILED_STROKE : STROKE;
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (fragment.change != null) {
-            elements.add(ChangeFrame.of(box.width, box.height, palette.strong(fragment.change.changeSet))
+            elements.add(ChangeFrame.around(box.width, box.height, palette.strong(fragment.change.changeSet))
                 .translated(box.x, box.y));
-        }
-        for (OperandArea operand : area.operands) {
-            if (operand.operand.change != null) {
-                elements.add(ChangeFrame.of(operand.box.width, operand.box.height,
-                    palette.strong(operand.operand.change.changeSet)).translated(operand.box.x, operand.box.y));
-            }
         }
         elements.add(new SceneRectangle(box.x, box.y, box.width, box.height, null, lineColor));
         for (int i = 1; i < area.operands.size(); i++) {
@@ -150,6 +157,27 @@ final class FragmentLayouter {
         elements.addAll(texts);
         elements.addAll(highlighter.strikes(struck));
         return elements;
+    }
+
+    /** The glass over everything which a removed fragment or removed operand holds, to be drawn after all fragments: it
+     * lies over the bars, the arrows and the fragments inside, and also over the lines and texts of the fragment itself,
+     * but not over its frame, which stands outside. */
+    List<AbstractSceneElement> glass(FragmentArea area) {
+        List<AbstractSceneElement> glass = new ArrayList<>();
+        if (area.fragment.isRemoved()) {
+            glass.add(glassOver(area.box));
+            return glass;
+        }
+        for (OperandArea operand : area.operands) {
+            if (operand.operand.isRemoved()) {
+                glass.add(glassOver(operand.box));
+            }
+        }
+        return glass;
+    }
+
+    private SceneRectangle glassOver(Rectangle2D.Double box) {
+        return new SceneRectangle(box.x, box.y, box.width, box.height, REMOVED_GLASS, null);
     }
 
     private ScenePolygon pentagon(FragmentArea area, String lineColor) {

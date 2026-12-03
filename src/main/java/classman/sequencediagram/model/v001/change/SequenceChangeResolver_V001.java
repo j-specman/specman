@@ -7,9 +7,8 @@ import classman.common.model.v001.change.TextSlotResolver_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
-import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
-import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.HashSet;
@@ -23,6 +22,10 @@ import java.util.Set;
  * activation goes along with its lifeline and with each of the two messages which start and end it. An
  * anchor line goes along with a note, lifeline or message which goes, for the same reason. A message end which named an
  * activation that goes hangs at the derived bar again.
+ * <p>
+ * Inside of fragments the same holds: a fragment or operand which goes takes everything inside of it along, a fragment
+ * whose operands all go goes, a lifeline which goes leaves the covers of the fragments, and a guard is a text like a
+ * message text.
  */
 public class SequenceChangeResolver_V001 {
 
@@ -38,7 +41,7 @@ public class SequenceChangeResolver_V001 {
 
     private void resolve(SequenceDiagramModel_V001 model, String changeSet, ChangeResolution_V001 resolution) {
         removeVanishing(model, changeSet, resolution);
-        for (AbstractElementModel_V001 element : model.elements) {
+        for (AbstractElementModel_V001 element : model.allElements()) {
             if (isMine(element.change, changeSet)) {
                 element.change = null;
             }
@@ -90,29 +93,23 @@ public class SequenceChangeResolver_V001 {
                 vanishingLifelineIds.add(lifeline.id);
             }
         }
+        Set<AbstractElementModel_V001> vanishing = new SequenceVanishingElements_V001(changeSet, resolution,
+            vanishingLifelineIds).in(model.elements);
         Set<String> vanishingIds = new HashSet<>();
-        for (AbstractElementModel_V001 element : model.elements) {
-            if (element.id != null && !(element instanceof AnchorLineModel_V001)
-                && (resolution.removesElement(element.change, changeSet)
-                    || hangsOnOneOf(element, vanishingLifelineIds))) {
+        for (AbstractElementModel_V001 element : model.allElements()) {
+            if (element.id != null && !(element instanceof AnchorLineModel_V001) && vanishing.contains(element)) {
                 vanishingIds.add(element.id);
             }
         }
-        model.elements.removeIf(element -> resolution.removesElement(element.change, changeSet)
-            || hangsOnOneOf(element, vanishingLifelineIds)
+        model.elements.removeIf(element -> vanishing.contains(element)
             || element instanceof ActivationModel_V001 activation && activation.refersToOneOf(vanishingIds)
             || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(vanishingIds));
+        for (FragmentModel_V001 fragment : model.fragments()) {
+            fragment.operands.removeIf(vanishing::contains);
+            fragment.operands.forEach(operand -> operand.events.removeIf(vanishing::contains));
+            fragment.coveredLifelineIds.removeIf(vanishingLifelineIds::contains);
+        }
         model.forgetMissingActivations();
-    }
-
-    /** A message or a destroy can't stay without its lifeline. */
-    private boolean hangsOnOneOf(AbstractElementModel_V001 element, Set<String> lifelineIds) {
-        return element instanceof MessageModel_V001 message && endsAtOneOf(message, lifelineIds)
-            || element instanceof DestroyModel_V001 destroy && lifelineIds.contains(destroy.lifelineId);
-    }
-
-    private boolean endsAtOneOf(MessageModel_V001 message, Set<String> lifelineIds) {
-        return lifelineIds.stream().anyMatch(message::endsAt);
     }
 
     private boolean isMine(ChangeModel_V001 change, String changeSet) {

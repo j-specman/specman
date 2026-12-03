@@ -7,8 +7,10 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.change.AbstractElementDeleter_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.ArrayList;
@@ -19,7 +21,8 @@ import java.util.Objects;
  * Deletes a lifeline, a message, a note, an activation or an anchor line from a sequence diagram, together with what hangs on it: the
  * messages and destroys which start or end at a lifeline, the activations which stand on a lifeline or start or end at a
  * message which goes, and the anchor lines which start or end at a note, lifeline or message
- * which goes. See {@link AbstractElementDeleter_V001} for the rules with and without change tracking.
+ * which goes. A fragment or an operand takes everything inside of it along, and the last operand takes the fragment.
+ * See {@link AbstractElementDeleter_V001} for the rules with and without change tracking.
  */
 public class SequenceElementDeleter_V001
     extends AbstractElementDeleter_V001<SequenceDiagramModel_V001, AbstractElementModel_V001> {
@@ -55,7 +58,9 @@ public class SequenceElementDeleter_V001
     protected List<AbstractElementModel_V001> goingWith(SequenceDiagramModel_V001 model,
                                                         AbstractElementModel_V001 element) {
         List<AbstractElementModel_V001> going = new ArrayList<>();
-        going.add(element);
+        AbstractElementModel_V001 root = goingRoot(model, element);
+        going.add(root);
+        going.addAll(contentsOf(root));
         if (element instanceof LifelineModel_V001 lifeline && lifeline.id != null) {
             for (MessageModel_V001 message : model.messages()) {
                 if (message.endsAt(lifeline.id)) {
@@ -80,5 +85,28 @@ public class SequenceElementDeleter_V001
             }
         }
         return going;
+    }
+
+    /** The element, but the fragment for the last operand which doesn't go yet: a fragment can't stay without an operand. */
+    private AbstractElementModel_V001 goingRoot(SequenceDiagramModel_V001 model, AbstractElementModel_V001 element) {
+        if (element instanceof OperandModel_V001 operand) {
+            for (FragmentModel_V001 fragment : model.fragments()) {
+                if (fragment.operands.contains(operand)
+                    && fragment.operands.stream().allMatch(other -> other == operand || other.isRemoved())) {
+                    return fragment;
+                }
+            }
+        }
+        return element;
+    }
+
+    private List<AbstractElementModel_V001> contentsOf(AbstractElementModel_V001 element) {
+        if (element instanceof FragmentModel_V001 fragment) {
+            return fragment.contents();
+        }
+        if (element instanceof OperandModel_V001 operand) {
+            return operand.contents();
+        }
+        return List.of();
     }
 }

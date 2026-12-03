@@ -6,6 +6,7 @@ import classman.common.model.v001.change.TaggedValueSlots_V001;
 import classman.common.model.v001.change.TextSlot_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
@@ -51,6 +52,10 @@ final class SequenceTextSlots_V001 {
         for (MessageModel_V001 message : model.messages()) {
             slots.add(optional(() -> message.text, text -> message.text = text,
                 () -> message.textChange, mark -> message.textChange = mark));
+        }
+        for (OperandModel_V001 operand : model.operands()) {
+            slots.add(optional(() -> operand.guard, text -> operand.guard = text,
+                () -> operand.guardChange, mark -> operand.guardChange = mark));
         }
         for (SequenceNoteModel_V001 note : model.notes()) {
             slots.add(noteTextOf(note));
