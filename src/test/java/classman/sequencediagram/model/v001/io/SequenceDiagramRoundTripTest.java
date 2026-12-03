@@ -21,7 +21,7 @@ class SequenceDiagramRoundTripTest {
   private static String example(String name) throws IOException {
     try (InputStream in = SequenceDiagramRoundTripTest.class.getResourceAsStream(
         "/classman/sequencediagram/model/v001/" + name + ".cld")) {
-      return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+      return new String(in.readAllBytes(), StandardCharsets.UTF_8).replace("\r\n", "\n");
     }
   }
 

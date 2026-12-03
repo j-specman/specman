@@ -19,19 +19,22 @@ class MessageDrawing implements ConnectionDrawing {
   private final LifelineArea from;
   private final Point2D pressedAt;
   private final double tolerance;
+  private final FragmentBarrier barrier;
   private Point2D at;
   private LifelineArea target;
 
   /** @param model the diagram, which tells the lifelines that have ended and take no more messages, and those which a
    * message has touched, so that a create can't end at them
-   * @param tolerance how far from the line of a lifeline the mouse may be to be at it */
+   * @param tolerance how far from the line of a lifeline the mouse may be to be at it
+   * @param barrier the sides of the fragment around the arrow, which the line doesn't pass */
   MessageDrawing(SequenceDiagramModel_V001 model, MessageKind_V001 kind, LifelineArea from, Point2D pressedAt,
-                 double tolerance) {
+                 double tolerance, FragmentBarrier barrier) {
     this.model = model;
     this.kind = kind;
     this.from = from;
     this.pressedAt = pressedAt;
     this.tolerance = tolerance;
+    this.barrier = barrier;
     this.at = pressedAt;
   }
 
@@ -52,14 +55,16 @@ class MessageDrawing implements ConnectionDrawing {
     at = point;
     LifelineArea hit = layout.areaAt(point, tolerance);
     boolean isTarget = hit != null && hit.lifeline != from.lifeline && !model.isEnded(hit.lifeline.id)
+      && barrier.reaches(hit.centerX())
       && (kind != MessageKind_V001.CREATE || !model.isTouched(hit.lifeline.id));
     target = isTarget ? hit : null;
   }
 
-  /** @return the line from the lifeline the message starts at to the x of the mouse, horizontal like the message will be */
+  /** @return the line from the lifeline the message starts at to the x of the mouse, horizontal like the message will be,
+   * and stopped at the side of the fragment if the mouse is further out */
   @Override
   public Line2D line() {
-    return new Line2D.Double(from.centerX(), pressedAt.getY(), at.getX(), pressedAt.getY());
+    return new Line2D.Double(from.centerX(), pressedAt.getY(), barrier.clamp(at.getX()), pressedAt.getY());
   }
 
   /** @return the frame around the head of the lifeline the message would end at, none if there is none */

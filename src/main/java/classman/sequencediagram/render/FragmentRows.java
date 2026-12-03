@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.FRAGMENT_INSET;
+import static classman.sequencediagram.render.SequenceDiagramStyle.OPERAND_BOTTOM_GAP;
 
 /**
  * The rows of the fragments while the layout walks the time line. It is told where a fragment and its operands open and
@@ -57,12 +58,13 @@ final class FragmentRows {
         }
     }
 
-    /** @param top the row after the last event of the operand, or the first row of an operand without events
+    /** @param top the row after the last event of the operand, or the first row of an operand without events: the row
+     * after the last event is where a short bar of its message ends, so the operand ends a little below it
      * @return where the operand ends, which is where the next one starts */
     double closeOperand(OperandModel_V001 operand, double top) {
         OpenFragment frame = open.peek();
         double operandTop = frame.operandTops.get(frame.operandTops.size() - 1);
-        double bottom = Math.max(top, operandTop + layouter.minOperandHeight());
+        double bottom = Math.max(top + OPERAND_BOTTOM_GAP, operandTop + layouter.minOperandHeight());
         if (operand.height != null) {
             bottom = Math.max(bottom, operandTop + operand.height);
         }

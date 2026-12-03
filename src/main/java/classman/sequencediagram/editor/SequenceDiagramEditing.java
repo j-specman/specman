@@ -757,9 +757,23 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return;
    }
    LifelineArea hit = layout.areaAt(at, tolerance);
-   if (hit != null && armedMessageKind != null && !model.isEnded(hit.lifeline.id) && !isInsideOfFragment(at.getY())) {
-     drawing = new MessageDrawing(model, armedMessageKind, hit, at, tolerance);
+   if (hit == null || armedMessageKind == null || model.isEnded(hit.lifeline.id)) {
+     return;
    }
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   if (canStartMessage(barrier, hit)) {
+     drawing = new MessageDrawing(model, armedMessageKind, hit, at, tolerance, barrier);
+   }
+ }
+
+ /** @return true if a message can start at the lifeline in the place of the barrier: anywhere outside of the fragments,
+  * inside of one only for a message which goes where it is pressed, below the header row of an operand, at a lifeline
+  * which the fragment covers. A create and a delete are the last message and don't go into a fragment. */
+ private boolean canStartMessage(FragmentBarrier barrier, LifelineArea lifeline) {
+   if (!barrier.isInsideOfFragment()) {
+     return true;
+   }
+   return isPlacedAtPress(armedMessageKind, barrier.y()) && barrier.allowsStartAt(lifeline.centerX());
  }
 
  /** @param ignored an anchor line of the note which doesn't count, null if all of them do
@@ -834,15 +848,16 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** @return the y of the press rounded, or null if the message is to be the last one: when it was pressed in the row of
   * the heads, or the message is a create or a delete */
  private Integer draftY(MessageDrawing drawing) {
-   boolean isEnding = drawing.kind() == MessageKind_V001.CREATE || drawing.kind() == MessageKind_V001.DELETE;
-   double headsBottom = layout.lifelineAreas.stream().filter(area -> area.head.y < HEADS_TOP_ROW_MAX_Y)
-     .mapToDouble(area -> area.head.getMaxY()).max().orElse(0);
-   return !isEnding && drawing.y() > headsBottom ? (Integer) (int) Math.round(drawing.y()) : null;
+   return isPlacedAtPress(drawing.kind(), drawing.y()) ? (Integer) (int) Math.round(drawing.y()) : null;
  }
 
- /** @return true if the y is inside of the box of a fragment, where a message doesn't go yet */
- private boolean isInsideOfFragment(double y) {
-   return layout.fragmentAreas.stream().anyMatch(area -> y >= area.box.y && y <= area.box.getMaxY());
+ /** @return true if a message of the kind stands where it was pressed: not in the row of the heads, and not a create or a
+  * delete, which are the last message */
+ private boolean isPlacedAtPress(MessageKind_V001 kind, double y) {
+   boolean isEnding = kind == MessageKind_V001.CREATE || kind == MessageKind_V001.DELETE;
+   double headsBottom = layout.lifelineAreas.stream().filter(area -> area.head.y < HEADS_TOP_ROW_MAX_Y)
+     .mapToDouble(area -> area.head.getMaxY()).max().orElse(0);
+   return !isEnding && y > headsBottom;
  }
 
  /** @return true if a message has been drawn from one lifeline to another and waits for its text: the caller lets the

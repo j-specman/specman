@@ -83,6 +83,9 @@ final class SequenceDiagramStyle {
     /** How far the box of a fragment reaches out on each side beyond what it encloses: far enough to clear the bars of
      * the lifelines, and the box of a fragment inside of it stands this far inside. */
     static final double FRAGMENT_INSET = 2 * ACTIVATION_WIDTH;
+    /** How far the bottom of an operand stands below the row after its last event, where a short bar of the last message
+     * ends: half an inset. */
+    static final double OPERAND_BOTTOM_GAP = FRAGMENT_INSET / 2;
     /** The slanted corner at the bottom right of the pentagon which shows the operator of a fragment. */
     static final double PENTAGON_SLANT = ARROW_HALF_WIDTH;
     /** The glass over what a removed fragment or operand holds: white as opaque as the share of white in a pale variant of

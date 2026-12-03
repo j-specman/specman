@@ -45,6 +45,17 @@ class SequenceFragmentLayoutTest {
     return texts(layout).stream().anyMatch(each -> each.text.equals(text));
   }
 
+  /** An operand ends a little below the short bar of its last message, so the bar doesn't touch the edge. */
+  @Test
+  void operandEndsBelowTheLastBar() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { message (aaaaaaa1) 11111111 -> 22222222 \"one\" } }\n"
+        + "activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa1\n");
+
+    ActivationArea bar = layout.activationAreas.get(0);
+    assertTrue(layout.fragmentAreas.get(0).box.getMaxY() - bar.bar.getMaxY()
+        >= SequenceDiagramStyle.OPERAND_BOTTOM_GAP - DELTA);
+  }
+
   /** A message inside of an operand is laid out in the time of the source, like one outside of a fragment. */
   @Test
   void eventsInsideOfFragmentsTakeTheirRows() throws Exception {

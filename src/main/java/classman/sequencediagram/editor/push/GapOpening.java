@@ -6,6 +6,7 @@ import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.ActivationArea;
+import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Rectangle2D;
@@ -62,7 +63,8 @@ final class GapOpening {
     for (int pass = 0; pass < MAX_PASSES; pass++) {
       moveFollowers(shift);
       SequenceDiagramLayout layout = layouter.apply(run.model);
-      double needed = Math.max(neededForFollowers(layout, shift), neededForBars(layout));
+      double needed = Math.max(Math.max(neededForFollowers(layout, shift), neededForBars(layout)),
+        neededForFragments(layout, shift));
       if (needed <= PushRun.SAME_Y) {
         return;
       }
@@ -144,6 +146,24 @@ final class GapOpening {
       }
     }
     return needed;
+  }
+
+  /** @return how much further down the followers have to stand so that their distance to the bottom of a fragment stays
+   * as it was, if the fragment holds the change and has grown: a row with a y may stand right below a box, closer than
+   * the rows which flow, so the layout alone would let the distance shrink */
+  private double neededForFragments(SequenceDiagramLayout layout, double shift) {
+    double needed = 0;
+    for (FragmentArea old : pending.fragmentAreas) {
+      double growth = layout.areaOf(old.fragment).box.getMaxY() - old.box.getMaxY();
+      if (growth > PushRun.ROUNDING && !followers.contains(old.fragment) && hasFollowerBelow(old)) {
+        needed = Math.max(needed, growth - shift);
+      }
+    }
+    return needed;
+  }
+
+  private boolean hasFollowerBelow(FragmentArea area) {
+    return followers.stream().anyMatch(follower -> before.get(follower) >= area.box.getMaxY() - PushRun.ROUNDING);
   }
 
   private boolean belongsToFollowers(ActivationModel_V001 activation) {

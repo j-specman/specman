@@ -326,19 +326,6 @@ class SequenceMessagePlacementTest {
     assertEquals(otherY, after.areaOf(messageWithText(model, "other")).arrowY, 0.001);
   }
 
-  /** In the rows of a fragment no message is drawn yet. */
-  @Test
-  void noMessageInsideOfFragment() throws Exception {
-    String withFragment = "sequencediagram {\n" + LIFELINES
-      + "  fragment (fffffff1) alt covers 11111111 22222222 {\n"
-      + "    operand \"x\" {\n      message (aaaaaaa1) y=200 11111111 -> 22222222 \"one\"\n    }\n  }\n}";
-    SequenceDiagramEditing editing = new SequenceDiagramEditing(withFragment, new RecordingSequenceEditorHost(withFragment));
-
-    draw(editing, MessageKind_V001.MESSAGE, at(100, 200), at(240, 200));
-
-    assertFalse(editing.hasPendingMessage());
-  }
-
   /** A synchronous call into the activation which is running at its target starts a nested one (rule 4); an asynchronous
    * message doesn't. */
   @Test

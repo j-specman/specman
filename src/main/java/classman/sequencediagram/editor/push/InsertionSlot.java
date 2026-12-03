@@ -6,41 +6,72 @@ import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.render.FragmentArea;
+import classman.sequencediagram.render.OperandArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
-/** Where in the top level of the source an event belongs which is to stand at a y: behind the last event or fragment
- * above that y, so that the order of the source stays the order of the diagram from top to bottom. */
+/** Where in the source an event belongs which is to stand at a y: behind the last event or fragment above that y, so that
+ * the order of the source stays the order of the diagram from top to bottom. A y inside of a fragment is a place in its
+ * operand, as deep as the fragments nest. */
 final class InsertionSlot {
   private InsertionSlot() {
   }
 
   /** @param baseline the layout of the model without the new event
-   * @return the index in the elements of the model
-   * @throws IllegalArgumentException if the y is inside of a fragment, where the event would have to go into an operand */
-  static int of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, EventPlaces places, double y) {
-    List<AbstractElementModel_V001> elements = model.elements;
-    int firstOfTime = elements.size();
+   * @return the place in the top level of the source, or in the events of an operand
+   * @throws IllegalArgumentException if the y is in the header row of an operand, where no event stands */
+  static InsertionPlace of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, EventPlaces places, double y) {
+    return in(model.elements, model.elements, baseline, places, y);
+  }
+
+  /** @param level the elements to look at
+   * @param writable the same list, to put the event into */
+  private static InsertionPlace in(List<? extends AbstractElementModel_V001> level,
+                                   List<? super MessageModel_V001> writable, SequenceDiagramLayout baseline,
+                                   EventPlaces places, double y) {
+    int firstOfTime = level.size();
     int lastAbove = -1;
-    for (int i = 0; i < elements.size(); i++) {
-      AbstractElementModel_V001 element = elements.get(i);
+    for (int i = 0; i < level.size(); i++) {
+      AbstractElementModel_V001 element = level.get(i);
       if (element instanceof MessageModel_V001 || element instanceof DestroyModel_V001) {
         firstOfTime = Math.min(firstOfTime, i);
         lastAbove = places.of((EventModel_V001) element) < y ? i : lastAbove;
       }
       else if (element instanceof FragmentModel_V001 fragment) {
         firstOfTime = Math.min(firstOfTime, i);
-        Rectangle2D.Double box = baseline.areaOf(fragment).box;
-        if (box.getMaxY() < y) {
+        FragmentArea area = baseline.areaOf(fragment);
+        if (area.box.getMaxY() < y) {
           lastAbove = i;
         }
-        else if (box.y <= y) {
-          throw new IllegalArgumentException("The y " + y + " is inside of a fragment");
+        else if (area.box.y <= y) {
+          return inside(area, baseline, places, y);
         }
       }
     }
-    return lastAbove >= 0 ? lastAbove + 1 : firstOfTime;
+    return new InsertionPlace(writable, lastAbove >= 0 ? lastAbove + 1 : firstOfTime);
+  }
+
+  private static InsertionPlace inside(FragmentArea area, SequenceDiagramLayout baseline, EventPlaces places, double y) {
+    OperandArea operandArea = operandAt(area, y);
+    if (y < operandArea.contentTop) {
+      throw new IllegalArgumentException("The y " + y + " is in the header of an operand");
+    }
+    List<EventModel_V001> events = operandArea.operand.events;
+    return in(events, events, baseline, places, y);
+  }
+
+  /** @return the operand whose box holds the y, the upper one if it is at the line between two; the last one if the y is
+   * below all */
+  private static OperandArea operandAt(FragmentArea area, double y) {
+    for (OperandArea operand : area.operands) {
+      Rectangle2D.Double box = operand.box;
+      if (y <= box.getMaxY()) {
+        return operand;
+      }
+    }
+    return area.operands.get(area.operands.size() - 1);
   }
 }

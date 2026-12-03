@@ -74,7 +74,8 @@ final class FragmentLayouter {
             Rectangle2D.Double operandBox = new Rectangle2D.Double(box.x, operandTops.get(i), box.width,
                 operandBottoms.get(i) - operandTops.get(i));
             double minX = box.x + (i == 0 ? pentagonWidth : 0) + PADDING_X;
-            operands.add(new OperandArea(operand, operandBox, guardArea(operand, operandBox, minX)));
+            operands.add(new OperandArea(operand, operandBox, operandBox.y + headerRowHeight(),
+                guardArea(operand, operandBox, minX)));
         }
         return new FragmentArea(fragment, box, pentagon, depth, operands);
     }

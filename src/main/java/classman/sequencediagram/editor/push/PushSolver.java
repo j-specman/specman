@@ -72,12 +72,13 @@ public final class PushSolver {
     return pushUp(model, distance, baseline -> List.of(message));
   }
 
-  /** Puts a message which the user has just drawn into the top level of the model, where its y says, between the events
-   * above and below it, as a draft: it is shown at its y and takes no row, so that nothing moves until
-   * {@link #completeInsertion} is called. Without a y the message goes to the end of the source and is no draft.
+  /** Puts a message which the user has just drawn into the model, where its y says, between the events above and below it
+   * (in an operand if the y is inside of a fragment), as a draft: it is shown at its y and takes no row, so that nothing
+   * moves until {@link #completeInsertion} is called. Without a y the message goes to the end of the source and is no
+   * draft.
    * @param y the y of the arrow, null for the end of the source
    * @return what was written: reverting takes the message out again
-   * @throws IllegalArgumentException if the y is inside of a fragment, or the diagram can't be laid out */
+   * @throws IllegalArgumentException if the y is in the header row of an operand, or the diagram can't be laid out */
   public SequenceModelEdits insertDraft(SequenceDiagramModel_V001 model, MessageModel_V001 message, Integer y) {
     SequenceDiagramLayout baseline = layouter.apply(model);
     PushRun run = new PushRun(model, baseline);
@@ -85,7 +86,8 @@ public final class PushSolver {
       run.edits.add(model.elements, model.elements.size(), message);
       return run.edits;
     }
-    run.edits.add(model.elements, InsertionSlot.of(model, baseline, run.baseline, y), message);
+    InsertionPlace place = InsertionSlot.of(model, baseline, run.baseline, y);
+    run.edits.add(place.list, place.index, message);
     run.edits.setY(message, y);
     message.isDraft = true;
     return run.edits;
