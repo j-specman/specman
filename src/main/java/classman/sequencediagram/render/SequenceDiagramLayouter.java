@@ -77,8 +77,8 @@ public class SequenceDiagramLayouter {
     }
 
     /** @return the scene of the diagram and where its lifelines are
-     * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
-     * same lifeline, which isn't supported yet, or a create isn't the first message which touches its lifeline, or a
+     * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or a return, create or delete
+     * starts and ends at the same lifeline, or a create isn't the first message which touches its lifeline, or a
      * message touches a lifeline after a delete destroyed it, or an activation refers to an ID which no lifeline or
      * message has, or ends before it starts, or a message names an activation which the diagram doesn't have or which
      * stands on another lifeline than that end of the message, or at an end which has no activation, or an
@@ -133,42 +133,42 @@ public class SequenceDiagramLayouter {
             if (!(element instanceof MessageModel_V001 message)) {
                 continue;
             }
-            checkNoSelfCall(message);
+            checkSelfKind(message);
             checkOrder(message, started, ended);
             double fromX = endX(message, message.fromId, centers);
             double toX = message.kind == MessageKind_V001.CREATE ? constructionEndX(message, centers, heads, model)
                 : endX(message, message.toId, centers);
             double rowTop = messageLayouter.rowTop(message, top);
             MessageLayout layout = messageLayouter.layout(message, fromX, toX, rowTop);
-            double messageBottom = layout.arrowY;
+            double messageBottom = layout.arrivalY();
             double messageTop = rowTop;
             if (message.kind == MessageKind_V001.CREATE) {
                 LifelineModel_V001 constructed = model.lifelineWithId(message.toId);
                 LifelineHeadLayout head = heads.get(constructed);
-                double shift = Math.max(0, top + head.constructionY - layout.arrowY);
+                double shift = Math.max(0, top + head.constructionY - layout.arrowY());
                 messageTop = rowTop + shift;
                 layout = shift > 0 ? messageLayouter.layout(message, fromX, toX, messageTop) : layout;
-                double headTop = layout.arrowY - head.constructionY;
+                double headTop = layout.arrowY() - head.constructionY;
                 headTops.put(constructed, headTop);
                 covered = BoxGeometry.union(covered, head.coveredAt(lefts.get(constructed), headTop));
                 messageBottom = headTop + head.height;
             }
             boolean endsAtMiddle = message.kind.endsAtMiddleOfLifeline();
-            double barFromX = ActivationLayouter.arrowEndX(bars, message, true, layout.arrowY, fromX, toX);
+            double barFromX = ActivationLayouter.arrowEndX(bars, message, true, layout.arrowY(), fromX, toX);
             double barToX = endsAtMiddle ? toX
-                : ActivationLayouter.arrowEndX(bars, message, false, layout.arrowY, toX, fromX);
+                : ActivationLayouter.arrowEndX(bars, message, false, layout.arrivalY(), toX, fromX);
             if (barFromX != fromX || barToX != toX) {
                 fromX = barFromX;
                 toX = barToX;
                 layout = messageLayouter.layout(message, fromX, toX, messageTop);
             }
             if (message.kind == MessageKind_V001.DELETE) {
-                endYs.put(model.lifelineWithId(message.toId), layout.arrowY);
+                endYs.put(model.lifelineWithId(message.toId), layout.arrowY());
             }
-            messageAreas.add(new MessageArea(message, layout.textArea, fromX, toX, layout.arrowY, layout.line, layout.marks));
+            messageAreas.add(new MessageArea(message, layout.textArea, layout.path, layout.line, layout.marks));
             messageElements.addAll(layout.elements);
             covered = BoxGeometry.union(covered, layout.bounds);
-            lowestY = Math.max(layout.arrowY, messageBottom);
+            lowestY = Math.max(layout.arrivalY(), messageBottom);
             top = lowestY + MESSAGE_GAP;
         }
         double lifelineBottom = Math.max(lowestY, activationLayouter.lowestBottom(model.activations(), messageAreas))
@@ -238,10 +238,10 @@ public class SequenceDiagramLayouter {
         return centerOf(otherId, centers) + OPEN_END_DISTANCE;
     }
 
-    private void checkNoSelfCall(MessageModel_V001 message) {
-        if (message.fromId != null && message.fromId.equals(message.toId)) {
-            throw new IllegalArgumentException("A message from the lifeline " + message.fromId
-                + " to itself isn't supported yet");
+    private void checkSelfKind(MessageModel_V001 message) {
+        if (message.isSelf() && !message.kind.canBeSelfMessage()) {
+            throw new IllegalArgumentException("A " + message.kind.keyword + " from the lifeline " + message.fromId
+                + " to itself isn't possible, only a message or an async can leave a lifeline and come back to it");
         }
     }
 

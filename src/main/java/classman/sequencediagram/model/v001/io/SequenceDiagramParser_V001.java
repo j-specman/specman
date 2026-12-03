@@ -194,6 +194,10 @@ public class SequenceDiagramParser_V001 {
             throw new SequenceDiagramParseException("line " + ctx.kind.getLine() + ":" + ctx.kind.getCharPositionInLine()
                 + " A " + kind.keyword + " can't be lost or found, only message and async can.");
         }
+        if (model.isSelf() && !kind.canBeSelfMessage()) {
+            throw new SequenceDiagramParseException("line " + ctx.kind.getLine() + ":" + ctx.kind.getCharPositionInLine()
+                + " A " + kind.keyword + " can't start and end at the same lifeline, only message and async can.");
+        }
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
         model.y = y(ctx.ySpec());

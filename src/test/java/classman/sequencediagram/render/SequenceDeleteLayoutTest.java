@@ -49,8 +49,8 @@ class SequenceDeleteLayoutTest {
     double centerX = layout.lifelineAreas.get(1).centerX();
     assertEquals(2, cross.size());
     assertEquals(centerX, (cross.get(0).x1 + cross.get(0).x2) / 2, 0.001);
-    assertEquals(centerX - SequenceDiagramStyle.END_CROSS_HALF, layout.messageAreas.get(0).line.x2, 0.001);
-    assertEquals(false, layout.messageAreas.get(0).line.dashed);
+    assertEquals(centerX - SequenceDiagramStyle.END_CROSS_HALF, ((SceneLine) layout.messageAreas.get(0).line).x2, 0.001);
+    assertEquals(false, ((SceneLine) layout.messageAreas.get(0).line).dashed);
   }
 
   /** A delete must be the last message which touches its lifeline. */

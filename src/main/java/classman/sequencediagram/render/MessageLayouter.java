@@ -7,6 +7,7 @@ import classman.common.render.ChangePalette;
 import classman.common.render.Circles;
 import classman.common.render.PathGeometry;
 import classman.common.render.SceneLine;
+import classman.common.render.ScenePolyline;
 import classman.common.render.SceneText;
 import classman.common.render.TextAnchor;
 import classman.common.render.TextFont;
@@ -24,6 +25,8 @@ import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 import static classman.sequencediagram.render.SequenceDiagramStyle.EMPTY_TEXT_WIDTH;
 import static classman.sequencediagram.render.SequenceDiagramStyle.END_CROSS_HALF;
 import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_RADIUS;
+import static classman.sequencediagram.render.SequenceDiagramStyle.SELF_LOOP_HEIGHT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.SELF_LOOP_REACH;
 import static classman.sequencediagram.render.SequenceDiagramStyle.TEXT_ARROW_GAP;
 
 /** Lays out a message or a return: the arrow between two lifelines with its text above it. A return and a create are dashed. */
@@ -40,23 +43,30 @@ final class MessageLayouter {
     }
 
     /** @param top where the text of the message starts. A message without text takes the room of one line.
-     * @param fromX the x where the arrow starts, the middle of the dot of a found message
-     * @param toX the x where the arrow ends, the middle of the dot of a lost message */
+     * @param fromX the x where the arrow starts, the middle of the dot of a found message; for a self message where its
+     * loop leaves the bar
+     * @param toX the x where the arrow ends, the middle of the dot of a lost message; for a self message where its loop
+     * meets the bar */
     MessageLayout layout(MessageModel_V001 message, double fromX, double toX, double top) {
         List<String> lines = linesOf(message);
         double arrowY = arrowY(top, lines.size());
+        return message.isSelf() ? loop(message, lines, fromX, toX, arrowY, top)
+            : straight(message, lines, fromX, toX, arrowY, top);
+    }
+
+    private MessageLayout straight(MessageModel_V001 message, List<String> lines, double fromX, double toX,
+                                   double arrowY, double top) {
         Point2D.Double start = new Point2D.Double(fromX, arrowY);
         Point2D.Double end = new Point2D.Double(toX, arrowY);
-        List<SceneText> texts = textsAt(message, lines, start, end, top);
+        List<Point2D.Double> path = List.of(start, end);
+        List<SceneText> texts = textsAt(message, lines, path, (fromX + toX) / 2, TextAnchor.MIDDLE, top);
         String color = markLayouter.lineColor(message);
         double direction = fromX < toX ? 1 : -1;
         double lineFromX = message.isFound() ? fromX + direction * OPEN_END_RADIUS : fromX;
         double lineToX = toX - direction * endGap(message);
 
-        List<AbstractSceneElement> elements = new ArrayList<>(markLayouter.underlay(message, List.of(start, end), texts));
         SceneLine line = new SceneLine(lineFromX, arrowY, lineToX, arrowY, isDashed(message.kind),
             color, STROKE_WIDTH);
-        elements.add(line);
         List<AbstractSceneElement> marks = new ArrayList<>();
         marks.add(arrowhead(message.kind, new Point2D.Double(lineToX, arrowY), new double[] {-direction, 0}, color));
         if (message.isFound()) {
@@ -68,12 +78,42 @@ final class MessageLayouter {
         if (message.kind == MessageKind_V001.DELETE) {
             marks.addAll(EndCross.at(toX, arrowY, color));
         }
+        Rectangle2D.Double textArea = textAreaOf(texts, (fromX + toX) / 2, top);
+        return assembled(message, path, texts, line, marks, new Point2D.Double((fromX + toX) / 2, arrowY),
+            boundsOf(message, texts, textArea, fromX, toX, arrowY), textArea);
+    }
+
+    /** The loop of a message from a lifeline to itself: out to the right, down by {@link
+     * SequenceDiagramStyle#SELF_LOOP_HEIGHT}, back to the left. Its text stands above the arrow which leaves, starting
+     * at the bar. */
+    private MessageLayout loop(MessageModel_V001 message, List<String> lines, double fromX, double toX, double arrowY,
+                               double top) {
+        double loopX = Math.max(fromX, toX) + SELF_LOOP_REACH;
+        double arrivalY = arrowY + SELF_LOOP_HEIGHT;
+        List<Point2D.Double> path = List.of(new Point2D.Double(fromX, arrowY), new Point2D.Double(loopX, arrowY),
+            new Point2D.Double(loopX, arrivalY), new Point2D.Double(toX, arrivalY));
+        double textLeft = fromX + TEXT_ARROW_GAP;
+        List<SceneText> texts = textsAt(message, lines, path, textLeft, TextAnchor.START, top);
+        String color = markLayouter.lineColor(message);
+        ScenePolyline line = new ScenePolyline(new double[] {fromX, loopX, loopX, toX},
+            new double[] {arrowY, arrowY, arrivalY, arrivalY}, isDashed(message.kind), color, STROKE_WIDTH);
+        List<AbstractSceneElement> marks = List.of(arrowhead(message.kind, path.get(3), new double[] {1, 0}, color));
+        Rectangle2D.Double textArea = textAreaOf(texts, textLeft + EMPTY_TEXT_WIDTH / 2, top);
+        Rectangle2D.Double bounds = new Rectangle2D.Double(Math.min(fromX, toX), arrowY - ARROW_HALF_WIDTH,
+            loopX - Math.min(fromX, toX), SELF_LOOP_HEIGHT + 2 * ARROW_HALF_WIDTH);
+        return assembled(message, path, texts, line, marks, new Point2D.Double(loopX, (arrowY + arrivalY) / 2),
+            texts.isEmpty() ? bounds : BoxGeometry.union(bounds, textArea), textArea);
+    }
+
+    private MessageLayout assembled(MessageModel_V001 message, List<Point2D.Double> path, List<SceneText> texts,
+                                    AbstractSceneElement line, List<AbstractSceneElement> marks,
+                                    Point2D.Double crossCenter, Rectangle2D.Double bounds, Rectangle2D.Double textArea) {
+        List<AbstractSceneElement> elements = new ArrayList<>(markLayouter.underlay(message, path, texts));
+        elements.add(line);
         elements.addAll(marks);
         elements.addAll(texts);
-        elements.addAll(markLayouter.overlay(message, texts, new Point2D.Double((fromX + toX) / 2, arrowY)));
-        Rectangle2D.Double textArea = textAreaOf(texts, (fromX + toX) / 2, top);
-        return new MessageLayout(elements, line, marks, arrowY,
-            boundsOf(message, texts, textArea, fromX, toX, arrowY), textArea);
+        elements.addAll(markLayouter.overlay(message, texts, crossCenter));
+        return new MessageLayout(elements, line, marks, path, bounds, textArea);
     }
 
     /** @return the y of an arrow below a text of the given number of lines starting at top; no text takes one line */
@@ -146,24 +186,24 @@ final class MessageLayouter {
         return List.of(message.text.split("\n", -1));
     }
 
-    /** The text stands centered above the arrow, or where the user has put it: its middle at a percent of the length of
-     * the arrow and a distance from it. The row of the message is the same either way, see {@link #layout}. */
-    private List<SceneText> textsAt(MessageModel_V001 message, List<String> lines, Point2D.Double start,
-                                    Point2D.Double end, double top) {
+    /** The text stands above the arrow, where the anchor at defaultX says, or where the user has put it: its middle at a
+     * percent of the length of the arrow and a distance from it. The row of the message is the same either way, see
+     * {@link #layout}. */
+    private List<SceneText> textsAt(MessageModel_V001 message, List<String> lines, List<Point2D.Double> arrow,
+                                    double defaultX, TextAnchor defaultAnchor, double top) {
         if (message.textPlace == null || lines.isEmpty()) {
-            return texts(lines, (start.x + end.x) / 2, top);
+            return texts(lines, defaultX, defaultAnchor, top);
         }
-        List<Point2D.Double> arrow = List.of(start, end);
         double distance = message.textPlace.distanceAlong(PathGeometry.length(arrow));
         Point2D.Double middle = PathGeometry.pointBesideExtended(arrow, distance, message.textPlace.across);
-        return texts(lines, middle.x, middle.y - lines.size() * measurer.lineHeight() / 2);
+        return texts(lines, middle.x, TextAnchor.MIDDLE, middle.y - lines.size() * measurer.lineHeight() / 2);
     }
 
-    private List<SceneText> texts(List<String> lines, double middle, double top) {
+    private List<SceneText> texts(List<String> lines, double x, TextAnchor anchor, double top) {
         List<SceneText> texts = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
             double baseline = top + i * measurer.lineHeight() + measurer.ascent();
-            texts.add(new SceneText(middle, baseline, lines.get(i), false, TextAnchor.MIDDLE,
+            texts.add(new SceneText(x, baseline, lines.get(i), false, anchor,
                 measurer.width(lines.get(i), false), null, font));
         }
         return texts;

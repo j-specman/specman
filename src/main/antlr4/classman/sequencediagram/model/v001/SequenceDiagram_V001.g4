@@ -51,6 +51,12 @@ grammar SequenceDiagram_V001;
 //   * A message or async can be lost, its arrow ends in a filled dot which belongs to no lifeline, or found, its arrow
 //     starts in such a dot. The dot stands right of the lifeline at the other end, or where at(x) puts its middle.
 //     A return can't be lost or found, and a message has at most one open end.
+//   * A message or async can start and end at the same lifeline (a self message, 22222222 -> 22222222). It is drawn as a
+//     loop to the right of the lifeline: out of the bar it leaves, down by a fixed height, back to the bar it arrives at.
+//     The text stands above the arrow which leaves; the row takes the height of the loop. A message starts a bar at its
+//     arrival, so an activation from the self message (activation 22222222 from a2 to a2) is the nested bar, and the
+//     start of the arrow hangs at the bar which covers it, see leaves(id). An async arrives at the bar it left. A return,
+//     create or delete can't start and end at the same lifeline.
 //   * create (a2) 11111111 -> 44444444 constructs the lifeline at its end: a dashed line with an open arrowhead which ends
 //     at the middle of the left or right side of the head of that lifeline (of an actor: at its arms). The head stands
 //     lower then, its y is derived and never in the source. It can't be lost or found. A lifeline is the target of at

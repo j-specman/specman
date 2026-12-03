@@ -6,7 +6,6 @@ import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.render.MessageArea;
 
 import java.awt.geom.Point2D;
-import java.util.List;
 
 /**
  * The dragging of the text of a message along its arrow, see {@link TextMover} for how the place is worked out. The
@@ -23,8 +22,7 @@ class MessageTextDrag implements DiagramGesture {
    * @param snapTolerance how close to the middle of the arrow the text has to come to snap to it */
   MessageTextDrag(MessageArea area, Point2D pressedAt, double snapTolerance) {
     this.message = area.message;
-    this.mover = new TextMover(List.of(new Point2D.Double(area.fromX, area.arrowY),
-      new Point2D.Double(area.toX, area.arrowY)), pressedAt, area.textArea);
+    this.mover = new TextMover(area.path(), pressedAt, area.textArea);
     this.placeBefore = area.message.textPlace;
     this.snapTolerance = snapTolerance;
   }

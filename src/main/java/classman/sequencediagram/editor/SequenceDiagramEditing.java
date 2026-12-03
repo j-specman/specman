@@ -150,7 +150,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedMessage != null) {
      MessageArea area = layout.areaOf(selectedMessage);
-     replacements.put(area.line, area.line.withStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH));
+     replacements.put(area.line, area.lineWithStrokeWidth(DiagramStyle.SELECTED_LINE_WIDTH));
      for (AbstractSceneElement mark : area.marks) {
        replacements.put(mark, SceneConnectionLine.widened(mark, DiagramStyle.SELECTED_LINE_WIDTH));
      }
@@ -620,7 +620,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return List.of();
    }
    MessageArea area = layout.areaOf(selectedMessage);
-   List<Point2D> arrow = List.of(new Point2D.Double(area.fromX, area.arrowY), new Point2D.Double(area.toX, area.arrowY));
+   List<Point2D> arrow = area.path();
    Line2D.Double leader = TextLeader.of(arrow, area.textArea, selectedMessage.textPlace.across,
      selectedMessage.textPlace.distanceAlong(PathGeometry.length(arrow)));
    return leader == null ? List.of() : List.of(leader);

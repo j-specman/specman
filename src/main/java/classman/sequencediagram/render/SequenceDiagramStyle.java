@@ -48,6 +48,12 @@ final class SequenceDiagramStyle {
     /** The fill of the bar of an activation, the same as that of a lifeline head. */
     static final String ACTIVATION_FILL = HEAD_FILL;
 
+    /** How far the loop of a message from a lifeline to itself reaches right of the bars it leaves and meets. */
+    static final double SELF_LOOP_REACH = 3 * ACTIVATION_WIDTH;
+    /** How far the arrow of such a message comes back below the one which leaves it. A bar which a synchronous one starts
+     * reaches {@link #ACTIVATION_OVERHANG_TOP} above this arrow. */
+    static final double SELF_LOOP_HEIGHT = 2 * ACTIVATION_WIDTH;
+
     /** The width of the place for the text of a message which has none, which the editor shows to type it into. */
     static final double EMPTY_TEXT_WIDTH = 80;
 

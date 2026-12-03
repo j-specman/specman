@@ -80,7 +80,7 @@ public class SequenceDiagramLayout {
     private boolean meets(MessageArea area, boolean atStart, ActivationArea bar) {
         MessageModel_V001 message = area.message;
         return (atStart ? message.fromId : message.toId) != null
-            && ActivationLayouter.barAt(activationAreas, message, atStart, area.arrowY) == bar;
+            && ActivationLayouter.barAt(activationAreas, message, atStart, area.yOf(atStart)) == bar;
     }
 
     /** @return the activation which the start or the end of the arrow of the message hangs at, as the layout decides it:
@@ -88,7 +88,7 @@ public class SequenceDiagramLayout {
      * the y of the arrow. Null if there is none, or if the message is not a message of this layout. */
     public ActivationArea activationOf(MessageModel_V001 message, boolean atStart) {
         MessageArea area = areaOf(message);
-        return area == null ? null : ActivationLayouter.barAt(activationAreas, message, atStart, area.arrowY);
+        return area == null ? null : ActivationLayouter.barAt(activationAreas, message, atStart, area.yOf(atStart));
     }
 
     /** @return true if a bar of an activation of the lifeline is there at the y, edges included */

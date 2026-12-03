@@ -57,7 +57,7 @@ final class ActivationLayouter {
     /** @param bars the bars of the diagram
      * @param message the message
      * @param atStart true for the start of its arrow, false for the end
-     * @param y the y of the arrow
+     * @param y the y of the end of the arrow: {@link MessageArea#yOf}
      * @param middleX the x of the middle of the end
      * @param otherX the x of the other end of the arrow
      * @return the x where the end of the arrow stands: the middle, or the border of a bar which faces the other end, see
@@ -89,8 +89,7 @@ final class ActivationLayouter {
             if (!area.activation.lifelineId.equals(lifelineId)) {
                 continue;
             }
-            if (message.id != null
-                && (message.id.equals(area.activation.fromId) || message.id.equals(area.activation.toId))) {
+            if (isOwn(area.activation, message, atStart)) {
                 own = innermost(own, area);
             }
             if (y >= area.bar.y && y <= area.bar.getMaxY()) {
@@ -98,6 +97,21 @@ final class ActivationLayouter {
             }
         }
         return own != null ? own : covering;
+    }
+
+    /** @return true if the message starts or ends the activation, at the end of the message which the activation sits at.
+     * A self message leaves one bar and comes back to another: an activation it starts is at its arrival, an activation
+     * it ends is at its departure, unless it both starts and ends it, which is the arrival. */
+    private static boolean isOwn(ActivationModel_V001 activation, MessageModel_V001 message, boolean atStart) {
+        if (message.id == null) {
+            return false;
+        }
+        boolean isStart = message.id.equals(activation.fromId);
+        boolean isEnd = message.id.equals(activation.toId);
+        if (!message.isSelf()) {
+            return isStart || isEnd;
+        }
+        return atStart ? isEnd && !isStart : isStart;
     }
 
     private static ActivationArea innermost(ActivationArea known, ActivationArea other) {
@@ -125,7 +139,7 @@ final class ActivationLayouter {
     double lowestBottom(List<ActivationModel_V001> activations, List<MessageArea> messages) {
         double lowest = Double.NEGATIVE_INFINITY;
         for (ActivationModel_V001 activation : activations) {
-            double top = messages.get(indexOfMessage(activation, activation.fromId, messages)).arrowY
+            double top = messages.get(indexOfMessage(activation, activation.fromId, messages)).arrivalY
                 - ACTIVATION_OVERHANG_TOP;
             lowest = Math.max(lowest, bottomOf(activation, top, messages));
         }
@@ -140,7 +154,8 @@ final class ActivationLayouter {
         if (activation.toId == null) {
             return leastBottom;
         }
-        double endArrowY = messages.get(indexOfMessage(activation, activation.toId, messages)).arrowY;
+        MessageArea end = messages.get(indexOfMessage(activation, activation.toId, messages));
+        double endArrowY = activation.toId.equals(activation.fromId) ? end.arrivalY : end.arrowY;
         return ActivationArea.bottomEndingAt(top, endArrowY) + activation.extension;
     }
 
@@ -152,7 +167,7 @@ final class ActivationLayouter {
                                          List<MessageArea> messages) {
         LifelineArea lifeline = lifelineOf(activation, lifelines);
         int startIndex = indexOfMessage(activation, activation.fromId, messages);
-        double top = Math.max(messages.get(startIndex).arrowY - ACTIVATION_OVERHANG_TOP, lifeline.line.y1);
+        double top = Math.max(messages.get(startIndex).arrivalY - ACTIVATION_OVERHANG_TOP, lifeline.line.y1);
         double bottom = lifeline.lineBottom;
         if (activation.toId != null) {
             if (indexOfMessage(activation, activation.toId, messages) < startIndex) {

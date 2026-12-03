@@ -269,11 +269,4 @@ class SequenceDiagramLayouterTest {
     assertThrows(IllegalArgumentException.class,
         () -> layout(TWO_LIFELINES + "message 11111111 -> 33333333"));
   }
-
-  /** A message from a lifeline to itself isn't supported yet. */
-  @Test
-  void selfCall() {
-    assertThrows(IllegalArgumentException.class,
-        () -> layout(TWO_LIFELINES + "message 11111111 -> 11111111"));
-  }
 }

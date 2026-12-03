@@ -1,30 +1,41 @@
 package classman.sequencediagram.render;
 
 import classman.common.render.AbstractSceneElement;
-import classman.common.render.SceneLine;
 
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
-/** A laid out message: what is drawn for it, its line, the y of its arrow, and the area it covers. */
+/** A laid out message: what is drawn for it, its line, the course of its arrow, and the area it covers. */
 final class MessageLayout {
     final List<AbstractSceneElement> elements;
     /** The line of the arrow, which is one of the elements. */
-    final SceneLine line;
+    final AbstractSceneElement line;
     /** The arrowhead, and the dot of a lost or found message, which are among the elements. */
     final List<AbstractSceneElement> marks;
-    final double arrowY;
+    /** The points of the arrow from its start to its end: two for a straight arrow, four for the loop of a self message. */
+    final List<Point2D.Double> path;
     final Rectangle2D.Double bounds;
     /** The area of the text, or where it would stand if the message has none. */
     final Rectangle2D.Double textArea;
 
-    MessageLayout(List<AbstractSceneElement> elements, SceneLine line, List<AbstractSceneElement> marks, double arrowY,
-                  Rectangle2D.Double bounds, Rectangle2D.Double textArea) {
+    MessageLayout(List<AbstractSceneElement> elements, AbstractSceneElement line, List<AbstractSceneElement> marks,
+                  List<Point2D.Double> path, Rectangle2D.Double bounds, Rectangle2D.Double textArea) {
         this.elements = elements;
         this.line = line;
         this.marks = marks;
-        this.arrowY = arrowY;
+        this.path = List.copyOf(path);
         this.bounds = bounds;
         this.textArea = textArea;
+    }
+
+    /** @return the y where the arrow starts */
+    double arrowY() {
+        return path.get(0).y;
+    }
+
+    /** @return the y where the arrow ends, which differs from {@link #arrowY} for a self message only */
+    double arrivalY() {
+        return path.get(path.size() - 1).y;
     }
 }

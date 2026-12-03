@@ -25,6 +25,11 @@ public enum MessageKind_V001 {
         return this == CREATE || this == DELETE;
     }
 
+    /** @return true if a message of this kind may leave a lifeline and come back to it: a call or an asynchronous message */
+    public boolean canBeSelfMessage() {
+        return this == MESSAGE || this == ASYNC;
+    }
+
     /** @return true if the arrow of this kind ends at the middle of the head or the end of a lifeline, where no bar stands */
     public boolean endsAtMiddleOfLifeline() {
         return this == CREATE || this == DELETE;

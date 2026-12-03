@@ -1,6 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.render.FixedTextMeasurer;
+import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -157,7 +158,7 @@ class SequenceActivationLayoutTest {
     ActivationArea area = layout.activationAreas.get(0);
     assertEquals(layout.lifelineAreas.get(0).centerX(), layout.messageAreas.get(0).fromX, 0.001);
     assertEquals(area.bar.x, layout.messageAreas.get(0).toX, 0.001);
-    assertEquals(area.bar.x, layout.messageAreas.get(0).line.x2, 0.001);
+    assertEquals(area.bar.x, ((SceneLine) layout.messageAreas.get(0).line).x2, 0.001);
     assertEquals(area.bar.x, layout.messageAreas.get(1).fromX, 0.001);
   }
 

@@ -43,6 +43,11 @@ public class MessageModel_V001 extends EventModel_V001 {
         return fromId == null;
     }
 
+    /** @return true if the arrow leaves a lifeline and comes back to the same one */
+    public boolean isSelf() {
+        return fromId != null && fromId.equals(toId);
+    }
+
     /** @return true if the arrow starts or ends at the lifeline with the ID */
     public boolean endsAt(String lifelineId) {
         return lifelineId.equals(fromId) || lifelineId.equals(toId);
