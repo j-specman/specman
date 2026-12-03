@@ -7,8 +7,11 @@ import classman.sequencediagram.render.ActivationArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Rectangle2D;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /** The state of one push: where everything was before it, what the solver wants to move where, and what it has written. */
 final class PushRun {
@@ -19,18 +22,27 @@ final class PushRun {
   final EventPlaces baseline;
   final SequenceModelEdits edits = new SequenceModelEdits();
   private final Map<EventModel_V001, Double> wanted = new IdentityHashMap<>();
+  private final Set<EventModel_V001> pinned = Collections.newSetFromMap(new IdentityHashMap<>());
   private final Map<ActivationModel_V001, Rectangle2D.Double> baselineBars = new IdentityHashMap<>();
+  private final Map<ActivationModel_V001, String> baselineEnds = new IdentityHashMap<>();
 
   PushRun(SequenceDiagramModel_V001 model, SequenceDiagramLayout baselineLayout) {
     this.model = model;
     this.baseline = new EventPlaces(baselineLayout);
     for (ActivationArea area : baselineLayout.activationAreas) {
       baselineBars.put(area.activation, area.bar);
+      baselineEnds.put(area.activation, area.activation.toId);
     }
   }
 
   Rectangle2D.Double baselineBar(ActivationModel_V001 activation) {
     return baselineBars.get(activation);
+  }
+
+  /** @return true if the change which the push follows has let the bar end at another message than before: that is the
+   * caller's wish, as for a bar which reaches down to the return of its call, and no reason to push other bars away */
+  boolean hasNewEnd(ActivationModel_V001 activation) {
+    return baselineBars.containsKey(activation) && !Objects.equals(baselineEnds.get(activation), activation.toId);
   }
 
   /** @return how far the event is lower now than before the push */
@@ -60,6 +72,19 @@ final class PushRun {
   /** @return true if the push has put the event at a place of its own */
   boolean isWanted(EventModel_V001 event) {
     return wanted.containsKey(event);
+  }
+
+  /** Writes the y of the place where the event was before the push, because it has no y of its own and would flow along
+   * with what moved. The layout only moves it away from there if it can't stand there without touching. */
+  void pin(EventModel_V001 event, double y) {
+    pinned.add(event);
+    place(event, y);
+  }
+
+  /** @return true if the event was pinned and the layout has moved it lower than the y written for it, so that the y is
+   * not the place of the event */
+  boolean isPinnedAbove(EventModel_V001 event, EventPlaces now) {
+    return pinned.contains(event) && now.of(event) > event.y + ROUNDING;
   }
 
   /** Writes the y which puts the event at the place, higher or lower than it is, whatever it is now. */

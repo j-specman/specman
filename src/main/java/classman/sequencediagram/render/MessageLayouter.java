@@ -31,6 +31,8 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.TEXT_ARROW_GA
 
 /** Lays out a message or a return: the arrow between two lifelines with its text above it. A return and a create are dashed. */
 final class MessageLayouter {
+    /** What the sum of fractions may be off by, so that a y which is a whole number is not rounded up to the next one. */
+    private static final double ROUNDING_ERROR = 1e-6;
     private final TextMeasurer measurer;
     private final TextFont font;
     private final MessageMarkLayouter markLayouter;
@@ -116,9 +118,11 @@ final class MessageLayouter {
         return new MessageLayout(elements, line, marks, path, bounds, textArea);
     }
 
-    /** @return the y of an arrow below a text of the given number of lines starting at top; no text takes one line */
+    /** @return the y of an arrow below a text of the given number of lines starting at top; no text takes one line. It is
+     * a whole number, rounded up, because the y which the editor writes into the source is one: a row which the editor
+     * pins where it stands then doesn't move by the rest. */
     double arrowY(double top, int lineCount) {
-        return top + Math.max(1, lineCount) * measurer.lineHeight() + TEXT_ARROW_GAP;
+        return Math.ceil(top + Math.max(1, lineCount) * measurer.lineHeight() + TEXT_ARROW_GAP - ROUNDING_ERROR);
     }
 
     /** @param wantedY the y which the event asks for, null if it asks for none
@@ -129,10 +133,23 @@ final class MessageLayouter {
         return wantedY == null ? nextRow : Math.max(wantedY, nextRow);
     }
 
-    /** @return where the text of the message starts, so that its arrow stands at the y which the message asks for */
+    /** @param top where the text of the message starts if it follows the row before it in the usual distance
+     * @return where the text of the message starts, so that its arrow stands at the y which the message asks for, but not
+     * higher than the usual distance below the row before. Without a y the usual distance. */
     double rowTop(MessageModel_V001 message, double top) {
         int lineCount = linesOf(message).size();
         return top + arrowY(top, lineCount, message.y) - arrowY(top, lineCount);
+    }
+
+    /** @return the distance from the top of the text of the message, or of the place for it, to its arrow */
+    double textToArrow(MessageModel_V001 message) {
+        return arrowY(0, linesOf(message).size());
+    }
+
+    /** @return where the text of the message starts, so that its arrow stands at exactly the y of the message: for a message
+     * which takes no row */
+    double rowTopAt(MessageModel_V001 message) {
+        return message.y - arrowY(0, linesOf(message).size());
     }
 
     private boolean isDashed(MessageKind_V001 kind) {

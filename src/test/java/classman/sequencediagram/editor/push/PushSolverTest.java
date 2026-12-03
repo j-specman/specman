@@ -126,8 +126,8 @@ class PushSolverTest {
     assertEquals(300, arrowY(model, "aaaaaaa1"), ONE_UNIT);
   }
 
-  /** A message on one of the lifelines of the moved one is pushed down by the layout and keeps its place in the order
-   * (rule 5): no y is written for it. */
+  /** A message after the moved one is pushed down, but only as far as the time needs: it stands at the height of the moved one,
+   * not above it, and keeps its place in the order (rule 5). The y which says where it stands is written. */
   @Test
   void relatedMessageIsPushed() throws Exception {
     SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
@@ -136,8 +136,8 @@ class PushSolverTest {
     solver.pushMessageDown(model, message(model, "aaaaaaa1"), 200);
 
     assertEquals(List.of("aaaaaaa1", "aaaaaaa2"), messageIds(model));
-    assertTrue(arrowY(model, "aaaaaaa2") > 300);
-    assertNull(message(model, "aaaaaaa2").y);
+    assertTrue(arrowY(model, "aaaaaaa2") >= 300 - ONE_UNIT);
+    assertEquals(arrowY(model, "aaaaaaa2"), message(model, "aaaaaaa2").y, ONE_UNIT);
   }
 
   /** The events of an operand reorder among themselves; none leaves it. */

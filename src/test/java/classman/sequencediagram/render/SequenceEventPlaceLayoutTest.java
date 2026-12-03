@@ -59,15 +59,44 @@ class SequenceEventPlaceLayoutTest {
     return layout.messageAreas.get(0).arrowY - layout.messageAreas.get(0).textArea.getMaxY();
   }
 
-  /** A y above the row which follows the event before is ignored: the order of the events is the time. */
+  /** A y above the row before is not followed: the order of the events is the time. A message over the same stretch as the
+   * one before stands as high as it may, with its text just clear of that arrow, closer than a message without y would. */
   @Test
-  void yAboveTheEventBeforeIsIgnored() throws Exception {
+  void yAboveTheEventBeforeStopsAtTheArrowAbove() throws Exception {
     double natural = naturalSecondArrowY();
 
     SequenceDiagramLayout layout = laidOut(THREE_LIFELINES + "message 11111111 -> 22222222 \"one\"\n"
+        + "message y=1 11111111 -> 22222222 \"two\"");
+
+    MessageArea first = layout.messageAreas.get(0);
+    MessageArea second = layout.messageAreas.get(1);
+    assertEquals(first.arrowY + SequenceDiagramStyle.ROW_CLEARANCE, second.textArea.y, 0.001);
+    assertTrue(second.arrowY < natural);
+  }
+
+  /** A message over another stretch of the diagram, which only meets the one before at a lifeline, has nothing to keep
+   * clear of: it stands as high as the time allows, at the height of the arrow before. */
+  @Test
+  void messageOverAnotherStretchStandsAtTheHeightOfTheOneBefore() throws Exception {
+    SequenceDiagramLayout layout = laidOut(THREE_LIFELINES + "message 11111111 -> 22222222 \"one\"\n"
         + "message y=1 22222222 -> 33333333 \"two\"");
 
-    assertEquals(natural, layout.messageAreas.get(1).arrowY, 0.001);
+    assertEquals(layout.messageAreas.get(0).arrowY, layout.messageAreas.get(1).arrowY, 0.001);
+  }
+
+
+  /** A message which the user has put close to the one before may stand that close: the text isn't pushed down as long as
+   * it doesn't touch the arrow above. */
+  @Test
+  void userPlacedMessageMayStandCloserThanTheFlow() throws Exception {
+    SequenceDiagramLayout flowing = laidOut(THREE_LIFELINES + "message 11111111 -> 22222222 \"one\"\n"
+        + "message 22222222 -> 33333333 \"two\"");
+    double tight = flowing.messageAreas.get(1).arrowY - 5;
+
+    SequenceDiagramLayout layout = laidOut(THREE_LIFELINES + "message 11111111 -> 22222222 \"one\"\n"
+        + "message y=" + (int) Math.ceil(tight) + " 11111111 -> 22222222 \"two\"");
+
+    assertEquals(Math.ceil(tight), layout.messageAreas.get(1).arrowY, 0.001);
   }
 
   /** A destroy at its y: the X and the end of the lifeline stand there, and the next message follows below. */

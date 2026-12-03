@@ -65,7 +65,7 @@ class PushUpTest {
     SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
       + "message (aaaaaaa2) y=300 22222222 -> 33333333 \"two\"");
     double nextRow = arrowY(modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
-      + "message (aaaaaaa2) 22222222 -> 33333333 \"two\""), "aaaaaaa2");
+      + "message (aaaaaaa2) y=1 22222222 -> 33333333 \"two\""), "aaaaaaa2");
 
     solver.pushMessageUp(model, message(model, "aaaaaaa2"), FAR);
 
@@ -127,7 +127,7 @@ class PushUpTest {
       + "return (aaaaaaa3) y=500 22222222 -> 11111111\n"
       + "activation (bbbbbbb1) 22222222 from aaaaaaa2 to aaaaaaa3");
     double callRow = arrowY(modelOf("message (aaaaaaa1) y=100 11111111 -> 33333333 \"start\"\n"
-      + "message (aaaaaaa2) 11111111 -> 22222222 \"call\""), "aaaaaaa2");
+      + "message (aaaaaaa2) y=1 11111111 -> 22222222 \"call\""), "aaaaaaa2");
 
     solver.pushBarUp(model, activation(model, "bbbbbbb1"), FAR);
 

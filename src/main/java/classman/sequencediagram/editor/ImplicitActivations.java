@@ -70,10 +70,19 @@ final class ImplicitActivations {
         double y = layout.areaOf(message).arrowY;
         List<ActivationModel_V001> activations = new ArrayList<>();
         addIfUncovered(activations, message, message.fromId, y, layout, barred);
-        if (!message.kind.endsAtMiddleOfLifeline()) {
+        if (startsNestedActivation(message)) {
+            activations.add(new ActivationModel_V001(message.toId, message.id, message.id));
+        }
+        else if (!message.kind.endsAtMiddleOfLifeline()) {
             addIfUncovered(activations, message, message.toId, y, layout, barred);
         }
         return activations;
+    }
+
+    /** @return true for a synchronous call: it can't enter the activation which is running at its target, it starts a bar
+     * of its own there, nested in the running one (rule 4 of the editor specification) */
+    private static boolean startsNestedActivation(MessageModel_V001 message) {
+        return message.kind == MessageKind_V001.MESSAGE && message.toId != null && !message.isSelf();
     }
 
     private static void addIfUncovered(List<ActivationModel_V001> activations, MessageModel_V001 message,

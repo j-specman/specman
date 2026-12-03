@@ -35,6 +35,9 @@ final class SequenceDiagramStyle {
      * two rows are then about a text line apart: the rows are this gap plus line plus TEXT_ARROW_GAP apart, a short bar
      * is ACTIVATION_MIN_HEIGHT high and starts ACTIVATION_OVERHANG_TOP above its arrow. */
     static final double MESSAGE_GAP = ACTIVATION_MIN_HEIGHT - ACTIVATION_OVERHANG_TOP;
+    /** The least space between an arrow and the text of the next message, when the user has put that message there: the
+     * messages only mustn't touch. Messages which flow stand {@link #MESSAGE_GAP} apart. */
+    static final double ROW_CLEARANCE = TEXT_ARROW_GAP;
     /** How far a lifeline reaches below its last arrow, or below its lowest bar if that is lower. */
     static final double LIFELINE_TAIL = 30;
 

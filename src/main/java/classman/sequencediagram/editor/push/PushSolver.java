@@ -22,7 +22,7 @@ public final class PushSolver {
   private static final int MAX_PASSES = 200;
   private final Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter;
   private final List<PushRule> rules = List.of(new HoldEventsInPlace(), new CarryInitiatedActivations(),
-    new CoverMessages(), new ReorderUnrelatedEvents());
+    new CoverMessages(), new PushFollowers(), new ReorderUnrelatedEvents(), new NameWhereEventsStand());
   private final List<PushRule> rulesForUpwards = List.of(new HoldEventsInPlace());
 
   /** @param layouter lays out a model, throws an IllegalArgumentException if it can't be laid out */
@@ -72,6 +72,49 @@ public final class PushSolver {
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushMessageUp(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance) {
     return pushUp(model, distance, baseline -> List.of(message));
+  }
+
+  /** Puts a message which the user has just drawn into the top level of the model, where its y says, between the events
+   * above and below it, as a draft: it is shown at its y and takes no row, so that nothing moves until
+   * {@link #completeInsertion} is called. Without a y the message goes to the end of the source and is no draft.
+   * @param y the y of the arrow, null for the end of the source
+   * @return what was written: reverting takes the message out again
+   * @throws IllegalArgumentException if the y is inside of a fragment, or the diagram can't be laid out */
+  public SequenceModelEdits insertDraft(SequenceDiagramModel_V001 model, MessageModel_V001 message, Integer y) {
+    SequenceDiagramLayout baseline = layouter.apply(model);
+    PushRun run = new PushRun(model, baseline);
+    if (y == null) {
+      run.edits.add(model.elements, model.elements.size(), message);
+      return run.edits;
+    }
+    run.edits.add(model.elements, InsertionSlot.of(model, baseline, run.baseline, y), message);
+    run.edits.setY(message, y);
+    message.isDraft = true;
+    return run.edits;
+  }
+
+  /** Completes a message which was put into the model by {@link #insertDraft}: the {@code change} gives it its text, its
+   * bars and takes the draft mark off, and then the room is made which the message needs, and no more. Everything which
+   * follows it in the time moves down together, so no distance between the messages below it changes; bars which reach
+   * over the gap get longer because their messages move. Nothing moves if the message fits where it is: its text
+   * touches no arrow above or below, and its new bars have room on their lifelines. If the layout fails the solver's
+   * writes are taken back, not the change, and the exception goes on.
+   * @return what the solver wrote
+   * @throws IllegalArgumentException if the diagram can't be laid out */
+  public SequenceModelEdits completeInsertion(SequenceDiagramModel_V001 model, MessageModel_V001 message,
+                                              Runnable change) {
+    SequenceDiagramLayout pending = layouter.apply(model);
+    PushRun run = new PushRun(model, pending);
+    try {
+      change.run();
+      new GapOpening(run, layouter, pending, message).open();
+      settle(run, List.of(new CoverMessages()));
+    }
+    catch (RuntimeException problem) {
+      run.edits.revert();
+      throw problem;
+    }
+    return run.edits;
   }
 
   private List<MessageModel_V001> messagesAt(SequenceDiagramLayout baseline, ActivationModel_V001 bar) {

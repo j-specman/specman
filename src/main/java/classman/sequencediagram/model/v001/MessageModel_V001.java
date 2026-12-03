@@ -26,6 +26,9 @@ public class MessageModel_V001 extends EventModel_V001 {
     /** The ID of the activation which the end of the arrow hangs at, null if the layout derives it, see
      * {@link #fromActivationId}. */
     public String toActivationId;
+    /** True while the editor has the message drawn but not completed yet: the layout shows it at its y without giving it a
+     * row, so that nothing moves. Never written to a source, never set by the parser. */
+    public boolean isDraft;
 
     public MessageModel_V001(MessageKind_V001 kind, String fromId, String toId) {
         this.kind = kind;

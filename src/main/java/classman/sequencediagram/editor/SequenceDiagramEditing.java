@@ -46,6 +46,8 @@ import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
 import classman.sequencediagram.model.v001.change.NoteTextChanger_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
+import classman.sequencediagram.editor.push.PushSolver;
+import classman.sequencediagram.editor.push.SequenceModelEdits;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
@@ -102,6 +104,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
  private final AttachLineRouting attachLineRouting = new AttachLineRouting();
  private MessageModel_V001 pendingMessage;
+ private SequenceModelEdits pendingMessageEdits;
+ private final PushSolver pushSolver;
  private SequenceNoteModel_V001 pendingNote;
  private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
 
@@ -111,6 +115,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    super(host);
    this.host = host;
    this.texts = new EditorTexts(host.locale());
+   this.pushSolver = new PushSolver(diagram -> host.renderer().laidOut(diagram));
    open(source);
  }
 
@@ -131,6 +136,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    drawing = null;
    hoveredLifeline = null;
    pendingMessage = null;
+   pendingMessageEdits = null;
    pendingNote = null;
    pendingStereotype = new PendingStereotype();
    taggedValueEditing = new TaggedValueEditing();
@@ -749,7 +755,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return;
    }
    LifelineArea hit = layout.areaAt(at, tolerance);
-   if (hit != null && armedMessageKind != null && !model.isEnded(hit.lifeline.id)) {
+   if (hit != null && armedMessageKind != null && !model.isEnded(hit.lifeline.id) && !isInsideOfFragment(at.getY())) {
      drawing = new MessageDrawing(model, armedMessageKind, hit, at, tolerance);
    }
  }
@@ -799,7 +805,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  }
 
  /** The message which is drawn and ends at a lifeline is added to the diagram, without a text and not yet reported to
-  * the host: it is pending until its text is typed, see {@link #hasPendingMessage()}. */
+  * the host: it is pending until its text is typed, see {@link #hasPendingMessage()}. It is a draft at the place where
+  * the mouse was pressed, between the events above and below that place, and nothing moves for it yet; a message which
+  * is started in the row of the heads, and a create or a delete, are the last one. A message which can't go there is
+  * not added. */
  private void endMessageDrawing(MessageDrawing ended) {
    if (ended.target() == null) {
      return;
@@ -808,8 +817,27 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    giveIdIfMissing(ended.target());
    pendingMessage = new MessageModel_V001(ended.kind(), ended.from().id, ended.target().id);
    pendingMessage.id = ids.newIdNotIn(takenIds());
-   model.elements.add(pendingMessage);
-   layout = host.renderer().laidOut(model);
+   try {
+     pendingMessageEdits = pushSolver.insertDraft(model, pendingMessage, draftY(ended));
+     layout = host.renderer().laidOut(model);
+   }
+   catch (IllegalArgumentException cannotGoThere) {
+     cancelPendingMessage();
+   }
+ }
+
+ /** @return the y of the press rounded, or null if the message is to be the last one: when it was pressed in the row of
+  * the heads, or the message is a create or a delete */
+ private Integer draftY(MessageDrawing drawing) {
+   boolean isEnding = drawing.kind() == MessageKind_V001.CREATE || drawing.kind() == MessageKind_V001.DELETE;
+   double headsBottom = layout.lifelineAreas.stream().filter(area -> area.head.y < 1)
+     .mapToDouble(area -> area.head.getMaxY()).max().orElse(0);
+   return !isEnding && drawing.y() > headsBottom ? (Integer) (int) Math.round(drawing.y()) : null;
+ }
+
+ /** @return true if the y is inside of the box of a fragment, where a message doesn't go yet */
+ private boolean isInsideOfFragment(double y) {
+   return layout.fragmentAreas.stream().anyMatch(area -> y >= area.box.y && y <= area.box.getMaxY());
  }
 
  /** @return true if a message has been drawn from one lifeline to another and waits for its text: the caller lets the
@@ -832,15 +860,22 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    MessageModel_V001 completed = pendingMessage;
    pendingMessage = null;
+   pendingMessageEdits = null;
    lifelinesGivenId.clear();
    armedMessageKind = null;
-   completed.text = isEmpty ? null : text;
    String changeSet = host.trackedChangeSet();
-   if (changeSet != null) {
-     completed.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
-   }
-   addImplicitActivations(completed, changeSet);
+   pushSolver.completeInsertion(model, completed, () -> complete(completed, isEmpty ? null : text, changeSet));
    publish();
+ }
+
+ private void complete(MessageModel_V001 message, String text, String changeSet) {
+   message.isDraft = false;
+   message.text = text;
+   if (changeSet != null) {
+     message.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+   }
+   layout = host.renderer().laidOut(model);
+   addImplicitActivations(message, changeSet);
  }
 
  /** Gives the new message the bars it ends at, see {@link ImplicitActivations}: the bars of the call which a return
@@ -861,11 +896,14 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * want it after all. Nothing was reported to the host, so the history has no entry. */
  public void cancelPendingMessage() {
    if (pendingMessage != null) {
-     model.elements.remove(pendingMessage);
+     if (pendingMessageEdits != null) {
+       pendingMessageEdits.revert();
+     }
      lifelinesGivenId.forEach(lifeline -> lifeline.id = null);
      layout = host.renderer().laidOut(model);
    }
    pendingMessage = null;
+   pendingMessageEdits = null;
    lifelinesGivenId.clear();
    armedMessageKind = null;
  }

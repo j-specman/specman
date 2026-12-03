@@ -45,8 +45,10 @@ grammar SequenceDiagram_V001;
 // Rules the renderer applies, not expressed in the grammar:
 //   * The order of the messages and returns in the source is the time, from top to bottom.
 //   * y=N behind the ID and the change mark of a message, return or destroy is the y of its arrow (of the X of a destroy).
-//     Without it the event stands directly below the one before. A y which would put it above the one before is ignored:
-//     the order in the source stays the time, the layout never swaps events.
+//     Without it the event stands directly below the one before, a gap of air between its text and the arrow above. With it
+//     the event stands there, as close to the one before as its text stays clear of that arrow; a y which would put it
+//     higher is raised to that (a destroy and a create keep the usual distance). The order in the source stays the time,
+//     the layout never swaps events.
 //   * leaves(id) and arrives(id) behind the text of a message name the activations (by their IDs) which the start and the
 //     end of its arrow hang at. Without them an end hangs at the activation which the message starts or ends, else at the
 //     innermost activation of its lifeline at the y of the arrow. The editor always writes them, because which activation
@@ -258,8 +260,8 @@ arrivesSpec
     ;
 
 // y=120 is the y of the arrow of a message, or of the X of a destroy, in the pixels of the diagram. Without it the event
-// stands directly below the one before. The order in the source stays the time: a y which would put the event above the
-// one before is ignored by the layout.
+// stands directly below the one before. The order in the source stays the time: a y which would put the event so high that
+// its text touches the arrow of the one before is raised until it is clear of it.
 ySpec
     : Y EQUALS NUMBER
     ;

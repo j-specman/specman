@@ -33,6 +33,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.FIRST_MESSAGE
 import static classman.sequencediagram.render.SequenceDiagramStyle.LIFELINE_TAIL;
 import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_DISTANCE;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ROW_CLEARANCE;
 
 /**
  * Turns a sequence diagram model into a scene. The lifelines stand side by side with their heads at the top and a
@@ -122,17 +123,31 @@ public class SequenceDiagramLayouter {
         Map<LifelineModel_V001, Double> endYs = new LinkedHashMap<>();
         Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
+        double fragmentFloor = top;
+        double lastArrowY = headsBottom;
+        PlacedRows placedRows = new PlacedRows();
         double lowestY = headsBottom;
+        double overlayBottom = headsBottom;
         FragmentRows fragmentRows = new FragmentRows(fragmentLayouter, centers);
         for (TimelineStep step : TimelineStep.of(model)) {
             switch (step.kind) {
-                case FRAGMENT_OPEN -> top = fragmentRows.open(step.fragment, top);
-                case OPERAND_OPEN -> top = fragmentRows.openOperand(top);
-                case OPERAND_CLOSE -> top = fragmentRows.closeOperand(step.operand, top);
+                case FRAGMENT_OPEN -> {
+                    top = fragmentRows.open(step.fragment, top);
+                    fragmentFloor = top;
+                }
+                case OPERAND_OPEN -> {
+                    top = fragmentRows.openOperand(top);
+                    fragmentFloor = top;
+                }
+                case OPERAND_CLOSE -> {
+                    top = fragmentRows.closeOperand(step.operand, top);
+                    fragmentFloor = top;
+                }
                 case FRAGMENT_CLOSE -> {
                     double fragmentBottom = fragmentRows.closeFragment();
                     lowestY = Math.max(lowestY, fragmentBottom);
                     top = fragmentBottom + MESSAGE_GAP;
+                    fragmentFloor = fragmentBottom + ROW_CLEARANCE;
                 }
                 default -> {
                 }
@@ -152,7 +167,9 @@ public class SequenceDiagramLayouter {
                     2 * END_CROSS_HALF, 2 * END_CROSS_HALF);
                 covered = BoxGeometry.union(covered, crossBounds);
                 fragmentRows.contain(crossBounds);
-                lowestY = y;
+                lowestY = Math.max(lowestY, y);
+                lastArrowY = y;
+                placedRows.add(x - END_CROSS_HALF, x + END_CROSS_HALF, y);
                 top = y + MESSAGE_GAP;
                 continue;
             }
@@ -162,7 +179,8 @@ public class SequenceDiagramLayouter {
             double fromX = endX(message, message.fromId, centers);
             double toX = message.kind == MessageKind_V001.CREATE ? constructionEndX(message, centers, heads, model)
                 : endX(message, message.toId, centers);
-            double rowTop = messageLayouter.rowTop(message, top);
+            boolean isOverlay = isOverlay(message);
+            double rowTop = rowTopOf(message, isOverlay, fromX, toX, top, fragmentFloor, lastArrowY, placedRows);
             MessageLayout layout = messageLayouter.layout(message, fromX, toX, rowTop);
             double messageBottom = layout.arrivalY();
             double messageTop = rowTop;
@@ -192,12 +210,18 @@ public class SequenceDiagramLayouter {
             messageAreas.add(new MessageArea(message, layout.textArea, layout.path, layout.line, layout.marks));
             messageElements.addAll(layout.elements);
             covered = BoxGeometry.union(covered, layout.bounds);
+            if (isOverlay) {
+                overlayBottom = Math.max(overlayBottom, layout.arrivalY());
+                continue;
+            }
             fragmentRows.contain(layout.bounds);
-            lowestY = Math.max(layout.arrivalY(), messageBottom);
+            lowestY = Math.max(lowestY, Math.max(layout.arrivalY(), messageBottom));
+            lastArrowY = layout.arrivalY();
+            placedRows.add(layout.bounds.x, layout.bounds.getMaxX(), layout.arrivalY());
             top = lowestY + MESSAGE_GAP;
         }
-        double lifelineBottom = Math.max(lowestY, activationLayouter.lowestBottom(model.activations(), messageAreas))
-            + LIFELINE_TAIL;
+        double lifelineBottom = Math.max(Math.max(lowestY, overlayBottom),
+            activationLayouter.lowestBottom(model.activations(), messageAreas)) + LIFELINE_TAIL;
         Map<LifelineModel_V001, SceneLine> dashedLines = dashedLinesOf(heads, lefts, headTops, endYs, lifelineBottom);
         List<LifelineArea> lifelineAreas = areas(heads, lefts, headTops, dashedLines);
         List<ActivationArea> activationAreas = activationLayouter.areas(model.activations(), lifelineAreas, messageAreas);
@@ -250,6 +274,42 @@ public class SequenceDiagramLayouter {
             }
         });
         return centers;
+    }
+
+    /** @return true for a message which the editor has drawn but not completed yet: it is shown at its y and takes no row,
+     * so nothing which is there moves. A create and a delete are never drawn so, they change the heads and the ends. */
+    private boolean isOverlay(MessageModel_V001 message) {
+        return message.isDraft && message.y != null && message.kind != MessageKind_V001.CREATE
+            && message.kind != MessageKind_V001.DELETE;
+    }
+
+    /** @return where the text of the message starts. A draft stands exactly at its y. A message which the user has put at
+     * a y stands there, or as high as its text stays clear of the rows it could touch and of the fragments, and not above
+     * the row before it. Any other message flows: below the one before it by the usual distance. */
+    private double rowTopOf(MessageModel_V001 message, boolean isOverlay, double fromX, double toX, double top,
+                            double fragmentFloor, double lastArrowY, PlacedRows placedRows) {
+        if (isOverlay) {
+            return messageLayouter.rowTopAt(message);
+        }
+        if (message.y == null || message.kind == MessageKind_V001.CREATE) {
+            return messageLayouter.rowTop(message, top);
+        }
+        Rectangle2D.Double reach = messageLayouter.layout(message, fromX, toX, top).bounds;
+        double textToArrow = messageLayouter.textToArrow(message);
+        double highest = Math.max(placedRows.highestArrow(reach.x, reach.getMaxX(), textToArrow,
+            lastArrowY), fragmentFloor + textToArrow);
+        return Math.max(message.y, highest) - textToArrow;
+    }
+
+    private Set<String> lifelineIdsOf(MessageModel_V001 message) {
+        Set<String> ids = new HashSet<>();
+        if (message.fromId != null) {
+            ids.add(message.fromId);
+        }
+        if (message.toId != null) {
+            ids.add(message.toId);
+        }
+        return ids;
     }
 
     private double centerOf(String lifelineId, Map<String, Double> centers) {
