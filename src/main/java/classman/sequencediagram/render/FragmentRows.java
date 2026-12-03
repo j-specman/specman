@@ -33,11 +33,12 @@ final class FragmentRows {
         this.centers = centers;
     }
 
-    /** Opens a fragment. Its top is the row it would start at, or the y it asks for if that is lower: the order of the time
+    /** Opens a fragment. Its top is the row it would start at, or the y it asks for if that is lower, rounded up to a whole
+     * number like the rows, so that a y can pin it: the order of the time
      * is never changed by a y.
      * @return the y where its first operand starts */
     double open(FragmentModel_V001 fragment, double top) {
-        double fragmentTop = fragment.y == null ? top : Math.max(top, fragment.y);
+        double fragmentTop = Math.ceil(fragment.y == null ? top : Math.max(top, fragment.y));
         open.push(new OpenFragment(fragment, open.size(), fragmentTop, areas.size()));
         areas.add(null);
         return fragmentTop;

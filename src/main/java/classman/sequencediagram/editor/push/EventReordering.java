@@ -9,9 +9,10 @@ import classman.sequencediagram.model.v001.OperandModel_V001;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Puts events in front of others in the source, where the time of the diagram allows it: only the order on a lifeline is
- * content, so two events with no lifeline in common may change places. No event moves into or out of a fragment, and
- * none passes one. What decides where an event belongs is up to the subclass. */
+/** Puts events in front of or behind others in the source, where the time of the diagram allows it: only the order on a
+ * lifeline is content, so two events with no lifeline in common may change places. No event moves into or out of a
+ * fragment, and none passes one. What decides where an event belongs is up to the subclass: it moves events forward
+ * with {@link #earlierSlot} or back with {@link #laterSlot}. */
 abstract class EventReordering {
   /** @param places where the events are in the layout which the push has to improve
    * @return true if an event has been moved */
@@ -25,18 +26,33 @@ abstract class EventReordering {
     return written;
   }
 
-  /** @return the slot where the event at slot k of the stretch belongs, k if it stays; the slots are the positions in
-   * the list of the messages and destroys between two fragments */
-  abstract int targetSlot(PushRun run, EventPlaces places, List<? extends AbstractElementModel_V001> level,
-                          List<Integer> slots, int k);
+  /** @return the slot in front of where the event at slot k of the stretch belongs, k if it doesn't move forward; the
+   * slots are the positions in the list of the messages and destroys between two fragments */
+  int earlierSlot(PushRun run, EventPlaces places, List<? extends AbstractElementModel_V001> level, List<Integer> slots,
+                  int k) {
+    return k;
+  }
+
+  /** @return the slot behind where the event at slot k of the stretch belongs, k if it doesn't move back */
+  int laterSlot(PushRun run, EventPlaces places, List<? extends AbstractElementModel_V001> level, List<Integer> slots,
+                int k) {
+    return k;
+  }
 
   private <T extends AbstractElementModel_V001> boolean reorder(PushRun run, EventPlaces places, List<T> level) {
     boolean written = false;
     for (List<Integer> slots : slotsOf(level)) {
       for (int k = 1; k < slots.size(); k++) {
-        int target = targetSlot(run, places, level, slots, k);
+        int target = earlierSlot(run, places, level, slots, k);
         for (int slot = k; slot > target; slot--) {
           run.edits.swap(level, slots.get(slot - 1), slots.get(slot));
+          written = true;
+        }
+      }
+      for (int k = slots.size() - 2; k >= 0; k--) {
+        int target = laterSlot(run, places, level, slots, k);
+        for (int slot = k; slot < target; slot++) {
+          run.edits.swap(level, slots.get(slot), slots.get(slot + 1));
           written = true;
         }
       }

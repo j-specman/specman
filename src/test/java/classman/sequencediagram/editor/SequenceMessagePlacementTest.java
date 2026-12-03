@@ -304,6 +304,28 @@ class SequenceMessagePlacementTest {
     }
   }
 
+  /** A fragment below the new message stays where it is, when nothing touches it: the box doesn't move by a fraction. */
+  @Test
+  void fragmentBelowStaysWhereItIs() throws Exception {
+    String withFragment = "sequencediagram {\n" + LIFELINES
+      + "  message (aaaaaaa1) 11111111 -> 22222222 \"first\"\n"
+      + "  message (aaaaaaa2) 33333333 -> 44444444 \"other\"\n"
+      + "  fragment (fffffff1) alt covers 33333333 44444444 {\n"
+      + "    operand \"x\" {\n      message (aaaaaaa3) 33333333 -> 44444444 \"inside\"\n    }\n  }\n}";
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(withFragment, new RecordingSequenceEditorHost(withFragment));
+    SequenceDiagramLayout before = host.renderer().laidOut(parsed(withFragment));
+    double otherY = before.messageAreas.get(1).arrowY;
+
+    draw(editing, MessageKind_V001.MESSAGE, at(100, otherY - 8), at(240, otherY - 8));
+    editing.completeMessage("new");
+
+    SequenceDiagramModel_V001 model = parsed(editing.source());
+    SequenceDiagramLayout after = host.renderer().laidOut(model);
+    assertEquals(before.fragmentAreas.get(0).box.y, after.fragmentAreas.get(0).box.y, 0.001);
+    assertEquals(before.fragmentAreas.get(0).box.height, after.fragmentAreas.get(0).box.height, 0.001);
+    assertEquals(otherY, after.areaOf(messageWithText(model, "other")).arrowY, 0.001);
+  }
+
   /** In the rows of a fragment no message is drawn yet. */
   @Test
   void noMessageInsideOfFragment() throws Exception {
@@ -342,5 +364,22 @@ class SequenceMessagePlacementTest {
     SequenceDiagramModel_V001 quiet = parsed(async.source());
     assertFalse(quiet.activations().stream().anyMatch(activation -> activation.lifelineId.equals("22222222")
       && messageWithText(quiet, "quiet").id.equals(activation.fromId)));
+  }
+
+  /** A destroy below the new message moves with the gap, if it has to, and the lifeline still ends below the new message. */
+  @Test
+  void destroyBelowStaysBelowTheNewMessage() throws Exception {
+    String withDestroy = "sequencediagram {\n" + LIFELINES
+      + "  message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
+      + "  destroy (ddddddd1) y=140 33333333\n}";
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(withDestroy, new RecordingSequenceEditorHost(withDestroy));
+
+    draw(editing, MessageKind_V001.MESSAGE, at(100, 135), at(240, 135));
+    editing.completeMessage("new");
+
+    SequenceDiagramModel_V001 model = parsed(editing.source());
+    SequenceDiagramLayout after = host.renderer().laidOut(model);
+    assertEquals(List.of("one", "new"), texts(model));
+    assertTrue(after.destroyAreas.get(0).y > after.areaOf(messageWithText(model, "new")).arrowY);
   }
 }

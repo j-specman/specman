@@ -301,17 +301,6 @@ public class SequenceDiagramLayouter {
         return Math.max(message.y, highest) - textToArrow;
     }
 
-    private Set<String> lifelineIdsOf(MessageModel_V001 message) {
-        Set<String> ids = new HashSet<>();
-        if (message.fromId != null) {
-            ids.add(message.fromId);
-        }
-        if (message.toId != null) {
-            ids.add(message.toId);
-        }
-        return ids;
-    }
-
     private double centerOf(String lifelineId, Map<String, Double> centers) {
         Double center = centers.get(lifelineId);
         if (center == null) {

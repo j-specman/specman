@@ -7,7 +7,6 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 /** An activation which has a message at it that moved down below its bottom reaches down to it (rules 5 and 7), by a
  * longer extension, so that no message changes the order on its lifeline. */
 final class CoverMessages implements PushRule {
-  private static final double SAME_BOTTOM = 0.01;
 
   @Override
   public boolean apply(PushRun run, SequenceDiagramLayout layout, EventPlaces places) {
@@ -23,7 +22,7 @@ final class CoverMessages implements PushRule {
           required = Math.max(required, bottomNeededFor(area, message, layout));
         }
       }
-      if (required > bottom + SAME_BOTTOM) {
+      if (required > bottom + PushRun.SAME_Y) {
         written |= run.extend(area.activation, required - bottom);
       }
     }

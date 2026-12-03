@@ -17,12 +17,13 @@ import java.util.Set;
 final class PushRun {
   /** What is less than this away counts as not moved, and as the same place. */
   static final double ROUNDING = 1;
-  private static final double SAME_Y = 0.01;
+  /** What is less than this away counts as the same y. */
+  static final double SAME_Y = 0.01;
   final SequenceDiagramModel_V001 model;
   final EventPlaces baseline;
   final SequenceModelEdits edits = new SequenceModelEdits();
   private final Map<EventModel_V001, Double> wanted = new IdentityHashMap<>();
-  private final Set<EventModel_V001> pinned = Collections.newSetFromMap(new IdentityHashMap<>());
+  private final Set<EventModel_V001> passed = Collections.newSetFromMap(new IdentityHashMap<>());
   private final Map<ActivationModel_V001, Rectangle2D.Double> baselineBars = new IdentityHashMap<>();
   private final Map<ActivationModel_V001, String> baselineEnds = new IdentityHashMap<>();
 
@@ -74,17 +75,14 @@ final class PushRun {
     return wanted.containsKey(event);
   }
 
-  /** Writes the y of the place where the event was before the push, because it has no y of its own and would flow along
-   * with what moved. The layout only moves it away from there if it can't stand there without touching. */
-  void pin(EventModel_V001 event, double y) {
-    pinned.add(event);
-    place(event, y);
+  /** Notes that a moved event has been put behind this one, which stays where it is. */
+  void markPassed(EventModel_V001 event) {
+    passed.add(event);
   }
 
-  /** @return true if the event was pinned and the layout has moved it lower than the y written for it, so that the y is
-   * not the place of the event */
-  boolean isPinnedAbove(EventModel_V001 event, EventPlaces now) {
-    return pinned.contains(event) && now.of(event) > event.y + ROUNDING;
+  /** @return true if a moved event has been put behind this one */
+  boolean isPassed(EventModel_V001 event) {
+    return passed.contains(event);
   }
 
   /** Writes the y which puts the event at the place, higher or lower than it is, whatever it is now. */

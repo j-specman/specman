@@ -14,16 +14,14 @@ import java.util.function.Function;
  * Works out what moving a bar or a message down or up does to the rest of the diagram (rules 5 to 8 and 10 of the editor
  * specification, and the page of details on dragging up) and writes it to the model: the {@code y} of what moves, the
  * extension of the bars which have to reach further down, and the place of events in the source. The layout is the judge:
- * the solver writes, lays the diagram out and looks what it did to the events and bars. Down, it repeats until no rule
- * finds anything more to do, which ends because only things move down. Up, nothing is pulled along: the group which
- * moves goes as far as {@link UpwardLimit} says and the rest stays.
+ * the solver writes, lays the diagram out and looks what it did to the events and bars. Down, the group which moves goes
+ * where it is put, the events it passes and has nothing to do with stay, and what follows it moves down together by the
+ * least distance which makes room ({@link GapOpening}), so no distance below changes. Up, nothing is pulled along: the
+ * group goes as far as {@link UpwardLimit} says and the rest stays.
  */
 public final class PushSolver {
   private static final int MAX_PASSES = 200;
   private final Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter;
-  private final List<PushRule> rules = List.of(new HoldEventsInPlace(), new CarryInitiatedActivations(),
-    new CoverMessages(), new PushFollowers(), new ReorderUnrelatedEvents(), new NameWhereEventsStand());
-  private final List<PushRule> rulesForUpwards = List.of(new HoldEventsInPlace());
 
   /** @param layouter lays out a model, throws an IllegalArgumentException if it can't be laid out */
   public PushSolver(Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter) {
@@ -107,7 +105,7 @@ public final class PushSolver {
     PushRun run = new PushRun(model, pending);
     try {
       change.run();
-      new GapOpening(run, layouter, pending, message).open();
+      new GapOpening(run, layouter, pending, FollowerEvents.afterMessage(model, message)).open();
       settle(run, List.of(new CoverMessages()));
     }
     catch (RuntimeException problem) {
@@ -133,10 +131,13 @@ public final class PushSolver {
       return run.edits;
     }
     try {
-      for (MessageModel_V001 seed : seeds.apply(baseline)) {
-        run.raise(seed, run.baseline.of(seed) + distance, run.baseline);
+      Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
+      for (MessageModel_V001 message : group) {
+        run.place(message, run.baseline.of(message) + distance);
       }
-      settle(run, rules);
+      new ReorderMovedDown(group, run::desiredY).reorder(run, run.baseline);
+      new GapOpening(run, layouter, baseline, FollowerEvents.afterGroup(run, group)).open();
+      settle(run, List.of(new CoverMessages()));
     }
     catch (RuntimeException problem) {
       run.edits.revert();
@@ -169,7 +170,7 @@ public final class PushSolver {
         run.place(message, run.baseline.of(message) - reach);
       }
       new ReorderMovedUp(group, run::desiredY).reorder(run, run.baseline);
-      settle(run, rulesForUpwards);
+      settle(run, List.of(new HoldEventsInPlace()));
     }
     catch (RuntimeException problem) {
       run.edits.revert();

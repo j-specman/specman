@@ -2,6 +2,7 @@ package classman.sequencediagram.editor.push;
 
 import classman.common.render.FixedTextMeasurer;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
+import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -16,6 +17,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What pushing a bar or a message down does to the rest of the diagram: rules 5 to 8 and 10 of the editor specification. */
@@ -229,5 +231,72 @@ class PushSolverTest {
 
     assertTrue(edits.isEmpty());
     assertEquals(before, serializer.serialize(model));
+  }
+
+  /** A draft is part of the model only until it is completed: taking back what insertDraft wrote removes it again. */
+  @Test
+  void draftIsTakenOutByRevert() throws Exception {
+    SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
+      + "message (aaaaaaa2) y=300 33333333 -> 44444444 \"other\"");
+    String before = serializer.serialize(model);
+    MessageModel_V001 draft = new MessageModel_V001(MessageKind_V001.MESSAGE, "11111111", "22222222");
+    draft.id = "aaaaaaa9";
+
+    SequenceModelEdits edits = solver.insertDraft(model, draft, 200);
+
+    assertTrue(draft.isDraft);
+    assertEquals(List.of("aaaaaaa1", "aaaaaaa9", "aaaaaaa2"), messageIds(model));
+    edits.revert();
+    assertEquals(before, serializer.serialize(model));
+  }
+
+  /** If the diagram can't be laid out after the change, the solver takes back what it wrote and the exception goes on. */
+  @Test
+  void failedCompletionTakesBackWhatTheSolverWrote() throws Exception {
+    SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
+      + "message (aaaaaaa2) 33333333 -> 44444444 \"other\"");
+    MessageModel_V001 draft = new MessageModel_V001(MessageKind_V001.MESSAGE, "11111111", "22222222");
+    draft.id = "aaaaaaa9";
+    solver.insertDraft(model, draft, 120);
+
+    assertThrows(IllegalArgumentException.class,
+      () -> solver.completeInsertion(model, draft, () -> draft.toId = "99999999"));
+
+    assertNull(message(model, "aaaaaaa2").y);
+  }
+
+  /** What a pushed message runs into moves down together, all by the same distance: the distances between the messages
+   * below it stay as they were (user: no tight packing). */
+  @Test
+  void followersKeepTheirDistances() throws Exception {
+    SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
+      + "message (aaaaaaa2) y=200 11111111 -> 22222222 \"two\"\n"
+      + "message (aaaaaaa3) y=260 11111111 -> 22222222 \"three\"\n"
+      + "message (aaaaaaa4) 11111111 -> 22222222 \"four\"");
+    double secondBefore = arrowY(model, "aaaaaaa2");
+    double thirdBefore = arrowY(model, "aaaaaaa3");
+    double fourthBefore = arrowY(model, "aaaaaaa4");
+
+    solver.pushMessageDown(model, message(model, "aaaaaaa1"), 95);
+
+    double shift = arrowY(model, "aaaaaaa2") - secondBefore;
+    assertTrue(shift > 0);
+    assertEquals(shift, arrowY(model, "aaaaaaa3") - thirdBefore, 0.001);
+    assertEquals(shift, arrowY(model, "aaaaaaa4") - fourthBefore, 0.001);
+  }
+
+  /** A message which only has room to move down doesn't push anything. */
+  @Test
+  void roomBelowMeansNothingMoves() throws Exception {
+    SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
+      + "message (aaaaaaa2) y=300 11111111 -> 22222222 \"two\"\n"
+      + "message (aaaaaaa3) 11111111 -> 22222222 \"three\"");
+    double secondBefore = arrowY(model, "aaaaaaa2");
+    double thirdBefore = arrowY(model, "aaaaaaa3");
+
+    solver.pushMessageDown(model, message(model, "aaaaaaa1"), 50);
+
+    assertEquals(secondBefore, arrowY(model, "aaaaaaa2"), 0.001);
+    assertEquals(thirdBefore, arrowY(model, "aaaaaaa3"), 0.001);
   }
 }

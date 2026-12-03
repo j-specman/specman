@@ -77,6 +77,8 @@ import java.util.Set;
 public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagramParseException>
    implements HandleSelection {
  private static final double DEFAULT_LINE_TOLERANCE = 4;
+ /** A head which starts higher than this stands in the top row, the others are constructed by a message further down. */
+ private static final double HEADS_TOP_ROW_MAX_Y = 1;
  private final SequenceEditorHost host;
  private final SequenceDiagramSerializer_V001 serializer = new SequenceDiagramSerializer_V001();
  private SequenceDiagramModel_V001 model;
@@ -810,6 +812,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * is started in the row of the heads, and a create or a delete, are the last one. A message which can't go there is
   * not added. */
  private void endMessageDrawing(MessageDrawing ended) {
+   if (pendingMessage != null) {
+     cancelPendingMessage();
+   }
    if (ended.target() == null) {
      return;
    }
@@ -830,7 +835,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * the heads, or the message is a create or a delete */
  private Integer draftY(MessageDrawing drawing) {
    boolean isEnding = drawing.kind() == MessageKind_V001.CREATE || drawing.kind() == MessageKind_V001.DELETE;
-   double headsBottom = layout.lifelineAreas.stream().filter(area -> area.head.y < 1)
+   double headsBottom = layout.lifelineAreas.stream().filter(area -> area.head.y < HEADS_TOP_ROW_MAX_Y)
      .mapToDouble(area -> area.head.getMaxY()).max().orElse(0);
    return !isEnding && drawing.y() > headsBottom ? (Integer) (int) Math.round(drawing.y()) : null;
  }
@@ -864,8 +869,24 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    lifelinesGivenId.clear();
    armedMessageKind = null;
    String changeSet = host.trackedChangeSet();
-   pushSolver.completeInsertion(model, completed, () -> complete(completed, isEmpty ? null : text, changeSet));
+   try {
+     pushSolver.completeInsertion(model, completed, () -> complete(completed, isEmpty ? null : text, changeSet));
+   }
+   catch (IllegalArgumentException | IllegalStateException cannotComplete) {
+     restoreLastSource();
+     return;
+   }
    publish();
+ }
+
+ /** Takes the diagram back to the source which was reported last, after an operation failed half way. */
+ private void restoreLastSource() {
+   try {
+     load(source());
+   }
+   catch (SequenceDiagramParseException notPossible) {
+     throw new IllegalStateException("The source which was reported last can't be read", notPossible);
+   }
  }
 
  private void complete(MessageModel_V001 message, String text, String changeSet) {

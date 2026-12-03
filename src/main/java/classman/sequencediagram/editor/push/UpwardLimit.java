@@ -21,7 +21,8 @@ final class UpwardLimit {
     PushRun scratch = new PushRun(model, baseline);
     try {
       for (EventModel_V001 event : model.timeline()) {
-        scratch.edits.setY(event, group.contains(event) ? (Integer) 0 : (Integer) (int) Math.ceil(scratch.baseline.of(event)));
+        int held = (int) Math.ceil(scratch.baseline.of(event));
+        scratch.edits.setY(event, group.contains(event) ? 0 : held);
       }
       new ReorderMovedUp(group, event -> Double.NEGATIVE_INFINITY).reorder(scratch, scratch.baseline);
       EventPlaces loosened = new EventPlaces(layouter.apply(model));

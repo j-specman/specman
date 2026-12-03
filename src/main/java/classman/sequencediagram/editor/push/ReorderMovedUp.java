@@ -10,7 +10,6 @@ import java.util.function.ToDoubleFunction;
 /** Puts the messages which move up in front of the events which they pass and have nothing to do with: those stay where
  * they are, and the order on a lifeline is kept. The moved messages keep their order among each other. */
 final class ReorderMovedUp extends EventReordering {
-  private static final double SAME_Y = 0.01;
   private final Set<? extends EventModel_V001> group;
   private final ToDoubleFunction<EventModel_V001> desiredY;
 
@@ -24,14 +23,14 @@ final class ReorderMovedUp extends EventReordering {
   /** The event belongs as far forward as it is above where the events before it were, but not before one with a lifeline
    * in common with it, nor before another one which moves. */
   @Override
-  int targetSlot(PushRun run, EventPlaces places, List<? extends AbstractElementModel_V001> level, List<Integer> slots,
+  int earlierSlot(PushRun run, EventPlaces places, List<? extends AbstractElementModel_V001> level, List<Integer> slots,
                  int k) {
     EventModel_V001 event = (EventModel_V001) level.get(slots.get(k));
     int target = k;
     while (group.contains(event) && target > 0) {
       EventModel_V001 before = (EventModel_V001) level.get(slots.get(target - 1));
       if (group.contains(before) || EventLifelines.share(before, event)
-          || desiredY.applyAsDouble(event) >= run.baseline.of(before) - SAME_Y) {
+          || desiredY.applyAsDouble(event) >= run.baseline.of(before) - PushRun.SAME_Y) {
         break;
       }
       target--;

@@ -1,116 +1,152 @@
 package classman.sequencediagram.editor.push;
 
 import classman.common.model.v001.AbstractElementModel_V001;
-import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
-import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.ActivationArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Rectangle2D;
-import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Makes the room which a message that has just been completed needs, and no more, by moving everything which follows it in
- * the time down together: all by the same distance, so that no distance between the messages below it changes. The bars
- * which reach over the gap get longer by that, because their end messages move, and the bars below move with their
- * messages. The distance is the least which keeps the text of the first message below clear of the arrow of the new one,
- * and the bars which come after a new short bar a gap away from it; nothing moves if that is none.
+ * Makes the room which something that has just been put into the diagram or moved down needs, and no more, by moving the
+ * events which follow it in the time down together: all by the same distance, so that no distance between the events
+ * below it changes. The bars which reach over the gap get longer by that, because their end messages move, and the bars
+ * below move with their messages. The distance is the least which keeps the text of every follower clear of the arrows
+ * above it (the layout tells), and the bars of the followers a gap away from the bars above them which are new or have
+ * grown; nothing moves if that is none.
  */
 final class GapOpening {
   private static final int MAX_PASSES = 50;
-  private static final double SAME_Y = 0.01;
   private final PushRun run;
   private final Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter;
   private final SequenceDiagramLayout pending;
-  private final List<EventModel_V001> followers = new ArrayList<>();
+  private final List<EventModel_V001> followers;
   private final Map<EventModel_V001, Double> before = new IdentityHashMap<>();
+  private final Set<EventModel_V001> startsOfRuns = Collections.newSetFromMap(new IdentityHashMap<>());
+  private final Set<String> followerIds = new HashSet<>();
 
-  /** @param pending the layout before the message was completed, in which nothing has moved yet */
+  /** @param pending the layout before the change, in which nothing has moved yet
+   * @param followers the events which move down together, in the order of the time */
   GapOpening(PushRun run, Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter,
-             SequenceDiagramLayout pending, MessageModel_V001 message) {
+             SequenceDiagramLayout pending, List<EventModel_V001> followers) {
     this.run = run;
     this.layouter = layouter;
     this.pending = pending;
-    collectFollowers(message);
+    this.followers = followers;
+    for (EventModel_V001 follower : followers) {
+      before.put(follower, placeOf(follower));
+      if (follower.id != null) {
+        followerIds.add(follower.id);
+      }
+    }
+    findStartsOfRuns();
   }
 
-  /** Moves what follows the message down as far as it has to be. */
+  /** Moves what follows down as far as it has to be.
+   * @throws IllegalStateException if the distance doesn't settle */
   void open() {
+    if (followers.isEmpty()) {
+      return;
+    }
     double shift = 0;
-    for (int pass = 0; pass < MAX_PASSES && !followers.isEmpty(); pass++) {
+    for (int pass = 0; pass < MAX_PASSES; pass++) {
       moveFollowers(shift);
       SequenceDiagramLayout layout = layouter.apply(run.model);
-      double needed = Math.max(neededForFirst(layout, shift), neededForBars(layout));
-      if (needed <= SAME_Y) {
+      double needed = Math.max(neededForFollowers(layout, shift), neededForBars(layout));
+      if (needed <= PushRun.SAME_Y) {
         return;
       }
       shift += needed;
     }
+    throw new IllegalStateException("The room for the change doesn't settle");
   }
 
-  private void collectFollowers(MessageModel_V001 message) {
-    boolean isAfter = false;
+  /** A follower with no y flows along with the event before it. If that is not a follower, which stays, it would not move
+   * with the others, so such a follower is the start of a run which gets a y. */
+  private void findStartsOfRuns() {
+    boolean isPreviousFollower = false;
     for (AbstractElementModel_V001 element : run.model.allElements()) {
-      if (element == message) {
-        isAfter = true;
+      if (!FollowerEvents.isEvent(element)) {
+        continue;
       }
-      else if (isAfter && isEvent(element)) {
-        followers.add((EventModel_V001) element);
-        before.put((EventModel_V001) element, placeOf((EventModel_V001) element));
+      boolean isFollower = followers.contains(element);
+      if (isFollower && !isPreviousFollower) {
+        startsOfRuns.add((EventModel_V001) element);
       }
+      isPreviousFollower = isFollower;
     }
-  }
-
-  private boolean isEvent(AbstractElementModel_V001 element) {
-    return element instanceof MessageModel_V001 || element instanceof DestroyModel_V001
-      || element instanceof FragmentModel_V001;
   }
 
   private double placeOf(EventModel_V001 event) {
     return event instanceof FragmentModel_V001 fragment ? pending.areaOf(fragment).box.y : run.baseline.of(event);
   }
 
-  /** Writes the y of every follower which has one, and of the first one, which the layout would otherwise let flow along
-   * with the new message; the others flow along with the first. */
+  /** Writes the y of the start of each run of followers, which the layout would otherwise let flow along with what stays,
+   * and, once there is a shift, of every follower which has a y; the others flow along. Nothing is written for a follower
+   * which has a y while nothing has to move: its y says where it is. */
   private void moveFollowers(double shift) {
     for (EventModel_V001 follower : followers) {
-      if (follower.y != null || follower == followers.get(0)) {
+      boolean isWritten = follower.y != null ? shift > 0 : startsOfRuns.contains(follower);
+      if (isWritten) {
         run.place(follower, before.get(follower) + shift);
       }
     }
   }
 
-  /** @return how much the first follower stands lower than the y written for it: the layout has put it further down to keep
-   * its text clear of the arrow of the new message */
-  private double neededForFirst(SequenceDiagramLayout layout, double shift) {
-    EventModel_V001 first = followers.get(0);
-    double now = first instanceof FragmentModel_V001 fragment ? layout.areaOf(fragment).box.y
-      : new EventPlaces(layout).of(first);
-    return now - (before.get(first) + shift);
+  /** @return how much the most displaced follower stands lower than the y written for it: the layout has put it further
+   * down to keep its text clear of an arrow above it */
+  private double neededForFollowers(SequenceDiagramLayout layout, double shift) {
+    EventPlaces places = new EventPlaces(layout);
+    double needed = 0;
+    for (EventModel_V001 follower : followers) {
+      double now = follower instanceof FragmentModel_V001 fragment ? layout.areaOf(fragment).box.y
+        : places.of(follower);
+      needed = Math.max(needed, now - (before.get(follower) + shift));
+    }
+    return needed;
   }
 
-  /** @return how much further down the bars below a new bar have to stand to keep a gap to it */
+  /** @return how much further down the bars of the followers have to stand to keep a gap to a bar above them, which is new
+   * or has grown because its messages moved */
   private double neededForBars(SequenceDiagramLayout layout) {
     double needed = 0;
-    for (ActivationArea added : layout.activationAreas) {
-      if (run.baselineBar(added.activation) != null) {
-        continue;
-      }
-      for (ActivationArea below : layout.activationAreas) {
-        Rectangle2D.Double belowBefore = run.baselineBar(below.activation);
-        if (belowBefore != null && below.activation.lifelineId.equals(added.activation.lifelineId)
-            && belowBefore.getY() >= added.bar.getY() - PushRun.ROUNDING) {
-          needed = Math.max(needed, added.bar.getMaxY() + ActivationArea.NESTING_GAP - below.bar.getY());
-        }
+    for (ActivationArea above : layout.activationAreas) {
+      if (!belongsToFollowers(above.activation) && !run.hasNewEnd(above.activation)) {
+        needed = Math.max(needed, neededBelow(layout, above));
       }
     }
     return needed;
+  }
+
+  private double neededBelow(SequenceDiagramLayout layout, ActivationArea above) {
+    Rectangle2D.Double aboveBefore = run.baselineBar(above.activation);
+    double bottomBefore = aboveBefore != null ? aboveBefore.getMaxY() : above.bar.getY();
+    if (above.bar.getMaxY() <= bottomBefore + PushRun.ROUNDING) {
+      return 0;
+    }
+    double needed = 0;
+    for (ActivationArea below : layout.activationAreas) {
+      Rectangle2D.Double belowBefore = run.baselineBar(below.activation);
+      if (belowBefore != null && belongsToFollowers(below.activation)
+          && below.activation.lifelineId.equals(above.activation.lifelineId)
+          && belowBefore.getY() >= bottomBefore - PushRun.ROUNDING) {
+        needed = Math.max(needed, above.bar.getMaxY() + ActivationArea.NESTING_GAP - below.bar.getY());
+      }
+    }
+    return needed;
+  }
+
+  private boolean belongsToFollowers(ActivationModel_V001 activation) {
+    return followerIds.contains(activation.fromId);
   }
 }
