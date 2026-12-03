@@ -141,6 +141,12 @@ public class SequenceDiagramParser_V001 {
                 model.coveredLifelineIds.add(lifeline.getText());
             }
         }
+        if (ctx.leftSpec() != null) {
+            model.leftReach = reach(ctx.leftSpec().NUMBER().getSymbol(), "left");
+        }
+        if (ctx.rightSpec() != null) {
+            model.rightReach = reach(ctx.rightSpec().NUMBER().getSymbol(), "right");
+        }
         for (OperandContext operand : ctx.operand()) {
             model.operands.add(buildOperand(operand));
         }
@@ -166,6 +172,15 @@ public class SequenceDiagramParser_V001 {
             model.events.add(buildEvent(event));
         }
         return model;
+    }
+
+    private Integer reach(Token number, String side) throws SequenceDiagramParseException {
+        int reach = Integer.parseInt(number.getText());
+        if (reach < 0) {
+            throw mistake(number, "The distance " + side + "=" + reach + " of a fragment can't be negative: it says how far"
+                + " the " + side + " side of the box stands " + side + " of the covered lifeline.");
+        }
+        return reach;
     }
 
     private SequenceDiagramParseException mistake(Token token, String message) {

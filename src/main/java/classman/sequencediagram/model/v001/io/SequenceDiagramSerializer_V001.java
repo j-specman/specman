@@ -102,6 +102,12 @@ public class SequenceDiagramSerializer_V001 {
         if (!fragment.coveredLifelineIds.isEmpty()) {
             out.append(" covers ").append(String.join(" ", fragment.coveredLifelineIds));
         }
+        if (fragment.leftReach != null) {
+            out.append(" left=").append(fragment.leftReach);
+        }
+        if (fragment.rightReach != null) {
+            out.append(" right=").append(fragment.rightReach);
+        }
         out.append(" {\n");
         for (OperandModel_V001 operand : fragment.operands) {
             appendOperand(out, operand, indent + INDENT);

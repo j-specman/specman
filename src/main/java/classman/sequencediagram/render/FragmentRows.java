@@ -1,0 +1,161 @@
+package classman.sequencediagram.render;
+
+import classman.common.render.BoxGeometry;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
+
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.List;
+import java.util.Map;
+
+import static classman.sequencediagram.render.SequenceDiagramStyle.FRAGMENT_INSET;
+
+/**
+ * The rows of the fragments while the layout walks the time line. It is told where a fragment and its operands open and
+ * close and hands back where the next row starts: an operand starts with a header row for its guard, ends below its
+ * last event, and the next operand starts there. The box of a fragment is known when it closes, because it has to
+ * enclose what is inside.
+ */
+final class FragmentRows {
+    private final FragmentLayouter layouter;
+    private final Map<String, Double> centers;
+    private final Deque<OpenFragment> open = new ArrayDeque<>();
+    private final List<FragmentArea> areas = new ArrayList<>();
+    private Rectangle2D.Double covered;
+
+    /** @param centers the x of the middle of each lifeline by its ID */
+    FragmentRows(FragmentLayouter layouter, Map<String, Double> centers) {
+        this.layouter = layouter;
+        this.centers = centers;
+    }
+
+    /** Opens a fragment. Its top is the row it would start at, or the y it asks for if that is lower: the order of the time
+     * is never changed by a y.
+     * @return the y where its first operand starts */
+    double open(FragmentModel_V001 fragment, double top) {
+        double fragmentTop = fragment.y == null ? top : Math.max(top, fragment.y);
+        open.push(new OpenFragment(fragment, open.size(), fragmentTop, areas.size()));
+        areas.add(null);
+        return fragmentTop;
+    }
+
+    /** @return the y where the events of the operand start, below its header row */
+    double openOperand(double top) {
+        open.peek().operandTops.add(top);
+        return top + layouter.headerRowHeight();
+    }
+
+    /** Tells the innermost open fragment that something it has to enclose was laid out there. */
+    void contain(Rectangle2D.Double bounds) {
+        if (!open.isEmpty()) {
+            open.peek().contain(bounds);
+        }
+    }
+
+    /** @param top the row after the last event of the operand, or the first row of an operand without events
+     * @return where the operand ends, which is where the next one starts */
+    double closeOperand(OperandModel_V001 operand, double top) {
+        OpenFragment frame = open.peek();
+        double operandTop = frame.operandTops.get(frame.operandTops.size() - 1);
+        double bottom = Math.max(top, operandTop + layouter.minOperandHeight());
+        if (operand.height != null) {
+            bottom = Math.max(bottom, operandTop + operand.height);
+        }
+        frame.operandBottoms.add(bottom);
+        return bottom;
+    }
+
+    /** @return where the box ends, which is where its last operand ends
+     * @throws IllegalArgumentException if the fragment covers a lifeline which the diagram doesn't have, or spans none */
+    double closeFragment() {
+        OpenFragment frame = open.pop();
+        double bottom = frame.operandBottoms.get(frame.operandBottoms.size() - 1);
+        Rectangle2D.Double box = boxOf(frame, bottom);
+        areas.set(frame.slot, layouter.area(frame.fragment, frame.depth, box, frame.operandTops, frame.operandBottoms));
+        covered = BoxGeometry.union(covered, box);
+        contain(box);
+        return bottom;
+    }
+
+    /** @return the areas of the closed fragments, an outer one before the ones inside of it */
+    List<FragmentArea> areas() {
+        return areas;
+    }
+
+    /** @return what all boxes together cover, null if there is no fragment */
+    Rectangle2D.Double covered() {
+        return covered;
+    }
+
+    /** The box reaches from the leftmost to the rightmost covered lifeline, further where the events inside or the boxes
+     * of the fragments inside reach out, and the inset beyond that on each side. The user may push a side further out, up
+     * to an inset before the next lifeline which isn't covered, but never in. */
+    private Rectangle2D.Double boxOf(OpenFragment frame, double bottom) {
+        double leftCenter = Double.POSITIVE_INFINITY;
+        double rightCenter = Double.NEGATIVE_INFINITY;
+        for (String lifelineId : coveredIds(frame.fragment)) {
+            double center = centerOf(lifelineId);
+            leftCenter = Math.min(leftCenter, center);
+            rightCenter = Math.max(rightCenter, center);
+        }
+        double left = leftCenter;
+        double right = rightCenter;
+        Rectangle2D.Double contained = frame.contained();
+        if (contained != null) {
+            left = Math.min(left, contained.getMinX());
+            right = Math.max(right, contained.getMaxX());
+        }
+        if (left > right) {
+            throw new IllegalArgumentException("A fragment covers no lifeline and has nothing inside which tells where it"
+                + " stands: the diagram has no lifeline at all");
+        }
+        double width = Math.max(right - left + 2 * FRAGMENT_INSET, layouter.pentagonWidth(frame.fragment));
+        double boxLeft = pushedLeft(frame.fragment, leftCenter, left - FRAGMENT_INSET);
+        double boxRight = pushedRight(frame.fragment, rightCenter, left - FRAGMENT_INSET + width);
+        return new Rectangle2D.Double(boxLeft, frame.top, boxRight - boxLeft, bottom - frame.top);
+    }
+
+    /** @param computed the left side without the wish of the user, which is as far in as the side may go */
+    private double pushedLeft(FragmentModel_V001 fragment, double leftCenter, double computed) {
+        if (fragment.leftReach == null) {
+            return computed;
+        }
+        double wanted = leftCenter - fragment.leftReach;
+        double nextCenter = centers.values().stream().filter(center -> center < leftCenter)
+            .mapToDouble(Double::doubleValue).max().orElse(Double.NEGATIVE_INFINITY);
+        return Math.min(computed, Math.max(wanted, nextCenter + FRAGMENT_INSET));
+    }
+
+    /** @param computed the right side without the wish of the user, which is as far in as the side may go */
+    private double pushedRight(FragmentModel_V001 fragment, double rightCenter, double computed) {
+        if (fragment.rightReach == null) {
+            return computed;
+        }
+        double wanted = rightCenter + fragment.rightReach;
+        double nextCenter = centers.values().stream().filter(center -> center > rightCenter)
+            .mapToDouble(Double::doubleValue).min().orElse(Double.POSITIVE_INFINITY);
+        return Math.max(computed, Math.min(wanted, nextCenter - FRAGMENT_INSET));
+    }
+
+    /** The lifelines it names, else the ones its events touch, else all of them. */
+    private Collection<String> coveredIds(FragmentModel_V001 fragment) {
+        if (!fragment.coveredLifelineIds.isEmpty()) {
+            return fragment.coveredLifelineIds;
+        }
+        Collection<String> inside = fragment.lifelineIdsInside();
+        return inside.isEmpty() ? centers.keySet() : inside;
+    }
+
+    private double centerOf(String lifelineId) {
+        Double center = centers.get(lifelineId);
+        if (center == null) {
+            throw new IllegalArgumentException("The diagram has no lifeline with the ID " + lifelineId
+                + ", a fragment refers to it");
+        }
+        return center;
+    }
+}

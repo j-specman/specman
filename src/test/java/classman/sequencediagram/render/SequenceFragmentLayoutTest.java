@@ -1,31 +1,421 @@
 package classman.sequencediagram.render;
 
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.DiagramStyle;
 import classman.common.render.FixedTextMeasurer;
+import classman.common.render.SceneLine;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
 
+import java.awt.geom.Rectangle2D;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** What the layout does with the events inside of fragments, until the boxes of the fragments are drawn. */
+/** The boxes of fragments: what they enclose, how their operands stack, where the guards stand. */
 class SequenceFragmentLayoutTest {
+  private static final String LIFELINES = "lifeline A (11111111)\nlifeline B (22222222)\nlifeline C (33333333)\n";
+  private static final double DELTA = 0.001;
+
   private final SequenceDiagramParser_V001 parser = new SequenceDiagramParser_V001();
-  private final SequenceDiagramLayouter layouter = new SequenceDiagramLayouter(new FixedTextMeasurer());
+  private final FixedTextMeasurer measurer = new FixedTextMeasurer();
+  private final SequenceDiagramLayouter layouter = new SequenceDiagramLayouter(measurer);
+
+  private SequenceDiagramLayout laidOut(String elements) throws SequenceDiagramParseException {
+    return layouter.laidOut(parser.parse("sequencediagram {\n" + LIFELINES + elements + "\n}"));
+  }
+
+  private static double centerOf(SequenceDiagramLayout layout, int lifelineIndex) {
+    return layout.lifelineAreas.get(lifelineIndex).head.getCenterX();
+  }
+
+  private static List<SceneText> texts(SequenceDiagramLayout layout) {
+    return layout.scene.elements.stream().filter(SceneText.class::isInstance).map(SceneText.class::cast).toList();
+  }
+
+  private static boolean hasText(SequenceDiagramLayout layout, String text) {
+    return texts(layout).stream().anyMatch(each -> each.text.equals(text));
+  }
 
   /** A message inside of an operand is laid out in the time of the source, like one outside of a fragment. */
   @Test
   void eventsInsideOfFragmentsTakeTheirRows() throws Exception {
-    SequenceDiagramLayout layout = layouter.laidOut(parser.parse("sequencediagram {\n"
-        + "lifeline A (11111111)\nlifeline B (22222222)\n"
-        + "message 11111111 -> 22222222 \"one\"\n"
+    SequenceDiagramLayout layout = laidOut("message 11111111 -> 22222222 \"one\"\n"
         + "fragment alt { operand \"g\" { message 22222222 -> 11111111 \"two\" }\n"
-        + "  operand { message 11111111 -> 22222222 \"three\" fragment opt { operand { destroy 22222222 } } } }\n"
-        + "}"));
+        + "  operand { message 11111111 -> 22222222 \"three\" fragment opt { operand { destroy 22222222 } } } }\n");
 
     assertEquals(3, layout.messageAreas.size());
     assertTrue(layout.messageAreas.get(0).arrowY < layout.messageAreas.get(1).arrowY);
     assertTrue(layout.messageAreas.get(1).arrowY < layout.messageAreas.get(2).arrowY);
     assertEquals(1, layout.destroyAreas.size());
     assertTrue(layout.messageAreas.get(2).arrowY < layout.destroyAreas.get(0).y);
+  }
+
+  /** The box encloses the arrows of its operands to the left, to the right, above and below. */
+  @Test
+  void boxEnclosesItsArrows() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { message 11111111 -> 22222222 \"one\" }\n"
+        + " operand { message 22222222 -> 11111111 \"two\" } }");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    for (MessageArea message : layout.messageAreas) {
+      assertTrue(box.x < Math.min(message.fromX, message.toX));
+      assertTrue(box.getMaxX() > Math.max(message.fromX, message.toX));
+      assertTrue(box.y < message.arrowY);
+      assertTrue(box.getMaxY() > message.arrivalY);
+    }
+  }
+
+  /** The box spans the lifelines which covers names, also one which no event touches. */
+  @Test
+  void boxSpansNamedLifelines() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt covers 11111111 33333333 { operand { message 11111111 -> 22222222 } }");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    assertTrue(box.x < centerOf(layout, 0));
+    assertTrue(box.getMaxX() > centerOf(layout, 2));
+  }
+
+  /** A lifeline between the named ones is inside of the box. */
+  @Test
+  void boxIncludesLifelineBetween() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt covers 11111111 33333333 { operand { } }");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    assertTrue(box.x < centerOf(layout, 1) && centerOf(layout, 1) < box.getMaxX());
+  }
+
+  /** Without covers the box spans the lifelines which its messages touch and no others. */
+  @Test
+  void boxSpansLifelinesOfItsMessages() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { message 22222222 -> 33333333 } }");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    assertTrue(box.x > centerOf(layout, 0));
+    assertTrue(box.x < centerOf(layout, 1));
+    assertTrue(box.getMaxX() > centerOf(layout, 2));
+  }
+
+  /** A fragment which covers nothing and holds nothing spans all lifelines. */
+  @Test
+  void emptyFragmentSpansAllLifelines() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { } }");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    assertTrue(box.x < centerOf(layout, 0));
+    assertTrue(box.getMaxX() > centerOf(layout, 2));
+  }
+
+  /** A lifeline which covers names but the diagram doesn't have is reported. */
+  @Test
+  void unknownCoveredLifeline() {
+    IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
+        () -> laidOut("fragment alt covers 99999999 { operand { } }"));
+    assertTrue(error.getMessage().contains("99999999"), error.getMessage());
+  }
+
+  /** The box of an inner fragment stands inside of the one of the outer fragment, with a margin on both sides. */
+  @Test
+  void nestedBoxIsInset() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { fragment opt { operand {\n"
+        + "message 11111111 -> 22222222 \"one\" } } } }");
+
+    Rectangle2D.Double outer = layout.fragmentAreas.get(0).box;
+    Rectangle2D.Double inner = layout.fragmentAreas.get(1).box;
+    assertEquals(0, layout.fragmentAreas.get(0).depth);
+    assertEquals(1, layout.fragmentAreas.get(1).depth);
+    assertTrue(inner.x - outer.x >= SequenceDiagramStyle.FRAGMENT_INSET - DELTA);
+    assertTrue(outer.getMaxX() - inner.getMaxX() >= SequenceDiagramStyle.FRAGMENT_INSET - DELTA);
+    assertTrue(inner.y > outer.y);
+    assertTrue(inner.getMaxY() < outer.getMaxY());
+  }
+
+  /** The second operand starts where the first ends, with a dashed line at that y across the box. */
+  @Test
+  void operandsStackWithSeparator() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { message 11111111 -> 22222222 \"one\" }\n"
+        + " operand { message 22222222 -> 11111111 \"two\" } }");
+
+    FragmentArea area = layout.fragmentAreas.get(0);
+    OperandArea first = area.operands.get(0);
+    OperandArea second = area.operands.get(1);
+    assertEquals(first.box.getMaxY(), second.box.y, DELTA);
+    assertEquals(area.box.getMaxY(), second.box.getMaxY(), DELTA);
+    assertTrue(layout.scene.elements.stream().filter(SceneLine.class::isInstance).map(SceneLine.class::cast)
+        .anyMatch(line -> line.dashed && Math.abs(line.y1 - second.box.y) < DELTA && line.y1 == line.y2
+            && Math.abs(line.x1 - area.box.x) < DELTA && Math.abs(line.x2 - area.box.getMaxX()) < DELTA));
+    assertTrue(layout.messageAreas.get(0).arrowY < second.box.y);
+    assertTrue(layout.messageAreas.get(1).arrowY > second.box.y);
+  }
+
+  /** The guard is drawn in square brackets, an operand without one has no text. */
+  @Test
+  void guardInBrackets() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand \"ok\" { } operand { } }");
+
+    assertTrue(hasText(layout, "[ok]"));
+    assertEquals(1, texts(layout).stream().filter(each -> each.text.startsWith("[")).count());
+    assertNotNull(layout.fragmentAreas.get(0).operands.get(0).guardArea);
+    assertEquals(null, layout.fragmentAreas.get(0).operands.get(1).guardArea);
+  }
+
+  /** The pentagon shows the operator and its text. */
+  @Test
+  void pentagonShowsOperator() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment loop \"1, *\" { operand { } }\nfragment opt { operand { } }");
+
+    assertTrue(hasText(layout, "loop 1, *"));
+    assertTrue(hasText(layout, "opt"));
+    FragmentArea area = layout.fragmentAreas.get(0);
+    assertEquals(area.box.x, area.pentagon.x, DELTA);
+    assertEquals(area.box.y, area.pentagon.y, DELTA);
+    assertEquals(measurer.width("loop 1, *", false) + 2 * DiagramStyle.PADDING_X, area.pentagon.width, DELTA);
+  }
+
+  /** The guard of the first operand stands right of the pentagon, the one of the second at the left margin. */
+  @Test
+  void guardsStandInTheCorner() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand \"a\" { } operand \"b\" { } }");
+
+    FragmentArea area = layout.fragmentAreas.get(0);
+    assertEquals(area.pentagon.getMaxX() + DiagramStyle.PADDING_X, area.operands.get(0).guardArea.x, DELTA);
+    assertEquals(area.box.x + DiagramStyle.PADDING_X, area.operands.get(1).guardArea.x, DELTA);
+    assertEquals(area.operands.get(1).box.y + DiagramStyle.PADDING_Y, area.operands.get(1).guardArea.y, DELTA);
+  }
+
+  /** A guard which the user has moved stands at the percent of the operand box. */
+  @Test
+  void movedGuard() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand \"a\" at(50%, 50%) { } }");
+
+    OperandArea operand = layout.fragmentAreas.get(0).operands.get(0);
+    assertEquals(operand.box.x + operand.box.width / 2, operand.guardArea.x, DELTA);
+    assertEquals(operand.box.y + operand.box.height / 2, operand.guardArea.y, DELTA);
+  }
+
+  /** A guard which would stick out at the right is moved left into the box, but not left of the pentagon in the
+   * first operand. */
+  @Test
+  void guardStaysInTheBox() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand \"a long guard text\" at(100%, 0%) { } }\n"
+        + "fragment alt covers 11111111 { operand \"x\" at(0%, 0%) { } }");
+
+    OperandArea moved = layout.fragmentAreas.get(0).operands.get(0);
+    assertTrue(moved.guardArea.getMaxX() <= layout.fragmentAreas.get(0).box.getMaxX() - DiagramStyle.PADDING_X + DELTA);
+    FragmentArea other = layout.fragmentAreas.get(1);
+    assertEquals(other.pentagon.getMaxX() + DiagramStyle.PADDING_X, other.operands.get(0).guardArea.x, DELTA);
+  }
+
+  /** An empty operand is as high as its header and the least height of a bar. */
+  @Test
+  void emptyOperandHasLeastHeight() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { } }");
+
+    double header = measurer.lineHeight() + 2 * DiagramStyle.PADDING_Y;
+    assertEquals(header + SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT, layout.fragmentAreas.get(0).box.height, DELTA);
+  }
+
+  /** The y of a fragment is honored below the row it would start at and ignored above it. */
+  @Test
+  void fragmentAtItsY() throws Exception {
+    String message = "message 11111111 -> 22222222 \"one\"\n";
+    double natural = laidOut(message + "fragment alt { operand { } }").fragmentAreas.get(0).box.y;
+
+    assertEquals(natural + 100, laidOut(message + "fragment y=" + (int) (natural + 100) + " alt { operand { } }")
+        .fragmentAreas.get(0).box.y, DELTA);
+    assertEquals(natural, laidOut(message + "fragment y=0 alt { operand { } }").fragmentAreas.get(0).box.y, DELTA);
+  }
+
+  /** The height of an operand is honored if it is larger than its content needs, else the content decides. */
+  @Test
+  void operandHeight() throws Exception {
+    String content = "message 11111111 -> 22222222 \"one\"";
+    double needed = laidOut("fragment alt { operand { " + content + " } }").fragmentAreas.get(0).operands.get(0).box.height;
+
+    assertEquals(needed + 100, laidOut("fragment alt { operand height=" + (int) (needed + 100) + " { " + content + " } }")
+        .fragmentAreas.get(0).operands.get(0).box.height, DELTA);
+    assertEquals(needed, laidOut("fragment alt { operand height=1 { " + content + " } }")
+        .fragmentAreas.get(0).operands.get(0).box.height, DELTA);
+  }
+
+  /** What follows a fragment is below its box, and the lifelines go on below it. */
+  @Test
+  void followersAndLifelinesBelowTheBox() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { message 11111111 -> 22222222 \"one\" } }\n"
+        + "message 22222222 -> 33333333 \"after\"");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    assertTrue(layout.messageAreas.get(1).arrowY > box.getMaxY());
+    assertTrue(layout.lifelineAreas.get(0).lineBottom > box.getMaxY());
+    assertTrue(layout.scene.height >= box.getMaxY());
+  }
+
+  /** A fragment at the end of the diagram still has its lifeline lines below it. */
+  @Test
+  void lifelinesEndBelowLastFragment() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { } }");
+
+    assertTrue(layout.lifelineAreas.get(1).lineBottom > layout.fragmentAreas.get(0).box.getMaxY());
+  }
+
+  /** A note without a place stands in the column right of the box. */
+  @Test
+  void noteDoesNotOverlapBox() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt covers 11111111 33333333 { operand { } }\nnote \"free\"");
+
+    assertFalse(layout.noteAreas.get(0).frame.intersects(layout.fragmentAreas.get(0).box));
+  }
+
+  /** An added fragment gets the thick frame of its change set around the box, below the box. */
+  @Test
+  void addedFragmentHasFrame() throws Exception {
+    long plain = frames(laidOut("fragment alt { operand { } }"));
+    SequenceDiagramLayout marked = laidOut("fragment change(added, yellow) alt { operand { } }");
+
+    assertEquals(plain + 1, frames(marked));
+  }
+
+  private static long frames(SequenceDiagramLayout layout) {
+    return layout.scene.elements.stream().filter(SceneRectangle.class::isInstance).map(SceneRectangle.class::cast)
+        .filter(rectangle -> rectangle.strokeWidth == DiagramStyle.FRAME_STROKE_WIDTH).count();
+  }
+
+  /** A removed fragment is veiled and its texts are struck through. */
+  @Test
+  void removedFragmentIsVeiled() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment change(removed, yellow) alt { operand \"g\" { } }");
+
+    List<AbstractSceneElement> elements = layout.scene.elements;
+    assertTrue(elements.stream().filter(SceneRectangle.class::isInstance).map(SceneRectangle.class::cast)
+        .anyMatch(rectangle -> DiagramStyle.VEILED_STROKE.equals(rectangle.stroke)));
+    assertTrue(texts(layout).stream().anyMatch(each -> each.text.equals("[g]")
+        && DiagramStyle.VEILED_TEXT.equals(each.fill)));
+  }
+
+  /** The box is drawn after the bars and the arrows, so that nothing covers its lines. */
+  @Test
+  void boxIsDrawnOnTop() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand {\n"
+        + "message (aaaaaaa1) 11111111 -> 22222222 \"call\"\nreturn (aaaaaaa2) 22222222 -> 11111111 \"back\" } }\n"
+        + "activation 22222222 from aaaaaaa1 to aaaaaaa2");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    Rectangle2D.Double bar = layout.activationAreas.get(0).bar;
+    List<AbstractSceneElement> elements = layout.scene.elements;
+    int boxIndex = indexOfRectangle(elements, box);
+    assertTrue(boxIndex > indexOfRectangle(elements, bar));
+    assertTrue(boxIndex > elements.indexOf(texts(layout).stream().filter(each -> each.text.equals("call")).findFirst()
+        .orElseThrow()));
+  }
+
+  private static final String SPANNING = "fragment alt covers 11111111 33333333";
+
+  /** A larger left distance puts the left side exactly that far left of the middle of the leftmost lifeline. */
+  @Test
+  void leftSideFurtherOut() throws Exception {
+    SequenceDiagramLayout plain = laidOut(SPANNING + " { operand { message 11111111 -> 22222222 } }");
+    SequenceDiagramLayout pushed = laidOut(SPANNING + " left=100 { operand { message 11111111 -> 22222222 } }");
+
+    assertTrue(plain.fragmentAreas.get(0).box.x > centerOf(plain, 0) - 100);
+    assertEquals(centerOf(pushed, 0) - 100, pushed.fragmentAreas.get(0).box.x, DELTA);
+    assertEquals(plain.fragmentAreas.get(0).box.getMaxX(), pushed.fragmentAreas.get(0).box.getMaxX(), DELTA);
+  }
+
+  /** A larger right distance puts the right side exactly that far right of the middle of the rightmost lifeline. */
+  @Test
+  void rightSideFurtherOut() throws Exception {
+    SequenceDiagramLayout plain = laidOut(SPANNING + " { operand { message 11111111 -> 22222222 } }");
+    SequenceDiagramLayout pushed = laidOut(SPANNING + " right=100 { operand { message 11111111 -> 22222222 } }");
+
+    assertTrue(plain.fragmentAreas.get(0).box.getMaxX() < centerOf(plain, 2) + 100);
+    assertEquals(centerOf(pushed, 2) + 100, pushed.fragmentAreas.get(0).box.getMaxX(), DELTA);
+    assertEquals(plain.fragmentAreas.get(0).box.x, pushed.fragmentAreas.get(0).box.x, DELTA);
+  }
+
+  /** A distance which is smaller than what the box needs anyway changes nothing. */
+  @Test
+  void smallDistanceChangesNothing() throws Exception {
+    SequenceDiagramLayout plain = laidOut(SPANNING + " { operand { message 11111111 -> 33333333 } }");
+    SequenceDiagramLayout small = laidOut(SPANNING + " left=1 right=1 { operand { message 11111111 -> 33333333 } }");
+
+    assertEquals(plain.fragmentAreas.get(0).box, small.fragmentAreas.get(0).box);
+  }
+
+  /** A side stops an inset before the next lifeline which the fragment doesn't cover. */
+  @Test
+  void sidesStopAtTheNeighbors() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt covers 22222222 left=5000 right=5000 { operand { } }");
+
+    Rectangle2D.Double box = layout.fragmentAreas.get(0).box;
+    assertEquals(centerOf(layout, 0) + SequenceDiagramStyle.FRAGMENT_INSET, box.x, DELTA);
+    assertEquals(centerOf(layout, 2) - SequenceDiagramStyle.FRAGMENT_INSET, box.getMaxX(), DELTA);
+  }
+
+  /** A side never stands inside of the events, also when the neighbor is closer than they are. */
+  @Test
+  void sidesNeverCutTheContent() throws Exception {
+    SequenceDiagramLayout plain = laidOut("fragment alt covers 22222222 { operand { message 22222222 -> 22222222 \"loop\" } }");
+    SequenceDiagramLayout pushed = laidOut(
+        "fragment alt covers 22222222 left=0 right=0 { operand { message 22222222 -> 22222222 \"loop\" } }");
+
+    assertEquals(plain.fragmentAreas.get(0).box, pushed.fragmentAreas.get(0).box);
+  }
+
+  /** The distances are relative to the lifelines, so the box follows them when they move. */
+  @Test
+  void sidesFollowTheLifelines() throws Exception {
+    SequenceDiagramLayout near = spanningTwo(300);
+    SequenceDiagramLayout far = spanningTwo(400);
+
+    assertEquals(near.fragmentAreas.get(0).box.x, far.fragmentAreas.get(0).box.x, DELTA);
+    assertEquals(near.fragmentAreas.get(0).box.getMaxX() + 100, far.fragmentAreas.get(0).box.getMaxX(), DELTA);
+  }
+
+  private SequenceDiagramLayout spanningTwo(int secondX) throws SequenceDiagramParseException {
+    return layouter.laidOut(parser.parse("sequencediagram { lifeline A (11111111) at(40)\n"
+        + "lifeline B (22222222) at(" + secondX + ")\n"
+        + "fragment alt covers 11111111 22222222 left=50 right=50 { operand { } } }"));
+  }
+
+  /** Pushed far enough left, the box leaves the pentagon beside the leftmost lifeline instead of on it. */
+  @Test
+  void pentagonBesideTheLifeline() throws Exception {
+    SequenceDiagramLayout plain = laidOut(SPANNING + " { operand { message 11111111 -> 22222222 } }");
+    assertTrue(plain.fragmentAreas.get(0).pentagon.getMaxX() > centerOf(plain, 0));
+    int reach = (int) Math.ceil(plain.fragmentAreas.get(0).pentagon.width + SequenceDiagramStyle.FRAGMENT_INSET);
+
+    SequenceDiagramLayout pushed = laidOut(SPANNING + " left=" + reach + " { operand { message 11111111 -> 22222222 } }");
+
+    assertTrue(pushed.fragmentAreas.get(0).pentagon.getMaxX() < centerOf(pushed, 0));
+  }
+
+  /** The outer box still encloses an inner one which was pushed out, with the inset. */
+  @Test
+  void outerBoxFollowsPushedInnerBox() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment alt { operand { fragment opt covers 11111111 33333333"
+        + " left=80 right=80 { operand { message 11111111 -> 22222222 } } } }");
+
+    Rectangle2D.Double outer = layout.fragmentAreas.get(0).box;
+    Rectangle2D.Double inner = layout.fragmentAreas.get(1).box;
+    assertEquals(centerOf(layout, 0) - 80, inner.x, DELTA);
+    assertTrue(inner.x - outer.x >= SequenceDiagramStyle.FRAGMENT_INSET - DELTA);
+    assertTrue(outer.getMaxX() - inner.getMaxX() >= SequenceDiagramStyle.FRAGMENT_INSET - DELTA);
+  }
+
+  private static int indexOfRectangle(List<AbstractSceneElement> elements, Rectangle2D.Double area) {
+    for (int i = 0; i < elements.size(); i++) {
+      if (elements.get(i) instanceof SceneRectangle rectangle && rectangle.x == area.x && rectangle.y == area.y
+          && rectangle.width == area.width && rectangle.height == area.height) {
+        return i;
+      }
+    }
+    throw new AssertionError("no rectangle at " + area);
   }
 }

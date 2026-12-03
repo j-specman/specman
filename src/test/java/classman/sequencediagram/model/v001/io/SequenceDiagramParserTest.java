@@ -615,6 +615,42 @@ class SequenceDiagramParserTest {
       () -> parser.parse("sequencediagram { fragment alt { operand { note \"x\" } } }"));
   }
 
+  /** The pushed sides stand behind covers, or behind the text without covers, left before right. */
+  @Test
+  void fragmentReaches() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n" + FRAGMENT_LIFELINES
+      + "fragment alt \"t\" covers 11111111 22222222 left=60 right=20 { operand { } }\n"
+      + "fragment opt covers 11111111 right=15 { operand { } }\n"
+      + "fragment loop left=5 { operand { } }\n"
+      + "fragment par { operand { } }\n}");
+
+    assertEquals(60, diagram.fragments().get(0).leftReach);
+    assertEquals(20, diagram.fragments().get(0).rightReach);
+    assertNull(diagram.fragments().get(1).leftReach);
+    assertEquals(15, diagram.fragments().get(1).rightReach);
+    assertEquals(5, diagram.fragments().get(2).leftReach);
+    assertNull(diagram.fragments().get(2).rightReach);
+    assertNull(diagram.fragments().get(3).leftReach);
+    assertEquals(List.of("11111111", "22222222"), diagram.fragments().get(0).coveredLifelineIds);
+  }
+
+  /** A distance can't be negative, needs its number and stands in the order left, right. */
+  @Test
+  void fragmentReachMistakes() {
+    SequenceDiagramParseException negative = assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram {\n fragment alt left=-5 { operand { } }\n}"));
+    assertTrue(negative.getMessage().startsWith("line 2:"), negative.getMessage());
+    assertTrue(negative.getMessage().contains("can't be negative"), negative.getMessage());
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt right=-1 { operand { } } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt right=5 left=5 { operand { } } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt left { operand { } } }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt left=5 covers 11111111 { operand { } } }"));
+  }
+
   /** The guard place is two percents and needs a guard; a height needs its number. */
   @Test
   void operandMistakes() {

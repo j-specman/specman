@@ -37,6 +37,15 @@ class SequenceFragmentModelTest {
         "ddddddd1", "bbbbbbb1"), model.usedIds());
   }
 
+  /** The lifelines inside are the ends of the messages and the destroys, also in nested fragments, each once. */
+  @Test
+  void lifelineIdsInside() throws Exception {
+    SequenceDiagramModel_V001 model = parser.parse(NESTED);
+
+    assertEquals(List.of("11111111", "22222222"), List.copyOf(model.fragments().get(0).lifelineIdsInside()));
+    assertEquals(List.of("22222222"), List.copyOf(model.fragments().get(1).lifelineIdsInside()));
+  }
+
   /** The timeline holds the messages and destroys only, the fragments are the structure around them. */
   @Test
   void timelineWithoutFragments() throws Exception {

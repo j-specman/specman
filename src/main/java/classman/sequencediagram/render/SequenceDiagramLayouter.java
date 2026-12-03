@@ -44,6 +44,7 @@ public class SequenceDiagramLayouter {
     private final DestroyLayouter destroyLayouter;
     private final MessageLayouter messageLayouter;
     private final ActivationLayouter activationLayouter;
+    private final FragmentLayouter fragmentLayouter;
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
     private final LifelinePlacer placer = new LifelinePlacer();
@@ -67,6 +68,7 @@ public class SequenceDiagramLayouter {
         this.destroyLayouter = new DestroyLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
         this.activationLayouter = new ActivationLayouter(palette);
+        this.fragmentLayouter = new FragmentLayouter(fontMeasurer, TextFont.DEFAULT, palette);
         this.notePlacer = new NotePlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
     }
@@ -114,7 +116,24 @@ public class SequenceDiagramLayouter {
         Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
         double lowestY = headsBottom;
-        for (EventModel_V001 element : model.timeline()) {
+        FragmentRows fragmentRows = new FragmentRows(fragmentLayouter, centers);
+        for (TimelineStep step : TimelineStep.of(model)) {
+            switch (step.kind) {
+                case FRAGMENT_OPEN -> top = fragmentRows.open(step.fragment, top);
+                case OPERAND_OPEN -> top = fragmentRows.openOperand(top);
+                case OPERAND_CLOSE -> top = fragmentRows.closeOperand(step.operand, top);
+                case FRAGMENT_CLOSE -> {
+                    double fragmentBottom = fragmentRows.closeFragment();
+                    lowestY = Math.max(lowestY, fragmentBottom);
+                    top = fragmentBottom + MESSAGE_GAP;
+                }
+                default -> {
+                }
+            }
+            if (step.kind != TimelineStepKind.EVENT) {
+                continue;
+            }
+            EventModel_V001 element = step.event;
             if (element instanceof DestroyModel_V001 destroy) {
                 double y = messageLayouter.arrowY(top, 0, destroy.y);
                 double x = centerOf(destroy.lifelineId, centers);
@@ -124,8 +143,10 @@ public class SequenceDiagramLayouter {
                 List<SceneLine> cross = new ArrayList<>();
                 messageElements.addAll(destroyLayouter.layout(destroy, x, y, cross));
                 destroyAreas.add(new DestroyArea(destroy, x, y, cross));
-                covered = BoxGeometry.union(covered, new Rectangle2D.Double(x - END_CROSS_HALF, y - END_CROSS_HALF,
-                    2 * END_CROSS_HALF, 2 * END_CROSS_HALF));
+                Rectangle2D.Double crossBounds = new Rectangle2D.Double(x - END_CROSS_HALF, y - END_CROSS_HALF,
+                    2 * END_CROSS_HALF, 2 * END_CROSS_HALF);
+                covered = BoxGeometry.union(covered, crossBounds);
+                fragmentRows.contain(crossBounds);
                 lowestY = y;
                 top = y + MESSAGE_GAP;
                 continue;
@@ -168,6 +189,7 @@ public class SequenceDiagramLayouter {
             messageAreas.add(new MessageArea(message, layout.textArea, layout.path, layout.line, layout.marks));
             messageElements.addAll(layout.elements);
             covered = BoxGeometry.union(covered, layout.bounds);
+            fragmentRows.contain(layout.bounds);
             lowestY = Math.max(layout.arrivalY(), messageBottom);
             top = lowestY + MESSAGE_GAP;
         }
@@ -179,6 +201,7 @@ public class SequenceDiagramLayouter {
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
+        covered = BoxGeometry.union(covered, fragmentRows.covered());
         List<ActivationArea> lowestFirst = activationAreas.stream().sorted(Comparator.comparingInt(area -> area.level)).toList();
         for (ActivationArea activationArea : lowestFirst) {
             elements.addAll(activationLayouter.layout(activationArea));
@@ -188,6 +211,9 @@ public class SequenceDiagramLayouter {
             elements.addAll(head.getValue().placedAt(lefts.get(head.getKey()), headTops.getOrDefault(head.getKey(), 0.0)));
         }
         elements.addAll(messageElements);
+        for (FragmentArea fragmentArea : fragmentRows.areas()) {
+            elements.addAll(fragmentLayouter.layout(fragmentArea));
+        }
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
             messageAreas);
@@ -196,13 +222,14 @@ public class SequenceDiagramLayouter {
         covered = BoxGeometry.union(notes.covered, anchorLines.covered);
         if (covered == null) {
             return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(),
-                List.of(), destroyAreas, activationAreas);
+                List.of(), destroyAreas, activationAreas, List.of());
         }
         if (!heads.isEmpty()) {
             covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         }
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
-            lifelineAreas, messageAreas, notes.areas, anchorLines.areas, destroyAreas, activationAreas);
+            lifelineAreas, messageAreas, notes.areas, anchorLines.areas, destroyAreas, activationAreas,
+            fragmentRows.areas());
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, LifelineHeadLayout> heads,

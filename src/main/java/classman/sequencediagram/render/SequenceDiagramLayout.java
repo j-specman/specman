@@ -5,6 +5,7 @@ import classman.common.render.AttachTarget;
 import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
@@ -29,10 +30,13 @@ public class SequenceDiagramLayout {
     public final List<DestroyArea> destroyAreas;
     /** The activations in the order of the source. */
     public final List<ActivationArea> activationAreas;
+    /** The fragments in the order of the source, an outer one before the ones inside of it. */
+    public final List<FragmentArea> fragmentAreas;
 
     public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas,
                                  List<NoteArea> noteAreas, List<AnchorLineArea> anchorLineAreas,
-                                 List<DestroyArea> destroyAreas, List<ActivationArea> activationAreas) {
+                                 List<DestroyArea> destroyAreas, List<ActivationArea> activationAreas,
+                                 List<FragmentArea> fragmentAreas) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
         this.messageAreas = List.copyOf(messageAreas);
@@ -40,6 +44,17 @@ public class SequenceDiagramLayout {
         this.anchorLineAreas = List.copyOf(anchorLineAreas);
         this.destroyAreas = List.copyOf(destroyAreas);
         this.activationAreas = List.copyOf(activationAreas);
+        this.fragmentAreas = List.copyOf(fragmentAreas);
+    }
+
+    /** @return where the fragment is, null if it is not a fragment of this layout */
+    public FragmentArea areaOf(FragmentModel_V001 fragment) {
+        for (FragmentArea area : fragmentAreas) {
+            if (area.fragment == fragment) {
+                return area;
+            }
+        }
+        return null;
     }
 
     /** @return where the activation is, null if it is not an activation of this layout */

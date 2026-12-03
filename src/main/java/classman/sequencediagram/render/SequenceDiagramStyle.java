@@ -75,6 +75,12 @@ final class SequenceDiagramStyle {
      * out of the head each, don't overlap. */
     static final double MIN_HEAD_DISTANCE = 2 * FRAME_REACH;
 
+    /** How far the box of a fragment reaches out on each side beyond what it encloses: far enough to clear the bars of
+     * the lifelines, and the box of a fragment inside of it stands this far inside. */
+    static final double FRAGMENT_INSET = 2 * ACTIVATION_WIDTH;
+    /** The slanted corner at the bottom right of the pentagon which shows the operator of a fragment. */
+    static final double PENTAGON_SLANT = ARROW_HALF_WIDTH;
+
     private SequenceDiagramStyle() {
     }
 }

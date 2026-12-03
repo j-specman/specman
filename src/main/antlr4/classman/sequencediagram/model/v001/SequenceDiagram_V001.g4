@@ -120,13 +120,26 @@ grammar SequenceDiagram_V001;
 //     on purpose. A fragment has at least one operand, which are drawn one below the other. The operator and its text
 //     stand in the pentagon at the top left corner, the guard of an operand in square brackets (the brackets belong to the
 //     drawing, the model stores the text between them). covers names the lifelines the box spans, which stays so when
-//     they move: the box follows them. A message must stand wholly inside or outside one operand and a message into a
-//     nested fragment is not allowed; the layout keeps these rules (not built yet, the layout lays out the events of the
-//     operands as if the fragments weren't there). y=N is the y of the top of the box, height=N the height of an operand
+//     they move: the box follows them. Without covers the box spans the lifelines which the events inside touch, a
+//     fragment with neither spans all lifelines; lifelines between the named ones stand inside of the box, and so does
+//     everything which reaches out (self loops, lost and found dots, texts of messages, fragments inside), plus a margin
+//     on each side, which is why a fragment inside of another one stands inset in it. A message must stand wholly inside
+//     or outside one operand and a message into a nested fragment is not allowed (the layout doesn't check this yet).
+//     The box starts at its y, if it is not above the row below the event before, and each operand has a header row for
+//     its guard (the first one also for the pentagon) and ends below its last event, but at least as high as a bar, or as
+//     height=N says if that is more; the next operand starts there, behind a dashed line. y=N is the y of the top of
+//     the box, height=N the height of an operand
 //     box; the layout fills in what they don't give. at(10%, 20%) puts the guard: the percent of the width and of the
-//     height of the operand box from its top left corner; a guard which doesn't fit the box is moved left. Fragments and
+//     height of the operand box from its top left corner; a guard which doesn't fit the box is moved left, but not
+//     left of the pentagon in the first operand. Fragments and
 //     operands have an ID and a change mark like a message, the guard a text change mark, was(...), like a message text;
-//     moving a guard, changing a width or a height is no change which a change set tracks.
+//     moving a guard, changing a width or a height is no change which a change set tracks. left=N and right=N behind covers
+//     push the left and the right side of the box out: N is the distance in pixels from the middle of the leftmost
+//     (rightmost) covered lifeline to the side, so that the box still follows its lifelines when they move. A side
+//     never stands inside of what the box has to enclose (events, fragments inside), so a smaller N than that changes
+//     nothing, a larger one widens the box up to a margin before the next lifeline which the fragment doesn't cover.
+//     This lets the user push the box left so that the pentagon stands beside the leftmost lifeline instead of on it.
+//     Moving a side is no change which a change set tracks either.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
@@ -291,9 +304,19 @@ destroy
 // reserved. The text behind it is shown with it (for loop the repeat counts). covers names the lifelines the box spans
 // by their IDs, bare like the ones of a message; without it the layout derives them from the events inside. y=N is
 // the y of the top of the box, as for a message; without it the box starts directly below the event before. The box
-// ends where its last operand ends.
+// ends where its last operand ends. left=N and right=N push a side of the box out, N pixels from the middle of the
+// leftmost (rightmost) covered lifeline, see the rules above; they follow covers, or the text if covers is missing.
 combinedFragment
-    : FRAGMENT ELEMENT_ID? changeMark? ySpec? operator=NAME fragmentText=QUOTED_STRING? coversSpec? LBRACE operand+ RBRACE
+    : FRAGMENT ELEMENT_ID? changeMark? ySpec? operator=NAME fragmentText=QUOTED_STRING? coversSpec? leftSpec? rightSpec?
+      LBRACE operand+ RBRACE
+    ;
+
+leftSpec
+    : LEFT EQUALS NUMBER
+    ;
+
+rightSpec
+    : RIGHT EQUALS NUMBER
     ;
 
 coversSpec

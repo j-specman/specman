@@ -358,6 +358,22 @@ class SequenceDiagramRoundTripTest {
     assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
   }
 
+  /** The pushed sides are written behind covers, left before right, only where they are set, and read again. */
+  @Test
+  void fragmentReachesKept() throws Exception {
+    String source = "sequencediagram { lifeline A (11111111)\n lifeline B (22222222)\n"
+      + "fragment (fffffff1) y=200 alt \"t\" covers 11111111 22222222 left=60 right=20 { operand { } }\n"
+      + "fragment opt right=15 { operand { } }\n fragment par left=4 { operand { } }\n}";
+    String written = roundTrip(source);
+
+    assertTrue(written.contains("    fragment (fffffff1) y=200 alt \"t\" covers 11111111 22222222 left=60 right=20 {\n"),
+      written);
+    assertTrue(written.contains("    fragment opt right=15 {\n"), written);
+    assertTrue(written.contains("    fragment par left=4 {\n"), written);
+    assertEquals(written, roundTrip(written));
+    assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
+  }
+
   /** The words fragment, operand, covers and height are keywords: quoted as lifeline names, free as types and operators. */
   @Test
   void fragmentWordsAsNames() throws Exception {

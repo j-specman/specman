@@ -1,7 +1,9 @@
 package classman.sequencediagram.model.v001;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Model of a combined fragment: a box around events of some lifelines, divided into operands. The box is derived from
@@ -15,10 +17,46 @@ public class FragmentModel_V001 extends EventModel_V001 {
     /** The IDs of the lifelines the box spans, in the order of the source. Empty if the source doesn't name them: the
      * layout derives them from the events inside. */
     public final List<String> coveredLifelineIds = new ArrayList<>();
+    /** How far the left side of the box stands left of the middle of the leftmost covered lifeline, in pixels. Null if the
+     * layout decides. The layout never lets the side stand inside of what the box has to enclose. Moving a side is no
+     * change which a change set tracks. */
+    public Integer leftReach;
+    /** How far the right side of the box stands right of the middle of the rightmost covered lifeline, see
+     * {@link #leftReach}. */
+    public Integer rightReach;
     /** At least one, from top to bottom. */
     public final List<OperandModel_V001> operands = new ArrayList<>();
 
     public FragmentModel_V001(FragmentOperator_V001 operator) {
         this.operator = operator;
+    }
+
+    /** @return the IDs of the lifelines which the events inside touch, nested fragments included, in the order of the
+     * source: the ends of the messages (not the dots of a lost or found one), the lifelines of destroys, and the ones a
+     * nested fragment names itself */
+    public Set<String> lifelineIdsInside() {
+        Set<String> ids = new LinkedHashSet<>();
+        for (OperandModel_V001 operand : operands) {
+            for (EventModel_V001 event : operand.events) {
+                addLifelineIds(event, ids);
+            }
+        }
+        return ids;
+    }
+
+    private static void addLifelineIds(EventModel_V001 event, Set<String> ids) {
+        if (event instanceof MessageModel_V001 message) {
+            if (message.fromId != null) {
+                ids.add(message.fromId);
+            }
+            if (message.toId != null) {
+                ids.add(message.toId);
+            }
+        } else if (event instanceof DestroyModel_V001 destroy) {
+            ids.add(destroy.lifelineId);
+        } else if (event instanceof FragmentModel_V001 inner) {
+            ids.addAll(inner.coveredLifelineIds);
+            ids.addAll(inner.lifelineIdsInside());
+        }
     }
 }
