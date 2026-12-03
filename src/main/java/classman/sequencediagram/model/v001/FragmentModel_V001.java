@@ -3,6 +3,7 @@ package classman.sequencediagram.model.v001;
 import classman.common.model.v001.AbstractElementModel_V001;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +32,13 @@ public class FragmentModel_V001 extends EventModel_V001 {
 
     public FragmentModel_V001(FragmentOperator_V001 operator) {
         this.operator = operator;
+    }
+
+    /** @return true if the fragment spans lifelines, and all of them are among the given ones: the covered ones, or the
+     * ones the events inside touch if the source doesn't name any. A fragment can't stay without a lifeline. */
+    public boolean spansOnly(Collection<String> lifelineIds) {
+        Collection<String> spanned = coveredLifelineIds.isEmpty() ? lifelineIdsInside() : coveredLifelineIds;
+        return !spanned.isEmpty() && lifelineIds.containsAll(spanned);
     }
 
     /** @return everything inside of the fragment: each operand followed by its contents, depth first */

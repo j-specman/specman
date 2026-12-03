@@ -10,13 +10,14 @@ import classman.common.render.SceneLine;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
-import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.rules.RuleViolation_V001;
+import classman.sequencediagram.model.v001.rules.SequenceRuleChecker_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -48,6 +49,7 @@ public class SequenceDiagramLayouter {
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
     private final LifelinePlacer placer = new LifelinePlacer();
+    private final SequenceRuleChecker_V001 ruleChecker = new SequenceRuleChecker_V001();
 
     /** Lays out diagrams whose change marks all get the color for unknown change sets. */
     public SequenceDiagramLayouter(TextMeasurer measurer) {
@@ -86,12 +88,19 @@ public class SequenceDiagramLayouter {
      * stands on another lifeline than that end of the message, or at an end which has no activation, or an
      * anchor line starts at an ID which no note has or leads to an ID which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
-        checkBarReferences(model);
+        checkIntegrity(model);
         SequenceDiagramLayout withoutBars = laidOut(model, List.of());
         if (withoutBars.activationAreas.isEmpty()) {
             return withoutBars;
         }
         return laidOut(model, withoutBars.activationAreas);
+    }
+
+    private void checkIntegrity(SequenceDiagramModel_V001 model) {
+        List<RuleViolation_V001> violations = ruleChecker.checkIntegrity(model);
+        if (!violations.isEmpty()) {
+            throw new IllegalArgumentException(violations.get(0).message);
+        }
     }
 
     /** @param bars the bars of the activations, where the arrows which touch them end. The rows don't depend on where
@@ -110,8 +119,6 @@ public class SequenceDiagramLayouter {
         List<MessageArea> messageAreas = new ArrayList<>();
         List<DestroyArea> destroyAreas = new ArrayList<>();
         Map<LifelineModel_V001, Double> headTops = new LinkedHashMap<>();
-        Set<String> started = new HashSet<>();
-        Set<String> ended = new HashSet<>();
         Map<LifelineModel_V001, Double> endYs = new LinkedHashMap<>();
         Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
@@ -137,8 +144,6 @@ public class SequenceDiagramLayouter {
             if (element instanceof DestroyModel_V001 destroy) {
                 double y = messageLayouter.arrowY(top, 0, destroy.y);
                 double x = centerOf(destroy.lifelineId, centers);
-                checkOrder(destroy.lifelineId, started, ended);
-                ended.add(destroy.lifelineId);
                 endYs.put(model.lifelineWithId(destroy.lifelineId), y);
                 List<SceneLine> cross = new ArrayList<>();
                 messageElements.addAll(destroyLayouter.layout(destroy, x, y, cross));
@@ -154,8 +159,6 @@ public class SequenceDiagramLayouter {
             if (!(element instanceof MessageModel_V001 message)) {
                 continue;
             }
-            checkSelfKind(message);
-            checkOrder(message, started, ended);
             double fromX = endX(message, message.fromId, centers);
             double toX = message.kind == MessageKind_V001.CREATE ? constructionEndX(message, centers, heads, model)
                 : endX(message, message.toId, centers);
@@ -269,71 +272,6 @@ public class SequenceDiagramLayouter {
         }
         String otherId = message.isFound() ? message.toId : message.fromId;
         return centerOf(otherId, centers) + OPEN_END_DISTANCE;
-    }
-
-    private void checkSelfKind(MessageModel_V001 message) {
-        if (message.isSelf() && !message.kind.canBeSelfMessage()) {
-            throw new IllegalArgumentException("A " + message.kind.keyword + " from the lifeline " + message.fromId
-                + " to itself isn't possible, only a message or an async can leave a lifeline and come back to it");
-        }
-    }
-
-    /** An end of a message which names its activation: the activation must exist and stand on the lifeline of that end.
-     * A lost or found end and the end of a create or a delete have no activation. */
-    private void checkBarReferences(SequenceDiagramModel_V001 model) {
-        for (MessageModel_V001 message : model.messages()) {
-            checkBarReference(model, message, message.fromActivationId, message.fromId, true);
-            checkBarReference(model, message, message.toActivationId, message.toId, !message.kind.endsAtMiddleOfLifeline());
-        }
-    }
-
-    private void checkBarReference(SequenceDiagramModel_V001 model, MessageModel_V001 message, String barId,
-                                   String lifelineId, boolean canHaveBar) {
-        if (barId == null) {
-            return;
-        }
-        if (lifelineId == null || !canHaveBar) {
-            throw new IllegalArgumentException("A " + message.kind.keyword + " names the activation " + barId
-                + " at an end which has no activation: the dot of a lost or found message, or the end of a create or a delete");
-        }
-        for (ActivationModel_V001 activation : model.activations()) {
-            if (barId.equals(activation.id)) {
-                if (!lifelineId.equals(activation.lifelineId)) {
-                    throw new IllegalArgumentException("The activation " + barId + " stands on the lifeline "
-                        + activation.lifelineId + ", but a " + message.kind.keyword + " names it at its end on the lifeline "
-                        + lifelineId);
-                }
-                return;
-            }
-        }
-        throw new IllegalArgumentException("The diagram has no activation with the ID " + barId
-            + ", a message refers to it");
-    }
-
-    /** A create must be the first message which touches its lifeline, which also rules out a second create. A delete
-     * must be the last, so no message may touch a lifeline which a delete has destroyed. */
-    private void checkOrder(MessageModel_V001 message, Set<String> started, Set<String> ended) {
-        if (message.kind == MessageKind_V001.CREATE && started.contains(message.toId)) {
-            throw new IllegalArgumentException("The lifeline " + message.toId
-                + " is constructed by a create, but an earlier message touches it");
-        }
-        for (String lifelineId : new String[] {message.fromId, message.toId}) {
-            if (lifelineId != null) {
-                checkOrder(lifelineId, started, ended);
-            }
-        }
-        if (message.kind == MessageKind_V001.DELETE) {
-            ended.add(message.toId);
-        }
-    }
-
-    /** A lifeline can't be touched after it has ended. */
-    private void checkOrder(String lifelineId, Set<String> started, Set<String> ended) {
-        if (ended.contains(lifelineId)) {
-            throw new IllegalArgumentException("The lifeline " + lifelineId
-                + " is destroyed by a delete or destroy, but a later event touches it");
-        }
-        started.add(lifelineId);
     }
 
     /** The x where a create ends: the side of the head of the lifeline which faces the lifeline it starts at. */

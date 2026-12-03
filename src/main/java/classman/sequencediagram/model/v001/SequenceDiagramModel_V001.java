@@ -5,6 +5,7 @@ import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,6 +28,28 @@ public class SequenceDiagramModel_V001 {
 
     public List<LifelineModel_V001> lifelines() {
         return elementsOfType(LifelineModel_V001.class);
+    }
+
+    /** The lifelines from left to right, as the layout places them without knowing the widths of the heads: a lifeline with a
+     * position stands there, one without stands right of the one before it in the source. */
+    public List<LifelineModel_V001> lifelinesLeftToRight() {
+        List<LifelineModel_V001> lifelines = lifelines();
+        List<Double> places = new ArrayList<>();
+        double previous = 0;
+        for (LifelineModel_V001 lifeline : lifelines) {
+            previous = lifeline.x != null ? lifeline.x : previous + 1;
+            places.add(previous);
+        }
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < lifelines.size(); i++) {
+            order.add(i);
+        }
+        order.sort(Comparator.comparingDouble(places::get));
+        List<LifelineModel_V001> ordered = new ArrayList<>();
+        for (int index : order) {
+            ordered.add(lifelines.get(index));
+        }
+        return ordered;
     }
 
     /** @return the lifeline with the ID, null if there is none */

@@ -155,6 +155,28 @@ class SequenceFragmentChangeTest {
     assertTrue(model.messages().isEmpty());
   }
 
+  /** A fragment which spans only the lifeline which goes goes with it, one which spans others too stays, emptied. */
+  @Test
+  void fragmentOfOnlyTheLifelineGoes() throws SequenceDiagramParseException {
+    String source = """
+        sequencediagram {
+            lifeline A (aaaaaaaa)
+            lifeline B (bbbbbbbb) change(added, blue)
+            fragment (fffffff1) alt covers bbbbbbbb { operand { } }
+            fragment (fffffff2) opt covers aaaaaaaa bbbbbbbb { operand { } }
+            fragment (fffffff3) loop { operand { message (11111111) aaaaaaaa -> bbbbbbbb } }
+        }
+        """;
+    SequenceDiagramModel_V001 rejected = new SequenceDiagramParser_V001().parse(source);
+    SequenceDiagramModel_V001 deleted = new SequenceDiagramParser_V001().parse(source);
+
+    resolver.reject(rejected, "blue");
+    deleter.delete(deleted, deleted.lifelineWithId("bbbbbbbb"));
+
+    assertEquals(List.of("fffffff2", "fffffff3"), rejected.fragments().stream().map(f -> f.id).toList());
+    assertEquals(List.of("fffffff2", "fffffff3"), deleted.fragments().stream().map(f -> f.id).toList());
+  }
+
   /** A guard is a text with a backup: accepting keeps the new one, rejecting brings the old one back. */
   @Test
   void guardChange() throws SequenceDiagramParseException {

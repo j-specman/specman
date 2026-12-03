@@ -72,6 +72,12 @@ public class SequenceElementDeleter_V001
                     going.add(destroy);
                 }
             }
+            for (FragmentModel_V001 fragment : model.fragments()) {
+                if (fragment.spansOnly(List.of(lifeline.id))) {
+                    going.add(fragment);
+                    going.addAll(fragment.contents());
+                }
+            }
         }
         List<String> goingIds = going.stream().map(goingElement -> goingElement.id).filter(Objects::nonNull).toList();
         for (ActivationModel_V001 activation : model.activations()) {

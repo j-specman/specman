@@ -14,8 +14,9 @@ import java.util.Set;
 
 /**
  * Finds the elements of one change set resolution which go away, also inside of fragments: the ones whose mark says so,
- * the messages and destroys which can't stay without their lifeline, and everything inside of a fragment or operand which
- * goes. A fragment whose operands all go goes with them: it can't stay without an operand.
+ * the messages and destroys which can't stay without their lifeline, the fragments which span only lifelines which go,
+ * and everything inside of a fragment or operand which goes. A fragment whose operands all go goes with them: it can't
+ * stay without an operand.
  */
 final class SequenceVanishingElements_V001 {
     private final String changeSet;
@@ -38,7 +39,8 @@ final class SequenceVanishingElements_V001 {
 
     private void collect(List<? extends AbstractElementModel_V001> level, boolean parentGoes) {
         for (AbstractElementModel_V001 element : level) {
-            boolean goes = parentGoes || resolution.removesElement(element.change, changeSet) || hangsOnLifeline(element);
+            boolean goes = parentGoes || resolution.removesElement(element.change, changeSet) || hangsOnLifeline(element)
+                || element instanceof FragmentModel_V001 fragment && fragment.spansOnly(vanishingLifelineIds);
             if (goes) {
                 vanishing.add(element);
             }
