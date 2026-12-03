@@ -115,7 +115,7 @@ class SequenceActivationCreationTest {
     + "  activation (eeeeee01) 11111111 from aaaaaaa1 to aaaaaaa1\n"
     + "  activation (eeeeee02) 22222222 from aaaaaaa1 to aaaaaaa1\n}";
 
-  private static ActivationModel_V001 barOf(SequenceDiagramModel_V001 model, String lifelineId, String fromId) {
+  private static ActivationModel_V001 activationOf(SequenceDiagramModel_V001 model, String lifelineId, String fromId) {
     return model.activations().stream()
       .filter(activation -> activation.lifelineId.equals(lifelineId) && activation.fromId.equals(fromId))
       .findFirst().orElseThrow();
@@ -134,8 +134,8 @@ class SequenceActivationCreationTest {
     String call = model.messages().get(0).id;
     String answer = model.messages().get(1).id;
     assertEquals(2, model.activations().size());
-    assertEquals(answer, barOf(model, "11111111", call).toId);
-    assertEquals(answer, barOf(model, "22222222", call).toId);
+    assertEquals(answer, activationOf(model, "11111111", call).toId);
+    assertEquals(answer, activationOf(model, "22222222", call).toId);
   }
 
   /** Calls and returns nest like brackets: each return reaches down the bars of the call it answers. */
@@ -152,10 +152,10 @@ class SequenceActivationCreationTest {
     SequenceDiagramModel_V001 model = parse(editing.source());
     String first = model.messages().get(0).id;
     String second = model.messages().get(1).id;
-    assertEquals(model.messages().get(2).id, barOf(model, "33333333", second).toId);
-    assertEquals(model.messages().get(2).id, barOf(model, "22222222", second).toId);
-    assertEquals(model.messages().get(3).id, barOf(model, "22222222", first).toId);
-    assertEquals(model.messages().get(3).id, barOf(model, "11111111", first).toId);
+    assertEquals(model.messages().get(2).id, activationOf(model, "33333333", second).toId);
+    assertEquals(model.messages().get(2).id, activationOf(model, "22222222", second).toId);
+    assertEquals(model.messages().get(3).id, activationOf(model, "22222222", first).toId);
+    assertEquals(model.messages().get(3).id, activationOf(model, "11111111", first).toId);
     assertEquals(4, model.activations().size());
   }
 
@@ -170,7 +170,7 @@ class SequenceActivationCreationTest {
 
     SequenceDiagramModel_V001 model = parse(editing.source());
     assertEquals(4, model.activations().size());
-    assertEquals(model.messages().get(0).id, barOf(model, "22222222", model.messages().get(0).id).toId);
+    assertEquals(model.messages().get(0).id, activationOf(model, "22222222", model.messages().get(0).id).toId);
   }
 
   /** While changes are tracked, the bars of an older call stay as they are, as rejecting the return would delete them
@@ -184,7 +184,7 @@ class SequenceActivationCreationTest {
     draw(editing, MessageKind_V001.RETURN, ON_B, ON_A, "ok");
 
     SequenceDiagramModel_V001 model = parse(editing.source());
-    assertEquals("aaaaaaa1", barOf(model, "22222222", "aaaaaaa1").toId);
+    assertEquals("aaaaaaa1", activationOf(model, "22222222", "aaaaaaa1").toId);
     assertEquals(4, model.activations().size());
   }
 
@@ -200,7 +200,7 @@ class SequenceActivationCreationTest {
 
     SequenceDiagramModel_V001 model = parse(editing.source());
     assertEquals(2, model.activations().size());
-    assertEquals(model.messages().get(1).id, barOf(model, "22222222", model.messages().get(0).id).toId);
+    assertEquals(model.messages().get(1).id, activationOf(model, "22222222", model.messages().get(0).id).toId);
   }
 
   /** A message which is cancelled leaves no bars behind. */

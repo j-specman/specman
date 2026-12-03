@@ -427,6 +427,59 @@ class SequenceDiagramParserTest {
     assertEquals(0, diagram.activations().get(1).extension);
   }
 
+  /** The y of a message or a destroy stands behind its ID and change mark, and is null where it is missing. */
+  @Test
+  void eventPlace() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  message (aaaaaaa1) change(added, yellow) y=120 11111111 -> lost \"far\"\n  message 11111111 -> lost\n"
+      + "  destroy (dddddd01) y=300 11111111\n  destroy 11111111 }");
+
+    assertEquals(120, diagram.messages().get(0).y);
+    assertNull(diagram.messages().get(1).y);
+    assertEquals(300, diagram.destroys().get(0).y);
+    assertNull(diagram.destroys().get(1).y);
+  }
+
+  /** A y needs its number, and stands before the lifelines of a message. */
+  @Test
+  void eventPlaceMistakes() {
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111) message y=x 11111111 -> lost }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111) message 11111111 -> lost y=10 }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111) destroy y 11111111 }"));
+  }
+
+  /** A message end names its bar with leaves(...) and arrives(...), behind the text and its place. */
+  @Test
+  void activationOfAMessageEnd() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + "  message 11111111 -> lost \"far\" at(70%, -14) leaves(eeeeee01)\n"
+      + "  message 11111111 -> 11111111 arrives(eeeeee02)\n  message 11111111 -> 11111111 leaves(eeeeee03) arrives(eeeeee04)\n"
+      + "  message 11111111 -> 11111111 }");
+
+    assertEquals("eeeeee01", diagram.messages().get(0).fromActivationId);
+    assertNull(diagram.messages().get(0).toActivationId);
+    assertNull(diagram.messages().get(1).fromActivationId);
+    assertEquals("eeeeee02", diagram.messages().get(1).toActivationId);
+    assertEquals("eeeeee03", diagram.messages().get(2).fromActivationId);
+    assertEquals("eeeeee04", diagram.messages().get(2).toActivationId);
+    assertNull(diagram.messages().get(3).fromActivationId);
+    assertNull(diagram.messages().get(3).toActivationId);
+  }
+
+  /** The bar needs an ID in parentheses, and arrives can't come before leaves. */
+  @Test
+  void activationOfAMessageEndMistakes() {
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111) message 11111111 -> lost leaves(abc) }"));
+    assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { lifeline A (11111111) message 11111111 -> lost leaves eeeeee01 }"));
+    assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { lifeline A (11111111) "
+      + "message 11111111 -> 11111111 arrives(eeeeee01) leaves(eeeeee02) }"));
+  }
+
   /** An extension needs an end message to extend from, and a number. */
   @Test
   void activationExtensionMistakes() {

@@ -125,7 +125,14 @@ public class SequenceDiagramSerializer_V001 {
         out.append(INDENT).append("destroy");
         appendId(out, destroy.id);
         appendChange(out, destroy.change);
+        appendY(out, destroy.y);
         out.append(' ').append(destroy.lifelineId).append('\n');
+    }
+
+    private void appendY(StringBuilder out, Integer y) {
+        if (y != null) {
+            out.append(" y=").append(y);
+        }
     }
 
     private void appendActivation(StringBuilder out, ActivationModel_V001 activation) {
@@ -147,6 +154,7 @@ public class SequenceDiagramSerializer_V001 {
         out.append(INDENT).append(message.kind.keyword);
         appendId(out, message.id);
         appendChange(out, message.change);
+        appendY(out, message.y);
         out.append(' ');
         appendEnd(out, message.fromId, "found", message.isFound() ? message.openEndX : null);
         out.append(" -> ");
@@ -155,6 +163,12 @@ public class SequenceDiagramSerializer_V001 {
             out.append(' ').append(quoted(message.text == null ? "" : message.text));
             appendTextChange(out, message.textChange);
             appendLabelPlace(out, message.textPlace);
+        }
+        if (message.fromActivationId != null) {
+            out.append(" leaves(").append(message.fromActivationId).append(')');
+        }
+        if (message.toActivationId != null) {
+            out.append(" arrives(").append(message.toActivationId).append(')');
         }
         out.append('\n');
     }

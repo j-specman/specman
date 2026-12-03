@@ -62,6 +62,45 @@ class SequenceDiagramRoundTripTest {
     assertTrue(written.contains("  create 11111111 -> 22222222 \"new\"\n"), written);
   }
 
+  /** The y of a message and of a destroy is written behind the ID and the change mark, and read again. */
+  @Test
+  void eventPlaceKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111)\n lifeline B (22222222)\n"
+      + " message (aaaaaaa1) change(added, yellow) y=120 11111111 -> 22222222 \"call\"\n"
+      + " destroy (dddddd01) y=300 22222222 }");
+
+    assertTrue(written.contains("  message (aaaaaaa1) change(added, yellow) y=120 11111111 -> 22222222 \"call\"\n"), written);
+    assertTrue(written.contains("  destroy (dddddd01) y=300 22222222\n"), written);
+  }
+
+  /** A lifeline can be named y: the name is quoted, a type of that name isn't. */
+  @Test
+  void yAsName() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"y\" : y }");
+
+    assertTrue(written.contains("    lifeline \"y\" : y\n"), written);
+  }
+
+  /** The bars which the ends of a message hang at are written behind the text and its place, and read again. */
+  @Test
+  void activationOfAMessageEndKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111)\n lifeline B (22222222)\n"
+      + " message (aaaaaaa1) 11111111 -> 22222222 \"call\" at(70%, -14) leaves(eeeeee01) arrives(eeeeee02)\n"
+      + " message 22222222 -> lost arrives(eeeeee02) }");
+
+    assertTrue(written.contains("  message (aaaaaaa1) 11111111 -> 22222222 \"call\" at(70%, -14) leaves(eeeeee01) arrives(eeeeee02)\n"),
+      written);
+    assertTrue(written.contains("  message 22222222 -> lost arrives(eeeeee02)\n"), written);
+  }
+
+  /** A lifeline can be named leaves or arrives: the name is quoted. */
+  @Test
+  void leavesAndArrivesAsNames() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline \"leaves\" : arrives }");
+
+    assertTrue(written.contains("    lifeline \"leaves\" : arrives\n"), written);
+  }
+
   /** The width is written behind the position and before the type, and read again. */
   @Test
   void lifelineWidthKept() throws Exception {

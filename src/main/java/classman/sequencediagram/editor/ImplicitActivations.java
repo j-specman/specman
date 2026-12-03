@@ -69,8 +69,7 @@ final class ImplicitActivations {
         double y = layout.areaOf(message).arrowY;
         List<ActivationModel_V001> activations = new ArrayList<>();
         addIfUncovered(activations, message, message.fromId, y, layout, barred);
-        boolean endsAtMiddleOfLifeline = message.kind == MessageKind_V001.CREATE || message.kind == MessageKind_V001.DELETE;
-        if (!endsAtMiddleOfLifeline) {
+        if (!message.kind.endsAtMiddleOfLifeline()) {
             addIfUncovered(activations, message, message.toId, y, layout, barred);
         }
         return activations;

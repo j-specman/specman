@@ -1336,8 +1336,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private void publish() {
    taggedValueEditing.discardPending();
    pendingStereotype.discard();
-   String newSource = serializer.serialize(model);
    layout = host.renderer().laidOut(model);
-   report(newSource);
+   ActivationAssignments.complete(layout, this::ensureId);
+   report(serializer.serialize(model));
  }
 }

@@ -205,6 +205,51 @@ class SequenceActivationLayoutTest {
     assertEquals(inner.bar.getMaxX(), layout.messageAreas.get(2).fromX, 0.001);
   }
 
+  /** An end which names its bar meets that one, also where a bar of a higher level lies on the row: the arrow hangs at
+   * the outer bar of a nested pair and reaches it across the inner one. */
+  @Test
+  void namedActivationOverridesTheInnermost() throws Exception {
+    String nested = TWO_LIFELINES
+        + "message (aaaaaaa1) 11111111 -> 22222222\nmessage (aaaaaaa2) 11111111 -> 22222222\n"
+        + "message 11111111 -> 22222222 %s\n"
+        + "return (aaaaaaa3) 22222222 -> 11111111\nreturn (aaaaaaa4) 22222222 -> 11111111\n"
+        + "activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa4\n"
+        + "activation (eeeeee02) 22222222 from aaaaaaa2 to aaaaaaa3";
+
+    SequenceDiagramLayout derived = laidOut(nested.formatted(""));
+    SequenceDiagramLayout named = laidOut(nested.formatted("arrives(eeeeee01)"));
+
+    assertEquals(derived.activationAreas.get(1).bar.x, derived.messageAreas.get(2).toX, 0.001);
+    assertEquals(named.activationAreas.get(0).bar.x, named.messageAreas.get(2).toX, 0.001);
+  }
+
+  /** The start of an arrow can name its bar too. */
+  @Test
+  void namedActivationAtTheStart() throws Exception {
+    SequenceDiagramLayout layout = laidOut(TWO_LIFELINES
+        + "message (aaaaaaa1) 11111111 -> 22222222\nmessage (aaaaaaa2) 11111111 -> 22222222\n"
+        + "message 22222222 -> 11111111 leaves(eeeeee01)\n"
+        + "return (aaaaaaa3) 22222222 -> 11111111\nreturn (aaaaaaa4) 22222222 -> 11111111\n"
+        + "activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa4\n"
+        + "activation (eeeeee02) 22222222 from aaaaaaa2 to aaaaaaa3");
+
+    assertEquals(layout.activationAreas.get(0).bar.x, layout.messageAreas.get(2).fromX, 0.001);
+  }
+
+  /** A named bar must exist and stand on the lifeline of that end, and a lost or found end and the end of a create or a
+   * delete have no bar to name. */
+  @Test
+  void namedActivationWhichDoesntFit() {
+    String bars = TWO_LIFELINES + CALL_AND_RETURN + "activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa2\n";
+
+    assertThrows(IllegalArgumentException.class, () -> laidOut(bars + "message 22222222 -> 11111111 arrives(eeeeee09)"));
+    assertThrows(IllegalArgumentException.class, () -> laidOut(bars + "message 11111111 -> 22222222 leaves(eeeeee01)"));
+    assertThrows(IllegalArgumentException.class, () -> laidOut(bars + "message 22222222 -> lost arrives(eeeeee01)"));
+    assertThrows(IllegalArgumentException.class, () -> laidOut(TWO_LIFELINES + "lifeline C (33333333)\n"
+        + "message (aaaaaaa1) 11111111 -> 22222222\nactivation (eeeeee01) 33333333 from aaaaaaa1\n"
+        + "create 11111111 -> 33333333 arrives(eeeeee01)"));
+  }
+
   /** The references of an activation must lead to a lifeline and to messages, and the end can't come before the start. */
   @Test
   void referencesWhichDontFit() {

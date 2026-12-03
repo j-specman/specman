@@ -81,6 +81,20 @@ final class MessageLayouter {
         return top + Math.max(1, lineCount) * measurer.lineHeight() + TEXT_ARROW_GAP;
     }
 
+    /** @param wantedY the y which the event asks for, null if it asks for none
+     * @return the wanted y, but not above the row directly below top: the order of the events is the time, and a place
+     * above that row would swap them. Without a wanted y the row directly below top. */
+    double arrowY(double top, int lineCount, Integer wantedY) {
+        double nextRow = arrowY(top, lineCount);
+        return wantedY == null ? nextRow : Math.max(wantedY, nextRow);
+    }
+
+    /** @return where the text of the message starts, so that its arrow stands at the y which the message asks for */
+    double rowTop(MessageModel_V001 message, double top) {
+        int lineCount = linesOf(message).size();
+        return top + arrowY(top, lineCount, message.y) - arrowY(top, lineCount);
+    }
+
     private boolean isDashed(MessageKind_V001 kind) {
         return kind == MessageKind_V001.RETURN || kind == MessageKind_V001.CREATE;
     }

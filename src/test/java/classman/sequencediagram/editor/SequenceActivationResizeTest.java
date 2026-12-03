@@ -44,7 +44,7 @@ class SequenceActivationResizeTest {
       .orElseThrow();
   }
 
-  private static ActivationArea barOf(SequenceDiagramLayout layout, String id) {
+  private static ActivationArea activationOf(SequenceDiagramLayout layout, String id) {
     return layout.activationAreas.stream().filter(area -> id.equals(area.activation.id)).findFirst().orElseThrow();
   }
 
@@ -55,13 +55,13 @@ class SequenceActivationResizeTest {
 
   /** The bottom which the bar of the activation has if it ends at the message (counted from 0) and isn't extended. */
   private static double bottomAtMessage(SequenceDiagramLayout layout, String activationId, int messageIndex) {
-    return ActivationArea.bottomEndingAt(barOf(layout, activationId).bar.y, layout.messageAreas.get(messageIndex).arrowY);
+    return ActivationArea.bottomEndingAt(activationOf(layout, activationId).bar.y, layout.messageAreas.get(messageIndex).arrowY);
   }
 
   /** Selects the bar, presses at its bottom, drags the bottom through the given y values one after the other and lets go. */
   private void dragBottom(RecordingSequenceEditorHost host, SequenceDiagramEditing editing, String id, double... ys)
       throws SequenceDiagramParseException {
-    ActivationArea area = barOf(layoutOf(host, editing), id);
+    ActivationArea area = activationOf(layoutOf(host, editing), id);
     editing.selectAt(new Point2D.Double(area.bar.getCenterX(), area.bar.getCenterY()));
     Point2D pressed = new Point2D.Double(area.bar.getCenterX(), area.bar.getMaxY());
     editing.selectAt(pressed);
@@ -86,7 +86,7 @@ class SequenceActivationResizeTest {
     ActivationModel_V001 activation = activationOf(editing, "eeeeee01");
     assertEquals("aaaaaaa4", activation.toId);
     assertEquals(7, activation.extension);
-    assertEquals(wanted, barOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY(), 0.001);
+    assertEquals(wanted, activationOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY(), 0.001);
     assertEquals("eeeeee01", editing.selectedActivation().id);
     assertEquals(1, host.reportedCount());
   }
@@ -111,7 +111,7 @@ class SequenceActivationResizeTest {
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(CALL_RETURN_BAR);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(CALL_RETURN_BAR, host);
     SequenceDiagramLayout layout = layoutOf(host, editing);
-    double start = barOf(layout, "eeeeee01").bar.getMaxY();
+    double start = activationOf(layout, "eeeeee01").bar.getMaxY();
 
     dragBottom(host, editing, "eeeeee01", start + 100, start + 30, start);
 
@@ -129,12 +129,12 @@ class SequenceActivationResizeTest {
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(single);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(single, host);
     SequenceDiagramLayout before = layoutOf(host, editing);
-    double tail = before.lifelineAreaWithId("22222222").lineBottom - barOf(before, "eeeeee01").bar.getMaxY();
+    double tail = before.lifelineAreaWithId("22222222").lineBottom - activationOf(before, "eeeeee01").bar.getMaxY();
 
     dragBottom(host, editing, "eeeeee01", 5000, 20000);
 
     SequenceDiagramLayout after = layoutOf(host, editing);
-    assertEquals(20000, barOf(after, "eeeeee01").bar.getMaxY(), 1);
+    assertEquals(20000, activationOf(after, "eeeeee01").bar.getMaxY(), 1);
     for (String lifelineId : new String[] {"11111111", "22222222", "33333333"}) {
       assertEquals(20000 + tail, after.lifelineAreaWithId(lifelineId).lineBottom, 1);
     }
@@ -146,7 +146,7 @@ class SequenceActivationResizeTest {
   void pullDownAndPushBack() throws SequenceDiagramParseException {
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(CALL_RETURN_BAR);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(CALL_RETURN_BAR, host);
-    double start = barOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY();
+    double start = activationOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY();
 
     dragBottom(host, editing, "eeeeee01", start + 3000, start);
 
@@ -167,7 +167,7 @@ class SequenceActivationResizeTest {
     dragBottom(host, editing, "eeeeee01", end + 500);
 
     SequenceDiagramLayout after = layoutOf(host, editing);
-    assertTrue(barOf(after, "eeeeee01").bar.getMaxY() <= after.lifelineAreaWithId("22222222").lineBottom + 0.001);
+    assertTrue(activationOf(after, "eeeeee01").bar.getMaxY() <= after.lifelineAreaWithId("22222222").lineBottom + 0.001);
   }
 
   /** A press just below the bottom keeps the bar selected, and the bar doesn't jump while the mouse stays where it
@@ -176,7 +176,7 @@ class SequenceActivationResizeTest {
   void pressBelowTheBottomDoesNotMoveIt() throws SequenceDiagramParseException {
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(CALL_RETURN_BAR);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(CALL_RETURN_BAR, host);
-    ActivationArea area = barOf(layoutOf(host, editing), "eeeeee01");
+    ActivationArea area = activationOf(layoutOf(host, editing), "eeeeee01");
     editing.selectAt(new Point2D.Double(area.bar.getCenterX(), area.bar.getCenterY()));
     Point2D pressed = new Point2D.Double(area.bar.getCenterX(), area.bar.getMaxY() + 3);
 
@@ -205,7 +205,7 @@ class SequenceActivationResizeTest {
     assertEquals("aaaaaaa2", activationOf(editing, "eeeeee01").toId);
     assertEquals(0, activationOf(editing, "eeeeee01").extension);
     assertEquals(bottomAtMessage(layout, "eeeeee01", 1),
-      barOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY(), 0.001);
+      activationOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY(), 0.001);
   }
 
   /** A bar which holds another one doesn't end lower than a gap above the bottom of the bar which holds it. */
@@ -219,8 +219,8 @@ class SequenceActivationResizeTest {
     dragBottom(host, editing, "eeeeee01", 10000);
 
     SequenceDiagramLayout layout = layoutOf(host, editing);
-    assertEquals(barOf(layout, "eeeeee02").bar.getMaxY() - ActivationArea.NESTING_GAP,
-      barOf(layout, "eeeeee01").bar.getMaxY(), 1);
+    assertEquals(activationOf(layout, "eeeeee02").bar.getMaxY() - ActivationArea.NESTING_GAP,
+      activationOf(layout, "eeeeee01").bar.getMaxY(), 1);
   }
 
   /** The bar which holds another one doesn't end higher than a gap below the bottom of that one. */
@@ -235,7 +235,7 @@ class SequenceActivationResizeTest {
     dragBottom(host, editing, "eeeeee02", 0);
 
     SequenceDiagramLayout layout = layoutOf(host, editing);
-    assertTrue(barOf(layout, "eeeeee02").bar.getMaxY() >= barOf(layout, "eeeeee01").bar.getMaxY()
+    assertTrue(activationOf(layout, "eeeeee02").bar.getMaxY() >= activationOf(layout, "eeeeee01").bar.getMaxY()
       + ActivationArea.NESTING_GAP - 0.001);
   }
 
@@ -246,15 +246,15 @@ class SequenceActivationResizeTest {
       + "  activation (eeeeee02) 22222222 from aaaaaaa3 to aaaaaaa4\n}";
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(source);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(source, host);
-    ActivationArea below = barOf(layoutOf(host, editing), "eeeeee02");
+    ActivationArea below = activationOf(layoutOf(host, editing), "eeeeee02");
 
     dragBottom(host, editing, "eeeeee01", below.bar.y + 3);
 
-    assertTrue(barOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY() <= below.bar.y + 1);
+    assertTrue(activationOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY() <= below.bar.y + 1);
 
     dragBottom(host, editing, "eeeeee01", below.bar.getMaxY() - 3);
 
-    assertTrue(barOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY() >= below.bar.getMaxY() - 0.001);
+    assertTrue(activationOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY() >= below.bar.getMaxY() - 0.001);
   }
 
   /** A message without ID gets one when the bar ends at it, as the activation has to name it. */
@@ -279,7 +279,7 @@ class SequenceActivationResizeTest {
     SequenceDiagramLayout layout = layoutOf(host, editing);
 
     dragBottom(host, editing, "eeeeee01", bottomAtMessage(layout, "eeeeee01", 2),
-      barOf(layout, "eeeeee01").bar.getMaxY());
+      activationOf(layout, "eeeeee01").bar.getMaxY());
 
     assertNull(parse(editing.source()).messages().get(2).id);
     assertEquals(0, host.reportedCount());
@@ -290,7 +290,7 @@ class SequenceActivationResizeTest {
   void cancelledDragChangesNothing() throws SequenceDiagramParseException {
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(CALL_RETURN_BAR);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(CALL_RETURN_BAR, host);
-    ActivationArea area = barOf(layoutOf(host, editing), "eeeeee01");
+    ActivationArea area = activationOf(layoutOf(host, editing), "eeeeee01");
     editing.selectAt(new Point2D.Double(area.bar.getCenterX(), area.bar.getCenterY()));
     Point2D pressed = new Point2D.Double(area.bar.getCenterX(), area.bar.getMaxY());
     editing.startDrag(pressed, TOLERANCE);

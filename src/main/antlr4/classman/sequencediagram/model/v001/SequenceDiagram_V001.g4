@@ -18,6 +18,9 @@ grammar SequenceDiagram_V001;
 //   lifeline Portal (22222222) at(220) width=140 : "Time Portal" type(0a0b0c0d)
 //   lifeline Backend (33333333) <<Service>> : Store {OWNER=hr, TIER=2}
 //   message (aaaaaaa1) 11111111 -> 22222222 "submit request"
+//   message (aaaaaaa2) y=120 11111111 -> 22222222 "submit request"
+//   destroy (ddddddd1) y=300 33333333
+//   message (aaaaaaa3) 22222222 -> 33333333 "ask" leaves(eeeeee01) arrives(eeeeee02)
 //   async (aaaaaaa3) 22222222 -> 33333333 "notify"
 //   return 22222222 -> 11111111 "balance ok"
 //   message 22222222 -> lost "timeout"
@@ -33,6 +36,16 @@ grammar SequenceDiagram_V001;
 //
 // Rules the renderer applies, not expressed in the grammar:
 //   * The order of the messages and returns in the source is the time, from top to bottom.
+//   * y=N behind the ID and the change mark of a message, return or destroy is the y of its arrow (of the X of a destroy).
+//     Without it the event stands directly below the one before. A y which would put it above the one before is ignored:
+//     the order in the source stays the time, the layout never swaps events.
+//   * leaves(id) and arrives(id) behind the text of a message name the activations (by their IDs) which the start and the
+//     end of its arrow hang at. Without them an end hangs at the activation which the message starts or ends, else at the
+//     innermost activation of its lifeline at the y of the arrow. The editor always writes them, because which activation
+//     an arrow belongs to is content (which execution calls whom), also where that rule would pick the right one. A file
+//     written by hand or by an agent may leave them out, e.g. when an arrow hangs at the outer activation of a nested one
+//     and meets the row of the inner one. The activation must stand on the lifeline of that end, and a lost or found end,
+//     and the end of a create or a delete, have no activation.
 //   * message is a synchronous call (solid line, filled arrowhead), async an asynchronous message (solid line, open
 //     arrowhead), return the answer to a call (dashed line, open arrowhead). All three have the same parts.
 //   * A message or async can be lost, its arrow ends in a filled dot which belongs to no lifeline, or found, its arrow
@@ -179,8 +192,29 @@ styleEntry
 // ------------------------------------------------------------ messages
 
 message
-    : kind=(MESSAGE | ASYNC | RETURN | CREATE | DELETE) ELEMENT_ID? changeMark? messageEnds
-      (text=QUOTED_STRING textChange? textPlace=labelPosition?)?
+    : kind=(MESSAGE | ASYNC | RETURN | CREATE | DELETE) ELEMENT_ID? changeMark? ySpec? messageEnds
+      (text=QUOTED_STRING textChange? textPlace=labelPosition?)? leavesSpec? arrivesSpec?
+    ;
+
+// leaves(eeeeee01) and arrives(eeeeee02) name the activation which the start and the end of the arrow hang at, by the
+// ID of the activation. Without them the end hangs at the activation which the message starts or ends, else at the
+// innermost activation of its lifeline at the y of the arrow. The editor always writes them (the activation an arrow
+// belongs to is content), a file by hand or by an agent may leave them out, which is the rule for the arrows which don't
+// name one. They matter where that rule would pick the wrong activation, e.g. the outer one of a nested pair. The
+// activation must stand on the lifeline of that end.
+leavesSpec
+    : LEAVES ELEMENT_ID
+    ;
+
+arrivesSpec
+    : ARRIVES ELEMENT_ID
+    ;
+
+// y=120 is the y of the arrow of a message, or of the X of a destroy, in the pixels of the diagram. Without it the event
+// stands directly below the one before. The order in the source stays the time: a y which would put the event above the
+// one before is ignored by the layout.
+ySpec
+    : Y EQUALS NUMBER
     ;
 
 // The text of a message which the user has moved: at(40%, -12) is 40 percent of the length of the arrow from its start,
@@ -213,16 +247,16 @@ foundEnd
 // The end of a lifeline which no message causes: an X on the lifeline in a row of the time of its own, like a message
 // without text.
 destroy
-    : DESTROY ELEMENT_ID? changeMark? HEX_ID
+    : DESTROY ELEMENT_ID? changeMark? ySpec? HEX_ID
     ;
 
 // ------------------------------------------------------------ activations
 
-// The bar on a lifeline which shows that it is busy processing, from the message which starts it (usually the call) to
-// the message which ends it (usually the return), both named by their ID. The message which ends it may be missing: the
-// bar runs to the end of the lifeline (its destroy, else the bottom). An activation is no event of the time and stands
-// at the top level of the source, never inside the block of a fragment, because it can span the borders of one.
-// extend=N lets the bar reach N units further down than the message which ends it needs, which the user sets by
+// An activation shows that a lifeline is busy processing, drawn as a bar on the lifeline, from the message which starts it
+// (usually the call) to the message which ends it (usually the return), both named by their ID. The message which ends it
+// may be missing: the bar runs to the end of the lifeline (its destroy, else the bottom). An activation is no event of the
+// time and stands at the top level of the source, never inside the block of a fragment, because it can span the borders of
+// one. extend=N lets the bar reach N units further down than the message which ends it needs, which the user sets by
 // dragging the bottom of the bar. It needs an ending message.
 activation
     : ACTIVATION ELEMENT_ID? changeMark? lifelineRef=HEX_ID FROM fromRef=HEX_ID (TO toRef=HEX_ID extendSpec?)?
@@ -327,7 +361,7 @@ plainWord
     : NAME
     | HEX_ID
     | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
-    | ACTIVATION | FROM | TO | EXTEND
+    | ACTIVATION | FROM | TO | EXTEND | Y | LEAVES | ARRIVES
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
 
@@ -362,6 +396,9 @@ CHANGE       : 'change' ;
 AT           : 'at' ;
 WIDTH        : 'width' ;
 EXTEND       : 'extend' ;
+Y            : 'y' ;
+LEAVES       : 'leaves' ;
+ARRIVES      : 'arrives' ;
 STYLE        : 'style' ;
 FILL         : 'fill' ;
 TEXTCOLOR    : 'textcolor' ;

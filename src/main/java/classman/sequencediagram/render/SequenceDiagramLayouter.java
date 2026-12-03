@@ -11,6 +11,7 @@ import classman.common.render.SceneLine;
 import classman.common.render.StereotypeResolver;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
@@ -79,9 +80,11 @@ public class SequenceDiagramLayouter {
      * @throws IllegalArgumentException if a message refers to an ID which no lifeline has, or starts and ends at the
      * same lifeline, which isn't supported yet, or a create isn't the first message which touches its lifeline, or a
      * message touches a lifeline after a delete destroyed it, or an activation refers to an ID which no lifeline or
-     * message has, or ends before it starts, or an
+     * message has, or ends before it starts, or a message names an activation which the diagram doesn't have or which
+     * stands on another lifeline than that end of the message, or at an end which has no activation, or an
      * anchor line starts at an ID which no note has or leads to an ID which no lifeline or message has */
     public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
+        checkBarReferences(model);
         SequenceDiagramLayout withoutBars = laidOut(model, List.of());
         if (withoutBars.activationAreas.isEmpty()) {
             return withoutBars;
@@ -113,7 +116,7 @@ public class SequenceDiagramLayouter {
         double lowestY = headsBottom;
         for (AbstractElementModel_V001 element : model.elements) {
             if (element instanceof DestroyModel_V001 destroy) {
-                double y = messageLayouter.arrowY(top, 0);
+                double y = messageLayouter.arrowY(top, 0, destroy.y);
                 double x = centerOf(destroy.lifelineId, centers);
                 checkOrder(destroy.lifelineId, started, ended);
                 ended.add(destroy.lifelineId);
@@ -135,24 +138,25 @@ public class SequenceDiagramLayouter {
             double fromX = endX(message, message.fromId, centers);
             double toX = message.kind == MessageKind_V001.CREATE ? constructionEndX(message, centers, heads, model)
                 : endX(message, message.toId, centers);
-            MessageLayout layout = messageLayouter.layout(message, fromX, toX, top);
+            double rowTop = messageLayouter.rowTop(message, top);
+            MessageLayout layout = messageLayouter.layout(message, fromX, toX, rowTop);
             double messageBottom = layout.arrowY;
-            double messageTop = top;
+            double messageTop = rowTop;
             if (message.kind == MessageKind_V001.CREATE) {
                 LifelineModel_V001 constructed = model.lifelineWithId(message.toId);
                 LifelineHeadLayout head = heads.get(constructed);
                 double shift = Math.max(0, top + head.constructionY - layout.arrowY);
-                messageTop = top + shift;
+                messageTop = rowTop + shift;
                 layout = shift > 0 ? messageLayouter.layout(message, fromX, toX, messageTop) : layout;
                 double headTop = layout.arrowY - head.constructionY;
                 headTops.put(constructed, headTop);
                 covered = BoxGeometry.union(covered, head.coveredAt(lefts.get(constructed), headTop));
                 messageBottom = headTop + head.height;
             }
-            boolean endsAtMiddle = message.kind == MessageKind_V001.CREATE || message.kind == MessageKind_V001.DELETE;
-            double barFromX = ActivationLayouter.arrowEndX(bars, message.id, message.fromId, layout.arrowY, fromX, toX);
+            boolean endsAtMiddle = message.kind.endsAtMiddleOfLifeline();
+            double barFromX = ActivationLayouter.arrowEndX(bars, message, true, layout.arrowY, fromX, toX);
             double barToX = endsAtMiddle ? toX
-                : ActivationLayouter.arrowEndX(bars, message.id, message.toId, layout.arrowY, toX, fromX);
+                : ActivationLayouter.arrowEndX(bars, message, false, layout.arrowY, toX, fromX);
             if (barFromX != fromX || barToX != toX) {
                 fromX = barFromX;
                 toX = barToX;
@@ -239,6 +243,38 @@ public class SequenceDiagramLayouter {
             throw new IllegalArgumentException("A message from the lifeline " + message.fromId
                 + " to itself isn't supported yet");
         }
+    }
+
+    /** An end of a message which names its activation: the activation must exist and stand on the lifeline of that end.
+     * A lost or found end and the end of a create or a delete have no activation. */
+    private void checkBarReferences(SequenceDiagramModel_V001 model) {
+        for (MessageModel_V001 message : model.messages()) {
+            checkBarReference(model, message, message.fromActivationId, message.fromId, true);
+            checkBarReference(model, message, message.toActivationId, message.toId, !message.kind.endsAtMiddleOfLifeline());
+        }
+    }
+
+    private void checkBarReference(SequenceDiagramModel_V001 model, MessageModel_V001 message, String barId,
+                                   String lifelineId, boolean canHaveBar) {
+        if (barId == null) {
+            return;
+        }
+        if (lifelineId == null || !canHaveBar) {
+            throw new IllegalArgumentException("A " + message.kind.keyword + " names the activation " + barId
+                + " at an end which has no activation: the dot of a lost or found message, or the end of a create or a delete");
+        }
+        for (ActivationModel_V001 activation : model.activations()) {
+            if (barId.equals(activation.id)) {
+                if (!lifelineId.equals(activation.lifelineId)) {
+                    throw new IllegalArgumentException("The activation " + barId + " stands on the lifeline "
+                        + activation.lifelineId + ", but a " + message.kind.keyword + " names it at its end on the lifeline "
+                        + lifelineId);
+                }
+                return;
+            }
+        }
+        throw new IllegalArgumentException("The diagram has no activation with the ID " + barId
+            + ", a message refers to it");
     }
 
     /** A create must be the first message which touches its lifeline, which also rules out a second create. A delete

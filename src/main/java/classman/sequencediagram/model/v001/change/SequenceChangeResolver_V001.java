@@ -21,7 +21,8 @@ import java.util.Set;
  * <p>
  * A message or a destroy goes along with a lifeline which goes: it can't stay without the lifeline it starts or ends at. An
  * activation goes along with its lifeline and with each of the two messages which start and end it. An
- * anchor line goes along with a note, lifeline or message which goes, for the same reason.
+ * anchor line goes along with a note, lifeline or message which goes, for the same reason. A message end which named an
+ * activation that goes hangs at the derived bar again.
  */
 public class SequenceChangeResolver_V001 {
 
@@ -101,6 +102,7 @@ public class SequenceChangeResolver_V001 {
             || hangsOnOneOf(element, vanishingLifelineIds)
             || element instanceof ActivationModel_V001 activation && activation.refersToOneOf(vanishingIds)
             || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(vanishingIds));
+        model.forgetMissingActivations();
     }
 
     /** A message or a destroy can't stay without its lifeline. */

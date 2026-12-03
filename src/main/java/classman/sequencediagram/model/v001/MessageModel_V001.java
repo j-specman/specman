@@ -1,11 +1,10 @@
 package classman.sequencediagram.model.v001;
 
-import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.TextPlaceModel_V001;
 
 /** Model of a message or a return: an arrow from one lifeline to another. The order of the messages is the time. */
-public class MessageModel_V001 extends AbstractElementModel_V001 {
+public class MessageModel_V001 extends EventModel_V001 {
     public MessageKind_V001 kind;
     /** The ID of the lifeline the arrow starts at, null for a found message, whose arrow starts in a dot. */
     public String fromId;
@@ -20,6 +19,13 @@ public class MessageModel_V001 extends AbstractElementModel_V001 {
     /** Where the user has put the text, null if it stands centered above the arrow. Moving a text is no change which a
      * change set tracks. */
     public TextPlaceModel_V001 textPlace;
+    /** The ID of the activation which the start of the arrow hangs at, null if the file doesn't say and the layout derives
+     * it: the activation which the message starts or ends, else the innermost one of the lifeline at the y of the arrow.
+     * The editor writes it for every end which hangs at an activation. */
+    public String fromActivationId;
+    /** The ID of the activation which the end of the arrow hangs at, null if the layout derives it, see
+     * {@link #fromActivationId}. */
+    public String toActivationId;
 
     public MessageModel_V001(MessageKind_V001 kind, String fromId, String toId) {
         this.kind = kind;

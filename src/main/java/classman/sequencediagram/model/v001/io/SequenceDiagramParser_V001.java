@@ -46,6 +46,7 @@ import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TaggedValu
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.TextChangeContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.WaypointContext;
 import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.WordOrStringContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.YSpecContext;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
@@ -113,6 +114,7 @@ public class SequenceDiagramParser_V001 {
         DestroyModel_V001 model = new DestroyModel_V001(ctx.HEX_ID().getText());
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
+        model.y = y(ctx.ySpec());
         return model;
     }
 
@@ -194,11 +196,18 @@ public class SequenceDiagramParser_V001 {
         }
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
+        model.y = y(ctx.ySpec());
         model.text = ctx.text == null ? null : unquote(ctx.text.getText());
         model.textChange = textChange(ctx.textChange());
         if (ctx.textPlace != null) {
             model.textPlace = new TextPlaceModel_V001(Integer.parseInt(ctx.textPlace.NUMBER(0).getText()),
                 Integer.parseInt(ctx.textPlace.NUMBER(1).getText()), ctx.textPlace.PERCENT() != null);
+        }
+        if (ctx.leavesSpec() != null) {
+            model.fromActivationId = idText(ctx.leavesSpec().ELEMENT_ID().getSymbol());
+        }
+        if (ctx.arrivesSpec() != null) {
+            model.toActivationId = idText(ctx.arrivesSpec().ELEMENT_ID().getSymbol());
         }
         return model;
     }
@@ -314,6 +323,10 @@ public class SequenceDiagramParser_V001 {
 
     private String id(TerminalNode elementId) {
         return elementId == null ? null : idText(elementId.getSymbol());
+    }
+
+    private Integer y(YSpecContext ySpec) {
+        return ySpec == null ? null : Integer.valueOf(ySpec.NUMBER().getText());
     }
 
     private TextChangeModel_V001 textChange(TextChangeContext textChange) {

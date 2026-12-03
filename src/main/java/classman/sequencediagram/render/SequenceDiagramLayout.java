@@ -6,7 +6,6 @@ import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
-import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
@@ -71,17 +70,25 @@ public class SequenceDiagramLayout {
         List<MessageModel_V001> messages = new ArrayList<>();
         for (MessageArea area : messageAreas) {
             MessageModel_V001 message = area.message;
-            boolean endsAtMiddle = message.kind == MessageKind_V001.CREATE || message.kind == MessageKind_V001.DELETE;
-            if (meets(area, message.fromId, bar) || !endsAtMiddle && meets(area, message.toId, bar)) {
+            if (meets(area, true, bar) || !message.kind.endsAtMiddleOfLifeline() && meets(area, false, bar)) {
                 messages.add(message);
             }
         }
         return messages;
     }
 
-    private boolean meets(MessageArea area, String lifelineId, ActivationArea bar) {
-        return lifelineId != null
-            && ActivationLayouter.barAt(activationAreas, area.message.id, lifelineId, area.arrowY) == bar;
+    private boolean meets(MessageArea area, boolean atStart, ActivationArea bar) {
+        MessageModel_V001 message = area.message;
+        return (atStart ? message.fromId : message.toId) != null
+            && ActivationLayouter.barAt(activationAreas, message, atStart, area.arrowY) == bar;
+    }
+
+    /** @return the activation which the start or the end of the arrow of the message hangs at, as the layout decides it:
+     * the one which the message names, else the one which it starts or ends, else the innermost one of the lifeline at
+     * the y of the arrow. Null if there is none, or if the message is not a message of this layout. */
+    public ActivationArea activationOf(MessageModel_V001 message, boolean atStart) {
+        MessageArea area = areaOf(message);
+        return area == null ? null : ActivationLayouter.barAt(activationAreas, message, atStart, area.arrowY);
     }
 
     /** @return true if a bar of an activation of the lifeline is there at the y, edges included */

@@ -5,7 +5,9 @@ import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Model of a sequence diagram as written in a sequencediagram source. The elements keep their source order. */
 public class SequenceDiagramModel_V001 {
@@ -48,6 +50,23 @@ public class SequenceDiagramModel_V001 {
     /** The activations in the order of the source. They are no events of the time: they span rows. */
     public List<ActivationModel_V001> activations() {
         return elementsOfType(ActivationModel_V001.class);
+    }
+
+    /** Lets a message end which names an activation that the diagram doesn't have any more hang at the derived activation
+     * again, which is what happens to the messages of an activation which goes. */
+    public void forgetMissingActivations() {
+        Set<String> activationIds = new HashSet<>();
+        for (ActivationModel_V001 activation : activations()) {
+            activationIds.add(activation.id);
+        }
+        for (MessageModel_V001 message : messages()) {
+            if (message.fromActivationId != null && !activationIds.contains(message.fromActivationId)) {
+                message.fromActivationId = null;
+            }
+            if (message.toActivationId != null && !activationIds.contains(message.toActivationId)) {
+                message.toActivationId = null;
+            }
+        }
     }
 
     /** @return true if a delete targets the lifeline or a destroy names it: no later event may touch it */

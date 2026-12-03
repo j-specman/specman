@@ -24,4 +24,9 @@ public enum MessageKind_V001 {
     public boolean canHaveNoText() {
         return this == CREATE || this == DELETE;
     }
+
+    /** @return true if the arrow of this kind ends at the middle of the head or the end of a lifeline, where no bar stands */
+    public boolean endsAtMiddleOfLifeline() {
+        return this == CREATE || this == DELETE;
+    }
 }

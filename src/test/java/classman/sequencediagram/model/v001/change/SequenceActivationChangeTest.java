@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001.change;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -10,6 +11,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceActivationChangeTest {
@@ -109,5 +111,19 @@ class SequenceActivationChangeTest {
     resolver.reject(model, "pink");
 
     assertEquals(List.of("aaaaaaaa", "bbbbbbbb", "22222222"), ids(model));
+  }
+
+  /** A message end which named a bar that goes hangs at the derived bar again, one which named a bar that stays keeps it. */
+  @Test
+  void messageEndForgetsAGoneActivation() throws SequenceDiagramParseException {
+    SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse(SOURCE.replace(
+        "return (22222222) bbbbbbbb -> aaaaaaaa \"ok\"", "return (22222222) bbbbbbbb -> aaaaaaaa \"ok\""
+        + " leaves(33333333) arrives(44444444)").replace("activation (33333333)", "activation (33333333) change(removed, blue)"));
+
+    resolver.accept(model, "blue");
+
+    MessageModel_V001 returned = model.messages().get(1);
+    assertNull(returned.fromActivationId);
+    assertEquals("44444444", returned.toActivationId);
   }
 }

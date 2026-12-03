@@ -6,6 +6,7 @@ import classman.common.render.ChangePalette;
 import classman.common.render.SceneRectangle;
 import classman.common.render.StyleColors;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -54,33 +55,42 @@ final class ActivationLayouter {
     }
 
     /** @param bars the bars of the diagram
-     * @param messageId the ID of the message, null if it has none
-     * @param lifelineId the lifeline the end is at, null for the dot of a lost or found message
+     * @param message the message
+     * @param atStart true for the start of its arrow, false for the end
      * @param y the y of the arrow
      * @param middleX the x of the middle of the end
      * @param otherX the x of the other end of the arrow
-     * @return the x where the end of the arrow stands: the middle, or the border of a bar which faces the other end.
-     * That is the bar which the message starts or ends, of several the innermost one, else the innermost bar which is
-     * there at the y of the arrow. The arrow may cross bars of lower levels to reach it. */
-    static double arrowEndX(List<ActivationArea> bars, String messageId, String lifelineId, double y, double middleX,
-                            double otherX) {
-        ActivationArea meeting = barAt(bars, messageId, lifelineId, y);
+     * @return the x where the end of the arrow stands: the middle, or the border of a bar which faces the other end, see
+     * {@link #barAt}. The arrow may cross bars of lower levels to reach it. */
+    static double arrowEndX(List<ActivationArea> bars, MessageModel_V001 message, boolean atStart, double y,
+                            double middleX, double otherX) {
+        ActivationArea meeting = barAt(bars, message, atStart, y);
         if (meeting == null) {
             return middleX;
         }
         return otherX < middleX ? meeting.bar.x : meeting.bar.getMaxX();
     }
 
-    /** @return the bar which the end of an arrow meets: the bar which the message starts or ends, of several the
-     * innermost one, else the innermost bar which is there at the y of the arrow; null if there is none */
-    static ActivationArea barAt(List<ActivationArea> bars, String messageId, String lifelineId, double y) {
+    /** @return the bar which the start or the end of the arrow of the message hangs at: the bar which the message names
+     * (its {@code fromActivationId} or {@code toActivationId}), else the bar which the message starts or ends, of several the innermost
+     * one, else the innermost bar which is there at the y of the arrow; null if there is none */
+    static ActivationArea barAt(List<ActivationArea> bars, MessageModel_V001 message, boolean atStart, double y) {
+        String lifelineId = atStart ? message.fromId : message.toId;
+        String namedBarId = atStart ? message.fromActivationId : message.toActivationId;
         ActivationArea own = null;
         ActivationArea covering = null;
         for (ActivationArea area : bars) {
+            if (namedBarId != null) {
+                if (namedBarId.equals(area.activation.id)) {
+                    return area;
+                }
+                continue;
+            }
             if (!area.activation.lifelineId.equals(lifelineId)) {
                 continue;
             }
-            if (messageId != null && (messageId.equals(area.activation.fromId) || messageId.equals(area.activation.toId))) {
+            if (message.id != null
+                && (message.id.equals(area.activation.fromId) || message.id.equals(area.activation.toId))) {
                 own = innermost(own, area);
             }
             if (y >= area.bar.y && y <= area.bar.getMaxY()) {
