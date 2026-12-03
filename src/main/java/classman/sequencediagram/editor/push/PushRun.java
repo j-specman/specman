@@ -57,6 +57,17 @@ final class PushRun {
     return true;
   }
 
+  /** @return true if the push has put the event at a place of its own */
+  boolean isWanted(EventModel_V001 event) {
+    return wanted.containsKey(event);
+  }
+
+  /** Writes the y which puts the event at the place, higher or lower than it is, whatever it is now. */
+  void place(EventModel_V001 event, double y) {
+    wanted.put(event, y);
+    edits.setY(event, (int) Math.ceil(y));
+  }
+
   /** Lets the bar reach further down by the distance, rounded up to the units of an extension.
    * @return true */
   boolean extend(ActivationModel_V001 activation, double distance) {
