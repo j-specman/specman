@@ -246,6 +246,18 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      && point.getX() >= bar.x - tolerance && point.getX() <= bar.getMaxX() + tolerance;
  }
 
+ /** @return true if the point is on the dot of the selected lost or found message, at most the tolerance away from it,
+  * where dragging moves the dot sideways */
+ boolean isOnOpenEndOfSelectedMessage(Point2D at, double tolerance) {
+   return selectedMessage != null && layout.areaOf(selectedMessage).isOnOpenEnd(at, tolerance);
+ }
+
+ private DiagramGesture openEndDrag(Point2D at) {
+   String lifelineId = selectedMessage.isFound() ? selectedMessage.toId : selectedMessage.fromId;
+   double lifelineX = layout.lifelineAreaWithId(lifelineId).centerX();
+   return new OpenEndDrag(layout.areaOf(selectedMessage), lifelineX, at.getX());
+ }
+
  private boolean isOnArrowOfSelectedMessage(Point2D at, double tolerance) {
    if (selectedMessage == null) {
      return false;
@@ -428,6 +440,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      drag = noteEdge != null && noteEdge.item.note == selectedNote
        ? new NoteResize(selectedNote, noteEdge.side, layout, minimumWidthOf(selectedNote), freezer)
        : new NoteDrag(selectedNote, at, layout, freezer);
+     return;
+   }
+   if (isOnOpenEndOfSelectedMessage(at, tolerance)) {
+     drag = openEndDrag(at);
      return;
    }
    MessageArea movableText = movableMessageTextAt(at);

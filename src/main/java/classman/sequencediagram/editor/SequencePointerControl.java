@@ -71,6 +71,9 @@ class SequencePointerControl implements PointerListener {
     if (editing.isOnActivationEnd(at, tolerance)) {
       return Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR);
     }
+    if (editing.isOnOpenEndOfSelectedMessage(at, tolerance)) {
+      return Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR);
+    }
     ResizeSide side = editing.resizeSideAt(at, tolerance);
     if (side == null) {
       return Cursor.getDefaultCursor();

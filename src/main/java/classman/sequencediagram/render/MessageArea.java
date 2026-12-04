@@ -15,6 +15,11 @@ import java.util.List;
 public class MessageArea {
     /** How much room the text of a message needs below the arrow of the row above it. */
     public static final double ROW_CLEARANCE = SequenceDiagramStyle.ROW_CLEARANCE;
+    /** The least distance between the middle of the dot of a lost or found message and the lifeline at the other end of
+     * its arrow: the dot stays clear of the bars there. */
+    public static final double MIN_OPEN_END_DISTANCE = SequenceDiagramStyle.OPEN_END_DISTANCE / 2;
+    /** The radius of the dot of a lost or found message. */
+    public static final double OPEN_END_RADIUS = SequenceDiagramStyle.OPEN_END_RADIUS;
     public final MessageModel_V001 message;
     /** The area of the text, or the place where it would be: centered above the arrow. */
     public final Rectangle2D.Double textArea;
@@ -45,6 +50,19 @@ public class MessageArea {
         this.arrivalY = path.get(path.size() - 1).y;
         this.line = line;
         this.marks = List.copyOf(marks);
+    }
+
+    /** @return true if the message is lost or found and the point is on its dot, or at most the tolerance away from it */
+    public boolean isOnOpenEnd(Point2D point, double tolerance) {
+        if (!message.isLost() && !message.isFound()) {
+            return false;
+        }
+        return Math.hypot(point.getX() - openEndX(), point.getY() - arrowY) <= OPEN_END_RADIUS + tolerance;
+    }
+
+    /** @return the x of the middle of the dot of a lost or found message */
+    public double openEndX() {
+        return message.isFound() ? fromX : toX;
     }
 
     /** @return the points of the arrow from its start to its end, along which the text and anchor lines are placed */
