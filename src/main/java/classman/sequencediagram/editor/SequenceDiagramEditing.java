@@ -848,6 +848,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      drawing = foundMessageDrawingAt(at, tolerance);
      return;
    }
+   if (armedSpecialTool == SpecialMessageTool.LOST) {
+     drawing = lostMessageDrawingAt(at, tolerance);
+     return;
+   }
    LifelineArea hit = layout.areaAt(at, tolerance);
    if (hit == null || armedMessageKind == null || model.isEnded(hit.lifeline.id)) {
      return;
@@ -871,6 +875,18 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return null;
    }
    return new SelfMessageDrawing(lifeline, bar, at);
+ }
+
+ /** @return the start of a lost message at the lifeline whose head is at the point or whose line is at most the tolerance
+  * away, null if there is none, it has ended, or no message can start in that place, see {@link #canStartMessage} */
+ private LostMessageDrawing lostMessageDrawingAt(Point2D at, double tolerance) {
+   LifelineArea hit = layout.areaAt(at, tolerance);
+   if (hit == null || model.isEnded(hit.lifeline.id)) {
+     return null;
+   }
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   return canStartMessage(MessageKind_V001.ASYNC, barrier, hit) ? new LostMessageDrawing(hit, at, tolerance, barrier)
+     : null;
  }
 
  /** @return the start of a found message, null if the point is on a lifeline, a bar or a note, above the first row, or in
@@ -947,15 +963,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (pendingMessage != null) {
      cancelPendingMessage();
    }
-   if (ended.target() == null) {
+   if (!ended.isAccepted()) {
      return;
    }
-   giveIdIfMissing(ended.target());
-   if (ended.from() != null) {
-     giveIdIfMissing(ended.from());
-   }
-   pendingMessage = new MessageModel_V001(ended.kind(), ended.from() != null ? ended.from().id : null,
-     ended.target().id);
+   String fromId = idGivenTo(ended.from());
+   String toId = idGivenTo(ended.target());
+   pendingMessage = new MessageModel_V001(ended.kind(), fromId, toId);
    pendingMessage.openEndX = ended.openEndX();
    pendingMessage.id = ids.newIdNotIn(takenIds());
    try {
@@ -1507,6 +1520,16 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (element.id == null) {
      element.id = ids.newIdNotIn(takenIds());
    }
+ }
+
+ /** @return the ID of the lifeline, which it is given if it has none, null if there is no lifeline: the end of a lost or
+  * found message is a dot */
+ private String idGivenTo(LifelineModel_V001 lifeline) {
+   if (lifeline == null) {
+     return null;
+   }
+   giveIdIfMissing(lifeline);
+   return lifeline.id;
  }
 
  private void giveIdIfMissing(LifelineModel_V001 lifeline) {

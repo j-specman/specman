@@ -13,10 +13,15 @@ interface NewMessageDrawing extends ConnectionDrawing {
   /** @return the y where the mouse was pressed, where the arrow of the message will be */
   double y();
 
-  /** @return the lifeline the message would end at, null if the drawing doesn't end at one and is dropped */
+  /** @return the lifeline the message would end at, null if it ends in a dot or the drawing doesn't end at one */
   LifelineModel_V001 target();
 
-  /** @return the x of the dot of a found message, null for a message which has none */
+  /** @return true if the message is made when the mouse is let go now, false if the drawing is dropped */
+  default boolean isAccepted() {
+    return target() != null;
+  }
+
+  /** @return the x of the dot of a lost or found message, null for a message which has none */
   default Integer openEndX() {
     return null;
   }
