@@ -93,6 +93,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private final ElementIds ids = new ElementIds(new SecureRandom());
  private DiagramGesture drag;
  private MessageKind_V001 armedMessageKind;
+ private SpecialMessageTool armedSpecialTool;
  private boolean isAnchorToolArmed;
  private boolean isFormatPainterArmed;
  private final FormatPainter formatPainter = new FormatPainter();
@@ -133,7 +134,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedDestroy = null;
    selectedActivation = null;
    drag = null;
-   armedMessageKind = null;
+   putMessageToolsAway();
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
    drawing = null;
@@ -698,11 +699,29 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** Arms the tool for the kind of message, or puts it away if it is armed already. */
  public void toggleMessageTool(MessageKind_V001 kind) {
-   armedMessageKind = armedMessageKind == kind ? null : kind;
+   MessageKind_V001 wasArmed = armedMessageKind;
+   putMessageToolsAway();
+   armedMessageKind = wasArmed == kind ? null : kind;
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
    hoveredLifeline = null;
    deselect();
+ }
+
+ /** Arms the tool which makes a message by a click or a drag of its own, or puts it away if it is armed already. */
+ public void toggleSpecialTool(SpecialMessageTool tool) {
+   SpecialMessageTool wasArmed = armedSpecialTool;
+   putMessageToolsAway();
+   armedSpecialTool = wasArmed == tool ? null : tool;
+   isAnchorToolArmed = false;
+   isFormatPainterArmed = false;
+   hoveredLifeline = null;
+   deselect();
+ }
+
+ private void putMessageToolsAway() {
+   armedMessageKind = null;
+   armedSpecialTool = null;
  }
 
  /** Remembers the lifeline which a press at the point would start a message at, while the tool for messages is armed
@@ -729,13 +748,18 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public boolean isMessageToolArmed() { return armedMessageKind != null; }
 
  /** @return true if a tool is armed, the one for a message, the one for an anchor line or the format painter */
- public boolean isToolArmed() { return armedMessageKind != null || isAnchorToolArmed || isFormatPainterArmed; }
+ public boolean isToolArmed() {
+   return armedMessageKind != null || armedSpecialTool != null || isAnchorToolArmed || isFormatPainterArmed;
+ }
 
  /** @return the kind of message which the armed tool draws, null if no tool is armed */
  public MessageKind_V001 armedMessageKind() { return armedMessageKind; }
 
+ /** @return the armed tool which makes a message by a click or a drag of its own, null if none is armed */
+ SpecialMessageTool armedSpecialTool() { return armedSpecialTool; }
+
  public void disarmTool() {
-   armedMessageKind = null;
+   putMessageToolsAway();
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
  }
@@ -745,7 +769,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** Arms the tool for an anchor line, or puts it away if it is armed already. */
  public void toggleAnchorTool() {
    isAnchorToolArmed = !isAnchorToolArmed;
-   armedMessageKind = null;
+   putMessageToolsAway();
    isFormatPainterArmed = false;
    deselect();
  }
@@ -816,6 +840,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      }
      return;
    }
+   if (armedSpecialTool == SpecialMessageTool.SELF) {
+     drawing = selfMessageDrawingAt(at);
+     return;
+   }
    LifelineArea hit = layout.areaAt(at, tolerance);
    if (hit == null || armedMessageKind == null || model.isEnded(hit.lifeline.id)) {
      return;
@@ -824,19 +852,31 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    ActivationArea returnTarget = armedMessageKind == MessageKind_V001.RETURN
      ? new ReturnTarget(model, layout).barFor(hit.lifeline.id, barrier.y()) : null;
    boolean isReturnWithoutTarget = armedMessageKind == MessageKind_V001.RETURN && returnTarget == null;
-   if (!isReturnWithoutTarget && canStartMessage(barrier, hit)) {
+   if (!isReturnWithoutTarget && canStartMessage(armedMessageKind, barrier, hit)) {
      drawing = new MessageDrawing(model, armedMessageKind, hit, at, tolerance, barrier, returnTarget);
    }
  }
 
- /** @return true if a message can start at the lifeline in the place of the barrier: anywhere outside of the fragments,
-  * inside of one only for a message which goes where it is pressed, below the header row of an operand, at a lifeline
-  * which the fragment covers. A create and a delete are the last message and don't go into a fragment. */
- private boolean canStartMessage(FragmentBarrier barrier, LifelineArea lifeline) {
+ /** @return the click of the tool for a message from a bar to itself, null if the point is on no bar of a lifeline which
+  * has not ended, or the bar is in a place where no message can start, see {@link #canStartMessage} */
+ private SelfMessageDrawing selfMessageDrawingAt(Point2D at) {
+   ActivationArea bar = layout.activationAreaAt(at);
+   LifelineArea lifeline = bar == null ? null : layout.lifelineAreaWithId(bar.activation.lifelineId);
+   if (lifeline == null || model.isEnded(lifeline.lifeline.id)
+       || !canStartMessage(MessageKind_V001.MESSAGE, new FragmentBarrier(layout, Math.round(at.getY())), lifeline)) {
+     return null;
+   }
+   return new SelfMessageDrawing(lifeline, bar, at);
+ }
+
+ /** @return true if a message of the kind can start at the lifeline in the place of the barrier: anywhere outside of the
+  * fragments, inside of one only for a message which goes where it is pressed, below the header row of an operand, at a
+  * lifeline which the fragment covers. A create and a delete are the last message and don't go into a fragment. */
+ private boolean canStartMessage(MessageKind_V001 kind, FragmentBarrier barrier, LifelineArea lifeline) {
    if (!barrier.isInsideOfFragment()) {
      return true;
    }
-   return isPlacedAtPress(armedMessageKind, barrier.y()) && barrier.allowsStartAt(lifeline.centerX());
+   return isPlacedAtPress(kind, barrier.y()) && barrier.allowsStartAt(lifeline.centerX());
  }
 
  /** @param ignored an anchor line of the note which doesn't count, null if all of them do
@@ -854,7 +894,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private void endDrawing() {
    ConnectionDrawing ended = drawing;
    drawing = null;
-   if (ended instanceof MessageDrawing message) {
+   if (ended instanceof NewMessageDrawing message) {
      endMessageDrawing(message);
    }
    else if (ended instanceof AnchorDrawing anchor) {
@@ -888,7 +928,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * the mouse was pressed, between the events above and below that place, and nothing moves for it yet; a message which
   * is started in the row of the heads, and a create or a delete, are the last one. A message which can't go there is
   * not added. */
- private void endMessageDrawing(MessageDrawing ended) {
+ private void endMessageDrawing(NewMessageDrawing ended) {
    if (pendingMessage != null) {
      cancelPendingMessage();
    }
@@ -910,7 +950,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** @return the y of the press rounded, or null if the message is to be the last one: when it was pressed in the row of
   * the heads, or the message is a create or a delete */
- private Integer draftY(MessageDrawing drawing) {
+ private Integer draftY(NewMessageDrawing drawing) {
    return isPlacedAtPress(drawing.kind(), drawing.y()) ? (Integer) (int) Math.round(drawing.y()) : null;
  }
 
@@ -945,7 +985,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pendingMessage = null;
    pendingMessageEdits = null;
    lifelinesGivenId.clear();
-   armedMessageKind = null;
+   putMessageToolsAway();
    String changeSet = host.trackedChangeSet();
    try {
      pushSolver.completeInsertion(model, completed, () -> complete(completed, isEmpty ? null : text, changeSet));
@@ -1004,7 +1044,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pendingMessage = null;
    pendingMessageEdits = null;
    lifelinesGivenId.clear();
-   armedMessageKind = null;
+   putMessageToolsAway();
  }
 
  // ---- the text of a message ----
@@ -1183,7 +1223,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    else if (canPickUpFormat()) {
      formatPainter.pickUp(selectedStyled());
-     armedMessageKind = null;
+     putMessageToolsAway();
      isAnchorToolArmed = false;
      isFormatPainterArmed = true;
    }

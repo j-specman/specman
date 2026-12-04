@@ -91,6 +91,25 @@ class SequenceActivationResizeTest {
     assertEquals(1, host.reportedCount());
   }
 
+  /** A bar dragged down past messages of other lifelines ends at its own last message and is extended by the rest, so it
+   * doesn't move when those messages are moved. */
+  @Test
+  void barIsNotAnchoredAtMessagesOfOtherLifelines() throws SequenceDiagramParseException {
+    String source = LIFELINES
+      + "  message (aaaaaaa1) 11111111 -> 22222222\n  return (aaaaaaa2) 22222222 -> 11111111\n"
+      + "  message (aaaaaaa3) 11111111 -> 33333333\n  message (aaaaaaa4) 11111111 -> 33333333\n"
+      + "  activation (eeeeee01) 22222222 from aaaaaaa1 to aaaaaaa2\n}";
+    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(source);
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(source, host);
+    double wanted = bottomAtMessage(layoutOf(host, editing), "eeeeee01", 3) + 7;
+
+    dragBottom(host, editing, "eeeeee01", wanted);
+
+    ActivationModel_V001 activation = activationOf(editing, "eeeeee01");
+    assertEquals("aaaaaaa2", activation.toId);
+    assertEquals(wanted, activationOf(layoutOf(host, editing), "eeeeee01").bar.getMaxY(), 0.001);
+  }
+
   /** Between two rows the bar keeps the message it ends at and gets longer. */
   @Test
   void betweenTwoRowsTheBarGetsLonger() throws SequenceDiagramParseException {

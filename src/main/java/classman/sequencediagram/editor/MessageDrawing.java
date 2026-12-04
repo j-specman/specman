@@ -15,7 +15,7 @@ import java.util.List;
 
 /** The drawing of a message from one lifeline to another with the mouse: where it started, where the mouse is, and
  * which other lifeline it would end at. */
-class MessageDrawing implements ConnectionDrawing {
+class MessageDrawing implements NewMessageDrawing {
   private final SequenceDiagramModel_V001 model;
   private final MessageKind_V001 kind;
   private final LifelineArea from;
@@ -44,17 +44,20 @@ class MessageDrawing implements ConnectionDrawing {
     this.at = pressedAt;
   }
 
-  MessageKind_V001 kind() { return kind; }
+  @Override
+  public MessageKind_V001 kind() { return kind; }
 
-  LifelineModel_V001 from() { return from.lifeline; }
+  @Override
+  public LifelineModel_V001 from() { return from.lifeline; }
 
-  /** @return the y where the mouse was pressed, where the arrow of the message will be */
-  double y() { return pressedAt.getY(); }
+  @Override
+  public double y() { return pressedAt.getY(); }
 
   /** @return the lifeline the message would end at, null if the mouse is at none, or at the one it started at (a self
    * message is made with a tool of its own, by a click on a bar), or at one which has ended, or for a create at one
    * which a message has touched already */
-  LifelineModel_V001 target() { return target != null ? target.lifeline : null; }
+  @Override
+  public LifelineModel_V001 target() { return target != null ? target.lifeline : null; }
 
   @Override
   public void to(Point2D point, SequenceDiagramLayout layout) {

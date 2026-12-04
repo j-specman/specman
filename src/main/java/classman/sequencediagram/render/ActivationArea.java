@@ -10,6 +10,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_NE
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_BOTTOM;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_TOP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_WIDTH;
+import static classman.sequencediagram.render.SequenceDiagramStyle.SELF_LOOP_HEIGHT;
 
 /** Where an activation is: its bar on the lifeline. */
 public class ActivationArea {
@@ -43,6 +44,12 @@ public class ActivationArea {
     public static Rectangle2D.Double newBarFrame(double lifelineX, double arrowY, int level) {
         return new Rectangle2D.Double(lifelineX - ACTIVATION_WIDTH / 2 + level * ACTIVATION_NESTING_SHIFT,
             arrowY - ACTIVATION_OVERHANG_TOP, ACTIVATION_WIDTH, ACTIVATION_MIN_HEIGHT);
+    }
+
+    /** @return where the bar would stand which a synchronous message from a lifeline to itself starts, if its arrow leaves
+     * at departureY: at the arrow which comes back, nested in as many bars as the level says */
+    public static Rectangle2D.Double newBarFrameOfSelfMessage(double lifelineX, double departureY, int level) {
+        return newBarFrame(lifelineX, departureY + SELF_LOOP_HEIGHT, level);
     }
 
     /** @return true if the point is on the bar */

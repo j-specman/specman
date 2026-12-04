@@ -10,9 +10,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The messages which an activation may end at when the user drags the bottom of its bar: from the lowest message which
- * touches its lifeline within the bar down (the bar can't be shorter than that), in the order of the time. Where the bar
- * already ends is always a choice. A message which a change set has added is no choice for a bar which no change set has
- * added: rejecting the change would delete the message and with it the bar. */
+ * touches its lifeline within the bar down (the bar can't be shorter than that), in the order of the time, and only those
+ * which touch its lifeline: a bar which ended at a message of other lifelines would move whenever that message moves.
+ * Where the bar already ends is always a choice. A message which a change set has added is no choice for a bar which no
+ * change set has added: rejecting the change would delete the message and with it the bar. */
 final class ActivationEndChoices {
   private ActivationEndChoices() {
   }
@@ -26,7 +27,7 @@ final class ActivationEndChoices {
     List<ActivationEnd> choices = new ArrayList<>();
     for (int i = least; i < rows.size(); i++) {
       MessageModel_V001 message = rows.get(i).message;
-      if (i == current || mayEndAt(activation, message)) {
+      if (i == current || message.endsAt(activation.lifelineId) && mayEndAt(activation, message)) {
         choices.add(new ActivationEnd(message, ActivationArea.bottomEndingAt(own.bar.y, rows.get(i).arrowY)));
       }
     }

@@ -14,29 +14,39 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
-/** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message and one for
- * the anchor line of a note and the format painter, which are switched on and then used on the diagram, and the button
- * of a note, which is dragged onto the diagram. The destroy of a lifeline is an entry of its context menu. */
+/** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message, those for
+ * the messages which are made by a click or a drag of their own, one for the anchor line of a note and the format
+ * painter, which are switched on and then used on the diagram, and the button of a note, which is dragged onto the
+ * diagram. The destroy of a lifeline is an entry of its context menu. */
 class SequencePalette extends JToolBar {
   private final Map<MessageKind_V001, JToggleButton> kindButtons = new EnumMap<>(MessageKind_V001.class);
+  private final Map<SpecialMessageTool, JToggleButton> specialButtons = new EnumMap<>(SpecialMessageTool.class);
   private final JToggleButton anchorButton;
   private final JToggleButton formatPainterButton;
 
   /** @param toolToggled is run with the kind of message when its button is pressed
+   * @param specialToolToggled is run with the tool when the button of a message which is made by a click or a drag of its
+   * own is pressed
    * @param anchorToolToggled is run when the button of the anchor line is pressed
    * @param formatPainterToggled is run when the button of the format painter is pressed
    * @param noteDropped gets the point on the screen where the note button was released
    * @param dragSourcePressed is run when the mouse is pressed on the note button, which is dragged and not switched
    * on, so that a tool which is armed is put away
    * @param changeTracking the buttons of the tracking of changes, which stand at the bottom, with their texts */
-  SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled, Runnable anchorToolToggled,
+  SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled,
+                  Consumer<SpecialMessageTool> specialToolToggled, Runnable anchorToolToggled,
                   Runnable formatPainterToggled,
                   Consumer<Point> noteDropped, Runnable dragSourcePressed, ChangeTrackingControls changeTracking) {
     super(JToolBar.VERTICAL);
     setFloatable(false);
     for (MessageKind_V001 kind : MessageKind_V001.values()) {
-      JToggleButton button = toolButton(texts, kind.keyword, kind, toolToggled);
+      JToggleButton button = toolButton(texts, kind.keyword, () -> toolToggled.accept(kind));
       kindButtons.put(kind, button);
+      add(button);
+    }
+    for (SpecialMessageTool tool : SpecialMessageTool.values()) {
+      JToggleButton button = toolButton(texts, tool.textKey(), () -> specialToolToggled.accept(tool));
+      specialButtons.put(tool, button);
       add(button);
     }
     anchorButton = anchorButton(texts, anchorToolToggled);
@@ -79,26 +89,27 @@ class SequencePalette extends JToolBar {
     return button;
   }
 
-  private JToggleButton toolButton(EditorTexts texts, String name, MessageKind_V001 kind,
-                                   Consumer<MessageKind_V001> toolToggled) {
+  private JToggleButton toolButton(EditorTexts texts, String name, Runnable toggled) {
     JToggleButton button = new JToggleButton(texts.get("palette.label." + name));
     button.setToolTipText(texts.get("palette.create." + name));
     button.setFocusable(false);
-    button.addActionListener(e -> toolToggled.accept(kind));
+    button.addActionListener(e -> toggled.run());
     return button;
   }
 
   /** Shows which tool is armed.
-   * @param armed the kind of message which the armed tool draws, null if no tool or the anchor tool is armed
+   * @param armed the kind of message which the armed tool draws, null if no tool or another one is armed
+   * @param armedSpecial the armed tool which makes a message by a click or a drag of its own, null if none is armed
    * @param isAnchorToolArmed true if the tool for the anchor line is armed
    * @param isFormatPainterArmed true if the format painter is armed
    * @param canPickUpFormat true if an element is selected whose style the format painter can pick up; the button
    * can be pressed while it is armed or while that is so */
-  void showToolArmed(MessageKind_V001 armed, boolean isAnchorToolArmed, boolean isFormatPainterArmed,
-                     boolean canPickUpFormat) {
+  void showToolArmed(MessageKind_V001 armed, SpecialMessageTool armedSpecial, boolean isAnchorToolArmed,
+                     boolean isFormatPainterArmed, boolean canPickUpFormat) {
     formatPainterButton.setSelected(isFormatPainterArmed);
     formatPainterButton.setEnabled(isFormatPainterArmed || canPickUpFormat);
     anchorButton.setSelected(isAnchorToolArmed);
     kindButtons.forEach((kind, button) -> button.setSelected(armed == kind));
+    specialButtons.forEach((tool, button) -> button.setSelected(armedSpecial == tool));
   }
 }

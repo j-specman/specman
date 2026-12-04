@@ -65,7 +65,8 @@ final class GapOpening {
       moveFollowers(shift);
       SequenceDiagramLayout layout = layouter.apply(run.model);
       double needed = Math.max(Math.max(neededForFollowers(layout, shift), neededForBars(layout)),
-        Math.max(neededForFragments(layout, shift), neededForHiddenEnds(layout)));
+        Math.max(Math.max(neededForFragments(layout, shift), neededForHiddenEnds(layout)),
+          neededForNewSelfCalls(layout)));
       if (needed <= PushRun.SAME_Y) {
         return;
       }
@@ -194,6 +195,21 @@ final class GapOpening {
       if (isHung && pending.areaOf(message).yOf(atStart) >= bottomBefore - PushRun.ROUNDING) {
         needed = Math.max(needed,
           grown.bar.getMaxY() + ActivationArea.NESTING_GAP - layout.areaOf(message).yOf(atStart));
+      }
+    }
+    return needed;
+  }
+
+  /** @return how much further down the followers have to stand so that the bar which a new self message starts lies inside
+   * of the bar it leaves: that bar ends at a follower and gets longer with it, see {@link SelfCallNesting}. A bar which
+   * ends at an event which stays gets an extension instead, from {@link ContainNewSelfCalls}. */
+  private double neededForNewSelfCalls(SequenceDiagramLayout layout) {
+    double needed = 0;
+    for (ActivationArea nested : layout.activationAreas) {
+      ActivationArea outer = run.baselineBar(nested.activation) == null
+        ? SelfCallNesting.outerOf(run.model, layout, nested) : null;
+      if (outer != null && followerIds.contains(outer.activation.toId)) {
+        needed = Math.max(needed, SelfCallNesting.requiredBottom(nested) - outer.bar.getMaxY());
       }
     }
     return needed;
