@@ -1,6 +1,7 @@
 package specman.metatag.stepnumberlabel;
 
 import common.PlatformInput;
+import specman.i18n.Messages;
 import specman.view.AbstractSchrittView;
 import specman.view.BreakSchrittView;
 import specman.view.CatchBereich;
@@ -22,7 +23,7 @@ public class BreakCatchScrollMouseAdapter extends MouseAdapter {
   }
 
   public static String scrollTooltip() {
-    return i18n(PlatformInput.isMac() ? "tooltip.stepnumber.scroll.mac" : "tooltip.stepnumber.scroll");
+    return i18n(PlatformInput.platformKey("tooltip.stepnumber.scroll", Messages::hasKey));
   }
 
   @Override

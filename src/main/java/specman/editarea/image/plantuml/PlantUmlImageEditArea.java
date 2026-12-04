@@ -11,7 +11,7 @@ import specman.editarea.image.SourceEditorPopup;
 import specman.editarea.image.SourceFileKind;
 import specman.model.v002.PlantUmlImageEditAreaModel_V002;
 import specman.undo.props.UDBL;
-import specman.util.Shortcuts;
+import common.PlatformInput;
 
 import javax.swing.SwingUtilities;
 import java.awt.Color;
@@ -141,7 +141,7 @@ public class PlantUmlImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   public void keyPressed(KeyEvent e) {
-    if (Shortcuts.isPlantUmlRefresh(e)) {
+    if (PlatformInput.isRefreshKey(e)) {
       reload();
       e.consume();
     }

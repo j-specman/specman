@@ -2,7 +2,6 @@ package net.atlanticbb.tantlinger.ui;
 
 import common.PlatformInput;
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
-import specman.util.Shortcuts;
 
 import javax.swing.Action;
 import javax.swing.KeyStroke;
@@ -31,12 +30,12 @@ public final class ShefShortcutInstaller {
       return;
     }
     if (action == CompoundUndoManager.REDO) {
-      action.putValue(Action.ACCELERATOR_KEY, Shortcuts.redoKeyStroke());
+      action.putValue(Action.ACCELERATOR_KEY, PlatformInput.redoKeyStroke());
       return;
     }
     Object value = action.getValue(Action.ACCELERATOR_KEY);
     if (value instanceof KeyStroke keyStroke) {
-      KeyStroke adapted = Shortcuts.adaptForPlatform(keyStroke);
+      KeyStroke adapted = PlatformInput.adaptForPlatform(keyStroke);
       if (adapted != keyStroke) {
         action.putValue(Action.ACCELERATOR_KEY, adapted);
       }

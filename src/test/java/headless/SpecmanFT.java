@@ -418,24 +418,24 @@ public class SpecmanFT extends Specman {
 
   public static void rightClick(Component component) {
     long now = System.currentTimeMillis();
-    boolean mac = PlatformInput.isMac();
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, now,
-      MouseEvent.BUTTON3_DOWN_MASK, 1, 1, 1, mac, MouseEvent.BUTTON3));
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED, now,
-      0, 1, 1, 1, !mac, MouseEvent.BUTTON3));
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_CLICKED, now,
-      0, 1, 1, 1, false, MouseEvent.BUTTON3));
+    dispatchMouse(component, MouseEvent.MOUSE_PRESSED, now, MouseEvent.BUTTON3_DOWN_MASK, MouseEvent.BUTTON3);
+    dispatchMouse(component, MouseEvent.MOUSE_RELEASED, now, 0, MouseEvent.BUTTON3);
+    dispatchMouse(component, MouseEvent.MOUSE_CLICKED, now, 0, MouseEvent.BUTTON3);
   }
 
   public static void ctrlLeftClick(Component component) {
     long now = System.currentTimeMillis();
-    boolean mac = PlatformInput.isMac();
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, now,
-      MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, 1, 1, 1, mac, MouseEvent.BUTTON1));
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED, now,
-      MouseEvent.CTRL_DOWN_MASK, 1, 1, 1, false, MouseEvent.BUTTON1));
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_CLICKED, now,
-      MouseEvent.CTRL_DOWN_MASK, 1, 1, 1, false, MouseEvent.BUTTON1));
+    dispatchMouse(component, MouseEvent.MOUSE_PRESSED, now, MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1);
+    dispatchMouse(component, MouseEvent.MOUSE_RELEASED, now, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1);
+    dispatchMouse(component, MouseEvent.MOUSE_CLICKED, now, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1);
+  }
+
+  private static void dispatchMouse(Component component, int id, long when, int modifiers, int button) {
+    MouseEvent raw = new MouseEvent(component, id, when, modifiers, 1, 1, 1, false, button);
+    boolean popupTrigger = PlatformInput.isPopupTrigger(raw);
+    component.dispatchEvent(popupTrigger
+      ? new MouseEvent(component, id, when, modifiers, 1, 1, 1, true, button)
+      : raw);
   }
 
   private static <T extends Component> void collectComponents(Container container, Class<T> type, List<T> result) {

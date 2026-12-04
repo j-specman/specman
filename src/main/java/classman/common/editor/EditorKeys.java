@@ -5,7 +5,6 @@ import common.PlatformInput;
 import javax.swing.JComponent;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
-import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.function.BooleanSupplier;
 
@@ -33,9 +32,8 @@ public class EditorKeys {
   /** Binds undo (Cmd+Z on macOS, Ctrl+Z elsewhere) and redo (Cmd+Shift+Z on macOS, Ctrl+Y and Ctrl+Shift+Z elsewhere). */
   public void bindUndoRedo(AbstractDiagramEditing<?> editing) {
     bindMenuShortcut(KeyEvent.VK_Z, editing::undo);
-    bindMenuShortcut(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK, editing::redo);
-    if (!PlatformInput.isMac()) {
-      bind(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK, editing::redo);
+    for (KeyStroke redo : PlatformInput.redoKeyStrokes()) {
+      bind(redo, editing::redo);
     }
   }
 
@@ -57,11 +55,15 @@ public class EditorKeys {
 
   /** Runs the operation on the key and shows the diagram as it is afterwards. */
   public void bind(int keyCode, int modifiers, Runnable operation) {
+    bind(KeyStroke.getKeyStroke(keyCode, modifiers), operation);
+  }
+
+  private void bind(KeyStroke keyStroke, Runnable operation) {
     rootPane.registerKeyboardAction(e -> {
       if (!isTextTyped.getAsBoolean()) {
         operation.run();
         showDiagram.run();
       }
-    }, KeyStroke.getKeyStroke(keyCode, modifiers), JComponent.WHEN_IN_FOCUSED_WINDOW);
+    }, keyStroke, JComponent.WHEN_IN_FOCUSED_WINDOW);
   }
 }

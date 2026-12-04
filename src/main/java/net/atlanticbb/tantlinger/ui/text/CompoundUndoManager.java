@@ -3,7 +3,6 @@ package net.atlanticbb.tantlinger.ui.text;
 import common.PlatformInput;
 import specman.graphics.IconReader;
 import specman.graphics.SpecmanIcons;
-import specman.util.Shortcuts;
 
 import net.atlanticbb.tantlinger.i18n.I18n;
 
@@ -152,7 +151,7 @@ public class CompoundUndoManager implements UndoableEditListener {
       this.putValue("LARGE_ICON", IconReader.readSvgIcon(SpecmanIcons.REDO, SpecmanIcons.SIZE_TOOLBAR));
       this.putValue("MnemonicKey", (int) CompoundUndoManager.i18n.mnem("redo"));
       this.setEnabled(false);
-      this.putValue(Action.ACCELERATOR_KEY, Shortcuts.redoKeyStroke());
+      this.putValue(Action.ACCELERATOR_KEY, PlatformInput.redoKeyStroke());
       this.putValue("ShortDescription", this.getValue("Name"));
     }
 

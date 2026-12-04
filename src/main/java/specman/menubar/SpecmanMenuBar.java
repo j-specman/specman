@@ -8,7 +8,6 @@ import specman.graphics.SpecmanIcons;
 import specman.i18n.IMenu;
 import specman.i18n.IMenuItem;
 import specman.ops.SpecmanOpContext;
-import specman.util.Shortcuts;
 
 import javax.swing.*;
 import java.awt.event.KeyEvent;
@@ -72,7 +71,7 @@ public class SpecmanMenuBar extends JMenuBar {
     openLink.addActionListener(e -> context.navigateToLinkInClipboard());
 
     JMenuItem exit = new IMenuItem(EXIT_ITEM, icon(SpecmanIcons.EXIT));
-    exit.setAccelerator(Shortcuts.exitKeyStroke());
+    exit.setAccelerator(PlatformInput.exitKeyStroke());
     exit.addActionListener(e -> context.exit());
 
     JMenuItem metaTags = new IMenuItem(META_TAGS_ITEM);
@@ -82,7 +81,7 @@ public class SpecmanMenuBar extends JMenuBar {
     aliases.addActionListener(e -> context.openAliases());
 
     JMenuItem settings = new IMenuItem(SETTINGS_ITEM, icon(SpecmanIcons.SETTINGS));
-    KeyStroke settingsAccelerator = Shortcuts.settingsKeyStroke();
+    KeyStroke settingsAccelerator = PlatformInput.settingsKeyStroke();
     if (settingsAccelerator != null) {
       settings.setAccelerator(settingsAccelerator);
     }
