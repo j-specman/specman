@@ -1,7 +1,13 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.SelectionMarks;
+import classman.common.model.v001.AbstractElementModel_V001;
+import classman.sequencediagram.editor.push.PushSolver;
+import classman.sequencediagram.editor.push.SequenceModelEdits;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
+import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
@@ -12,37 +18,56 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
-/** The dragging of a handle at the end of a message towards another lifeline, only sideways: the message keeps its y.
- * It shows the line as it would be, the head of the lifeline the end would hang at, and the bar it would hang at, or a
- * dashed frame where a new bar would be made; the sides of a fragment stop the line. Nothing is written yet, so the drag
- * has not moved anything however far the mouse goes. */
+/** The dragging of a handle at the end of a message onto another lifeline (rule 12 of the editor specification), only
+ * sideways: the message keeps its y. While dragging it shows the line as it would be, the head of the lifeline the end
+ * would hang at, and the bar it would hang at, or a dashed ghost of the bar which would be made; the sides of a fragment
+ * stop the line. When the user lets go over a lifeline, the end hangs there like the end of a new message
+ * ({@link PushSolver#hangEnd}). Anywhere else nothing happens. */
 class MessageEndDrag implements DiagramGesture {
   private final SequenceDiagramModel_V001 model;
   private final SequenceDiagramLayout layout;
   private final MessageArea area;
   private final boolean isSourceEnd;
   private final double tolerance;
+  private final PushSolver solver;
+  private final Supplier<NewBars> newBars;
+  private final Consumer<AbstractElementModel_V001> ensureId;
   private final FragmentBarrier barrier;
+  private final RuleViolations ruleViolations = new RuleViolations();
+  private Set<String> violationsBefore;
+  private boolean isIdGiven;
+  private LifelineModel_V001 givenTo;
+  private SequenceModelEdits edits;
   private double mouseX;
   private LifelineArea target;
 
   /** @param layout the layout of the diagram as it is when the handle is pressed
    * @param isSourceEnd true for the handle at the start of the arrow, false for the one at its end
-   * @param tolerance how far from the line of a lifeline the mouse may be to be at it */
+   * @param tolerance how far from the line of a lifeline the mouse may be to be at it
+   * @param newBars gives the helper which prepares the bars to add
+   * @param ensureId gives an element an ID if it has none, for the lifeline the end is hung onto */
   MessageEndDrag(SequenceDiagramModel_V001 model, SequenceDiagramLayout layout, MessageArea area, boolean isSourceEnd,
-                 double tolerance) {
+                 double tolerance, PushSolver solver, Supplier<NewBars> newBars,
+                 Consumer<AbstractElementModel_V001> ensureId) {
     this.model = model;
     this.layout = layout;
     this.area = area;
     this.isSourceEnd = isSourceEnd;
     this.tolerance = tolerance;
+    this.solver = solver;
+    this.newBars = newBars;
+    this.ensureId = ensureId;
     this.barrier = new FragmentBarrier(layout, Math.round(area.arrowY));
     this.mouseX = isSourceEnd ? area.fromX : area.toX;
   }
 
+  /** @return true if the end would hang at a lifeline now, so that letting go changes the diagram */
   @Override
-  public boolean hasMoved() { return false; }
+  public boolean hasMoved() { return target != null; }
 
   @Override
   public void to(Point2D at) {
@@ -51,16 +76,47 @@ class MessageEndDrag implements DiagramGesture {
     target = hit != null && canHangAt(hit) ? hit : null;
   }
 
-  @Override
-  public void cancel() {
-  }
-
   private boolean canHangAt(LifelineArea lifeline) {
     String id = lifeline.lifeline.id;
     String ownId = isSourceEnd ? area.message.fromId : area.message.toId;
     String otherId = isSourceEnd ? area.message.toId : area.message.fromId;
-    return id != null && !id.equals(ownId) && !id.equals(otherId) && !model.isEnded(id)
-      && barrier.reaches(lifeline.centerX());
+    boolean isOneOfTheEnds = id != null && (id.equals(ownId) || id.equals(otherId));
+    boolean isThereYet = lifeline.head.getMaxY() <= area.arrowY;
+    return !isOneOfTheEnds && isThereYet && !model.isEnded(id) && barrier.reaches(lifeline.centerX());
+  }
+
+  /** Hangs the end onto the lifeline: the bars it leaves and the ones it needs are written, see {@link PushSolver#hangEnd}.
+   * A lifeline which had no ID gets one, which cancelling takes away again. */
+  @Override
+  public void finish() {
+    violationsBefore = ruleViolations.of(model);
+    isIdGiven = target.lifeline.id == null;
+    givenTo = target.lifeline;
+    ensureId.accept(target.lifeline);
+    edits = solver.hangEnd(model, area.message, isSourceEnd, target.lifeline.id, this::activationsToAdd);
+  }
+
+  private List<ActivationModel_V001> activationsToAdd(SequenceDiagramLayout hung) {
+    MessageModel_V001 message = area.message;
+    Set<String> staying = Set.of(isSourceEnd ? message.toId : message.fromId);
+    return ImplicitActivations.preparedForNewMessage(message, hung, staying, newBars.get());
+  }
+
+  @Override
+  public boolean isAcceptable(SequenceDiagramLayout laidOut) {
+    return violationsBefore.containsAll(ruleViolations.of(model));
+  }
+
+  @Override
+  public void cancel() {
+    if (edits != null) {
+      edits.revert();
+      edits = null;
+    }
+    if (isIdGiven) {
+      givenTo.id = null;
+      isIdGiven = false;
+    }
   }
 
   @Override

@@ -36,7 +36,7 @@ public final class SequenceBarLinks_V001 {
     }
 
     /** @return the messages linked with the bar in the order of the time */
-    static List<MessageModel_V001> linkedMessages(SequenceDiagramModel_V001 model, ActivationModel_V001 bar) {
+    public static List<MessageModel_V001> linkedMessages(SequenceDiagramModel_V001 model, ActivationModel_V001 bar) {
         List<MessageModel_V001> linked = new ArrayList<>();
         for (MessageModel_V001 message : model.messages()) {
             boolean isNamed = bar.id != null

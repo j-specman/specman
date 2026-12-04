@@ -91,10 +91,7 @@ class MessageDrag extends PushDrag {
     List<ActivationModel_V001> activations = new ArrayList<>();
     for (MessageModel_V001 leaving : ReleasedEnd.messagesOf(released)) {
       Set<String> staying = lifelinesStayingAt(leaving);
-      for (ActivationModel_V001 activation : ImplicitActivations.forNewMessage(leaving, layout, staying)) {
-        prepared.prepare(activation);
-        activations.add(activation);
-      }
+      activations.addAll(ImplicitActivations.preparedForNewMessage(leaving, layout, staying, prepared));
     }
     return activations;
   }

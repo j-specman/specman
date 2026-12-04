@@ -97,6 +97,41 @@ public final class PushSolver {
     return run.edits;
   }
 
+  /** Hangs one end of the message onto another lifeline, at the y it has (rule 12 of the editor specification): the end
+   * leaves the bar it hung at, and a bar which the message ended ends at the last message which stays at it now
+   * ({@link EndRelease}); a bar which the message started goes, the caller has seen to it that no other message is at
+   * it. Then the end gets the bars which it needs at the new lifeline, as for a new message ({@link #completeRelease}).
+   * @param atStart true for the start of the arrow, false for its end
+   * @param lifelineId the lifeline the end goes to
+   * @param newBars tells the activations to add, given the layout with the end at its new lifeline
+   * @return what was written, to take it back with {@link SequenceModelEdits#revert()}; if the layout fails, the writes
+   * are taken back and the exception goes on
+   * @throws IllegalArgumentException if the diagram can't be laid out */
+  public SequenceModelEdits hangEnd(SequenceDiagramModel_V001 model, MessageModel_V001 message, boolean atStart,
+                                    String lifelineId,
+                                    Function<SequenceDiagramLayout, List<ActivationModel_V001>> newBars) {
+    SequenceDiagramLayout baseline = layouter.apply(model);
+    PushRun run = new PushRun(model, baseline);
+    List<ReleasedEnd> hung = List.of(new ReleasedEnd(message, atStart));
+    try {
+      ActivationArea left = baseline.activationOf(message, atStart);
+      if (left != null && message.id != null && message.id.equals(left.activation.fromId)) {
+        run.edits.setActivationName(message, atStart, null);
+        run.edits.remove(model.elements, left.activation);
+      }
+      else {
+        EndRelease.apply(run, baseline, hung);
+      }
+      run.edits.setLifeline(message, atStart, lifelineId);
+      run.edits.append(completeRelease(model, hung, newBars));
+    }
+    catch (RuntimeException problem) {
+      run.edits.revert();
+      throw problem;
+    }
+    return run.edits;
+  }
+
   private MessageModel_V001 firstOf(List<ReleasedEnd> released, SequenceDiagramLayout layout) {
     Set<MessageModel_V001> releasing = ReleasedEnd.messagesOf(released);
     for (MessageArea area : layout.messageAreas) {

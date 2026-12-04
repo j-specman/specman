@@ -39,6 +39,21 @@ public final class SequenceModelEdits {
     }
   }
 
+  void setLifeline(MessageModel_V001 message, boolean atStart, String lifelineId) {
+    String before = atStart ? message.fromId : message.toId;
+    restorers.add(() -> writeLifeline(message, atStart, before));
+    writeLifeline(message, atStart, lifelineId);
+  }
+
+  private static void writeLifeline(MessageModel_V001 message, boolean atStart, String lifelineId) {
+    if (atStart) {
+      message.fromId = lifelineId;
+    }
+    else {
+      message.toId = lifelineId;
+    }
+  }
+
   void setEnd(ActivationModel_V001 activation, String endMessageId, int extension) {
     String endBefore = activation.toId;
     int extensionBefore = activation.extension;
@@ -58,6 +73,21 @@ public final class SequenceModelEdits {
   <T> void add(List<T> list, int index, T element) {
     list.add(index, element);
     restorers.add(() -> list.remove(index));
+  }
+
+  <T> void remove(List<T> list, T element) {
+    int index = indexOfSame(list, element);
+    list.remove(index);
+    restorers.add(() -> list.add(index, element));
+  }
+
+  private static <T> int indexOfSame(List<T> list, T element) {
+    for (int i = 0; i < list.size(); i++) {
+      if (list.get(i) == element) {
+        return i;
+      }
+    }
+    throw new IllegalArgumentException("The list doesn't hold the element");
   }
 
   /** Takes over the writes of a later step, so that reverting this reverts them first. */

@@ -67,6 +67,16 @@ final class ImplicitActivations {
         return activations;
     }
 
+    /** @return the same activations as {@link #forNewMessage}, each given its ID and change mark by newBars */
+    static List<ActivationModel_V001> preparedForNewMessage(MessageModel_V001 message, SequenceDiagramLayout layout,
+                                                            Set<String> barred, NewBars newBars) {
+        List<ActivationModel_V001> activations = forNewMessage(message, layout, barred);
+        for (ActivationModel_V001 activation : activations) {
+            newBars.prepare(activation);
+        }
+        return activations;
+    }
+
     /** @return true for a synchronous call: it can't enter the activation which is running at its target, it starts a bar
      * of its own there, nested in the running one (rule 4 of the editor specification) */
     static boolean startsNestedActivation(MessageModel_V001 message) {

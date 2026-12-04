@@ -37,6 +37,11 @@ class SequenceMessageEndHangingTest {
     + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa4\n"
     + "  activation (bbbbbbb2) 33333333 from aaaaaaa2 to aaaaaaa2\n"
     + "  activation (bbbbbbb3) 22222222 from aaaaaaa3 to aaaaaaa3\n}";
+  private static final String NESTED_CALL = "sequencediagram {\n" + LIFELINES
+    + "  message (aaaaaaa0) 11111111 -> 44444444 \"first\" arrives(bbbbbbb0)\n"
+    + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\" arrives(bbbbbbb1)\n"
+    + "  activation (bbbbbbb0) 44444444 from aaaaaaa0 to aaaaaaa0 extend=300\n"
+    + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa1\n}";
   private static final String IN_FRAGMENT = "sequencediagram {\n" + LIFELINES
     + "  fragment (fffffff1) alt covers 11111111 22222222 {\n"
     + "    operand (00000001) height=160 \"x\" {\n      message (aaaaaaa1) 11111111 -> 22222222 \"one\"\n    }\n  }\n}";
@@ -81,19 +86,32 @@ class SequenceMessageEndHangingTest {
     editing.dragTo(at(x, area.arrowY + 3));
   }
 
-  /** A selected call has a handle at the start and one at the end of its arrow, where it meets its bars. */
+  /** A selected asynchronous message has a handle at the start and one at the end of its arrow, where it meets its bars. */
   @Test
-  void selectedCallHasTwoHandles() throws SequenceDiagramParseException {
+  void selectedMessageHasTwoHandles() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editingOf(SOURCE);
 
-    select(editing, "aaaaaaa1");
+    select(editing, "aaaaaaa2");
 
-    MessageArea area = messageArea(editing, "aaaaaaa1");
+    MessageArea area = messageArea(editing, "aaaaaaa2");
     SelectionMarks marks = editing.selectionMarks();
     assertEquals(2, marks.handles.size());
     assertEquals(area.fromX, marks.handles.get(0).getX(), 0.01);
     assertEquals(area.toX, marks.handles.get(1).getX(), 0.01);
     assertEquals(area.arrowY, marks.handles.get(1).getY(), 0.01);
+  }
+
+  /** The end at a bar which the message starts has no handle while other messages are at that bar: the call "call"
+   * starts the bar of B, where three more messages hang. */
+  @Test
+  void startedBarWithOtherMessagesHasNoHandle() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(SOURCE);
+
+    select(editing, "aaaaaaa1");
+
+    SelectionMarks marks = editing.selectionMarks();
+    assertEquals(1, marks.handles.size());
+    assertEquals(messageArea(editing, "aaaaaaa1").fromX, marks.handles.get(0).getX(), 0.01);
   }
 
   /** A self message and a return have none: the first can't leave its bar, the end of the second is fixed. */
@@ -152,7 +170,7 @@ class SequenceMessageEndHangingTest {
   /** A call which would end at a running bar starts a nested one there: dashed, not framed (rule 4). */
   @Test
   void callOverRunningBarShowsNestedBar() throws SequenceDiagramParseException {
-    SequenceDiagramEditing editing = editingOf(SOURCE);
+    SequenceDiagramEditing editing = editingOf(NESTED_CALL);
     dragEnd(editing, "aaaaaaa1", false, 1000);
 
     SelectionMarks marks = editing.selectionMarks();
@@ -173,12 +191,12 @@ class SequenceMessageEndHangingTest {
     assertTrue(editing.selectionMarks().frames.isEmpty());
   }
 
-  /** Nothing is written: the drag has not moved anything, so letting go reports nothing. */
+  /** Letting go where no lifeline is changes nothing and reports nothing. */
   @Test
-  void dragWritesNothing() throws SequenceDiagramParseException {
+  void releaseAwayFromLifelinesChangesNothing() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editingOf(SOURCE);
     String before = editing.source();
-    dragEnd(editing, "aaaaaaa2", false, 1000);
+    dragEnd(editing, "aaaaaaa2", false, 550);
 
     editing.endDrag();
 

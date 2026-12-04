@@ -46,6 +46,7 @@ import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
 import classman.sequencediagram.model.v001.change.NoteTextChanger_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
+import classman.sequencediagram.editor.push.EventKeeping;
 import classman.sequencediagram.editor.push.PushSolver;
 import classman.sequencediagram.editor.push.SequenceModelEdits;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -297,7 +298,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (selectedAnchorLine != null) {
      return layout.areaOf(selectedAnchorLine).points();
    }
-   return selectedMessage != null ? MessageEndHandles.of(layout.areaOf(selectedMessage)) : List.of();
+   return selectedMessage != null ? MessageEndHandles.pointsOf(model, layout, layout.areaOf(selectedMessage),
+     host.trackedChangeSet() != null) : List.of();
  }
 
  /** @return the end of the selected anchor line which the point is on, null if it is on none: a message has handles at
@@ -359,6 +361,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return;
    }
    ActivationAssignments.complete(layout, this::ensureId);
+   SequenceDiagramLayout before = layout;
    String changeSet = host.trackedChangeSet();
    if (changeSet != null) {
      ensureId(element);
@@ -367,6 +370,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    else {
      deleter.delete(model, element);
    }
+   EventKeeping.keepInPlace(model, before, diagram -> host.renderer().laidOut(diagram));
    deselect();
    publish();
  }
@@ -468,8 +472,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    int endHandle = selectedMessage != null ? handleIndexAt(at, tolerance) : -1;
    if (endHandle >= 0) {
-     drag = new MessageEndDrag(model, layout, layout.areaOf(selectedMessage), endHandle == MessageEndHandles.SOURCE,
-       tolerance);
+     MessageArea area = layout.areaOf(selectedMessage);
+     boolean isSourceEnd = MessageEndHandles.sidesOf(model, layout, area, host.trackedChangeSet() != null)
+       .get(endHandle);
+     drag = new MessageEndDrag(model, layout, area, isSourceEnd, tolerance, pushSolver,
+       () -> new NewBars(ids, this::takenIds, host.trackedChangeSet()), this::ensureId);
      return;
    }
    MessageArea movableText = movableMessageTextAt(at);
@@ -981,10 +988,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
        : ImplicitActivations.reachTargetOfReturn(message, target, layout, changeSet, this::ensureId);
    }
    NewBars newBars = new NewBars(ids, this::takenIds, changeSet);
-   for (ActivationModel_V001 activation : ImplicitActivations.forNewMessage(message, layout, extended)) {
-     newBars.prepare(activation);
-     model.elements.add(activation);
-   }
+   model.elements.addAll(ImplicitActivations.preparedForNewMessage(message, layout, extended, newBars));
  }
 
  /** Takes the pending message out of the diagram again, with the IDs which its lifelines got for it: the user didn't
