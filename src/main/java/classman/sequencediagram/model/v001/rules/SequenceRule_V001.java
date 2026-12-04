@@ -18,10 +18,6 @@ public enum SequenceRule_V001 {
     CREATE_NOT_FIRST(true),
     /** A delete or destroy must be the last event which touches its lifeline. */
     TOUCH_AFTER_END(true),
-    /** A message hangs at an activation after the return which ends it. */
-    MESSAGE_AFTER_RETURN(false),
-    /** An activation has more than one outgoing return. */
-    SECOND_RETURN(false),
     /** A fragment has no operand. */
     FRAGMENT_WITHOUT_OPERAND(false),
     /** A message or destroy inside of a fragment touches a lifeline which the fragment doesn't cover. */

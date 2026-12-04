@@ -24,9 +24,9 @@ public class ActivationModel_V001 extends AbstractElementModel_V001 {
         this.toId = toId;
     }
 
-    /** @return true if the activation stands on a lifeline with one of the IDs, or starts or ends at a message with one
-     * of them: it can't stay without them */
-    public boolean refersToOneOf(Collection<String> ids) {
-        return ids.contains(lifelineId) || ids.contains(fromId) || toId != null && ids.contains(toId);
+    /** @return true if the activation stands on a lifeline with one of the IDs, or is started by a message with one of
+     * them: it can't stay without them. A bar whose end message goes stays and ends earlier. */
+    public boolean cannotStayWithout(Collection<String> ids) {
+        return ids.contains(lifelineId) || ids.contains(fromId);
     }
 }

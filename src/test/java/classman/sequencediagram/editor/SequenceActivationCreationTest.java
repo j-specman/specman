@@ -6,6 +6,7 @@ import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
+import classman.sequencediagram.render.ActivationArea;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
@@ -121,86 +122,79 @@ class SequenceActivationCreationTest {
       .findFirst().orElseThrow();
   }
 
-  /** A return lets the bars which its call made at both lifelines reach down to it, and adds none of its own. */
+  /** The point on the bar of the lifeline which the message started, a little above its bottom: where a click starts a
+   * return, which has to start at a bar. */
+  private static Point2D onBar(SequenceDiagramEditing editing, RecordingSequenceEditorHost host, String lifelineId,
+                               String fromId, double x) throws SequenceDiagramParseException {
+    SequenceDiagramModel_V001 model = parse(editing.source());
+    ActivationArea area = host.renderer().laidOut(model).areaOf(activationOf(model, lifelineId, fromId));
+    return new Point2D.Double(x, area.bar.getMaxY() - 2);
+  }
+
+  /** A return ends at the bar which its call left, and adds no bar of its own. */
   @Test
-  void returnExtendsTheBarsOfItsCall() throws SequenceDiagramParseException {
+  void returnEndsAtTheBarOfItsCall() throws SequenceDiagramParseException {
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(EMPTY);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(EMPTY, host);
 
     draw(editing, MessageKind_V001.MESSAGE, ON_A, ON_B, "call");
-    draw(editing, MessageKind_V001.RETURN, ON_B, ON_A, "ok");
+    String call = parse(editing.source()).messages().get(0).id;
+    draw(editing, MessageKind_V001.RETURN, onBar(editing, host, "22222222", call, 240), ON_A, "ok");
 
     SequenceDiagramModel_V001 model = parse(editing.source());
-    String call = model.messages().get(0).id;
-    String answer = model.messages().get(1).id;
     assertEquals(2, model.activations().size());
-    assertEquals(answer, activationOf(model, "11111111", call).toId);
-    assertEquals(answer, activationOf(model, "22222222", call).toId);
+    assertEquals(activationOf(model, "11111111", call).id, model.messages().get(1).toActivationId);
   }
 
-  /** Calls and returns nest like brackets: each return reaches down the bars of the call it answers. */
+  /** The bar of the lifeline which sent an asynchronous message is the one a return goes back to as well: the rule is about
+   * bars, not about which calls are answered. */
   @Test
-  void nestedReturnsAnswerTheirOwnCalls() throws SequenceDiagramParseException {
-    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(EMPTY);
-    SequenceDiagramEditing editing = new SequenceDiagramEditing(EMPTY, host);
-
-    draw(editing, MessageKind_V001.MESSAGE, ON_A, ON_B, "first");
-    draw(editing, MessageKind_V001.MESSAGE, ON_B, ON_C, "second");
-    draw(editing, MessageKind_V001.RETURN, ON_C, ON_B, "second ok");
-    draw(editing, MessageKind_V001.RETURN, ON_B, ON_A, "first ok");
-
-    SequenceDiagramModel_V001 model = parse(editing.source());
-    String first = model.messages().get(0).id;
-    String second = model.messages().get(1).id;
-    assertEquals(model.messages().get(2).id, activationOf(model, "33333333", second).toId);
-    assertEquals(model.messages().get(2).id, activationOf(model, "22222222", second).toId);
-    assertEquals(model.messages().get(3).id, activationOf(model, "22222222", first).toId);
-    assertEquals(model.messages().get(3).id, activationOf(model, "11111111", first).toId);
-    assertEquals(4, model.activations().size());
-  }
-
-  /** An async message gets no answer, so a return after it makes bars of its own. */
-  @Test
-  void asyncMessageIsNotAnswered() throws SequenceDiagramParseException {
+  void returnAfterAsyncMessageGoesBackToo() throws SequenceDiagramParseException {
     RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(EMPTY);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(EMPTY, host);
 
     draw(editing, MessageKind_V001.ASYNC, ON_A, ON_B, "tell");
-    draw(editing, MessageKind_V001.RETURN, ON_B, ON_A, "ok");
-
-    SequenceDiagramModel_V001 model = parse(editing.source());
-    assertEquals(4, model.activations().size());
-    assertEquals(model.messages().get(0).id, activationOf(model, "22222222", model.messages().get(0).id).toId);
-  }
-
-  /** While changes are tracked, the bars of an older call stay as they are, as rejecting the return would delete them
-   * with it. The return gets short bars instead. */
-  @Test
-  void trackedReturnLeavesBarsOfOlderCall() throws SequenceDiagramParseException {
-    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(CALL_WITH_BARS);
-    host.trackedChangeSet = "yellow";
-    SequenceDiagramEditing editing = new SequenceDiagramEditing(CALL_WITH_BARS, host);
-
-    draw(editing, MessageKind_V001.RETURN, ON_B, ON_A, "ok");
-
-    SequenceDiagramModel_V001 model = parse(editing.source());
-    assertEquals("aaaaaaa1", activationOf(model, "22222222", "aaaaaaa1").toId);
-    assertEquals(4, model.activations().size());
-  }
-
-  /** While changes are tracked, the bars which the same change set has added with the call do reach down to the return. */
-  @Test
-  void trackedReturnExtendsBarsOfNewCall() throws SequenceDiagramParseException {
-    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(EMPTY);
-    host.trackedChangeSet = "yellow";
-    SequenceDiagramEditing editing = new SequenceDiagramEditing(EMPTY, host);
-
-    draw(editing, MessageKind_V001.MESSAGE, ON_A, ON_B, "call");
-    draw(editing, MessageKind_V001.RETURN, ON_B, ON_A, "ok");
+    String tell = parse(editing.source()).messages().get(0).id;
+    draw(editing, MessageKind_V001.RETURN, onBar(editing, host, "22222222", tell, 240), ON_A, "ok");
 
     SequenceDiagramModel_V001 model = parse(editing.source());
     assertEquals(2, model.activations().size());
-    assertEquals(model.messages().get(1).id, activationOf(model, "22222222", model.messages().get(0).id).toId);
+    assertEquals(activationOf(model, "11111111", tell).id, model.messages().get(1).toActivationId);
+  }
+
+  private static final String CALL_WITH_LONG_BAR = LIFELINES
+    + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\"\n"
+    + "  activation (eeeeee01) 11111111 from aaaaaaa1 to aaaaaaa1\n"
+    + "  activation (eeeeee02) 22222222 from aaaaaaa1 to aaaaaaa1 extend=60\n}";
+
+  /** While changes are tracked, the bar of an older call stays as it is, as rejecting the return would delete it with it.
+   * The return gets a short bar instead. */
+  @Test
+  void trackedReturnLeavesTheBarOfAnOlderCall() throws SequenceDiagramParseException {
+    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(CALL_WITH_LONG_BAR);
+    host.trackedChangeSet = "yellow";
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(CALL_WITH_LONG_BAR, host);
+
+    draw(editing, MessageKind_V001.RETURN, onBar(editing, host, "22222222", "aaaaaaa1", 240), ON_A, "ok");
+
+    SequenceDiagramModel_V001 model = parse(editing.source());
+    assertEquals("aaaaaaa1", activationOf(model, "11111111", "aaaaaaa1").toId);
+    assertEquals(3, model.activations().size());
+  }
+
+  /** While changes are tracked, the bar which the same change set has added with the call does reach down to the return. */
+  @Test
+  void trackedReturnExtendsTheBarOfANewCall() throws SequenceDiagramParseException {
+    String addedBar = CALL_WITH_LONG_BAR.replace("activation (eeeeee01)", "activation (eeeeee01) change(added, yellow)");
+    RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(addedBar);
+    host.trackedChangeSet = "yellow";
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(addedBar, host);
+
+    draw(editing, MessageKind_V001.RETURN, onBar(editing, host, "22222222", "aaaaaaa1", 240), ON_A, "ok");
+
+    SequenceDiagramModel_V001 model = parse(editing.source());
+    assertEquals(model.messages().get(1).id, activationOf(model, "11111111", "aaaaaaa1").toId);
+    assertEquals(2, model.activations().size());
   }
 
   /** A message which is cancelled leaves no bars behind. */

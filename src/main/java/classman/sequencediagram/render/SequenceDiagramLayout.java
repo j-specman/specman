@@ -108,12 +108,19 @@ public class SequenceDiagramLayout {
 
     /** @return true if a bar of an activation of the lifeline is there at the y, edges included */
     public boolean hasBarAt(String lifelineId, double y) {
+        return barAt(lifelineId, y) != null;
+    }
+
+    /** @return the innermost bar of the lifeline which is there at the y, edges included, null if there is none */
+    public ActivationArea barAt(String lifelineId, double y) {
+        ActivationArea innermost = null;
         for (ActivationArea area : activationAreas) {
-            if (area.activation.lifelineId.equals(lifelineId) && y >= area.bar.y && y <= area.bar.getMaxY()) {
-                return true;
+            boolean isThere = area.activation.lifelineId.equals(lifelineId) && y >= area.bar.y && y <= area.bar.getMaxY();
+            if (isThere && (innermost == null || area.level > innermost.level)) {
+                innermost = area;
             }
         }
-        return false;
+        return innermost;
     }
 
     /** @return where the destroy is, null if it is not a destroy of this layout */

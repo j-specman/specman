@@ -85,12 +85,18 @@ class SequenceMessageTest {
     assertFalse(editing.hasPendingMessage());
   }
 
-  /** The tool for returns draws a return. */
+  /** The tool for returns draws a return, which starts at a bar. */
   @Test
   void returnKind() throws SequenceDiagramParseException {
-    SequenceDiagramEditing editing = editing();
+    String source = "sequencediagram {\n  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
+      + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\"\n"
+      + "  activation (eeeeee01) 11111111 from aaaaaaa1 to aaaaaaa1\n"
+      + "  activation (eeeeee02) 22222222 from aaaaaaa1 to aaaaaaa1\n}";
+    SequenceDiagramEditing editing = new SequenceDiagramEditing(source, new RecordingSequenceEditorHost(source));
+    double barBottom = new RecordingSequenceEditorHost(source).renderer().laidOut(parsed(source))
+      .activationAreas.get(1).bar.getMaxY();
 
-    draw(editing, MessageKind_V001.RETURN, ON_B, ON_A);
+    draw(editing, MessageKind_V001.RETURN, new Point2D.Double(240, barBottom - 2), ON_A);
     editing.completeMessage("back");
 
     MessageModel_V001 added = parsed(editing.source()).messages().get(1);

@@ -84,28 +84,6 @@ class SequenceRuleCheckerTest {
         """));
   }
 
-  /** A message which hangs at an activation after the return which ends it breaks the rule. */
-  @Test
-  void messageAfterReturn() throws SequenceDiagramParseException {
-    assertEquals(List.of(SequenceRule_V001.MESSAGE_AFTER_RETURN), rulesOf("""
-        message (11111111) aaaaaaaa -> bbbbbbbb arrives(a0000001)
-        return (22222222) bbbbbbbb -> aaaaaaaa leaves(a0000001)
-        message (33333333) bbbbbbbb -> cccccccc leaves(a0000001)
-        activation (a0000001) bbbbbbbb from 11111111 to 22222222
-        """));
-  }
-
-  /** An activation has at most one outgoing return. */
-  @Test
-  void secondReturn() throws SequenceDiagramParseException {
-    assertEquals(List.of(SequenceRule_V001.SECOND_RETURN), rulesOf("""
-        message (11111111) aaaaaaaa -> bbbbbbbb arrives(a0000001)
-        return (22222222) bbbbbbbb -> aaaaaaaa leaves(a0000001)
-        return (33333333) bbbbbbbb -> cccccccc leaves(a0000001)
-        activation (a0000001) bbbbbbbb from 11111111 to 33333333
-        """));
-  }
-
   /** An event inside of a fragment must touch covered lifelines only; the ones between the named ones are covered. */
   @Test
   void lifelineOutsideOfFragment() throws SequenceDiagramParseException {
@@ -160,13 +138,10 @@ class SequenceRuleCheckerTest {
   @Test
   void integrityOnly() throws SequenceDiagramParseException {
     SequenceDiagramModel_V001 model = parse("""
-        message (11111111) aaaaaaaa -> bbbbbbbb arrives(a0000001)
-        return (22222222) bbbbbbbb -> aaaaaaaa leaves(a0000001)
-        return (33333333) bbbbbbbb -> aaaaaaaa leaves(a0000001)
-        activation (a0000001) bbbbbbbb from 11111111 to 22222222
+        fragment alt covers aaaaaaaa bbbbbbbb { operand { message (11111111) aaaaaaaa -> cccccccc } }
         """);
 
-    assertEquals(List.of(SequenceRule_V001.SECOND_RETURN, SequenceRule_V001.MESSAGE_AFTER_RETURN), rulesOf(model));
+    assertEquals(List.of(SequenceRule_V001.LIFELINE_OUTSIDE_OF_FRAGMENT), rulesOf(model));
     assertTrue(checker.checkIntegrity(model).isEmpty());
   }
 

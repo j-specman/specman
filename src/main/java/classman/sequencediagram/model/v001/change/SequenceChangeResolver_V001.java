@@ -9,9 +9,11 @@ import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -19,7 +21,8 @@ import java.util.Set;
  * grammar. The model is changed in place. Marks of other change sets stay as they are.
  * <p>
  * A message or a destroy goes along with a lifeline which goes: it can't stay without the lifeline it starts or ends at. An
- * activation goes along with its lifeline and with each of the two messages which start and end it. An
+ * activation goes along with its lifeline and with the message which starts it; one whose end message goes stays and ends
+ * at the last message which still hangs at it (at least at the one which starts it). An
  * anchor line goes along with a note, lifeline or message which goes, for the same reason. A message end which named an
  * activation that goes hangs at the derived bar again.
  * <p>
@@ -101,8 +104,10 @@ public class SequenceChangeResolver_V001 {
                 vanishingIds.add(element.id);
             }
         }
+        retargetStartedBars(model, vanishing, vanishingIds);
+        shortenEndedBars(model, vanishing, vanishingIds);
         model.elements.removeIf(element -> vanishing.contains(element)
-            || element instanceof ActivationModel_V001 activation && activation.refersToOneOf(vanishingIds)
+            || element instanceof ActivationModel_V001 activation && activation.cannotStayWithout(vanishingIds)
             || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(vanishingIds));
         for (FragmentModel_V001 fragment : model.fragments()) {
             fragment.operands.removeIf(vanishing::contains);
@@ -110,6 +115,55 @@ public class SequenceChangeResolver_V001 {
             fragment.coveredLifelineIds.removeIf(vanishingLifelineIds::contains);
         }
         model.forgetMissingActivations();
+    }
+
+    /** A bar which a message starts, and which isn't going itself, stays when that message goes and other messages are
+     * linked with it: the topmost remaining one starts it now (rules 15 and 16 of the editor specification, the user
+     * wants the same for both sides), so the bar is shortened to its height. Without one it goes with the message. */
+    private void retargetStartedBars(SequenceDiagramModel_V001 model, Set<AbstractElementModel_V001> vanishing,
+                                     Set<String> vanishingIds) {
+        for (ActivationModel_V001 bar : model.activations()) {
+            boolean isStartGoing = bar.fromId != null && vanishingIds.contains(bar.fromId);
+            if (isStartGoing && !vanishing.contains(bar) && !vanishingIds.contains(bar.lifelineId)) {
+                SequenceBarLinks_V001.linkedMessages(model, bar).stream()
+                    .filter(message -> !vanishing.contains(message)).findFirst()
+                    .ifPresent(message -> bar.fromId = message.id);
+            }
+        }
+    }
+
+    /** A bar whose end message goes, but which stays, ends at the last message which still hangs at it, at least at the
+     * message which starts it, without an extension. */
+    private void shortenEndedBars(SequenceDiagramModel_V001 model, Set<AbstractElementModel_V001> vanishing,
+                                  Set<String> vanishingIds) {
+        for (ActivationModel_V001 activation : model.activations()) {
+            boolean isEndGoing = activation.toId != null && vanishingIds.contains(activation.toId);
+            if (isEndGoing && !vanishing.contains(activation) && !activation.cannotStayWithout(vanishingIds)) {
+                activation.toId = lastMessageAt(activation, model.messages(), vanishing);
+                activation.extension = 0;
+            }
+        }
+    }
+
+    /** @return the ID of the last message which stays and hangs at the bar by name, behind the one which starts it; the
+     * one which starts it if there is none */
+    private String lastMessageAt(ActivationModel_V001 activation, List<MessageModel_V001> messages,
+                                 Set<AbstractElementModel_V001> vanishing) {
+        String last = activation.fromId;
+        boolean isStarted = false;
+        for (MessageModel_V001 message : messages) {
+            if (vanishing.contains(message) || message.id == null) {
+                continue;
+            }
+            if (message.id.equals(activation.fromId)) {
+                isStarted = true;
+            }
+            else if (isStarted && activation.id != null
+                && (activation.id.equals(message.fromActivationId) || activation.id.equals(message.toActivationId))) {
+                last = message.id;
+            }
+        }
+        return last;
     }
 
     private boolean isMine(ChangeModel_V001 change, String changeSet) {

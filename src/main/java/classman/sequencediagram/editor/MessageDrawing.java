@@ -3,6 +3,7 @@ package classman.sequencediagram.editor;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.render.ActivationArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
@@ -20,21 +21,24 @@ class MessageDrawing implements ConnectionDrawing {
   private final Point2D pressedAt;
   private final double tolerance;
   private final FragmentBarrier barrier;
+  private final ActivationArea returnTarget;
   private Point2D at;
   private LifelineArea target;
 
   /** @param model the diagram, which tells the lifelines that have ended and take no more messages, and those which a
    * message has touched, so that a create can't end at them
    * @param tolerance how far from the line of a lifeline the mouse may be to be at it
-   * @param barrier the sides of the fragment around the arrow, which the line doesn't pass */
+   * @param barrier the sides of the fragment around the arrow, which the line doesn't pass
+   * @param returnTarget the bar a return ends at, see {@link ReturnTarget}; null for any other kind of message */
   MessageDrawing(SequenceDiagramModel_V001 model, MessageKind_V001 kind, LifelineArea from, Point2D pressedAt,
-                 double tolerance, FragmentBarrier barrier) {
+                 double tolerance, FragmentBarrier barrier, ActivationArea returnTarget) {
     this.model = model;
     this.kind = kind;
     this.from = from;
     this.pressedAt = pressedAt;
     this.tolerance = tolerance;
     this.barrier = barrier;
+    this.returnTarget = returnTarget;
     this.at = pressedAt;
   }
 
@@ -56,6 +60,7 @@ class MessageDrawing implements ConnectionDrawing {
     LifelineArea hit = layout.areaAt(point, tolerance);
     boolean isTarget = hit != null && hit.lifeline != from.lifeline && !model.isEnded(hit.lifeline.id)
       && barrier.reaches(hit.centerX())
+      && (returnTarget == null || hit.lifeline.id != null && hit.lifeline.id.equals(returnTarget.activation.lifelineId))
       && (kind != MessageKind_V001.CREATE || !model.isTouched(hit.lifeline.id));
     target = isTarget ? hit : null;
   }
