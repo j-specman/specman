@@ -69,6 +69,11 @@ public final class SequenceDiagramRenderer {
     return StereotypeRow.lookOf(stereotype, stereotypes);
   }
 
+  /** @return the sizes which a fragment can't be made smaller than, for the editor */
+  public FragmentSizes fragmentSizes() {
+    return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes).fragmentSizes();
+  }
+
   /** @return the scene of the diagram and where its lifelines and messages are, for the editor
    * @throws IllegalArgumentException if the model refers to a lifeline which it doesn't have */
   public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {

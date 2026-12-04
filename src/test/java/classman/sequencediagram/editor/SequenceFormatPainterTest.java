@@ -133,7 +133,7 @@ class SequenceFormatPainterTest {
   void pointerPaints() throws SequenceDiagramParseException {
     open();
     SequencePointerControl control = new SequencePointerControl(editing, () -> { }, () -> { }, message -> { },
-      note -> { }, lifeline -> { }, tag -> { }, at -> { }, pixels -> pixels);
+      note -> { }, lifeline -> { }, tag -> { }, target -> { }, at -> { }, pixels -> pixels);
     control.pressed(IN_STYLED);
     editing.toggleFormatPainter();
 

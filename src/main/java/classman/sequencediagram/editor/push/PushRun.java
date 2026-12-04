@@ -91,6 +91,11 @@ final class PushRun {
     edits.setY(event, (int) Math.ceil(y));
   }
 
+  /** Notes that the event moves to the place, without writing a y: it flows along with the row which holds it. */
+  void follow(EventModel_V001 event, double y) {
+    wanted.put(event, y);
+  }
+
   /** Lets the bar reach further down by the distance, rounded up to the units of an extension.
    * @return true */
   boolean extend(ActivationModel_V001 activation, double distance) {

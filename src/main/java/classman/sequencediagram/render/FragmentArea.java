@@ -7,6 +7,17 @@ import java.util.List;
 
 /** Where a combined fragment is: its box, the pentagon with its operator, and its operands from top to bottom. */
 public class FragmentArea {
+    /** How far the box reaches out beyond the lifelines and boxes which it encloses, and the least space between the side
+     * of a box and the side of the one around it. */
+    public static final double INSET = SequenceDiagramStyle.FRAGMENT_INSET;
+    /** The least space between the top of a fragment and the arrow or the bar above it. */
+    public static final double TOP_GAP = SequenceDiagramStyle.FRAGMENT_TOP_GAP;
+    /** How far above the bottom of an operand what stands in it has to end, so that the operand doesn't grow. */
+    public static final double BOTTOM_CLEARANCE =
+        SequenceDiagramStyle.MESSAGE_GAP + SequenceDiagramStyle.OPERAND_BOTTOM_GAP;
+    /** How far below its arrow the short bar of a message reaches, which nothing else may stand on. */
+    public static final double BAR_REACH = SequenceDiagramStyle.MESSAGE_GAP;
+
     public final FragmentModel_V001 fragment;
     /** The whole box, which ends where its last operand ends. */
     public final Rectangle2D.Double box;
@@ -15,13 +26,16 @@ public class FragmentArea {
     /** How many fragments enclose this one, 0 for one at the top level. */
     public final int depth;
     public final List<OperandArea> operands;
+    /** Where the free text of the fragment stands in the pentagon, behind the operator; no width if there is none. */
+    public final Rectangle2D.Double labelTextArea;
 
     public FragmentArea(FragmentModel_V001 fragment, Rectangle2D.Double box, Rectangle2D.Double pentagon, int depth,
-                        List<OperandArea> operands) {
+                        List<OperandArea> operands, Rectangle2D.Double labelTextArea) {
         this.fragment = fragment;
         this.box = box;
         this.pentagon = pentagon;
         this.depth = depth;
         this.operands = List.copyOf(operands);
+        this.labelTextArea = labelTextArea;
     }
 }

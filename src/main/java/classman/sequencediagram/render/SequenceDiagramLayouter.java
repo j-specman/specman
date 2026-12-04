@@ -77,6 +77,11 @@ public class SequenceDiagramLayouter {
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
     }
 
+    /** @return the least sizes of a fragment with these fonts */
+    public FragmentSizes fragmentSizes() {
+        return new FragmentSizes(fragmentLayouter);
+    }
+
     /** @return the scene of the diagram */
     public Scene layout(SequenceDiagramModel_V001 model) {
         return laidOut(model).scene;

@@ -27,6 +27,7 @@ class SequencePointerControl implements PointerListener {
   private final Consumer<NoteArea> editNote;
   private final Consumer<LifelineModel_V001> editStereotype;
   private final Consumer<TaggedValueModel_V001> editTaggedValue;
+  private final Consumer<FragmentTextTarget> editFragmentText;
   private final Consumer<Point2D> showContextMenu;
   private final DoubleUnaryOperator toDiagramLength;
 
@@ -37,6 +38,7 @@ class SequencePointerControl implements PointerListener {
    * @param editNote lets the user change the text of a note
    * @param editStereotype lets the user type the stereotype of a lifeline
    * @param editTaggedValue lets the user change a tagged value of the selected lifeline
+   * @param editFragmentText lets the user change the guard of an operand or the free text of a fragment
    * @param showContextMenu shows the menu of the selected note or lifeline, or of the end handle of the selected anchor line,
    * at the point of the diagram
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
@@ -44,6 +46,7 @@ class SequencePointerControl implements PointerListener {
                          Consumer<MessageArea> editMessage, Consumer<NoteArea> editNote,
                          Consumer<LifelineModel_V001> editStereotype,
                          Consumer<TaggedValueModel_V001> editTaggedValue,
+                         Consumer<FragmentTextTarget> editFragmentText,
                          Consumer<Point2D> showContextMenu,
                          DoubleUnaryOperator toDiagramLength) {
     this.editing = editing;
@@ -53,6 +56,7 @@ class SequencePointerControl implements PointerListener {
     this.editNote = editNote;
     this.editStereotype = editStereotype;
     this.editTaggedValue = editTaggedValue;
+    this.editFragmentText = editFragmentText;
     this.showContextMenu = showContextMenu;
     this.toDiagramLength = toDiagramLength;
   }
@@ -76,6 +80,9 @@ class SequencePointerControl implements PointerListener {
       return Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR);
     }
     ResizeSide side = editing.resizeSideAt(at, tolerance);
+    if (side == null && editing.isOnPentagonOfSelectedFragment(at)) {
+      return Cursor.getPredefinedCursor(Cursor.MOVE_CURSOR);
+    }
     if (side == null) {
       return Cursor.getDefaultCursor();
     }
@@ -171,6 +178,13 @@ class SequencePointerControl implements PointerListener {
       editMessage.accept(message);
       return;
     }
+    FragmentTextTarget fragmentText = editing.editableFragmentTextAt(at);
+    if (fragmentText != null) {
+      editing.selectAt(at, tolerance);
+      showDiagram.run();
+      editFragmentText.accept(fragmentText);
+      return;
+    }
     editing.selectAt(at, tolerance);
     showDiagram.run();
   }
@@ -187,6 +201,7 @@ class SequencePointerControl implements PointerListener {
     editing.selectAt(at, tolerance);
     showDiagram.run();
     if (editing.selectedLifeline() != null || editing.selectedNote() != null
+        || editing.selectedFragment() != null
         || editing.movableMessageTextAt(at) != null || editing.endHandleAt(at, tolerance) != null) {
       showContextMenu.accept(at);
     }

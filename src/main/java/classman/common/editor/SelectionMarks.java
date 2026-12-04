@@ -62,6 +62,11 @@ public class SelectionMarks {
     return new SelectionMarks(List.of(), handles, List.of(), leaders, null, null, null, null, null);
   }
 
+  /** The marks while an area is drawn: the area as it would be, and the frames of what it would take in. */
+  public static SelectionMarks drawingArea(Rectangle2D area, List<Rectangle2D> frames) {
+    return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, null, null, area, null);
+  }
+
   /** The marks while a line is drawn or the end of one is dragged: the line as it would be, what the end would hang at,
    * framed, and the dashed places where something new would be made for it. */
   public static SelectionMarks hanging(Line2D connectionLine, List<Rectangle2D> frames, List<Rectangle2D> dashedPlaces) {

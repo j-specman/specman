@@ -14,12 +14,16 @@ public class OperandArea {
     public final double contentTop;
     /** Where the text of the guard in its square brackets stands, null if the operand has no guard. */
     public final Rectangle2D.Double guardArea;
+    /** Where the text between the square brackets of the guard stands, or would stand if the operand had one. */
+    public final Rectangle2D.Double guardTextArea;
 
     public OperandArea(OperandModel_V001 operand, Rectangle2D.Double box, double contentTop,
-                       Rectangle2D.Double guardArea) {
+                       Rectangle2D.Double guardArea,
+                       Rectangle2D.Double guardTextArea) {
         this.operand = operand;
         this.box = box;
         this.contentTop = contentTop;
         this.guardArea = guardArea;
+        this.guardTextArea = guardTextArea;
     }
 }

@@ -3,6 +3,7 @@ package classman.sequencediagram.editor;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.ChangeTrackingControls;
 import classman.common.editor.PaletteDragAdapter;
+import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 
 import javax.swing.Box;
@@ -22,11 +23,14 @@ class SequencePalette extends JToolBar {
   private final Map<MessageKind_V001, JToggleButton> kindButtons = new EnumMap<>(MessageKind_V001.class);
   private final Map<SpecialMessageTool, JToggleButton> specialButtons = new EnumMap<>(SpecialMessageTool.class);
   private final JToggleButton anchorButton;
+  private final FragmentToolButton fragmentButton;
   private final JToggleButton formatPainterButton;
 
   /** @param toolToggled is run with the kind of message when its button is pressed
    * @param specialToolToggled is run with the tool when the button of a message which is made by a click or a drag of its
    * own is pressed
+   * @param fragmentToolToggled is run with the operator when the button of the fragment is pressed
+   * @param fragmentOperatorChosen is run with the operator which the user chose in the menu of that button
    * @param anchorToolToggled is run when the button of the anchor line is pressed
    * @param formatPainterToggled is run when the button of the format painter is pressed
    * @param noteDropped gets the point on the screen where the note button was released
@@ -34,7 +38,8 @@ class SequencePalette extends JToolBar {
    * on, so that a tool which is armed is put away
    * @param changeTracking the buttons of the tracking of changes, which stand at the bottom, with their texts */
   SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled,
-                  Consumer<SpecialMessageTool> specialToolToggled, Runnable anchorToolToggled,
+                  Consumer<SpecialMessageTool> specialToolToggled, Consumer<FragmentOperator_V001> fragmentToolToggled,
+                  Consumer<FragmentOperator_V001> fragmentOperatorChosen, Runnable anchorToolToggled,
                   Runnable formatPainterToggled,
                   Consumer<Point> noteDropped, Runnable dragSourcePressed, ChangeTrackingControls changeTracking) {
     super(JToolBar.VERTICAL);
@@ -49,6 +54,8 @@ class SequencePalette extends JToolBar {
       specialButtons.put(tool, button);
       add(button);
     }
+    fragmentButton = new FragmentToolButton(texts, fragmentToolToggled, fragmentOperatorChosen);
+    add(fragmentButton);
     anchorButton = anchorButton(texts, anchorToolToggled);
     add(anchorButton);
     add(noteButton(texts, noteDropped, dragSourcePressed));
@@ -100,15 +107,17 @@ class SequencePalette extends JToolBar {
   /** Shows which tool is armed.
    * @param armed the kind of message which the armed tool draws, null if no tool or another one is armed
    * @param armedSpecial the armed tool which makes a message by a click or a drag of its own, null if none is armed
+   * @param armedFragment the operator of the armed tool for fragments, null if that is not armed
    * @param isAnchorToolArmed true if the tool for the anchor line is armed
    * @param isFormatPainterArmed true if the format painter is armed
    * @param canPickUpFormat true if an element is selected whose style the format painter can pick up; the button
    * can be pressed while it is armed or while that is so */
-  void showToolArmed(MessageKind_V001 armed, SpecialMessageTool armedSpecial, boolean isAnchorToolArmed,
-                     boolean isFormatPainterArmed, boolean canPickUpFormat) {
+  void showToolArmed(MessageKind_V001 armed, SpecialMessageTool armedSpecial, FragmentOperator_V001 armedFragment,
+                     boolean isAnchorToolArmed, boolean isFormatPainterArmed, boolean canPickUpFormat) {
     formatPainterButton.setSelected(isFormatPainterArmed);
     formatPainterButton.setEnabled(isFormatPainterArmed || canPickUpFormat);
     anchorButton.setSelected(isAnchorToolArmed);
+    fragmentButton.setSelected(armedFragment != null);
     kindButtons.forEach((kind, button) -> button.setSelected(armed == kind));
     specialButtons.forEach((tool, button) -> button.setSelected(armedSpecial == tool));
   }

@@ -49,6 +49,23 @@ final class FollowerEvents {
     return followers;
   }
 
+  /** @return the messages, destroys and fragments after the fragment and what is inside of it, but the ones which move
+   * with the fragment */
+  static List<EventModel_V001> afterFragment(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
+                                             FragmentGroup group) {
+    List<EventModel_V001> followers = new ArrayList<>();
+    boolean isAfter = false;
+    for (AbstractElementModel_V001 element : model.allElements()) {
+      if (element == fragment) {
+        isAfter = true;
+      }
+      else if (isAfter && isEvent(element) && !group.moves((EventModel_V001) element)) {
+        followers.add((EventModel_V001) element);
+      }
+    }
+    return followers;
+  }
+
   /** @return true for the elements which take a place in the time: messages, destroys and fragments */
   static boolean isEvent(AbstractElementModel_V001 element) {
     return element instanceof MessageModel_V001 || element instanceof DestroyModel_V001

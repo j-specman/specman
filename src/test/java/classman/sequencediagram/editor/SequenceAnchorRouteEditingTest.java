@@ -244,7 +244,7 @@ class SequenceAnchorRouteEditingTest {
     RecordingSequenceEditorHost sideHost = new RecordingSequenceEditorHost(source);
     SequenceDiagramEditing editing = new SequenceDiagramEditing(source, sideHost);
     SequencePointerControl pointer = new SequencePointerControl(editing, () -> { }, () -> { }, area -> { },
-      note -> { }, lifeline -> { }, tag -> { }, point -> { }, pixels -> pixels);
+      note -> { }, lifeline -> { }, tag -> { }, target -> { }, point -> { }, pixels -> pixels);
     Point2D handle = new Point2D.Double(500, 210);
     assertEquals(Cursor.E_RESIZE_CURSOR, pointer.cursorAt(handle).getType());
     List<Point2D> points = sideHost.renderer().laidOut(new SequenceDiagramParser_V001().parse(source))

@@ -75,9 +75,9 @@ final class FragmentLayouter {
                 operandBottoms.get(i) - operandTops.get(i));
             double minX = box.x + (i == 0 ? pentagonWidth : 0) + PADDING_X;
             operands.add(new OperandArea(operand, operandBox, operandBox.y + headerRowHeight(),
-                guardArea(operand, operandBox, minX)));
+                guardArea(operand, operandBox, minX), guardTextArea(operand, operandBox, minX)));
         }
-        return new FragmentArea(fragment, box, pentagon, depth, operands);
+        return new FragmentArea(fragment, box, pentagon, depth, operands, labelTextArea(fragment, pentagon));
     }
 
     /** Where the guard stands: in the corner, or at the percent of the operand box which the user chose, moved left if it
@@ -86,6 +86,28 @@ final class FragmentLayouter {
         if (operand.guard == null && operand.guardChange == null) {
             return null;
         }
+        return placedGuard(operand, box, minX);
+    }
+
+    /** Where the text between the square brackets stands, or would stand if the operand had a guard: the text of the guard
+     * is typed there. */
+    private Rectangle2D.Double guardTextArea(OperandModel_V001 operand, Rectangle2D.Double box, double minX) {
+        Rectangle2D.Double whole = placedGuard(operand, box, minX);
+        double opening = measurer.width("[", false);
+        return new Rectangle2D.Double(whole.x + opening, whole.y, whole.width - opening - measurer.width("]", false),
+            whole.height);
+    }
+
+    /** Where the free text of the fragment stands in the pentagon, behind the operator: it is typed there. It has no
+     * width if the fragment has no text. */
+    private Rectangle2D.Double labelTextArea(FragmentModel_V001 fragment, Rectangle2D.Double pentagon) {
+        double operatorWidth = measurer.width(fragment.operator.keyword + " ", false);
+        double width = fragment.text == null ? 0 : measurer.width(fragment.text.replace('\n', ' '), false);
+        return new Rectangle2D.Double(pentagon.x + PADDING_X + operatorWidth, pentagon.y + PADDING_Y, width,
+            measurer.lineHeight());
+    }
+
+    private Rectangle2D.Double placedGuard(OperandModel_V001 operand, Rectangle2D.Double box, double minX) {
         double width = measurer.width(guardTextOf(operand), false);
         double x = minX;
         double y = box.y + PADDING_Y;

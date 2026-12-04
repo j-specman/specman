@@ -10,6 +10,7 @@ import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
+import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -58,10 +59,12 @@ public class SequenceDiagramEditorWindow extends JDialog {
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
       message -> textEditor.start(message, false), textEditor::startNote, textEditor::startStereotype,
-      tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), this::showContextMenu,
+      tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), textEditor::startFragmentText,
+      this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
-    palette = new SequencePalette(texts, this::messageToolToggled, this::specialToolToggled, this::anchorToolToggled,
+    palette = new SequencePalette(texts, this::messageToolToggled, this::specialToolToggled,
+      this::fragmentToolToggled, this::fragmentOperatorChosen, this::anchorToolToggled,
       this::formatPainterToggled, this::noteDropped,
       this::dragSourcePressed,
       new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
@@ -100,8 +103,8 @@ public class SequenceDiagramEditorWindow extends JDialog {
   private void showDiagram() {
     canvas.setScene(editing.scene());
     canvas.setSelection(editing.selectionMarks());
-    palette.showToolArmed(editing.armedMessageKind(), editing.armedSpecialTool(), editing.isAnchorToolArmed(),
-      editing.isFormatPainterArmed(), editing.canPickUpFormat());
+    palette.showToolArmed(editing.armedMessageKind(), editing.armedSpecialTool(), editing.armedFragmentOperator(),
+      editing.isAnchorToolArmed(), editing.isFormatPainterArmed(), editing.canPickUpFormat());
     canvas.refreshCursor();
   }
 
@@ -121,6 +124,9 @@ public class SequenceDiagramEditorWindow extends JDialog {
     }
     else if (editing.selectedNote() != null) {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
+    }
+    else if (editing.selectedFragment() != null) {
+      menu = new FragmentContextMenu(editing, editing.selectedFragment(), texts, this::showDiagram);
     }
     else {
       LifelineModel_V001 lifeline = editing.selectedLifeline();
@@ -148,6 +154,16 @@ public class SequenceDiagramEditorWindow extends JDialog {
 
   private void specialToolToggled(SpecialMessageTool tool) {
     editing.toggleSpecialTool(tool);
+    showDiagram();
+  }
+
+  private void fragmentToolToggled(FragmentOperator_V001 operator) {
+    editing.toggleFragmentTool(operator);
+    showDiagram();
+  }
+
+  private void fragmentOperatorChosen(FragmentOperator_V001 operator) {
+    editing.armFragmentTool(operator);
     showDiagram();
   }
 

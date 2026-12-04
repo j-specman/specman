@@ -1,6 +1,7 @@
 package classman.sequencediagram.editor.push;
 
 import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.SequenceDiagramLayout;
@@ -22,19 +23,40 @@ final class UpwardLimit {
   static double of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline,
                    Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter, Set<MessageModel_V001> group,
                    List<Barrier> barriers) {
+    return of(model, baseline, layouter, group, group, barriers, true);
+  }
+
+  /** @param loosened the events which are let loose, messages, destroys and fragments
+   * @param measured the events whose room above counts: those of the loosened ones which meet what does not move with
+   * them. Events which only move along with a fragment keep their distance to it and are not measured.
+   * @param mayReorder true if the messages among the loosened ones may be put before events which they pass
+   * @return the distance which the measured events can move up; the model is as before the call */
+  static double of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline,
+                   Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter,
+                   Set<? extends EventModel_V001> loosened, Set<? extends EventModel_V001> measured,
+                   List<Barrier> barriers, boolean mayReorder) {
     PushRun scratch = new PushRun(model, baseline);
     Set<EventModel_V001> passable = Barrier.passedEventsOf(barriers);
     try {
       EndRelease.apply(scratch, baseline, Barrier.releasedEndsOf(barriers));
       for (EventModel_V001 event : model.timeline()) {
         int held = (int) Math.ceil(scratch.baseline.of(event));
-        scratch.edits.setY(event, group.contains(event) ? Integer.valueOf(0) : passable.contains(event) ? null : held);
+        scratch.edits.setY(event, loosened.contains(event) ? Integer.valueOf(0) : passable.contains(event) ? null : held);
       }
-      new ReorderMovedUp(group, event -> Double.NEGATIVE_INFINITY, passable).reorder(scratch, scratch.baseline);
-      EventPlaces loosened = new EventPlaces(layouter.apply(model));
+      for (FragmentModel_V001 fragment : model.fragments()) {
+        if (loosened.contains(fragment)) {
+          scratch.edits.setY(fragment, 0);
+        }
+      }
+      if (mayReorder) {
+        new ReorderMovedUp(loosened, event -> Double.NEGATIVE_INFINITY, passable).reorder(scratch, scratch.baseline);
+      }
+      SequenceDiagramLayout loosenedLayout = layouter.apply(model);
+      EventPlaces loosenedPlaces = new EventPlaces(loosenedLayout);
       double limit = Double.POSITIVE_INFINITY;
-      for (MessageModel_V001 message : group) {
-        limit = Math.min(limit, scratch.baseline.of(message) - loosened.of(message));
+      for (EventModel_V001 event : measured) {
+        limit = Math.min(limit, FragmentGroup.placeOf(event, baseline, scratch.baseline)
+          - FragmentGroup.placeOf(event, loosenedLayout, loosenedPlaces));
       }
       return limit;
     }

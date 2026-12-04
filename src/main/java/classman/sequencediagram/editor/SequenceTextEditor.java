@@ -25,6 +25,7 @@ class SequenceTextEditor {
   private static final int MIN_STEREOTYPE_FIELD_WIDTH = 80;
   private static final int MIN_TAGGED_VALUE_FIELD_WIDTH = 120;
   private static final int MIN_NOTE_FIELD_WIDTH = 120;
+  private static final int MIN_FRAGMENT_FIELD_WIDTH = 80;
 
   private final DiagramCanvas canvas;
   private final SequenceDiagramEditing editing;
@@ -56,7 +57,21 @@ class SequenceTextEditor {
       setText, isNewMessage ? editing::cancelPendingMessage : () -> { });
   }
 
-  /** Starts to edit the text of the note, which is left aligned and wrapped at the width of the box. The empty text
+/** Starts to edit the guard of an operand, between its square brackets, or the free text of a fragment, behind its
+ * operator: one line, which is typed into the place of the text, or into its place if there is none yet. The empty
+ * text removes it. Nothing happens while another text is being edited. */
+void startFragmentText(FragmentTextTarget target) {
+  if (field != null) {
+    return;
+  }
+  String prefix = target.isGuard() ? "[" : "";
+  String suffix = target.isGuard() ? "]" : "";
+  InlineTextSpec spec = new InlineTextSpec(editing.textOf(target), target.area, null, TextFont.DEFAULT, false, false,
+    false, false, true, MIN_FRAGMENT_FIELD_WIDTH, prefix, suffix, editing.trackedFieldColor());
+  open(spec, text -> true, text -> editing.setText(target, text), () -> { });
+}
+
+/** Starts to edit the text of the note, which is left aligned and wrapped at the width of the box. The empty text
    * leaves the note as it is. Nothing happens while another text is being edited. */
   void startNote(NoteArea note) {
     if (field != null) {

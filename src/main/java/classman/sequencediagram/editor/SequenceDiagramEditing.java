@@ -37,6 +37,8 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.AttachTarget;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -45,6 +47,7 @@ import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
 import classman.sequencediagram.model.v001.change.NoteTextChanger_V001;
+import classman.sequencediagram.model.v001.change.OperandGuardChanger_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
 import classman.sequencediagram.editor.push.EventKeeping;
 import classman.sequencediagram.editor.push.PushSolver;
@@ -55,6 +58,7 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.sequencediagram.render.AnchorLineArea;
 import classman.sequencediagram.render.ActivationArea;
 import classman.sequencediagram.render.DestroyArea;
+import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.NoteArea;
@@ -90,10 +94,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private AnchorLineModel_V001 selectedAnchorLine;
  private DestroyModel_V001 selectedDestroy;
  private ActivationModel_V001 selectedActivation;
+ private FragmentModel_V001 selectedFragment;
  private final ElementIds ids = new ElementIds(new SecureRandom());
  private DiagramGesture drag;
  private MessageKind_V001 armedMessageKind;
  private SpecialMessageTool armedSpecialTool;
+ private FragmentOperator_V001 armedFragmentOperator;
  private boolean isAnchorToolArmed;
  private boolean isFormatPainterArmed;
  private final FormatPainter formatPainter = new FormatPainter();
@@ -102,6 +108,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
  private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
  private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
+ private final OperandGuardChanger_V001 guardChanger = new OperandGuardChanger_V001();
  private final EditorTexts texts;
  private PendingStereotype pendingStereotype = new PendingStereotype();
  private TaggedValueEditing taggedValueEditing = new TaggedValueEditing();
@@ -133,6 +140,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedAnchorLine = null;
    selectedDestroy = null;
    selectedActivation = null;
+   selectedFragment = null;
    drag = null;
    putMessageToolsAway();
    isAnchorToolArmed = false;
@@ -190,6 +198,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * whose head is there or whose line is at most the tolerance away, or else the message whose text is there or whose
   * arrow is at most the tolerance away, or else the destroy whose X is at most the tolerance away from it, or else
   * the activation whose bar the point is on (before the lifeline and the message, whose line and arrow reach it), or else
+  * the fragment whose border is at most the tolerance away or whose pentagon the point is on (before the lifeline, whose
+  * line runs below the pentagon), or else the lifeline
   * the anchor line which is at most the tolerance away, or nothing if there is none. Only one thing is selected at a
   * time. A point on a handle of the selected anchor line, or at the bottom of the bar of the selected activation,
   * keeps it selected. */
@@ -203,17 +213,19 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    NoteArea noteHit = layout.noteAreaAt(point, tolerance);
    DestroyArea destroyHit = noteHit == null ? layout.destroyAreaAt(point, tolerance) : null;
    ActivationArea activationHit = noteHit == null && destroyHit == null ? layout.activationAreaAt(point) : null;
-   LifelineArea hit = noteHit == null && destroyHit == null && activationHit == null
-       ? layout.areaAt(point, tolerance) : null;
-   MessageArea messageHit = noteHit == null && destroyHit == null && activationHit == null && hit == null
-       ? layout.messageAreaAt(point, tolerance) : null;
-   AnchorLineArea lineHit = noteHit == null && destroyHit == null && activationHit == null && hit == null
-       && messageHit == null ? layout.anchorLineAreaAt(point, tolerance) : null;
+   boolean isUnclaimed = noteHit == null && destroyHit == null && activationHit == null;
+   FragmentArea fragmentHit = isUnclaimed ? FragmentHits.selectableAt(layout, point, tolerance) : null;
+   isUnclaimed = isUnclaimed && fragmentHit == null;
+   LifelineArea hit = isUnclaimed ? layout.areaAt(point, tolerance) : null;
+   MessageArea messageHit = isUnclaimed && hit == null ? layout.messageAreaAt(point, tolerance) : null;
+   AnchorLineArea lineHit = isUnclaimed && hit == null && messageHit == null
+       ? layout.anchorLineAreaAt(point, tolerance) : null;
    selectedNote = noteHit != null ? noteHit.note : null;
    selectedDestroy = destroyHit != null ? destroyHit.destroy : null;
    selectedActivation = activationHit != null ? activationHit.activation : null;
    selected = hit != null ? hit.lifeline : null;
    selectedMessage = messageHit != null ? messageHit.message : null;
+   selectedFragment = fragmentHit != null ? fragmentHit.fragment : null;
    selectedAnchorLine = lineHit != null ? lineHit.anchorLine : null;
  }
 
@@ -229,11 +241,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedAnchorLine = null;
    selectedDestroy = null;
    selectedActivation = null;
+   selectedFragment = null;
  }
 
  public boolean hasSelection() {
    return selected != null || selectedMessage != null || selectedNote != null || selectedAnchorLine != null
-     || selectedDestroy != null || selectedActivation != null;
+     || selectedDestroy != null || selectedActivation != null || selectedFragment != null;
  }
 
  /** @return true if the point is at the bottom of the bar of the selected activation, at most the tolerance away from
@@ -319,6 +332,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * the box of the selected note, and while a message is drawn the line of the message and a frame
   * around the lifeline it would end at. A selected message has no frame, its line is drawn thicker, see {@link #scene}. */
  public SelectionMarks selectionMarks() {
+   if (drawing != null && drawing.area() != null) {
+     return SelectionMarks.drawingArea(drawing.area(), drawing.frames());
+   }
    if (drawing != null) {
      return SelectionMarks.hanging(drawing.line(), drawing.frames(), drawing.ghostBars());
    }
@@ -341,6 +357,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedActivation != null) {
      return SelectionMarks.framing(List.of(layout.areaOf(selectedActivation).bar));
+   }
+   if (selectedFragment != null) {
+     return SelectionMarks.framing(List.of(layout.areaOf(selectedFragment).box));
    }
    if (selectedMessage != null) {
      return SelectionMarks.handlesAndLeaders(selectedHandles(), selectedMessageLeaders());
@@ -385,6 +404,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedNote != null) {
      return selectedNote;
+   }
+   if (selectedFragment != null) {
+     return selectedFragment;
    }
    return selectedAnchorLine != null ? selectedAnchorLine : selectedDestroy != null ? selectedDestroy : selectedActivation;
  }
@@ -457,6 +479,19 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      drag = isOnActivationEnd(at, tolerance)
        ? activationResize(at)
        : new BarDrag(model, selectedActivation, pushSolver, at.getY());
+     return;
+   }
+   if (selectedFragment != null) {
+     ResizeEdge<FragmentArea> edge = fragmentEdgeAt(at, tolerance);
+     if (edge != null && edge.item.fragment == selectedFragment) {
+       drag = new FragmentEdgeDrag(model, layout, selectedFragment, edge.side, at.getX());
+     }
+     else if (isOnPentagonOfSelectedFragment(at)) {
+       drag = new FragmentDrag(model, selectedFragment, pushSolver, at.getY());
+     }
+     else {
+       drag = null;
+     }
      return;
    }
    if (selectedNote != null) {
@@ -564,8 +599,27 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (noteEdge != null) {
      return noteEdge.side;
    }
+   ResizeEdge<FragmentArea> fragmentEdge = fragmentEdgeAt(point, tolerance);
+   if (fragmentEdge != null) {
+     return fragmentEdge.side;
+   }
    ResizeEdge<LifelineArea> edge = resizeEdgeAt(point, tolerance);
    return edge != null ? edge.side : null;
+ }
+
+ /** @return true if the point is on the pentagon of the selected fragment, which is grabbed to move the fragment up or
+  * down */
+ boolean isOnPentagonOfSelectedFragment(Point2D point) {
+   return selectedFragment != null && layout.areaOf(selectedFragment).pentagon.contains(point);
+ }
+
+ /** @return the left or right side of a fragment box which the point is at, where dragging changes which lifelines it
+  * covers: the innermost fragment wins. Null if the point is at none, or over a note. */
+ ResizeEdge<FragmentArea> fragmentEdgeAt(Point2D point, double tolerance) {
+   if (layout.noteAreaAt(point, tolerance) != null) {
+     return null;
+   }
+   return ResizeEdges.at(this, layout.fragmentAreas, area -> area.box, point, tolerance);
  }
 
  /** @return the side of a head which the point is at, where dragging changes its width: at most the tolerance away
@@ -611,7 +665,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** @return true while a drag has moved something and letting go now would not work: the diagram would break a rule
   * which it didn't break before (or a lifeline would be too close to another), so the drag would be put back */
  public boolean isDropForbidden() {
-   return drag != null && drag.isDropForbidden(layout);
+   return drag != null && drag.isDropForbidden(layout) || drawing != null && drawing.isForbidden();
  }
 
  /** Leaves the dragged lifeline or note where it is. If it has moved, that is one operation. A lifeline which would end up
@@ -725,9 +779,26 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    deselect();
  }
 
+ /** Arms the tool which draws a fragment with the operator, or puts it away if it is armed with that operator already. */
+ public void toggleFragmentTool(FragmentOperator_V001 operator) {
+   FragmentOperator_V001 wasArmed = armedFragmentOperator;
+   armFragmentTool(wasArmed == operator ? null : operator);
+ }
+
+ /** Arms the tool which draws a fragment with the operator, or puts every tool away if it is null. */
+ public void armFragmentTool(FragmentOperator_V001 operator) {
+   putMessageToolsAway();
+   armedFragmentOperator = operator;
+   isAnchorToolArmed = false;
+   isFormatPainterArmed = false;
+   hoveredLifeline = null;
+   deselect();
+ }
+
  private void putMessageToolsAway() {
    armedMessageKind = null;
    armedSpecialTool = null;
+   armedFragmentOperator = null;
  }
 
  /** Remembers the lifeline which a press at the point would start a message at, while the tool for messages is armed
@@ -755,8 +826,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** @return true if a tool is armed, the one for a message, the one for an anchor line or the format painter */
  public boolean isToolArmed() {
-   return armedMessageKind != null || armedSpecialTool != null || isAnchorToolArmed || isFormatPainterArmed;
+   return armedMessageKind != null || armedSpecialTool != null || armedFragmentOperator != null || isAnchorToolArmed
+     || isFormatPainterArmed;
  }
+
+ /** @return the operator of the fragment which the armed tool draws, null if the tool for fragments is not armed */
+ FragmentOperator_V001 armedFragmentOperator() { return armedFragmentOperator; }
 
  /** @return the kind of message which the armed tool draws, null if no tool is armed */
  public MessageKind_V001 armedMessageKind() { return armedMessageKind; }
@@ -846,6 +921,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      }
      return;
    }
+   if (armedFragmentOperator != null) {
+     drawing = fragmentDrawingAt(at);
+     return;
+   }
    if (armedSpecialTool == SpecialMessageTool.SELF) {
      drawing = selfMessageDrawingAt(at);
      return;
@@ -869,6 +948,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (!isReturnWithoutTarget && canStartMessage(armedMessageKind, barrier, hit)) {
      drawing = new MessageDrawing(model, armedMessageKind, hit, at, tolerance, barrier, returnTarget);
    }
+ }
+
+ /** @return the start of a fragment at the point, null if there is no room for one there, see {@link NewFragmentSpace} */
+ private FragmentDrawing fragmentDrawingAt(Point2D at) {
+   NewFragmentSpace space = NewFragmentSpace.at(model, layout, host.renderer().fragmentSizes(), armedFragmentOperator, at);
+   return space == null ? null : new FragmentDrawing(space, armedFragmentOperator, at);
  }
 
  /** @return the click of the tool for a message from a bar to itself, null if the point is on no bar of a lifeline which
@@ -937,6 +1022,20 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    else if (ended instanceof AnchorDrawing anchor) {
      endAnchorDrawing(anchor);
    }
+   else if (ended instanceof FragmentDrawing fragment) {
+     endFragmentDrawing(fragment);
+   }
+ }
+
+ /** The fragment which is drawn is added to the diagram as one operation, with the mark of the change set if changes are
+  * tracked, and the tool is put away. Nothing happens if the box makes no fragment: the tool stays armed. */
+ private void endFragmentDrawing(FragmentDrawing ended) {
+   if (!ended.isAccepted()
+       || !FragmentInsertion.insert(model, ended, ids, host.trackedChangeSet(), pushSolver, host.renderer()::laidOut)) {
+     return;
+   }
+   putMessageToolsAway();
+   publish();
  }
 
  /** The anchor line which is drawn and ends at a lifeline or a message is added to the diagram as one operation, with
@@ -1121,7 +1220,53 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    publish();
  }
 
- // ---- adding a note ----
+// ---- the fragment: operator and texts ----
+
+/** @return the selected fragment, null if none is selected */
+public FragmentModel_V001 selectedFragment() { return selectedFragment; }
+
+/** @return the text at the point: the free text of a fragment if the point is on its pentagon, the guard of an operand
+ * if it is in the header row of the operand, null if it is on none */
+FragmentTextTarget editableFragmentTextAt(Point2D point) {
+  return FragmentHits.textAt(layout, point);
+}
+
+/** @return the text which the target holds, empty if there is none */
+String textOf(FragmentTextTarget target) {
+  String text = target.isGuard() ? target.operand.guard : target.fragment.text;
+  return text != null ? text : "";
+}
+
+/** Gives the guard of the operand, or the free text of the fragment, the text, as one operation. The empty text removes
+ * it. The guard gets the mark of the change set while changes are tracked, unless its operand or fragment is added or
+ * removed; the free text of a fragment is never marked. Nothing happens if the text is the same. */
+void setText(FragmentTextTarget target, String newText) {
+  if (newText.equals(textOf(target))) {
+    return;
+  }
+  if (!target.isGuard()) {
+    target.fragment.text = newText.isEmpty() ? null : newText;
+  }
+  else if (host.trackedChangeSet() != null) {
+    guardChanger.setGuard(target.operand, newText, host.trackedChangeSet(), target.fragment.change != null);
+  }
+  else {
+    guardChanger.setGuard(target.operand, newText);
+  }
+  publish();
+}
+
+/** Gives the fragment the operator, as one operation. Not marked as a change, which a change set only tracks for what is
+ * added or removed, and the texts. Nothing happens if it has the operator already. */
+public void setOperator(FragmentModel_V001 fragment, FragmentOperator_V001 operator) {
+  if (fragment.operator == operator) {
+    return;
+  }
+  fragment.operator = operator;
+  publish();
+}
+
+// ---- adding a note ----
 
  /** Puts a note without a text at the point of the diagram, not left of or above its top left corner, and selects it.
   * It is part of the picture, but not reported to the host, until it is given a text with {@link #completeNote}:

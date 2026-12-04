@@ -9,6 +9,11 @@ public enum FragmentOperator_V001 {
     /** The word of the operator in the source. */
     public final String keyword = name().toLowerCase(Locale.ROOT);
 
+    /** @return how many operands a new fragment with this operator starts with: the ones whose cases are told apart have two */
+    public int initialOperandCount() {
+        return this == ALT || this == PAR ? 2 : 1;
+    }
+
     /** @return the operator with the word, null if there is none */
     public static FragmentOperator_V001 fromKeyword(String keyword) {
         for (FragmentOperator_V001 operator : values()) {

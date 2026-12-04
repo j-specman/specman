@@ -157,7 +157,8 @@ final class GapOpening {
     double needed = 0;
     for (FragmentArea old : pending.fragmentAreas) {
       double growth = layout.areaOf(old.fragment).box.getMaxY() - old.box.getMaxY();
-      if (growth > PushRun.ROUNDING && !followers.contains(old.fragment) && hasFollowerBelow(old)) {
+      if (growth > PushRun.ROUNDING && !followers.contains(old.fragment) && !run.isWanted(old.fragment)
+          && hasFollowerBelow(old)) {
         needed = Math.max(needed, growth - shift);
       }
     }

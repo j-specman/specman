@@ -1,0 +1,32 @@
+package classman.sequencediagram.editor;
+
+import classman.sequencediagram.editor.push.PushSolver;
+import classman.sequencediagram.editor.push.SequenceModelEdits;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+
+/** The dragging of a fragment up or down by its pentagon (rule 21 of the editor specification): the box moves with
+ * everything inside of it and only vertically, what follows moves on when the fragment goes down, and the fragment stops
+ * at what is above it when it goes up. */
+class FragmentDrag extends PushDrag {
+  private final SequenceDiagramModel_V001 model;
+  private final FragmentModel_V001 fragment;
+  private final PushSolver solver;
+
+  FragmentDrag(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, PushSolver solver, double pressedY) {
+    super(model, pressedY);
+    this.model = model;
+    this.fragment = fragment;
+    this.solver = solver;
+  }
+
+  @Override
+  protected SequenceModelEdits pushDown(int distance) {
+    return solver.pushFragmentDown(model, fragment, distance);
+  }
+
+  @Override
+  protected SequenceModelEdits pushUp(int distance) {
+    return solver.pushFragmentUp(model, fragment, distance);
+  }
+}
