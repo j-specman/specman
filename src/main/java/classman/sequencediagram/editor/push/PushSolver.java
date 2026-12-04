@@ -52,13 +52,23 @@ public final class PushSolver {
    * first push of a gesture, or after taking back the last one.
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public double upwardLimitOfBar(SequenceDiagramModel_V001 model, ActivationModel_V001 bar) {
-    return limitOf(model, baseline -> messagesAt(baseline, bar),
-      baseline -> NestedBarLimits.of(model, baseline, bar).up());
+    Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds = baseline -> messagesAt(baseline, bar);
+    return limitOf(model, seeds, upwardCap(model, seeds, baseline -> NestedBarLimits.of(model, baseline, bar).up()));
   }
 
   /** @return how far the message can move up, with what moves with it, see {@link #upwardLimitOfBar} */
   public double upwardLimitOfMessage(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
-    return limitOf(model, baseline -> List.of(message), NO_CAP);
+    Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds = baseline -> List.of(message);
+    return limitOf(model, seeds, upwardCap(model, seeds, NO_CAP));
+  }
+
+  /** @return how far the message can move down with what moves with it (the bar which it starts, and all the messages at
+   * that bar) without leaving a bar which stays: the messages stop a gap above the bottom of the bars they hang at. Compute
+   * it before the first push of a gesture, or after taking back the last one.
+   * @throws IllegalArgumentException as for {@link #pushBarDown} */
+  public double downwardLimitOfMessage(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
+    SequenceDiagramLayout baseline = layouter.apply(model);
+    return HangingBars.down(baseline, MovingGroup.of(model, baseline, List.of(message)));
   }
 
   /** Moves the bar up by the distance, or as far as it can go, with all the messages at it. Nothing else moves: what
@@ -66,15 +76,25 @@ public final class PushSolver {
    * @return what was written, nothing if the distance isn't positive or the bar can't move
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushBarUp(SequenceDiagramModel_V001 model, ActivationModel_V001 bar, int distance) {
-    return pushUp(model, distance, baseline -> messagesAt(baseline, bar),
-      baseline -> NestedBarLimits.of(model, baseline, bar).up());
+    Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds = baseline -> messagesAt(baseline, bar);
+    return pushUp(model, distance, seeds,
+      upwardCap(model, seeds, baseline -> NestedBarLimits.of(model, baseline, bar).up()));
   }
 
   /** Moves the message up by the distance, or as far as it can go, see {@link #pushBarUp}.
    * @return what was written, nothing if the distance isn't positive or the message can't move
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushMessageUp(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance) {
-    return pushUp(model, distance, baseline -> List.of(message), NO_CAP);
+    Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds = baseline -> List.of(message);
+    return pushUp(model, distance, seeds, upwardCap(model, seeds, NO_CAP));
+  }
+
+  /** @return the limit which the bars next to the group set, and the other one given */
+  private ToDoubleFunction<SequenceDiagramLayout> upwardCap(SequenceDiagramModel_V001 model,
+                                                            Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds,
+                                                            ToDoubleFunction<SequenceDiagramLayout> other) {
+    return baseline -> Math.min(other.applyAsDouble(baseline),
+      HangingBars.up(baseline, MovingGroup.of(model, baseline, seeds.apply(baseline))));
   }
 
   /** Puts a message which the user has just drawn into the model, where its y says, between the events above and below it

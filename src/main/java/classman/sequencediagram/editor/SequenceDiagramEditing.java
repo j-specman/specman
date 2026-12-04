@@ -246,6 +246,14 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      && point.getX() >= bar.x - tolerance && point.getX() <= bar.getMaxX() + tolerance;
  }
 
+ private boolean isOnArrowOfSelectedMessage(Point2D at, double tolerance) {
+   if (selectedMessage == null) {
+     return false;
+   }
+   MessageArea hit = layout.messageAreaAt(at, tolerance);
+   return hit != null && hit.message == selectedMessage;
+ }
+
  private DiagramGesture activationResize(Point2D at) {
    ActivationArea area = layout.areaOf(selectedActivation);
    return new ActivationResize(selectedActivation, ActivationEndChoices.of(selectedActivation, layout),
@@ -425,6 +433,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    MessageArea movableText = movableMessageTextAt(at);
    if (movableText != null) {
      drag = new MessageTextDrag(movableText, at, tolerance);
+     return;
+   }
+   if (isOnArrowOfSelectedMessage(at, tolerance)) {
+     drag = new MessageDrag(model, selectedMessage, pushSolver, at.getY());
      return;
    }
    ResizeEdge<LifelineArea> edge = resizeEdgeAt(at, tolerance);
