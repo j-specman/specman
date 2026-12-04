@@ -107,6 +107,24 @@ class MessageEndDrag implements DiagramGesture {
     return violationsBefore.containsAll(ruleViolations.of(model));
   }
 
+  /** The end is hung only when the mouse is let go, so the drop is tried and taken back to see whether it would work. */
+  @Override
+  public boolean isDropForbidden(SequenceDiagramLayout laidOut) {
+    if (target == null) {
+      return false;
+    }
+    try {
+      finish();
+      return !isAcceptable(laidOut);
+    }
+    catch (IllegalArgumentException | IllegalStateException cannotBeHung) {
+      return true;
+    }
+    finally {
+      cancel();
+    }
+  }
+
   @Override
   public void cancel() {
     if (edits != null) {

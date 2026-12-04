@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.awt.geom.Point2D;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -151,6 +152,22 @@ class SequenceMessageEndHangingTest {
     assertEquals(1, marks.placeholders.size());
     assertEquals(100, marks.connectionLine.getX2(), 0.01);
     assertEquals(messageArea(editing, "aaaaaaa2").fromX, marks.connectionLine.getX1(), 0.01);
+  }
+
+  /** While the end is dragged over a lifeline it can be hung at, the drop is tried to tell the user: it would work, and the
+   * trial leaves the diagram as it was, so the real drop afterwards still hangs the end. */
+  @Test
+  void trialOfTheDropLeavesDiagramUntouched() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(SOURCE);
+    String before = editing.source();
+    dragEnd(editing, "aaaaaaa2", false, 100);
+
+    assertFalse(editing.isDropForbidden());
+    assertFalse(editing.isDropForbidden());
+    assertEquals(before, editing.source());
+
+    editing.endDrag();
+    assertEquals(1, host.reportedCount());
   }
 
   /** Where a bar runs at the y, it is framed, for an asynchronous message. */

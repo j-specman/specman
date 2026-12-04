@@ -1,6 +1,7 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.PointerListener;
+import classman.common.editor.ProhibitionCursor;
 import classman.common.editor.ResizeSide;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
@@ -79,6 +80,11 @@ class SequencePointerControl implements PointerListener {
       return Cursor.getDefaultCursor();
     }
     return Cursor.getPredefinedCursor(side == ResizeSide.LEFT ? Cursor.W_RESIZE_CURSOR : Cursor.E_RESIZE_CURSOR);
+  }
+
+  @Override
+  public Cursor cursorWhileDragged(Point2D at) {
+    return editing.isDropForbidden() ? ProhibitionCursor.get() : null;
   }
 
   /** While the tool for messages is armed, the lifeline which a press would start a message at is marked, so that the

@@ -28,6 +28,12 @@ interface DiagramGesture {
     return true;
   }
 
+  /** @return true if letting go now would not work, because the drag would be cancelled at its end: the user is told
+   * while the mouse is still down. A gesture which changes the model only when it is let go tries that and takes it back. */
+  default boolean isDropForbidden(SequenceDiagramLayout layout) {
+    return hasMoved() && !isAcceptable(layout);
+  }
+
   /** @return what is to be framed because the dragged end would be hung onto it, null if nothing is */
   default Rectangle2D connectionTarget() {
     return null;

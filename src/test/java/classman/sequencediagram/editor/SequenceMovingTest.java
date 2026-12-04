@@ -125,6 +125,19 @@ class SequenceMovingTest {
     assertEquals(192, parsed(editing.source()).lifelines().get(1).x);
   }
 
+  /** While a lifeline is dragged too close to another one, the drop is forbidden, which the user is told at once; moving
+   * on to a fine place lifts that again. */
+  @Test
+  void tooCloseHeadForbidsTheDrop() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = pressedOnB();
+
+    editing.dragTo(new Point2D.Double(190, 5));
+    assertTrue(editing.isDropForbidden());
+
+    editing.dragTo(new Point2D.Double(192, 5));
+    assertFalse(editing.isDropForbidden());
+  }
+
   /** A click without a move is no operation, and the messages and everything else stay as they are. */
   @Test
   void clickWithoutMove() throws SequenceDiagramParseException {

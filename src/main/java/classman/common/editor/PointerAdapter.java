@@ -2,6 +2,7 @@ package classman.common.editor;
 
 import javax.swing.SwingUtilities;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -21,6 +22,7 @@ class PointerAdapter extends MouseAdapter {
   private Point pressedAt;
   private Point lastAt;
   private boolean dragging;
+  private Cursor cursorBeforeDrag;
 
   /** @param toDiagram maps a point of the canvas to the point of the diagram it shows
    * @param scrollTo makes the point of the canvas visible, as a drag may go beyond the window */
@@ -92,6 +94,23 @@ class PointerAdapter extends MouseAdapter {
     lastAt = e.getPoint();
     scrollTo.accept(e.getPoint());
     listener.dragged(toDiagram.apply(e.getPoint()));
+    showCursorWhileDragged(e.getComponent());
+  }
+
+  /** Shows the cursor which the listener wants for the point of the drag, and brings back the one of the start of the drag
+   * when it wants none. */
+  private void showCursorWhileDragged(Component component) {
+    Cursor wanted = listener.cursorWhileDragged(toDiagram.apply(lastAt));
+    if (wanted != null) {
+      if (cursorBeforeDrag == null) {
+        cursorBeforeDrag = component.getCursor();
+      }
+      component.setCursor(wanted);
+    }
+    else if (cursorBeforeDrag != null) {
+      component.setCursor(cursorBeforeDrag);
+      cursorBeforeDrag = null;
+    }
   }
 
   @Override
@@ -105,6 +124,7 @@ class PointerAdapter extends MouseAdapter {
     }
     pressedAt = null;
     dragging = false;
+    cursorBeforeDrag = null;
     lastAt = e.getPoint();
     listener.released(toDiagram.apply(e.getPoint()));
     updateCursor(e.getComponent());

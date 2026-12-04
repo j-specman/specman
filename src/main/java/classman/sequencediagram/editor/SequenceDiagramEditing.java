@@ -608,6 +608,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
  }
 
+ /** @return true while a drag has moved something and letting go now would not work: the diagram would break a rule
+  * which it didn't break before (or a lifeline would be too close to another), so the drag would be put back */
+ public boolean isDropForbidden() {
+   return drag != null && drag.isDropForbidden(layout);
+ }
+
  /** Leaves the dragged lifeline or note where it is. If it has moved, that is one operation. A lifeline which would end up
   * with its head closer than 12 units to the head of another one (or over it) is put back where it was: nothing is
   * reported then, so the history doesn't get an entry. A message which is drawn and ends at a lifeline becomes the

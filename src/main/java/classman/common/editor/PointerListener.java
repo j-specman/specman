@@ -28,4 +28,10 @@ public interface PointerListener {
   /** Called when the mouse is moved without a button pressed, with the point of the diagram it is at. */
   default void hovered(Point2D at) {
   }
+
+  /** @return the cursor which replaces the one the mouse had when the drag started, while the mouse is dragged to the
+   * point, null if that stays */
+  default Cursor cursorWhileDragged(Point2D at) {
+    return null;
+  }
 }
