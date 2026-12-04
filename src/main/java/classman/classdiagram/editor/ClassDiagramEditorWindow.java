@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.ChangeTrackingControls;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
@@ -75,7 +76,8 @@ public class ClassDiagramEditorWindow extends JDialog {
       this::relationTypeChosen, this::anchorToolToggled, this::assocClassToolToggled, this::dependencyToolToggled,
       this::formatPainterToggled,
       this::dragSourcePressed, canvas::zoomIn, canvas::zoomOut, this::copyToClipboard,
-      this::exportToFile);
+      this::exportToFile,
+      new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(), EditorIcons.SIZE));
     getContentPane().add(palette, BorderLayout.WEST);
     getContentPane().add(scrollPane, BorderLayout.CENTER);
 

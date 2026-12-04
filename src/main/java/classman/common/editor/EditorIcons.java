@@ -19,6 +19,7 @@ public final class EditorIcons {
   public static final String FORMAT_PAINTER = "images/svg/material/format_paint.svg";
   public static final String ZOOM_IN = "images/svg/material/zoom_in.svg";
   public static final String ZOOM_OUT = "images/svg/material/zoom_out.svg";
+  public static final String TRACK_CHANGES = "images/svg/material/format_ink_highlighter.svg";
   public static final String COPY = "images/svg/material/content_copy.svg";
   public static final String EXPORT = "images/svg/specman/file-export.svg";
   public static final String HIDE_TEXT = "images/svg/material/left_panel_close.svg";

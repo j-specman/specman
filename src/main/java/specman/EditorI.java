@@ -56,6 +56,8 @@ public interface EditorI extends FocusListener {
 	boolean isKeyPressed(int keyCode);
 	void setCursor(Cursor cursorToUse);
   boolean aenderungenVerfolgen();
+  void setChangeModeEnabled(boolean enabled);
+  void updateChangeSet(ChangeSet changeSet);
 	AbstractSchrittView findeSchritt(TextEditArea textEditArea);
 	double scale(double length);
 	void addImageViaFileChooser();

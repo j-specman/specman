@@ -1,5 +1,6 @@
 package classman.sequencediagram.editor;
 
+import classman.common.editor.ChangeTrackingControls;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
@@ -61,7 +62,9 @@ public class SequenceDiagramEditorWindow extends JDialog {
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
     palette = new SequencePalette(texts, this::messageToolToggled, this::anchorToolToggled, this::formatPainterToggled, this::noteDropped,
-      this::dragSourcePressed);
+      this::dragSourcePressed,
+      new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
+        EditorIcons.TOGGLE_SIZE));
     getContentPane().add(palette, BorderLayout.WEST);
     getContentPane().add(scrollPane, BorderLayout.CENTER);
 

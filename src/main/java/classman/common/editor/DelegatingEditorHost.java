@@ -37,6 +37,21 @@ public abstract class DelegatingEditorHost implements EditorHost {
   }
 
   @Override
+  public String currentChangeSet() {
+    return base.currentChangeSet();
+  }
+
+  @Override
+  public void trackChanges(boolean enabled) {
+    base.trackChanges(enabled);
+  }
+
+  @Override
+  public void chooseChangeSet(String name) {
+    base.chooseChangeSet(name);
+  }
+
+  @Override
   public Locale locale() {
     return base.locale();
   }

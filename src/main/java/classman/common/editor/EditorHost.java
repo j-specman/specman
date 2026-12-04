@@ -22,6 +22,15 @@ public interface EditorHost {
   /** @return the name of the change set whose marks the editor writes, null if the host doesn't track changes */
   String trackedChangeSet();
 
+  /** @return the name of the change set the document is on, whether or not changes are tracked right now */
+  String currentChangeSet();
+
+  /** Switches the tracking of changes on or off for the whole document, not only for this editor. */
+  void trackChanges(boolean enabled);
+
+  /** Makes the change set with the name the one whose marks are written, for the whole document. */
+  void chooseChangeSet(String name);
+
   /** @return the language of the editor's texts */
   Locale locale();
 }

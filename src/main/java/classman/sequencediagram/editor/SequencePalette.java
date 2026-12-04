@@ -1,9 +1,11 @@
 package classman.sequencediagram.editor;
 
 import classman.common.editor.EditorTexts;
+import classman.common.editor.ChangeTrackingControls;
 import classman.common.editor.PaletteDragAdapter;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 
+import javax.swing.Box;
 import javax.swing.JButton;
 import javax.swing.JToggleButton;
 import javax.swing.JToolBar;
@@ -25,10 +27,11 @@ class SequencePalette extends JToolBar {
    * @param formatPainterToggled is run when the button of the format painter is pressed
    * @param noteDropped gets the point on the screen where the note button was released
    * @param dragSourcePressed is run when the mouse is pressed on the note button, which is dragged and not switched
-   * on, so that a tool which is armed is put away */
+   * on, so that a tool which is armed is put away
+   * @param changeTracking the buttons of the tracking of changes, which stand at the bottom, with their texts */
   SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled, Runnable anchorToolToggled,
                   Runnable formatPainterToggled,
-                  Consumer<Point> noteDropped, Runnable dragSourcePressed) {
+                  Consumer<Point> noteDropped, Runnable dragSourcePressed, ChangeTrackingControls changeTracking) {
     super(JToolBar.VERTICAL);
     setFloatable(false);
     for (MessageKind_V001 kind : MessageKind_V001.values()) {
@@ -42,6 +45,10 @@ class SequencePalette extends JToolBar {
     addSeparator();
     formatPainterButton = formatPainterButton(texts, formatPainterToggled);
     add(formatPainterButton);
+    add(Box.createVerticalGlue());
+    addSeparator();
+    add(changeTracking.trackButton());
+    add(changeTracking.changeSetButton());
   }
 
   private JButton noteButton(EditorTexts texts, Consumer<Point> noteDropped, Runnable dragSourcePressed) {

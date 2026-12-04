@@ -1,6 +1,7 @@
 package specman.editarea.image.classman;
 
 import classman.common.editor.EditorHost;
+import specman.ChangeSet;
 
 import java.util.Locale;
 
@@ -40,6 +41,21 @@ public class ClassmanAreaHost implements EditorHost {
   @Override
   public String trackedChangeSet() {
     return editor().aenderungenVerfolgen() ? changeset().name : null;
+  }
+
+  @Override
+  public String currentChangeSet() {
+    return changeset().name;
+  }
+
+  @Override
+  public void trackChanges(boolean enabled) {
+    editor().setChangeModeEnabled(enabled);
+  }
+
+  @Override
+  public void chooseChangeSet(String name) {
+    editor().updateChangeSet(ChangeSet.ALL.get(name));
   }
 
   @Override

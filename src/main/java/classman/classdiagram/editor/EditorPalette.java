@@ -1,5 +1,6 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.ChangeTrackingControls;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.PaletteDragAdapter;
 import classman.common.editor.EditorTexts;
@@ -49,6 +50,7 @@ class EditorPalette extends JToolBar {
   private final Map<AbstractButton, String> labels = new HashMap<>();
   private final Map<AbstractButton, String> tooltips = new HashMap<>();
   private final Runnable dragSourcePressed;
+  private final ChangeTrackingControls changeTracking;
   private boolean showText;
 
   /** @param classDropped gets the kind of the class which the class button creates, and the point on the screen where
@@ -65,15 +67,17 @@ class EditorPalette extends JToolBar {
    * @param zoomedIn is run when the button for zooming in is pressed
    * @param zoomedOut is run when the button for zooming out is pressed
    * @param copied is run when the button for copying the diagram to the clipboard is pressed
-   * @param exported is run when the button for exporting the diagram to a file is pressed */
+   * @param exported is run when the button for exporting the diagram to a file is pressed
+   * @param changeTracking the buttons of the tracking of changes, which show a text like the others if the palette does */
   EditorPalette(EditorTexts texts, BiConsumer<ClassKind_V001, Point> classDropped, Consumer<Point> noteDropped,
                 Consumer<RelationType_V001> relationToolToggled, Consumer<RelationType_V001> relationTypeChosen,
                 Runnable anchorToolToggled, Runnable assocClassToolToggled, Runnable dependencyToolToggled,
                 Runnable formatPainterToggled, Runnable dragSourcePressed, Runnable zoomedIn, Runnable zoomedOut,
-                Runnable copied, Runnable exported) {
+                Runnable copied, Runnable exported, ChangeTrackingControls changeTracking) {
     super(JToolBar.VERTICAL);
     this.texts = texts;
     this.dragSourcePressed = dragSourcePressed;
+    this.changeTracking = changeTracking;
     this.showText = showTextInNewPalettes;
     setFloatable(false);
 
@@ -102,6 +106,11 @@ class EditorPalette extends JToolBar {
     addSeparator();
     addActionButton("copy", EditorIcons.COPY, copied);
     addActionButton("export", EditorIcons.EXPORT, exported);
+    addSeparator();
+    for (AbstractButton button : List.of(changeTracking.trackButton(), changeTracking.changeSetButton())) {
+      styleElementButton(button);
+      add(button);
+    }
 
     add(Box.createVerticalGlue());
     addSeparator();
@@ -208,11 +217,12 @@ class EditorPalette extends JToolBar {
     toggleButton.setIcon(EditorIcons.read(showText ? EditorIcons.HIDE_TEXT : EditorIcons.SHOW_TEXT,
       EditorIcons.TOGGLE_SIZE));
     toggleButton.setToolTipText(texts.get(showText ? "palette.toggle.icons.only" : "palette.toggle.icons.text"));
+    changeTracking.showText(showText);
     for (AbstractButton button : elementButtons) {
       if (button instanceof VariantButton<?> variantButton) {
         variantButton.showText(showText);
       }
-      else {
+      else if (labels.containsKey(button)) {
         button.setText(showText ? labels.get(button) : null);
         button.setToolTipText(showText ? null : tooltips.get(button));
       }

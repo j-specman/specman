@@ -14,6 +14,7 @@ import java.util.Map;
 class RecordingEditorHost implements ClassEditorHost {
   final List<String> reportedSources = new ArrayList<>();
   String trackedChangeSet;
+  String currentChangeSet = "yellow";
   final FixedChangeColors changeColors = new FixedChangeColors();
   /** The configurations of the host which stereotypes can refer to, by name. */
   final Map<String, StereotypeLook> stereotypeLooks = new LinkedHashMap<>();
@@ -46,6 +47,24 @@ class RecordingEditorHost implements ClassEditorHost {
   @Override
   public String trackedChangeSet() {
     return trackedChangeSet;
+  }
+
+  @Override
+  public String currentChangeSet() {
+    return currentChangeSet;
+  }
+
+  @Override
+  public void trackChanges(boolean enabled) {
+    trackedChangeSet = enabled ? currentChangeSet : null;
+  }
+
+  @Override
+  public void chooseChangeSet(String name) {
+    currentChangeSet = name;
+    if (trackedChangeSet != null) {
+      trackedChangeSet = name;
+    }
   }
 
   @Override

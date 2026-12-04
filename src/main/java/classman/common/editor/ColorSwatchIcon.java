@@ -14,29 +14,38 @@ class ColorSwatchIcon implements Icon {
   private static final int HEIGHT = 14;
 
   private final Color color;
+  private final int width;
+  private final int height;
 
   /** @param color a color like #f2e9c4, or #f2e9c480 if it is transparent */
   ColorSwatchIcon(String color) {
+    this(color, WIDTH, HEIGHT);
+  }
+
+  /** @param color a color like #f2e9c4, or #f2e9c480 if it is transparent */
+  ColorSwatchIcon(String color, int width, int height) {
     this.color = SceneColor.parse(color);
+    this.width = width;
+    this.height = height;
   }
 
   @Override
   public void paintIcon(Component component, Graphics g, int x, int y) {
     g.setColor(Color.WHITE);
-    g.fillRect(x, y, WIDTH, HEIGHT);
+    g.fillRect(x, y, width, height);
     g.setColor(color);
-    g.fillRect(x, y, WIDTH, HEIGHT);
+    g.fillRect(x, y, width, height);
     g.setColor(Color.GRAY);
-    g.drawRect(x, y, WIDTH - 1, HEIGHT - 1);
+    g.drawRect(x, y, width - 1, height - 1);
   }
 
   @Override
   public int getIconWidth() {
-    return WIDTH;
+    return width;
   }
 
   @Override
   public int getIconHeight() {
-    return HEIGHT;
+    return height;
   }
 }

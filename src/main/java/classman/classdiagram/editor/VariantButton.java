@@ -1,21 +1,11 @@
 package classman.classdiagram.editor;
 
+import classman.common.editor.DropdownArrowButton;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorTexts;
 import javax.swing.Icon;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
-import javax.swing.JToggleButton;
-import javax.swing.UIManager;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Insets;
-import java.awt.Point;
-import java.awt.RenderingHints;
-import java.awt.event.MouseEvent;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,11 +15,7 @@ import java.util.function.Consumer;
  * current kind and has a small arrow at its corner, which opens a menu with all kinds. Choosing one makes it the
  * current kind, which is remembered while the application runs, and arms the tool for it. A button which is made
  * for the first time shows its first kind. */
-class VariantButton<T> extends JToggleButton {
-  private static final int ARROW_WIDTH = 7;
-  private static final int ARROW_HEIGHT = 4;
-  private static final int ARROW_ROOM = 12;
-  private static final int ARROW_MARGIN = 4;
+class VariantButton<T> extends DropdownArrowButton {
   /** The kind which the user chose last, by the name of the button, as long as the application runs. */
   private static final Map<String, String> CHOSEN = new HashMap<>();
 
@@ -109,44 +95,14 @@ class VariantButton<T> extends JToggleButton {
     setToolTipText(withText ? null : texts.get("palette.create." + current.key()));
   }
 
-  /** The button is as wide as it needs to be for the longest text of its kinds, so it doesn't change its width when
-   * the user chooses another one. */
+  /** The button is as wide as it needs to be for the longest text of its kinds. */
   @Override
-  public Dimension getPreferredSize() {
-    Dimension size = super.getPreferredSize();
-    if (getText() == null || isPreferredSizeSet()) {
-      return size;
-    }
-    FontMetrics metrics = getFontMetrics(getFont());
-    int widest = variants.stream().mapToInt(v -> metrics.stringWidth(labelOf(v))).max().orElse(0);
-    return new Dimension(size.width - metrics.stringWidth(getText()) + widest, size.height);
+  protected List<String> possibleTexts() {
+    return variants.stream().map(this::labelOf).toList();
   }
 
   @Override
-  public Insets getInsets() {
-    Insets insets = super.getInsets();
-    return new Insets(insets.top, insets.left, insets.bottom, insets.right + ARROW_ROOM);
-  }
-
-  @Override
-  protected void processMouseEvent(MouseEvent e) {
-    boolean isPress = e.getID() == MouseEvent.MOUSE_PRESSED || e.getID() == MouseEvent.MOUSE_RELEASED
-      || e.getID() == MouseEvent.MOUSE_CLICKED;
-    if (isPress && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
-      if (e.getID() == MouseEvent.MOUSE_PRESSED && isEnabled()) {
-        openMenu();
-      }
-      e.consume();
-      return;
-    }
-    super.processMouseEvent(e);
-  }
-
-  private boolean isInArrowZone(Point at) {
-    return at.x >= getWidth() - ARROW_ROOM - ARROW_MARGIN;
-  }
-
-  private void openMenu() {
+  protected void openMenu() {
     JPopupMenu menu = new JPopupMenu();
     for (PaletteVariant<T> variant : variants) {
       Icon icon = EditorIcons.read(variant.iconPath, EditorIcons.TOGGLE_SIZE);
@@ -175,19 +131,5 @@ class VariantButton<T> extends JToggleButton {
     CHOSEN.put(buttonName, variant.key());
     show(variant);
     chosen.accept(variant.value);
-  }
-
-  @Override
-  protected void paintComponent(Graphics g) {
-    super.paintComponent(g);
-    Graphics2D g2 = (Graphics2D) g.create();
-    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-    Color color = UIManager.getColor("Label.foreground");
-    g2.setColor(color != null ? color : Color.BLACK);
-    int right = getWidth() - ARROW_MARGIN;
-    int bottom = getHeight() - ARROW_MARGIN;
-    g2.fillPolygon(new int[] {right - ARROW_WIDTH, right, right - ARROW_WIDTH / 2},
-      new int[] {bottom - ARROW_HEIGHT, bottom - ARROW_HEIGHT, bottom}, 3);
-    g2.dispose();
   }
 }
