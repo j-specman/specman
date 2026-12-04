@@ -844,6 +844,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      drawing = selfMessageDrawingAt(at);
      return;
    }
+   if (armedSpecialTool == SpecialMessageTool.FOUND) {
+     drawing = foundMessageDrawingAt(at, tolerance);
+     return;
+   }
    LifelineArea hit = layout.areaAt(at, tolerance);
    if (hit == null || armedMessageKind == null || model.isEnded(hit.lifeline.id)) {
      return;
@@ -867,6 +871,17 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return null;
    }
    return new SelfMessageDrawing(lifeline, bar, at);
+ }
+
+ /** @return the start of a found message, null if the point is on a lifeline, a bar or a note, above the first row, or in
+  * a place of a fragment where no message can start, see {@link #canStartMessage} */
+ private FoundMessageDrawing foundMessageDrawingAt(Point2D at, double tolerance) {
+   boolean isFree = layout.areaAt(at, tolerance) == null && layout.activationAreaAt(at) == null
+     && layout.noteAreaAt(at, tolerance) == null;
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   boolean mayStart = isPlacedAtPress(MessageKind_V001.ASYNC, barrier.y())
+     && (!barrier.isInsideOfFragment() || barrier.allowsStartAt(at.getX()));
+   return isFree && mayStart ? new FoundMessageDrawing(model, at, tolerance, barrier) : null;
  }
 
  /** @return true if a message of the kind can start at the lifeline in the place of the barrier: anywhere outside of the
@@ -935,9 +950,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (ended.target() == null) {
      return;
    }
-   giveIdIfMissing(ended.from());
    giveIdIfMissing(ended.target());
-   pendingMessage = new MessageModel_V001(ended.kind(), ended.from().id, ended.target().id);
+   if (ended.from() != null) {
+     giveIdIfMissing(ended.from());
+   }
+   pendingMessage = new MessageModel_V001(ended.kind(), ended.from() != null ? ended.from().id : null,
+     ended.target().id);
+   pendingMessage.openEndX = ended.openEndX();
    pendingMessage.id = ids.newIdNotIn(takenIds());
    try {
      pendingMessageEdits = pushSolver.insertDraft(model, pendingMessage, draftY(ended));

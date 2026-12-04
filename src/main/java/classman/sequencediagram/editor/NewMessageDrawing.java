@@ -7,6 +7,7 @@ import classman.sequencediagram.model.v001.MessageKind_V001;
 interface NewMessageDrawing extends ConnectionDrawing {
   MessageKind_V001 kind();
 
+  /** @return the lifeline the message starts at, null for a found message, which starts in a dot */
   LifelineModel_V001 from();
 
   /** @return the y where the mouse was pressed, where the arrow of the message will be */
@@ -14,4 +15,9 @@ interface NewMessageDrawing extends ConnectionDrawing {
 
   /** @return the lifeline the message would end at, null if the drawing doesn't end at one and is dropped */
   LifelineModel_V001 target();
+
+  /** @return the x of the dot of a found message, null for a message which has none */
+  default Integer openEndX() {
+    return null;
+  }
 }

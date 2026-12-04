@@ -37,9 +37,18 @@ class OpenEndDrag implements DiagramGesture {
     moved = true;
     double fromLifeline = at.getX() + grabOffset - lifelineX;
     double side = fromLifeline == 0 ? sideBefore : Math.signum(fromLifeline);
-    double distance = Math.max(MessageArea.MIN_OPEN_END_DISTANCE, Math.abs(fromLifeline));
+    message.openEndX = placeOf(lifelineX, fromLifeline, side);
+  }
+
+  /** @param offsetFromLifeline the wanted distance of the dot from the middle of the lifeline, negative to the left
+   * @param sideIfOnLifeline the side the dot goes to if the offset is 0, -1 or 1
+   * @return the x of the dot: on the side of the offset, not closer to the lifeline than the least distance and not left of
+   * the edge of the diagram */
+  static int placeOf(double lifelineX, double offsetFromLifeline, double sideIfOnLifeline) {
+    double side = offsetFromLifeline == 0 ? sideIfOnLifeline : Math.signum(offsetFromLifeline);
+    double distance = Math.max(MessageArea.MIN_OPEN_END_DISTANCE, Math.abs(offsetFromLifeline));
     double x = Math.max(MessageArea.OPEN_END_RADIUS, lifelineX + side * distance);
-    message.openEndX = (int) Math.round(x);
+    return (int) Math.round(x);
   }
 
   @Override
