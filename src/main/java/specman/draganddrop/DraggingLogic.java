@@ -7,6 +7,7 @@ import specman.view.CatchBereich;
 import specman.view.SchrittSequenzView;
 import specman.view.ZweigSchrittSequenzView;
 
+import javax.swing.SwingUtilities;
 import java.awt.*;
 
 public class DraggingLogic {
@@ -71,23 +72,21 @@ public class DraggingLogic {
             return;
         }
         Component dropZone = target.dropZoneComponent();
-        Point origin = javax.swing.SwingUtilities.convertPoint(dropZone, new Point(0, 0), specman.getWindowOrRootPane());
-        Rectangle bounds = dropZone.getBounds();
-        bounds.setLocation(origin);
+        Point origin = SwingUtilities.convertPoint(dropZone, 0, 0, glassPane);
 
         int y = switch (target.position()) {
-            case Before -> bounds.y;
-            case After  -> bounds.y + bounds.height - DropTargetFinder.DROP_ZONE_HEIGHT;
+            case Before -> origin.y;
+            case After  -> origin.y + dropZone.getHeight() - DropTargetFinder.DROP_ZONE_HEIGHT;
         };
-        glassPane.setInputRecBounds(bounds.x, y, bounds.width, DropTargetFinder.DROP_ZONE_HEIGHT);
+        glassPane.setInputRecBounds(origin.x, y, dropZone.getWidth(), DropTargetFinder.DROP_ZONE_HEIGHT);
         glassPane.setVisible(true);
     }
 
     private void showCaseBranchIndicator(GlassPane glassPane, ZweigSchrittSequenzView branch) {
         Component heading = branch.getUeberschrift();
         Component container = branch.getContainer();
-        Point headingOrigin = javax.swing.SwingUtilities.convertPoint(heading, new Point(0, 0), specman.getWindowOrRootPane());
-        Point containerOrigin = javax.swing.SwingUtilities.convertPoint(container, new Point(0, 0), specman.getWindowOrRootPane());
+        Point headingOrigin = SwingUtilities.convertPoint(heading, 0, 0, glassPane);
+        Point containerOrigin = SwingUtilities.convertPoint(container, 0, 0, glassPane);
         int x = containerOrigin.x + container.getWidth() - DropTargetFinder.DROP_ZONE_HEIGHT;
         int topY = headingOrigin.y + branch.dragIndicatorTopOffset();
         int bottomY = containerOrigin.y + container.getHeight();

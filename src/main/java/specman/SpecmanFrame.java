@@ -35,7 +35,6 @@ public class SpecmanFrame extends JFrame {
     setVisible(true);
     bringToFront();
     setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
-    specman.installGlassPane();
     addWindowListener(new WindowAdapter() {
       @Override
       public void windowClosing(WindowEvent e) {
