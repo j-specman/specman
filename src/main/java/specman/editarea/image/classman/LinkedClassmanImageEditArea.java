@@ -9,7 +9,7 @@ import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;
 import specman.model.v002.AbstractImageEditAreaModel_V002;
 import specman.model.v002.LinkedClassmanImageEditAreaModel_V002;
-import specman.util.MouseEvents;
+import common.PlatformInput;
 import specman.util.TextFiles;
 import specman.visitor.LinkedClassmanAreaCollector;
 
@@ -123,7 +123,7 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   @Override
   public void mouseClicked(MouseEvent e) {
     super.mouseClicked(e);
-    if (isPlaceholder() && MouseEvents.isPrimaryButton(e) && e.getClickCount() == 1) {
+    if (isPlaceholder() && PlatformInput.isPrimaryButton(e) && e.getClickCount() == 1) {
       editor().relinkClassman(this);
     }
   }

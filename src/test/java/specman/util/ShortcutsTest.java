@@ -33,11 +33,6 @@ class ShortcutsTest {
   @Test
   void testMenuShortcutsUseCmdOnMacAndCtrlElsewhere() {
     System.setProperty("os.name", "Mac OS X");
-    assertEquals(InputEvent.META_DOWN_MASK, Shortcuts.menuShortcutMask());
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.META_DOWN_MASK), Shortcuts.menuShortcut(KeyEvent.VK_S));
-    assertEquals(
-      KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-      Shortcuts.menuShortcut(KeyEvent.VK_S, InputEvent.SHIFT_DOWN_MASK));
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
       Shortcuts.redoKeyStroke());
@@ -46,11 +41,6 @@ class ShortcutsTest {
     assertEquals(KeyEvent.VK_META, Shortcuts.linkModifierKeyCode());
 
     System.setProperty("os.name", "Windows 11");
-    assertEquals(InputEvent.CTRL_DOWN_MASK, Shortcuts.menuShortcutMask());
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK), Shortcuts.menuShortcut(KeyEvent.VK_S));
-    assertEquals(
-      KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-      Shortcuts.menuShortcut(KeyEvent.VK_S, InputEvent.SHIFT_DOWN_MASK));
     assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK), Shortcuts.redoKeyStroke());
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),

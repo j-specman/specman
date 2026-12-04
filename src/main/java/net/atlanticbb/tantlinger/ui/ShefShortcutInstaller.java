@@ -1,5 +1,6 @@
 package net.atlanticbb.tantlinger.ui;
 
+import common.PlatformInput;
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
 import specman.util.Shortcuts;
 
@@ -26,7 +27,7 @@ public final class ShefShortcutInstaller {
 
   private static void installOn(Action action) {
     if (action == CompoundUndoManager.UNDO) {
-      action.putValue(Action.ACCELERATOR_KEY, Shortcuts.menuShortcut(KeyEvent.VK_Z));
+      action.putValue(Action.ACCELERATOR_KEY, PlatformInput.menuShortcut(KeyEvent.VK_Z));
       return;
     }
     if (action == CompoundUndoManager.REDO) {

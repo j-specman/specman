@@ -2,11 +2,11 @@ package headless.image.classman;
 
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
+import common.PlatformInput;
 import org.junit.jupiter.api.Test;
 import specman.editarea.EditContainer;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 import specman.metatag.generic.config.MetaTagConfig;
-import specman.util.Shortcuts;
 
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.Transferable;
@@ -29,13 +29,13 @@ class ClassmanClipboardTest extends AbstractClassmanTest {
 
   private static void pressOnDiagram(ClassmanImageEditArea diagram, int keyCode) {
     specman.focus(diagram);
-    specman.press(keyCode, Shortcuts.menuShortcutMask());
+    specman.press(keyCode, PlatformInput.menuShortcutMask());
   }
 
   /** Pastes into the text of a new step and returns its container. */
   private static EditContainer pasteIntoNewStep() {
     EditContainer target = containerOfNewStep();
-    specman.press(VK_V, Shortcuts.menuShortcutMask());
+    specman.press(VK_V, PlatformInput.menuShortcutMask());
     specman.layoutComponents();
     return target;
   }

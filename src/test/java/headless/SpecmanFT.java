@@ -1,5 +1,6 @@
 package headless;
 
+import common.PlatformInput;
 import net.atlanticbb.tantlinger.ui.text.actions.BasicEditAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkPanel;
@@ -31,8 +32,6 @@ import specman.ops.buttons.CreateCatchSequenceADBLOpButton;
 import specman.ops.buttons.CreateBreakStepOpButton;
 import specman.ops.buttons.CreateSimpleStepOpButton;
 import specman.ops.buttons.CreateSubsequenceStepOpButton;
-import specman.util.MouseEvents;
-import specman.util.Shortcuts;
 import specman.view.AbstractSchrittView;
 import specman.view.BreakSchrittView;
 import specman.view.EinfacherSchrittView;
@@ -419,7 +418,7 @@ public class SpecmanFT extends Specman {
 
   public static void rightClick(Component component) {
     long now = System.currentTimeMillis();
-    boolean mac = MouseEvents.isMac();
+    boolean mac = PlatformInput.isMac();
     component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, now,
       MouseEvent.BUTTON3_DOWN_MASK, 1, 1, 1, mac, MouseEvent.BUTTON3));
     component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED, now,
@@ -430,7 +429,7 @@ public class SpecmanFT extends Specman {
 
   public static void ctrlLeftClick(Component component) {
     long now = System.currentTimeMillis();
-    boolean mac = MouseEvents.isMac();
+    boolean mac = PlatformInput.isMac();
     component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, now,
       MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, 1, 1, 1, mac, MouseEvent.BUTTON1));
     component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED, now,
@@ -748,7 +747,7 @@ public class SpecmanFT extends Specman {
 
   /** Simulates the user pressing the mouse button on the first visible character of the text while holding the platform link modifier (Cmd on macOS, Ctrl elsewhere). */
   public void ctrlClickOnFirstCharacter(TextEditArea text) {
-    pressMouseOnFirstCharacter(text, Shortcuts.menuShortcutMask());
+    pressMouseOnFirstCharacter(text, PlatformInput.menuShortcutMask());
   }
 
   /** Simulates the user pressing the mouse button on the first visible character of the text. */

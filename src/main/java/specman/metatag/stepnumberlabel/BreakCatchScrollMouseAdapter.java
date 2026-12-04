@@ -1,6 +1,6 @@
 package specman.metatag.stepnumberlabel;
 
-import specman.util.MouseEvents;
+import common.PlatformInput;
 import specman.view.AbstractSchrittView;
 import specman.view.BreakSchrittView;
 import specman.view.CatchBereich;
@@ -18,11 +18,11 @@ public class BreakCatchScrollMouseAdapter extends MouseAdapter {
   static BreakCatchScrollMouseAdapter instance = new BreakCatchScrollMouseAdapter();
 
   public static boolean userWantsToScroll(MouseEvent e) {
-    return MouseEvents.isStepLinkModifierDown(e) && e.getSource() instanceof StepnumberLabel;
+    return PlatformInput.isMenuShortcutDown(e) && e.getSource() instanceof StepnumberLabel;
   }
 
   public static String scrollTooltip() {
-    return i18n(MouseEvents.isMac() ? "tooltip.stepnumber.scroll.mac" : "tooltip.stepnumber.scroll");
+    return i18n(PlatformInput.isMac() ? "tooltip.stepnumber.scroll.mac" : "tooltip.stepnumber.scroll");
   }
 
   @Override
@@ -47,7 +47,7 @@ public class BreakCatchScrollMouseAdapter extends MouseAdapter {
 
   @Override
   public void mouseClicked(MouseEvent e) {
-    if (MouseEvents.isPrimaryButton(e) && userWantsToScroll(e)) {
+    if (PlatformInput.isPrimaryButton(e) && userWantsToScroll(e)) {
       StepnumberLabel stepnumberLabel = source(e);
       AbstractSchrittView step = editor().findStep(stepnumberLabel);
       if (step instanceof BreakSchrittView) {

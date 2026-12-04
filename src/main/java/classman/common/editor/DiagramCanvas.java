@@ -4,6 +4,7 @@ import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
 import classman.common.render.SceneGraphicsPainter;
 import classman.common.render.SvgFrame;
+import common.PlatformInput;
 
 import javax.swing.JPanel;
 import javax.swing.JViewport;

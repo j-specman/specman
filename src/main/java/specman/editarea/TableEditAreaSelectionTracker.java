@@ -1,7 +1,7 @@
 package specman.editarea;
 
 import specman.undo.manager.UndoRecording;
-import specman.util.MouseEvents;
+import common.PlatformInput;
 import specman.util.Shortcuts;
 
 import javax.swing.*;
@@ -65,7 +65,7 @@ public class TableEditAreaSelectionTracker implements MouseListener, MouseMotion
   @Override public void mouseDragged(MouseEvent e) {}
 
   @Override public void mouseClicked(MouseEvent e) {
-    if (!MouseEvents.isPrimaryButton(e)) {
+    if (!PlatformInput.isPrimaryButton(e)) {
       return;
     }
     try(UndoRecording ur = editor().composeUndo()) {

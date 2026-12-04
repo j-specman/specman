@@ -6,7 +6,7 @@ import specman.StepButtonBar;
 import specman.editarea.InteractiveStepFragment;
 import specman.metatag.stepnumberlabel.BreakCatchScrollMouseAdapter;
 import specman.metatag.stepnumberlabel.StepnumberLabel;
-import specman.util.MouseEvents;
+import common.PlatformInput;
 import specman.view.AbstractSchrittView;
 
 import javax.swing.*;
@@ -34,7 +34,7 @@ public class DragMouseAdapter extends MouseAdapter {
     @Override
     public void mousePressed(MouseEvent e) {
         floatingLabel = null;
-        if (!MouseEvents.isPrimaryButton(e) || BreakCatchScrollMouseAdapter.userWantsToScroll(e)) {
+        if (!PlatformInput.isPrimaryButton(e) || BreakCatchScrollMouseAdapter.userWantsToScroll(e)) {
             return;
         }
         floatingLabel = new JTextField(floatingLabelText(e));

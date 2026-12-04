@@ -1,19 +1,25 @@
-package specman.util;
+package common;
 
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
+import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.util.Locale;
 
 /**
- * Platform-aware classification of mouse gestures.
+ * Platform-aware mouse gestures and keyboard shortcut primitives shared across Specman and Classman.
  * <p>
  * On macOS, Ctrl+left-click is the standard equivalent of right-click (for one-button mice and
  * trackpads) and popup menus open on {@code mousePressed}; on Windows and Linux right-click opens
- * them on {@code mouseReleased}. Because Ctrl+click on a step number opens the context menu on
- * macOS, jumping between Break and Catch steps uses Cmd+click there instead of Ctrl+click.
+ * them on {@code mouseReleased}. Primary keyboard shortcuts, wheel zoom, multi-selection, and
+ * link/step-jump clicks use Cmd ({@code META_DOWN_MASK}) on macOS and Ctrl ({@code CTRL_DOWN_MASK})
+ * elsewhere.
+ * <p>
+ * {@link #isMac()} reads {@code os.name} on each call so tests can exercise both platforms by
+ * setting the system property.
  */
-public final class MouseEvents {
-  private MouseEvents() {}
+public final class PlatformInput {
+  private PlatformInput() {}
 
   public static boolean isMac() {
     return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac");
@@ -45,9 +51,24 @@ public final class MouseEvents {
     return SwingUtilities.isLeftMouseButton(e) && !isContextMenuGesture(e);
   }
 
-  /** Whether the modifier key for jumping between a Break step and its Catch heading is held:
-   * Cmd on macOS, Ctrl on other platforms. */
-  public static boolean isStepLinkModifierDown(MouseEvent e) {
+  /** The primary menu/selection shortcut modifier mask: Cmd on macOS, Ctrl elsewhere. */
+  public static int menuShortcutMask() {
+    return isMac() ? InputEvent.META_DOWN_MASK : InputEvent.CTRL_DOWN_MASK;
+  }
+
+  /** A {@link KeyStroke} using the platform shortcut modifier (Cmd on macOS, Ctrl elsewhere). */
+  public static KeyStroke menuShortcut(int keyCode) {
+    return KeyStroke.getKeyStroke(keyCode, menuShortcutMask());
+  }
+
+  /** A {@link KeyStroke} combining the platform shortcut modifier with extra modifiers (e.g.
+   * {@link InputEvent#SHIFT_DOWN_MASK}). */
+  public static KeyStroke menuShortcut(int keyCode, int extraModifiers) {
+    return KeyStroke.getKeyStroke(keyCode, menuShortcutMask() | extraModifiers);
+  }
+
+  /** Whether the platform's primary shortcut modifier is held: Cmd on macOS, Ctrl elsewhere. */
+  public static boolean isMenuShortcutDown(InputEvent e) {
     return isMac() ? e.isMetaDown() : e.isControlDown();
   }
 }

@@ -3,7 +3,7 @@ package classman.sequencediagram.editor;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DocumentChangeAdapter;
 import classman.common.editor.FocusLostAdapter;
-import classman.common.editor.PlatformInput;
+import common.PlatformInput;
 import classman.common.render.DiagramFonts;
 import classman.common.render.TextFont;
 import classman.sequencediagram.render.MessageArea;

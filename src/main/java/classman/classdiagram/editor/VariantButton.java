@@ -2,7 +2,7 @@ package classman.classdiagram.editor;
 
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorTexts;
-import classman.common.editor.PlatformInput;
+import common.PlatformInput;
 import javax.swing.Icon;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;

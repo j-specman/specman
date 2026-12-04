@@ -1,6 +1,6 @@
 package classman.classdiagram.editor;
 
-import classman.common.editor.PlatformInput;
+import common.PlatformInput;
 
 import javax.swing.AbstractButton;
 import javax.swing.Icon;

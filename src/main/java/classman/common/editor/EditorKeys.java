@@ -1,5 +1,7 @@
 package classman.common.editor;
 
+import common.PlatformInput;
+
 import javax.swing.JComponent;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;

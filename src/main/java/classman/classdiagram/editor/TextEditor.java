@@ -3,7 +3,7 @@ package classman.classdiagram.editor;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DocumentChangeAdapter;
 import classman.common.editor.FocusLostAdapter;
-import classman.common.editor.PlatformInput;
+import common.PlatformInput;
 import classman.classdiagram.model.v001.ClassKind_V001;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.Compartment_V001;
