@@ -4,11 +4,15 @@ import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.ActivationArea;
+import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -290,7 +294,7 @@ public final class PushSolver {
       for (EventModel_V001 event : group.flowing()) {
         run.follow(event, FragmentGroup.placeOf(event, baseline, run.baseline) + distance);
       }
-      new GapOpening(run, layouter, baseline, FollowerEvents.afterFragment(model, fragment, group)).open();
+      new GapOpening(run, layouter, baseline, FollowerEvents.afterFragment(model, fragment, group::moves)).open();
       settle(run, List.of(new CoverMessages()));
     }
     catch (RuntimeException problem) {
@@ -326,6 +330,45 @@ public final class PushSolver {
         run.follow(event, FragmentGroup.placeOf(event, baseline, run.baseline) - reach);
       }
       settle(run, List.of(new HoldEventsInPlace()));
+    }
+    catch (RuntimeException problem) {
+      run.edits.revert();
+      throw problem;
+    }
+    return run.edits;
+  }
+
+  /** Puts the bottom of the fragment at the y, or as high as its content allows (rule 22 of the editor specification, in
+   * its simple form): the last operand takes the difference, which is written as its height, or not at all when the
+   * content decides. What is inside stays where it is. What follows stays too, but for what the box has grown over, which
+   * moves down together by as much as it has to ({@link GapOpening}); no event changes its place.
+   * @return what was written, to take back with {@link SequenceModelEdits#revert()}
+   * @throws IllegalArgumentException as for {@link #pushBarDown} */
+  public SequenceModelEdits resizeFragmentBottom(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
+                                                 int wantedBottom) {
+    SequenceDiagramLayout baseline = layouter.apply(model);
+    PushRun run = new PushRun(model, baseline);
+    try {
+      FragmentArea area = baseline.areaOf(fragment);
+      if (Math.abs(wantedBottom - area.box.getMaxY()) < PushRun.ROUNDING) {
+        return run.edits;
+      }
+      OperandModel_V001 last = fragment.operands.get(fragment.operands.size() - 1);
+      double operandTop = area.operands.get(area.operands.size() - 1).box.y;
+      run.edits.setOperandHeight(last, null);
+      double leastBottom = layouter.apply(model).areaOf(fragment).box.getMaxY();
+      double bottom = Math.max(wantedBottom, leastBottom);
+      boolean isLeast = bottom <= leastBottom + PushRun.SAME_Y;
+      run.edits.setOperandHeight(last, isLeast ? null : (Integer) (int) Math.ceil(bottom - operandTop));
+      run.follow(fragment, area.box.y);
+      Set<EventModel_V001> contents = Collections.newSetFromMap(new IdentityHashMap<>());
+      fragment.contents().forEach(element -> {
+        if (element instanceof EventModel_V001 event) {
+          contents.add(event);
+        }
+      });
+      new GapOpening(run, layouter, baseline, FollowerEvents.afterFragment(model, fragment, contents::contains)).open();
+      settle(run, List.of(new CoverMessages()));
     }
     catch (RuntimeException problem) {
       run.edits.revert();

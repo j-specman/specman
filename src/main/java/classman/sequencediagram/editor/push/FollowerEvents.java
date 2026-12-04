@@ -10,6 +10,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** The events which come after something which has been put into the diagram or moved down, in the order of the time: the
  * ones which have to make room for it, all together. */
@@ -49,17 +50,17 @@ final class FollowerEvents {
     return followers;
   }
 
-  /** @return the messages, destroys and fragments after the fragment and what is inside of it, but the ones which move
-   * with the fragment */
+  /** @param moves true for the events which are not followers, because they move with the fragment or are inside of it
+   * @return the messages, destroys and fragments after the fragment, but those */
   static List<EventModel_V001> afterFragment(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
-                                             FragmentGroup group) {
+                                             Predicate<EventModel_V001> moves) {
     List<EventModel_V001> followers = new ArrayList<>();
     boolean isAfter = false;
     for (AbstractElementModel_V001 element : model.allElements()) {
       if (element == fragment) {
         isAfter = true;
       }
-      else if (isAfter && isEvent(element) && !group.moves((EventModel_V001) element)) {
+      else if (isAfter && isEvent(element) && !moves.test((EventModel_V001) element)) {
         followers.add((EventModel_V001) element);
       }
     }

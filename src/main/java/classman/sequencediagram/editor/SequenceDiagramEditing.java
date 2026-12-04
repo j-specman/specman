@@ -489,6 +489,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      else if (isOnPentagonOfSelectedFragment(at)) {
        drag = new FragmentDrag(model, selectedFragment, pushSolver, at.getY());
      }
+     else if (isOnBottomOfSelectedFragment(at, tolerance)) {
+       drag = new FragmentBottomDrag(model, selectedFragment, pushSolver,
+         layout.areaOf(selectedFragment).box.getMaxY(), at.getY());
+     }
      else {
        drag = null;
      }
@@ -605,6 +609,18 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    ResizeEdge<LifelineArea> edge = resizeEdgeAt(point, tolerance);
    return edge != null ? edge.side : null;
+ }
+
+ /** @return true if the point is on the bottom edge of the selected fragment, where dragging makes the box higher or
+  * lower */
+ boolean isOnBottomOfSelectedFragment(Point2D point, double tolerance) {
+   FragmentArea hit = FragmentHits.bottomAt(layout, point, tolerance);
+   return hit != null && hit.fragment == selectedFragment;
+ }
+
+ /** @return true if the point is on the bottom edge of a fragment, whatever is selected */
+ boolean isOnBottomOfFragment(Point2D point, double tolerance) {
+   return FragmentHits.bottomAt(layout, point, tolerance) != null;
  }
 
  /** @return true if the point is on the pentagon of the selected fragment, which is grabbed to move the fragment up or

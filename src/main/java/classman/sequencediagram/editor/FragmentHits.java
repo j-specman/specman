@@ -24,6 +24,16 @@ final class FragmentHits {
       .orElse(null);
   }
 
+  /** @return the innermost fragment whose bottom edge is at most the tolerance away from the point, between its sides,
+   * where dragging changes the height of the box; null if there is none */
+  static FragmentArea bottomAt(SequenceDiagramLayout layout, Point2D point, double tolerance) {
+    return layout.fragmentAreas.stream()
+      .filter(area -> Math.abs(point.getY() - area.box.getMaxY()) <= tolerance
+        && point.getX() >= area.box.x + tolerance && point.getX() <= area.box.getMaxX() - tolerance)
+      .max(Comparator.comparingInt(area -> area.depth))
+      .orElse(null);
+  }
+
   /** @return the text which is at the point: the free text of the fragment if the point is on its pentagon, the guard of
    * an operand if it is in the header row of the operand, in the innermost fragment whose box holds the point; null if
    * there is none */
