@@ -64,7 +64,18 @@ abstract class PushDrag implements DiagramGesture {
 
   @Override
   public boolean isAcceptable(SequenceDiagramLayout layout) {
-    return violationsBefore.containsAll(ruleViolations.of(model));
+    return !isPutInForbiddenPlace() && violationsBefore.containsAll(ruleViolations.of(model));
+  }
+
+  /** The place the drag has put something at takes no message (the header row of an operand): the user is told, even if
+   * the push has stopped the message where it was. */
+  @Override
+  public boolean isDropForbidden(SequenceDiagramLayout layout) {
+    return isPutInForbiddenPlace() || DiagramGesture.super.isDropForbidden(layout);
+  }
+
+  private boolean isPutInForbiddenPlace() {
+    return edits != null && edits.isForbidden();
   }
 
   /** Puts everything back where it was when the mouse went down. */

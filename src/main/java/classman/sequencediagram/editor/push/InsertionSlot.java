@@ -12,6 +12,7 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Rectangle2D;
 import java.util.List;
+import java.util.Set;
 
 /** Where in the source an event belongs which is to stand at a y: behind the last event or fragment above that y, so that
  * the order of the source stays the order of the diagram from top to bottom. A y inside of a fragment is a place in its
@@ -24,14 +25,20 @@ final class InsertionSlot {
    * @return the place in the top level of the source, or in the events of an operand
    * @throws IllegalArgumentException if the y is in the header row of an operand, where no event stands */
   static InsertionPlace of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, EventPlaces places, double y) {
-    return in(model.elements, model.elements, baseline, places, y);
+    return of(model, baseline, places, y, Set.of());
+  }
+
+  /** @param ignored fragments which are no place for the event, because they move away: their boxes catch no y */
+  static InsertionPlace of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, EventPlaces places, double y,
+                           Set<FragmentModel_V001> ignored) {
+    return in(model.elements, model.elements, baseline, places, y, ignored);
   }
 
   /** @param level the elements to look at
    * @param writable the same list, to put the event into */
   private static InsertionPlace in(List<? extends AbstractElementModel_V001> level,
                                    List<? super MessageModel_V001> writable, SequenceDiagramLayout baseline,
-                                   EventPlaces places, double y) {
+                                   EventPlaces places, double y, Set<FragmentModel_V001> ignored) {
     int firstOfTime = level.size();
     int lastAbove = -1;
     for (int i = 0; i < level.size(); i++) {
@@ -42,25 +49,29 @@ final class InsertionSlot {
       }
       else if (element instanceof FragmentModel_V001 fragment) {
         firstOfTime = Math.min(firstOfTime, i);
+        if (ignored.contains(fragment)) {
+          continue;
+        }
         FragmentArea area = baseline.areaOf(fragment);
         if (area.box.getMaxY() < y) {
           lastAbove = i;
         }
         else if (area.box.y <= y) {
-          return inside(area, baseline, places, y);
+          return inside(area, baseline, places, y, ignored);
         }
       }
     }
     return new InsertionPlace(writable, lastAbove >= 0 ? lastAbove + 1 : firstOfTime);
   }
 
-  private static InsertionPlace inside(FragmentArea area, SequenceDiagramLayout baseline, EventPlaces places, double y) {
+  private static InsertionPlace inside(FragmentArea area, SequenceDiagramLayout baseline, EventPlaces places, double y,
+                                       Set<FragmentModel_V001> ignored) {
     OperandArea operandArea = operandAt(area, y);
     if (y < operandArea.contentTop) {
       throw new IllegalArgumentException("The y " + y + " is in the header of an operand");
     }
     List<EventModel_V001> events = operandArea.operand.events;
-    return in(events, events, baseline, places, y);
+    return in(events, events, baseline, places, y, ignored);
   }
 
   /** @return the operand whose box holds the y, the upper one if it is at the line between two; the last one if the y is

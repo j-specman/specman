@@ -142,20 +142,36 @@ class PushSolverTest {
     assertEquals(arrowY(model, "aaaaaaa2"), message(model, "aaaaaaa2").y, ONE_UNIT);
   }
 
-  /** The events of an operand reorder among themselves; none leaves it. */
+  /** A message of lifelines which a fragment doesn't cover is not taken into it: it stays where it was and the push is
+   * marked as forbidden, so the box doesn't grow to the lifeline. */
+  @Test
+  void messageOfUncoveredLifelinesIsNotTakenIn() throws Exception {
+    SequenceDiagramModel_V001 model = modelOf("fragment (fffffff1) alt covers 11111111 22222222 {\n"
+      + "operand \"x\" {\nmessage (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n}\n}\n"
+      + "message (aaaaaaa2) y=300 33333333 -> 44444444 \"outside\"");
+
+    SequenceModelEdits edits = solver.pushMessageUp(model, message(model, "aaaaaaa2"), 190);
+
+    assertTrue(edits.isForbidden());
+    assertTrue(model.elements.contains(message(model, "aaaaaaa2")));
+    assertEquals(1, model.fragments().get(0).operands.get(0).events.size());
+  }
+
+  /** The events of an operand reorder among themselves as long as the y stays in the operand. */
   @Test
   void unrelatedMessageStaysInsideOfOperand() throws Exception {
     SequenceDiagramModel_V001 model = modelOf("fragment (fffffff1) alt covers 11111111 44444444 {\n"
       + "operand \"x\" {\n"
       + "message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
       + "message (aaaaaaa2) y=150 33333333 -> 44444444 \"other\"\n"
+      + "message (aaaaaaa3) y=300 33333333 -> 44444444 \"last\"\n"
       + "}\n}");
 
-    solver.pushMessageDown(model, message(model, "aaaaaaa1"), 200);
+    solver.pushMessageDown(model, message(model, "aaaaaaa1"), 100);
 
-    assertEquals(List.of("aaaaaaa2", "aaaaaaa1"), messageIds(model));
+    assertEquals(List.of("aaaaaaa2", "aaaaaaa1", "aaaaaaa3"), messageIds(model));
     assertEquals(1, model.fragments().get(0).operands.size());
-    assertEquals(2, model.fragments().get(0).operands.get(0).events.size());
+    assertEquals(3, model.fragments().get(0).operands.get(0).events.size());
   }
 
   /** The bar which is moved takes its call along, and by that the nested bar of the call. The outer bar of the target,

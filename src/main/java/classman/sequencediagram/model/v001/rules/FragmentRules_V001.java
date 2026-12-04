@@ -8,7 +8,6 @@ import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -103,15 +102,6 @@ final class FragmentRules_V001 {
     /** The IDs of the lifelines which the box of the fragment covers: from the leftmost to the rightmost named one. Empty
      * if it names none, or none which exists. */
     private Set<String> coverageOf(FragmentModel_V001 fragment) {
-        int first = Integer.MAX_VALUE;
-        int last = -1;
-        for (String id : fragment.coveredLifelineIds) {
-            int index = leftToRight.indexOf(id);
-            if (index >= 0) {
-                first = Math.min(first, index);
-                last = Math.max(last, index);
-            }
-        }
-        return new LinkedHashSet<>(last < 0 ? List.of() : leftToRight.subList(first, last + 1));
+        return FragmentCoverage_V001.of(leftToRight, fragment);
     }
 }

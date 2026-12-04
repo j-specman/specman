@@ -56,6 +56,18 @@ class SequenceFragmentLayoutTest {
         >= SequenceDiagramStyle.OPERAND_BOTTOM_GAP - DELTA);
   }
 
+  /** A fragment stands a little below the short bar of the message before it, so the bar doesn't touch the edge. */
+  @Test
+  void fragmentStartsBelowTheBarOfTheMessageBefore() throws Exception {
+    SequenceDiagramLayout layout = laidOut("message (aaaaaaa1) 11111111 -> 22222222 \"one\"\n"
+        + "fragment alt { operand { message (aaaaaaa2) 11111111 -> 22222222 \"two\" } }\n"
+        + "activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa1\n");
+
+    ActivationArea bar = layout.activationAreas.get(0);
+    assertTrue(layout.fragmentAreas.get(0).box.y - bar.bar.getMaxY()
+        >= SequenceDiagramStyle.FRAGMENT_TOP_GAP - DELTA);
+  }
+
   /** A message inside of an operand is laid out in the time of the source, like one outside of a fragment. */
   @Test
   void eventsInsideOfFragmentsTakeTheirRows() throws Exception {

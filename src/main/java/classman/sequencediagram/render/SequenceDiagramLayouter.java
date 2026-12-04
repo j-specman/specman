@@ -30,6 +30,7 @@ import java.util.Set;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.END_CROSS_HALF;
 import static classman.sequencediagram.render.SequenceDiagramStyle.FIRST_MESSAGE_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.FRAGMENT_TOP_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.LIFELINE_TAIL;
 import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.OPEN_END_DISTANCE;
@@ -129,25 +130,30 @@ public class SequenceDiagramLayouter {
         double lowestY = headsBottom;
         double overlayBottom = headsBottom;
         FragmentRows fragmentRows = new FragmentRows(fragmentLayouter, centers);
+        boolean followsRow = false;
         for (TimelineStep step : TimelineStep.of(model)) {
             switch (step.kind) {
                 case FRAGMENT_OPEN -> {
-                    top = fragmentRows.open(step.fragment, top);
+                    top = fragmentRows.open(step.fragment, followsRow ? top + FRAGMENT_TOP_GAP : top);
                     fragmentFloor = top;
+                    followsRow = false;
                 }
                 case OPERAND_OPEN -> {
                     top = fragmentRows.openOperand(top);
                     fragmentFloor = top;
+                    followsRow = false;
                 }
                 case OPERAND_CLOSE -> {
                     top = fragmentRows.closeOperand(step.operand, top);
                     fragmentFloor = top;
+                    followsRow = false;
                 }
                 case FRAGMENT_CLOSE -> {
                     double fragmentBottom = fragmentRows.closeFragment();
                     lowestY = Math.max(lowestY, fragmentBottom);
                     top = fragmentBottom + MESSAGE_GAP;
                     fragmentFloor = fragmentBottom + ROW_CLEARANCE;
+                    followsRow = true;
                 }
                 default -> {
                 }
@@ -171,6 +177,7 @@ public class SequenceDiagramLayouter {
                 lastArrowY = y;
                 placedRows.add(x - END_CROSS_HALF, x + END_CROSS_HALF, y);
                 top = y + MESSAGE_GAP;
+                followsRow = true;
                 continue;
             }
             if (!(element instanceof MessageModel_V001 message)) {
@@ -219,6 +226,7 @@ public class SequenceDiagramLayouter {
             lastArrowY = layout.arrivalY();
             placedRows.add(layout.bounds.x, layout.bounds.getMaxX(), layout.arrivalY());
             top = lowestY + MESSAGE_GAP;
+            followsRow = true;
         }
         double lifelineBottom = Math.max(Math.max(lowestY, overlayBottom),
             activationLayouter.lowestBottom(model.activations(), messageAreas)) + LIFELINE_TAIL;

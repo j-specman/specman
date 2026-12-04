@@ -3,6 +3,7 @@ package classman.sequencediagram.editor.push;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,6 +12,23 @@ import java.util.List;
 /** The writes which the push solver makes to a model, kept so that a gesture can take them back. */
 public final class SequenceModelEdits {
   private final List<Runnable> restorers = new ArrayList<>();
+  private boolean isForbidden;
+
+  /** Notes that the push has put something in a place where it can't be left, which the user is told. */
+  void markForbidden() {
+    isForbidden = true;
+  }
+
+  /** @return true if the push would put something in a place where it can't be dropped: the header row of an operand */
+  public boolean isForbidden() {
+    return isForbidden;
+  }
+
+  void setOperandHeight(OperandModel_V001 operand, Integer height) {
+    Integer before = operand.height;
+    restorers.add(() -> operand.height = before);
+    operand.height = height;
+  }
 
   void setY(EventModel_V001 event, Integer y) {
     Integer before = event.y;
@@ -94,6 +112,7 @@ public final class SequenceModelEdits {
   public void append(SequenceModelEdits later) {
     restorers.addAll(later.restorers);
     later.restorers.clear();
+    isForbidden |= later.isForbidden;
   }
 
   /** @return true if nothing was written */
@@ -107,5 +126,6 @@ public final class SequenceModelEdits {
       restorers.get(i).run();
     }
     restorers.clear();
+    isForbidden = false;
   }
 }

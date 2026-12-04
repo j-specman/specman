@@ -86,6 +86,9 @@ final class SequenceDiagramStyle {
     /** How far the bottom of an operand stands below the row after its last event, where a short bar of the last message
      * ends: half an inset. */
     static final double OPERAND_BOTTOM_GAP = FRAGMENT_INSET / 2;
+    /** How far the top of a fragment stands below the row of the message before it, where a short bar of that message ends:
+     * as far as an operand ends below its last row. */
+    static final double FRAGMENT_TOP_GAP = OPERAND_BOTTOM_GAP;
     /** The slanted corner at the bottom right of the pentagon which shows the operator of a fragment. */
     static final double PENTAGON_SLANT = ARROW_HALF_WIDTH;
     /** The glass over what a removed fragment or operand holds: white as opaque as the share of white in a pale variant of

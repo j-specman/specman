@@ -273,10 +273,18 @@ public final class PushSolver {
       for (MessageModel_V001 message : group) {
         run.place(message, run.baseline.of(message) + distance);
       }
+      OperandGrowthGuard growthGuard = new OperandGrowthGuard(model, group);
+      boolean isForbidden = new Rehoming(run, baseline, group, run::desiredY).apply();
       new ReorderMovedDown(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
+      if (!isForbidden) {
+        growthGuard.hold(run, layouter, baseline);
+      }
       new GapOpening(run, layouter, baseline, FollowerEvents.afterGroup(run, group)).open();
       boolean isAlone = isMessage && group.size() == 1;
       settle(run, isAlone ? List.of(new KeepBarBottoms(), new CoverMessages()) : List.of(new CoverMessages()));
+      if (isForbidden) {
+        run.edits.markForbidden();
+      }
     }
     catch (RuntimeException problem) {
       run.edits.revert();
@@ -305,19 +313,35 @@ public final class PushSolver {
     Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
     boolean isAlone = mayTear && group.size() == 1;
     List<Barrier> tearable = isAlone ? Barriers.above(model, baseline, group) : List.of();
-    double limit = Math.min(UpwardLimit.of(model, baseline, layouter, group, tearable),
-      isAlone ? NO_CAP.applyAsDouble(baseline) : cap.applyAsDouble(baseline));
+    PushRun probe = new PushRun(model, baseline);
+    boolean isForbidden;
+    double limit;
+    try {
+      isForbidden = new Rehoming(probe, baseline, group, event -> probe.baseline.of(event) - distance).apply();
+      limit = Math.min(UpwardLimit.of(model, baseline, layouter, group, tearable),
+        isAlone ? NO_CAP.applyAsDouble(baseline) : cap.applyAsDouble(baseline));
+    }
+    finally {
+      probe.edits.revert();
+    }
     double reach = Math.min(distance, Math.floor(limit));
     if (reach <= 0) {
+      if (isForbidden) {
+        run.edits.markForbidden();
+      }
       return run.edits;
     }
     try {
       for (MessageModel_V001 message : group) {
         run.place(message, run.baseline.of(message) - reach);
       }
+      isForbidden |= new Rehoming(run, baseline, group, run::desiredY).apply();
       EndRelease.apply(run, baseline, Barrier.releasedEndsOf(torn));
       new ReorderMovedUp(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
       settle(run, isAlone ? List.of(new HoldEventsInPlace(), new KeepBarBottoms()) : List.of(new HoldEventsInPlace()));
+      if (isForbidden) {
+        run.edits.markForbidden();
+      }
     }
     catch (RuntimeException problem) {
       run.edits.revert();
