@@ -142,6 +142,22 @@ class PushSolverTest {
     assertEquals(arrowY(model, "aaaaaaa2"), message(model, "aaaaaaa2").y, ONE_UNIT);
   }
 
+  /** A message pulled down towards a fragment which can't take it stops in front of it and pushes it nowhere: the fragment
+   * stays where it was, and the user is told. */
+  @Test
+  void messageInFrontOfUncoveringFragmentDoesNotPushIt() throws Exception {
+    SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=50 33333333 -> 44444444 \"outside\"\n"
+      + "fragment (fffffff1) alt covers 11111111 22222222 {\n"
+      + "operand \"x\" {\nmessage (aaaaaaa2) y=200 11111111 -> 22222222 \"one\"\n}\n}");
+    double top = layouter.laidOut(model).fragmentAreas.get(0).box.y;
+
+    SequenceModelEdits edits = solver.pushMessageDown(model, message(model, "aaaaaaa1"), 100);
+
+    assertTrue(edits.isForbidden());
+    assertEquals(top, layouter.laidOut(model).fragmentAreas.get(0).box.y, ONE_UNIT);
+    assertTrue(model.elements.contains(message(model, "aaaaaaa1")));
+  }
+
   /** A message of lifelines which a fragment doesn't cover is not taken into it: it stays where it was and the push is
    * marked as forbidden, so the box doesn't grow to the lifeline. */
   @Test
@@ -230,7 +246,7 @@ class PushSolverTest {
       + "activation (bbbbbbb1) 11111111 from aaaaaaa1 to aaaaaaa1");
     String before = serializer.serialize(model);
 
-    SequenceModelEdits edits = solver.pushMessageDown(model, message(model, "aaaaaaa1"), 200);
+    SequenceModelEdits edits = solver.pushMessageDown(model, message(model, "aaaaaaa1"), 100);
     assertTrue(!serializer.serialize(model).equals(before));
     edits.revert();
 

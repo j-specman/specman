@@ -1,6 +1,7 @@
 package classman.sequencediagram.editor.push;
 
 import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -14,19 +15,20 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * A message which is pulled down and stays in its operand must not make the operand bigger: it waits higher, as high as
- * the operand has room for it, until the mouse is past the bottom of the operand and the message goes out (see
- * {@link Rehoming}). The layout tells how much the operand has grown, and the message is held that much higher. Made before
- * the push, because it needs to know which operand each message was in.
+ * Messages which are pulled down push nothing which they can't pass. A message which stays in its operand must not make
+ * the operand bigger, and a message which stays in front of a fragment must not push the fragment down: it waits higher, as
+ * high as there is room for it, until the mouse is past the bottom of the operand or the fragment and the message goes out
+ * (see {@link Rehoming}). The layout tells how much the operand has grown or the fragment has been pushed, and the messages
+ * are held that much higher. Made before the push, because it needs to know which operand each message was in.
  */
-final class OperandGrowthGuard {
+final class DisplacementGuard {
   private static final int MAX_PASSES = 4;
   private final SequenceDiagramModel_V001 model;
   private final Set<MessageModel_V001> group;
   private final SourceNesting nesting;
   private final Map<MessageModel_V001, OperandModel_V001> homes = new IdentityHashMap<>();
 
-  OperandGrowthGuard(SequenceDiagramModel_V001 model, Set<MessageModel_V001> group) {
+  DisplacementGuard(SequenceDiagramModel_V001 model, Set<MessageModel_V001> group) {
     this.model = model;
     this.group = group;
     this.nesting = new SourceNesting(model);
@@ -51,6 +53,7 @@ final class OperandGrowthGuard {
       for (EventModel_V001 event : model.timeline()) {
         isHeld |= holdIfGrown(run, event, now, baseline, carried);
       }
+      isHeld |= holdBehindPushedFragment(run, now, baseline, carried);
       hasHeld |= isHeld;
       if (!isHeld) {
         break;
@@ -72,6 +75,38 @@ final class OperandGrowthGuard {
     }
     run.place(event, Math.max(floor, run.desiredY(event) - Math.ceil(growth)));
     return true;
+  }
+
+  /** Holds the messages of the group which are in no operand-moving fragment by the distance which a fragment, which holds
+   * none of them, has been pushed down. */
+  private boolean holdBehindPushedFragment(PushRun run, SequenceDiagramLayout now, SequenceDiagramLayout baseline,
+                                           CarriedFragments carried) {
+    double pushed = 0;
+    for (FragmentArea area : now.fragmentAreas) {
+      FragmentArea before = baseline.areaOf(area.fragment);
+      if (before != null && !carried.contain(area.fragment) && !holdsMessageOfGroup(area.fragment)) {
+        pushed = Math.max(pushed, area.box.y - before.box.y);
+      }
+    }
+    if (pushed <= PushRun.ROUNDING) {
+      return false;
+    }
+    boolean isHeld = false;
+    for (EventModel_V001 event : model.timeline()) {
+      boolean isFree = event instanceof MessageModel_V001 message && group.contains(message)
+        && !carried.containList(nesting.listOf(message));
+      double floor = run.baseline.of(event);
+      if (isFree && run.desiredY(event) > floor) {
+        run.place(event, Math.max(floor, run.desiredY(event) - Math.ceil(pushed)));
+        isHeld = true;
+      }
+    }
+    return isHeld;
+  }
+
+  private boolean holdsMessageOfGroup(FragmentModel_V001 fragment) {
+    return fragment.contents().stream().anyMatch(element -> element instanceof MessageModel_V001 message
+      && group.contains(message));
   }
 
   private static double bottomOf(SequenceDiagramLayout layout, OperandModel_V001 operand) {

@@ -20,7 +20,7 @@ import java.util.function.ToDoubleFunction;
  * A message stays in its list if the y is still in it. An operand which loses a message keeps its height, as a least height,
  * so that the gesture changes nothing else. A y in the header row of an operand takes no message, nor does a fragment
  * which covers no lifeline of it (its box would have to grow to that lifeline): nothing moves then, and the push is marked
- * as forbidden by the caller. A fragment which holds nothing but messages of the group moves along with it ({@link
+ * as forbidden by the caller; the group stays in its lists and goes where the layout lets it. A fragment which holds nothing but messages of the group moves along with it ({@link
  * CarriedFragments}), so its messages stay in it wherever the y goes, and no other message goes into it.
  */
 final class Rehoming {
@@ -46,8 +46,7 @@ final class Rehoming {
     this.wanted = run.baseline.with(group, desiredY);
   }
 
-  /** @return true if a message would have to stand where none can: nothing is moved then, and the group is put back at the
-   * y it had */
+  /** @return true if a message would have to stand where none can: nothing is moved then */
   boolean apply() {
     List<MessageModel_V001> moving = new ArrayList<>();
     for (EventModel_V001 event : run.model.timeline()) {
@@ -57,7 +56,6 @@ final class Rehoming {
       MessageModel_V001 message = (MessageModel_V001) event;
       InsertionPlace place = placeOf(message);
       if (place == null) {
-        putBack();
         return true;
       }
       if (isElsewhere(place, message)) {
@@ -118,12 +116,6 @@ final class Rehoming {
       }
     }
     return false;
-  }
-
-  private void putBack() {
-    for (MessageModel_V001 message : group) {
-      run.place(message, run.baseline.of(message));
-    }
   }
 
   /** Puts the message into the place, and lets the operands which lost it keep their height. */
