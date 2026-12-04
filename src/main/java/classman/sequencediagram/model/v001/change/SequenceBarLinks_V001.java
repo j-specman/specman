@@ -6,11 +6,33 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 /** Which messages are linked with a bar, as the model says it: the one which starts it, the one which ends it and every
  * message which names it at one of its ends. The editor writes these names for every end, see ActivationAssignments. */
-final class SequenceBarLinks_V001 {
+public final class SequenceBarLinks_V001 {
     private SequenceBarLinks_V001() {
+    }
+
+    /** @return the ID of the last message which isn't ignored and names the bar at one of its ends, behind the one which
+     * starts the bar; the ID of the one which starts it if there is none */
+    public static String lastMessageAt(ActivationModel_V001 bar, List<MessageModel_V001> messages,
+                                       Predicate<MessageModel_V001> isIgnored) {
+        String last = bar.fromId;
+        boolean isStarted = false;
+        for (MessageModel_V001 message : messages) {
+            if (isIgnored.test(message) || message.id == null) {
+                continue;
+            }
+            if (message.id.equals(bar.fromId)) {
+                isStarted = true;
+            }
+            else if (isStarted && bar.id != null
+                && (bar.id.equals(message.fromActivationId) || bar.id.equals(message.toActivationId))) {
+                last = message.id;
+            }
+        }
+        return last;
     }
 
     /** @return the messages linked with the bar in the order of the time */

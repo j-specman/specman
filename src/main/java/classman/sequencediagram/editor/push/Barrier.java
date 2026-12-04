@@ -1,0 +1,60 @@
+package classman.sequencediagram.editor.push;
+
+import classman.sequencediagram.model.v001.EventModel_V001;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
+
+/** What stands in the way of a group of messages which is pulled down: the group stops a little before it, and when the
+ * user pulls on, it tears through and ends up behind it (rule 11 of the editor specification, and the swap of rule 10).
+ * Tearing through an event puts the group behind it in the source, tearing through the end of a bar takes the ends of
+ * messages out of that bar. A wall can't be torn through. */
+public final class Barrier {
+  /** How far the group can move down before it stops at the barrier. */
+  public final double stopAt;
+  /** How far it has moved when it stands behind the barrier. */
+  public final double beyond;
+  /** The events the group is put behind when it tears through. */
+  final Set<EventModel_V001> passed;
+  /** The ends which leave their bars when the group tears through. */
+  final List<ReleasedEnd> released;
+  public final boolean isWall;
+  /** How many times the resistance of the drag the mouse has to go on to tear through. */
+  public final double weight;
+
+  Barrier(double stopAt, double beyond, Set<EventModel_V001> passed, List<ReleasedEnd> released, boolean isWall,
+          double weight) {
+    this.stopAt = stopAt;
+    this.beyond = beyond;
+    this.passed = passed;
+    this.released = released;
+    this.isWall = isWall;
+    this.weight = weight;
+  }
+
+  /** @return the ends which leave their bars when the group tears through the barrier */
+  public List<ReleasedEnd> releasedEnds() {
+    return released;
+  }
+
+  /** @return the ends which leave their bars when the group tears through all of the barriers */
+  public static List<ReleasedEnd> releasedEndsOf(List<Barrier> barriers) {
+    List<ReleasedEnd> ends = new ArrayList<>();
+    for (Barrier barrier : barriers) {
+      ends.addAll(barrier.released);
+    }
+    return ends;
+  }
+
+  /** @return the events which the group is put behind when it tears through all of the barriers */
+  static Set<EventModel_V001> passedEventsOf(List<Barrier> barriers) {
+    Set<EventModel_V001> events = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (Barrier barrier : barriers) {
+      events.addAll(barrier.passed);
+    }
+    return events;
+  }
+}

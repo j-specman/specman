@@ -1,37 +1,114 @@
 package classman.sequencediagram.editor;
 
+import classman.sequencediagram.editor.push.Barrier;
+import classman.sequencediagram.editor.push.Pull;
 import classman.sequencediagram.editor.push.PushSolver;
+import classman.sequencediagram.editor.push.ReleasedEnd;
 import classman.sequencediagram.editor.push.SequenceModelEdits;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.render.SequenceDiagramLayout;
 
-/** The dragging of the arrow of a message up or down (rules 6 and 10 of the editor specification): the bar which the
- * message starts goes with it, and so does everything at that bar. Down it stops where the bars which it hangs at end
- * (the user lengthens a bar first, as in rule 6), so the bars stay as they are. */
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+
+import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
+
+/** The dragging of the arrow of a message up or down (rules 6, 10 and 11 of the editor specification): the bar which the
+ * message starts goes with it, and so does everything at that bar. Down it is held at the places where something would
+ * change in what the diagram says: at the bottom of a bar it hangs at, and in front of the next event on its lifelines.
+ * Only when the user pulls on by {@link #PULL_RESISTANCE} it tears through: it goes behind the event, and its end leaves
+ * the bar. The ends which have left hang where they are, and when the user lets go they get the bars they need, see
+ * {@link #finish()}. Up it is the same the other way round, held at the top of a bar and behind the previous event, and
+ * at the heads and the fragments for good. */
 class MessageDrag extends PushDrag {
+  /** How much further than a barrier the mouse has to go to tear the message through it. */
+  static final double PULL_RESISTANCE = 5 * ARROW_HALF_WIDTH;
+
   private final SequenceDiagramModel_V001 model;
   private final MessageModel_V001 message;
   private final PushSolver solver;
+  private final Supplier<NewBars> newBars;
+  private List<Barrier> barriersBelow;
+  private List<Barrier> barriersAbove;
+  private List<ReleasedEnd> released = List.of();
 
-  MessageDrag(SequenceDiagramModel_V001 model, MessageModel_V001 message, PushSolver solver, double pressedY) {
+  /** @param newBars gives the helper which prepares the activations to add at the end of the drag */
+  MessageDrag(SequenceDiagramModel_V001 model, MessageModel_V001 message, PushSolver solver, double pressedY,
+              Supplier<NewBars> newBars) {
     super(model, pressedY);
     this.model = model;
     this.message = message;
     this.solver = solver;
+    this.newBars = newBars;
   }
 
   @Override
   protected SequenceModelEdits pushDown(int distance) {
-    return solver.pushMessageDown(model, message, distance);
+    if (barriersBelow == null) {
+      barriersBelow = solver.barriersBelow(model, message);
+    }
+    Pull pull = Pull.of(distance, barriersBelow, PULL_RESISTANCE);
+    SequenceModelEdits edits = solver.pushMessageDown(model, message, reachOf(pull), pull.torn);
+    released = edits.isEmpty() ? List.of() : Barrier.releasedEndsOf(pull.torn);
+    return edits;
   }
 
   @Override
   protected SequenceModelEdits pushUp(int distance) {
-    return solver.pushMessageUp(model, message, distance);
+    if (barriersAbove == null) {
+      barriersAbove = solver.barriersAbove(model, message);
+    }
+    Pull pull = Pull.of(distance, barriersAbove, PULL_RESISTANCE);
+    SequenceModelEdits edits = solver.pushMessageUp(model, message, reachOf(pull), pull.torn);
+    released = edits.isEmpty() ? List.of() : Barrier.releasedEndsOf(pull.torn);
+    return edits;
   }
 
+  /** @return the whole distance which the group is moved: held, it doesn't go beyond the barrier, else it is at least there */
+  private static int reachOf(Pull pull) {
+    return (int) (pull.isHeld ? Math.floor(pull.position) : Math.ceil(pull.position));
+  }
+
+  /** Gives the ends which have left their bars the bars they need: where no bar is at the new place of an end, a short
+   * one starts there, and a synchronous call gets a nested bar of its own at its target. An end at a bar there is already
+   * names that bar later, when the change is reported. */
   @Override
-  protected double downwardLimit(SequenceDiagramModel_V001 diagram) {
-    return solver.downwardLimitOfMessage(diagram, message);
+  public void finish() {
+    if (released.isEmpty()) {
+      return;
+    }
+    SequenceModelEdits added = solver.completeRelease(model, released, this::activationsToAdd);
+    adopt(added);
+  }
+
+  private List<ActivationModel_V001> activationsToAdd(SequenceDiagramLayout layout) {
+    NewBars prepared = newBars.get();
+    List<ActivationModel_V001> activations = new ArrayList<>();
+    for (MessageModel_V001 leaving : ReleasedEnd.messagesOf(released)) {
+      Set<String> staying = lifelinesStayingAt(leaving);
+      for (ActivationModel_V001 activation : ImplicitActivations.forNewMessage(leaving, layout, staying)) {
+        prepared.prepare(activation);
+        activations.add(activation);
+      }
+    }
+    return activations;
+  }
+
+  /** @return the IDs of the lifelines at whose end the message stays in its bar: those it needs no bar at */
+  private Set<String> lifelinesStayingAt(MessageModel_V001 leaving) {
+    Set<String> staying = new HashSet<>();
+    staying.add(leaving.fromId);
+    staying.add(leaving.toId);
+    for (ReleasedEnd end : released) {
+      if (end.message == leaving) {
+        staying.remove(end.lifelineId());
+      }
+    }
+    return staying;
   }
 }

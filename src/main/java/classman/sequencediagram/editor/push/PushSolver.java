@@ -4,6 +4,7 @@ import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.ActivationArea;
+import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.util.List;
@@ -36,14 +37,73 @@ public final class PushSolver {
    * @throws IllegalArgumentException if the activation isn't one of the model, or the diagram can't be laid out after
    * the push; the model is as before then */
   public SequenceModelEdits pushBarDown(SequenceDiagramModel_V001 model, ActivationModel_V001 bar, int distance) {
-    return pushDown(model, distance, baseline -> messagesAt(baseline, bar));
+    return pushDown(model, distance, baseline -> messagesAt(baseline, bar), List.of());
   }
 
-  /** Moves the message down by the distance, with what moves with it: the activation it starts.
+  /** Moves the message down by the distance, with what moves with it: the activation it starts. No end of it leaves
+   * the bar it hangs at, and it goes behind no event.
    * @return what was written, nothing if the distance isn't positive
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushMessageDown(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance) {
-    return pushDown(model, distance, baseline -> List.of(message));
+    return pushMessageDown(model, message, distance, List.of());
+  }
+
+  /** Moves the message down by the distance, with what moves with it, and lets it tear through the barriers (rules 10 and
+   * 11): it goes behind the events which stand in them, and the ends in them leave the bars they hang at. The released
+   * ends hang where the layout puts them until {@link #completeRelease} gives them bars.
+   * @param torn the barriers which the message has torn through, see {@link #barriersBelow}
+   * @return what was written, nothing if the distance isn't positive
+   * @throws IllegalArgumentException as for {@link #pushBarDown} */
+  public SequenceModelEdits pushMessageDown(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance,
+                                            List<Barrier> torn) {
+    return pushDown(model, distance, baseline -> List.of(message), torn);
+  }
+
+  /** @return what stands in the way of the message when it is pulled down, with what moves with it, nearest first: ask on
+   * the diagram as it was when the mouse went down.
+   * @throws IllegalArgumentException as for {@link #pushBarDown} */
+  public List<Barrier> barriersBelow(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
+    SequenceDiagramLayout baseline = layouter.apply(model);
+    return Barriers.below(model, baseline, MovingGroup.of(model, baseline, List.of(message)));
+  }
+
+  /** Gives the released ends the bars they need, when the user lets go: the activations are added to the model, and the
+   * events which follow move down together as far as they need to, as for a new message ({@link #completeInsertion}).
+   * Ends which hang at a bar of the new place already need nothing.
+   * @param released the ends which {@link #pushMessageDown} released
+   * @param newBars tells the activations to add, given the layout with the released ends in their new place
+   * @return what was written, to be taken back with the push; if the layout fails, the writes are taken back and the
+   * exception goes on
+   * @throws IllegalArgumentException if the diagram can't be laid out */
+  public SequenceModelEdits completeRelease(SequenceDiagramModel_V001 model, List<ReleasedEnd> released,
+                                            Function<SequenceDiagramLayout, List<ActivationModel_V001>> newBars) {
+    SequenceDiagramLayout pending = layouter.apply(model);
+    PushRun run = new PushRun(model, pending);
+    try {
+      List<ActivationModel_V001> bars = newBars.apply(pending);
+      for (ActivationModel_V001 bar : bars) {
+        run.edits.add(model.elements, model.elements.size(), bar);
+      }
+      if (!bars.isEmpty()) {
+        new GapOpening(run, layouter, pending, FollowerEvents.afterMessage(model, firstOf(released, pending))).open();
+        settle(run, List.of(new CoverMessages()));
+      }
+    }
+    catch (RuntimeException problem) {
+      run.edits.revert();
+      throw problem;
+    }
+    return run.edits;
+  }
+
+  private MessageModel_V001 firstOf(List<ReleasedEnd> released, SequenceDiagramLayout layout) {
+    Set<MessageModel_V001> releasing = ReleasedEnd.messagesOf(released);
+    for (MessageArea area : layout.messageAreas) {
+      if (releasing.contains(area.message)) {
+        return area.message;
+      }
+    }
+    throw new IllegalArgumentException("None of the released ends belongs to the diagram");
   }
 
   /** @return how far the bar can move up with all the messages at it and what moves with them: until the top of the first
@@ -62,15 +122,6 @@ public final class PushSolver {
     return limitOf(model, seeds, upwardCap(model, seeds, NO_CAP));
   }
 
-  /** @return how far the message can move down with what moves with it (the bar which it starts, and all the messages at
-   * that bar) without leaving a bar which stays: the messages stop a gap above the bottom of the bars they hang at. Compute
-   * it before the first push of a gesture, or after taking back the last one.
-   * @throws IllegalArgumentException as for {@link #pushBarDown} */
-  public double downwardLimitOfMessage(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
-    SequenceDiagramLayout baseline = layouter.apply(model);
-    return HangingBars.down(baseline, MovingGroup.of(model, baseline, List.of(message)));
-  }
-
   /** Moves the bar up by the distance, or as far as it can go, with all the messages at it. Nothing else moves: what
    * would have followed the moved messages up stays where it was.
    * @return what was written, nothing if the distance isn't positive or the bar can't move
@@ -78,7 +129,7 @@ public final class PushSolver {
   public SequenceModelEdits pushBarUp(SequenceDiagramModel_V001 model, ActivationModel_V001 bar, int distance) {
     Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds = baseline -> messagesAt(baseline, bar);
     return pushUp(model, distance, seeds,
-      upwardCap(model, seeds, baseline -> NestedBarLimits.of(model, baseline, bar).up()));
+      upwardCap(model, seeds, baseline -> NestedBarLimits.of(model, baseline, bar).up()), List.of(), false);
   }
 
   /** Moves the message up by the distance, or as far as it can go, see {@link #pushBarUp}.
@@ -86,8 +137,28 @@ public final class PushSolver {
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushMessageUp(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance) {
     Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds = baseline -> List.of(message);
-    return pushUp(model, distance, seeds, upwardCap(model, seeds, NO_CAP));
+    return pushUp(model, distance, seeds, upwardCap(model, seeds, NO_CAP), List.of(), false);
   }
+
+  /** Moves the message up by the distance, or as far as the heads and fragments let it, and lets it tear through the
+   * barriers (rules 10 and 11): it goes before the events which stand in them, and the ends in them leave the bars they
+   * hang at, see {@link #pushMessageDown(SequenceDiagramModel_V001, MessageModel_V001, int, List)}.
+   * @param torn the barriers which the message has torn through, see {@link #barriersAbove}
+   * @return what was written, nothing if the distance isn't positive or the message can't move
+   * @throws IllegalArgumentException as for {@link #pushBarDown} */
+  public SequenceModelEdits pushMessageUp(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance,
+                                          List<Barrier> torn) {
+    return pushUp(model, distance, baseline -> List.of(message), NO_CAP, torn, true);
+  }
+
+  /** @return what stands in the way of the message when it is pulled up, with what moves with it, nearest first: ask on
+   * the diagram as it was when the mouse went down.
+   * @throws IllegalArgumentException as for {@link #pushBarDown} */
+  public List<Barrier> barriersAbove(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
+    SequenceDiagramLayout baseline = layouter.apply(model);
+    return Barriers.above(model, baseline, MovingGroup.of(model, baseline, List.of(message)));
+  }
+
 
   /** @return the limit which the bars next to the group set, and the other one given */
   private ToDoubleFunction<SequenceDiagramLayout> upwardCap(SequenceDiagramModel_V001 model,
@@ -151,7 +222,8 @@ public final class PushSolver {
   }
 
   private SequenceModelEdits pushDown(SequenceDiagramModel_V001 model, int distance,
-                                      Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds) {
+                                      Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds,
+                                      List<Barrier> torn) {
     SequenceDiagramLayout baseline = layouter.apply(model);
     PushRun run = new PushRun(model, baseline);
     if (distance <= 0) {
@@ -159,10 +231,11 @@ public final class PushSolver {
     }
     try {
       Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
+      EndRelease.apply(run, baseline, Barrier.releasedEndsOf(torn));
       for (MessageModel_V001 message : group) {
         run.place(message, run.baseline.of(message) + distance);
       }
-      new ReorderMovedDown(group, run::desiredY).reorder(run, run.baseline);
+      new ReorderMovedDown(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
       new GapOpening(run, layouter, baseline, FollowerEvents.afterGroup(run, group)).open();
       settle(run, List.of(new CoverMessages()));
     }
@@ -178,19 +251,21 @@ public final class PushSolver {
                          ToDoubleFunction<SequenceDiagramLayout> cap) {
     SequenceDiagramLayout baseline = layouter.apply(model);
     Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
-    return Math.min(UpwardLimit.of(model, baseline, layouter, group), cap.applyAsDouble(baseline));
+    return Math.min(UpwardLimit.of(model, baseline, layouter, group, List.of()), cap.applyAsDouble(baseline));
   }
 
   private SequenceModelEdits pushUp(SequenceDiagramModel_V001 model, int distance,
                                     Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds,
-                                    ToDoubleFunction<SequenceDiagramLayout> cap) {
+                                    ToDoubleFunction<SequenceDiagramLayout> cap, List<Barrier> torn,
+                                    boolean mayTear) {
     SequenceDiagramLayout baseline = layouter.apply(model);
     PushRun run = new PushRun(model, baseline);
     if (distance <= 0) {
       return run.edits;
     }
     Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
-    double limit = Math.min(UpwardLimit.of(model, baseline, layouter, group), cap.applyAsDouble(baseline));
+    List<Barrier> tearable = mayTear ? Barriers.above(model, baseline, group) : List.of();
+    double limit = Math.min(UpwardLimit.of(model, baseline, layouter, group, tearable), cap.applyAsDouble(baseline));
     double reach = Math.min(distance, Math.floor(limit));
     if (reach <= 0) {
       return run.edits;
@@ -199,7 +274,8 @@ public final class PushSolver {
       for (MessageModel_V001 message : group) {
         run.place(message, run.baseline.of(message) - reach);
       }
-      new ReorderMovedUp(group, run::desiredY).reorder(run, run.baseline);
+      EndRelease.apply(run, baseline, Barrier.releasedEndsOf(torn));
+      new ReorderMovedUp(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
       settle(run, List.of(new HoldEventsInPlace()));
     }
     catch (RuntimeException problem) {

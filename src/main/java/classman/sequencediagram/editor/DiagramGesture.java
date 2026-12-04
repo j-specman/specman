@@ -16,6 +16,12 @@ interface DiagramGesture {
   /** Puts everything back where it was before the first move. */
   void cancel();
 
+  /** Does what has to be done when the user lets go of the dragged element, before the diagram is checked and reported.
+   * Nothing for most drags. What it writes is taken back by {@link #cancel()}.
+   * @throws IllegalArgumentException if the diagram can't be laid out; the drag is cancelled then */
+  default void finish() {
+  }
+
   /** @return false if the diagram, laid out after the drag, is not fine to keep, so the drag is cancelled at its end */
   default boolean isAcceptable(SequenceDiagramLayout layout) {
     return true;

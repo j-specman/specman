@@ -2,6 +2,7 @@ package classman.sequencediagram.editor.push;
 
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,6 +24,32 @@ public final class SequenceModelEdits {
     activation.extension = extension;
   }
 
+  void setActivationName(MessageModel_V001 message, boolean atStart, String activationId) {
+    String before = atStart ? message.fromActivationId : message.toActivationId;
+    restorers.add(() -> writeActivationName(message, atStart, before));
+    writeActivationName(message, atStart, activationId);
+  }
+
+  private static void writeActivationName(MessageModel_V001 message, boolean atStart, String activationId) {
+    if (atStart) {
+      message.fromActivationId = activationId;
+    }
+    else {
+      message.toActivationId = activationId;
+    }
+  }
+
+  void setEnd(ActivationModel_V001 activation, String endMessageId, int extension) {
+    String endBefore = activation.toId;
+    int extensionBefore = activation.extension;
+    restorers.add(() -> {
+      activation.toId = endBefore;
+      activation.extension = extensionBefore;
+    });
+    activation.toId = endMessageId;
+    activation.extension = extension;
+  }
+
   <T> void swap(List<T> list, int first, int second) {
     Collections.swap(list, first, second);
     restorers.add(() -> Collections.swap(list, first, second));
@@ -31,6 +58,12 @@ public final class SequenceModelEdits {
   <T> void add(List<T> list, int index, T element) {
     list.add(index, element);
     restorers.add(() -> list.remove(index));
+  }
+
+  /** Takes over the writes of a later step, so that reverting this reverts them first. */
+  public void append(SequenceModelEdits later) {
+    restorers.addAll(later.restorers);
+    later.restorers.clear();
   }
 
   /** @return true if nothing was written */

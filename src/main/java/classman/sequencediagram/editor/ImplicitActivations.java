@@ -47,7 +47,8 @@ final class ImplicitActivations {
     }
 
     /** @param layout the layout of the diagram which holds the message
-     * @param barred the IDs of the lifelines which have a bar at the message already, by {@link #reachTargetOfReturn}
+     * @param barred the IDs of the lifelines which need no bar at the message: those which have one by
+     * {@link #reachTargetOfReturn}, and those where a dragged message stays in its bar
      * @return the activations to add, without IDs and change marks, in the order from, to; each starts and ends at the
      * message */
     static List<ActivationModel_V001> forNewMessage(MessageModel_V001 message, SequenceDiagramLayout layout,
@@ -56,7 +57,9 @@ final class ImplicitActivations {
         List<ActivationModel_V001> activations = new ArrayList<>();
         addIfUncovered(activations, message, message.fromId, y, layout, barred);
         if (startsNestedActivation(message)) {
-            activations.add(new ActivationModel_V001(message.toId, message.id, message.id));
+            if (!barred.contains(message.toId)) {
+                activations.add(new ActivationModel_V001(message.toId, message.id, message.id));
+            }
         }
         else if (!message.kind.endsAtMiddleOfLifeline()) {
             addIfUncovered(activations, message, message.toId, y, layout, barred);

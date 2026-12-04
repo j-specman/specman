@@ -19,6 +19,11 @@ final class EventLifelines {
     return !common.isEmpty();
   }
 
+  /** @return true if the event touches the lifeline */
+  static boolean touches(EventModel_V001 event, String lifelineId) {
+    return of(event).contains(lifelineId);
+  }
+
   private static Set<String> of(EventModel_V001 event) {
     Set<String> lifelineIds = new HashSet<>();
     if (event instanceof DestroyModel_V001 destroy) {

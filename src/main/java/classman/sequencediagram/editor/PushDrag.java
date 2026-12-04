@@ -18,7 +18,6 @@ abstract class PushDrag implements DiagramGesture {
   private final double pressedY;
   private final SequenceRuleChecker_V001 ruleChecker = new SequenceRuleChecker_V001();
   private Set<String> violationsBefore;
-  private double downwardLimit;
   private SequenceModelEdits edits;
 
   /** @param pressedY where the mouse went down, the distance moved is the distance of the mouse from there */
@@ -33,11 +32,6 @@ abstract class PushDrag implements DiagramGesture {
   /** @return what was written by moving the dragged thing up by the distance */
   protected abstract SequenceModelEdits pushUp(int distance);
 
-  /** @return how far the dragged thing may be moved down, asked on the diagram as it was at the press */
-  protected double downwardLimit(SequenceDiagramModel_V001 diagram) {
-    return Double.POSITIVE_INFINITY;
-  }
-
   private Set<String> violationsOf(SequenceDiagramModel_V001 checked) {
     Set<String> described = new HashSet<>();
     for (RuleViolation_V001 violation : ruleChecker.check(checked)) {
@@ -49,7 +43,6 @@ abstract class PushDrag implements DiagramGesture {
   /** Takes what is needed from the diagram as it was at the press, at the first move, so that a click costs nothing. */
   private void prepare() {
     if (violationsBefore == null) {
-      downwardLimit = downwardLimit(model);
       violationsBefore = violationsOf(model);
     }
   }
@@ -57,6 +50,11 @@ abstract class PushDrag implements DiagramGesture {
   @Override
   public boolean hasMoved() {
     return edits != null && !edits.isEmpty();
+  }
+
+  /** Makes the writes of a step after the last move part of the drag, so that cancelling takes them back too. */
+  protected final void adopt(SequenceModelEdits later) {
+    edits.append(later);
   }
 
   /** Puts the dragged thing the distance below or above where it was which the mouse is away from where it went down, or
@@ -67,9 +65,7 @@ abstract class PushDrag implements DiagramGesture {
     int distance = (int) Math.round(at.getY() - pressedY);
     try {
       prepare();
-      edits = distance >= 0
-        ? pushDown((int) Math.min(distance, Math.floor(downwardLimit)))
-        : pushUp(-distance);
+      edits = distance >= 0 ? pushDown(distance) : pushUp(-distance);
     }
     catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
       // The solver has taken back what it wrote, so the diagram stands as it did when the mouse went down.

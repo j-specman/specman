@@ -139,31 +139,10 @@ public class SequenceChangeResolver_V001 {
         for (ActivationModel_V001 activation : model.activations()) {
             boolean isEndGoing = activation.toId != null && vanishingIds.contains(activation.toId);
             if (isEndGoing && !vanishing.contains(activation) && !activation.cannotStayWithout(vanishingIds)) {
-                activation.toId = lastMessageAt(activation, model.messages(), vanishing);
+                activation.toId = SequenceBarLinks_V001.lastMessageAt(activation, model.messages(), vanishing::contains);
                 activation.extension = 0;
             }
         }
-    }
-
-    /** @return the ID of the last message which stays and hangs at the bar by name, behind the one which starts it; the
-     * one which starts it if there is none */
-    private String lastMessageAt(ActivationModel_V001 activation, List<MessageModel_V001> messages,
-                                 Set<AbstractElementModel_V001> vanishing) {
-        String last = activation.fromId;
-        boolean isStarted = false;
-        for (MessageModel_V001 message : messages) {
-            if (vanishing.contains(message) || message.id == null) {
-                continue;
-            }
-            if (message.id.equals(activation.fromId)) {
-                isStarted = true;
-            }
-            else if (isStarted && activation.id != null
-                && (activation.id.equals(message.fromActivationId) || activation.id.equals(message.toActivationId))) {
-                last = message.id;
-            }
-        }
-        return last;
     }
 
     private boolean isMine(ChangeModel_V001 change, String changeSet) {

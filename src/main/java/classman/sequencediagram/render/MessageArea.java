@@ -13,6 +13,8 @@ import java.util.List;
 /** Where a message is: its arrow between two lifelines, or its loop from a lifeline to itself, and the area of its text,
  * which is where the text would stand if the message has none yet. */
 public class MessageArea {
+    /** How much room the text of a message needs below the arrow of the row above it. */
+    public static final double ROW_CLEARANCE = SequenceDiagramStyle.ROW_CLEARANCE;
     public final MessageModel_V001 message;
     /** The area of the text, or the place where it would be: centered above the arrow. */
     public final Rectangle2D.Double textArea;

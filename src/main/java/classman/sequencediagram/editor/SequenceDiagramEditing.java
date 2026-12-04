@@ -436,7 +436,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return;
    }
    if (isOnArrowOfSelectedMessage(at, tolerance)) {
-     drag = new MessageDrag(model, selectedMessage, pushSolver, at.getY());
+     drag = new MessageDrag(model, selectedMessage, pushSolver, at.getY(),
+       () -> new NewBars(ids, this::takenIds, host.trackedChangeSet()));
      return;
    }
    ResizeEdge<LifelineArea> edge = resizeEdgeAt(at, tolerance);
@@ -569,6 +570,15 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    DiagramGesture ended = drag;
    drag = null;
    if (ended == null || !ended.hasMoved()) {
+     return;
+   }
+   try {
+     ended.finish();
+     layout = host.renderer().laidOut(model);
+   }
+   catch (IllegalArgumentException | IllegalStateException cannotFinish) {
+     ended.cancel();
+     layout = host.renderer().laidOut(model);
      return;
    }
    if (!ended.isAcceptable(layout)) {
@@ -928,11 +938,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      extended = target == null ? Set.of()
        : ImplicitActivations.reachTargetOfReturn(message, target, layout, changeSet, this::ensureId);
    }
+   NewBars newBars = new NewBars(ids, this::takenIds, changeSet);
    for (ActivationModel_V001 activation : ImplicitActivations.forNewMessage(message, layout, extended)) {
-     activation.id = ids.newIdNotIn(takenIds());
-     if (changeSet != null) {
-       activation.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
-     }
+     newBars.prepare(activation);
      model.elements.add(activation);
    }
  }
