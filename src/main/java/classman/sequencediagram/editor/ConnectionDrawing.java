@@ -17,4 +17,9 @@ interface ConnectionDrawing {
 
   /** @return the frames around what the line would end at, none if there is nothing */
   List<Rectangle2D> frames();
+
+  /** @return the ghosts, shown dashed, of what would be made for the line, none for most lines */
+  default List<Rectangle2D> ghostBars() {
+    return List.of();
+  }
 }

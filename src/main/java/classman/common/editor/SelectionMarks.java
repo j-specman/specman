@@ -57,13 +57,19 @@ public class SelectionMarks {
     return new SelectionMarks(frames, handles, List.of(), List.of(), null, null, null, null, null);
   }
 
+  /** The marks of a selected line which shows handles, and the thin lines from its texts to it. */
+  public static SelectionMarks handlesAndLeaders(List<Point2D> handles, List<Line2D> leaders) {
+    return new SelectionMarks(List.of(), handles, List.of(), leaders, null, null, null, null, null);
+  }
+
+  /** The marks while a line is drawn or the end of one is dragged: the line as it would be, what the end would hang at,
+   * framed, and the dashed places where something new would be made for it. */
+  public static SelectionMarks hanging(Line2D connectionLine, List<Rectangle2D> frames, List<Rectangle2D> dashedPlaces) {
+    return new SelectionMarks(frames, List.of(), dashedPlaces, List.of(), null, connectionLine, null, null, null);
+  }
+
   /** The marks of a selection which shows only the thin lines from texts to what they belong to. */
   public static SelectionMarks leaders(List<Line2D> leaders) {
     return new SelectionMarks(List.of(), List.of(), List.of(), leaders, null, null, null, null, null);
-  }
-
-  /** The marks of a kind of diagram while a connection is drawn: the frames of what it would end at, and the line. */
-  public static SelectionMarks drawing(List<Rectangle2D> frames, Line2D connectionLine) {
-    return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, connectionLine, null, null, null);
   }
 }

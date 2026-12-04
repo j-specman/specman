@@ -10,6 +10,7 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
 import java.util.List;
 
 /** The drawing of a message from one lifeline to another with the mouse: where it started, where the mouse is, and
@@ -24,6 +25,7 @@ class MessageDrawing implements ConnectionDrawing {
   private final ActivationArea returnTarget;
   private Point2D at;
   private LifelineArea target;
+  private SequenceDiagramLayout layout;
 
   /** @param model the diagram, which tells the lifelines that have ended and take no more messages, and those which a
    * message has touched, so that a create can't end at them
@@ -56,6 +58,7 @@ class MessageDrawing implements ConnectionDrawing {
 
   @Override
   public void to(Point2D point, SequenceDiagramLayout layout) {
+    this.layout = layout;
     at = point;
     LifelineArea hit = layout.areaAt(point, tolerance);
     boolean isTarget = hit != null && hit.lifeline != from.lifeline && !model.isEnded(hit.lifeline.id)
@@ -72,9 +75,47 @@ class MessageDrawing implements ConnectionDrawing {
     return new Line2D.Double(from.centerX(), pressedAt.getY(), barrier.clamp(at.getX()), pressedAt.getY());
   }
 
-  /** @return the frame around the head of the lifeline the message would end at, none if there is none */
+  /** @return the frame around the head of the lifeline the message would end at, and around the bar it would end at,
+   * none if there is none */
   @Override
   public List<Rectangle2D> frames() {
-    return target != null ? List.of(target.head) : List.of();
+    if (target == null) {
+      return List.of();
+    }
+    List<Rectangle2D> frames = new ArrayList<>(List.of(target.head));
+    Rectangle2D bar = kind == MessageKind_V001.RETURN ? returnTarget.bar
+      : endsAtBar() ? BarMarks.framedBar(layout, target.lifeline.id, barrier.y(), startsNested()) : null;
+    if (bar != null) {
+      frames.add(bar);
+    }
+    return frames;
+  }
+
+  /** @return the new bars which the message would get, as ghosts: at the end if no bar is there or a nested one is
+   * started, and at the start if none runs there; none for what the message doesn't end at a bar */
+  @Override
+  public List<Rectangle2D> ghostBars() {
+    if (target == null || kind == MessageKind_V001.RETURN) {
+      return List.of();
+    }
+    List<Rectangle2D> ghosts = new ArrayList<>();
+    Rectangle2D start = BarMarks.ghostBar(layout, from.lifeline.id, from.centerX(), barrier.y(), false);
+    if (start != null) {
+      ghosts.add(start);
+    }
+    Rectangle2D end = endsAtBar()
+      ? BarMarks.ghostBar(layout, target.lifeline.id, target.centerX(), barrier.y(), startsNested()) : null;
+    if (end != null) {
+      ghosts.add(end);
+    }
+    return ghosts;
+  }
+
+  private boolean endsAtBar() {
+    return !kind.endsAtMiddleOfLifeline();
+  }
+
+  private boolean startsNested() {
+    return kind == MessageKind_V001.MESSAGE;
   }
 }

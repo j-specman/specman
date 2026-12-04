@@ -258,6 +258,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return new OpenEndDrag(layout.areaOf(selectedMessage), lifelineX, at.getX());
  }
 
+ /** @return true if the point is on a handle at an end of the selected message, where dragging hangs the end onto
+  * another lifeline */
+ boolean isOnEndOfSelectedMessage(Point2D at, double tolerance) {
+   return selectedMessage != null && isOnHandle(at, tolerance);
+ }
+
  private boolean isOnArrowOfSelectedMessage(Point2D at, double tolerance) {
    if (selectedMessage == null) {
      return false;
@@ -284,10 +290,21 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  public AnchorLineModel_V001 selectedAnchorLine() { return selectedAnchorLine; }
 
- /** @return the points of the selected anchor line where it starts, bends and ends, empty if none is selected */
+ /** @return the points of the selected anchor line where it starts, bends and ends, or the two ends of the selected
+  * message if they can be hung onto other lifelines, empty if there is none */
  @Override
  public List<Point2D> selectedHandles() {
-   return selectedAnchorLine != null ? layout.areaOf(selectedAnchorLine).points() : List.of();
+   if (selectedAnchorLine != null) {
+     return layout.areaOf(selectedAnchorLine).points();
+   }
+   return selectedMessage != null ? MessageEndHandles.of(layout.areaOf(selectedMessage)) : List.of();
+ }
+
+ /** @return the end of the selected anchor line which the point is on, null if it is on none: a message has handles at
+  * its ends too, but they are no ends of an anchor line, which the menu is about */
+ @Override
+ public RelationEnd_V001 endHandleAt(Point2D point, double tolerance) {
+   return selectedAnchorLine != null ? HandleSelection.super.endHandleAt(point, tolerance) : null;
  }
 
  /** @return the head of the selected lifeline, null if none is selected */
@@ -300,7 +317,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * around the lifeline it would end at. A selected message has no frame, its line is drawn thicker, see {@link #scene}. */
  public SelectionMarks selectionMarks() {
    if (drawing != null) {
-     return SelectionMarks.drawing(drawing.frames(), drawing.line());
+     return SelectionMarks.hanging(drawing.line(), drawing.frames(), drawing.ghostBars());
+   }
+   if (drag != null && drag.marks() != null) {
+     return drag.marks();
    }
    if (dropCandidate() != null) {
      return SelectionMarks.framing(List.of(layout.areaOf(dropCandidate()).head));
@@ -320,7 +340,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return SelectionMarks.framing(List.of(layout.areaOf(selectedActivation).bar));
    }
    if (selectedMessage != null) {
-     return SelectionMarks.leaders(selectedMessageLeaders());
+     return SelectionMarks.handlesAndLeaders(selectedHandles(), selectedMessageLeaders());
    }
    return SelectionMarks.none();
  }
@@ -444,6 +464,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (isOnOpenEndOfSelectedMessage(at, tolerance)) {
      drag = openEndDrag(at);
+     return;
+   }
+   int endHandle = selectedMessage != null ? handleIndexAt(at, tolerance) : -1;
+   if (endHandle >= 0) {
+     drag = new MessageEndDrag(model, layout, layout.areaOf(selectedMessage), endHandle == MessageEndHandles.SOURCE,
+       tolerance);
      return;
    }
    MessageArea movableText = movableMessageTextAt(at);

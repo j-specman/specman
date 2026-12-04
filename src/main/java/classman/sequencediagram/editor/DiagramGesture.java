@@ -1,5 +1,6 @@
 package classman.sequencediagram.editor;
 
+import classman.common.editor.SelectionMarks;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Point2D;
@@ -29,6 +30,12 @@ interface DiagramGesture {
 
   /** @return what is to be framed because the dragged end would be hung onto it, null if nothing is */
   default Rectangle2D connectionTarget() {
+    return null;
+  }
+
+  /** @return what the canvas shows while the gesture is on, instead of the marks of the selection, null if it shows
+   * none of its own */
+  default SelectionMarks marks() {
     return null;
   }
 }

@@ -6,7 +6,9 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_NESTING_SHIFT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_BOTTOM;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_TOP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_WIDTH;
 
 /** Where an activation is: its bar on the lifeline. */
@@ -34,6 +36,13 @@ public class ActivationArea {
      * top that the bar is shorter than its least height */
     public static double bottomEndingAt(double top, double endArrowY) {
         return Math.max(endArrowY + ACTIVATION_OVERHANG_BOTTOM, top + ACTIVATION_MIN_HEIGHT);
+    }
+
+    /** @return where a new short bar would stand on the lifeline for a message whose arrow is at arrowY: the size of a
+     * bar which the editor adds, nested in as many bars as the level says */
+    public static Rectangle2D.Double newBarFrame(double lifelineX, double arrowY, int level) {
+        return new Rectangle2D.Double(lifelineX - ACTIVATION_WIDTH / 2 + level * ACTIVATION_NESTING_SHIFT,
+            arrowY - ACTIVATION_OVERHANG_TOP, ACTIVATION_WIDTH, ACTIVATION_MIN_HEIGHT);
     }
 
     /** @return true if the point is on the bar */
