@@ -4,6 +4,7 @@ import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.ActivationArea;
 import classman.sequencediagram.render.FragmentArea;
@@ -64,7 +65,7 @@ final class GapOpening {
       moveFollowers(shift);
       SequenceDiagramLayout layout = layouter.apply(run.model);
       double needed = Math.max(Math.max(neededForFollowers(layout, shift), neededForBars(layout)),
-        neededForFragments(layout, shift));
+        Math.max(neededForFragments(layout, shift), neededForHiddenEnds(layout)));
       if (needed <= PushRun.SAME_Y) {
         return;
       }
@@ -157,6 +158,42 @@ final class GapOpening {
       double growth = layout.areaOf(old.fragment).box.getMaxY() - old.box.getMaxY();
       if (growth > PushRun.ROUNDING && !followers.contains(old.fragment) && hasFollowerBelow(old)) {
         needed = Math.max(needed, growth - shift);
+      }
+    }
+    return needed;
+  }
+
+  /** @return how much further down the followers have to stand so that none of their arrow ends which hang at another bar
+   * of the lifeline, below a bar which has grown, is hidden behind it: they keep a gap to the bottom of that bar, and the
+   * bars which hold them get longer through their moved messages */
+  private double neededForHiddenEnds(SequenceDiagramLayout layout) {
+    double needed = 0;
+    for (ActivationArea grown : layout.activationAreas) {
+      Rectangle2D.Double grownBefore = run.baselineBar(grown.activation);
+      boolean hasGrown = grownBefore != null && grown.bar.getMaxY() > grownBefore.getMaxY() + PushRun.ROUNDING;
+      if (!hasGrown || belongsToFollowers(grown.activation)) {
+        continue;
+      }
+      for (EventModel_V001 follower : followers) {
+        if (follower instanceof MessageModel_V001 message) {
+          needed = Math.max(needed, neededForEndsOf(layout, grown, grownBefore.getMaxY(), message));
+        }
+      }
+    }
+    return needed;
+  }
+
+  private double neededForEndsOf(SequenceDiagramLayout layout, ActivationArea grown, double bottomBefore,
+                                 MessageModel_V001 message) {
+    double needed = 0;
+    for (boolean atStart : new boolean[] {true, false}) {
+      boolean hasBar = atStart || !message.kind.endsAtMiddleOfLifeline();
+      ActivationArea holder = hasBar ? layout.activationOf(message, atStart) : null;
+      boolean isHung = holder != null && holder != grown
+        && holder.activation.lifelineId.equals(grown.activation.lifelineId);
+      if (isHung && pending.areaOf(message).yOf(atStart) >= bottomBefore - PushRun.ROUNDING) {
+        needed = Math.max(needed,
+          grown.bar.getMaxY() + ActivationArea.NESTING_GAP - layout.areaOf(message).yOf(atStart));
       }
     }
     return needed;

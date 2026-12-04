@@ -7,11 +7,15 @@ import java.awt.geom.Rectangle2D;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_BOTTOM;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_WIDTH;
 
 /** Where an activation is: its bar on the lifeline. */
 public class ActivationArea {
     /** The space which the editor leaves between the bottom of a bar and the bottom of the bar which holds it. */
     public static final double NESTING_GAP = ACTIVATION_OVERHANG_BOTTOM;
+    /** The least distance which the editor leaves between the arrow which starts a bar and the self message which leaves
+     * from that bar and starts a nested one. */
+    public static final double NESTED_START_GAP = ACTIVATION_WIDTH;
 
     public final ActivationModel_V001 activation;
     /** The bar, shifted right of the middle of the lifeline by its level. */

@@ -9,6 +9,7 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Works out what moving a bar or a message down or up does to the rest of the diagram (rules 5 to 8 and 10 of the editor
@@ -21,6 +22,7 @@ import java.util.function.Function;
  */
 public final class PushSolver {
   private static final int MAX_PASSES = 200;
+  private static final ToDoubleFunction<SequenceDiagramLayout> NO_CAP = layout -> Double.POSITIVE_INFINITY;
   private final Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter;
 
   /** @param layouter lays out a model, throws an IllegalArgumentException if it can't be laid out */
@@ -45,16 +47,18 @@ public final class PushSolver {
   }
 
   /** @return how far the bar can move up with all the messages at it and what moves with them: until the top of the first
-   * of them meets what stays, the row of the event before it on a lifeline, an operand, or the heads. Compute it before
-   * the first push of a gesture, or after taking back the last one.
+   * of them meets what stays, the row of the event before it on a lifeline, an operand, or the heads; a bar which a self
+   * message started stays a distance below the message which started its outer bar (rule 9). Compute it before the
+   * first push of a gesture, or after taking back the last one.
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public double upwardLimitOfBar(SequenceDiagramModel_V001 model, ActivationModel_V001 bar) {
-    return limitOf(model, baseline -> messagesAt(baseline, bar));
+    return limitOf(model, baseline -> messagesAt(baseline, bar),
+      baseline -> NestedBarLimits.of(model, baseline, bar).up());
   }
 
   /** @return how far the message can move up, with what moves with it, see {@link #upwardLimitOfBar} */
   public double upwardLimitOfMessage(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
-    return limitOf(model, baseline -> List.of(message));
+    return limitOf(model, baseline -> List.of(message), NO_CAP);
   }
 
   /** Moves the bar up by the distance, or as far as it can go, with all the messages at it. Nothing else moves: what
@@ -62,14 +66,15 @@ public final class PushSolver {
    * @return what was written, nothing if the distance isn't positive or the bar can't move
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushBarUp(SequenceDiagramModel_V001 model, ActivationModel_V001 bar, int distance) {
-    return pushUp(model, distance, baseline -> messagesAt(baseline, bar));
+    return pushUp(model, distance, baseline -> messagesAt(baseline, bar),
+      baseline -> NestedBarLimits.of(model, baseline, bar).up());
   }
 
   /** Moves the message up by the distance, or as far as it can go, see {@link #pushBarUp}.
    * @return what was written, nothing if the distance isn't positive or the message can't move
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushMessageUp(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance) {
-    return pushUp(model, distance, baseline -> List.of(message));
+    return pushUp(model, distance, baseline -> List.of(message), NO_CAP);
   }
 
   /** Puts a message which the user has just drawn into the model, where its y says, between the events above and below it
@@ -149,21 +154,24 @@ public final class PushSolver {
   }
 
   private double limitOf(SequenceDiagramModel_V001 model,
-                         Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds) {
+                         Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds,
+                         ToDoubleFunction<SequenceDiagramLayout> cap) {
     SequenceDiagramLayout baseline = layouter.apply(model);
     Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
-    return UpwardLimit.of(model, baseline, layouter, group);
+    return Math.min(UpwardLimit.of(model, baseline, layouter, group), cap.applyAsDouble(baseline));
   }
 
   private SequenceModelEdits pushUp(SequenceDiagramModel_V001 model, int distance,
-                                    Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds) {
+                                    Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds,
+                                    ToDoubleFunction<SequenceDiagramLayout> cap) {
     SequenceDiagramLayout baseline = layouter.apply(model);
     PushRun run = new PushRun(model, baseline);
     if (distance <= 0) {
       return run.edits;
     }
     Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
-    double reach = Math.min(distance, Math.floor(UpwardLimit.of(model, baseline, layouter, group)));
+    double limit = Math.min(UpwardLimit.of(model, baseline, layouter, group), cap.applyAsDouble(baseline));
+    double reach = Math.min(distance, Math.floor(limit));
     if (reach <= 0) {
       return run.edits;
     }

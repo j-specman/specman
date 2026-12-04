@@ -409,7 +409,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return;
    }
    if (selectedActivation != null) {
-     drag = isOnActivationEnd(at, tolerance) ? activationResize(at) : null;
+     drag = isOnActivationEnd(at, tolerance)
+       ? activationResize(at)
+       : new BarDrag(model, selectedActivation, pushSolver, at.getY());
      return;
    }
    if (selectedNote != null) {
