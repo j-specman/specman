@@ -1,12 +1,13 @@
 package classman.sequencediagram.editor.push;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** Where a group of messages stands when the mouse is a distance below where it went down, given what is in the way: the
- * group is held at a barrier until the mouse is a resistance further, and at least all the way across it, then it tears
- * through and jumps to the mouse. The
- * place only depends on the distance, so the user gets back to every place by moving the mouse back. */
+ * group is held at a barrier until the mouse has gone as far as the barrier says, then it tears through and jumps to the
+ * mouse. It stays torn through when the mouse comes back, as far as the barrier says. So the place depends on the
+ * distance and on the barriers which the group was torn through before. */
 public final class Pull {
   /** How far the group has moved down. */
   public final double position;
@@ -23,16 +24,16 @@ public final class Pull {
 
   /** @param distance how far the mouse is below where it went down, not negative
    * @param barriers what is in the way, in the order of the way
-   * @param resistance how much further than a barrier the mouse has to go to tear through it, times its weight */
-  public static Pull of(double distance, List<Barrier> barriers, double resistance) {
+   * @param tornBefore the barriers which the group was torn through at the last mouse position */
+  public static Pull of(double distance, List<Barrier> barriers, Collection<Barrier> tornBefore) {
     List<Barrier> torn = new ArrayList<>();
     double floor = 0;
     for (Barrier barrier : barriers) {
-      if (distance < barrier.stopAt) {
+      if (distance <= barrier.stopAt) {
         return new Pull(Math.max(distance, floor), torn, false);
       }
-      double wayAcross = Math.max(resistance * barrier.weight, barrier.beyond - barrier.stopAt);
-      if (barrier.isWall || distance < barrier.stopAt + wayAcross) {
+      boolean isStillTorn = tornBefore.contains(barrier) && distance >= barrier.releaseAt;
+      if (barrier.isWall || distance < barrier.tearAt && !isStillTorn) {
         return new Pull(barrier.stopAt, torn, true);
       }
       floor = barrier.beyond;

@@ -22,17 +22,22 @@ public final class Barrier {
   /** The ends which leave their bars when the group tears through. */
   final List<ReleasedEnd> released;
   public final boolean isWall;
-  /** How many times the resistance of the drag the mouse has to go on to tear through. */
-  public final double weight;
+  /** How far the mouse has to be moved down or up for the group to tear through: for an event the mouse has passed its
+   * line, for a bar the way which the user has to pull. */
+  public final double tearAt;
+  /** How far the mouse may come back after the group has torn through and it is still torn through: for a bar the place
+   * where the group is held, so it goes back into the bar only when the mouse is at the bar again. */
+  public final double releaseAt;
 
-  Barrier(double stopAt, double beyond, Set<EventModel_V001> passed, List<ReleasedEnd> released, boolean isWall,
-          double weight) {
+  Barrier(double stopAt, double tearAt, double releaseAt, double beyond, Set<EventModel_V001> passed,
+          List<ReleasedEnd> released, boolean isWall) {
     this.stopAt = stopAt;
+    this.tearAt = Math.max(tearAt, stopAt);
+    this.releaseAt = Math.max(Math.min(releaseAt, this.tearAt), stopAt);
     this.beyond = beyond;
     this.passed = passed;
     this.released = released;
     this.isWall = isWall;
-    this.weight = weight;
   }
 
   /** @return the ends which leave their bars when the group tears through the barrier */

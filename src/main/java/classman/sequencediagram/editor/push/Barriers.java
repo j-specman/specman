@@ -17,6 +17,8 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
+import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
+
 /** What stands in the way of a group of messages which is pulled down, in the order of the way: the bottom of a bar which a
  * message of the group hangs at (and which doesn't move along), and the events on a lifeline of each message of the
  * group. They are the places where the order on a lifeline or the link to a bar would change (rules 10 and 11 of the
@@ -24,10 +26,9 @@ import java.util.Set;
  * bar stands at the bottom of the bar, and tearing through one is tearing through both. Self messages can't be torn
  * through anything, they are held by walls, as is everything which stands before the end of a lifeline. */
 final class Barriers {
-  /** An event is torn through after the plain resistance. */
-  private static final double EVENT_WEIGHT = 1;
-  /** The bottom of a bar takes more: its tearing off should need about the way over the text of a message as well. */
-  private static final double BAR_WEIGHT = 2;
+  /** How far beyond the place where it is held a message is pulled to tear it off a bar: about the way over the text and
+   * the line of another message and a bit more (the user wanted it to be a good stretch). */
+  private static final double BAR_TEAR_DISTANCE = 10 * ARROW_HALF_WIDTH;
 
   private Barriers() {
   }
@@ -64,8 +65,8 @@ final class Barriers {
     double y = area.yOf(atStart);
     double stopAt = Math.max(0, bar.bar.getMaxY() - ActivationArea.NESTING_GAP - y);
     double beyond = bar.bar.getMaxY() + ActivationArea.NESTING_GAP - y;
-    found.add(new Barrier(stopAt, Math.max(beyond, stopAt), Set.of(), List.of(new ReleasedEnd(message, atStart)),
-      message.isSelf(), BAR_WEIGHT));
+    found.add(new Barrier(stopAt, stopAt + BAR_TEAR_DISTANCE, stopAt, Math.max(beyond, stopAt), Set.of(),
+      List.of(new ReleasedEnd(message, atStart)), message.isSelf()));
   }
 
   private static void addNextEvent(List<Barrier> found, SequenceDiagramModel_V001 model, SequenceDiagramLayout layout,
@@ -77,7 +78,7 @@ final class Barriers {
       boolean isWall = message.isSelf() || next instanceof DestroyModel_V001 || isLifelineStartOrEnd(next);
       Set<EventModel_V001> passed = Collections.newSetFromMap(new IdentityHashMap<>());
       passed.add(next);
-      found.add(new Barrier(stopAt, beyond, passed, List.of(), isWall, EVENT_WEIGHT));
+      found.add(new Barrier(stopAt, beyond, beyond, beyond, passed, List.of(), isWall));
     }
   }
 
@@ -125,7 +126,8 @@ final class Barriers {
     List<ReleasedEnd> released = List.of(new ReleasedEnd(message, atStart));
     double stopAtTop = Math.max(0, y - (bar.bar.getY() + ActivationArea.NESTING_GAP));
     double beyondTop = Math.max(stopAtTop, y - (bar.bar.getY() - ActivationArea.NESTING_GAP));
-    found.add(new Barrier(stopAtTop, beyondTop, Set.of(), released, message.isSelf(), BAR_WEIGHT));
+    found.add(new Barrier(stopAtTop, stopAtTop + BAR_TEAR_DISTANCE, stopAtTop, beyondTop, Set.of(), released,
+      message.isSelf()));
     for (ActivationArea above : layout.activationAreas) {
       boolean isAbove = above != bar && above.bar.getMaxY() <= y
         && above.activation.lifelineId.equals(bar.activation.lifelineId)
@@ -133,7 +135,7 @@ final class Barriers {
       if (isAbove) {
         double stopAt = Math.max(0, y - (above.bar.getMaxY() + ActivationArea.NESTING_GAP));
         double beyond = Math.max(stopAt, y - (above.bar.getMaxY() - ActivationArea.NESTING_GAP));
-        found.add(new Barrier(stopAt, beyond, Set.of(), released, message.isSelf(), BAR_WEIGHT));
+        found.add(new Barrier(stopAt, stopAt + BAR_TEAR_DISTANCE, stopAt, beyond, Set.of(), released, message.isSelf()));
       }
     }
   }
@@ -148,7 +150,8 @@ final class Barriers {
       boolean isWall = message.isSelf() || isLifelineStartOrEnd(previous);
       Set<EventModel_V001> passed = Collections.newSetFromMap(new IdentityHashMap<>());
       passed.add(previous);
-      found.add(new Barrier(stopAt, beyond, passed, List.of(), isWall, EVENT_WEIGHT));
+      double tearAt = places.of(message) - places.of(previous) + 1;
+      found.add(new Barrier(stopAt, tearAt, tearAt, beyond, passed, List.of(), isWall));
     }
   }
 
@@ -219,7 +222,7 @@ final class Barriers {
     passed.addAll(second.passed);
     List<ReleasedEnd> released = new ArrayList<>(first.released);
     released.addAll(second.released);
-    return new Barrier(first.stopAt, Math.max(first.beyond, second.beyond), passed, released,
-      first.isWall || second.isWall, Math.max(first.weight, second.weight));
+    return new Barrier(first.stopAt, Math.max(first.tearAt, second.tearAt), Math.min(first.releaseAt, second.releaseAt),
+      Math.max(first.beyond, second.beyond), passed, released, first.isWall || second.isWall);
   }
 }

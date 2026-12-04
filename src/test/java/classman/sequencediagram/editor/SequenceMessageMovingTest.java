@@ -32,6 +32,7 @@ class SequenceMessageMovingTest {
     + "  return (aaaaaaa4) y=420 22222222 -> 11111111 leaves(bbbbbbb1)\n"
     + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa4\n"
     + "  activation (bbbbbbb2) 33333333 from aaaaaaa2 to aaaaaaa3\n}";
+  private static final String EXTENDED_BAR = SOURCE.replace("to aaaaaaa3\n}", "to aaaaaaa3 extend=40\n}");
   private static final String SELF_CALL = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n  lifeline C (33333333) at(700)\n"
     + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\" arrives(bbbbbbb1)\n"
@@ -101,6 +102,25 @@ class SequenceMessageMovingTest {
     assertEquals("aaaaaaa2", editing.selectedMessage().id);
   }
 
+  /** A message which starts a bar with other messages at it is dragged like the bar (rules 5 to 8): nothing in the way is
+   * a barrier, the bars of the other ends grow and what follows is pushed, and nothing is torn off however far it goes. */
+  @Test
+  void initiatingMessageMovesLikeItsBar() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(SOURCE);
+    SequenceDiagramLayout before = layoutOf(editing);
+
+    drag(editing, "aaaaaaa2", 300);
+    editing.endDrag();
+
+    SequenceDiagramLayout after = layoutOf(editing);
+    List<String> order = model(editing).messages().stream().map(message -> message.id).toList();
+    assertEquals(List.of("aaaaaaa1", "aaaaaaa2", "aaaaaaa3", "aaaaaaa4"), order);
+    assertEquals(before.activationAreas.size(), after.activationAreas.size());
+    assertEquals(message(before, "aaaaaaa2").arrowY + 300, message(after, "aaaaaaa2").arrowY, 1);
+    assertTrue(bar(after, "bbbbbbb1").bar.getMaxY() > bar(before, "bbbbbbb1").bar.getMaxY());
+    assertEquals("bbbbbbb1", model(editing).messages().get(2).toActivationId);
+  }
+
   /** Pulled down to the end of the bar it hangs at, a message is held there: the source stays as it was. */
   @Test
   void heldAtTheEndOfItsBar() throws SequenceDiagramParseException {
@@ -139,16 +159,66 @@ class SequenceMessageMovingTest {
     assertEquals(1, host.reportedCount());
   }
 
-  /** Tearing off a bar takes more pulling than the plain resistance, about the way over the text of another message. */
+  /** Not yet below the line of the other message, a message is still held, the same up and down. */
+  @Test
+  void notTornBeforeTheMouseHasPassedTheLine() throws SequenceDiagramParseException {
+    SequenceDiagramEditing down = editingOf(TWO_NOTIFIES);
+    SequenceDiagramLayout before = layoutOf(down);
+    double toNext = message(before, "aaaaaaa3").arrowY - message(before, "aaaaaaa2").arrowY;
+    drag(down, "aaaaaaa2", toNext - 3);
+    down.endDrag();
+    assertEquals("aaaaaaa2", model(down).messages().get(1).id);
+
+    SequenceDiagramEditing up = editingOf(TWO_NOTIFIES);
+    drag(up, "aaaaaaa3", -(toNext - 3));
+    up.endDrag();
+    assertEquals("aaaaaaa2", model(up).messages().get(1).id);
+  }
+
+  /** Tearing off a bar takes a good stretch of pulling, more than the way over the text of another message. */
   @Test
   void tearingOffABarTakesMorePullingThanASwap() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editingOf(SOURCE);
     String before = editing.source();
 
-    drag(editing, "aaaaaaa3", MessageDrag.PULL_RESISTANCE + 10);
+    drag(editing, "aaaaaaa3", 40);
     editing.endDrag();
 
     assertEquals(before, editing.source());
+  }
+
+  /** Torn off a bar, the message follows the mouse back up and goes into the bar again only when the mouse is at the bar
+   * (not already where it was torn off). */
+  @Test
+  void staysTornOffWhileTheMouseComesBack() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(SOURCE);
+    SequenceDiagramLayout before = layoutOf(editing);
+
+    drag(editing, "aaaaaaa3", 70, 30);
+    editing.endDrag();
+
+    SequenceDiagramLayout after = layoutOf(editing);
+    assertEquals(before.activationAreas.size() + 1, after.activationAreas.size());
+    assertEquals(message(before, "aaaaaaa3").arrowY + 30, message(after, "aaaaaaa3").arrowY, 1);
+  }
+
+  /** The message which ends a bar moves inside the extension of the bar: the bottom of the bar stays where it is, the
+   * bar is neither lengthened nor shortened by the drag, down or up. */
+  @Test
+  void endMessageMovesInsideItsBarWithoutResizingIt() throws SequenceDiagramParseException {
+    SequenceDiagramEditing down = editingOf(EXTENDED_BAR);
+    SequenceDiagramLayout before = layoutOf(down);
+    drag(down, "aaaaaaa3", 20);
+    down.endDrag();
+    SequenceDiagramLayout afterDown = layoutOf(down);
+    assertEquals(message(before, "aaaaaaa3").arrowY + 20, message(afterDown, "aaaaaaa3").arrowY, 1);
+    assertEquals(bar(before, "bbbbbbb2").bar.getMaxY(), bar(afterDown, "bbbbbbb2").bar.getMaxY(), 1);
+
+    SequenceDiagramEditing up = editingOf(EXTENDED_BAR);
+    drag(up, "aaaaaaa3", -10);
+    up.endDrag();
+    SequenceDiagramLayout afterUp = layoutOf(up);
+    assertEquals(bar(before, "bbbbbbb2").bar.getMaxY(), bar(afterUp, "bbbbbbb2").bar.getMaxY(), 1);
   }
 
   /** Escape takes everything back, the shortened bar and the cleared names too. */
@@ -191,22 +261,21 @@ class SequenceMessageMovingTest {
     assertTrue(message(after, "aaaaaaa2").arrowY <= bar(after, "bbbbbbb1").bar.getMaxY());
   }
 
-  /** The next message at a lifeline is a barrier: the message is held in front of it until the mouse has gone on by the
-   * resistance, and then the order of the two is swapped. */
+  /** The next message at a lifeline is a barrier: the message is held in front of it until the mouse is below the line of
+   * the other message, and then the order of the two is swapped. */
   @Test
   void swapsOnlyWhenPulledThroughTheNextMessage() throws SequenceDiagramParseException {
     SequenceDiagramEditing held = editingOf(TWO_NOTIFIES);
     SequenceDiagramLayout before = layoutOf(held);
-    double stop = message(before, "aaaaaaa3").textArea.y - MessageArea.ROW_CLEARANCE
-      - message(before, "aaaaaaa2").arrowY;
+    double toNext = message(before, "aaaaaaa3").arrowY - message(before, "aaaaaaa2").arrowY;
 
-    drag(held, "aaaaaaa2", stop + MessageDrag.PULL_RESISTANCE / 2);
+    drag(held, "aaaaaaa2", toNext - 3);
     held.endDrag();
     assertEquals("aaaaaaa2", model(held).messages().get(1).id);
     assertEquals("aaaaaaa3", model(held).messages().get(2).id);
 
     SequenceDiagramEditing torn = editingOf(TWO_NOTIFIES);
-    drag(torn, "aaaaaaa2", stop + 2 * MessageDrag.PULL_RESISTANCE);
+    drag(torn, "aaaaaaa2", toNext + 3);
     torn.endDrag();
 
     assertEquals("aaaaaaa3", model(torn).messages().get(1).id);
@@ -286,7 +355,7 @@ class SequenceMessageMovingTest {
     SequenceDiagramLayout before = layoutOf(editing);
     double toPrevious = message(before, "aaaaaaa3").arrowY - message(before, "aaaaaaa2").arrowY;
 
-    drag(editing, "aaaaaaa3", -(toPrevious + 3 * MessageDrag.PULL_RESISTANCE));
+    drag(editing, "aaaaaaa3", -(toPrevious + 200));
     editing.endDrag();
 
     List<String> order = model(editing).messages().stream().map(message -> message.id).toList();
@@ -303,7 +372,7 @@ class SequenceMessageMovingTest {
     SequenceDiagramLayout before = layoutOf(editing);
     double toFirst = message(before, "aaaaaaa2").arrowY - message(before, "aaaaaaa1").arrowY;
 
-    drag(editing, "aaaaaaa2", -(toFirst + 3 * MessageDrag.PULL_RESISTANCE));
+    drag(editing, "aaaaaaa2", -(toFirst + 200));
     editing.endDrag();
 
     assertEquals("aaaaaaa2", model(editing).messages().get(0).id);

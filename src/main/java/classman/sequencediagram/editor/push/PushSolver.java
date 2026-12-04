@@ -37,7 +37,7 @@ public final class PushSolver {
    * @throws IllegalArgumentException if the activation isn't one of the model, or the diagram can't be laid out after
    * the push; the model is as before then */
   public SequenceModelEdits pushBarDown(SequenceDiagramModel_V001 model, ActivationModel_V001 bar, int distance) {
-    return pushDown(model, distance, baseline -> messagesAt(baseline, bar), List.of());
+    return pushDown(model, distance, baseline -> messagesAt(baseline, bar), List.of(), false);
   }
 
   /** Moves the message down by the distance, with what moves with it: the activation it starts. No end of it leaves
@@ -56,7 +56,7 @@ public final class PushSolver {
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushMessageDown(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance,
                                             List<Barrier> torn) {
-    return pushDown(model, distance, baseline -> List.of(message), torn);
+    return pushDown(model, distance, baseline -> List.of(message), torn, true);
   }
 
   /** @return what stands in the way of the message when it is pulled down, with what moves with it, nearest first: ask on
@@ -64,7 +64,8 @@ public final class PushSolver {
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public List<Barrier> barriersBelow(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
     SequenceDiagramLayout baseline = layouter.apply(model);
-    return Barriers.below(model, baseline, MovingGroup.of(model, baseline, List.of(message)));
+    Set<MessageModel_V001> group = MovingGroup.of(model, baseline, List.of(message));
+    return group.size() > 1 ? List.of() : Barriers.below(model, baseline, group);
   }
 
   /** Gives the released ends the bars they need, when the user lets go: the activations are added to the model, and the
@@ -148,7 +149,8 @@ public final class PushSolver {
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public SequenceModelEdits pushMessageUp(SequenceDiagramModel_V001 model, MessageModel_V001 message, int distance,
                                           List<Barrier> torn) {
-    return pushUp(model, distance, baseline -> List.of(message), NO_CAP, torn, true);
+    Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds = baseline -> List.of(message);
+    return pushUp(model, distance, seeds, upwardCap(model, seeds, NO_CAP), torn, true);
   }
 
   /** @return what stands in the way of the message when it is pulled up, with what moves with it, nearest first: ask on
@@ -156,7 +158,8 @@ public final class PushSolver {
    * @throws IllegalArgumentException as for {@link #pushBarDown} */
   public List<Barrier> barriersAbove(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
     SequenceDiagramLayout baseline = layouter.apply(model);
-    return Barriers.above(model, baseline, MovingGroup.of(model, baseline, List.of(message)));
+    Set<MessageModel_V001> group = MovingGroup.of(model, baseline, List.of(message));
+    return group.size() > 1 ? List.of() : Barriers.above(model, baseline, group);
   }
 
 
@@ -223,7 +226,7 @@ public final class PushSolver {
 
   private SequenceModelEdits pushDown(SequenceDiagramModel_V001 model, int distance,
                                       Function<SequenceDiagramLayout, List<MessageModel_V001>> seeds,
-                                      List<Barrier> torn) {
+                                      List<Barrier> torn, boolean isMessage) {
     SequenceDiagramLayout baseline = layouter.apply(model);
     PushRun run = new PushRun(model, baseline);
     if (distance <= 0) {
@@ -237,7 +240,8 @@ public final class PushSolver {
       }
       new ReorderMovedDown(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
       new GapOpening(run, layouter, baseline, FollowerEvents.afterGroup(run, group)).open();
-      settle(run, List.of(new CoverMessages()));
+      boolean isAlone = isMessage && group.size() == 1;
+      settle(run, isAlone ? List.of(new KeepBarBottoms(), new CoverMessages()) : List.of(new CoverMessages()));
     }
     catch (RuntimeException problem) {
       run.edits.revert();
@@ -264,8 +268,10 @@ public final class PushSolver {
       return run.edits;
     }
     Set<MessageModel_V001> group = MovingGroup.of(model, baseline, seeds.apply(baseline));
-    List<Barrier> tearable = mayTear ? Barriers.above(model, baseline, group) : List.of();
-    double limit = Math.min(UpwardLimit.of(model, baseline, layouter, group, tearable), cap.applyAsDouble(baseline));
+    boolean isAlone = mayTear && group.size() == 1;
+    List<Barrier> tearable = isAlone ? Barriers.above(model, baseline, group) : List.of();
+    double limit = Math.min(UpwardLimit.of(model, baseline, layouter, group, tearable),
+      isAlone ? NO_CAP.applyAsDouble(baseline) : cap.applyAsDouble(baseline));
     double reach = Math.min(distance, Math.floor(limit));
     if (reach <= 0) {
       return run.edits;
@@ -276,7 +282,7 @@ public final class PushSolver {
       }
       EndRelease.apply(run, baseline, Barrier.releasedEndsOf(torn));
       new ReorderMovedUp(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
-      settle(run, List.of(new HoldEventsInPlace()));
+      settle(run, isAlone ? List.of(new HoldEventsInPlace(), new KeepBarBottoms()) : List.of(new HoldEventsInPlace()));
     }
     catch (RuntimeException problem) {
       run.edits.revert();

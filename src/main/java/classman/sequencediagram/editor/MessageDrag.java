@@ -16,25 +16,23 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
 
-import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
-
 /** The dragging of the arrow of a message up or down (rules 6, 10 and 11 of the editor specification): the bar which the
  * message starts goes with it, and so does everything at that bar. Down it is held at the places where something would
  * change in what the diagram says: at the bottom of a bar it hangs at, and in front of the next event on its lifelines.
- * Only when the user pulls on by {@link #PULL_RESISTANCE} it tears through: it goes behind the event, and its end leaves
+ * Only when the user pulls on until the mouse is past the line of the event, or a good stretch further for a bar, it tears
+ * through: it goes behind the event, and its end leaves
  * the bar. The ends which have left hang where they are, and when the user lets go they get the bars they need, see
  * {@link #finish()}. Up it is the same the other way round, held at the top of a bar and behind the previous event, and
  * at the heads and the fragments for good. */
 class MessageDrag extends PushDrag {
-  /** How much further than a barrier the mouse has to go to tear the message through it. */
-  static final double PULL_RESISTANCE = 5 * ARROW_HALF_WIDTH;
-
   private final SequenceDiagramModel_V001 model;
   private final MessageModel_V001 message;
   private final PushSolver solver;
   private final Supplier<NewBars> newBars;
   private List<Barrier> barriersBelow;
   private List<Barrier> barriersAbove;
+  private List<Barrier> tornBelow = List.of();
+  private List<Barrier> tornAbove = List.of();
   private List<ReleasedEnd> released = List.of();
 
   /** @param newBars gives the helper which prepares the activations to add at the end of the drag */
@@ -52,7 +50,8 @@ class MessageDrag extends PushDrag {
     if (barriersBelow == null) {
       barriersBelow = solver.barriersBelow(model, message);
     }
-    Pull pull = Pull.of(distance, barriersBelow, PULL_RESISTANCE);
+    Pull pull = Pull.of(distance, barriersBelow, tornBelow);
+    tornBelow = pull.torn;
     SequenceModelEdits edits = solver.pushMessageDown(model, message, reachOf(pull), pull.torn);
     released = edits.isEmpty() ? List.of() : Barrier.releasedEndsOf(pull.torn);
     return edits;
@@ -63,7 +62,8 @@ class MessageDrag extends PushDrag {
     if (barriersAbove == null) {
       barriersAbove = solver.barriersAbove(model, message);
     }
-    Pull pull = Pull.of(distance, barriersAbove, PULL_RESISTANCE);
+    Pull pull = Pull.of(distance, barriersAbove, tornAbove);
+    tornAbove = pull.torn;
     SequenceModelEdits edits = solver.pushMessageUp(model, message, reachOf(pull), pull.torn);
     released = edits.isEmpty() ? List.of() : Barrier.releasedEndsOf(pull.torn);
     return edits;
