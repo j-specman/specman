@@ -1,6 +1,8 @@
 package classman.sequencediagram.editor.session;
 
 import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.OperandArea;
@@ -43,6 +45,23 @@ public final class SessionGeometry {
     return null;
   }
 
+  /** @return the box of the fragment with its operands, null if it is no fragment of this diagram */
+  public FragmentArea areaOf(FragmentModel_V001 fragment) {
+    return layout.areaOf(fragment);
+  }
+
+  /** @return the box of the operand, null if it is no operand of this diagram */
+  public OperandArea areaOf(OperandModel_V001 operand) {
+    for (FragmentArea fragment : layout.fragmentAreas) {
+      for (OperandArea area : fragment.operands) {
+        if (area.operand == operand) {
+          return area;
+        }
+      }
+    }
+    return null;
+  }
+
   /** @return the operands whose box holds the y, from the outermost to the innermost, none at the top level. At the line
    * between two operands of a fragment it is the upper one. */
   public List<OperandArea> operandsAt(double y) {
@@ -61,7 +80,9 @@ public final class SessionGeometry {
     return !operands.isEmpty() && y < operands.get(operands.size() - 1).contentTop;
   }
 
-  private static OperandArea operandAt(FragmentArea fragment, double y) {
+  /** @return the operand of the fragment whose box holds the y, the upper one at the line between two, the last one if the
+   * y is below all */
+  public static OperandArea operandAt(FragmentArea fragment, double y) {
     for (OperandArea operand : fragment.operands) {
       if (y <= operand.box.getMaxY()) {
         return operand;

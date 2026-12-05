@@ -11,16 +11,16 @@ import java.util.List;
 
 /** Where events stand in the nesting of the source: the top level holds events and fragments, a fragment holds operands, an
  * operand holds events and fragments again. Asks the model as it is now, so it can be used while events are moved. */
-final class SourceNesting {
+public final class SourceNesting {
   private final SequenceDiagramModel_V001 model;
 
-  SourceNesting(SequenceDiagramModel_V001 model) {
+  public SourceNesting(SequenceDiagramModel_V001 model) {
     this.model = model;
   }
 
   /** @return the operands which the event is in, the outermost first, empty for the top level
    * @throws IllegalArgumentException if the model doesn't hold the event */
-  List<OperandModel_V001> operandsOf(EventModel_V001 event) {
+  public List<OperandModel_V001> operandsOf(EventModel_V001 event) {
     List<OperandModel_V001> found = operandsOf(model.elements, event, List.of());
     if (found == null) {
       throw new IllegalArgumentException("The model doesn't hold the event");
@@ -29,7 +29,7 @@ final class SourceNesting {
   }
 
   /** @return the list which holds the event: the top level of the source, or the events of an operand */
-  List<?> listOf(EventModel_V001 event) {
+  public List<?> listOf(EventModel_V001 event) {
     List<OperandModel_V001> operands = operandsOf(event);
     return operands.isEmpty() ? model.elements : operands.get(operands.size() - 1).events;
   }
@@ -51,7 +51,7 @@ final class SourceNesting {
   }
 
   /** @return the position of the element in the list, found by identity */
-  static int indexIn(List<?> list, Object element) {
+  public static int indexIn(List<?> list, Object element) {
     for (int i = 0; i < list.size(); i++) {
       if (list.get(i) == element) {
         return i;

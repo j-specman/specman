@@ -21,6 +21,18 @@ final class PlacedRows {
         rows.add(new PlacedRow(left, right, arrivalY));
     }
 
+    /** @return the lowest y which a row over the stretch has to stand below, the arrival of each row which could touch
+     * the stretch plus the clearance; negative infinity if there is none */
+    double floorBelow(double left, double right, double clearance) {
+        double floor = Double.NEGATIVE_INFINITY;
+        for (PlacedRow row : rows) {
+            if (row.isObstacleFor(left, right)) {
+                floor = Math.max(floor, row.arrivalY + clearance);
+            }
+        }
+        return floor;
+    }
+
     /** @param left the left end of the arrow and text of the message
      * @param right the right end of its arrow and text
      * @param textToArrow the distance from the top of its text to its arrow

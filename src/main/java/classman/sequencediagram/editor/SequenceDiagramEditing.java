@@ -160,6 +160,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** @return the name which the diagram has in its source, null if it has none. The editor doesn't change it. */
  public String diagramName() { return model.name; }
 
+ /** @return the model as it is now, in the middle of a drag too: for tests of what the gesture has done so far */
+ SequenceDiagramModel_V001 model() { return model; }
+
+ /** @return the layout of the model as it is now, in the middle of a drag too: what the preview shows */
+ SequenceDiagramLayout layout() { return layout; }
+
  /** @return the picture of the diagram as it is now, with the line of the selected anchor line, message or lifeline
   * drawn thicker, and the line of the lifeline which a message that is drawn would end at */
  public Scene scene() {

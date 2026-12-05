@@ -37,6 +37,11 @@ public final class PushSolver {
     this.layouter = layouter;
   }
 
+  /** @return the mover for messages which move alone, working on the same layouts as this solver */
+  public MessageMover messageMover() {
+    return new MessageMover(layouter);
+  }
+
   /** Moves the bar down by the distance with all the messages at it, in the units of the diagram.
    * @return what was written, to take it back with {@link SequenceModelEdits#revert()}; nothing if the distance isn't
    * positive

@@ -9,6 +9,7 @@ import classman.sequencediagram.render.ActivationArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -73,13 +74,44 @@ final class Barriers {
                                    EventPlaces places, Set<MessageModel_V001> group, MessageModel_V001 message,
                                    double bottom, String lifelineId) {
     for (EventModel_V001 next : eventsAround(model, group, message, lifelineId, true)) {
-      double stopAt = Math.max(0, topOf(next, layout, places) - MessageArea.ROW_CLEARANCE - bottom);
-      double beyond = Math.max(stopAt, places.of(next) + 1 - bottom);
+      boolean isOverSameStretch = isOverTheSameStretch(layout, message, next);
+      double stopAt = Math.max(0, isOverSameStretch
+        ? topOf(next, layout, places) - MessageArea.ROW_CLEARANCE - bottom
+        : places.of(next) - bottom);
+      double beyond = Math.max(stopAt, standsBehind(next, message, isOverSameStretch, layout, places) - places.of(message));
       boolean isWall = message.isSelf() || next instanceof DestroyModel_V001 || isLifelineStartOrEnd(next);
       Set<EventModel_V001> passed = Collections.newSetFromMap(new IdentityHashMap<>());
       passed.add(next);
       found.add(new Barrier(stopAt, beyond, beyond, beyond, passed, List.of(), isWall));
     }
+  }
+
+  /** @return the lowest y which the arrow of the message has to have to stand behind the event with its text, as the
+   * layout puts it: clear of the event if the two are over the same stretch, else just below its arrow. The message tears
+   * through the event only when the mouse is at least that far down, so that it fits there and doesn't jump below the
+   * mouse. */
+  private static double standsBehind(EventModel_V001 event, MessageModel_V001 message, boolean isOverSameStretch,
+                                     SequenceDiagramLayout layout, EventPlaces places) {
+    if (!isOverSameStretch) {
+      return places.of(event) + 1;
+    }
+    double textToArrow = places.of(message) - layout.areaOf(message).frame().getMinY();
+    return bottomOf(event, layout, places) + MessageArea.ROW_CLEARANCE + textToArrow;
+  }
+
+  /** @return the highest y which the arrow of the message may have to stand before the event, see {@link #standsBehind} */
+  private static double standsBefore(EventModel_V001 event, boolean isOverSameStretch, SequenceDiagramLayout layout,
+                                     EventPlaces places) {
+    return isOverSameStretch ? topOf(event, layout, places) - MessageArea.ROW_CLEARANCE : places.of(event) - 1;
+  }
+
+  /** @return true if the arrow and text of the two rows are over the same stretch of the diagram: only then the text of the
+   * one has to stay clear of the other, rows which only meet at a lifeline may stand at the same height */
+  private static boolean isOverTheSameStretch(SequenceDiagramLayout layout, MessageModel_V001 message,
+                                              EventModel_V001 other) {
+    Rectangle2D frame = layout.areaOf(message).frame();
+    Rectangle2D otherFrame = layout.rowFrameOf(other);
+    return otherFrame.getMaxX() > frame.getMinX() && frame.getMaxX() > otherFrame.getMinX();
   }
 
   /** @return the y where the event begins: the top of its text if it has one, else its arrow */
@@ -144,14 +176,15 @@ final class Barriers {
                                        EventPlaces places, Set<MessageModel_V001> group, MessageModel_V001 message,
                                        double top, String lifelineId) {
     for (EventModel_V001 previous : eventsAround(model, group, message, lifelineId, false)) {
-      double stopAt = Math.max(0, top - (bottomOf(previous, layout, places) + MessageArea.ROW_CLEARANCE));
-      double beyond = Math.max(stopAt,
-        places.of(message) - (topOf(previous, layout, places) - MessageArea.ROW_CLEARANCE));
+      boolean isOverSameStretch = isOverTheSameStretch(layout, message, previous);
+      double stopAt = Math.max(0, isOverSameStretch
+        ? top - (bottomOf(previous, layout, places) + MessageArea.ROW_CLEARANCE)
+        : places.of(message) - bottomOf(previous, layout, places));
+      double beyond = Math.max(stopAt, places.of(message) - standsBefore(previous, isOverSameStretch, layout, places));
       boolean isWall = message.isSelf() || isLifelineStartOrEnd(previous);
       Set<EventModel_V001> passed = Collections.newSetFromMap(new IdentityHashMap<>());
       passed.add(previous);
-      double tearAt = places.of(message) - places.of(previous) + 1;
-      found.add(new Barrier(stopAt, tearAt, tearAt, beyond, passed, List.of(), isWall));
+      found.add(new Barrier(stopAt, beyond, beyond, beyond, passed, List.of(), isWall));
     }
   }
 

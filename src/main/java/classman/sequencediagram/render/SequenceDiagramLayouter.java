@@ -12,6 +12,7 @@ import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -144,7 +145,8 @@ public class SequenceDiagramLayouter {
             switch (step.kind) {
                 case FRAGMENT_OPEN -> {
                     arrowsBeforeFragments.push(lastArrowY);
-                    top = fragmentRows.open(step.fragment, followsRow ? top + FRAGMENT_TOP_GAP : top);
+                    top = fragmentRows.open(step.fragment, fragmentTopOf(step.fragment, top, followsRow,
+                        fragmentFloor, placedRows, fragmentRows));
                     fragmentFloor = top;
                     followsRow = false;
                 }
@@ -323,6 +325,22 @@ public class SequenceDiagramLayouter {
         double highest = Math.max(placedRows.highestArrow(reach.x, reach.getMaxX(), textToArrow,
             lastArrowY), floor + textToArrow);
         return Math.max(message.y, highest) - textToArrow;
+    }
+
+    /** @return the y below which the top of a fragment must stand: a fragment without a y of its own flows below the
+     * row before it. One which has a y stands there, or below the lowest closed fragment, or below the rows which
+     * could touch its box, so a message which stands beside it, at least a gap away, doesn't push it, also if the
+     * message stands lower than its top and comes before it in the source. */
+    private double fragmentTopOf(FragmentModel_V001 fragment, double top, boolean followsRow, double fragmentFloor,
+                                 PlacedRows placedRows, FragmentRows fragmentRows) {
+        if (fragment.y == null) {
+            return followsRow ? top + FRAGMENT_TOP_GAP : top;
+        }
+        double[] span = fragmentRows.leastSpanOf(fragment);
+        double clearance = MESSAGE_GAP + FRAGMENT_TOP_GAP;
+        double belowMessages = placedRows.floorBelow(span[0] - FRAGMENT_TOP_GAP, span[1] + FRAGMENT_TOP_GAP, clearance);
+        double belowFragments = fragmentRows.lowestClosedBottom() + clearance;
+        return Math.max(fragmentFloor, Math.max(belowMessages, belowFragments));
     }
 
     private double centerOf(String lifelineId, Map<String, Double> centers) {

@@ -83,12 +83,13 @@ class SequenceFragmentOperandGrowthTest {
     }
   }
 
-  /** Past the bottom the message is out of the fragment, which has the height it had. */
+  /** Far enough past the bottom for the message to fit with its text, it is out of the fragment, which has the height it
+   * had. */
   @Test
   void pastTheBottomTheMessageIsOut() throws SequenceDiagramParseException {
     FragmentArea before = laidOut(SOURCE).fragmentAreas.get(0);
 
-    String after = dragReserveTo(before.box.getMaxY() + 20);
+    String after = dragReserveTo(before.box.getMaxY() + 60);
 
     FragmentModel_V001 fragment = parse(after).fragments().get(0);
     assertTrue(fragment.operands.stream().allMatch(operand -> operand.events.stream()

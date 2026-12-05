@@ -261,8 +261,8 @@ class SequenceMessageMovingTest {
     assertTrue(message(after, "aaaaaaa2").arrowY <= bar(after, "bbbbbbb1").bar.getMaxY());
   }
 
-  /** The next message at a lifeline is a barrier: the message is held in front of it until the mouse is below the line of
-   * the other message, and then the order of the two is swapped. */
+  /** The next message at a lifeline is a barrier: the message is held in front of it until the mouse is so far below the
+   * line of the other message that the message fits there with its text, and then the order of the two is swapped. */
   @Test
   void swapsOnlyWhenPulledThroughTheNextMessage() throws SequenceDiagramParseException {
     SequenceDiagramEditing held = editingOf(TWO_NOTIFIES);
@@ -274,8 +274,13 @@ class SequenceMessageMovingTest {
     assertEquals("aaaaaaa2", model(held).messages().get(1).id);
     assertEquals("aaaaaaa3", model(held).messages().get(2).id);
 
+    SequenceDiagramEditing justBelow = editingOf(TWO_NOTIFIES);
+    drag(justBelow, "aaaaaaa2", toNext + 3);
+    justBelow.endDrag();
+    assertEquals("aaaaaaa2", model(justBelow).messages().get(1).id);
+
     SequenceDiagramEditing torn = editingOf(TWO_NOTIFIES);
-    drag(torn, "aaaaaaa2", toNext + 3);
+    drag(torn, "aaaaaaa2", toNext + 40);
     torn.endDrag();
 
     assertEquals("aaaaaaa3", model(torn).messages().get(1).id);
@@ -310,7 +315,8 @@ class SequenceMessageMovingTest {
   }
 
   /** A message which doesn't start the bar it hangs at moves alone, the bar stays; up it is held below the message
-   * before it at its lifeline until the user pulls on. */
+   * before it at its lifeline until the user pulls on. The one before it is over another stretch, so only its arrow counts and
+   * the message may stand at the same height. */
   @Test
   void otherMessageMovesAloneAndStopsBelowTheOneBefore() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editingOf(SOURCE);
@@ -321,7 +327,7 @@ class SequenceMessageMovingTest {
 
     SequenceDiagramLayout after = layoutOf(editing);
     assertTrue(message(after, "aaaaaaa4").arrowY < message(before, "aaaaaaa4").arrowY);
-    assertTrue(message(after, "aaaaaaa4").arrowY > message(after, "aaaaaaa3").arrowY);
+    assertTrue(message(after, "aaaaaaa4").arrowY >= message(after, "aaaaaaa3").arrowY);
     assertEquals("aaaaaaa4", model(editing).messages().get(3).id);
     assertEquals(message(before, "aaaaaaa2").arrowY, message(after, "aaaaaaa2").arrowY, 1);
     assertEquals(bar(before, "bbbbbbb1").bar.getY(), bar(after, "bbbbbbb1").bar.getY(), 1);

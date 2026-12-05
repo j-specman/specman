@@ -15,7 +15,7 @@ public final class SequenceModelEdits {
   private boolean isForbidden;
 
   /** Notes that the push has put something in a place where it can't be left, which the user is told. */
-  void markForbidden() {
+  public void markForbidden() {
     isForbidden = true;
   }
 
@@ -24,13 +24,13 @@ public final class SequenceModelEdits {
     return isForbidden;
   }
 
-  void setOperandHeight(OperandModel_V001 operand, Integer height) {
+  public void setOperandHeight(OperandModel_V001 operand, Integer height) {
     Integer before = operand.height;
     restorers.add(() -> operand.height = before);
     operand.height = height;
   }
 
-  void setY(EventModel_V001 event, Integer y) {
+  public void setY(EventModel_V001 event, Integer y) {
     Integer before = event.y;
     restorers.add(() -> event.y = before);
     event.y = y;
@@ -88,12 +88,12 @@ public final class SequenceModelEdits {
     restorers.add(() -> Collections.swap(list, first, second));
   }
 
-  <T> void add(List<T> list, int index, T element) {
+  public <T> void add(List<T> list, int index, T element) {
     list.add(index, element);
     restorers.add(() -> list.remove(index));
   }
 
-  <T> void remove(List<T> list, T element) {
+  public <T> void remove(List<T> list, T element) {
     int index = indexOfSame(list, element);
     list.remove(index);
     restorers.add(() -> list.add(index, element));

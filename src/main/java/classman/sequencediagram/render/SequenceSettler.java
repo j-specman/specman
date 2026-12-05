@@ -4,6 +4,7 @@ import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
@@ -27,15 +28,21 @@ public final class SequenceSettler {
    * @throws IllegalArgumentException if the diagram can't be laid out
    * @throws IllegalStateException if the rows don't settle */
   public void settle(SequenceDiagramModel_V001 model) {
+    settle(model, (row, y) -> row.y = y);
+  }
+
+  /** Settles the model like {@link #settle(SequenceDiagramModel_V001)}, but every y is written by the writer, so that
+   * a caller can record the writes and take them back. */
+  public void settle(SequenceDiagramModel_V001 model, BiConsumer<EventModel_V001, Integer> writeY) {
     List<EventModel_V001> rows = model.rows();
     for (int pass = 0; pass <= 2 * rows.size() + 2; pass++) {
       SequenceDiagramLayout layout = layouter.apply(model);
       int displaced = firstDisplaced(rows, layout);
       if (displaced < 0) {
-        writePlaces(rows, layout);
+        writePlaces(rows, layout, writeY);
         return;
       }
-      pushRows(rows, displaced, (int) Math.ceil(layout.rowYOf(rows.get(displaced))) - rows.get(displaced).y);
+      pushRows(rows, displaced, (int) Math.ceil(layout.rowYOf(rows.get(displaced))) - rows.get(displaced).y, writeY);
     }
     throw new IllegalStateException("The rows of the diagram don't settle");
   }
@@ -61,18 +68,23 @@ public final class SequenceSettler {
   }
 
   /** Moves each row from the index on which has a {@code y} down by the distance. */
-  private static void pushRows(List<EventModel_V001> rows, int index, int distance) {
+  private static void pushRows(List<EventModel_V001> rows, int index, int distance,
+                               BiConsumer<EventModel_V001, Integer> writeY) {
     for (int i = index; i < rows.size(); i++) {
       EventModel_V001 row = rows.get(i);
       if (row.y != null) {
-        row.y += distance;
+        writeY.accept(row, row.y + distance);
       }
     }
   }
 
-  private static void writePlaces(List<EventModel_V001> rows, SequenceDiagramLayout layout) {
+  private static void writePlaces(List<EventModel_V001> rows, SequenceDiagramLayout layout,
+                                  BiConsumer<EventModel_V001, Integer> writeY) {
     for (EventModel_V001 row : rows) {
-      row.y = (int) Math.ceil(layout.rowYOf(row) - ROUNDING);
+      Integer place = (int) Math.ceil(layout.rowYOf(row) - ROUNDING);
+      if (!place.equals(row.y)) {
+        writeY.accept(row, place);
+      }
     }
   }
 }

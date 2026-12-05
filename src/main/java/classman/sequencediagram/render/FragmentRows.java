@@ -107,6 +107,29 @@ final class FragmentRows {
         return floor;
     }
 
+    /** @return the y of the bottom of the lowest closed fragment, negative infinity if none is closed */
+    double lowestClosedBottom() {
+        double lowest = Double.NEGATIVE_INFINITY;
+        for (FragmentArea area : areas) {
+            if (area != null) {
+                lowest = Math.max(lowest, area.box.getMaxY());
+            }
+        }
+        return lowest;
+    }
+
+    /** @return from where to where the box of the fragment reaches at least, known when it opens: the covered
+     * lifelines and the inset beyond them, without what the content widens it by */
+    double[] leastSpanOf(FragmentModel_V001 fragment) {
+        double left = Double.POSITIVE_INFINITY;
+        double right = Double.NEGATIVE_INFINITY;
+        for (String lifelineId : coveredIds(fragment)) {
+            left = Math.min(left, centerOf(lifelineId));
+            right = Math.max(right, centerOf(lifelineId));
+        }
+        return new double[] {left - FRAGMENT_INSET, right + FRAGMENT_INSET};
+    }
+
     /** @return the areas of the closed fragments, an outer one before the ones inside of it */
     List<FragmentArea> areas() {
         return areas;

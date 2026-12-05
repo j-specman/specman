@@ -139,14 +139,14 @@ class SequenceFragmentCrossingTest {
     assertEquals(List.of("fragment", "before", "late"), order.stream().filter(e -> !e.equals("?")).toList());
   }
 
-  /** Dragged below the bottom of its fragment, the last message of the last operand ends up behind the fragment in the top
-   * level, and the fragment keeps its height. */
+  /** Dragged far enough below the bottom of its fragment that it fits there with its text, the last message of the last
+   * operand ends up behind the fragment in the top level, and the fragment keeps its height. */
   @Test
   void outOfTheFragmentDownwards() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editingOf(FRAGMENT_BETWEEN);
     FragmentArea before = layoutOf(editing).fragmentAreas.get(0);
 
-    dragTo(editing, "aaaaaaa2", before.box.getMaxY() + 10);
+    dragTo(editing, "aaaaaaa2", before.box.getMaxY() + 60);
     assertFalse(editing.isDropForbidden());
     editing.endDrag();
 
