@@ -218,6 +218,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (movableMessageTextAt(point) != null && layout.noteAreaAt(point, tolerance) == null) {
      return;
    }
+   if (movableGuardAt(point) != null && layout.noteAreaAt(point, tolerance) == null) {
+     return;
+   }
    NoteArea noteHit = layout.noteAreaAt(point, tolerance);
    DestroyArea destroyHit = noteHit == null ? layout.destroyAreaAt(point, tolerance) : null;
    ActivationArea activationHit = noteHit == null && destroyHit == null ? layout.activationAreaAt(point) : null;
@@ -492,7 +495,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (selectedFragment != null) {
      ResizeEdge<FragmentArea> edge = fragmentEdgeAt(at, tolerance);
      OperandDivider divider = dividerOfSelectedFragment(at, tolerance);
-     if (edge != null && edge.item.fragment == selectedFragment) {
+     OperandArea guard = movableGuardAt(at);
+     if (guard != null) {
+       drag = new GuardTextDrag(guard, at);
+     }
+     else if (edge != null && edge.item.fragment == selectedFragment) {
        drag = new FragmentEdgeDrag(model, layout, selectedFragment, edge.side, at.getX());
      }
      else if (isOnPentagonOfSelectedFragment(at)) {
@@ -762,6 +769,29 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public void resetTextPlace(MessageModel_V001 message) {
    if (hasFixedTextPlace(message)) {
      message.textPlace = null;
+     publish();
+   }
+ }
+
+ /** @return the operand of the selected fragment whose guard is drawn where the point is, which can be moved, null if
+  * the point is on none */
+ public OperandArea movableGuardAt(Point2D point) {
+   if (selectedFragment == null) {
+     return null;
+   }
+   return FragmentHits.guardAt(layout.areaOf(selectedFragment), point);
+ }
+
+ /** @return true if the user has put the guard of the operand somewhere, so that the layout doesn't place it */
+ public boolean hasFixedGuardPlace(OperandModel_V001 operand) {
+   return operand.guardPlace != null;
+ }
+
+ /** Gives the guard of the operand back to the layout, which puts it in the top left corner of the operand. Not marked
+  * as a change while changes are tracked, as moving it isn't. One operation. */
+ public void resetGuardPlace(OperandModel_V001 operand) {
+   if (hasFixedGuardPlace(operand)) {
+     operand.guardPlace = null;
      publish();
    }
  }

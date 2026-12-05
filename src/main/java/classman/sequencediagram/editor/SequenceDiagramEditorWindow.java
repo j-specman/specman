@@ -14,6 +14,7 @@ import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 
 import javax.swing.JDialog;
@@ -120,6 +121,11 @@ public class SequenceDiagramEditorWindow extends JDialog {
     else if (editing.movableMessageTextAt(at) != null) {
       MessageModel_V001 message = editing.selectedMessage();
       menu = new TextPlaceContextMenu(editing.hasFixedTextPlace(message), () -> editing.resetTextPlace(message), texts,
+        this::showDiagram);
+    }
+    else if (editing.movableGuardAt(at) != null) {
+      OperandModel_V001 operand = editing.movableGuardAt(at).operand;
+      menu = new TextPlaceContextMenu(editing.hasFixedGuardPlace(operand), () -> editing.resetGuardPlace(operand), texts,
         this::showDiagram);
     }
     else if (editing.selectedNote() != null) {

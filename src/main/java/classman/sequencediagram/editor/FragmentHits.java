@@ -20,8 +20,16 @@ final class FragmentHits {
   static FragmentArea selectableAt(SequenceDiagramLayout layout, Point2D point, double tolerance) {
     return layout.fragmentAreas.stream()
       .filter(area -> isOnBorder(area.box, point, tolerance) || inflated(area.pentagon, tolerance).contains(point)
-        || isOnDivider(area, point, tolerance))
+        || isOnDivider(area, point, tolerance) || guardAt(area, point) != null)
       .max(Comparator.comparingInt(area -> area.depth))
+      .orElse(null);
+  }
+
+  /** @return the operand of the fragment whose drawn guard the point is on, null if there is none */
+  static OperandArea guardAt(FragmentArea area, Point2D point) {
+    return area.operands.stream()
+      .filter(operand -> operand.guardArea != null && operand.guardArea.contains(point))
+      .findFirst()
       .orElse(null);
   }
 
@@ -67,8 +75,13 @@ final class FragmentHits {
     if (fragment.pentagon.contains(point)) {
       return new FragmentTextTarget(fragment.fragment, null, fragment.labelTextArea);
     }
+    OperandArea placedGuard = guardAt(fragment, point);
+    if (placedGuard != null && placedGuard.operand.guardPlace != null) {
+      return new FragmentTextTarget(fragment.fragment, placedGuard.operand, placedGuard.guardTextArea);
+    }
     for (OperandArea operand : fragment.operands) {
-      if (point.getY() >= operand.box.y && point.getY() < operand.contentTop) {
+      boolean isPlaced = operand.guardArea != null && operand.operand.guardPlace != null;
+      if (!isPlaced && point.getY() >= operand.box.y && point.getY() < operand.contentTop) {
         return new FragmentTextTarget(fragment.fragment, operand.operand, operand.guardTextArea);
       }
     }
