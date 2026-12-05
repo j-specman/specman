@@ -117,6 +117,18 @@ final class Movement {
     return wanted;
   }
 
+  /** @param shift how far down, negative for up
+   * @return the place of every message of the group, also of those inside of the moving fragments, and of the fragments */
+  Map<EventModel_V001, Double> shiftedAll(SequenceDiagramLayout layout, Set<MessageModel_V001> group, double shift) {
+    EventPlaces places = new EventPlaces(layout);
+    Map<EventModel_V001, Double> wanted = new IdentityHashMap<>();
+    group.forEach(moved -> wanted.put(moved, places.of(moved) + shift));
+    for (FragmentModel_V001 moving : fragments) {
+      wanted.put(moving, layout.areaOf(moving).box.y + shift);
+    }
+    return wanted;
+  }
+
   /** @return how far the movement can go up because of what stops it above: the layout tells, with the movement let
    * loose; the bars next to the group count too, see {@link #upwardCap}, unless a fragment is dragged by itself */
   double upwardLimit(SequenceDiagramModel_V001 model, SequenceDiagramLayout layout,

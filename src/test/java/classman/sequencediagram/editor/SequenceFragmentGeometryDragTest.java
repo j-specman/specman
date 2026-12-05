@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -60,6 +61,13 @@ class SequenceFragmentGeometryDragTest {
     .replace("covers 22222222 33333333", "covers 22222222 33333333 44444444")
     .replace("    }\n  }\n  activation (bbbbbbb1)",
       "      message (aaaaaaa4) y=300 33333333 -> 44444444 \"side\"\n    }\n  }\n  activation (bbbbbbb1)");
+
+  /** A message at the lifeline of a fragment, above it, with room above the message for the whole fragment. */
+  private static final String MESSAGE_ABOVE_FRAGMENT = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline S (22222222) at(300)\n  lifeline T (33333333) at(500)\n"
+    + "  message (aaaaaaa1) y=300 11111111 -> 22222222 \"first\"\n"
+    + "  fragment (fffffff1) y=400 alt covers 22222222 33333333 {\n"
+    + "    operand (00000001) height=100 \"x\" {\n      message (aaaaaaa2) y=450 22222222 -> 33333333 \"in\"\n    }\n  }\n}";
 
   private RecordingSequenceEditorHost host;
   private SequenceSettler settler;
@@ -227,6 +235,38 @@ class SequenceFragmentGeometryDragTest {
     dragBy(editing, pressed, 30);
     assertEquals(topBefore, fragmentArea(editing).box.y, 1, "the top stays");
     assertEquals(heightBefore, fragmentArea(editing).box.height, 1, "the box does not grow");
+    editing.cancelDrag();
+  }
+
+  private static List<String> sourceOrder(SequenceDiagramEditing editing) {
+    return List.copyOf(rowYs(editing.model()).keySet());
+  }
+
+  /** Up: the fragment stops below the message above it, and jumps in front of it as soon as the whole box has room at the
+   * place of the mouse; the way back restores the start. */
+  @Test
+  void fragmentJumpsOverTheMessageAboveWhenThereIsRoom() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(MESSAGE_ABOVE_FRAGMENT);
+    Point2D pressed = pentagonOf(editing, "fffffff1");
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+    dragBy(editing, pressed, -60);
+    assertEquals(List.of("aaaaaaa1", "fffffff1", "aaaaaaa2"), sourceOrder(editing), "held below the message");
+    assertTrue(fragmentArea(editing).box.y > 300, "the box stays below the message");
+    dragBy(editing, pressed, -330);
+    assertEquals(List.of("fffffff1", "aaaaaaa2", "aaaaaaa1"), sourceOrder(editing), "jumped in front of the message");
+    assertEquals(300, rowYs(editing.model()).get("aaaaaaa1"), "the message did not move");
+    assertTrue(fragmentArea(editing).box.getMaxY() < 300, "the box is above the message");
+    assertTrue(settler.isSettled(editing.model()), "settled");
+    double jumpedTop = fragmentArea(editing).box.y;
+    dragBy(editing, pressed, -700);
+    assertEquals(List.of("fffffff1", "aaaaaaa2", "aaaaaaa1"), sourceOrder(editing), "still in front of the message");
+    assertEquals(jumpedTop, fragmentArea(editing).box.y, 1, "stays where the last jump put it");
+    dragBy(editing, pressed, -200);
+    assertEquals(List.of("fffffff1", "aaaaaaa2", "aaaaaaa1"), sourceOrder(editing), "no fall back on the way down");
+    assertTrue(fragmentArea(editing).box.getMaxY() < 300, "still above the message where there is no room below");
+    dragBy(editing, pressed, 0);
+    assertEquals(List.of("aaaaaaa1", "fffffff1", "aaaaaaa2"), sourceOrder(editing), "the way back");
     editing.cancelDrag();
   }
 }

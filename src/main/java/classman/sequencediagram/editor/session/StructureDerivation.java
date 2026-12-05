@@ -197,9 +197,10 @@ public final class StructureDerivation {
   }
 
   /** @return where the moved fragment goes in the list which it was in: a fragment keeps the list and the operand it is
-   * in, and takes its place among the rows of that list. A row which is not beside the box keeps its side, so a fragment
-   * never passes what is at its lifelines (the settler pushes what is in the way, the gesture stops what is above). A row
-   * beside the box changes its side only when the whole box has passed it. */
+   * in, and takes its place among the rows of that list. When the order on the lifelines is kept, a row which is not
+   * beside the box keeps its side, so a fragment never passes what is at its lifelines (the settler pushes what is in the
+   * way, the gesture stops what is above). Otherwise, and for every row beside the box, a row changes its side only when
+   * the whole box has passed it. */
   private int placeInList(FragmentModel_V001 fragment, List<?> list) {
     FragmentArea area = geometry.areaOf(fragment);
     double top = area.box.y + structureShift.get(fragment);
@@ -214,7 +215,7 @@ public final class StructureDerivation {
       boolean wasAbove = sourceOrder.indexOf(row) < sourceOrder.indexOf(fragment);
       Rectangle2D frame = row instanceof FragmentModel_V001 other ? geometry.areaOf(other).box : geometry.rowOf(row).frame;
       boolean isAbove;
-      if (structureY.containsKey(row) || !area.isBeside(frame)) {
+      if (structureY.containsKey(row) || isKeepingOrderOnLifelines && !area.isBeside(frame)) {
         isAbove = wasAbove;
       }
       else {

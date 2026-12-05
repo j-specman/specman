@@ -13,10 +13,32 @@ import java.util.List;
 public final class SequenceModelEdits {
   private final List<Runnable> restorers = new ArrayList<>();
   private boolean isForbidden;
+  private boolean isJumped;
+  private boolean isHeldAtContact;
 
   /** Notes that the push has put something in a place where it can't be left, which the user is told. */
   public void markForbidden() {
     isForbidden = true;
+  }
+
+  /** Notes that the push has put a group in front of what stopped it, because there was room at the mouse. */
+  public void markJumped() {
+    isJumped = true;
+  }
+
+  /** @return true if the push is a jump over an obstacle */
+  public boolean isJumped() {
+    return isJumped;
+  }
+
+  /** Notes that the mouse is beyond what stops the push, which holds the group at the contact since it has no room to jump. */
+  public void markHeldAtContact() {
+    isHeldAtContact = true;
+  }
+
+  /** @return true if the push is held at an obstacle which the mouse is beyond */
+  public boolean isHeldAtContact() {
+    return isHeldAtContact;
   }
 
   /** @return true if the push would put something in a place where it can't be dropped: the header row of an operand */
@@ -113,6 +135,8 @@ public final class SequenceModelEdits {
     restorers.addAll(later.restorers);
     later.restorers.clear();
     isForbidden |= later.isForbidden;
+    isJumped |= later.isJumped;
+    isHeldAtContact |= later.isHeldAtContact;
   }
 
   /** @return true if nothing was written */
@@ -127,5 +151,7 @@ public final class SequenceModelEdits {
     }
     restorers.clear();
     isForbidden = false;
+    isJumped = false;
+    isHeldAtContact = false;
   }
 }

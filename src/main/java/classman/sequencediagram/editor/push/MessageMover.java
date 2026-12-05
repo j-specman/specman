@@ -95,6 +95,8 @@ public final class MessageMover {
       movement = movement.carrying(model, group);
       double reach = isDown ? distance : reachUp(model, baseline, movement, group, distance);
       SequenceModelEdits made = !isDown && distance > reach ? jumped(model, baseline, movement, group, distance) : null;
+      boolean isJumped = made != null;
+      boolean isHeld = !isDown && distance > reach && !isJumped;
       if (made == null) {
         made = reach > 0
           ? settledMove(model, baseline, movement, group, isDown ? reach : -reach, torn)
@@ -109,6 +111,12 @@ public final class MessageMover {
       }
       else {
         all.append(made);
+      }
+      if (isJumped) {
+        all.markJumped();
+      }
+      if (isHeld) {
+        all.markHeldAtContact();
       }
     }
     catch (RuntimeException problem) {
@@ -145,16 +153,15 @@ public final class MessageMover {
    * @return what was written, or null if the group has no room there, or moves alone: it stays where it is held */
   private SequenceModelEdits jumped(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, Movement movement,
                                     Set<MessageModel_V001> group, int distance) {
-    if (movement.isLoneMessage(group) || movement.hasFragments()) {
+    if (movement.isLoneMessage(group)) {
       return null;
     }
-    JumpFit fit = new JumpFit(model, group);
+    JumpFit fit = new JumpFit(model, group, movement::isInside);
     PushRun run = new PushRun(model, baseline);
     try {
       if (isPlaced(run, baseline, movement, group, true, -distance, -distance, List.of())) {
         settle(run, RULES_GROUP_UP);
-        Map<EventModel_V001, Double> wanted = movement.shifted(baseline, group, -distance);
-        if (fit.isFitAfter(wantedMessages(wanted), layouter.apply(model))) {
+        if (fit.isFitAfter(movement.shiftedAll(baseline, group, -distance), layouter.apply(model))) {
           return run.edits;
         }
       }
@@ -164,12 +171,6 @@ public final class MessageMover {
     }
     run.edits.revert();
     return null;
-  }
-
-  private static Map<MessageModel_V001, Double> wantedMessages(Map<EventModel_V001, Double> wanted) {
-    Map<MessageModel_V001, Double> messages = new IdentityHashMap<>();
-    wanted.forEach((event, y) -> messages.put((MessageModel_V001) event, y));
-    return messages;
   }
 
   /** Puts the group into the structure where the wanted y says, at that y or as high as it may wait, and makes the

@@ -18,6 +18,7 @@ abstract class PushDrag implements DiagramGesture {
   private Set<String> violationsBefore;
   private SequenceModelEdits edits;
   private Supplier<SequenceModelEdits> lastAllowedPush;
+  private Supplier<SequenceModelEdits> lastJumpPush;
 
   /** @param pressedY where the mouse went down, the distance moved is the distance of the mouse from there */
   PushDrag(SequenceDiagramModel_V001 model, double pressedY) {
@@ -42,7 +43,7 @@ abstract class PushDrag implements DiagramGesture {
                                                         Supplier<SequenceModelEdits> repeat) {
     if (!edits.isForbidden()) {
       lastAllowedPush = repeat;
-      return edits;
+      return stayAtLastJump(edits, repeat);
     }
     if (lastAllowedPush == null) {
       return edits;
@@ -51,6 +52,23 @@ abstract class PushDrag implements DiagramGesture {
     SequenceModelEdits held = lastAllowedPush.get();
     held.markForbidden();
     return held;
+  }
+
+  /** A group which has jumped over an obstacle and which the mouse takes to a place where it has no room, further up or
+   * on the way back down, stays at the place of its last jump, and does not fall back to the contact on the other side of
+   * the obstacle. It follows the mouse again where it has room to jump, and where the mouse is no longer beyond the
+   * obstacle. */
+  private SequenceModelEdits stayAtLastJump(SequenceModelEdits edits, Supplier<SequenceModelEdits> repeat) {
+    if (edits.isJumped()) {
+      lastJumpPush = repeat;
+      return edits;
+    }
+    if (edits.isHeldAtContact() && lastJumpPush != null) {
+      edits.revert();
+      return lastJumpPush.get();
+    }
+    lastJumpPush = null;
+    return edits;
   }
 
   /** Takes what is needed from the diagram as it was at the press, at the first move, so that a click costs nothing. */

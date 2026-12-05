@@ -253,16 +253,32 @@ class StructureDerivationTest {
     assertTrue(settler.isSettled(model));
   }
 
-  /** A fragment never passes a row at its lifelines, not even with the whole box: it keeps its place in the order. */
+  /** Moves the fragment so that its whole box is above the first message, with or without keeping the order. */
+  private void moveFragmentAboveTheFirstMessage(boolean isKeepingOrder) {
+    FragmentModel_V001 alt = (FragmentModel_V001) row(1);
+    double wholeBoxAbove = geometry.rowOf(row(0)).frame.getMinY() - layout.areaOf(alt).box.height - 50;
+    StructureDerivation derivation = new StructureDerivation(model, geometry);
+    (isKeepingOrder ? derivation.keepingOrderOnLifelines() : derivation).derive(Map.of(alt, wholeBoxAbove));
+  }
+
+  /** A fragment which moves with a group never passes a row at its lifelines, not even with the whole box. */
   @Test
   void fragmentKeepsOrderAtItsLifelines() throws Exception {
     settled(FRAGMENT_FLOW);
-    FragmentModel_V001 alt = (FragmentModel_V001) row(1);
-    double wholeBoxAbove = geometry.rowOf(row(0)).frame.getMinY() - layout.areaOf(alt).box.height - 50;
 
-    moveFragment(1, wholeBoxAbove - layout.areaOf(alt).box.y);
+    moveFragmentAboveTheFirstMessage(true);
 
     assertEquals(List.of("one", "alt", "in1", "in2", "after"), order());
+  }
+
+  /** A fragment which is put by its y alone (a jump) goes before a row at its lifelines when the whole box is above it. */
+  @Test
+  void fragmentPassesRowsAtItsLifelinesWhenItIsPutByItsY() throws Exception {
+    settled(FRAGMENT_FLOW);
+
+    moveFragmentAboveTheFirstMessage(false);
+
+    assertEquals(List.of("alt", "in1", "in2", "one", "after"), order());
   }
 
   /** A fragment passes a message beside it only when the whole box has passed it. */
