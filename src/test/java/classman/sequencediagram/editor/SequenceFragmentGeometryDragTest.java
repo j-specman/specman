@@ -1,0 +1,232 @@
+package classman.sequencediagram.editor;
+
+import classman.common.model.v001.AbstractElementModel_V001;
+import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
+import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
+import classman.sequencediagram.render.ActivationArea;
+import classman.sequencediagram.render.FragmentArea;
+import classman.sequencediagram.render.SequenceSettler;
+import org.junit.jupiter.api.Test;
+
+import java.awt.geom.Point2D;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The drag of a fragment by its pentagon on the geometry, looked at in the middle of the drag, at every mouse position:
+ * the diagram is settled, the content keeps its distances to the box, what stands above does not move, and the way back
+ * gives the start back. */
+class SequenceFragmentGeometryDragTest {
+  static {
+    // The scene is measured with the real fonts, which touch AWT and read this property once.
+    System.setProperty("java.awt.headless", "true");
+  }
+
+  private static final double TOLERANCE = 4;
+  private static final int STEP = 3;
+  private static final String FLOW = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n  lifeline C (33333333) at(500)\n"
+    + "  message (aaaaaaa1) y=100 11111111 -> 22222222 \"first\"\n"
+    + "  fragment (fffffff1) y=250 alt covers 22222222 33333333 {\n"
+    + "    operand (00000001) height=150 \"x\" {\n      message (aaaaaaa2) 22222222 -> 33333333 \"in\"\n    }\n  }\n"
+    + "  message (aaaaaaa3) y=600 11111111 -> 22222222 \"last\"\n}";
+  private static final String NESTED = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n  lifeline C (33333333) at(500)\n"
+    + "  message (aaaaaaa1) 11111111 -> 22222222 \"first\"\n"
+    + "  fragment (fffffff1) alt covers 22222222 33333333 {\n"
+    + "    operand (00000001) height=300 \"x\" {\n      message (aaaaaaa2) 22222222 -> 33333333 \"above\"\n"
+    + "      fragment (fffffff2) opt covers 22222222 33333333 {\n"
+    + "        operand (00000002) \"y\" {\n          message (aaaaaaa3) 22222222 -> 33333333 \"inner\"\n        }\n"
+    + "      }\n    }\n  }\n}";
+
+  /** The bar of S with its call and return, and a fragment whose whole content hangs at that bar. */
+  private static final String BAR_WITH_FRAGMENT = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline S (22222222) at(300)\n  lifeline T (33333333) at(500)\n"
+    + "  lifeline U (44444444) at(700)\n"
+    + "  message (aaaaaaa1) y=50 11111111 -> 22222222 \"order\" arrives(bbbbbbb1)\n"
+    + "  return (aaaaaaa3) y=90 22222222 -> 11111111 \"done\" leaves(bbbbbbb1)\n"
+    + "  fragment (fffffff1) y=200 alt covers 22222222 33333333 {\n"
+    + "    operand (00000001) height=150 \"x\" {\n"
+    + "      message (aaaaaaa2) y=250 22222222 -> 33333333 \"check\" leaves(bbbbbbb1) arrives(bbbbbbb2)\n"
+    + "    }\n  }\n"
+    + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa3 extend=250\n"
+    + "  activation (bbbbbbb2) 33333333 from aaaaaaa2 to aaaaaaa2\n}";
+  /** The same, but a message of other lifelines stands in the fragment, which does not hang at the bar. */
+  private static final String BAR_WITH_PARTLY_HELD_FRAGMENT = BAR_WITH_FRAGMENT
+    .replace("covers 22222222 33333333", "covers 22222222 33333333 44444444")
+    .replace("    }\n  }\n  activation (bbbbbbb1)",
+      "      message (aaaaaaa4) y=300 33333333 -> 44444444 \"side\"\n    }\n  }\n  activation (bbbbbbb1)");
+
+  private RecordingSequenceEditorHost host;
+  private SequenceSettler settler;
+
+  private SequenceDiagramEditing editingOf(String source) throws SequenceDiagramParseException {
+    host = new RecordingSequenceEditorHost(source);
+    settler = new SequenceSettler(diagram -> host.renderer().laidOut(diagram));
+    return new SequenceDiagramEditing(source, host);
+  }
+
+  /** The y of every row by its ID, in the order of the source; null for a row which has none. */
+  private static Map<String, Integer> rowYs(SequenceDiagramModel_V001 model) {
+    Map<String, Integer> ys = new LinkedHashMap<>();
+    for (EventModel_V001 row : model.rows()) {
+      ys.put(((AbstractElementModel_V001) row).id, row.y);
+    }
+    return ys;
+  }
+
+  private Map<String, Integer> settledStart(String source) throws SequenceDiagramParseException {
+    SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse(source);
+    settler.settle(model);
+    return rowYs(model);
+  }
+
+  private static boolean hasYs(Map<String, Integer> ys) {
+    return ys.values().stream().allMatch(y -> y != null);
+  }
+
+  private static Point2D pentagonOf(SequenceDiagramEditing editing, String fragmentId) {
+    FragmentArea area = editing.layout().fragmentAreas.stream().filter(a -> fragmentId.equals(a.fragment.id))
+      .findFirst().orElseThrow();
+    return new Point2D.Double(area.pentagon.getCenterX() + 5, area.pentagon.getCenterY());
+  }
+
+  private static void dragBy(SequenceDiagramEditing editing, Point2D pressed, double distance) {
+    editing.dragTo(new Point2D.Double(pressed.getX(), pressed.getY() + distance));
+  }
+
+  /** Down through the room below and into the follower: at every position the diagram is settled, the content keeps its
+   * distance to the box, the message above stays, and the way back gives the start back. */
+  @Test
+  void downIsSettledAtEveryPosition() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(FLOW);
+    Map<String, Integer> start = settledStart(FLOW);
+    Point2D pressed = pentagonOf(editing, "fffffff1");
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+    int written = 0;
+    for (int distance = STEP; distance <= 360; distance += STEP) {
+      dragBy(editing, pressed, distance);
+      Map<String, Integer> now = rowYs(editing.model());
+      if (!hasYs(now)) {
+        continue;
+      }
+      written++;
+      assertTrue(settler.isSettled(editing.model()), "settled at " + distance);
+      assertEquals(start.get("aaaaaaa1"), now.get("aaaaaaa1"), "message above at " + distance);
+      assertEquals(start.get("aaaaaaa2") - start.get("fffffff1"), now.get("aaaaaaa2") - now.get("fffffff1"),
+        "content distance at " + distance);
+      assertTrue(now.get("aaaaaaa3") >= start.get("aaaaaaa3"), "the follower never moves up at " + distance);
+    }
+    assertTrue(written > 100 / STEP, "the fragment has moved at most positions");
+    dragBy(editing, pressed, 0);
+    assertEquals(rowYs(new SequenceDiagramParser_V001().parse(FLOW)), rowYs(editing.model()), "the way back");
+    editing.cancelDrag();
+  }
+
+  /** Up: the box follows the mouse until the message above, then stops; it never jumps and nothing else moves. */
+  @Test
+  void upStopsAtTheMessageAboveWithoutJumping() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(FLOW);
+    Map<String, Integer> start = settledStart(FLOW);
+    Point2D pressed = pentagonOf(editing, "fffffff1");
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+    int lastBox = start.get("fffffff1");
+    boolean isStopped = false;
+    for (int distance = STEP; distance <= 400; distance += STEP) {
+      dragBy(editing, pressed, -distance);
+      Map<String, Integer> now = rowYs(editing.model());
+      if (!hasYs(now)) {
+        continue;
+      }
+      assertTrue(settler.isSettled(editing.model()), "settled at " + distance);
+      assertTrue(now.get("fffffff1") <= lastBox, "the box never goes down while the mouse goes up, at " + distance);
+      assertTrue(now.get("fffffff1") > now.get("aaaaaaa1"), "the box stays below the message above at " + distance);
+      assertEquals(start.get("aaaaaaa1"), now.get("aaaaaaa1"), "message above at " + distance);
+      assertEquals(start.get("aaaaaaa3"), now.get("aaaaaaa3"), "what follows stays at " + distance);
+      isStopped = isStopped || now.get("fffffff1") == lastBox;
+      lastBox = now.get("fffffff1");
+    }
+    assertTrue(isStopped, "the box has been stopped by the message above");
+    dragBy(editing, pressed, 0);
+    assertEquals(rowYs(new SequenceDiagramParser_V001().parse(FLOW)), rowYs(editing.model()), "the way back");
+    editing.cancelDrag();
+  }
+
+  /** A nested fragment dragged down waits at the bottom of its operand: the outer fragment does not grow and the inner
+   * fragment stays in its operand. */
+  @Test
+  void nestedFragmentWaitsAtTheBottomOfItsOperand() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(NESTED);
+    Map<String, Integer> start = settledStart(NESTED);
+    double outerBottom = editing.layout().fragmentAreas.stream().filter(a -> "fffffff1".equals(a.fragment.id))
+      .findFirst().orElseThrow().box.getMaxY();
+    Point2D pressed = pentagonOf(editing, "fffffff2");
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+    for (int distance = STEP; distance <= 400; distance += STEP) {
+      dragBy(editing, pressed, distance);
+      Map<String, Integer> now = rowYs(editing.model());
+      if (!hasYs(now)) {
+        continue;
+      }
+      FragmentArea outer = editing.layout().fragmentAreas.stream().filter(a -> "fffffff1".equals(a.fragment.id))
+        .findFirst().orElseThrow();
+      assertEquals(outerBottom, outer.box.getMaxY(), 1, "the outer fragment does not grow at " + distance);
+      assertEquals(2, editing.model().fragments().size());
+      assertTrue(outer.operands.get(0).operand.events.stream().anyMatch(event -> "fffffff2".equals(event.id)),
+        "the inner fragment stays in its operand at " + distance);
+      assertTrue(settler.isSettled(editing.model()), "settled at " + distance);
+    }
+    assertTrue(rowYs(editing.model()).get("fffffff2") > start.get("fffffff2"), "the inner fragment has moved down");
+    editing.cancelDrag();
+  }
+
+  private Point2D pressOnBar(SequenceDiagramEditing editing, String barId) {
+    ActivationArea area = editing.layout().activationAreas.stream().filter(a -> barId.equals(a.activation.id))
+      .findFirst().orElseThrow();
+    Point2D pressed = new Point2D.Double(area.bar.getCenterX(), area.bar.getMaxY() - 20);
+    editing.selectAt(pressed);
+    editing.startDrag(pressed, TOLERANCE);
+    return pressed;
+  }
+
+  private static FragmentArea fragmentArea(SequenceDiagramEditing editing) {
+    return editing.layout().fragmentAreas.get(0);
+  }
+
+  /** A bar dragged down whose messages are the whole content of a fragment takes the fragment along as a whole: the box
+   * moves with its top and keeps its height, at every mouse position. */
+  @Test
+  void fragmentWhoseWholeContentMovesKeepsItsHeight() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(BAR_WITH_FRAGMENT);
+    double topBefore = fragmentArea(editing).box.y;
+    double heightBefore = fragmentArea(editing).box.height;
+    Point2D pressed = pressOnBar(editing, "bbbbbbb1");
+    for (int distance = STEP; distance <= 90; distance += STEP) {
+      dragBy(editing, pressed, distance);
+      assertEquals(heightBefore, fragmentArea(editing).box.height, 1, "height at " + distance);
+      assertEquals(topBefore + distance, fragmentArea(editing).box.y, 1, "top at " + distance);
+      assertTrue(settler.isSettled(editing.model()), "settled at " + distance);
+    }
+    editing.cancelDrag();
+  }
+
+  /** If something in the fragment stays, the top stays, and the box does not grow: the message at the bar waits. */
+  @Test
+  void fragmentWithStayingContentKeepsItsTop() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(BAR_WITH_PARTLY_HELD_FRAGMENT);
+    double topBefore = fragmentArea(editing).box.y;
+    double heightBefore = fragmentArea(editing).box.height;
+    Point2D pressed = pressOnBar(editing, "bbbbbbb1");
+    dragBy(editing, pressed, 30);
+    assertEquals(topBefore, fragmentArea(editing).box.y, 1, "the top stays");
+    assertEquals(heightBefore, fragmentArea(editing).box.height, 1, "the box does not grow");
+    editing.cancelDrag();
+  }
+}

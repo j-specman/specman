@@ -14,6 +14,7 @@ import classman.sequencediagram.render.OperandArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 import classman.sequencediagram.render.SequenceSettler;
 
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,24 +48,6 @@ public final class MessageMover {
     this.settler = new SequenceSettler(layouter);
   }
 
-  /** @return true if the message is moved on the geometry: no fragment moves along with it (a fragment which holds
-   * nothing but messages of the group is not built on the geometry yet) */
-  public boolean movesOnGeometry(SequenceDiagramModel_V001 model, MessageModel_V001 message) {
-    return movesOnGeometry(model, Movement.ofMessage(message));
-  }
-
-  /** @return true if the bar is moved on the geometry, see {@link #movesOnGeometry(SequenceDiagramModel_V001,
-   * MessageModel_V001)} */
-  public boolean movesOnGeometry(SequenceDiagramModel_V001 model, ActivationModel_V001 bar) {
-    return movesOnGeometry(model, Movement.ofBar(bar));
-  }
-
-  private boolean movesOnGeometry(SequenceDiagramModel_V001 model, Movement movement) {
-    Set<MessageModel_V001> group = movement.group(model, layouter.apply(model));
-    return movement.isLoneMessage(group)
-      || new CarriedFragments(model, new SourceNesting(model), group).fragments().isEmpty();
-  }
-
   /** Moves the message down by the distance, and lets it tear through the barriers if it is alone, see {@link PushSolver}.
    * @return what was written, to take back with {@link SequenceModelEdits#revert()}; nothing if the distance isn't positive
    * @throws IllegalArgumentException if the diagram can't be laid out; the model is as before then */
@@ -89,6 +72,16 @@ public final class MessageMover {
     return move(model, Movement.ofBar(bar), distance, false, List.of());
   }
 
+  /** Moves the fragment down by the distance with everything inside of it, see {@link #down}. */
+  public SequenceModelEdits fragmentDown(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int distance) {
+    return move(model, Movement.ofFragment(fragment), distance, true, List.of());
+  }
+
+  /** Moves the fragment up by the distance, or as far as it can go, with everything inside of it. */
+  public SequenceModelEdits fragmentUp(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int distance) {
+    return move(model, Movement.ofFragment(fragment), distance, false, List.of());
+  }
+
   private SequenceModelEdits move(SequenceDiagramModel_V001 model, Movement movement, int distance, boolean isDown,
                                   List<Barrier> torn) {
     SequenceModelEdits all = new SequenceModelEdits();
@@ -99,6 +92,7 @@ public final class MessageMover {
       settler.settle(model, all::setY);
       SequenceDiagramLayout baseline = layouter.apply(model);
       Set<MessageModel_V001> group = movement.group(model, baseline);
+      movement = movement.carrying(model, group);
       double reach = isDown ? distance : reachUp(model, baseline, movement, group, distance);
       SequenceModelEdits made = !isDown && distance > reach ? jumped(model, baseline, movement, group, distance) : null;
       if (made == null) {
@@ -131,10 +125,10 @@ public final class MessageMover {
     List<Barrier> tearable = movement.isLoneMessage(group) ? Barriers.above(model, baseline, group) : List.of();
     SequenceModelEdits probe = new SequenceModelEdits();
     try {
-      probe.append(derived(model, baseline, movement.isLoneMessage(group), shifted(baseline, group, -distance),
-        shifted(baseline, group, -distance), Barrier.passedEventsOf(tearable)));
-      double limit = Math.min(UpwardLimit.of(model, baseline, layouter, group, tearable),
-        movement.upwardCap(model, baseline, group));
+      Map<EventModel_V001, Double> wanted = movement.shifted(baseline, group, -distance);
+      probe.append(derived(model, baseline, movement.isLoneMessage(group), wanted, wanted,
+        Barrier.passedEventsOf(tearable)));
+      double limit = movement.upwardLimit(model, baseline, layouter, group, tearable);
       return Math.min(distance, Math.floor(limit));
     }
     catch (IllegalArgumentException headerRow) {
@@ -151,15 +145,15 @@ public final class MessageMover {
    * @return what was written, or null if the group has no room there, or moves alone: it stays where it is held */
   private SequenceModelEdits jumped(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, Movement movement,
                                     Set<MessageModel_V001> group, int distance) {
-    if (movement.isLoneMessage(group)) {
+    if (movement.isLoneMessage(group) || movement.hasFragments()) {
       return null;
     }
     JumpFit fit = new JumpFit(model, group);
     PushRun run = new PushRun(model, baseline);
     try {
-      if (isPlaced(run, baseline, group, true, -distance, -distance, List.of())) {
+      if (isPlaced(run, baseline, movement, group, true, -distance, -distance, List.of())) {
         settle(run, RULES_GROUP_UP);
-        Map<EventModel_V001, Double> wanted = shifted(baseline, group, -distance);
+        Map<EventModel_V001, Double> wanted = movement.shifted(baseline, group, -distance);
         if (fit.isFitAfter(wantedMessages(wanted), layouter.apply(model))) {
           return run.edits;
         }
@@ -187,27 +181,28 @@ public final class MessageMover {
     boolean isLone = movement.isLoneMessage(group);
     boolean isDown = shift > 0;
     double applied = shift;
-    SequenceModelEdits attempt = attempt(model, baseline, group, isLone, applied, shift, torn);
+    SequenceModelEdits attempt = attempt(model, baseline, movement, group, isLone, applied, shift, torn);
     for (int hold = 0; isDown && hold < MAX_HOLDS && !attempt.isForbidden() && applied > 0; hold++) {
-      double held = heldAmount(model, baseline, group);
+      double held = heldAmount(model, baseline, movement, group);
       if (held <= PushRun.ROUNDING) {
         break;
       }
       attempt.revert();
       applied = Math.max(0, applied - Math.ceil(held));
-      attempt = attempt(model, baseline, group, isLone, applied, shift, torn);
+      attempt = attempt(model, baseline, movement, group, isLone, applied, shift, torn);
     }
     return attempt;
   }
 
-  private SequenceModelEdits attempt(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline,
-                                     Set<MessageModel_V001> group, boolean isLone, double applied, double structureShift,
-                                     List<Barrier> torn) {
+  private SequenceModelEdits attempt(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, Movement movement,
+                                     Set<MessageModel_V001> group, boolean isLone, double applied,
+                                     double structureShift, List<Barrier> torn) {
     PushRun run = new PushRun(model, baseline);
-    if (isPlaced(run, baseline, group, isLone, applied, structureShift, torn)) {
-      raiseToLeastPlace(run, group);
+    if (isPlaced(run, baseline, movement, group, isLone, applied, structureShift, torn)) {
+      raiseToLeastPlace(run, movement.carried(group));
+      movement.noteMoved(run, baseline, applied);
       if (!isLone) {
-        new GapOpening(run, layouter, baseline, FollowerEvents.afterGroup(run, group)).open();
+        new GapOpening(run, layouter, baseline, movement.followers(run, group)).open();
       }
       settle(run, rulesFor(isLone, structureShift > 0));
     }
@@ -242,28 +237,21 @@ public final class MessageMover {
   /** Releases the torn ends and puts the group into the structure where the y of its messages says.
    * @return false if no place can take it: the header row of an operand, a fragment which doesn't cover a message, or a
    * border which would split messages which stood in one list */
-  private boolean isPlaced(PushRun run, SequenceDiagramLayout baseline, Set<MessageModel_V001> group, boolean mayReorder,
-                           double applied, double structureShift, List<Barrier> torn) {
+  private boolean isPlaced(PushRun run, SequenceDiagramLayout baseline, Movement movement, Set<MessageModel_V001> group,
+                           boolean mayReorder, double applied, double structureShift, List<Barrier> torn) {
     EndRelease.apply(run, baseline, Barrier.releasedEndsOf(torn));
     SourceNesting before = new SourceNesting(run.model);
+    Set<MessageModel_V001> carried = movement.carried(group);
     Map<MessageModel_V001, List<?>> listsBefore = new IdentityHashMap<>();
-    group.forEach(message -> listsBefore.put(message, before.listOf(message)));
+    carried.forEach(message -> listsBefore.put(message, before.listOf(message)));
     try {
-      run.edits.append(derived(run.model, baseline, mayReorder, shifted(baseline, group, applied),
-        shifted(baseline, group, structureShift), Barrier.passedEventsOf(torn)));
+      run.edits.append(derived(run.model, baseline, mayReorder, movement.shifted(baseline, group, applied),
+        movement.shifted(baseline, group, structureShift), Barrier.passedEventsOf(torn)));
     }
     catch (IllegalArgumentException headerRow) {
       return false;
     }
-    return isCovered(run.model, group) && isTogether(run.model, listsBefore);
-  }
-
-  private static Map<EventModel_V001, Double> shifted(SequenceDiagramLayout baseline, Set<MessageModel_V001> group,
-                                                      double shift) {
-    EventPlaces places = new EventPlaces(baseline);
-    Map<EventModel_V001, Double> wanted = new IdentityHashMap<>();
-    group.forEach(message -> wanted.put(message, places.of(message) + shift));
-    return wanted;
+    return isCovered(run.model, carried) && isTogether(run.model, listsBefore);
   }
 
   /** @param mayReorder false if the messages are moved as a group, which keeps the order on the lifelines
@@ -331,20 +319,22 @@ public final class MessageMover {
 
   /** @return how far an operand which holds a message of the group has grown, or a fragment which holds none has been
    * pushed down, by what is written to the model now: the group has to wait that much higher */
-  private double heldAmount(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline,
+  private double heldAmount(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, Movement movement,
                             Set<MessageModel_V001> group) {
     SequenceDiagramLayout now = layouter.apply(model);
     double held = 0;
     SourceNesting nesting = new SourceNesting(model);
-    for (MessageModel_V001 message : group) {
-      OperandModel_V001 home = nesting.homeOf(message);
+    List<EventModel_V001> placed = new ArrayList<>(movement.carried(group));
+    placed.addAll(movement.fragments());
+    for (EventModel_V001 event : placed) {
+      OperandModel_V001 home = nesting.homeOf(event);
       if (home != null) {
         held = Math.max(held, bottomOf(now, home) - bottomOf(baseline, home));
       }
     }
     for (FragmentArea area : now.fragmentAreas) {
       FragmentArea before = baseline.areaOf(area.fragment);
-      if (before != null && !holdsAny(area.fragment, group)) {
+      if (before != null && !movement.isInside(area.fragment) && !holdsAny(area.fragment, group)) {
         held = Math.max(held, area.box.y - before.box.y);
       }
     }

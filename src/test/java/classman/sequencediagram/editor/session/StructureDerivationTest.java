@@ -224,4 +224,93 @@ class StructureDerivationTest {
 
     assertEquals(List.of("side", "alt", "in1", "in2"), order());
   }
+
+  private static final String FRAGMENT_FLOW = LIFELINES + "message 11111111 -> 22222222 \"one\"\n"
+      + "fragment alt covers 11111111 22222222 { operand { message 11111111 -> 22222222 \"in1\"\n"
+      + "  message 22222222 -> 11111111 \"in2\" } }\n"
+      + "message 22222222 -> 11111111 \"after\"\n";
+
+  /** Puts the fragment at its top plus the shift. */
+  private SequenceModelEdits moveFragment(int index, double shift) {
+    double top = layout.areaOf((FragmentModel_V001) row(index)).box.y;
+    return move(index, top + shift);
+  }
+
+  /** A moved fragment takes its content along with the same distance, and the order does not change. */
+  @Test
+  void fragmentRidesWithItsContent() throws Exception {
+    settled(FRAGMENT_FLOW);
+    double distanceBefore = y(3) - y(2);
+    double topBefore = layout.areaOf((FragmentModel_V001) row(1)).box.y;
+
+    moveFragment(1, 15);
+
+    assertEquals(List.of("one", "alt", "in1", "in2", "after"), order());
+    assertEquals((int) Math.round(topBefore + 15), row(1).y);
+    assertEquals((int) Math.round(y(2) + 15), row(2).y);
+    assertEquals(distanceBefore, row(3).y - row(2).y, 1);
+    settler.settle(model);
+    assertTrue(settler.isSettled(model));
+  }
+
+  /** A fragment never passes a row at its lifelines, not even with the whole box: it keeps its place in the order. */
+  @Test
+  void fragmentKeepsOrderAtItsLifelines() throws Exception {
+    settled(FRAGMENT_FLOW);
+    FragmentModel_V001 alt = (FragmentModel_V001) row(1);
+    double wholeBoxAbove = geometry.rowOf(row(0)).frame.getMinY() - layout.areaOf(alt).box.height - 50;
+
+    moveFragment(1, wholeBoxAbove - layout.areaOf(alt).box.y);
+
+    assertEquals(List.of("one", "alt", "in1", "in2", "after"), order());
+  }
+
+  /** A fragment passes a message beside it only when the whole box has passed it. */
+  @Test
+  void fragmentPassesBesideMessageWithTheWholeBox() throws Exception {
+    settled(SIDE_BEFORE);
+    FragmentModel_V001 alt = (FragmentModel_V001) row(1);
+    double height = layout.areaOf(alt).box.height;
+
+    moveFragment(1, geometry.rowOf(row(0)).frame.getMinY() - height - 1 - layout.areaOf(alt).box.y);
+    assertEquals(List.of("alt", "in1", "in2", "side"), order());
+  }
+
+  /** A fragment which only touches the height of a message beside it stays on its side. */
+  @Test
+  void fragmentStaysBesideMessageWhileTheyOverlap() throws Exception {
+    settled(SIDE_BEFORE);
+    FragmentModel_V001 alt = (FragmentModel_V001) row(1);
+
+    moveFragment(1, y(0) - 5 - layout.areaOf(alt).box.y);
+
+    assertEquals(List.of("side", "alt", "in1", "in2"), order());
+  }
+
+  /** A nested fragment keeps its operand, however far it is moved. */
+  @Test
+  void nestedFragmentStaysInItsOperand() throws Exception {
+    settled(NESTED);
+    FragmentModel_V001 alt = (FragmentModel_V001) row(1);
+
+    move(3, y(5) + 100);
+
+    assertEquals(List.of("two", "opt"), operandTexts(alt, 0));
+    assertEquals(List.of("four"), operandTexts(alt, 1));
+  }
+
+  /** Reverting gives the fragment and its content back. */
+  @Test
+  void movedFragmentIsReverted() throws Exception {
+    settled(FRAGMENT_FLOW);
+    int fragmentY = row(1).y;
+    int contentY = row(2).y;
+
+    SequenceModelEdits edits = moveFragment(1, 15);
+    assertFalse(edits.isEmpty());
+    edits.revert();
+
+    assertEquals(fragmentY, row(1).y);
+    assertEquals(contentY, row(2).y);
+  }
 }

@@ -96,7 +96,7 @@ class SequenceFragmentBesideTest {
   }
 
   /** The fragment is pulled up above the height of a message which has no lifeline in common with it: the message stays
-   * where it is, and comes after the fragment in the source now. */
+   * where it is, and keeps its place in the source, as the whole box has not passed it (beside rule of the geometry). */
   @Test
   void fragmentPassesMessageBesideIt() throws SequenceDiagramParseException {
     SequenceDiagramLayout before = laidOut(BESIDE);
@@ -111,7 +111,8 @@ class SequenceFragmentBesideTest {
       .map(event -> event instanceof MessageModel_V001 message ? message.text : "?").toList();
     assertEquals(List.of("place order", "reserve", "ok"), order);
     SequenceDiagramModel_V001 model = parse(after);
-    assertTrue(model.elements.indexOf(model.fragments().get(0)) < model.elements.indexOf(model.messages().get(2)));
+    assertTrue(model.elements.indexOf(model.fragments().get(0)) > model.elements.indexOf(model.messages().get(2)),
+      "The message stays before the fragment: the whole box has not passed it");
   }
 
   /** The fragment follows the mouse from the first unit up, it does not stick to the height of the message which it is

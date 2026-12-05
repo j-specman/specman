@@ -36,16 +36,15 @@ abstract class PushDrag implements DiagramGesture {
    * at a place where it can, and does not jump back to where the drag began and forth again while the mouse crosses the
    * place. The edits are marked as forbidden then, so the user is told.
    * @param edits what the push to the place has written
-   * @param isOnGeometry false for a drag which is still pushed by the old solver, which has no place to stay at
    * @param repeat pushes to the place again, to the same as what gave the edits
    * @return the edits which stand now */
-  protected final SequenceModelEdits stayAtAllowedPlace(SequenceModelEdits edits, boolean isOnGeometry,
+  protected final SequenceModelEdits stayAtAllowedPlace(SequenceModelEdits edits,
                                                         Supplier<SequenceModelEdits> repeat) {
     if (!edits.isForbidden()) {
       lastAllowedPush = repeat;
       return edits;
     }
-    if (!isOnGeometry || lastAllowedPush == null) {
+    if (lastAllowedPush == null) {
       return edits;
     }
     edits.revert();

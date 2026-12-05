@@ -1,5 +1,6 @@
 package classman.sequencediagram.editor;
 
+import classman.sequencediagram.editor.push.MessageMover;
 import classman.sequencediagram.editor.push.PushSolver;
 import classman.sequencediagram.editor.push.SequenceModelEdits;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
@@ -11,22 +12,24 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 class FragmentDrag extends PushDrag {
   private final SequenceDiagramModel_V001 model;
   private final FragmentModel_V001 fragment;
-  private final PushSolver solver;
+  private final MessageMover mover;
 
   FragmentDrag(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, PushSolver solver, double pressedY) {
     super(model, pressedY);
     this.model = model;
     this.fragment = fragment;
-    this.solver = solver;
+    this.mover = solver.messageMover();
   }
 
   @Override
   protected SequenceModelEdits pushDown(int distance) {
-    return solver.pushFragmentDown(model, fragment, distance);
+    return stayAtAllowedPlace(mover.fragmentDown(model, fragment, distance),
+      () -> mover.fragmentDown(model, fragment, distance));
   }
 
   @Override
   protected SequenceModelEdits pushUp(int distance) {
-    return solver.pushFragmentUp(model, fragment, distance);
+    return stayAtAllowedPlace(mover.fragmentUp(model, fragment, distance),
+      () -> mover.fragmentUp(model, fragment, distance));
   }
 }

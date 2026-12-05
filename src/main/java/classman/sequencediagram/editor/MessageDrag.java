@@ -36,7 +36,6 @@ class MessageDrag extends PushDrag {
   private List<Barrier> tornBelow = List.of();
   private List<Barrier> tornAbove = List.of();
   private List<ReleasedEnd> released = List.of();
-  private Boolean movesOnGeometry;
 
   /** @param newBars gives the helper which prepares the activations to add at the end of the drag */
   MessageDrag(SequenceDiagramModel_V001 model, MessageModel_V001 message, PushSolver solver, double pressedY,
@@ -73,7 +72,7 @@ class MessageDrag extends PushDrag {
       setTorn(isDown, torn);
       return push(isDown, reach, torn);
     };
-    return stayAtAllowedPlace(pushToPlace.get(), movesOnGeometry(), pushToPlace);
+    return stayAtAllowedPlace(pushToPlace.get(), pushToPlace);
   }
 
   private void setTorn(boolean isDown, List<Barrier> torn) {
@@ -86,25 +85,9 @@ class MessageDrag extends PushDrag {
   }
 
   private SequenceModelEdits push(boolean isDown, int reach, List<Barrier> torn) {
-    SequenceModelEdits edits;
-    if (movesOnGeometry()) {
-      edits = isDown ? mover.down(model, message, reach, torn) : mover.up(model, message, reach, torn);
-    }
-    else {
-      edits = isDown ? solver.pushMessageDown(model, message, reach, torn)
-        : solver.pushMessageUp(model, message, reach, torn);
-    }
+    SequenceModelEdits edits = isDown ? mover.down(model, message, reach, torn) : mover.up(model, message, reach, torn);
     released = edits.isEmpty() ? List.of() : Barrier.releasedEndsOf(torn);
     return edits;
-  }
-
-  /** @return true if the message is moved on the geometry, see {@link MessageMover}; asked before the first move, while
-   * the model is as it was at the press */
-  private boolean movesOnGeometry() {
-    if (movesOnGeometry == null) {
-      movesOnGeometry = mover.movesOnGeometry(model, message);
-    }
-    return movesOnGeometry;
   }
 
   /** @return the whole distance which the group is moved: held, it doesn't go beyond the barrier, else it is at least there */

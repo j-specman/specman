@@ -15,7 +15,9 @@ import classman.sequencediagram.render.OperandArea;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -26,6 +28,10 @@ import java.util.Set;
  * A moved row gets its wanted y written. An operand which has lost a row keeps its height as a least height, so that the
  * gesture changes nothing else. The model must be settled before the gesture, see {@link SessionGeometry}.
  *
+ * <p>A moved fragment is put by its top, keeps its list and its operand (it neither enters nor leaves another fragment),
+ * and its content, which must not be among the moved rows, rides along with the same distance, so the structure inside
+ * of it does not change.
+ *
  * <p>A row beside a fragment (it doesn't reach under the box) changes its side of the fragment only when it has passed the
  * whole box: a row which stood before the fragment in the source stays before it until its y is below the box, a row
  * which stood after it stays after it until its y is above the box.
@@ -35,6 +41,8 @@ public final class StructureDerivation {
   private final SessionGeometry geometry;
   private final SourceNesting nesting;
   private final List<EventModel_V001> sourceOrder = new ArrayList<>();
+  private final Map<FragmentModel_V001, Double> structureShift = new IdentityHashMap<>();
+  private final Map<FragmentModel_V001, Double> writtenShift = new IdentityHashMap<>();
   private Map<EventModel_V001, Double> structureY;
   private Set<EventModel_V001> passed = Set.of();
   private boolean isKeepingOrderOnLifelines;
@@ -57,10 +65,9 @@ public final class StructureDerivation {
   }
 
   /** Puts each moved row where its y says.
-   * @param wanted the moved messages and destroys with the y each of them is to stand at
+   * @param wanted the moved messages, destroys and fragments with the y each of them is to stand at
    * @return what was written, which can be taken back; nothing if no row changes its place
-   * @throws IllegalArgumentException if a y is in the header row of an operand, or a moved row is a fragment; nothing is
-   * written then */
+   * @throws IllegalArgumentException if a y is in the header row of an operand; nothing is written then */
   public SequenceModelEdits derive(Map<EventModel_V001, Double> wanted) {
     return derive(wanted, wanted);
   }
@@ -82,6 +89,7 @@ public final class StructureDerivation {
     this.passed = passed;
     SequenceModelEdits edits = new SequenceModelEdits();
     List<EventModel_V001> moved = inOrderOfWantedY(byStructure);
+    rememberShifts(moved, written, byStructure);
     List<OperandModel_V001> operandsBefore = new ArrayList<>();
     List<Object> listsBefore = new ArrayList<>();
     List<Integer> indicesBefore = new ArrayList<>();
@@ -94,8 +102,16 @@ public final class StructureDerivation {
         indicesBefore.add(SourceNesting.indexIn(nesting.listOf(event), event));
         edits.remove(writable(nesting.listOf(event)), event);
       }
-      for (EventModel_V001 event : moved) {
-        insert(event, edits);
+      for (int i = 0; i < moved.size(); i++) {
+        EventModel_V001 event = moved.get(i);
+        if (event instanceof FragmentModel_V001 fragment) {
+          List<?> home = (List<?>) listsBefore.get(i);
+          edits.add(writable(home), placeInList(fragment, home), event);
+          shiftContent(fragment, edits);
+        }
+        else {
+          insert(event, edits);
+        }
         edits.setY(event, (int) Math.round(written.get(event)));
       }
       keepHeightOfOperandsWhichLostRows(moved, operandsBefore, edits);
@@ -127,14 +143,86 @@ public final class StructureDerivation {
 
   private List<EventModel_V001> inOrderOfWantedY(Map<EventModel_V001, Double> wanted) {
     List<EventModel_V001> moved = new ArrayList<>(wanted.keySet());
+    moved.removeAll(ridersOf(moved));
     for (EventModel_V001 event : moved) {
-      if (!(event instanceof MessageModel_V001 || event instanceof DestroyModel_V001)) {
-        throw new IllegalArgumentException("Only messages and destroys can be put by their y");
+      if (!(event instanceof MessageModel_V001 || event instanceof DestroyModel_V001 || event instanceof FragmentModel_V001)) {
+        throw new IllegalArgumentException("Only messages, destroys and fragments can be put by their y");
       }
     }
     moved.sort(Comparator.comparingDouble((EventModel_V001 event) -> wanted.get(event))
       .thenComparingInt(sourceOrder::indexOf));
     return moved;
+  }
+
+  /** @return the events inside of the moved fragments: they ride along with their fragment and have no place of their own */
+  private static Set<EventModel_V001> ridersOf(List<EventModel_V001> moved) {
+    Set<EventModel_V001> riders = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (EventModel_V001 event : moved) {
+      if (event instanceof FragmentModel_V001 fragment) {
+        riders.addAll(contentOf(fragment));
+      }
+    }
+    return riders;
+  }
+
+  private static List<EventModel_V001> contentOf(FragmentModel_V001 fragment) {
+    List<EventModel_V001> content = new ArrayList<>();
+    for (Object element : fragment.contents()) {
+      if (element instanceof EventModel_V001 event) {
+        content.add(event);
+      }
+    }
+    return content;
+  }
+
+  private void rememberShifts(List<EventModel_V001> moved, Map<EventModel_V001, Double> written,
+                              Map<EventModel_V001, Double> byStructure) {
+    for (EventModel_V001 event : moved) {
+      if (event instanceof FragmentModel_V001 fragment) {
+        double top = geometry.areaOf(fragment).box.y;
+        structureShift.put(fragment, byStructure.get(fragment) - top);
+        writtenShift.put(fragment, written.get(fragment) - top);
+      }
+    }
+  }
+
+  /** The content of a moved fragment keeps its distances to the box: every row in it gets the y it had, moved as far as
+   * the fragment. */
+  private void shiftContent(FragmentModel_V001 fragment, SequenceModelEdits edits) {
+    double shift = writtenShift.get(fragment);
+    for (EventModel_V001 event : contentOf(fragment)) {
+      double place = event instanceof FragmentModel_V001 inner ? geometry.areaOf(inner).box.y : geometry.rowOf(event).y;
+      edits.setY(event, (int) Math.round(place + shift));
+    }
+  }
+
+  /** @return where the moved fragment goes in the list which it was in: a fragment keeps the list and the operand it is
+   * in, and takes its place among the rows of that list. A row which is not beside the box keeps its side, so a fragment
+   * never passes what is at its lifelines (the settler pushes what is in the way, the gesture stops what is above). A row
+   * beside the box changes its side only when the whole box has passed it. */
+  private int placeInList(FragmentModel_V001 fragment, List<?> list) {
+    FragmentArea area = geometry.areaOf(fragment);
+    double top = area.box.y + structureShift.get(fragment);
+    double bottom = top + area.box.height;
+    int firstOfTime = list.size();
+    int lastAbove = -1;
+    for (int i = 0; i < list.size(); i++) {
+      if (!(list.get(i) instanceof EventModel_V001 row)) {
+        continue;
+      }
+      firstOfTime = Math.min(firstOfTime, i);
+      boolean wasAbove = sourceOrder.indexOf(row) < sourceOrder.indexOf(fragment);
+      Rectangle2D frame = row instanceof FragmentModel_V001 other ? geometry.areaOf(other).box : geometry.rowOf(row).frame;
+      boolean isAbove;
+      if (structureY.containsKey(row) || !area.isBeside(frame)) {
+        isAbove = wasAbove;
+      }
+      else {
+        isAbove = wasAbove ? bottom >= frame.getMinY() : frame.getMaxY() < top;
+      }
+      lastAbove = isAbove ? i : lastAbove;
+    }
+    return lastAbove >= 0 ? lastAbove + 1 : firstOfTime;
   }
 
   private void insert(EventModel_V001 event, SequenceModelEdits edits) {
@@ -154,6 +242,10 @@ public final class StructureDerivation {
       }
       else if (element instanceof FragmentModel_V001 fragment) {
         firstOfTime = Math.min(firstOfTime, i);
+        if (structureShift.containsKey(fragment)) {
+          lastAbove = sourceOrder.indexOf(fragment) < sourceOrder.indexOf(event) ? i : lastAbove;
+          continue;
+        }
         FragmentArea area = geometry.areaOf(fragment);
         if (!area.isBeside(frame) && area.box.y <= y && y < reachBelow(area, event)) {
           insertInto(operandHolding(area, y).events, event, y, frame, edits);
