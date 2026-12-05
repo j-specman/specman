@@ -8,6 +8,7 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /** How far a group of messages can move up: until the first of them meets what doesn't move with it, which is the row
@@ -23,18 +24,21 @@ final class UpwardLimit {
   static double of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline,
                    Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter, Set<MessageModel_V001> group,
                    List<Barrier> barriers) {
-    return of(model, baseline, layouter, group, group, barriers, true);
+    Set<EventModel_V001> passable = Barrier.passedEventsOf(barriers);
+    return of(model, baseline, layouter, group, group, barriers,
+      scratch -> new ReorderMovedUp(group, event -> Double.NEGATIVE_INFINITY, passable)
+        .reorder(scratch, scratch.baseline));
   }
 
   /** @param loosened the events which are let loose, messages, destroys and fragments
    * @param measured the events whose room above counts: those of the loosened ones which meet what does not move with
    * them. Events which only move along with a fragment keep their distance to it and are not measured.
-   * @param mayReorder true if the messages among the loosened ones may be put before events which they pass
+   * @param reordering puts the loosened events before the events above which they may pass, null for none
    * @return the distance which the measured events can move up; the model is as before the call */
   static double of(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline,
                    Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter,
                    Set<? extends EventModel_V001> loosened, Set<? extends EventModel_V001> measured,
-                   List<Barrier> barriers, boolean mayReorder) {
+                   List<Barrier> barriers, Consumer<PushRun> reordering) {
     PushRun scratch = new PushRun(model, baseline);
     Set<EventModel_V001> passable = Barrier.passedEventsOf(barriers);
     try {
@@ -48,8 +52,8 @@ final class UpwardLimit {
           scratch.edits.setY(fragment, 0);
         }
       }
-      if (mayReorder) {
-        new ReorderMovedUp(loosened, event -> Double.NEGATIVE_INFINITY, passable).reorder(scratch, scratch.baseline);
+      if (reordering != null) {
+        reordering.accept(scratch);
       }
       SequenceDiagramLayout loosenedLayout = layouter.apply(model);
       EventPlaces loosenedPlaces = new EventPlaces(loosenedLayout);

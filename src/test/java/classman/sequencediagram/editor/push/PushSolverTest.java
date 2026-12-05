@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -142,36 +143,39 @@ class PushSolverTest {
     assertEquals(arrowY(model, "aaaaaaa2"), message(model, "aaaaaaa2").y, ONE_UNIT);
   }
 
-  /** A message pulled down towards a fragment which can't take it stops in front of it and pushes it nowhere: the fragment
-   * stays where it was, and the user is told. */
+  /** A message pulled down towards a fragment which it does not reach under stands beside it: the fragment stays where it
+   * was, nothing is forbidden, and the message goes on at its height. */
   @Test
-  void messageInFrontOfUncoveringFragmentDoesNotPushIt() throws Exception {
+  void messageBesideFragmentDoesNotPushIt() throws Exception {
     SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=50 33333333 -> 44444444 \"outside\"\n"
       + "fragment (fffffff1) alt covers 11111111 22222222 {\n"
       + "operand \"x\" {\nmessage (aaaaaaa2) y=200 11111111 -> 22222222 \"one\"\n}\n}");
     double top = layouter.laidOut(model).fragmentAreas.get(0).box.y;
+    double before = arrowY(model, "aaaaaaa1");
 
     SequenceModelEdits edits = solver.pushMessageDown(model, message(model, "aaaaaaa1"), 100);
 
-    assertTrue(edits.isForbidden());
+    assertFalse(edits.isForbidden());
     assertEquals(top, layouter.laidOut(model).fragmentAreas.get(0).box.y, ONE_UNIT);
-    assertTrue(model.elements.contains(message(model, "aaaaaaa1")));
+    assertEquals(before + 100, arrowY(model, "aaaaaaa1"), ONE_UNIT);
   }
 
-  /** A message of lifelines which a fragment doesn't cover is not taken into it: it stays where it was and the push is
-   * marked as forbidden, so the box doesn't grow to the lifeline. */
+  /** A message of lifelines which a fragment doesn't cover, which does not reach under its box either, is not taken into
+   * it when it goes to the height of it: it stands beside it in the top level, and nothing is forbidden. */
   @Test
-  void messageOfUncoveredLifelinesIsNotTakenIn() throws Exception {
+  void messageBesideFragmentIsNotTakenIn() throws Exception {
     SequenceDiagramModel_V001 model = modelOf("fragment (fffffff1) alt covers 11111111 22222222 {\n"
       + "operand \"x\" {\nmessage (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n}\n}\n"
       + "message (aaaaaaa2) y=300 33333333 -> 44444444 \"outside\"");
 
     SequenceModelEdits edits = solver.pushMessageUp(model, message(model, "aaaaaaa2"), 190);
 
-    assertTrue(edits.isForbidden());
+    assertFalse(edits.isForbidden());
     assertTrue(model.elements.contains(message(model, "aaaaaaa2")));
     assertEquals(1, model.fragments().get(0).operands.get(0).events.size());
+    assertEquals(110, arrowY(model, "aaaaaaa2"), ONE_UNIT);
   }
+
 
   /** The events of an operand reorder among themselves as long as the y stays in the operand. */
   @Test

@@ -5,6 +5,7 @@ import classman.common.render.AttachTarget;
 import classman.common.render.Scene;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
+import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -142,6 +143,36 @@ public class SequenceDiagramLayout {
             }
         }
         return null;
+    }
+
+    /** @return the y of the row of the event: the arrow of a message (the one which leaves, for a self message), the middle
+     * of the X of a destroy, the top of the box of a fragment
+     * @throws IllegalArgumentException if the event is no row of this layout */
+    public double rowYOf(EventModel_V001 event) {
+        if (event instanceof FragmentModel_V001 fragment && areaOf(fragment) != null) {
+            return areaOf(fragment).box.y;
+        }
+        if (event instanceof DestroyModel_V001 destroy && areaOf(destroy) != null) {
+            return areaOf(destroy).y;
+        }
+        if (event instanceof MessageModel_V001 message && areaOf(message) != null) {
+            return areaOf(message).arrowY;
+        }
+        throw new IllegalArgumentException("The event is no row of this layout");
+    }
+
+    /** @return what the row of the event takes up: the frame of a message with its text, the square of the X of a destroy,
+     * the box of a fragment
+     * @throws IllegalArgumentException if the event is no row of this layout */
+    public Rectangle2D rowFrameOf(EventModel_V001 event) {
+        rowYOf(event);
+        if (event instanceof FragmentModel_V001 fragment) {
+            return areaOf(fragment).box;
+        }
+        if (event instanceof DestroyModel_V001 destroy) {
+            return areaOf(destroy).frame();
+        }
+        return areaOf((MessageModel_V001) event).frame();
     }
 
     /** @return where the lifeline is, null if it is not a lifeline of this layout */

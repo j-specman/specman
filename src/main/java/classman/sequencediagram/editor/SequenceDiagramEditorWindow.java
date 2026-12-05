@@ -126,7 +126,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
     }
     else if (editing.selectedFragment() != null) {
-      menu = new FragmentContextMenu(editing, editing.selectedFragment(), texts, this::showDiagram);
+      menu = new FragmentContextMenu(editing, editing.selectedFragment(), at, texts, this::showDiagram);
     }
     else {
       LifelineModel_V001 lifeline = editing.selectedLifeline();

@@ -18,6 +18,11 @@ public class FragmentArea {
     /** How far below its arrow the short bar of a message reaches, which nothing else may stand on. */
     public static final double BAR_REACH = SequenceDiagramStyle.MESSAGE_GAP;
 
+    /** How far below its arrow a message holds a fragment which stands after it in the source: its short bar and the gap
+     * which the layout keeps below a row. A message which goes past the top of a fragment by less than this still goes
+     * before it, so that nothing sticks to the height of the other. */
+    public static final double PASSING_MARGIN = BAR_REACH + TOP_GAP;
+
     public final FragmentModel_V001 fragment;
     /** The whole box, which ends where its last operand ends. */
     public final Rectangle2D.Double box;
@@ -37,5 +42,11 @@ public class FragmentArea {
         this.depth = depth;
         this.operands = List.copyOf(operands);
         this.labelTextArea = labelTextArea;
+    }
+
+    /** @return true if what the frame takes up is beside the box, at least a gap away from its sides, so that it may stand
+     * at the height of the box */
+    public boolean isBeside(java.awt.geom.Rectangle2D frame) {
+        return frame.getMaxX() < box.x - TOP_GAP || frame.getMinX() > box.getMaxX() + TOP_GAP;
     }
 }

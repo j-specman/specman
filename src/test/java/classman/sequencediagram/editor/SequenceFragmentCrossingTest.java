@@ -256,18 +256,73 @@ class SequenceFragmentCrossingTest {
     assertEquals(List.of("two", "late"), textsOf(model.operands.get(1).events));
   }
 
-  /** Into a fragment which doesn't cover a lifeline of the message the cursor shows the prohibition, and letting go puts
-   * the message back. */
+  /** A message which does not reach under the box of a fragment goes on beside it at the height of the mouse, also at the
+   * height of the operands: it is not taken in, and nothing is forbidden. */
   @Test
-  void intoAFragmentWhichDoesNotCoverItsLifelines() throws SequenceDiagramParseException {
+  void besideAFragmentWhichDoesNotCoverItsLifelines() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editingOf(FRAGMENT_BETWEEN);
-    String before = editing.source();
     OperandArea second = layoutOf(editing).fragmentAreas.get(0).operands.get(1);
 
     dragTo(editing, "aaaaaaa3", second.box.getMaxY() - 4);
 
-    assertTrue(editing.isDropForbidden());
+    assertFalse(editing.isDropForbidden());
     editing.endDrag();
-    assertEquals(before, editing.source());
+    FragmentModel_V001 fragment = fragmentOf(parsed(editing));
+    assertEquals(List.of("two"), textsOf(fragment.operands.get(1).events));
+    assertEquals(second.box.getMaxY() - 4, message(layoutOf(editing), "aaaaaaa3").arrowY, 1);
+  }
+
+  private static final String LONE_MESSAGE = "sequencediagram {\n" + LIFELINES
+    + "  message (aaaaaaa0) y=100 33333333 -> 44444444 \"before\"\n"
+    + "  fragment (fffffff1) y=300 opt covers 11111111 22222222 {\n"
+    + "    operand (00000001) height=200 {\n      message (aaaaaaa1) y=350 11111111 -> 22222222 \"only\"\n    }\n  }\n"
+    + "  message (aaaaaaa3) y=800 33333333 -> 44444444 \"after\"\n}";
+
+  /** The only message of a fragment is pulled out of it downwards: it does not take the fragment along, the box stays as
+   * it was, and so does what follows. */
+  @Test
+  void loneMessageLeavesDownwards() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(LONE_MESSAGE);
+    FragmentArea before = layoutOf(editing).fragmentAreas.get(0);
+
+    dragTo(editing, "aaaaaaa1", before.box.getMaxY() + 80);
+    editing.endDrag();
+
+    SequenceDiagramModel_V001 model = parsed(editing);
+    assertTrue(fragmentOf(model).operands.get(0).events.isEmpty());
+    SequenceDiagramLayout after = layoutOf(editing);
+    assertEquals(before.box, after.fragmentAreas.get(0).box);
+    assertEquals(800, message(after, "aaaaaaa3").arrowY, 1);
+    assertTrue(message(after, "aaaaaaa1").arrowY > before.box.getMaxY());
+  }
+
+  /** The only message of a fragment is pulled out of it upwards. */
+  @Test
+  void loneMessageLeavesUpwards() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(LONE_MESSAGE);
+    FragmentArea before = layoutOf(editing).fragmentAreas.get(0);
+
+    dragTo(editing, "aaaaaaa1", before.box.y - 60);
+    editing.endDrag();
+
+    SequenceDiagramModel_V001 model = parsed(editing);
+    assertTrue(fragmentOf(model).operands.get(0).events.isEmpty());
+    SequenceDiagramLayout after = layoutOf(editing);
+    assertEquals(before.box.y, after.fragmentAreas.get(0).box.y, 1);
+    assertEquals(before.box.height, after.fragmentAreas.get(0).box.height, 1);
+    assertTrue(message(after, "aaaaaaa1").arrowY < before.box.y);
+  }
+
+  /** The only message, pulled down inside the fragment, stays in it and does not make the box bigger. */
+  @Test
+  void loneMessageStaysWhileTheMouseIsInTheBox() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(LONE_MESSAGE);
+    FragmentArea before = layoutOf(editing).fragmentAreas.get(0);
+
+    dragTo(editing, "aaaaaaa1", before.box.getMaxY() - 30);
+    editing.endDrag();
+
+    assertEquals(List.of("only"), textsOf(fragmentOf(parsed(editing)).operands.get(0).events));
+    assertEquals(before.box.height, layoutOf(editing).fragmentAreas.get(0).box.height, 1);
   }
 }

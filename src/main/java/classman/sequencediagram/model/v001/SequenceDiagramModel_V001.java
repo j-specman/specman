@@ -93,6 +93,20 @@ public class SequenceDiagramModel_V001 {
         return events;
     }
 
+    /** The rows of the diagram in the order of the time: messages (a draft is no row yet), destroys and the tops of
+     * fragments, the top of a fragment before what is inside of it. */
+    public List<EventModel_V001> rows() {
+        List<EventModel_V001> rows = new ArrayList<>();
+        for (AbstractElementModel_V001 element : allElements()) {
+            boolean isRow = element instanceof DestroyModel_V001 || element instanceof FragmentModel_V001
+                || element instanceof MessageModel_V001 message && !message.isDraft;
+            if (isRow) {
+                rows.add((EventModel_V001) element);
+            }
+        }
+        return rows;
+    }
+
     /** The activations in the order of the source. They are no events of the time: they span rows. */
     public List<ActivationModel_V001> activations() {
         return elementsOfType(ActivationModel_V001.class);

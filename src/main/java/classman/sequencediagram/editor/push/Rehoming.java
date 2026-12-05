@@ -34,15 +34,17 @@ final class Rehoming {
 
   /** @param baseline the layout of the model before the push, which tells where the fragments and operands are
    * @param group the messages which move
-   * @param desiredY where each of them is to stand */
+   * @param desiredY where each of them is to stand
+   * @param carriesFragments false for a single message which is pulled by itself: it can leave a fragment even if it is
+   * all that the fragment holds, which then stays behind */
   Rehoming(PushRun run, SequenceDiagramLayout baseline, Set<MessageModel_V001> group,
-           ToDoubleFunction<EventModel_V001> desiredY) {
+           ToDoubleFunction<EventModel_V001> desiredY, boolean carriesFragments) {
     this.run = run;
     this.baseline = baseline;
     this.group = group;
     this.desiredY = desiredY;
     this.nesting = new SourceNesting(run.model);
-    this.carried = new CarriedFragments(run.model, nesting, group);
+    this.carried = new CarriedFragments(run.model, nesting, carriesFragments ? group : Set.of());
     this.wanted = run.baseline.with(group, desiredY);
   }
 
@@ -79,7 +81,8 @@ final class Rehoming {
   private InsertionPlace placeOf(MessageModel_V001 message) {
     InsertionPlace place;
     try {
-      place = InsertionSlot.of(run.model, baseline, wanted, desiredY.applyAsDouble(message), carried.fragments());
+      place = InsertionSlot.of(run.model, baseline, wanted, desiredY.applyAsDouble(message), carried.fragments(),
+        baseline.areaOf(message).frame());
     }
     catch (IllegalArgumentException headerRow) {
       return null;
@@ -123,11 +126,25 @@ final class Rehoming {
     List<OperandModel_V001> before = nesting.operandsOf(message);
     List<?> from = nesting.listOf(message);
     int removedAt = SourceNesting.indexIn(from, message);
+    if (from == place.list) {
+      pinFragmentsBesideWhichItPasses(message, from, removedAt, place.index);
+    }
     run.edits.remove(writable(from), message);
     run.edits.add(writable(place.list), from == place.list && removedAt < place.index ? place.index - 1 : place.index,
       message);
     List<OperandModel_V001> after = nesting.operandsOf(message);
     before.stream().filter(operand -> after.stream().noneMatch(kept -> kept == operand)).forEach(this::keepHeight);
+  }
+
+  /** A fragment which has no y of its own and which the message goes past while it stands beside the box would flow up into
+   * the row which the message leaves: it gets the y of its top, so that it stays where it is. */
+  private void pinFragmentsBesideWhichItPasses(MessageModel_V001 message, List<?> list, int from, int to) {
+    for (int i = Math.min(from + 1, to); i < Math.max(from, to); i++) {
+      if (list.get(i) instanceof FragmentModel_V001 fragment && fragment.y == null
+          && baseline.areaOf(fragment).isBeside(baseline.areaOf(message).frame())) {
+        run.place(fragment, baseline.areaOf(fragment).box.y);
+      }
+    }
   }
 
   /** The operand which lost a message stays as high as it was. */

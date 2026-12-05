@@ -42,6 +42,7 @@ import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
@@ -62,6 +63,7 @@ import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.NoteArea;
+import classman.sequencediagram.render.OperandArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.Color;
@@ -1236,50 +1238,168 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    publish();
  }
 
-// ---- the fragment: operator and texts ----
+ // ---- the fragment: operator and texts ----
 
-/** @return the selected fragment, null if none is selected */
-public FragmentModel_V001 selectedFragment() { return selectedFragment; }
+ /** @return the selected fragment, null if none is selected */
+ public FragmentModel_V001 selectedFragment() { return selectedFragment; }
 
-/** @return the text at the point: the free text of a fragment if the point is on its pentagon, the guard of an operand
- * if it is in the header row of the operand, null if it is on none */
-FragmentTextTarget editableFragmentTextAt(Point2D point) {
-  return FragmentHits.textAt(layout, point);
+ /** @return the text at the point: the free text of a fragment if the point is on its pentagon, the guard of an operand
+  * if it is in the header row of the operand, null if it is on none */
+ FragmentTextTarget editableFragmentTextAt(Point2D point) {
+   return FragmentHits.textAt(layout, point);
+ }
+
+ /** @return the text which the target holds, empty if there is none */
+ String textOf(FragmentTextTarget target) {
+   String text = target.isGuard() ? target.operand.guard : target.fragment.text;
+   return text != null ? text : "";
+ }
+
+ /** Gives the guard of the operand, or the free text of the fragment, the text, as one operation. The empty text removes
+  * it. The guard gets the mark of the change set while changes are tracked, unless its operand or fragment is added or
+  * removed; the free text of a fragment is never marked. Nothing happens if the text is the same. */
+ void setText(FragmentTextTarget target, String newText) {
+   if (newText.equals(textOf(target))) {
+     return;
+   }
+   if (!target.isGuard()) {
+     target.fragment.text = newText.isEmpty() ? null : newText;
+   }
+   else if (host.trackedChangeSet() != null) {
+     guardChanger.setGuard(target.operand, newText, host.trackedChangeSet(), target.fragment.change != null);
+   }
+   else {
+     guardChanger.setGuard(target.operand, newText);
+   }
+   publish();
+ }
+
+ /** Gives the fragment the operator, as one operation. Not marked as a change, which a change set only tracks for what is
+  * added or removed, and the texts. Nothing happens if it has the operator already. */
+ public void setOperator(FragmentModel_V001 fragment, FragmentOperator_V001 operator) {
+   if (fragment.operator == operator) {
+     return;
+   }
+   fragment.operator = operator;
+   publish();
+ }
+
+// ---- the operands of a fragment ----
+
+/** @return the operand of the fragment which the y of the point is in: the one whose box holds it, the last one if the
+ * point is below all of them */
+public OperandModel_V001 operandAt(FragmentModel_V001 fragment, Point2D at) {
+  List<OperandArea> operands = layout.areaOf(fragment).operands;
+  for (OperandArea operand : operands) {
+    if (at.getY() <= operand.box.getMaxY()) {
+      return operand.operand;
+    }
+  }
+  return operands.get(operands.size() - 1).operand;
 }
 
-/** @return the text which the target holds, empty if there is none */
-String textOf(FragmentTextTarget target) {
-  String text = target.isGuard() ? target.operand.guard : target.fragment.text;
-  return text != null ? text : "";
+/** @return whether the operand can be removed: no, with the reason, if a change set has removed it already, or it is the
+ * only one left, which would leave a fragment without one (the user deletes the fragment then) */
+public Can canRemoveOperand(FragmentModel_V001 fragment, OperandModel_V001 operand) {
+  if (operand.isRemoved()) {
+    return Can.not(texts.get("reason.operand.removed"));
+  }
+  long left = fragment.operands.stream().filter(other -> !other.isRemoved()).count();
+  return Can.IF(left > 1, texts.get("reason.operand.only"));
 }
 
-/** Gives the guard of the operand, or the free text of the fragment, the text, as one operation. The empty text removes
- * it. The guard gets the mark of the change set while changes are tracked, unless its operand or fragment is added or
- * removed; the free text of a fragment is never marked. Nothing happens if the text is the same. */
-void setText(FragmentTextTarget target, String newText) {
-  if (newText.equals(textOf(target))) {
+/** Removes the operand with everything inside of it, as one operation, like any deletion: what hangs on the content goes
+ * with it, what is left stays where it is, and while changes are tracked what the change set has added is removed and
+ * the rest is marked as removed. Nothing happens if the user may not. */
+public void removeOperand(FragmentModel_V001 fragment, OperandModel_V001 operand) {
+  if (!canRemoveOperand(fragment, operand).can()) {
     return;
   }
-  if (!target.isGuard()) {
-    target.fragment.text = newText.isEmpty() ? null : newText;
-  }
-  else if (host.trackedChangeSet() != null) {
-    guardChanger.setGuard(target.operand, newText, host.trackedChangeSet(), target.fragment.change != null);
+  ActivationAssignments.complete(layout, this::ensureId);
+  SequenceDiagramLayout before = layout;
+  String changeSet = host.trackedChangeSet();
+  if (changeSet != null) {
+    ensureId(operand);
+    deleter.delete(model, operand, changeSet);
   }
   else {
-    guardChanger.setGuard(target.operand, newText);
+    deleter.delete(model, operand);
+  }
+  EventKeeping.keepInPlace(model, before, diagram -> host.renderer().laidOut(diagram));
+  deselect();
+  publish();
+}
+
+/** Puts a new, empty operand behind the last one of the fragment, as one operation. While changes are tracked it is
+ * marked as added. What follows the fragment stays where it is, but for what the box has grown over. */
+public void addOperand(FragmentModel_V001 fragment) {
+  OperandModel_V001 operand = new OperandModel_V001();
+  operand.id = ids.newIdNotIn(takenIds());
+  String changeSet = host.trackedChangeSet();
+  if (changeSet != null) {
+    operand.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+  }
+  try {
+    pushSolver.appendOperand(model, fragment, operand);
+  }
+  catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
+    return;
   }
   publish();
 }
 
-/** Gives the fragment the operator, as one operation. Not marked as a change, which a change set only tracks for what is
- * added or removed, and the texts. Nothing happens if it has the operator already. */
-public void setOperator(FragmentModel_V001 fragment, FragmentOperator_V001 operator) {
-  if (fragment.operator == operator) {
+/** @param isUp true to ask about moving the operand up, false for down
+ * @return whether the operand can change places with its neighbor: no, with the reason, if it is the first or the last
+ * one, or the diagram would break a rule by it, as when a bar runs from one of the two to the other */
+public Can canMoveOperand(FragmentModel_V001 fragment, OperandModel_V001 operand, boolean isUp) {
+  int index = fragment.operands.indexOf(operand);
+  if (isUp && index == 0) {
+    return Can.not(texts.get("reason.operand.first"));
+  }
+  if (!isUp && index == fragment.operands.size() - 1) {
+    return Can.not(texts.get("reason.operand.last"));
+  }
+  return Can.IF(isSwapFine(fragment, isUp ? index - 1 : index), texts.get("reason.operand.swap"));
+}
+
+/** Lets the operand and its neighbor above or below change places, with everything inside of them, as one operation.
+ * Not marked as a change: only what is added or removed is. Nothing happens if the user may not. */
+public void moveOperand(FragmentModel_V001 fragment, OperandModel_V001 operand, boolean isUp) {
+  if (!canMoveOperand(fragment, operand, isUp).can()) {
     return;
   }
-  fragment.operator = operator;
+  int index = fragment.operands.indexOf(operand);
+  try {
+    pushSolver.swapOperands(model, fragment, isUp ? index - 1 : index);
+  }
+  catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
+    return;
+  }
   publish();
+}
+
+/** @return true if the two operands can change places: the diagram can be laid out after it and breaks no rule which it
+ * didn't break before. The model is as before the call. */
+private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
+  RuleViolations violations = new RuleViolations();
+  Set<String> before = violations.of(model);
+  SequenceModelEdits edits;
+  try {
+    edits = pushSolver.swapOperands(model, fragment, upperIndex);
+  }
+  catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
+    return false;
+  }
+  try {
+    host.renderer().laidOut(model);
+    return before.containsAll(violations.of(model));
+  }
+  catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
+    return false;
+  }
+  finally {
+    edits.revert();
+  }
 }
 
 // ---- adding a note ----

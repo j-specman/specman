@@ -20,8 +20,10 @@ import classman.sequencediagram.model.v001.rules.RuleViolation_V001;
 import classman.sequencediagram.model.v001.rules.SequenceRuleChecker_V001;
 
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -129,6 +131,7 @@ public class SequenceDiagramLayouter {
         Map<LifelineModel_V001, Double> endYs = new LinkedHashMap<>();
         Rectangle2D.Double covered = headsArea(topHeads, lefts);
         double top = headsBottom + FIRST_MESSAGE_GAP;
+        double firstTop = top;
         double fragmentFloor = top;
         double lastArrowY = headsBottom;
         PlacedRows placedRows = new PlacedRows();
@@ -136,9 +139,11 @@ public class SequenceDiagramLayouter {
         double overlayBottom = headsBottom;
         FragmentRows fragmentRows = new FragmentRows(fragmentLayouter, centers);
         boolean followsRow = false;
+        Deque<Double> arrowsBeforeFragments = new ArrayDeque<>();
         for (TimelineStep step : TimelineStep.of(model)) {
             switch (step.kind) {
                 case FRAGMENT_OPEN -> {
+                    arrowsBeforeFragments.push(lastArrowY);
                     top = fragmentRows.open(step.fragment, followsRow ? top + FRAGMENT_TOP_GAP : top);
                     fragmentFloor = top;
                     followsRow = false;
@@ -157,7 +162,8 @@ public class SequenceDiagramLayouter {
                     double fragmentBottom = fragmentRows.closeFragment();
                     lowestY = Math.max(lowestY, fragmentBottom);
                     top = fragmentBottom + MESSAGE_GAP;
-                    fragmentFloor = fragmentBottom + ROW_CLEARANCE;
+                    fragmentFloor = fragmentRows.contentTopOfOpenOperand(firstTop);
+                    lastArrowY = arrowsBeforeFragments.pop();
                     followsRow = true;
                 }
                 default -> {
@@ -192,7 +198,8 @@ public class SequenceDiagramLayouter {
             double toX = message.kind == MessageKind_V001.CREATE ? constructionEndX(message, centers, heads, model)
                 : endX(message, message.toId, centers);
             boolean isOverlay = isOverlay(message);
-            double rowTop = rowTopOf(message, isOverlay, fromX, toX, top, fragmentFloor, lastArrowY, placedRows);
+            double rowTop = rowTopOf(message, isOverlay, fromX, toX, top, fragmentFloor, lastArrowY, placedRows,
+                fragmentRows);
             MessageLayout layout = messageLayouter.layout(message, fromX, toX, rowTop);
             double messageBottom = layout.arrivalY();
             double messageTop = rowTop;
@@ -298,9 +305,12 @@ public class SequenceDiagramLayouter {
 
     /** @return where the text of the message starts. A draft stands exactly at its y. A message which the user has put at
      * a y stands there, or as high as its text stays clear of the rows it could touch and of the fragments, and not above
-     * the row before it. Any other message flows: below the one before it by the usual distance. */
+     * the row before it; the fragments which are closed stand in its way only where it reaches under their boxes, so a
+     * message beside a fragment may stand at the height of it. Any other message flows: below the one before it by the
+     * usual distance. */
     private double rowTopOf(MessageModel_V001 message, boolean isOverlay, double fromX, double toX, double top,
-                            double fragmentFloor, double lastArrowY, PlacedRows placedRows) {
+                            double fragmentFloor, double lastArrowY, PlacedRows placedRows,
+                            FragmentRows fragmentRows) {
         if (isOverlay) {
             return messageLayouter.rowTopAt(message);
         }
@@ -309,8 +319,9 @@ public class SequenceDiagramLayouter {
         }
         Rectangle2D.Double reach = messageLayouter.layout(message, fromX, toX, top).bounds;
         double textToArrow = messageLayouter.textToArrow(message);
+        double floor = Math.max(fragmentFloor, fragmentRows.floorBelowClosedOverlapping(reach.x, reach.getMaxX()));
         double highest = Math.max(placedRows.highestArrow(reach.x, reach.getMaxX(), textToArrow,
-            lastArrowY), fragmentFloor + textToArrow);
+            lastArrowY), floor + textToArrow);
         return Math.max(message.y, highest) - textToArrow;
     }
 

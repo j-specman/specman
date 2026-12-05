@@ -14,6 +14,7 @@ import java.util.Map;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.FRAGMENT_INSET;
 import static classman.sequencediagram.render.SequenceDiagramStyle.OPERAND_BOTTOM_GAP;
+import static classman.sequencediagram.render.SequenceDiagramStyle.ROW_CLEARANCE;
 
 /**
  * The rows of the fragments while the layout walks the time line. It is told where a fragment and its operands open and
@@ -82,6 +83,28 @@ final class FragmentRows {
         covered = BoxGeometry.union(covered, box);
         contain(box);
         return bottom;
+    }
+
+    /** @return the y where the content of the operand which is open now starts, the given one if no fragment is open: the
+     * floor of what stands in it */
+    double contentTopOfOpenOperand(double outsideOfFragments) {
+        if (open.isEmpty() || open.peek().operandTops.isEmpty()) {
+            return outsideOfFragments;
+        }
+        OpenFragment frame = open.peek();
+        return frame.operandTops.get(frame.operandTops.size() - 1) + layouter.headerRowHeight();
+    }
+
+    /** @return the y below which a message must stand which reaches from the left to the right x: a little below the bottom
+     * of the lowest closed fragment whose box it reaches under, negative infinity if it reaches under none */
+    double floorBelowClosedOverlapping(double left, double right) {
+        double floor = Double.NEGATIVE_INFINITY;
+        for (FragmentArea area : areas) {
+            if (area != null && area.box.getMaxX() >= left && area.box.x <= right) {
+                floor = Math.max(floor, area.box.getMaxY() + ROW_CLEARANCE);
+            }
+        }
+        return floor;
     }
 
     /** @return the areas of the closed fragments, an outer one before the ones inside of it */

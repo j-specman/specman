@@ -1,18 +1,26 @@
 package classman.sequencediagram.editor;
 
+import classman.common.editor.Can;
 import classman.common.editor.EditorTexts;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 
 import javax.swing.JMenu;
+import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JRadioButtonMenuItem;
+import java.awt.geom.Point2D;
 
-/** The menu of a fragment: the submenu with all operators, of which the one of the fragment is marked. */
+/** The menu of a fragment: the submenu with all operators, of which the one of the fragment is marked, and the entries to
+ * add an operand, and to remove or move the one which the menu was asked at. An entry which doesn't fit right now is there
+ * but can't be chosen, and its tooltip says why. */
 class FragmentContextMenu extends JPopupMenu {
 
-  /** @param showDiagram shows the diagram as the editing has it now */
-  FragmentContextMenu(SequenceDiagramEditing editing, FragmentModel_V001 fragment, EditorTexts texts,
+  /** @param at the point where the menu was asked for: the operand which it is in is the one which the entries for
+   * removing and moving an operand are about
+   * @param showDiagram shows the diagram as the editing has it now */
+  FragmentContextMenu(SequenceDiagramEditing editing, FragmentModel_V001 fragment, Point2D at, EditorTexts texts,
                       Runnable showDiagram) {
     JMenu operators = new JMenu(texts.get("menu.fragment.operator"));
     for (FragmentOperator_V001 operator : FragmentOperator_V001.values()) {
@@ -24,5 +32,24 @@ class FragmentContextMenu extends JPopupMenu {
       operators.add(item);
     }
     add(operators);
+    addSeparator();
+    OperandModel_V001 operand = editing.operandAt(fragment, at);
+    add(entry(texts.get("menu.fragment.operand.add"), Can.YES, () -> editing.addOperand(fragment), showDiagram));
+    add(entry(texts.get("menu.fragment.operand.remove"), editing.canRemoveOperand(fragment, operand),
+      () -> editing.removeOperand(fragment, operand), showDiagram));
+    add(entry(texts.get("menu.fragment.operand.up"), editing.canMoveOperand(fragment, operand, true),
+      () -> editing.moveOperand(fragment, operand, true), showDiagram));
+    add(entry(texts.get("menu.fragment.operand.down"), editing.canMoveOperand(fragment, operand, false),
+      () -> editing.moveOperand(fragment, operand, false), showDiagram));
+  }
+
+  private static JMenuItem entry(String label, Can can, Runnable action, Runnable showDiagram) {
+    JMenuItem item = new JMenuItem(label);
+    can.applyTo(item);
+    item.addActionListener(e -> {
+      action.run();
+      showDiagram.run();
+    });
+    return item;
   }
 }

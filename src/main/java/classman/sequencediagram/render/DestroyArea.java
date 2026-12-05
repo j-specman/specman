@@ -4,6 +4,7 @@ import classman.common.render.SceneLine;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.END_CROSS_HALF;
@@ -23,6 +24,11 @@ public class DestroyArea {
         this.x = x;
         this.y = y;
         this.cross = List.copyOf(cross);
+    }
+
+    /** @return the square which the X takes up */
+    public Rectangle2D frame() {
+        return new Rectangle2D.Double(x - END_CROSS_HALF, y - END_CROSS_HALF, 2 * END_CROSS_HALF, 2 * END_CROSS_HALF);
     }
 
     /** @return true if the point is at most the tolerance away from the middle of the X */

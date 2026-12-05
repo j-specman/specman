@@ -317,8 +317,9 @@ public final class PushSolver {
     }
     FragmentGroup group = FragmentGroup.of(model, baseline, fragment);
     Set<EventModel_V001> loosened = group.measured();
+    FragmentPassing passing = new FragmentPassing(model, baseline, fragment);
     double reach = Math.min(distance, Math.floor(UpwardLimit.of(model, baseline, layouter, loosened, group.measured(),
-      List.of(), false)));
+      List.of(), scratch -> passing.pass(scratch, Double.NEGATIVE_INFINITY))));
     if (reach <= 0) {
       return run.edits;
     }
@@ -329,6 +330,7 @@ public final class PushSolver {
       for (EventModel_V001 event : group.flowing()) {
         run.follow(event, FragmentGroup.placeOf(event, baseline, run.baseline) - reach);
       }
+      passing.pass(run, baseline.areaOf(fragment).box.y - reach);
       settle(run, List.of(new HoldEventsInPlace()));
     }
     catch (RuntimeException problem) {
@@ -360,15 +362,7 @@ public final class PushSolver {
       double bottom = Math.max(wantedBottom, leastBottom);
       boolean isLeast = bottom <= leastBottom + PushRun.SAME_Y;
       run.edits.setOperandHeight(last, isLeast ? null : (Integer) (int) Math.ceil(bottom - operandTop));
-      run.follow(fragment, area.box.y);
-      Set<EventModel_V001> contents = Collections.newSetFromMap(new IdentityHashMap<>());
-      fragment.contents().forEach(element -> {
-        if (element instanceof EventModel_V001 event) {
-          contents.add(event);
-        }
-      });
-      new GapOpening(run, layouter, baseline, FollowerEvents.afterFragment(model, fragment, contents::contains)).open();
-      settle(run, List.of(new CoverMessages()));
+      makeRoomBelow(run, baseline, fragment);
     }
     catch (RuntimeException problem) {
       run.edits.revert();
@@ -377,7 +371,73 @@ public final class PushSolver {
     return run.edits;
   }
 
-  private List<MessageModel_V001> messagesAt(SequenceDiagramLayout baseline, ActivationModel_V001 bar) {
+/** Puts a new operand behind the last one of the fragment, as high as its least height. What follows the fragment stays,
+ * but for what the box has grown over, see {@link #resizeFragmentBottom}.
+ * @return what was written, to take back with {@link SequenceModelEdits#revert()}
+ * @throws IllegalArgumentException as for {@link #pushBarDown} */
+public SequenceModelEdits appendOperand(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
+                                        OperandModel_V001 operand) {
+  SequenceDiagramLayout baseline = layouter.apply(model);
+  PushRun run = new PushRun(model, baseline);
+  try {
+    run.edits.add(fragment.operands, fragment.operands.size(), operand);
+    makeRoomBelow(run, baseline, fragment);
+  }
+  catch (RuntimeException problem) {
+    run.edits.revert();
+    throw problem;
+  }
+  return run.edits;
+}
+
+/** Lets the operand at the index and the one below it change places, with everything inside of them: what has a y of
+ * its own moves by the height of the other operand, the rest flows along. The box keeps its height.
+ * @return what was written, to take back with {@link SequenceModelEdits#revert()}; the caller looks whether the
+ * diagram is all right: bars which run from one operand to the other can run backwards then
+ * @throws IllegalArgumentException as for {@link #pushBarDown} */
+public SequenceModelEdits swapOperands(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int upperIndex) {
+  SequenceDiagramLayout baseline = layouter.apply(model);
+  PushRun run = new PushRun(model, baseline);
+  try {
+    FragmentArea area = baseline.areaOf(fragment);
+    OperandModel_V001 upper = fragment.operands.get(upperIndex);
+    OperandModel_V001 lower = fragment.operands.get(upperIndex + 1);
+    double upperHeight = area.operands.get(upperIndex).box.height;
+    double lowerHeight = area.operands.get(upperIndex + 1).box.height;
+    run.edits.swap(fragment.operands, upperIndex, upperIndex + 1);
+    moveContents(run, baseline, upper, lowerHeight);
+    moveContents(run, baseline, lower, -upperHeight);
+  }
+  catch (RuntimeException problem) {
+    run.edits.revert();
+    throw problem;
+  }
+  return run.edits;
+}
+
+/** Moves what stands in the operand and has a y of its own by the distance; the rest flows along with the operand. */
+private void moveContents(PushRun run, SequenceDiagramLayout baseline, OperandModel_V001 operand, double distance) {
+  for (Object element : operand.contents()) {
+    if (element instanceof EventModel_V001 event && event.y != null) {
+      run.place(event, FragmentGroup.placeOf(event, baseline, run.baseline) + distance);
+    }
+  }
+}
+
+/** Lets what follows the fragment, which stays where it is, make room for the box which has grown. */
+private void makeRoomBelow(PushRun run, SequenceDiagramLayout baseline, FragmentModel_V001 fragment) {
+  run.follow(fragment, baseline.areaOf(fragment).box.y);
+  Set<EventModel_V001> contents = Collections.newSetFromMap(new IdentityHashMap<>());
+  fragment.contents().forEach(element -> {
+    if (element instanceof EventModel_V001 event) {
+      contents.add(event);
+    }
+  });
+  new GapOpening(run, layouter, baseline, FollowerEvents.afterFragment(run.model, fragment, contents::contains)).open();
+  settle(run, List.of(new CoverMessages()));
+}
+
+private List<MessageModel_V001> messagesAt(SequenceDiagramLayout baseline, ActivationModel_V001 bar) {
     ActivationArea area = baseline.areaOf(bar);
     if (area == null) {
       throw new IllegalArgumentException("The diagram has no such activation");
@@ -399,12 +459,12 @@ public final class PushSolver {
       for (MessageModel_V001 message : group) {
         run.place(message, run.baseline.of(message) + distance);
       }
-      DisplacementGuard displacementGuard = new DisplacementGuard(model, group);
-      boolean isForbidden = new Rehoming(run, baseline, group, run::desiredY).apply();
+      boolean isAlone = isMessage && group.size() == 1;
+      DisplacementGuard displacementGuard = new DisplacementGuard(model, group, !isAlone);
+      boolean isForbidden = new Rehoming(run, baseline, group, run::desiredY, !isAlone).apply();
       new ReorderMovedDown(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
       displacementGuard.hold(run, layouter, baseline);
       new GapOpening(run, layouter, baseline, FollowerEvents.afterGroup(run, group)).open();
-      boolean isAlone = isMessage && group.size() == 1;
       settle(run, isAlone ? List.of(new KeepBarBottoms(), new CoverMessages()) : List.of(new CoverMessages()));
       if (isForbidden) {
         run.edits.markForbidden();
@@ -441,7 +501,7 @@ public final class PushSolver {
     boolean isForbidden;
     double limit;
     try {
-      isForbidden = new Rehoming(probe, baseline, group, event -> probe.baseline.of(event) - distance).apply();
+      isForbidden = new Rehoming(probe, baseline, group, event -> probe.baseline.of(event) - distance, !isAlone).apply();
       limit = Math.min(UpwardLimit.of(model, baseline, layouter, group, tearable),
         isAlone ? NO_CAP.applyAsDouble(baseline) : cap.applyAsDouble(baseline));
     }
@@ -459,7 +519,7 @@ public final class PushSolver {
       for (MessageModel_V001 message : group) {
         run.place(message, run.baseline.of(message) - reach);
       }
-      isForbidden |= new Rehoming(run, baseline, group, run::desiredY).apply();
+      isForbidden |= new Rehoming(run, baseline, group, run::desiredY, !isAlone).apply();
       EndRelease.apply(run, baseline, Barrier.releasedEndsOf(torn));
       new ReorderMovedUp(group, run::desiredY, Barrier.passedEventsOf(torn)).reorder(run, run.baseline);
       settle(run, isAlone ? List.of(new HoldEventsInPlace(), new KeepBarBottoms()) : List.of(new HoldEventsInPlace()));
