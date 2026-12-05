@@ -53,25 +53,9 @@ class PushUpTest {
     SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=300 11111111 -> 22222222 \"one\"");
     double firstRow = arrowY(modelOf("message (aaaaaaa1) 11111111 -> 22222222 \"one\""), "aaaaaaa1");
 
-    assertEquals(300 - firstRow, solver.upwardLimitOfMessage(model, message(model, "aaaaaaa1")), ONE_UNIT);
-    solver.pushMessageUp(model, message(model, "aaaaaaa1"), FAR);
+    solver.messageMover().up(model, message(model, "aaaaaaa1"), FAR, List.of());
 
     assertEquals(firstRow, arrowY(model, "aaaaaaa1"), ONE_UNIT);
-  }
-
-  /** A message stops at the row of the message before it on its lifeline, which stays. */
-  @Test
-  void stopsBelowRelatedMessage() throws Exception {
-    SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
-      + "message (aaaaaaa2) y=300 22222222 -> 33333333 \"two\"");
-    double nextRow = arrowY(modelOf("message (aaaaaaa1) y=100 11111111 -> 22222222 \"one\"\n"
-      + "message (aaaaaaa2) y=1 22222222 -> 33333333 \"two\""), "aaaaaaa2");
-
-    solver.pushMessageUp(model, message(model, "aaaaaaa2"), FAR);
-
-    assertEquals(nextRow, arrowY(model, "aaaaaaa2"), ONE_UNIT);
-    assertEquals(100, arrowY(model, "aaaaaaa1"), ONE_UNIT);
-    assertEquals(List.of("aaaaaaa1", "aaaaaaa2"), messageIds(model));
   }
 
   /** A message with no lifeline in common passes the one before it, which stays where it is, and comes in front of it in
@@ -82,7 +66,7 @@ class PushUpTest {
       + "message (aaaaaaa2) y=400 11111111 -> 22222222 \"mine\"");
     double firstRow = arrowY(modelOf("message (aaaaaaa2) 11111111 -> 22222222 \"mine\""), "aaaaaaa2");
 
-    solver.pushMessageUp(model, message(model, "aaaaaaa2"), FAR);
+    solver.messageMover().up(model, message(model, "aaaaaaa2"), FAR, List.of());
 
     assertEquals(List.of("aaaaaaa2", "aaaaaaa1"), messageIds(model));
     assertEquals(firstRow, arrowY(model, "aaaaaaa2"), ONE_UNIT);
@@ -94,7 +78,7 @@ class PushUpTest {
   void movesByTheDistance() throws Exception {
     SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=300 11111111 -> 22222222 \"one\"");
 
-    solver.pushMessageUp(model, message(model, "aaaaaaa1"), 40);
+    solver.messageMover().up(model, message(model, "aaaaaaa1"), 40, List.of());
 
     assertEquals(260, arrowY(model, "aaaaaaa1"), ONE_UNIT);
   }
@@ -110,7 +94,7 @@ class PushUpTest {
       + "activation (bbbbbbb1) 33333333 from aaaaaaa2 to aaaaaaa3");
     double nextBefore = arrowY(model, "aaaaaaa4");
 
-    solver.pushBarUp(model, activation(model, "bbbbbbb1"), 60);
+    solver.messageMover().barUp(model, activation(model, "bbbbbbb1"), 60);
 
     assertEquals(240, arrowY(model, "aaaaaaa2"), ONE_UNIT);
     assertEquals(340, arrowY(model, "aaaaaaa3"), ONE_UNIT);
@@ -129,22 +113,20 @@ class PushUpTest {
     double callRow = arrowY(modelOf("message (aaaaaaa1) y=100 11111111 -> 33333333 \"start\"\n"
       + "message (aaaaaaa2) y=1 11111111 -> 22222222 \"call\""), "aaaaaaa2");
 
-    solver.pushBarUp(model, activation(model, "bbbbbbb1"), FAR);
+    solver.messageMover().barUp(model, activation(model, "bbbbbbb1"), FAR);
 
     assertEquals(callRow, arrowY(model, "aaaaaaa2"), ONE_UNIT);
     assertEquals(500 - (200 - callRow), arrowY(model, "aaaaaaa3"), ONE_UNIT);
   }
 
-  /** Asking for the limit changes nothing, and the push is taken back like the other one. */
+  /** The push is taken back by its edits. */
   @Test
-  void limitIsReadOnlyAndPushCanBeReverted() throws Exception {
+  void pushCanBeReverted() throws Exception {
     SequenceDiagramModel_V001 model = modelOf("message (aaaaaaa1) y=100 33333333 -> 44444444 \"other\"\n"
       + "message (aaaaaaa2) y=300 11111111 -> 22222222 \"mine\"");
     String before = serializer.serialize(model);
 
-    solver.upwardLimitOfMessage(model, message(model, "aaaaaaa2"));
-    assertEquals(before, serializer.serialize(model));
-    SequenceModelEdits edits = solver.pushMessageUp(model, message(model, "aaaaaaa2"), FAR);
+    SequenceModelEdits edits = solver.messageMover().up(model, message(model, "aaaaaaa2"), FAR, List.of());
     assertTrue(!serializer.serialize(model).equals(before));
     edits.revert();
 

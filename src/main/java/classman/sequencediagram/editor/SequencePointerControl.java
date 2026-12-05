@@ -80,7 +80,7 @@ class SequencePointerControl implements PointerListener {
       return Cursor.getPredefinedCursor(Cursor.E_RESIZE_CURSOR);
     }
     ResizeSide side = editing.resizeSideAt(at, tolerance);
-    if (side == null && editing.isOnBottomOfFragment(at, tolerance)) {
+    if (side == null && editing.isOnDividerOfFragment(at, tolerance)) {
       return Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR);
     }
     if (side == null && editing.isOnPentagonOfSelectedFragment(at)) {

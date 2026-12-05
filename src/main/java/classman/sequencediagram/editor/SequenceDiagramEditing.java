@@ -491,15 +491,15 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedFragment != null) {
      ResizeEdge<FragmentArea> edge = fragmentEdgeAt(at, tolerance);
+     OperandDivider divider = dividerOfSelectedFragment(at, tolerance);
      if (edge != null && edge.item.fragment == selectedFragment) {
        drag = new FragmentEdgeDrag(model, layout, selectedFragment, edge.side, at.getX());
      }
      else if (isOnPentagonOfSelectedFragment(at)) {
        drag = new FragmentDrag(model, selectedFragment, pushSolver, at.getY());
      }
-     else if (isOnBottomOfSelectedFragment(at, tolerance)) {
-       drag = new FragmentBottomDrag(model, selectedFragment, pushSolver,
-         layout.areaOf(selectedFragment).box.getMaxY(), at.getY());
+     else if (divider != null) {
+       drag = new OperandDividerDrag(model, divider, pushSolver, at.getY());
      }
      else {
        drag = null;
@@ -619,16 +619,16 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return edge != null ? edge.side : null;
  }
 
- /** @return true if the point is on the bottom edge of the selected fragment, where dragging makes the box higher or
-  * lower */
- boolean isOnBottomOfSelectedFragment(Point2D point, double tolerance) {
-   FragmentArea hit = FragmentHits.bottomAt(layout, point, tolerance);
-   return hit != null && hit.fragment == selectedFragment;
+ /** @return the line below an operand of the selected fragment which the point is on, where dragging makes the operand
+  * higher or lower: a line between two operands or the bottom edge of the box; null if the point is on none */
+ OperandDivider dividerOfSelectedFragment(Point2D point, double tolerance) {
+   OperandDivider hit = FragmentHits.dividerAt(layout, point, tolerance);
+   return hit != null && hit.fragment.fragment == selectedFragment ? hit : null;
  }
 
- /** @return true if the point is on the bottom edge of a fragment, whatever is selected */
- boolean isOnBottomOfFragment(Point2D point, double tolerance) {
-   return FragmentHits.bottomAt(layout, point, tolerance) != null;
+ /** @return true if the point is on a line below an operand of a fragment, whatever is selected */
+ boolean isOnDividerOfFragment(Point2D point, double tolerance) {
+   return FragmentHits.dividerAt(layout, point, tolerance) != null;
  }
 
  /** @return true if the point is on the pentagon of the selected fragment, which is grabbed to move the fragment up or

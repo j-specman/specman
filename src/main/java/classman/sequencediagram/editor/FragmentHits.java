@@ -15,23 +15,42 @@ final class FragmentHits {
   private FragmentHits() {
   }
 
-  /** @return the innermost fragment whose border is at most the tolerance away from the point, or whose pentagon the
-   * point is on, null if there is none */
+  /** @return the innermost fragment whose border is at most the tolerance away from the point, or whose pentagon or a
+   * line between two operands the point is on, null if there is none */
   static FragmentArea selectableAt(SequenceDiagramLayout layout, Point2D point, double tolerance) {
     return layout.fragmentAreas.stream()
-      .filter(area -> isOnBorder(area.box, point, tolerance) || inflated(area.pentagon, tolerance).contains(point))
+      .filter(area -> isOnBorder(area.box, point, tolerance) || inflated(area.pentagon, tolerance).contains(point)
+        || isOnDivider(area, point, tolerance))
       .max(Comparator.comparingInt(area -> area.depth))
       .orElse(null);
   }
 
-  /** @return the innermost fragment whose bottom edge is at most the tolerance away from the point, between its sides,
-   * where dragging changes the height of the box; null if there is none */
-  static FragmentArea bottomAt(SequenceDiagramLayout layout, Point2D point, double tolerance) {
+  private static boolean isOnDivider(FragmentArea area, Point2D point, double tolerance) {
+    return point.getX() >= area.box.x + tolerance && point.getX() <= area.box.getMaxX() - tolerance
+      && dividerOf(area, point, tolerance) != null;
+  }
+
+  /** @return the line below an operand of the innermost fragment which is at most the tolerance away from the point,
+   * between the sides of the box, where dragging changes the height of the operand: the lines between the operands and
+   * the bottom edge of the box; null if there is none */
+  static OperandDivider dividerAt(SequenceDiagramLayout layout, Point2D point, double tolerance) {
     return layout.fragmentAreas.stream()
-      .filter(area -> Math.abs(point.getY() - area.box.getMaxY()) <= tolerance
-        && point.getX() >= area.box.x + tolerance && point.getX() <= area.box.getMaxX() - tolerance)
-      .max(Comparator.comparingInt(area -> area.depth))
+      .filter(area -> point.getX() >= area.box.x + tolerance && point.getX() <= area.box.getMaxX() - tolerance)
+      .sorted(Comparator.comparingInt((FragmentArea area) -> area.depth).reversed())
+      .map(area -> dividerOf(area, point, tolerance))
+      .filter(divider -> divider != null)
+      .findFirst()
       .orElse(null);
+  }
+
+  private static OperandDivider dividerOf(FragmentArea area, Point2D point, double tolerance) {
+    for (int i = 0; i < area.operands.size(); i++) {
+      OperandDivider divider = new OperandDivider(area, i);
+      if (Math.abs(point.getY() - divider.y()) <= tolerance) {
+        return divider;
+      }
+    }
+    return null;
   }
 
   /** @return the text which is at the point: the free text of the fragment if the point is on its pentagon, the guard of

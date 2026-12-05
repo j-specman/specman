@@ -79,16 +79,19 @@ public final class MessageMover {
     return move(model, Movement.ofFragment(fragment), distance, true, List.of());
   }
 
-  /** Puts the bottom of the fragment at the y, or as high as its content allows (rule 22 of the editor specification, in
-   * its simple form): the last operand takes the difference, which is written as its height (a least height), or not at
-   * all when the content decides. What is inside stays where it is. What follows stays too, but for what the box has grown
-   * over, which the settler moves down together by as much as it has to. Like every move the diagram is settled first,
-   * so every row has a y.
+  /** Puts the bottom of the operand at the y, or as high as its content allows (rule 22 of the editor specification, in
+   * its simple form, and the line between two operands): the operand takes the difference, which is written as its height
+   * (a least height), or not at all when the content decides. What is inside the operand stays where it is. The operands
+   * below, with everything inside of them, move by the difference, so the line between the operands is the only thing
+   * which is dragged; the box of the fragment gets higher or lower with it. What follows the fragment stays, but for what
+   * the box has grown over, which the settler moves down together by as much as it has to. Like every move the diagram is
+   * settled first, so every row has a y.
+   * @param operandIndex the operand whose bottom is dragged, the last one for the bottom of the fragment
    * @return what was written, to take back with {@link SequenceModelEdits#revert()}; nothing if the bottom stays
    * @throws IllegalArgumentException if the diagram can't be laid out; the model is as before then */
-  public SequenceModelEdits fragmentBottom(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
-                                           int wantedBottom) {
-    return afterSettling(model, run -> bottomMoved(run, fragment, wantedBottom));
+  public SequenceModelEdits operandBottom(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int operandIndex,
+                                          int wantedBottom) {
+    return afterSettling(model, run -> bottomMoved(run, fragment, operandIndex, wantedBottom));
   }
 
   /** Puts the operand behind the last one of the fragment, as high as its least height. What follows the fragment stays,
@@ -159,24 +162,32 @@ public final class MessageMover {
     return all;
   }
 
-  private void bottomMoved(PushRun run, FragmentModel_V001 fragment, int wantedBottom) {
-    FragmentArea area = layouter.apply(run.model).areaOf(fragment);
-    if (Math.abs(wantedBottom - area.box.getMaxY()) < PushRun.ROUNDING) {
+  private void bottomMoved(PushRun run, FragmentModel_V001 fragment, int operandIndex, int wantedBottom) {
+    OperandArea area = layouter.apply(run.model).areaOf(fragment).operands.get(operandIndex);
+    double bottomBefore = area.box.getMaxY();
+    if (Math.abs(wantedBottom - bottomBefore) < PushRun.ROUNDING) {
       return;
     }
-    OperandModel_V001 last = fragment.operands.get(fragment.operands.size() - 1);
-    double operandTop = area.operands.get(area.operands.size() - 1).box.y;
-    Integer heightBefore = last.height;
-    run.edits.setOperandHeight(last, null);
-    double leastBottom = layouter.apply(run.model).areaOf(fragment).box.getMaxY();
+    OperandModel_V001 operand = fragment.operands.get(operandIndex);
+    Integer heightBefore = operand.height;
+    run.edits.setOperandHeight(operand, null);
+    double leastBottom = operandBottomOf(run.model, fragment, operandIndex);
     double bottom = Math.max(wantedBottom, leastBottom);
-    Integer height = bottom <= leastBottom + PushRun.SAME_Y ? null : (Integer) (int) Math.ceil(bottom - operandTop);
-    run.edits.setOperandHeight(last, height);
+    Integer height = bottom <= leastBottom + PushRun.SAME_Y ? null : (Integer) (int) Math.ceil(bottom - area.box.y);
+    run.edits.setOperandHeight(operand, height);
     if (Objects.equals(heightBefore, height)) {
       run.edits.revert();
       return;
     }
+    int shift = (int) Math.round(operandBottomOf(run.model, fragment, operandIndex) - bottomBefore);
+    for (OperandModel_V001 below : fragment.operands.subList(operandIndex + 1, fragment.operands.size())) {
+      shiftRowsOf(run, below, shift);
+    }
     settle(run, List.of(new CoverMessages()));
+  }
+
+  private double operandBottomOf(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int operandIndex) {
+    return layouter.apply(model).areaOf(fragment).operands.get(operandIndex).box.getMaxY();
   }
 
   /** Moves the fragment up by the distance, or as far as it can go, with everything inside of it. */
