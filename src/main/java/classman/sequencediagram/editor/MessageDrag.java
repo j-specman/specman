@@ -36,11 +36,7 @@ class MessageDrag extends PushDrag {
   private List<Barrier> tornBelow = List.of();
   private List<Barrier> tornAbove = List.of();
   private List<ReleasedEnd> released = List.of();
-  private Boolean isAlone;
-  private boolean hasAllowedPlace;
-  private boolean isAllowedPlaceBelow;
-  private int allowedReach;
-  private List<Barrier> allowedTorn = List.of();
+  private Boolean movesOnGeometry;
 
   /** @param newBars gives the helper which prepares the activations to add at the end of the drag */
   MessageDrag(SequenceDiagramModel_V001 model, MessageModel_V001 message, PushSolver solver, double pressedY,
@@ -59,8 +55,7 @@ class MessageDrag extends PushDrag {
       barriersBelow = solver.barriersBelow(model, message);
     }
     Pull pull = Pull.of(distance, barriersBelow, tornBelow);
-    tornBelow = pull.torn;
-    return stayAtAllowedPlace(push(true, reachOf(pull), pull.torn), true, reachOf(pull), pull.torn);
+    return pushHeld(true, reachOf(pull), pull.torn);
   }
 
   @Override
@@ -69,13 +64,30 @@ class MessageDrag extends PushDrag {
       barriersAbove = solver.barriersAbove(model, message);
     }
     Pull pull = Pull.of(distance, barriersAbove, tornAbove);
-    tornAbove = pull.torn;
-    return stayAtAllowedPlace(push(false, reachOf(pull), pull.torn), false, reachOf(pull), pull.torn);
+    return pushHeld(false, reachOf(pull), pull.torn);
+  }
+
+  /** @param torn the barriers the mouse position has torn through */
+  private SequenceModelEdits pushHeld(boolean isDown, int reach, List<Barrier> torn) {
+    Supplier<SequenceModelEdits> pushToPlace = () -> {
+      setTorn(isDown, torn);
+      return push(isDown, reach, torn);
+    };
+    return stayAtAllowedPlace(pushToPlace.get(), movesOnGeometry(), pushToPlace);
+  }
+
+  private void setTorn(boolean isDown, List<Barrier> torn) {
+    if (isDown) {
+      tornBelow = torn;
+    }
+    else {
+      tornAbove = torn;
+    }
   }
 
   private SequenceModelEdits push(boolean isDown, int reach, List<Barrier> torn) {
     SequenceModelEdits edits;
-    if (isAlone()) {
+    if (movesOnGeometry()) {
       edits = isDown ? mover.down(model, message, reach, torn) : mover.up(model, message, reach, torn);
     }
     else {
@@ -86,43 +98,13 @@ class MessageDrag extends PushDrag {
     return edits;
   }
 
-  /** A message which is moved on the geometry and which the mouse takes to a place where it can't be dropped (the header
-   * row of an operand, a fragment which doesn't cover it) stays where it was last put at a place where it can, and does
-   * not jump back to where the drag began and forth again while the mouse crosses the place. The edits are marked as
-   * forbidden then, so the user is told.
-   * @param edits what the push to the place has written
-   * @return the edits which stand now */
-  private SequenceModelEdits stayAtAllowedPlace(SequenceModelEdits edits, boolean isDown, int reach,
-                                                List<Barrier> torn) {
-    if (!edits.isForbidden()) {
-      hasAllowedPlace = true;
-      isAllowedPlaceBelow = isDown;
-      allowedReach = reach;
-      allowedTorn = torn;
-      return edits;
+  /** @return true if the message is moved on the geometry, see {@link MessageMover}; asked before the first move, while
+   * the model is as it was at the press */
+  private boolean movesOnGeometry() {
+    if (movesOnGeometry == null) {
+      movesOnGeometry = mover.movesOnGeometry(model, message);
     }
-    if (!isAlone() || !hasAllowedPlace) {
-      return edits;
-    }
-    edits.revert();
-    if (isAllowedPlaceBelow) {
-      tornBelow = allowedTorn;
-    }
-    else {
-      tornAbove = allowedTorn;
-    }
-    SequenceModelEdits held = push(isAllowedPlaceBelow, allowedReach, allowedTorn);
-    held.markForbidden();
-    return held;
-  }
-
-  /** @return true if the message moves alone: it is moved on the geometry, see {@link MessageMover}; asked before the
-   * first move, while the model is as it was at the press */
-  private boolean isAlone() {
-    if (isAlone == null) {
-      isAlone = mover.isAlone(model, message);
-    }
-    return isAlone;
+    return movesOnGeometry;
   }
 
   /** @return the whole distance which the group is moved: held, it doesn't go beyond the barrier, else it is at least there */

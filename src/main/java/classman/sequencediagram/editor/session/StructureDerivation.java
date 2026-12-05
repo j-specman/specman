@@ -1,5 +1,6 @@
 package classman.sequencediagram.editor.session;
 
+import classman.sequencediagram.editor.push.EventLifelines;
 import classman.sequencediagram.editor.push.SequenceModelEdits;
 import classman.sequencediagram.editor.push.SourceNesting;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
@@ -36,6 +37,7 @@ public final class StructureDerivation {
   private final List<EventModel_V001> sourceOrder = new ArrayList<>();
   private Map<EventModel_V001, Double> structureY;
   private Set<EventModel_V001> passed = Set.of();
+  private boolean isKeepingOrderOnLifelines;
 
   /** @param geometry the picture of the model as it was before the gesture */
   public StructureDerivation(SequenceDiagramModel_V001 model, SessionGeometry geometry) {
@@ -43,6 +45,15 @@ public final class StructureDerivation {
     this.geometry = geometry;
     this.nesting = new SourceNesting(model);
     geometry.rows().forEach(row -> sourceOrder.add(row.event));
+  }
+
+  /** A moved row then never passes a row which touches one of its lifelines, whatever its y: the order on a lifeline is
+   * what happens there, and a group of rows which is moved as a whole (a bar with its messages) is not meant to change
+   * it. What stands in the way is pushed down by the settler instead.
+   * @return this */
+  public StructureDerivation keepingOrderOnLifelines() {
+    isKeepingOrderOnLifelines = true;
+    return this;
   }
 
   /** Puts each moved row where its y says.
@@ -158,8 +169,11 @@ public final class StructureDerivation {
    * at the same height the moved row keeps its side, so that the order never changes without a reason, unless the moved
    * row has torn through that row */
   private boolean isAbove(EventModel_V001 row, EventModel_V001 moved, double y) {
-    double rowY = yOf(row);
     boolean wasAbove = sourceOrder.indexOf(row) < sourceOrder.indexOf(moved);
+    if (isKeepingOrderOnLifelines && EventLifelines.share(row, moved)) {
+      return wasAbove;
+    }
+    double rowY = yOf(row);
     return rowY < y || rowY == y && wasAbove != passed.contains(row);
   }
 

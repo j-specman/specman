@@ -6,6 +6,7 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Point2D;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /** The dragging of something up or down which the push solver moves, with what has to move with it. Every mouse position
  * starts from the diagram as it was when the mouse went down, so the user can always get back. A position which can't
@@ -16,6 +17,7 @@ abstract class PushDrag implements DiagramGesture {
   private final RuleViolations ruleViolations = new RuleViolations();
   private Set<String> violationsBefore;
   private SequenceModelEdits edits;
+  private Supplier<SequenceModelEdits> lastAllowedPush;
 
   /** @param pressedY where the mouse went down, the distance moved is the distance of the mouse from there */
   PushDrag(SequenceDiagramModel_V001 model, double pressedY) {
@@ -28,6 +30,29 @@ abstract class PushDrag implements DiagramGesture {
 
   /** @return what was written by moving the dragged thing up by the distance */
   protected abstract SequenceModelEdits pushUp(int distance);
+
+  /** A drag which moves on the geometry and which the mouse takes to a place where it can't be dropped (the header row of
+   * an operand, a fragment which doesn't cover a message, a border which splits the group) stays where it was last put
+   * at a place where it can, and does not jump back to where the drag began and forth again while the mouse crosses the
+   * place. The edits are marked as forbidden then, so the user is told.
+   * @param edits what the push to the place has written
+   * @param isOnGeometry false for a drag which is still pushed by the old solver, which has no place to stay at
+   * @param repeat pushes to the place again, to the same as what gave the edits
+   * @return the edits which stand now */
+  protected final SequenceModelEdits stayAtAllowedPlace(SequenceModelEdits edits, boolean isOnGeometry,
+                                                        Supplier<SequenceModelEdits> repeat) {
+    if (!edits.isForbidden()) {
+      lastAllowedPush = repeat;
+      return edits;
+    }
+    if (!isOnGeometry || lastAllowedPush == null) {
+      return edits;
+    }
+    edits.revert();
+    SequenceModelEdits held = lastAllowedPush.get();
+    held.markForbidden();
+    return held;
+  }
 
   /** Takes what is needed from the diagram as it was at the press, at the first move, so that a click costs nothing. */
   private void prepare() {

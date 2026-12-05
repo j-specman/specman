@@ -8,12 +8,12 @@ import java.util.HashSet;
 import java.util.Set;
 
 /** Which lifelines an event touches, which says whether two events have an order which must be kept. */
-final class EventLifelines {
+public final class EventLifelines {
   private EventLifelines() {
   }
 
   /** @return true if both events touch one lifeline: their order is the order of what happens there */
-  static boolean share(EventModel_V001 first, EventModel_V001 second) {
+  public static boolean share(EventModel_V001 first, EventModel_V001 second) {
     Set<String> common = of(first);
     common.retainAll(of(second));
     return !common.isEmpty();
