@@ -46,7 +46,7 @@ class TextEditor {
     Rectangle2D boxArea = kind.wrapped ? editing.boxOf(text) : null;
     boolean singleLine = kind.compartment() != null || kind == TextKind.TAGGED_VALUE;
     return new InlineTextSpec(editing.textOf(text), text.area, boxArea,
-      TextFont.of(text.element.style.font, text.element.style.fontSize), kind.bold, kind.centered, kind.wrapped,
+      TextFont.of(text.element.style.font, text.element.style.fontSize), kind.bold, kind.centered, false, kind.wrapped,
       text.placeholder, singleLine, kind.minFieldWidth, kind.prefix, kind.suffix, editing.trackedFieldColor());
   }
 

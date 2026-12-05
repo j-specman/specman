@@ -216,13 +216,27 @@ final class MessageLayouter {
         return texts(lines, middle.x, TextAnchor.MIDDLE, middle.y - lines.size() * measurer.lineHeight() / 2);
     }
 
+    /** The lines stand one below the other from top. A text of one line stands where the anchor says. A text of several
+     * lines is flush left: the block stands with its middle at x if the anchor is the middle, and each line starts at the
+     * left side of the block. */
     private List<SceneText> texts(List<String> lines, double x, TextAnchor anchor, double top) {
+        boolean isBlock = anchor == TextAnchor.MIDDLE && lines.size() > 1;
+        double left = isBlock ? x - widestOf(lines) / 2 : x;
+        TextAnchor lineAnchor = isBlock ? TextAnchor.START : anchor;
         List<SceneText> texts = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
             double baseline = top + i * measurer.lineHeight() + measurer.ascent();
-            texts.add(new SceneText(x, baseline, lines.get(i), false, anchor,
+            texts.add(new SceneText(left, baseline, lines.get(i), false, lineAnchor,
                 measurer.width(lines.get(i), false), null, font));
         }
         return texts;
+    }
+
+    private double widestOf(List<String> lines) {
+        double widest = 0;
+        for (String line : lines) {
+            widest = Math.max(widest, measurer.width(line, false));
+        }
+        return widest;
     }
 }

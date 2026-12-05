@@ -9,6 +9,7 @@ import classman.common.render.ScenePolyline;
 import classman.common.render.ScenePolygon;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
+import classman.common.render.TextAnchor;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
@@ -236,6 +237,33 @@ class SequenceDiagramLayouterTest {
   private static SceneText textOf(Scene scene, String text) {
     return scene.elements.stream().filter(SceneText.class::isInstance).map(SceneText.class::cast)
         .filter(candidate -> candidate.text.equals(text)).findFirst().orElseThrow();
+  }
+
+  /** A text of several lines is flush left: the lines start at the same x, and the block stands with its middle where the
+   * single line would be centered. A text of one line stays centered. */
+  @Test
+  void textOfSeveralLinesIsFlushLeft() throws Exception {
+    Scene scene = layout(TWO_LIFELINES + "message 11111111 -> 22222222 \"short\\na much longer line\"");
+    SceneText first = textOf(scene, "short");
+    SceneText second = textOf(scene, "a much longer line");
+    SceneText single = textOf(layout(TWO_LIFELINES + "message 11111111 -> 22222222 \"go\""), "go");
+
+    assertEquals(TextAnchor.START, first.anchor);
+    assertEquals(TextAnchor.START, second.anchor);
+    assertEquals(first.x, second.x, 0.001);
+    assertEquals(40 + 140 / 2.0, second.x + second.width / 2, 0.001);
+    assertEquals(TextAnchor.MIDDLE, single.anchor);
+  }
+
+  /** The block of a text with a place of its own is flush left around that place too. */
+  @Test
+  void movedTextOfSeveralLinesIsFlushLeft() throws Exception {
+    Scene scene = layout(TWO_LIFELINES + "message 11111111 -> 22222222 \"short\\na much longer line\" at(25%, 20)");
+    SceneText first = textOf(scene, "short");
+    SceneText second = textOf(scene, "a much longer line");
+
+    assertEquals(first.x, second.x, 0.001);
+    assertEquals(40 + 0.25 * 140, second.x + second.width / 2, 0.001);
   }
 
   /** A text with a place stands at that percent of the arrow, the distance from it to the left, seen from the start of

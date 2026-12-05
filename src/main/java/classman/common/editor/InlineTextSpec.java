@@ -18,6 +18,8 @@ public final class InlineTextSpec {
   public final boolean bold;
   /** True if the text is centered, false if it starts at the left. */
   public final boolean centered;
+  /** True if a centered text which has several lines is flush left instead: the block stays where it was centered. */
+  public final boolean flushLeftWhenSeveralLines;
   /** True if the text is wrapped at the width of its box, false if the box grows with the text. */
   public final boolean wrapped;
   /** True if there is no text yet, and the diagram shows a dashed rectangle in its place. */
@@ -33,7 +35,7 @@ public final class InlineTextSpec {
   public final Color trackedColor;
 
   public InlineTextSpec(String content, Rectangle2D textArea, Rectangle2D boxArea, TextFont font, boolean bold,
-                        boolean centered, boolean wrapped, boolean placeholder, boolean singleLine, int minFieldWidth,
+                        boolean centered, boolean flushLeftWhenSeveralLines, boolean wrapped, boolean placeholder, boolean singleLine, int minFieldWidth,
                         String prefix, String suffix, Color trackedColor) {
     this.content = content;
     this.textArea = textArea;
@@ -41,6 +43,7 @@ public final class InlineTextSpec {
     this.font = font;
     this.bold = bold;
     this.centered = centered;
+    this.flushLeftWhenSeveralLines = flushLeftWhenSeveralLines;
     this.wrapped = wrapped;
     this.placeholder = placeholder;
     this.singleLine = singleLine;

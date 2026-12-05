@@ -81,7 +81,7 @@ public final class InlineTextField {
   }
 
   private JTextComponent newField(Runnable onReturn, Runnable onFocusLost, Runnable onEscape) {
-    JTextComponent component = spec.wrapped ? wrappingArea(spec.content) : textPane(spec.content, spec.centered);
+    JTextComponent component = spec.wrapped ? wrappingArea(spec.content) : textPane(spec.content, alignmentOf(spec.content));
     float size = (float) (spec.font.size * canvas.zoom());
     component.setFont(spec.bold ? DiagramFonts.bold(spec.font.family, size) : DiagramFonts.plain(spec.font.family, size));
     component.setBorder(border(BORDER_COLOR));
@@ -101,6 +101,9 @@ public final class InlineTextField {
       ((AbstractDocument) component.getDocument()).setDocumentFilter(new SingleLineFilter());
     }
     else {
+      if (spec.flushLeftWhenSeveralLines && component instanceof JTextPane) {
+        ((AbstractDocument) component.getDocument()).setDocumentFilter(new AfterChangeFilter(this::alignToText));
+      }
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
         KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK), JComponent.WHEN_FOCUSED);
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
@@ -135,14 +138,33 @@ public final class InlineTextField {
   }
 
   /** A text which makes its box wider is typed into a text pane, because that can center the text like the diagram. */
-  private static JTextPane textPane(String content, boolean centered) {
+  private static JTextPane textPane(String content, int paragraphAlignment) {
     JTextPane pane = new JTextPane();
     pane.setText(content);
     StyledDocument document = pane.getStyledDocument();
     SimpleAttributeSet alignment = new SimpleAttributeSet();
-    StyleConstants.setAlignment(alignment, centered ? StyleConstants.ALIGN_CENTER : StyleConstants.ALIGN_LEFT);
-    document.setParagraphAttributes(0, document.getLength(), alignment, false);
+    StyleConstants.setAlignment(alignment, paragraphAlignment);
+    document.setParagraphAttributes(0, document.getLength() + 1, alignment, false);
     return pane;
+  }
+
+  /** @return how the text is aligned in the field: a centered text is centered, unless it has several lines and is to
+   * be flush left then, as the diagram draws it */
+  private int alignmentOf(String text) {
+    boolean isFlushLeft = !spec.centered || spec.flushLeftWhenSeveralLines && text.indexOf('\n') >= 0;
+    return isFlushLeft ? StyleConstants.ALIGN_LEFT : StyleConstants.ALIGN_CENTER;
+  }
+
+  /** Aligns the text as the diagram will draw it, which can change with every line break which is typed or deleted. It
+   * runs right after the change, before the caret is placed again, so that the caret of a new line stands at the left
+   * at once. */
+  private void alignToText() {
+    if (removed || !spec.flushLeftWhenSeveralLines || !(field instanceof JTextPane pane)) {
+      return;
+    }
+    SimpleAttributeSet alignment = new SimpleAttributeSet();
+    StyleConstants.setAlignment(alignment, alignmentOf(pane.getText()));
+    pane.getStyledDocument().setParagraphAttributes(0, pane.getDocument().getLength() + 1, alignment, false);
   }
 
   /** The field is as large as its text needs, at least wide enough to type. A text which is wrapped in its box has

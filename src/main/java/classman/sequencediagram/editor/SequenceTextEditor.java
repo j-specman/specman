@@ -67,7 +67,7 @@ void startFragmentText(FragmentTextTarget target) {
   String prefix = target.isGuard() ? "[" : "";
   String suffix = target.isGuard() ? "]" : "";
   InlineTextSpec spec = new InlineTextSpec(editing.textOf(target), target.area, null, TextFont.DEFAULT, false, false,
-    false, false, true, MIN_FRAGMENT_FIELD_WIDTH, prefix, suffix, editing.trackedFieldColor());
+    false, false, false, true, MIN_FRAGMENT_FIELD_WIDTH, prefix, suffix, editing.trackedFieldColor());
   open(spec, text -> true, text -> editing.setText(target, text), () -> { });
 }
 
@@ -92,7 +92,7 @@ void startFragmentText(FragmentTextTarget target) {
   }
 
   private InlineTextSpec noteSpec(NoteArea note) {
-    return new InlineTextSpec(note.note.text, note.textArea, note.frame, TextFont.DEFAULT, false, false, true, false,
+    return new InlineTextSpec(note.note.text, note.textArea, note.frame, TextFont.DEFAULT, false, false, false, true, false,
       false, MIN_NOTE_FIELD_WIDTH, "", "", editing.trackedFieldColor());
   }
 
@@ -138,7 +138,7 @@ void startFragmentText(FragmentTextTarget target) {
   /** The texts of a sequence diagram are centered, in one line or in several, and drawn in the font of the diagram. */
   private InlineTextSpec spec(String content, Rectangle2D textArea, int minFieldWidth, boolean singleLine,
                               String prefix, String suffix) {
-    return new InlineTextSpec(content, textArea, null, TextFont.DEFAULT, false, true, false, false, singleLine,
+    return new InlineTextSpec(content, textArea, null, TextFont.DEFAULT, false, true, true, false, false, singleLine,
       minFieldWidth, prefix, suffix, editing.trackedFieldColor());
   }
 
