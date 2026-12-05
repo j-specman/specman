@@ -1,18 +1,13 @@
 package classman.sequencediagram.editor.push;
 
 import classman.sequencediagram.model.v001.ActivationModel_V001;
-import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
-import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.ActivationArea;
-import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
-import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -278,169 +273,6 @@ public final class PushSolver {
     }
     return run.edits;
   }
-
-  /** Moves the fragment down by the distance with everything inside of it (rule 21 of the editor specification): the
-   * messages inside and the ones at the bars they start move with it, so those bars reach out of the fragment as far as
-   * before and the ones which reach in from above get longer; what follows moves down together by as much as it has to to
-   * make room, as for a message which is moved down ({@link GapOpening}). No event changes its place in the order.
-   * @return what was written, nothing if the distance isn't positive
-   * @throws IllegalArgumentException as for {@link #pushBarDown} */
-  public SequenceModelEdits pushFragmentDown(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int distance) {
-    SequenceDiagramLayout baseline = layouter.apply(model);
-    PushRun run = new PushRun(model, baseline);
-    if (distance <= 0) {
-      return run.edits;
-    }
-    try {
-      FragmentGroup group = FragmentGroup.of(model, baseline, fragment);
-      for (EventModel_V001 event : group.placed()) {
-        run.place(event, FragmentGroup.placeOf(event, baseline, run.baseline) + distance);
-      }
-      for (EventModel_V001 event : group.flowing()) {
-        run.follow(event, FragmentGroup.placeOf(event, baseline, run.baseline) + distance);
-      }
-      new GapOpening(run, layouter, baseline, FollowerEvents.afterFragment(model, fragment, group::moves)).open();
-      settle(run, List.of(new CoverMessages()));
-    }
-    catch (RuntimeException problem) {
-      run.edits.revert();
-      throw problem;
-    }
-    return run.edits;
-  }
-
-  /** Moves the fragment up by the distance, or as far as it can go: it stops at the first thing above it, an event before
-   * it or the header row of the operand which holds it. Everything inside moves with it, and nothing else does: what
-   * follows stays where it is, the bars which reach out below are shorter by what the fragment has moved.
-   * @return what was written, nothing if the fragment can't move up
-   * @throws IllegalArgumentException as for {@link #pushBarDown} */
-  public SequenceModelEdits pushFragmentUp(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int distance) {
-    SequenceDiagramLayout baseline = layouter.apply(model);
-    PushRun run = new PushRun(model, baseline);
-    if (distance <= 0) {
-      return run.edits;
-    }
-    FragmentGroup group = FragmentGroup.of(model, baseline, fragment);
-    Set<EventModel_V001> loosened = group.measured();
-    FragmentPassing passing = new FragmentPassing(model, baseline, fragment);
-    double reach = Math.min(distance, Math.floor(UpwardLimit.of(model, baseline, layouter, loosened, group.measured(),
-      List.of(), scratch -> passing.pass(scratch, Double.NEGATIVE_INFINITY))));
-    if (reach <= 0) {
-      return run.edits;
-    }
-    try {
-      for (EventModel_V001 event : group.placed()) {
-        run.place(event, FragmentGroup.placeOf(event, baseline, run.baseline) - reach);
-      }
-      for (EventModel_V001 event : group.flowing()) {
-        run.follow(event, FragmentGroup.placeOf(event, baseline, run.baseline) - reach);
-      }
-      passing.pass(run, baseline.areaOf(fragment).box.y - reach);
-      settle(run, List.of(new HoldEventsInPlace()));
-    }
-    catch (RuntimeException problem) {
-      run.edits.revert();
-      throw problem;
-    }
-    return run.edits;
-  }
-
-  /** Puts the bottom of the fragment at the y, or as high as its content allows (rule 22 of the editor specification, in
-   * its simple form): the last operand takes the difference, which is written as its height, or not at all when the
-   * content decides. What is inside stays where it is. What follows stays too, but for what the box has grown over, which
-   * moves down together by as much as it has to ({@link GapOpening}); no event changes its place.
-   * @return what was written, to take back with {@link SequenceModelEdits#revert()}
-   * @throws IllegalArgumentException as for {@link #pushBarDown} */
-  public SequenceModelEdits resizeFragmentBottom(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
-                                                 int wantedBottom) {
-    SequenceDiagramLayout baseline = layouter.apply(model);
-    PushRun run = new PushRun(model, baseline);
-    try {
-      FragmentArea area = baseline.areaOf(fragment);
-      if (Math.abs(wantedBottom - area.box.getMaxY()) < PushRun.ROUNDING) {
-        return run.edits;
-      }
-      OperandModel_V001 last = fragment.operands.get(fragment.operands.size() - 1);
-      double operandTop = area.operands.get(area.operands.size() - 1).box.y;
-      run.edits.setOperandHeight(last, null);
-      double leastBottom = layouter.apply(model).areaOf(fragment).box.getMaxY();
-      double bottom = Math.max(wantedBottom, leastBottom);
-      boolean isLeast = bottom <= leastBottom + PushRun.SAME_Y;
-      run.edits.setOperandHeight(last, isLeast ? null : (Integer) (int) Math.ceil(bottom - operandTop));
-      makeRoomBelow(run, baseline, fragment);
-    }
-    catch (RuntimeException problem) {
-      run.edits.revert();
-      throw problem;
-    }
-    return run.edits;
-  }
-
-/** Puts a new operand behind the last one of the fragment, as high as its least height. What follows the fragment stays,
- * but for what the box has grown over, see {@link #resizeFragmentBottom}.
- * @return what was written, to take back with {@link SequenceModelEdits#revert()}
- * @throws IllegalArgumentException as for {@link #pushBarDown} */
-public SequenceModelEdits appendOperand(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
-                                        OperandModel_V001 operand) {
-  SequenceDiagramLayout baseline = layouter.apply(model);
-  PushRun run = new PushRun(model, baseline);
-  try {
-    run.edits.add(fragment.operands, fragment.operands.size(), operand);
-    makeRoomBelow(run, baseline, fragment);
-  }
-  catch (RuntimeException problem) {
-    run.edits.revert();
-    throw problem;
-  }
-  return run.edits;
-}
-
-/** Lets the operand at the index and the one below it change places, with everything inside of them: what has a y of
- * its own moves by the height of the other operand, the rest flows along. The box keeps its height.
- * @return what was written, to take back with {@link SequenceModelEdits#revert()}; the caller looks whether the
- * diagram is all right: bars which run from one operand to the other can run backwards then
- * @throws IllegalArgumentException as for {@link #pushBarDown} */
-public SequenceModelEdits swapOperands(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int upperIndex) {
-  SequenceDiagramLayout baseline = layouter.apply(model);
-  PushRun run = new PushRun(model, baseline);
-  try {
-    FragmentArea area = baseline.areaOf(fragment);
-    OperandModel_V001 upper = fragment.operands.get(upperIndex);
-    OperandModel_V001 lower = fragment.operands.get(upperIndex + 1);
-    double upperHeight = area.operands.get(upperIndex).box.height;
-    double lowerHeight = area.operands.get(upperIndex + 1).box.height;
-    run.edits.swap(fragment.operands, upperIndex, upperIndex + 1);
-    moveContents(run, baseline, upper, lowerHeight);
-    moveContents(run, baseline, lower, -upperHeight);
-  }
-  catch (RuntimeException problem) {
-    run.edits.revert();
-    throw problem;
-  }
-  return run.edits;
-}
-
-/** Moves what stands in the operand and has a y of its own by the distance; the rest flows along with the operand. */
-private void moveContents(PushRun run, SequenceDiagramLayout baseline, OperandModel_V001 operand, double distance) {
-  for (Object element : operand.contents()) {
-    if (element instanceof EventModel_V001 event && event.y != null) {
-      run.place(event, FragmentGroup.placeOf(event, baseline, run.baseline) + distance);
-    }
-  }
-}
-
-/** Lets what follows the fragment, which stays where it is, make room for the box which has grown. */
-private void makeRoomBelow(PushRun run, SequenceDiagramLayout baseline, FragmentModel_V001 fragment) {
-  run.follow(fragment, baseline.areaOf(fragment).box.y);
-  Set<EventModel_V001> contents = Collections.newSetFromMap(new IdentityHashMap<>());
-  fragment.contents().forEach(element -> {
-    if (element instanceof EventModel_V001 event) {
-      contents.add(event);
-    }
-  });
-  new GapOpening(run, layouter, baseline, FollowerEvents.afterFragment(run.model, fragment, contents::contains)).open();
-  settle(run, List.of(new CoverMessages()));
-}
 
 private List<MessageModel_V001> messagesAt(SequenceDiagramLayout baseline, ActivationModel_V001 bar) {
     ActivationArea area = baseline.areaOf(bar);

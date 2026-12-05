@@ -1,5 +1,6 @@
 package classman.sequencediagram.editor;
 
+import classman.sequencediagram.editor.push.MessageMover;
 import classman.sequencediagram.editor.push.PushSolver;
 import classman.sequencediagram.editor.push.SequenceModelEdits;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
@@ -11,7 +12,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 class FragmentBottomDrag extends PushDrag {
   private final SequenceDiagramModel_V001 model;
   private final FragmentModel_V001 fragment;
-  private final PushSolver solver;
+  private final MessageMover mover;
   private final double bottomBefore;
 
   /** @param bottomBefore the y of the bottom of the box when the mouse went down */
@@ -20,17 +21,17 @@ class FragmentBottomDrag extends PushDrag {
     super(model, pressedY);
     this.model = model;
     this.fragment = fragment;
-    this.solver = solver;
+    this.mover = solver.messageMover();
     this.bottomBefore = bottomBefore;
   }
 
   @Override
   protected SequenceModelEdits pushDown(int distance) {
-    return solver.resizeFragmentBottom(model, fragment, (int) Math.round(bottomBefore + distance));
+    return mover.fragmentBottom(model, fragment, (int) Math.round(bottomBefore + distance));
   }
 
   @Override
   protected SequenceModelEdits pushUp(int distance) {
-    return solver.resizeFragmentBottom(model, fragment, (int) Math.round(bottomBefore - distance));
+    return mover.fragmentBottom(model, fragment, (int) Math.round(bottomBefore - distance));
   }
 }

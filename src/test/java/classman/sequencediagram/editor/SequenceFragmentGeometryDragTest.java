@@ -242,6 +242,72 @@ class SequenceFragmentGeometryDragTest {
     return List.copyOf(rowYs(editing.model()).keySet());
   }
 
+  private Point2D pressOnBottom(SequenceDiagramEditing editing) {
+    FragmentArea area = fragmentArea(editing);
+    Point2D pressed = new Point2D.Double(area.box.getCenterX(), area.box.getMaxY());
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+    return pressed;
+  }
+
+  /** The bottom edge dragged down through free room and over the follower: at every position the diagram is settled, the
+   * box follows the mouse, the top stays, the follower moves only down, and the way back writes nothing. */
+  @Test
+  void bottomDownIsSettledAtEveryPosition() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(FLOW);
+    Map<String, Integer> start = settledStart(FLOW);
+    double bottomBefore = fragmentArea(editing).box.getMaxY();
+    Point2D pressed = pressOnBottom(editing);
+    int lastFollower = start.get("aaaaaaa3");
+    boolean isPushed = false;
+    for (int distance = STEP; distance <= 500; distance += STEP) {
+      dragBy(editing, pressed, distance);
+      Map<String, Integer> now = rowYs(editing.model());
+      assertTrue(hasYs(now), "every row has a y at " + distance);
+      assertTrue(settler.isSettled(editing.model()), "settled at " + distance);
+      assertEquals(bottomBefore + distance, fragmentArea(editing).box.getMaxY(), 1, "bottom at " + distance);
+      assertEquals(start.get("fffffff1"), now.get("fffffff1"), "top at " + distance);
+      assertEquals(start.get("aaaaaaa1"), now.get("aaaaaaa1"), "message above at " + distance);
+      assertEquals(start.get("aaaaaaa2"), now.get("aaaaaaa2"), "content at " + distance);
+      assertTrue(now.get("aaaaaaa3") >= lastFollower, "the follower never moves up at " + distance);
+      isPushed = isPushed || now.get("aaaaaaa3") > start.get("aaaaaaa3");
+      lastFollower = now.get("aaaaaaa3");
+    }
+    assertTrue(isPushed, "the follower has been pushed down");
+    dragBy(editing, pressed, 0);
+    assertEquals(rowYs(new SequenceDiagramParser_V001().parse(FLOW)), rowYs(editing.model()), "the way back");
+    editing.cancelDrag();
+  }
+
+  /** The bottom edge dragged up: the box follows the mouse until the content stops it, nothing else moves. */
+  @Test
+  void bottomUpStopsAtTheContent() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(FLOW);
+    Map<String, Integer> start = settledStart(FLOW);
+    double bottomBefore = fragmentArea(editing).box.getMaxY();
+    Point2D pressed = pressOnBottom(editing);
+    double lastBottom = bottomBefore;
+    boolean isStopped = false;
+    for (int distance = STEP; distance <= 300; distance += STEP) {
+      dragBy(editing, pressed, -distance);
+      Map<String, Integer> now = rowYs(editing.model());
+      if (!hasYs(now)) {
+        continue;
+      }
+      assertTrue(settler.isSettled(editing.model()), "settled at " + distance);
+      double bottom = fragmentArea(editing).box.getMaxY();
+      assertTrue(bottom <= lastBottom + 1, "the bottom never goes down while the mouse goes up, at " + distance);
+      assertTrue(bottom > now.get("aaaaaaa2"), "the bottom stays below the content at " + distance);
+      assertEquals(start.get("aaaaaaa3"), now.get("aaaaaaa3"), "what follows stays at " + distance);
+      isStopped = isStopped || Math.abs(bottom - lastBottom) < 0.5;
+      lastBottom = bottom;
+    }
+    assertTrue(isStopped, "the content has stopped the bottom");
+    dragBy(editing, pressed, 0);
+    assertEquals(rowYs(new SequenceDiagramParser_V001().parse(FLOW)), rowYs(editing.model()), "the way back");
+    editing.cancelDrag();
+  }
+
   /** Up: the fragment stops below the message above it, and jumps in front of it as soon as the whole box has room at the
    * place of the mouse; the way back restores the start. */
   @Test

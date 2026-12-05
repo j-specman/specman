@@ -1346,7 +1346,7 @@ public void addOperand(FragmentModel_V001 fragment) {
     operand.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
   }
   try {
-    pushSolver.appendOperand(model, fragment, operand);
+    pushSolver.messageMover().operandAppended(model, fragment, operand);
   }
   catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
     return;
@@ -1376,7 +1376,7 @@ public void moveOperand(FragmentModel_V001 fragment, OperandModel_V001 operand, 
   }
   int index = fragment.operands.indexOf(operand);
   try {
-    pushSolver.swapOperands(model, fragment, isUp ? index - 1 : index);
+    pushSolver.messageMover().operandsSwapped(model, fragment, isUp ? index - 1 : index);
   }
   catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
     return;
@@ -1391,7 +1391,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   Set<String> before = violations.of(model);
   SequenceModelEdits edits;
   try {
-    edits = pushSolver.swapOperands(model, fragment, upperIndex);
+    edits = pushSolver.messageMover().operandsSwapped(model, fragment, upperIndex);
   }
   catch (IllegalArgumentException | IllegalStateException cannotBeLaidOut) {
     return false;

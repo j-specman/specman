@@ -9,6 +9,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.render.FragmentArea;
+import classman.sequencediagram.render.SequenceSettler;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
@@ -181,6 +182,50 @@ class SequenceFragmentOperandTest {
     withYEditing.moveOperand(selected(withYEditing, yHost), operandAt(withYEditing, yHost, true), false);
 
     assertTrue(arrowY(withYEditing, yHost, "in2") < arrowY(withYEditing, yHost, "in1"));
+  }
+
+  /** The new operand grows the box over what is right below it: that moves down together, and the diagram stays settled. */
+  @Test
+  void addPushesWhatTheBoxGrowsOver() throws SequenceDiagramParseException {
+    String tight = TWO_OPERANDS.replace("y=500", "y=400");
+    RecordingSequenceEditorHost tightHost = new RecordingSequenceEditorHost(tight);
+    SequenceDiagramEditing tightEditing = editingOn(tight, tightHost);
+    double before = arrowY(tightEditing, tightHost, "last");
+
+    tightEditing.addOperand(selected(tightEditing, tightHost));
+
+    FragmentArea area = tightHost.renderer().laidOut(parsed(tightEditing)).fragmentAreas.get(0);
+    assertTrue(arrowY(tightEditing, tightHost, "last") > Math.max(before, area.box.getMaxY()));
+    assertTrue(new SequenceSettler(diagram -> tightHost.renderer().laidOut(diagram)).isSettled(tightEditing.model()));
+  }
+
+  /** A fragment inside of an operand changes places with it, together with its content. */
+  @Test
+  void nestedFragmentMovesWithItsOperand() throws SequenceDiagramParseException {
+    String nested = "sequencediagram {\n" + LIFELINES
+      + "  fragment (fffffff1) y=150 alt covers 11111111 22222222 {\n"
+      + "    operand (00000001) height=200 \"one\" {\n"
+      + "      fragment (fffffff2) y=200 opt covers 11111111 22222222 {\n"
+      + "        operand (00000003) {\n"
+      + "          message (aaaaaaa1) y=290 11111111 -> 22222222 \"inner\"\n        }\n      }\n    }\n"
+      + "    operand (00000002) height=120 \"two\" {\n      message (aaaaaaa2) 11111111 -> 22222222 \"in2\"\n    }\n  }\n}";
+    RecordingSequenceEditorHost nestedHost = new RecordingSequenceEditorHost(nested);
+    SequenceDiagramEditing nestedEditing = editingOn(nested, nestedHost);
+    double before = arrowY(nestedEditing, nestedHost, "inner");
+    double distanceBefore = before - innerTop(nestedEditing, nestedHost);
+
+    nestedEditing.moveOperand(selected(nestedEditing, nestedHost), operandAt(nestedEditing, nestedHost, true), false);
+
+    assertTrue(arrowY(nestedEditing, nestedHost, "in2") < arrowY(nestedEditing, nestedHost, "inner"));
+    assertTrue(arrowY(nestedEditing, nestedHost, "inner") > before);
+    assertEquals(distanceBefore, arrowY(nestedEditing, nestedHost, "inner") - innerTop(nestedEditing, nestedHost), 1);
+    assertTrue(new SequenceSettler(diagram -> nestedHost.renderer().laidOut(diagram)).isSettled(nestedEditing.model()));
+  }
+
+  private double innerTop(SequenceDiagramEditing of, RecordingSequenceEditorHost ofHost)
+    throws SequenceDiagramParseException {
+    return ofHost.renderer().laidOut(parsed(of)).fragmentAreas.stream()
+      .filter(area -> "fffffff2".equals(area.fragment.id)).findFirst().orElseThrow().box.y;
   }
 
   /** The first operand can't go up, the last can't go down. */

@@ -18,7 +18,9 @@ import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
@@ -75,6 +77,106 @@ public final class MessageMover {
   /** Moves the fragment down by the distance with everything inside of it, see {@link #down}. */
   public SequenceModelEdits fragmentDown(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, int distance) {
     return move(model, Movement.ofFragment(fragment), distance, true, List.of());
+  }
+
+  /** Puts the bottom of the fragment at the y, or as high as its content allows (rule 22 of the editor specification, in
+   * its simple form): the last operand takes the difference, which is written as its height (a least height), or not at
+   * all when the content decides. What is inside stays where it is. What follows stays too, but for what the box has grown
+   * over, which the settler moves down together by as much as it has to. Like every move the diagram is settled first,
+   * so every row has a y.
+   * @return what was written, to take back with {@link SequenceModelEdits#revert()}; nothing if the bottom stays
+   * @throws IllegalArgumentException if the diagram can't be laid out; the model is as before then */
+  public SequenceModelEdits fragmentBottom(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
+                                           int wantedBottom) {
+    return afterSettling(model, run -> bottomMoved(run, fragment, wantedBottom));
+  }
+
+  /** Puts the operand behind the last one of the fragment, as high as its least height. What follows the fragment stays,
+   * but for what the box has grown over, which the settler moves down together by as much as it has to. The diagram is
+   * settled first, like for every move.
+   * @return what was written, to take back with {@link SequenceModelEdits#revert()}
+   * @throws IllegalArgumentException if the diagram can't be laid out; the model is as before then */
+  public SequenceModelEdits operandAppended(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
+                                            OperandModel_V001 operand) {
+    return afterSettling(model, run -> {
+      run.edits.add(fragment.operands, fragment.operands.size(), operand);
+      settle(run, List.of(new CoverMessages()));
+    });
+  }
+
+  /** Lets the operand at the index and the one below it change places, with everything inside of them: every row of the
+   * upper one moves down by the height of the lower one and the other way round, so the box keeps its height and all
+   * distances inside the operands stay. The caller looks whether the diagram is all right: bars which run from one operand
+   * to the other can run backwards then.
+   * @return what was written, to take back with {@link SequenceModelEdits#revert()}
+   * @throws IllegalArgumentException if the diagram can't be laid out; the model is as before then */
+  public SequenceModelEdits operandsSwapped(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
+                                            int upperIndex) {
+    return afterSettling(model, run -> {
+      FragmentArea area = layouter.apply(run.model).areaOf(fragment);
+      OperandModel_V001 upper = fragment.operands.get(upperIndex);
+      OperandModel_V001 lower = fragment.operands.get(upperIndex + 1);
+      int upperHeight = (int) Math.round(area.operands.get(upperIndex).box.height);
+      int lowerHeight = (int) Math.round(area.operands.get(upperIndex + 1).box.height);
+      run.edits.swap(fragment.operands, upperIndex, upperIndex + 1);
+      shiftRowsOf(run, upper, lowerHeight);
+      shiftRowsOf(run, lower, -upperHeight);
+      settle(run, List.of(new CoverMessages()));
+    });
+  }
+
+  private static void shiftRowsOf(PushRun run, OperandModel_V001 operand, int distance) {
+    for (Object element : operand.contents()) {
+      if (element instanceof EventModel_V001 event) {
+        run.edits.setY(event, event.y + distance);
+      }
+    }
+  }
+
+  /** Settles the diagram, so that every row has a y, and lets the edit work on that. Nothing is left written if the edit
+   * writes nothing or fails. */
+  private SequenceModelEdits afterSettling(SequenceDiagramModel_V001 model, Consumer<PushRun> edit) {
+    SequenceModelEdits all = new SequenceModelEdits();
+    PushRun run = null;
+    try {
+      settler.settle(model, all::setY);
+      run = new PushRun(model, layouter.apply(model));
+      edit.accept(run);
+      if (run.edits.isEmpty()) {
+        all.revert();
+      }
+      else {
+        all.append(run.edits);
+      }
+    }
+    catch (RuntimeException problem) {
+      if (run != null) {
+        run.edits.revert();
+      }
+      all.revert();
+      throw problem;
+    }
+    return all;
+  }
+
+  private void bottomMoved(PushRun run, FragmentModel_V001 fragment, int wantedBottom) {
+    FragmentArea area = layouter.apply(run.model).areaOf(fragment);
+    if (Math.abs(wantedBottom - area.box.getMaxY()) < PushRun.ROUNDING) {
+      return;
+    }
+    OperandModel_V001 last = fragment.operands.get(fragment.operands.size() - 1);
+    double operandTop = area.operands.get(area.operands.size() - 1).box.y;
+    Integer heightBefore = last.height;
+    run.edits.setOperandHeight(last, null);
+    double leastBottom = layouter.apply(run.model).areaOf(fragment).box.getMaxY();
+    double bottom = Math.max(wantedBottom, leastBottom);
+    Integer height = bottom <= leastBottom + PushRun.SAME_Y ? null : (Integer) (int) Math.ceil(bottom - operandTop);
+    run.edits.setOperandHeight(last, height);
+    if (Objects.equals(heightBefore, height)) {
+      run.edits.revert();
+      return;
+    }
+    settle(run, List.of(new CoverMessages()));
   }
 
   /** Moves the fragment up by the distance, or as far as it can go, with everything inside of it. */
