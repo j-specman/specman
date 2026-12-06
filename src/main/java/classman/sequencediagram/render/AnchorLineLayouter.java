@@ -15,7 +15,7 @@ import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lays out the dashed lines from the notes to the lifelines and messages they are about, over their waypoints and
+/** Lays out the dashed lines from the notes to the lifelines, messages and fragments they are about, over their waypoints and
  * from and to their fixed ends, with the marks of their changes. */
 class AnchorLineLayouter {
     private final AttachLineLayouter lineLayouter = new AttachLineLayouter();
@@ -26,15 +26,15 @@ class AnchorLineLayouter {
     }
 
     /** @throws IllegalArgumentException if a line starts at an ID which no note has, or leads to an ID which no
-     * lifeline or message has */
+     * lifeline, message or fragment has */
     PlacedAnchorLines layout(List<AnchorLineModel_V001> lines, List<NoteArea> notes, List<LifelineArea> lifelines,
-                             List<MessageArea> messages) {
+                             List<MessageArea> messages, List<FragmentArea> fragments) {
         List<AbstractSceneElement> elements = new ArrayList<>();
         List<AnchorLineArea> areas = new ArrayList<>();
         Rectangle2D.Double covered = null;
         for (AnchorLineModel_V001 anchorLine : lines) {
             NoteArea note = noteWithId(notes, anchorLine.startId);
-            ScenePolyline line = lineLayouter.layout(note.frame, targetWithId(anchorLine.targetId, lifelines, messages),
+            ScenePolyline line = lineLayouter.layout(note.frame, targetWithId(anchorLine.targetId, lifelines, messages, fragments),
                 waypointsOf(anchorLine), anchorLine.start, anchorLine.end, markLayouter.lineColor(anchorLine));
             elements.addAll(markLayouter.underlay(anchorLine, line));
             elements.add(line);
@@ -62,10 +62,11 @@ class AnchorLineLayouter {
         throw new IllegalArgumentException("The diagram has no note with the ID " + id + ", an anchor line starts at it");
     }
 
-    private AttachTarget targetWithId(String id, List<LifelineArea> lifelines, List<MessageArea> messages) {
-        AttachTarget target = AttachTargets.find(id, lifelines, messages);
+    private AttachTarget targetWithId(String id, List<LifelineArea> lifelines, List<MessageArea> messages,
+                                      List<FragmentArea> fragments) {
+        AttachTarget target = AttachTargets.find(id, lifelines, messages, fragments);
         if (target == null) {
-            throw new IllegalArgumentException("The diagram has no lifeline or message with the ID " + id
+            throw new IllegalArgumentException("The diagram has no lifeline, message or fragment with the ID " + id
                 + ", an anchor line leads to it");
         }
         return target;

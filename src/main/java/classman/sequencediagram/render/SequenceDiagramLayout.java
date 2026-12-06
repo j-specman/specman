@@ -253,12 +253,12 @@ public class SequenceDiagramLayout {
         return null;
     }
 
-    /** @return what an anchor line to the lifeline or message with the ID leads to, null if there is none */
+    /** @return what an anchor line to the lifeline, message or fragment with the ID leads to, null if there is none */
     public AttachTarget attachTargetWithId(String id) {
-        return AttachTargets.find(id, lifelineAreas, messageAreas);
+        return AttachTargets.find(id, lifelineAreas, messageAreas, fragmentAreas);
     }
 
-    /** @return the frame of the lifeline (its head) or message with the ID, null if there is none */
+    /** @return the frame of the lifeline (its head), message or fragment with the ID, null if there is none */
     public Rectangle2D attachFrameWithId(String id) {
         LifelineArea lifeline = lifelineAreaWithId(id);
         if (lifeline != null) {
@@ -267,6 +267,11 @@ public class SequenceDiagramLayout {
         for (MessageArea message : messageAreas) {
             if (id.equals(message.message.id)) {
                 return message.frame();
+            }
+        }
+        for (FragmentArea fragment : fragmentAreas) {
+            if (id.equals(fragment.fragment.id)) {
+                return fragment.box;
             }
         }
         return null;

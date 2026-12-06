@@ -2,7 +2,9 @@ package classman.sequencediagram.editor;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.render.AttachTarget;
+import classman.common.render.BoxAttachTarget;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.LifelineAttachTarget;
 import classman.sequencediagram.render.MessageArea;
@@ -13,8 +15,9 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Set;
 
-/** What an anchor line would end at where the mouse is: a lifeline (the head or its line) or a message (text or
- * arrow), with its frame and the target the line ends at. The lifeline is looked at first where an arrow meets it.
+/** What an anchor line would end at where the mouse is: a lifeline (the head or its line), a message (text or
+ * arrow) or a fragment (its pentagon, border, lines between operands or guards, not the room inside), with its frame
+ * and the target the line ends at. The lifeline is looked at first where an arrow meets it, the fragment last.
  * What a change set has removed is no target, nor is a message which hangs on a removed lifeline. */
 class AnchorTargetPick {
   final AbstractElementModel_V001 element;
@@ -40,8 +43,13 @@ class AnchorTargetPick {
         ? new AnchorTargetPick(lifeline.lifeline, lifeline.head, new LifelineAttachTarget(lifeline)) : null;
     }
     MessageArea message = layout.messageAreaAt(point, tolerance);
-    return message != null && isFree(message.message, takenIds) && !isGone(layout, message.message)
-      ? new AnchorTargetPick(message.message, message.frame(), new MessageAttachTarget(message)) : null;
+    if (message != null) {
+      return isFree(message.message, takenIds) && !isGone(layout, message.message)
+        ? new AnchorTargetPick(message.message, message.frame(), new MessageAttachTarget(message)) : null;
+    }
+    FragmentArea fragment = FragmentHits.selectableAt(layout, point, tolerance);
+    return fragment != null && isFree(fragment.fragment, takenIds) && !fragment.fragment.isRemoved()
+      ? new AnchorTargetPick(fragment.fragment, fragment.box, new BoxAttachTarget(fragment.box)) : null;
   }
 
   /** @return true if a change set has removed the message or a lifeline it hangs on */

@@ -105,14 +105,15 @@ grammar SequenceDiagram_V001;
 //   * A note has the same style(...) as a note of ClassDiagram_V001.g4, behind width= and before its text:
 //     note style(fill="#fff2b3", textcolor="#222222", linecolor="#cc0000", font=Roboto, fontsize=14) "text".
 //   * A note is attached to what it is about by an anchor line, an element of its own like a message which names the
-//     note and the target by their IDs: anchor bbbbbbb1 -- 22222222. The target is a lifeline, a message or a
-//     return. The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
+//     note and the target by their IDs: anchor bbbbbbb1 -- 22222222. The target is a lifeline, a message, a
+//     return or a fragment (the line ends at the border of its box, on the way to its middle). The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
 //     (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222. Where the line ends is computed by the renderer, unless
 //     the line has a route.
 //   * A route gives an anchor line waypoints (absolute pixel points) and fixes its ends, as in ClassDiagram_V001.g4:
 //     the start at a point of the border of the note (noteId.side@offset, offset in pixels from the start of the
 //     side), the end at a point of the border of the head of a lifeline (lifelineId.side@offset), of the dashed line of
-//     a lifeline or of the arrow of a message (id@40%, percent of its length). A single anchor belongs to the start if
+//     a lifeline, of the arrow of a message (id@40%, percent of its length) or of the border of the box of a fragment
+//     (fragmentId.side@offset). A single anchor belongs to the start if
 //     it names the note, else to the end. An end without an anchor is computed. An anchor which doesn't fit the target
 //     is ignored by the renderer.
 //   * A fragment (combined fragment) is a block of events: messages, destroys and further fragments. It is an event of the
@@ -386,7 +387,7 @@ notePosition
 
 // ------------------------------------------------------------ anchor lines
 
-// The dashed line from a note to a lifeline, message or return, as in ClassDiagram_V001.g4.
+// The dashed line from a note to a lifeline, message, return or fragment, as in ClassDiagram_V001.g4.
 anchorLine
     : ANCHOR ELEMENT_ID? changeMark? noteRef=HEX_ID LINE targetRef=HEX_ID attachRoute?
     ;
