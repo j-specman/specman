@@ -1,6 +1,7 @@
 package classman.common.editor;
 
-import javax.swing.SwingUtilities;
+import common.PlatformInput;
+
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Point;
@@ -59,18 +60,19 @@ class PointerAdapter extends MouseAdapter {
       return;
     }
     lastAt = e.getPoint();
-    if (e.isPopupTrigger()) {
+    if (PlatformInput.isPopupTrigger(e)) {
       requestContextMenu(e);
     }
-    else if (SwingUtilities.isLeftMouseButton(e)) {
+    else if (PlatformInput.isPrimaryButton(e)) {
       e.getComponent().requestFocusInWindow();
-      if (e.getClickCount() > 1 && !e.isControlDown()) {
+      boolean multiSelect = PlatformInput.isMenuShortcutDown(e);
+      if (e.getClickCount() > 1 && !multiSelect) {
         listener.doubleClicked(toDiagram.apply(e.getPoint()));
         return;
       }
       pressedAt = e.getPoint();
       dragging = false;
-      if (e.isControlDown()) {
+      if (multiSelect) {
         listener.pressedWithCtrl(toDiagram.apply(pressedAt));
       }
       else {
@@ -115,7 +117,7 @@ class PointerAdapter extends MouseAdapter {
 
   @Override
   public void mouseReleased(MouseEvent e) {
-    if (listener != null && e.isPopupTrigger()) {
+    if (listener != null && PlatformInput.isPopupTrigger(e)) {
       requestContextMenu(e);
       return;
     }

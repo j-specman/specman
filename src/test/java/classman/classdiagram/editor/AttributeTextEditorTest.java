@@ -91,7 +91,7 @@ class AttributeTextEditorTest {
 
     SwingUtilities.invokeAndWait(() -> {
       field().setText("-a\n: String\r\n[x]");
-      for (int modifiers : new int[] {java.awt.event.InputEvent.CTRL_DOWN_MASK, java.awt.event.InputEvent.SHIFT_DOWN_MASK}) {
+      for (int modifiers : new int[] {java.awt.event.InputEvent.CTRL_DOWN_MASK, java.awt.event.InputEvent.META_DOWN_MASK, java.awt.event.InputEvent.SHIFT_DOWN_MASK}) {
         java.awt.event.ActionListener action = field().getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, modifiers));
         if (action != null) {
           action.actionPerformed(new ActionEvent(field(), ActionEvent.ACTION_PERFORMED, ""));

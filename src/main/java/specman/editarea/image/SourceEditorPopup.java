@@ -1,7 +1,9 @@
 package specman.editarea.image;
 
+import common.PlatformInput;
 import org.apache.commons.lang.StringEscapeUtils;
 import specman.graphics.Styles;
+import specman.i18n.Messages;
 import specman.util.NoteEditorPopup;
 
 import javax.swing.BorderFactory;
@@ -12,7 +14,6 @@ import javax.swing.Timer;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.Insets;
-import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
 
 import static specman.Specman.editor;
@@ -61,7 +62,9 @@ public class SourceEditorPopup extends NoteEditorPopup {
       BorderFactory.createEmptyBorder(2, 4, 2, 4)));
     setBelowText(statusLabel);
     problemCheckTimer.setRepeats(false);
-    bindKey(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0), "preview", this::preview);
+    for (KeyStroke refreshKey : PlatformInput.refreshKeyStrokes()) {
+      bindKey(refreshKey, "preview", this::preview);
+    }
   }
 
   /** The font is given for 100% zoom and follows the editor's zoom. It is proportional, because a monospaced font is
@@ -105,7 +108,8 @@ public class SourceEditorPopup extends NoteEditorPopup {
 
   private void showStatus(String problem) {
     statusLabel.setForeground(problem != null ? Styles.PROBLEM_COLOR : HINT_COLOR);
-    statusLabel.setText(wrappedToTextWidth(problem != null ? problem : i18n(hintMessageKey)));
+    String effectiveHintKey = PlatformInput.platformKey(hintMessageKey, Messages::hasKey);
+    statusLabel.setText(wrappedToTextWidth(problem != null ? problem : i18n(effectiveHintKey)));
     pack();
   }
 

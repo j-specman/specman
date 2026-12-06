@@ -1,5 +1,7 @@
 package classman.common.editor;
 
+import common.PlatformInput;
+
 import javax.swing.JComponent;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
@@ -35,21 +37,42 @@ public class EditorKeys {
       JComponent.WHEN_IN_FOCUSED_WINDOW);
   }
 
-  /** Binds Ctrl+Z to undo, and Ctrl+Y and Ctrl+Shift+Z to redo. */
+  /** Binds undo (Cmd+Z on macOS, Ctrl+Z elsewhere) and redo (Cmd+Shift+Z on macOS, Ctrl+Y and Ctrl+Shift+Z elsewhere). */
   public void bindUndoRedo(AbstractDiagramEditing<?> editing) {
-    bind(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK, editing::undo);
-    bind(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK, editing::redo);
-    bind(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK, editing::redo);
+    bindMenuShortcut(KeyEvent.VK_Z, editing::undo);
+    for (KeyStroke redo : PlatformInput.redoKeyStrokes()) {
+      bind(redo, editing::redo);
+    }
+  }
+
+  /** Binds both Delete and Backspace to the operation (MacBooks have no dedicated Delete key). */
+  public void bindDelete(Runnable operation) {
+    bind(KeyEvent.VK_DELETE, 0, operation);
+    bind(KeyEvent.VK_BACK_SPACE, 0, operation);
+  }
+
+  /** Binds the key with the platform shortcut modifier (Cmd on macOS, Ctrl elsewhere). */
+  public void bindMenuShortcut(int keyCode, Runnable operation) {
+    bind(keyCode, PlatformInput.menuShortcutMask(), operation);
+  }
+
+  /** Binds the key with the platform shortcut modifier combined with extra modifiers. */
+  public void bindMenuShortcut(int keyCode, int extraModifiers, Runnable operation) {
+    bind(keyCode, PlatformInput.menuShortcutMask() | extraModifiers, operation);
   }
 
   /** Runs the operation on the key and shows the diagram as it is afterwards. */
   public void bind(int keyCode, int modifiers, Runnable operation) {
+    bind(KeyStroke.getKeyStroke(keyCode, modifiers), operation);
+  }
+
+  private void bind(KeyStroke keyStroke, Runnable operation) {
     rootPane.registerKeyboardAction(e -> {
       if (!isTextTyped.getAsBoolean()) {
         operation.run();
         showDiagram.run();
       }
-    }, KeyStroke.getKeyStroke(keyCode, modifiers), JComponent.WHEN_IN_FOCUSED_WINDOW);
+    }, keyStroke, JComponent.WHEN_IN_FOCUSED_WINDOW);
   }
 
   /** Binds the arrow keys to moving the selection, by {@link #NUDGE_STEP} with the key alone and by

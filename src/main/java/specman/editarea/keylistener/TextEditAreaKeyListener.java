@@ -1,10 +1,8 @@
 package specman.editarea.keylistener;
 
-import static specman.ChangeSet.changeset;
+import common.PlatformInput;
 import specman.editarea.TextEditArea;
-import specman.editarea.document.WrappedPosition;
 import specman.editarea.focusmover.CrossEditAreaFocusMoverFromText;
-import specman.view.AbstractSchrittView;
 
 import javax.swing.text.MutableAttributeSet;
 import javax.swing.text.StyleConstants;
@@ -13,10 +11,10 @@ import javax.swing.text.html.CSS;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
+import static specman.ChangeSet.changeset;
+import static specman.graphics.Styles.DELETED_BACKGROUND_COLOR;
 import static specman.graphics.Styles.INDIKATOR_GELOESCHT_MARKIERT;
 import static specman.graphics.Styles.SCHRITTNUMMER_FARBE;
-import static specman.graphics.Styles.DELETED_BACKGROUND_COLOR;
-import static specman.Specman.editor;
 
 public class TextEditAreaKeyListener extends AbstractKeyHandler implements KeyListener {
   public TextEditAreaKeyListener(TextEditArea textArea) {
@@ -25,13 +23,13 @@ public class TextEditAreaKeyListener extends AbstractKeyHandler implements KeyLi
 
   @Override
   public void keyPressed(KeyEvent e) {
-    if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_C) {
+    if (PlatformInput.isShortcut(e, KeyEvent.VK_C)) {
       keyCopyPressed(e);
     }
-    if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_V) {
+    if (PlatformInput.isShortcut(e, KeyEvent.VK_V)) {
       keyPastePressed(e);
     }
-    if (e.isControlDown() && e.getKeyCode() == KeyEvent.VK_X) {
+    if (PlatformInput.isShortcut(e, KeyEvent.VK_X)) {
       keyCutPressed(e);
     }
     switch (e.getKeyCode()) {

@@ -160,16 +160,6 @@ public class Specman extends JRootPane implements EditorI, SpaltenContainerI, Sp
 		frame.setTitle(title);
 	}
 
-	/**
-	 * The GlassPane's offset calibration refers to the window's coordinate space, so it can only be
-	 * installed once the window is visible. It is needed for dragging only.
-	 */
-	void installGlassPane() {
-		setGlassPane(new GlassPane(
-			SwingUtilities.convertPoint(contentPane, 0, 0, getWindowOrRootPane()).y,
-			getJMenuBar().getHeight()));
-	}
-
 	/** The reference component for coordinates used by the drag and drop logic: the window if there is any. */
 	public Container getWindowOrRootPane() {
 		Window window = SwingUtilities.getWindowAncestor(this);
@@ -584,6 +574,7 @@ public class Specman extends JRootPane implements EditorI, SpaltenContainerI, Sp
 		contentPane.setLayout(new FormLayout("pref, default:grow", "default, fill:10px:grow")); //ToDo Sidebar added "pref"
 
 		contentPane.add(stepButtonBar, CC.xy(1, 2));
+		setGlassPane(new GlassPane());
 	}
 
 	HTMLEditorPane shefEditorPane;

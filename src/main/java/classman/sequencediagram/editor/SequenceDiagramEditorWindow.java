@@ -22,7 +22,6 @@ import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Rectangle;
-import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -73,8 +72,8 @@ public class SequenceDiagramEditorWindow extends JDialog {
     EditorKeys keys = new EditorKeys(getRootPane(), textEditor::isEditing, this::showDiagram);
     keys.bindEscape(this::escape);
     keys.bindUndoRedo(editing);
-    keys.bind(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
-    keys.bind(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK, editing::selectAllElements);
+    keys.bindDelete(editing::deleteSelected);
+    keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllElements);
     keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
     WindowPlacement.placeNear(this, owner, scrollPane);
   }

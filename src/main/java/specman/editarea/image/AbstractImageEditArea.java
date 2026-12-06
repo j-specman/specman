@@ -21,6 +21,7 @@ import specman.pdf.ShapeBitmapImage;
 import specman.pdf.ShapeImage;
 import specman.undo.manager.UndoRecording;
 import specman.undo.props.UDBL;
+import common.PlatformInput;
 import specman.visitor.DiagramVisitor;
 import specman.visitor.StopTraversalException;
 
@@ -161,21 +162,25 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   private void keyCopyPressed(KeyEvent e) {
-    if (e.isControlDown()) {
-      editor().clipboard().setContents(clipboardContent(), null);
-      e.consume();
+    if (PlatformInput.isShortcut(e, KeyEvent.VK_C)) {
+      copyToClipboard(e);
     }
   }
 
-  /** @return what Ctrl+C and Ctrl+X put into the clipboard: the picture by default. Subclasses which can be pasted
+  private void copyToClipboard(KeyEvent e) {
+    editor().clipboard().setContents(clipboardContent(), null);
+    e.consume();
+  }
+
+  /** @return what Ctrl+C/Cmd+C and Ctrl+X/Cmd+X put into the clipboard: the picture by default. Subclasses which can be pasted
    * as more than a picture add their own flavor. */
   protected Transferable clipboardContent() {
     return new ImageClipboardSelection(getFullSizeImage());
   }
 
   private void keyCutPressed(KeyEvent e) {
-    if (e.isControlDown()) {
-      keyCopyPressed(e);
+    if (PlatformInput.isShortcut(e, KeyEvent.VK_X)) {
+      copyToClipboard(e);
       deleteUDBL();
     }
   }

@@ -46,6 +46,13 @@ public final class Messages {
     return bundle.containsKey(key) ? bundle.getString(key) : "?" + key;
   }
 
+  public static synchronized boolean hasKey(String key) {
+    if (bundle == null) {
+      bundle = ResourceBundle.getBundle(BUNDLE_NAME);
+    }
+    return bundle.containsKey(key);
+  }
+
   public static String i18n(String key, Object... args) {
     Matcher matcher = PLACEHOLDER.matcher(i18n(key));
     StringBuilder result = new StringBuilder();

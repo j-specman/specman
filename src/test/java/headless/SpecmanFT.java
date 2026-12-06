@@ -1,5 +1,6 @@
 package headless;
 
+import common.PlatformInput;
 import net.atlanticbb.tantlinger.ui.text.actions.BasicEditAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkPanel;
@@ -397,7 +398,7 @@ public class SpecmanFT extends Specman {
     return StepnumberContextMenu.popupMenu().getComponents();
   }
 
-  private StepnumberLabel findStepnumberLabel(AbstractSchrittView step) {
+  public StepnumberLabel findStepnumberLabel(AbstractSchrittView step) {
     List<StepnumberLabel> labels = new ArrayList<>();
     collectComponents(this, StepnumberLabel.class, labels);
     for (StepnumberLabel label : labels) {
@@ -415,9 +416,26 @@ public class SpecmanFT extends Specman {
     waitForEventsProcessed();
   }
 
-  private static void rightClick(Component component) {
-    component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(),
-      MouseEvent.BUTTON3_DOWN_MASK, 1, 1, 1, false, MouseEvent.BUTTON3));
+  public static void rightClick(Component component) {
+    long now = System.currentTimeMillis();
+    dispatchMouse(component, MouseEvent.MOUSE_PRESSED, now, MouseEvent.BUTTON3_DOWN_MASK, MouseEvent.BUTTON3);
+    dispatchMouse(component, MouseEvent.MOUSE_RELEASED, now, 0, MouseEvent.BUTTON3);
+    dispatchMouse(component, MouseEvent.MOUSE_CLICKED, now, 0, MouseEvent.BUTTON3);
+  }
+
+  public static void ctrlLeftClick(Component component) {
+    long now = System.currentTimeMillis();
+    dispatchMouse(component, MouseEvent.MOUSE_PRESSED, now, MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1);
+    dispatchMouse(component, MouseEvent.MOUSE_RELEASED, now, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1);
+    dispatchMouse(component, MouseEvent.MOUSE_CLICKED, now, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1);
+  }
+
+  private static void dispatchMouse(Component component, int id, long when, int modifiers, int button) {
+    MouseEvent raw = new MouseEvent(component, id, when, modifiers, 1, 1, 1, false, button);
+    boolean popupTrigger = PlatformInput.isPopupTrigger(raw);
+    component.dispatchEvent(popupTrigger
+      ? new MouseEvent(component, id, when, modifiers, 1, 1, 1, true, button)
+      : raw);
   }
 
   private static <T extends Component> void collectComponents(Container container, Class<T> type, List<T> result) {
@@ -727,9 +745,9 @@ public class SpecmanFT extends Specman {
     addressesOpenedInBrowser.add(address);
   }
 
-  /** Simulates the user pressing the mouse button on the first visible character of the text while holding CTRL. */
+  /** Simulates the user pressing the mouse button on the first visible character of the text while holding the platform link modifier (Cmd on macOS, Ctrl elsewhere). */
   public void ctrlClickOnFirstCharacter(TextEditArea text) {
-    pressMouseOnFirstCharacter(text, MouseEvent.CTRL_DOWN_MASK);
+    pressMouseOnFirstCharacter(text, PlatformInput.menuShortcutMask());
   }
 
   /** Simulates the user pressing the mouse button on the first visible character of the text. */

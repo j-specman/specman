@@ -1,5 +1,7 @@
 package specman.metatag.stepnumberlabel;
 
+import common.PlatformInput;
+import specman.i18n.Messages;
 import specman.view.AbstractSchrittView;
 import specman.view.BreakSchrittView;
 import specman.view.CatchBereich;
@@ -12,19 +14,22 @@ import java.awt.event.MouseEvent;
 import java.util.Objects;
 
 public class BreakCatchScrollMouseAdapter extends MouseAdapter {
-  public static final String SCROLL_TOOLTIP = i18n("tooltip.stepnumber.scroll");
   public static final Cursor SCROLL_CURSOR = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
 
   static BreakCatchScrollMouseAdapter instance = new BreakCatchScrollMouseAdapter();
 
   public static boolean userWantsToScroll(MouseEvent e) {
-    return e.isControlDown() && e.getSource() instanceof StepnumberLabel;
+    return PlatformInput.isMenuShortcutDown(e) && e.getSource() instanceof StepnumberLabel;
+  }
+
+  public static String scrollTooltip() {
+    return i18n(PlatformInput.platformKey("tooltip.stepnumber.scroll", Messages::hasKey));
   }
 
   @Override
   public void mouseEntered(MouseEvent e) {
     if (userWantsToScroll(e) && stepRefersToOtherStep(e)) {
-      setTooltipAndCursor(e, SCROLL_TOOLTIP, SCROLL_CURSOR);
+      setTooltipAndCursor(e, scrollTooltip(), SCROLL_CURSOR);
     }
   }
 
@@ -43,7 +48,7 @@ public class BreakCatchScrollMouseAdapter extends MouseAdapter {
 
   @Override
   public void mouseClicked(MouseEvent e) {
-    if (userWantsToScroll(e)) {
+    if (PlatformInput.isPrimaryButton(e) && userWantsToScroll(e)) {
       StepnumberLabel stepnumberLabel = source(e);
       AbstractSchrittView step = editor().findStep(stepnumberLabel);
       if (step instanceof BreakSchrittView) {

@@ -1,5 +1,7 @@
 package classman.common.editor;
 
+import common.PlatformInput;
+
 import javax.swing.JToggleButton;
 import javax.swing.UIManager;
 import java.awt.Color;
@@ -49,7 +51,7 @@ public abstract class DropdownArrowButton extends JToggleButton {
   protected void processMouseEvent(MouseEvent e) {
     boolean isPress = e.getID() == MouseEvent.MOUSE_PRESSED || e.getID() == MouseEvent.MOUSE_RELEASED
       || e.getID() == MouseEvent.MOUSE_CLICKED;
-    if (isPress && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
+    if (isPress && PlatformInput.isPrimaryButton(e) && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
       if (e.getID() == MouseEvent.MOUSE_PRESSED && isEnabled()) {
         openMenu();
       }
