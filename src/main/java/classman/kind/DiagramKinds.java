@@ -49,6 +49,17 @@ public final class DiagramKinds {
       + String.join(" or ", kinds.stream().map(DiagramKind::keyword).toList()) + ".");
   }
 
+  /** @return the kind with the keyword, the class diagram if there is none: a choice of the user which no kind answers
+   * to can only be an old one */
+  public DiagramKind kindWithKeyword(String keyword) {
+    for (DiagramKind kind : kinds) {
+      if (kind.keyword().equals(keyword)) {
+        return kind;
+      }
+    }
+    return classDiagram;
+  }
+
   /** @return the scene of the diagram, or a picture of the problem if the source can't be drawn */
   public Scene render(String source) {
     try {

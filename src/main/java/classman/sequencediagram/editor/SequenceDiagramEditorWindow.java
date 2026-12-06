@@ -12,6 +12,7 @@ import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -62,14 +63,16 @@ public class SequenceDiagramEditorWindow extends JDialog {
     canvas.growBeyondOrigin();
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
-      message -> textEditor.start(message, false), textEditor::startNote, textEditor::startStereotype,
+      message -> textEditor.start(message, false), textEditor::startNote, textEditor::startLifelineName,
+      textEditor::startStereotype,
       tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), textEditor::startFragmentText,
       this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
     palette = new SequencePalette(texts, this::messageToolToggled, this::specialToolToggled,
       this::fragmentToolToggled, this::fragmentOperatorChosen, this::anchorToolToggled,
-      this::formatPainterToggled, this::noteDropped,
+      this::formatPainterToggled, this::noteDropped, point -> lifelineDropped(point, LifelineKind_V001.LIFELINE),
+      point -> lifelineDropped(point, LifelineKind_V001.ACTOR),
       this::dragSourcePressed,
       new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
         EditorIcons.TOGGLE_SIZE));
@@ -199,6 +202,15 @@ public class SequenceDiagramEditorWindow extends JDialog {
     Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
     if (inDiagram != null) {
       textEditor.startNewNote(inDiagram.x, inDiagram.y);
+    }
+  }
+
+  /** Puts a new lifeline where the lifeline button was dropped, if that is on the diagram, and lets the user type its
+   * name. Only the place sideways counts, the heads of the lifelines stand in a row at the top. */
+  private void lifelineDropped(Point screenPoint, LifelineKind_V001 kind) {
+    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+    if (inDiagram != null) {
+      textEditor.startNewLifeline(inDiagram.x, kind);
     }
   }
 

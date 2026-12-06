@@ -2,10 +2,13 @@ package specman.editarea.image.classman;
 
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
+import classman.kind.ClassDiagramKind;
+import classman.kind.SequenceDiagramKind;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
 import specman.ChangeSet;
 import specman.editarea.image.AbstractSourceImageEditArea;
+import specman.editarea.image.EmptyDiagramType;
 import specman.editarea.image.Picture;
 import specman.editarea.image.SourceFileKind;
 import specman.link.classman.ClassmanLink;
@@ -35,7 +38,9 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
   public static final String FILE_EXTENSION = ClassmanLink.FILE_EXTENSION;
   public static final SourceFileKind FILE_KIND = new SourceFileKind(new String[] {FILE_EXTENSION}, "msg.filter.classman",
     "dialog.classman.choose.title", "dialog.classman.import.title",
-    "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true);
+    "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true,
+    List.of(new EmptyDiagramType(ClassDiagramKind.KEYWORD, "dialog.classman.empty.class"),
+      new EmptyDiagramType(SequenceDiagramKind.KEYWORD, "dialog.classman.empty.sequence")));
 
   /** Shows the diagram anew when a configuration which its stereotypes may refer to was edited. It is registered as
    * long as the diagram is part of the window, see {@link #addNotify()}. */

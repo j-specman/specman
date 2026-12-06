@@ -42,13 +42,17 @@ public final class SequenceTextSlots_V001 {
             () -> note.textChange, mark -> note.textChange = mark);
     }
 
+    static TextSlot_V001 nameOf(LifelineModel_V001 lifeline) {
+        return mandatory(() -> lifeline.name, text -> lifeline.name = text,
+            () -> lifeline.nameChange, mark -> lifeline.nameChange = mark);
+    }
+
     static List<TextSlot_V001> of(SequenceDiagramModel_V001 model) {
         List<TextSlot_V001> slots = new ArrayList<>();
         slots.add(mandatory(() -> model.name, text -> model.name = text,
             () -> model.nameChange, mark -> model.nameChange = mark));
         for (LifelineModel_V001 lifeline : model.lifelines()) {
-            slots.add(mandatory(() -> lifeline.name, text -> lifeline.name = text,
-                () -> lifeline.nameChange, mark -> lifeline.nameChange = mark));
+            slots.add(nameOf(lifeline));
             slots.add(stereotypeSlotOf(lifeline).textSlot());
             for (TaggedValueModel_V001 tag : lifeline.taggedValues) {
                 slots.add(TaggedValueSlots_V001.keyOf(tag));

@@ -1,11 +1,13 @@
 package classman.kind;
 
 import classman.common.editor.EditorHost;
+import classman.common.model.v001.ElementId_V001;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
 import classman.common.model.v001.change.AbstractStereotypeReferences_V001;
 import classman.common.render.Scene;
 
 import java.awt.Component;
+import java.util.Random;
 
 /** What the application can do with the source of one kind of diagram, whatever the kind. */
 public interface DiagramKind {
@@ -35,4 +37,14 @@ public interface DiagramKind {
   /** Opens the editor in a window of its own. It is modal, so this returns when the user has left it.
    * @return false if the source can't be drawn, so the editor didn't open */
   boolean openEditor(Component owner, String source, EditorHost host);
+
+  /** @return the source of a new diagram of this kind without any content, which has an ID from the start so that it can
+   * be referred to. Another one every time. */
+  String emptySource();
+
+  /** @return the source of an empty diagram of the kind with the keyword: {@code keyword} then an ID in parentheses and
+   * an empty body */
+  static String emptySourceOf(String keyword) {
+    return keyword + " (" + ElementId_V001.random(new Random()) + ") {\n\n}";
+  }
 }

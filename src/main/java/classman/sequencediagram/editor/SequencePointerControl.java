@@ -25,6 +25,7 @@ class SequencePointerControl implements PointerListener {
   private final Runnable messageDrawn;
   private final Consumer<MessageArea> editMessage;
   private final Consumer<NoteArea> editNote;
+  private final Consumer<LifelineModel_V001> editLifelineName;
   private final Consumer<LifelineModel_V001> editStereotype;
   private final Consumer<TaggedValueModel_V001> editTaggedValue;
   private final Consumer<FragmentTextTarget> editFragmentText;
@@ -36,6 +37,7 @@ class SequencePointerControl implements PointerListener {
    * its text (which is typed at once)
    * @param editMessage lets the user change the text of a message
    * @param editNote lets the user change the text of a note
+   * @param editLifelineName lets the user change the name of a lifeline
    * @param editStereotype lets the user type the stereotype of a lifeline
    * @param editTaggedValue lets the user change a tagged value of the selected lifeline
    * @param editFragmentText lets the user change the guard of an operand or the free text of a fragment
@@ -44,6 +46,7 @@ class SequencePointerControl implements PointerListener {
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
   SequencePointerControl(SequenceDiagramEditing editing, Runnable showDiagram, Runnable messageDrawn,
                          Consumer<MessageArea> editMessage, Consumer<NoteArea> editNote,
+                         Consumer<LifelineModel_V001> editLifelineName,
                          Consumer<LifelineModel_V001> editStereotype,
                          Consumer<TaggedValueModel_V001> editTaggedValue,
                          Consumer<FragmentTextTarget> editFragmentText,
@@ -54,6 +57,7 @@ class SequencePointerControl implements PointerListener {
     this.messageDrawn = messageDrawn;
     this.editMessage = editMessage;
     this.editNote = editNote;
+    this.editLifelineName = editLifelineName;
     this.editStereotype = editStereotype;
     this.editTaggedValue = editTaggedValue;
     this.editFragmentText = editFragmentText;
@@ -187,6 +191,13 @@ class SequencePointerControl implements PointerListener {
     MessageArea message = editing.editableMessageAt(at, tolerance);
     if (message != null) {
       editMessage.accept(message);
+      return;
+    }
+    LifelineModel_V001 named = editing.editableLifelineNameAt(at);
+    if (named != null) {
+      editing.selectAt(at, tolerance);
+      showDiagram.run();
+      editLifelineName.accept(named);
       return;
     }
     FragmentTextTarget fragmentText = editing.editableFragmentTextAt(at);

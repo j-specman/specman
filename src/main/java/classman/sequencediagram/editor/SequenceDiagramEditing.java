@@ -44,6 +44,7 @@ import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
+import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
@@ -52,6 +53,7 @@ import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import classman.sequencediagram.model.v001.change.SequenceTextSlots_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
+import classman.sequencediagram.model.v001.change.LifelineNameChanger_V001;
 import classman.sequencediagram.model.v001.change.NoteTextChanger_V001;
 import classman.sequencediagram.model.v001.change.OperandGuardChanger_V001;
 import classman.sequencediagram.model.v001.change.SequenceElementDeleter_V001;
@@ -130,6 +132,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private SequenceModelEdits pendingMessageEdits;
  private final PushSolver pushSolver;
  private SequenceNoteModel_V001 pendingNote;
+ private LifelineModel_V001 pendingLifeline;
+ private LifelinePositionFreezer pendingLifelineFreezer;
+ private final LifelineNameChanger_V001 lifelineNameChanger = new LifelineNameChanger_V001();
  private final List<LifelineModel_V001> lifelinesGivenId = new ArrayList<>();
 
  /** @throws SequenceDiagramParseException if the source has a syntax error
@@ -164,6 +169,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pendingMessage = null;
    pendingMessageEdits = null;
    pendingNote = null;
+   pendingLifeline = null;
+   pendingLifelineFreezer = null;
    pendingStereotype = new PendingStereotype();
    taggedValueEditing = new TaggedValueEditing();
    lifelinesGivenId.clear();
@@ -1710,6 +1717,120 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    }
    pendingNote = null;
    return true;
+ }
+
+ // ---- adding a lifeline, changing the name of a lifeline ----
+
+ /** Puts a lifeline without a name into the diagram, its head's middle at the x, and selects it. All other lifelines get
+  * their positions, so that they stay where they are. The lifeline is part of the picture, but not reported to the host,
+  * until it is given a name with {@link #completeLifeline}: the name is typed into it at once. While changes are
+  * tracked it is marked as added by the change set.
+  * @return the new lifeline */
+ public LifelineModel_V001 newLifeline(int x, LifelineKind_V001 kind) {
+   discardPendingLifeline();
+   pendingLifelineFreezer = new LifelinePositionFreezer(layout, model.lifelines());
+   pendingLifelineFreezer.freeze();
+   LifelineModel_V001 lifeline = new LifelineModel_V001("");
+   lifeline.id = ids.newIdNotIn(takenIds());
+   lifeline.x = x;
+   lifeline.kind = kind;
+   String changeSet = host.trackedChangeSet();
+   if (changeSet != null) {
+     lifeline.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+   }
+   model.elements.add(indexAfterLastLifeline(), lifeline);
+   pendingLifeline = lifeline;
+   deselect();
+   selected = lifeline;
+   layout = host.renderer().laidOut(model);
+   return lifeline;
+ }
+
+ private int indexAfterLastLifeline() {
+   int index = 0;
+   for (int i = 0; i < model.elements.size(); i++) {
+     if (model.elements.get(i) instanceof LifelineModel_V001) {
+       index = i + 1;
+     }
+   }
+   return index;
+ }
+
+ /** @return where the name of the lifeline is, or would be if it has none yet, which is where the user types it */
+ public Rectangle2D nameTextArea(LifelineModel_V001 lifeline) {
+   return layout.areaOf(lifeline).nameText;
+ }
+
+ /** @return true if a lifeline has been put into the picture and waits for its name */
+ public boolean hasPendingLifeline() { return pendingLifeline != null; }
+
+ /** Reports the pending lifeline with the name which the user typed, as one operation. Its head is as wide as the name
+  * needs, so the lifelines right of its place move to the right as far as that takes to give it room, as one block with the
+  * notes which stand there, and the lifeline itself moves right if the one left of it is too close. An empty name is no
+  * lifeline: it is dropped, see {@link #cancelPendingLifeline()}. */
+ public void completeLifeline(String name) {
+   if (name == null || name.isBlank()) {
+     cancelPendingLifeline();
+     return;
+   }
+   LifelineModel_V001 completed = pendingLifeline;
+   pendingLifeline = null;
+   pendingLifelineFreezer = null;
+   completed.name = name;
+   layout = host.renderer().laidOut(model);
+   new LifelineRoom(model, layout).make(completed);
+   publish();
+ }
+
+ /** Takes the pending lifeline out of the diagram again: the user did not want it after all. Nothing was reported to the
+  * host, so the history has no entry. */
+ public void cancelPendingLifeline() {
+   if (discardPendingLifeline()) {
+     layout = host.renderer().laidOut(model);
+   }
+ }
+
+ private boolean discardPendingLifeline() {
+   if (pendingLifeline == null) {
+     return false;
+   }
+   model.elements.remove(pendingLifeline);
+   if (selected == pendingLifeline) {
+     selected = null;
+   }
+   pendingLifelineFreezer.restore();
+   pendingLifeline = null;
+   pendingLifelineFreezer = null;
+   return true;
+ }
+
+ /** @return the lifeline whose name the point is at, the row of the name across the width of its head: the user can
+  * change the name there. Null if there is none, or a change set has removed the lifeline. */
+ public LifelineModel_V001 editableLifelineNameAt(Point2D point) {
+   for (LifelineArea area : layout.lifelineAreas) {
+     Rectangle2D row = new Rectangle2D.Double(area.head.x, area.nameText.y, area.head.width, area.nameText.height);
+     if (row.contains(point) && !area.lifeline.isRemoved()) {
+       return area.lifeline;
+     }
+   }
+   return null;
+ }
+
+ /** Gives the lifeline the name, as one operation. While changes are tracked the name gets the mark of the change set
+  * with the former name, unless the lifeline is added. The empty text is no name: the lifeline keeps its old one. Nothing
+  * happens if the name is the same. */
+ public void setLifelineName(LifelineModel_V001 lifeline, String newName) {
+   if (newName.isEmpty() || newName.equals(lifeline.name)) {
+     return;
+   }
+   String changeSet = host.trackedChangeSet();
+   if (changeSet != null) {
+     lifelineNameChanger.setName(lifeline, newName, changeSet);
+   }
+   else {
+     lifelineNameChanger.setName(lifeline, newName);
+   }
+   publish();
  }
 
  // ---- the text of a note ----

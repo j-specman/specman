@@ -1,5 +1,6 @@
 package headless.image.classman;
 
+import classman.kind.SequenceDiagramKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import specman.editarea.EditContainer;
@@ -36,6 +37,20 @@ class ClassmanInsertTest extends AbstractClassmanTest {
     assertTrue(diagram.getFullSizeImage().getWidth() > 0, "Even an empty diagram must have an extent");
     assertTrue(diagram.getTotalScalePercent() > 0, "The diagram must be shown on screen");
     assertTrue(specman.classmanEmptyDiagramWasOffered(), "starting empty must be offered for a new diagram");
+  }
+
+  /** Scenario: The user chooses a sequence diagram in the menu of the button for an empty diagram. The new diagram is a
+   * sequence diagram with an ID of its own, and it is shown like any other. */
+  @Test
+  void testEmptySequenceDiagramCanBeChosen() {
+    EditContainer container = containerOfNewStep();
+
+    insertFrom(SourceFileChoice.emptyDiagram(SequenceDiagramKind.KEYWORD));
+
+    assertTrue(hasDiagram(container), "diagram must be inserted");
+    ClassmanImageEditArea diagram = (ClassmanImageEditArea) container.getEditAreaAt(1);
+    assertTrue(diagram.getSource().matches("sequencediagram \\([0-9a-f]{8}\\) \\{\n\n}"), diagram.getSource());
+    assertTrue(diagram.getFullSizeImage().getWidth() > 0, "Even an empty diagram must have an extent");
   }
 
   /** Scenario: Two new diagrams don't get the same ID. */

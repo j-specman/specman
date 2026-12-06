@@ -16,6 +16,9 @@ final class LifelineHeadLayout extends BoxLayout {
     final Rectangle2D.Double stereotypeRow;
     /** The text between the angle brackets, relative to the top left corner of the head, null if there is no row. */
     final Rectangle2D.Double stereotypeText;
+    /** The area of the name, relative to the top left corner of the head: as wide as its widest line, as high as its lines,
+     * and at the middle of the name where the name is empty. */
+    final Rectangle2D.Double nameText;
     /** The rows of the tagged values which the user can change, relative to the top left corner of the head. */
     final Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows;
     /** The y, relative to the top of the head, where the arrow which constructs the lifeline ends. */
@@ -24,12 +27,13 @@ final class LifelineHeadLayout extends BoxLayout {
     final double constructionReach;
 
     LifelineHeadLayout(double width, double height, List<AbstractSceneElement> elements, double outset,
-                       Rectangle2D.Double stereotypeRow, Rectangle2D.Double stereotypeText,
+                       Rectangle2D.Double stereotypeRow, Rectangle2D.Double stereotypeText, Rectangle2D.Double nameText,
                        Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows, double constructionY,
                        double constructionReach) {
         super(width, height, elements, outset);
         this.stereotypeRow = stereotypeRow;
         this.stereotypeText = stereotypeText;
+        this.nameText = nameText;
         this.taggedValueRows = taggedValueRows;
         this.constructionY = constructionY;
         this.constructionReach = constructionReach;
@@ -43,6 +47,11 @@ final class LifelineHeadLayout extends BoxLayout {
     /** @return the text of the stereotype with the head at the given point, null if there is none */
     Rectangle2D.Double stereotypeTextAt(double x, double y) {
         return movedBy(stereotypeText, x, y);
+    }
+
+    /** @return the area of the name with the head at the given point */
+    Rectangle2D.Double nameTextAt(double x, double y) {
+        return movedBy(nameText, x, y);
     }
 
     /** @return the rows of the tagged values with the head at the given point */

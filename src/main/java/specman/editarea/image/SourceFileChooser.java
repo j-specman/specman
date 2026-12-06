@@ -5,6 +5,7 @@ import com.jgoodies.forms.layout.FormLayout;
 import specman.i18n.IButton;
 import specman.i18n.IFileNameExtensionFilter;
 import specman.i18n.ILabel;
+import specman.i18n.IMenuItem;
 import specman.i18n.IRadioButton;
 
 import javax.swing.BorderFactory;
@@ -12,8 +13,11 @@ import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JRadioButton;
+import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import java.awt.BorderLayout;
 import java.awt.Component;
@@ -22,12 +26,14 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.HeadlessException;
 import java.io.File;
+import java.util.List;
 
 import static specman.i18n.Messages.i18n;
 
 /** Asks for a file the source of a diagram is taken from, either as the initial source of a new diagram or to replace the
  * source of an existing one. For a new diagram the file is optional, so the dialog also offers to create an empty
- * diagram, with a button next to the ones to open and to cancel. Cancelling creates no diagram at all.
+ * diagram, with a button next to the ones to open and to cancel. Where the kind has several types of diagram, the button
+ * opens a menu of them. Cancelling creates no diagram at all.
  * <p>
  * For a new diagram of a kind which can be linked, the user also says whether the diagram takes the content of the file
  * or links to the file, in a row of its own under the one of the file type. A diagram which links to a file has none to
@@ -38,9 +44,11 @@ public class SourceFileChooser extends JFileChooser {
 
   private final boolean emptyDiagramOffered;
   private final JButton emptyDiagramButton;
+  private final JPopupMenu emptyDiagramMenu;
   private final JRadioButton linkedButton;
   private final JPanel storagePanel;
   private boolean emptyDiagramChosen;
+  private String emptyDiagramKeyword;
 
   /** @param directory where the dialog starts, null for the user's default directory
    * @param emptyDiagramOffered whether the user may also choose to start without a file, which only makes sense
@@ -55,10 +63,17 @@ public class SourceFileChooser extends JFileChooser {
     addChoosableFileFilter(filter);
     setFileFilter(filter);
     emptyDiagramButton.setToolTipText(i18n(kind.emptyButtonTooltipKey));
-    emptyDiagramButton.addActionListener(e -> {
-      emptyDiagramChosen = true;
-      cancelSelection();
-    });
+    if (kind.emptyTypes().size() > 1) {
+      emptyDiagramMenu = buildEmptyDiagramMenu(kind.emptyTypes());
+      emptyDiagramButton.setIcon(new PopupArrowIcon());
+      emptyDiagramButton.setHorizontalTextPosition(SwingConstants.LEADING);
+      emptyDiagramButton.addActionListener(
+        e -> emptyDiagramMenu.show(emptyDiagramButton, 0, emptyDiagramButton.getHeight()));
+    }
+    else {
+      emptyDiagramMenu = null;
+      emptyDiagramButton.addActionListener(e -> chooseEmptyDiagram(null));
+    }
     if (emptyDiagramOffered && kind.isLinkable()) {
       linkedButton = new IRadioButton("dialog.sourcefile.linked");
       storagePanel = buildStoragePanel(linkedButton);
@@ -67,6 +82,30 @@ public class SourceFileChooser extends JFileChooser {
       linkedButton = null;
       storagePanel = null;
     }
+  }
+
+  /** @return the menu which the button for an empty diagram opens, an entry for each kind of diagram */
+  private JPopupMenu buildEmptyDiagramMenu(List<EmptyDiagramType> types) {
+    JPopupMenu menu = new JPopupMenu();
+    for (EmptyDiagramType type : types) {
+      JMenuItem item = new IMenuItem(type.labelKey);
+      item.addActionListener(e -> chooseEmptyDiagram(type.keyword));
+      menu.add(item);
+    }
+    return menu;
+  }
+
+  /** The user wants to start with an empty diagram of the kind with the keyword, null for the usual kind. That ends the
+   * dialog without a file. */
+  void chooseEmptyDiagram(String keyword) {
+    emptyDiagramKeyword = keyword;
+    emptyDiagramChosen = true;
+    cancelSelection();
+  }
+
+  /** @return the menu of the button for an empty diagram, null if the button creates the diagram at once */
+  JPopupMenu emptyDiagramMenu() {
+    return emptyDiagramMenu;
   }
 
   private JPanel buildStoragePanel(JRadioButton linked) {
@@ -171,11 +210,16 @@ public class SourceFileChooser extends JFileChooser {
   }
 
   public SourceFileChoice choose(Component parent) {
-    int result = showOpenDialog(parent);
+    return resultOf(showOpenDialog(parent));
+  }
+
+  /** @param dialogResult how the dialog ended: with a file, or cancelled, which is also how choosing an empty diagram ends it */
+  SourceFileChoice resultOf(int dialogResult) {
     if (emptyDiagramChosen) {
-      return SourceFileChoice.emptyDiagram();
+      return emptyDiagramKeyword != null ? SourceFileChoice.emptyDiagram(emptyDiagramKeyword)
+        : SourceFileChoice.emptyDiagram();
     }
-    if (result == JFileChooser.APPROVE_OPTION && getSelectedFile() != null) {
+    if (dialogResult == JFileChooser.APPROVE_OPTION && getSelectedFile() != null) {
       return isLinkedSelected() ? SourceFileChoice.linkedFile(getSelectedFile()) : SourceFileChoice.file(getSelectedFile());
     }
     return SourceFileChoice.cancelled();

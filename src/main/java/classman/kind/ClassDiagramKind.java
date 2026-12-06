@@ -18,6 +18,8 @@ import java.awt.Component;
 
 /** The class diagram, beginning with classdiagram. */
 public final class ClassDiagramKind implements DiagramKind {
+  public static final String KEYWORD = "classdiagram";
+
   private static final SourceMarks_V001 MARKS = new SourceMarks_V001();
   private static final StereotypeReferences_V001 REFERENCES = new StereotypeReferences_V001();
 
@@ -29,7 +31,12 @@ public final class ClassDiagramKind implements DiagramKind {
 
   @Override
   public String keyword() {
-    return "classdiagram";
+    return KEYWORD;
+  }
+
+  @Override
+  public String emptySource() {
+    return DiagramKind.emptySourceOf(KEYWORD);
   }
 
   @Override

@@ -108,8 +108,16 @@ final class LifelineHeadLayouter {
         SceneText stereotypeRow = stereotypeTexts.isEmpty() ? null : stereotypeTexts.get(0);
         Rectangle2D.Double stereotypeText = stereotypeRow == null ? null : stereotypeTextArea(stereotypeRow, top);
         return new LifelineHeadLayout(width, height, elements, outset,
-            stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText, tags.areas,
+            stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText,
+            nameTextArea(names, namesTop), tags.areas,
             isActor ? ACTOR_FIGURE_HEIGHT / 2 : height / 2, isActor ? ACTOR_ARM_REACH : width / 2);
+    }
+
+    /** The area of the name: all its lines, the widest one decides the width. */
+    private Rectangle2D.Double nameTextArea(List<SceneText> names, double top) {
+        double left = names.stream().mapToDouble(SceneText::left).min().orElse(0);
+        double right = names.stream().mapToDouble(line -> line.left() + line.width).max().orElse(left);
+        return new Rectangle2D.Double(left, top, right - left, names.size() * measurer.lineHeight());
     }
 
     /** The area of the stereotype row with its angle brackets. */

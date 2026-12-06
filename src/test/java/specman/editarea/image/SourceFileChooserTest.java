@@ -1,14 +1,19 @@
 package specman.editarea.image;
 
+import classman.kind.SequenceDiagramKind;
 import org.junit.jupiter.api.Test;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 import specman.editarea.image.plantuml.PlantUmlImageEditArea;
 
+import javax.swing.JFileChooser;
+import javax.swing.JMenuItem;
 import javax.swing.JRadioButton;
 import java.awt.Component;
 import java.awt.Container;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static specman.i18n.Messages.i18n;
@@ -71,5 +76,49 @@ class SourceFileChooserTest {
     SourceFileChooser chooser = new SourceFileChooser(PlantUmlImageEditArea.FILE_KIND, null, true);
 
     assertNull(chooser.storagePanel());
+  }
+
+  private static JMenuItem menuItem(SourceFileChooser chooser, String messageKey) {
+    for (Component item : chooser.emptyDiagramMenu().getComponents()) {
+      if (item instanceof JMenuItem menuItem && i18n(messageKey).equals(menuItem.getText())) {
+        return menuItem;
+      }
+    }
+    return null;
+  }
+
+  /** The button for an empty diagram of the Classman dialog opens a menu with the kinds of diagram. */
+  @Test
+  void emptyDiagramMenuOffersTheKindsOfDiagram() {
+    SourceFileChooser chooser = new SourceFileChooser(ClassmanImageEditArea.FILE_KIND, null, true);
+
+    assertEquals(2, chooser.emptyDiagramMenu().getComponentCount());
+    assertNotNull(menuItem(chooser, "dialog.classman.empty.class"));
+    assertNotNull(menuItem(chooser, "dialog.classman.empty.sequence"));
+  }
+
+  /** Choosing a kind in the menu ends the dialog with an empty diagram of that kind. */
+  @Test
+  void choosingAKindStartsAnEmptyDiagramOfIt() {
+    SourceFileChooser chooser = new SourceFileChooser(ClassmanImageEditArea.FILE_KIND, null, true);
+
+    menuItem(chooser, "dialog.classman.empty.sequence").doClick();
+    SourceFileChoice choice = chooser.resultOf(JFileChooser.CANCEL_OPTION);
+
+    assertTrue(choice.isEmptyDiagram());
+    assertEquals(SequenceDiagramKind.KEYWORD, choice.emptyDiagramKeyword());
+  }
+
+  /** The kinds which have only one type of diagram have no menu, the button creates the diagram at once. */
+  @Test
+  void kindWithOneTypeHasNoMenu() {
+    SourceFileChooser chooser = new SourceFileChooser(PlantUmlImageEditArea.FILE_KIND, null, true);
+
+    assertNull(chooser.emptyDiagramMenu());
+    chooser.chooseEmptyDiagram(null);
+    SourceFileChoice choice = chooser.resultOf(JFileChooser.CANCEL_OPTION);
+
+    assertTrue(choice.isEmptyDiagram());
+    assertNull(choice.emptyDiagramKeyword());
   }
 }

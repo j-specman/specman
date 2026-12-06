@@ -1,8 +1,8 @@
 package specman.ops;
 
-import classman.common.model.v001.ElementId_V001;
 import specman.editarea.TextEditArea;
 import specman.editarea.image.classman.ClassmanImageEditArea;
+import specman.editarea.image.classman.ClassmanKinds;
 import specman.editarea.image.classman.ClassmanSourceValidator;
 import specman.editarea.image.SourceFileChoice;
 import specman.editarea.image.plantuml.PlantUmlImageEditArea;
@@ -21,7 +21,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-import java.util.Random;
 
 import static specman.i18n.Messages.i18n;
 
@@ -32,11 +31,6 @@ public class AddImageSpecmanOp extends AbstractClassmanLinkOp {
 
   public AddImageSpecmanOp(SpecmanOpContext context) {
     super(context);
-  }
-
-  /** @return the source of a new, empty diagram, which has an ID from the start, so that it can be referred to */
-  public static String emptyClassman() {
-    return "classdiagram (" + ElementId_V001.random(new Random()) + ") {\n\n}";
   }
 
   /** Asks the user for a file to take the diagram's source from. Without a file, the diagram starts empty. A file
@@ -127,9 +121,9 @@ public class AddImageSpecmanOp extends AbstractClassmanLinkOp {
     return file.getName().toLowerCase(Locale.ROOT).endsWith("." + ClassmanImageEditArea.FILE_EXTENSION);
   }
 
-  /** Asks the user for a file to take the diagram's source from. Without a file, the diagram starts empty and the user
-   * can enter its content right away. A file with a source which can't be drawn is refused, so no diagram which fails to
-   * render ever gets into a spec. */
+  /** Asks the user for a file to take the diagram's source from. Without a file, the diagram starts empty, of the kind
+   * which the user chose, and the user can enter its content right away. A file with a source which can't be drawn is
+   * refused, so no diagram which fails to render ever gets into a spec. */
   public void addClassman() {
     TextEditArea lastFocused = getLastFocusedTextArea();
     if (lastFocused == null) {
@@ -137,7 +131,7 @@ public class AddImageSpecmanOp extends AbstractClassmanLinkOp {
     }
     SourceFileChoice choice = context.chooseSourceFile(ClassmanImageEditArea.FILE_KIND, true);
     if (choice.isEmptyDiagram()) {
-      addEmptyClassman(lastFocused);
+      addEmptyClassman(lastFocused, choice.emptyDiagramKeyword());
     }
     else if (choice.isLinked()) {
       addLinkedClassman(lastFocused, choice.file());
@@ -147,8 +141,9 @@ public class AddImageSpecmanOp extends AbstractClassmanLinkOp {
     }
   }
 
-  private void addEmptyClassman(TextEditArea lastFocused) {
-    ClassmanImageEditArea diagram = lastFocused.addClassmanImage(emptyClassman());
+  private void addEmptyClassman(TextEditArea lastFocused, String keyword) {
+    ClassmanImageEditArea diagram = lastFocused.addClassmanImage(
+      ClassmanKinds.kinds().kindWithKeyword(keyword).emptySource());
     // The diagram has to be laid out before the editor can be shown next to it
     SwingUtilities.invokeLater(diagram::startFirstEdit);
   }

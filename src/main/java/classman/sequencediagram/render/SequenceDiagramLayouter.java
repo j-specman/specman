@@ -408,7 +408,7 @@ public class SequenceDiagramLayouter {
             double headTop = headTops.getOrDefault(lifeline, 0.0);
             SceneLine dashedLine = dashedLines.get(lifeline);
             areas.add(new LifelineArea(lifeline, new Rectangle2D.Double(left, headTop, head.width, head.height),
-                head.stereotypeRowAt(left, headTop), head.stereotypeTextAt(left, headTop),
+                head.stereotypeRowAt(left, headTop), head.stereotypeTextAt(left, headTop), head.nameTextAt(left, headTop),
                 head.taggedValueRowsAt(left, headTop), dashedLine.y2, dashedLine));
         });
         return areas;

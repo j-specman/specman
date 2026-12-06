@@ -12,12 +12,17 @@ import java.util.Map;
 
 /** Where a lifeline is: the box of its head, its stereotype, and the dashed line below it down to its end. */
 public class LifelineArea {
+    /** The least space between the heads of two lifelines. */
+    public static final double MIN_HEAD_DISTANCE = SequenceDiagramStyle.MIN_HEAD_DISTANCE;
     public final LifelineModel_V001 lifeline;
     public final Rectangle2D.Double head;
     /** The row of the stereotype with its angle brackets, null if the head has no stereotype row. */
     public final Rectangle2D.Double stereotypeRow;
     /** The area of the stereotype text between the angle brackets, null if the head has no stereotype row. */
     public final Rectangle2D.Double stereotypeText;
+    /** The area of the name, where the user types it: as wide as its widest line, at the middle of the head where the name
+     * is empty. */
+    public final Rectangle2D.Double nameText;
     /** The rows of the tagged values which the user can change, in the order they are shown. */
     public final Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows;
     /** The y of the lower end of the dashed line. */
@@ -26,12 +31,14 @@ public class LifelineArea {
     public final SceneLine line;
 
     public LifelineArea(LifelineModel_V001 lifeline, Rectangle2D.Double head, Rectangle2D.Double stereotypeRow,
-                        Rectangle2D.Double stereotypeText, Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows,
+                        Rectangle2D.Double stereotypeText, Rectangle2D.Double nameText,
+                        Map<TaggedValueModel_V001, Rectangle2D.Double> taggedValueRows,
                         double lineBottom, SceneLine line) {
         this.lifeline = lifeline;
         this.head = head;
         this.stereotypeRow = stereotypeRow;
         this.stereotypeText = stereotypeText;
+        this.nameText = nameText;
         this.taggedValueRows = Collections.unmodifiableMap(new LinkedHashMap<>(taggedValueRows));
         this.lineBottom = lineBottom;
         this.line = line;

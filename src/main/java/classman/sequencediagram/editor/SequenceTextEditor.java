@@ -7,6 +7,7 @@ import classman.common.render.StereotypeRow;
 import classman.common.render.TextFont;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.NoteArea;
@@ -26,6 +27,7 @@ class SequenceTextEditor {
   private static final int MIN_STEREOTYPE_FIELD_WIDTH = 80;
   private static final int MIN_TAGGED_VALUE_FIELD_WIDTH = 120;
   private static final int MIN_NOTE_FIELD_WIDTH = 120;
+  private static final int MIN_NAME_FIELD_WIDTH = 80;
   private static final int MIN_FRAGMENT_FIELD_WIDTH = 80;
 
   private final DiagramCanvas canvas;
@@ -95,6 +97,31 @@ void startFragmentText(FragmentTextTarget target) {
     NoteArea note = editing.newNote(x, y);
     showDiagram.run();
     open(noteSpec(note), text -> true, editing::completeNote, editing::cancelPendingNote);
+  }
+
+  /** Puts a lifeline without a name at the x of the diagram and starts to type the name into its head. If it is empty
+   * when the user finishes it, the lifeline is dropped again. Nothing happens while another text is being edited. */
+  void startNewLifeline(int x, LifelineKind_V001 kind) {
+    if (field != null) {
+      return;
+    }
+    LifelineModel_V001 lifeline = editing.newLifeline(x, kind);
+    showDiagram.run();
+    open(nameSpec(lifeline), text -> true, editing::completeLifeline, editing::cancelPendingLifeline);
+  }
+
+  /** Starts to change the name of the lifeline in its head. The empty text leaves the name as it is. Nothing happens
+   * while another text is being edited. */
+  void startLifelineName(LifelineModel_V001 lifeline) {
+    if (field != null) {
+      return;
+    }
+    open(nameSpec(lifeline), text -> true, text -> editing.setLifelineName(lifeline, text), () -> { });
+  }
+
+  private InlineTextSpec nameSpec(LifelineModel_V001 lifeline) {
+    return new InlineTextSpec(lifeline.name, editing.nameTextArea(lifeline), null, TextFont.DEFAULT, true, true, false,
+      false, false, false, MIN_NAME_FIELD_WIDTH, "", "", editing.trackedFieldColor());
   }
 
   private InlineTextSpec noteSpec(NoteArea note) {

@@ -34,16 +34,23 @@ class SequencePalette extends JToolBar {
    * @param anchorToolToggled is run when the button of the anchor line is pressed
    * @param formatPainterToggled is run when the button of the format painter is pressed
    * @param noteDropped gets the point on the screen where the note button was released
-   * @param dragSourcePressed is run when the mouse is pressed on the note button, which is dragged and not switched
+   * @param lifelineDropped gets the point on the screen where the lifeline button was released
+   * @param actorDropped gets the point on the screen where the actor button was released
+   * @param dragSourcePressed is run when the mouse is pressed on the note or lifeline button, which is dragged and not switched
    * on, so that a tool which is armed is put away
    * @param changeTracking the buttons of the tracking of changes, which stand at the bottom, with their texts */
   SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled,
                   Consumer<SpecialMessageTool> specialToolToggled, Consumer<FragmentOperator_V001> fragmentToolToggled,
                   Consumer<FragmentOperator_V001> fragmentOperatorChosen, Runnable anchorToolToggled,
                   Runnable formatPainterToggled,
-                  Consumer<Point> noteDropped, Runnable dragSourcePressed, ChangeTrackingControls changeTracking) {
+                  Consumer<Point> noteDropped, Consumer<Point> lifelineDropped, Consumer<Point> actorDropped,
+                  Runnable dragSourcePressed,
+                  ChangeTrackingControls changeTracking) {
     super(JToolBar.VERTICAL);
     setFloatable(false);
+    add(dragButton(texts, "lifeline", lifelineDropped, dragSourcePressed));
+    add(dragButton(texts, "actor", actorDropped, dragSourcePressed));
+    addSeparator();
     for (MessageKind_V001 kind : MessageKind_V001.values()) {
       JToggleButton button = toolButton(texts, kind.keyword, () -> toolToggled.accept(kind));
       kindButtons.put(kind, button);
@@ -58,7 +65,7 @@ class SequencePalette extends JToolBar {
     add(fragmentButton);
     anchorButton = anchorButton(texts, anchorToolToggled);
     add(anchorButton);
-    add(noteButton(texts, noteDropped, dragSourcePressed));
+    add(dragButton(texts, "note", noteDropped, dragSourcePressed));
     addSeparator();
     formatPainterButton = formatPainterButton(texts, formatPainterToggled);
     add(formatPainterButton);
@@ -68,12 +75,12 @@ class SequencePalette extends JToolBar {
     add(changeTracking.changeSetButton());
   }
 
-  private JButton noteButton(EditorTexts texts, Consumer<Point> noteDropped, Runnable dragSourcePressed) {
-    JButton button = new JButton(texts.get("palette.label.note"));
-    button.setToolTipText(texts.get("palette.create.note"));
+  private JButton dragButton(EditorTexts texts, String name, Consumer<Point> dropped, Runnable dragSourcePressed) {
+    JButton button = new JButton(texts.get("palette.label." + name));
+    button.setToolTipText(texts.get("palette.create." + name));
     button.setFocusable(false);
-    PaletteDragAdapter dragAdapter = new PaletteDragAdapter(() -> texts.get("palette.label.note"), () -> null,
-      noteDropped, dragSourcePressed);
+    PaletteDragAdapter dragAdapter = new PaletteDragAdapter(() -> texts.get("palette.label." + name), () -> null,
+      dropped, dragSourcePressed);
     button.addMouseListener(dragAdapter);
     button.addMouseMotionListener(dragAdapter);
     return button;
