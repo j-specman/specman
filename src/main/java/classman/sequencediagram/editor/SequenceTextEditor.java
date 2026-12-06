@@ -71,8 +71,9 @@ void startFragmentText(FragmentTextTarget target) {
   }
   String prefix = target.isGuard() ? "[" : "";
   String suffix = target.isGuard() ? "]" : "";
-  InlineTextSpec spec = new InlineTextSpec(editing.textOf(target), target.area, null, TextFont.DEFAULT, false, false,
-    false, false, false, true, MIN_FRAGMENT_FIELD_WIDTH, prefix, suffix, editing.trackedFieldColor());
+  InlineTextSpec spec = new InlineTextSpec(editing.textOf(target), target.area, null, TextFont.DEFAULT,
+    !target.isGuard(), false, false, false, false, true, MIN_FRAGMENT_FIELD_WIDTH, prefix, suffix,
+    editing.trackedFieldColor());
   open(spec, text -> true, text -> editing.setText(target, text), () -> { });
 }
 

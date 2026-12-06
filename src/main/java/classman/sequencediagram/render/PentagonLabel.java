@@ -51,12 +51,12 @@ final class PentagonLabel {
     /** @param look what the host knows about the stereotype of the fragment, null if there is none or it isn't known */
     static PentagonLabel of(FragmentModel_V001 fragment, StereotypeLook look, TextMeasurer measurer) {
         String freeText = fragment.text == null ? null : fragment.text.replace('\n', ' ');
-        double textWidth = freeText == null ? 0 : measurer.width(freeText, false);
+        double textWidth = freeText == null ? 0 : measurer.width(freeText, true);
         if (fragment.stereotype == null) {
             String prefix = fragment.operator.labelPrefix(fragment.text);
             String name = freeText == null ? fragment.operator.keyword : prefix + freeText;
-            return new PentagonLabel(null, 0, name, 0, measurer.width(name, false), measurer.width(prefix, false),
-                textWidth, null, 0, 0, measurer.width(name, false));
+            return new PentagonLabel(null, 0, name, 0, measurer.width(name, true), measurer.width(prefix, true),
+                textWidth, null, 0, 0, measurer.width(name, true));
         }
         String row = StereotypeRow.text(fragment.stereotype, look);
         VectorImage icon = StereotypeRow.iconOf(fragment.stereotype, look);

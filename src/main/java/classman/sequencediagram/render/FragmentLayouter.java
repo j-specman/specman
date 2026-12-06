@@ -220,7 +220,7 @@ final class FragmentLayouter {
             }
             boolean isGuardRemoved = isRemoved || operand.operand.isRemoved();
             SceneText guard = text(guardTextOf(operand.operand), operand.guardArea.x, operand.guardArea.y,
-                colors.textColor(isGuardRemoved));
+                colors.textColor(isGuardRemoved), false);
             elements.addAll(guardUnderlay(fragment, operand.operand, guard));
             texts.add(guard);
             if (isGuardRemoved) {
@@ -241,10 +241,10 @@ final class FragmentLayouter {
         double top = area.pentagon.y + PADDING_Y;
         List<SceneText> texts = new ArrayList<>();
         if (label.stereotypeRow != null) {
-            texts.add(text(label.stereotypeRow, left, top, colors.text));
+            texts.add(text(label.stereotypeRow, left, top, colors.text, false));
         }
         if (label.name != null) {
-            texts.add(text(label.name, left + label.nameOffset, top, colors.text));
+            texts.add(text(label.name, left + label.nameOffset, top, colors.text, true));
         }
         return texts;
     }
@@ -313,8 +313,8 @@ final class FragmentLayouter {
         return new ArrayList<>();
     }
 
-    private SceneText text(String text, double x, double top, String color) {
-        return new SceneText(x, top + measurer.ascent(), text, false, TextAnchor.START, measurer.width(text, false),
+    private SceneText text(String text, double x, double top, String color, boolean bold) {
+        return new SceneText(x, top + measurer.ascent(), text, bold, TextAnchor.START, measurer.width(text, bold),
             color, font);
     }
 }

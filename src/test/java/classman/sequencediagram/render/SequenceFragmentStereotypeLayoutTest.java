@@ -144,6 +144,18 @@ class SequenceFragmentStereotypeLayoutTest {
     assertTrue(all(layout, SceneVectorImage.class).isEmpty());
   }
 
+  /** The operator word and the text of the fragment are bold, the stereotype row and the guards are not. */
+  @Test
+  void pentagonTextIsBoldButStereotypeAndGuardAreNot() throws SequenceDiagramParseException {
+    SequenceDiagramLayout plain = layout("fragment alt \"tenant\" { operand \"g\" { } }");
+    SequenceDiagramLayout stereotyped = layout("fragment alt <<:red>> \"tenant\" { operand { } }");
+
+    assertTrue(textNamed(plain, "alt tenant").bold);
+    assertFalse(textNamed(plain, "[g]").bold);
+    assertTrue(textNamed(stereotyped, "tenant").bold);
+    assertFalse(textNamed(stereotyped, "<<Red>>").bold);
+  }
+
   /** The colors of the configuration are the fill, the lines and the texts of the fragment; its own style wins. */
   @Test
   void colorsOfTheConfiguration() throws SequenceDiagramParseException {
