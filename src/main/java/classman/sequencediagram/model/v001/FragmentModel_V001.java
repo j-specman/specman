@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.ElementStyleModel_V001;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -29,6 +30,9 @@ public class FragmentModel_V001 extends EventModel_V001 {
     public Integer rightReach;
     /** At least one, from top to bottom. */
     public final List<OperandModel_V001> operands = new ArrayList<>();
+    /** The look of the fragment: the background of the pentagon and of the operands which no change set marks, the color of
+     * its texts and lines, the font of all its texts. Never null, the standard look is a style without any part. */
+    public ElementStyleModel_V001 style = new ElementStyleModel_V001();
 
     public FragmentModel_V001(FragmentOperator_V001 operator) {
         this.operator = operator;

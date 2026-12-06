@@ -1,5 +1,6 @@
 package classman.sequencediagram.render;
 
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangeColors;
@@ -50,7 +51,7 @@ public class SequenceDiagramLayouter {
     private final DestroyLayouter destroyLayouter;
     private final MessageLayouter messageLayouter;
     private final ActivationLayouter activationLayouter;
-    private final FragmentLayouter fragmentLayouter;
+    private final FontLayouters<FragmentLayouter> fragmentLayouters;
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
     private final LifelinePlacer placer = new LifelinePlacer();
@@ -75,14 +76,15 @@ public class SequenceDiagramLayouter {
         this.destroyLayouter = new DestroyLayouter(palette);
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
         this.activationLayouter = new ActivationLayouter(palette);
-        this.fragmentLayouter = new FragmentLayouter(fontMeasurer, TextFont.DEFAULT, palette);
+        this.fragmentLayouters = new FontLayouters<>(measurer,
+            (fragmentMeasurer, font) -> new FragmentLayouter(fragmentMeasurer, font, palette));
         this.notePlacer = new NotePlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
     }
 
     /** @return the least sizes of a fragment with these fonts */
     public FragmentSizes fragmentSizes() {
-        return new FragmentSizes(fragmentLayouter);
+        return new FragmentSizes(fragmentLayouters.of(new ElementStyleModel_V001()));
     }
 
     /** @return the scene of the diagram */
@@ -138,7 +140,7 @@ public class SequenceDiagramLayouter {
         PlacedRows placedRows = new PlacedRows();
         double lowestY = headsBottom;
         double overlayBottom = headsBottom;
-        FragmentRows fragmentRows = new FragmentRows(fragmentLayouter, centers);
+        FragmentRows fragmentRows = new FragmentRows(fragmentLayouters, centers);
         boolean followsRow = false;
         Deque<Double> arrowsBeforeFragments = new ArrayDeque<>();
         for (TimelineStep step : TimelineStep.of(model)) {
@@ -250,7 +252,7 @@ public class SequenceDiagramLayouter {
 
         List<AbstractSceneElement> elements = new ArrayList<>();
         for (FragmentArea fragmentArea : fragmentRows.areas()) {
-            elements.addAll(fragmentLayouter.background(fragmentArea));
+            elements.addAll(fragmentLayouters.of(fragmentArea.fragment.style).background(fragmentArea));
         }
         dashedLines.forEach((lifeline, dashedLine) -> elements.addAll(lineLayouter.layout(lifeline, dashedLine)));
         covered = BoxGeometry.union(covered, fragmentRows.covered());
@@ -264,10 +266,10 @@ public class SequenceDiagramLayouter {
         }
         elements.addAll(messageElements);
         for (FragmentArea fragmentArea : fragmentRows.areas()) {
-            elements.addAll(fragmentLayouter.layout(fragmentArea));
+            elements.addAll(fragmentLayouters.of(fragmentArea.fragment.style).layout(fragmentArea));
         }
         for (FragmentArea fragmentArea : fragmentRows.areas()) {
-            elements.addAll(fragmentLayouter.glass(fragmentArea));
+            elements.addAll(fragmentLayouters.of(fragmentArea.fragment.style).glass(fragmentArea));
         }
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,

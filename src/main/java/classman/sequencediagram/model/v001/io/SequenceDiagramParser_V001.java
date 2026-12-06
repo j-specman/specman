@@ -70,6 +70,8 @@ public class SequenceDiagramParser_V001 {
     private final SequenceStyleReader_V001 noteStyleReader = new SequenceStyleReader_V001("note", StyleProperty_V001.ALL);
     private final SequenceStyleReader_V001 lifelineStyleReader =
         new SequenceStyleReader_V001("lifeline", StyleProperty_V001.ALL);
+    private final SequenceStyleReader_V001 fragmentStyleReader =
+        new SequenceStyleReader_V001("fragment", StyleProperty_V001.ALL);
 
     /** @throws SequenceDiagramParseException if the content has a syntax error. */
     public SequenceDiagramModel_V001 parse(String content) throws SequenceDiagramParseException {
@@ -135,6 +137,7 @@ public class SequenceDiagramParser_V001 {
         model.id = id(ctx.ELEMENT_ID());
         model.change = change(ctx.changeMark());
         model.y = y(ctx.ySpec());
+        model.style = fragmentStyleReader.read(ctx.styleSpec());
         model.text = ctx.fragmentText == null ? null : unquote(ctx.fragmentText.getText());
         if (ctx.coversSpec() != null) {
             for (TerminalNode lifeline : ctx.coversSpec().HEX_ID()) {

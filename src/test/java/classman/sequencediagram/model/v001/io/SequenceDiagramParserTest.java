@@ -182,6 +182,30 @@ class SequenceDiagramParserTest {
     assertNull(diagram.lifelines().get(2).style.fill);
   }
 
+  /** A fragment has a style behind its operator and before its text; without one it is standard. */
+  @Test
+  void fragmentStyle() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram { lifeline A (11111111)\n"
+      + " fragment alt style(fill=\"#E8F0FF\", font=Roboto, fontsize=14) \"ok\" covers 11111111 { operand { } }\n"
+      + " fragment opt { operand { } } }");
+
+    FragmentModel_V001 styled = diagram.fragments().get(0);
+    assertEquals("#e8f0ff", styled.style.fill);
+    assertEquals(FontFamily_V001.ROBOTO, styled.style.font);
+    assertEquals(Integer.valueOf(14), styled.style.fontSize);
+    assertEquals("ok", styled.text);
+    assertTrue(diagram.fragments().get(1).style.isStandard());
+  }
+
+  /** A mistake in the style of a fragment is reported as such, with the word fragment. */
+  @Test
+  void fragmentStyleMistake() {
+    SequenceDiagramParseException e = assertThrows(SequenceDiagramParseException.class,
+      () -> parser.parse("sequencediagram { fragment alt style(font=Comic) { operand { } } }"));
+
+    assertTrue(e.getMessage().contains("The font of a fragment must be one of"), e.getMessage());
+  }
+
   /** A mistake in the style of a lifeline is reported as such, with the word lifeline. */
   @Test
   void lifelineStyleMistake() {

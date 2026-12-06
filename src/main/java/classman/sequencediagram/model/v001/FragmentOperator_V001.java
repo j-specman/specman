@@ -20,6 +20,12 @@ public enum FragmentOperator_V001 {
         return this == GROUP;
     }
 
+    /** @return true if a fragment with this operator may be as flat as its header row while it is empty: a group is only a
+     * frame, and a band is a use of it, so it needs no room for a bar like the others, which are about what happens in them */
+    public boolean mayBeFlat() {
+        return this == GROUP;
+    }
+
     /** @return what stands in the pentagon before the text of the fragment: its word. A group names a frame and not a
      * case, so it shows only its text, and its word as long as it has none. */
     public String labelPrefix(String text) {

@@ -4,6 +4,7 @@ import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.ChangeType_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
+import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -131,6 +132,32 @@ class SequenceFragmentToolTest {
     assertEquals(1, fragment.operands.size());
   }
 
+  /** A group can be drawn as flat as its header row, where an opt of that height is too low. */
+  @Test
+  void groupCanBeDrawnAsFlatAsItsHeader() throws SequenceDiagramParseException {
+    double header = host.renderer().fragmentSizes().headerRowHeight();
+
+    draw(FragmentOperator_V001.OPT, at(60, 180), at(300, 180 + header + 1));
+    assertEquals(0, host.reportedCount());
+
+    draw(FragmentOperator_V001.GROUP, at(60, 180), at(300, 180 + header + 1));
+    assertEquals(1, host.reportedCount());
+    FragmentArea area = layout().fragmentAreas.get(0);
+    assertEquals(area.pentagon.getMaxY(), area.box.getMaxY(), 1.5);
+  }
+
+  /** A group which took nothing in gets no height of the drawn box, only its least height: it is a band at once. */
+  @Test
+  void emptyGroupBecomesABandAtOnce() throws SequenceDiagramParseException {
+    draw(FragmentOperator_V001.GROUP, at(60, 180), at(300, 300));
+
+    FragmentModel_V001 fragment = onlyFragment();
+    assertNull(fragment.operands.get(0).height);
+    FragmentArea area = layout().fragmentAreas.get(0);
+    assertEquals(180, area.box.y, 1);
+    assertEquals(area.pentagon.getMaxY(), area.box.getMaxY(), 1);
+  }
+
   /** A box which is no wider than the layout makes it anyway has no side of its own. */
   @Test
   void sideAtTheInsetIsNotWritten() throws SequenceDiagramParseException {
@@ -142,16 +169,21 @@ class SequenceFragmentToolTest {
     assertEquals(1, fragment.operands.size());
   }
 
-  /** While changes are tracked the new fragment is marked as added, its operands are not. */
+  /** While changes are tracked the new fragment is marked as added, and so are its operands: they are new as well, so the
+   * whole area of the fragment shows the color of the change set, the background of a style only the pentagon. */
   @Test
   void trackedFragmentIsMarkedAdded() throws SequenceDiagramParseException {
     host.trackedChangeSet = "yellow";
 
-    draw(FragmentOperator_V001.OPT, at(60, 180), at(300, 300));
+    draw(FragmentOperator_V001.ALT, at(60, 180), at(300, 300));
 
     FragmentModel_V001 fragment = onlyFragment();
     assertEquals(ChangeType_V001.ADDED, fragment.change.type);
-    assertNull(fragment.operands.get(0).change);
+    assertEquals(2, fragment.operands.size());
+    for (OperandModel_V001 operand : fragment.operands) {
+      assertEquals(ChangeType_V001.ADDED, operand.change.type);
+      assertEquals("yellow", operand.change.changeSet);
+    }
   }
 
   /** The box stops above a message in its way, though the mouse goes on. */

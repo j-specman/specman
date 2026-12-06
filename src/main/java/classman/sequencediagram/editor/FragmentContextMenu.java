@@ -2,6 +2,8 @@ package classman.sequencediagram.editor;
 
 import classman.common.editor.Can;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.StyleMenuEntry;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
@@ -11,17 +13,20 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JRadioButtonMenuItem;
 import java.awt.geom.Point2D;
+import java.util.function.UnaryOperator;
 
-/** The menu of a fragment: the submenu with all operators, of which the one of the fragment is marked, and the entries to
- * add an operand, and to remove or move the one which the menu was asked at. An entry which doesn't fit right now is there
- * but can't be chosen, and its tooltip says why. */
+/** The menu of a fragment: the submenu with all operators, of which the one of the fragment is marked, the entries to
+ * add an operand, and to remove or move the one which the menu was asked at, and the style of the fragment. An entry which
+ * doesn't fit right now is there but can't be chosen, and its tooltip says why. */
 class FragmentContextMenu extends JPopupMenu {
 
   /** @param at the point where the menu was asked for: the operand which it is in is the one which the entries for
    * removing and moving an operand are about
+   * @param stylePicker asks the user for a style, given a copy of the one to start from, and gives null if the user
+   * doesn't choose one
    * @param showDiagram shows the diagram as the editing has it now */
   FragmentContextMenu(SequenceDiagramEditing editing, FragmentModel_V001 fragment, Point2D at, EditorTexts texts,
-                      Runnable showDiagram) {
+                      UnaryOperator<ElementStyleModel_V001> stylePicker, Runnable showDiagram) {
     JMenu operators = new JMenu(texts.get("menu.fragment.operator"));
     for (FragmentOperator_V001 operator : FragmentOperator_V001.values()) {
       JRadioButtonMenuItem item = new JRadioButtonMenuItem(operator.keyword, operator == fragment.operator);
@@ -42,6 +47,9 @@ class FragmentContextMenu extends JPopupMenu {
       () -> editing.moveOperand(fragment, operand, true), showDiagram));
     add(entry(texts.get("menu.fragment.operand.down"), editing.canMoveOperand(fragment, operand, false),
       () -> editing.moveOperand(fragment, operand, false), showDiagram));
+    addSeparator();
+    add(new StyleMenuEntry(texts, fragment.style, editing.canChangeStyle(fragment), stylePicker,
+      chosen -> editing.setStyle(fragment, chosen), showDiagram));
   }
 
   private static JMenuItem entry(String label, Can can, Runnable action, Runnable showDiagram) {

@@ -12,9 +12,10 @@ public final class FragmentSizes {
         this.layouter = layouter;
     }
 
-    /** @return the least height of an operand: its header row and room for a bar */
-    public double minOperandHeight() {
-        return layouter.minOperandHeight();
+    /** @return the least height of an operand of a fragment with the operator: its header row and room for a bar, or the
+     * header row only for an operator which may be flat */
+    public double minOperandHeight(FragmentOperator_V001 operator) {
+        return layouter.minOperandHeight(operator);
     }
 
     /** @return the height of the header row of an operand, where the pentagon stands */

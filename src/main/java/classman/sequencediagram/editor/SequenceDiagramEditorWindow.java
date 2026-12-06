@@ -132,7 +132,8 @@ public class SequenceDiagramEditorWindow extends JDialog {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
     }
     else if (editing.selectedFragment() != null) {
-      menu = new FragmentContextMenu(editing, editing.selectedFragment(), at, texts, this::showDiagram);
+      menu = new FragmentContextMenu(editing, editing.selectedFragment(), at, texts, this::chooseFragmentStyle,
+        this::showDiagram);
     }
     else {
       LifelineModel_V001 lifeline = editing.selectedLifeline();
@@ -145,6 +146,11 @@ public class SequenceDiagramEditorWindow extends JDialog {
   /** Asks the user for the style of a note, starting from the given one. @return null if the user cancels */
   private ElementStyleModel_V001 chooseNoteStyle(ElementStyleModel_V001 start) {
     return SequenceStyleDialogs.forNote(this, start, host.renderer(), host.changeSets(), texts).choose();
+  }
+
+  /** Asks the user for the style of a fragment, starting from the given one. @return null if the user cancels */
+  private ElementStyleModel_V001 chooseFragmentStyle(ElementStyleModel_V001 start) {
+    return SequenceStyleDialogs.forFragment(this, start, host.renderer(), host.changeSets(), texts).choose();
   }
 
   /** Asks the user for the style of the lifeline, starting from the given one. @return null if the user cancels */

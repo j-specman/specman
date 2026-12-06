@@ -27,6 +27,16 @@ final class SequenceStyleDialogs {
       (style, changeSet) -> SequenceNotePreview.scene(renderer, style, changeSet));
   }
 
+  /** @return the dialog for a fragment, whose preview is an alt with two operands. The fill is the background of the
+   * pentagon and of the operands which no change set marks, so the preview of a new fragment shows it at the pentagon
+   * only. */
+  static ElementStyleDialog forFragment(Component parent, ElementStyleModel_V001 start, SequenceDiagramRenderer renderer,
+                                        List<String> changeSets, EditorTexts texts) {
+    return new ElementStyleDialog(SwingUtilities.getWindowAncestor(parent), start, renderer.changePalette(),
+      changeSets, texts, "style.dialog.title.fragment", StyleProperty_V001.ALL, StandardColors.FRAGMENT,
+      (style, changeSet) -> SequenceFragmentPreview.scene(renderer, style, changeSet));
+  }
+
   /** @return the dialog for a lifeline, whose preview is a lifeline of the same kind with the stereotype of the
    * lifeline, so that the colors of the configuration which the stereotype may refer to show in the preview and are what
    * "default" means */

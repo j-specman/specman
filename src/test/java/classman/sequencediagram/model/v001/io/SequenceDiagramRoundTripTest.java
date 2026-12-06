@@ -191,6 +191,19 @@ class SequenceDiagramRoundTripTest {
     assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
   }
 
+  /** A fragment keeps its style, written between its operator and its text. */
+  @Test
+  void fragmentStyleKept() throws Exception {
+    String source = "sequencediagram { lifeline A (11111111)\n"
+      + "fragment (fffffff1) alt style(fontsize=14, fill=\"#E8F0FF\") \"ok\" covers 11111111 { operand { } } }";
+    String written = roundTrip(source);
+
+    assertTrue(written.contains("    fragment (fffffff1) alt style(fill=\"#e8f0ff\", fontsize=14) \"ok\" covers 11111111 {\n"),
+      written);
+    assertEquals(written, roundTrip(written));
+    assertEquals(ClassDiagramDump.of(parser.parse(source)), ClassDiagramDump.of(parser.parse(written)));
+  }
+
   /** An async message is written with its own word, and a lifeline named async is quoted. */
   @Test
   void asyncKept() throws Exception {

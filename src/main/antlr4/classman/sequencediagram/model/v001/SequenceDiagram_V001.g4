@@ -309,8 +309,12 @@ destroy
 // the y of the top of the box, as for a message; without it the box starts directly below the event before. The box
 // ends where its last operand ends. left=N and right=N push a side of the box out, N pixels from the middle of the
 // leftmost (rightmost) covered lifeline, see the rules above; they follow covers, or the text if covers is missing.
+// The style(...) of a fragment stands behind the operator and before the text, as for a note: fragment (f1) alt
+// style(fill="#e8f0ff", linecolor="#003399") "text". Its parts are the background of the pentagon and of the operands
+// which no change set marks, the color of the texts, the color of the lines of the box and of the pentagon, the font and
+// the font size of all texts of the fragment.
 combinedFragment
-    : FRAGMENT ELEMENT_ID? changeMark? ySpec? operator=NAME fragmentText=QUOTED_STRING? coversSpec? leftSpec? rightSpec?
+    : FRAGMENT ELEMENT_ID? changeMark? ySpec? operator=NAME styleSpec? fragmentText=QUOTED_STRING? coversSpec? leftSpec? rightSpec?
       LBRACE operand+ RBRACE
     ;
 

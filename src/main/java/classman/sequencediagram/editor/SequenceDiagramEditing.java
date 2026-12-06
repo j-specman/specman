@@ -77,6 +77,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** The operations of the sequence diagram editor on the diagram, without any window. Each operation writes the new
 * source and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the
@@ -1559,9 +1560,24 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    setStyle(lifeline, canChangeStyle(lifeline), style);
  }
 
+ /** @return whether the fragment can get a style of its own: no change set has removed it */
+ public Can canChangeStyle(FragmentModel_V001 fragment) {
+   return Can.IF(!fragment.isRemoved(), texts.get("reason.fragment.removed"));
+ }
+
+ /** Gives the fragment the style, with the same rules as for a note. */
+ public void setStyle(FragmentModel_V001 fragment, ElementStyleModel_V001 style) {
+   applyStyle(fragment.style, chosen -> fragment.style = chosen, canChangeStyle(fragment), style);
+ }
+
  private void setStyle(AbstractDiagramElementModel_V001 element, Can can, ElementStyleModel_V001 style) {
-   if (can.can() && !element.style.equals(style)) {
-     element.style = style.copy();
+   applyStyle(element.style, chosen -> element.style = chosen, can, style);
+ }
+
+ private void applyStyle(ElementStyleModel_V001 current, Consumer<ElementStyleModel_V001> assign, Can can,
+                         ElementStyleModel_V001 style) {
+   if (can.can() && !current.equals(style)) {
+     assign.accept(style.copy());
      publish();
    }
  }

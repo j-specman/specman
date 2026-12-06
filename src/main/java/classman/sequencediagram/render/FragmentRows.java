@@ -1,6 +1,7 @@
 package classman.sequencediagram.render;
 
 import classman.common.render.BoxGeometry;
+import classman.common.render.FontLayouters;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
 
@@ -23,15 +24,15 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.ROW_CLEARANCE
  * enclose what is inside.
  */
 final class FragmentRows {
-    private final FragmentLayouter layouter;
+    private final FontLayouters<FragmentLayouter> layouters;
     private final Map<String, Double> centers;
     private final Deque<OpenFragment> open = new ArrayDeque<>();
     private final List<FragmentArea> areas = new ArrayList<>();
     private Rectangle2D.Double covered;
 
     /** @param centers the x of the middle of each lifeline by its ID */
-    FragmentRows(FragmentLayouter layouter, Map<String, Double> centers) {
-        this.layouter = layouter;
+    FragmentRows(FontLayouters<FragmentLayouter> layouters, Map<String, Double> centers) {
+        this.layouters = layouters;
         this.centers = centers;
     }
 
@@ -49,7 +50,7 @@ final class FragmentRows {
     /** @return the y where the events of the operand start, below its header row */
     double openOperand(double top) {
         open.peek().operandTops.add(top);
-        return top + layouter.headerRowHeight();
+        return top + layoutOf(open.peek().fragment).headerRowHeight();
     }
 
     /** Tells the innermost open fragment that something it has to enclose was laid out there. */
@@ -60,12 +61,15 @@ final class FragmentRows {
     }
 
     /** @param top the row after the last event of the operand, or the first row of an operand without events: the row
-     * after the last event is where a short bar of its message ends, so the operand ends a little below it
+     * after the last event is where a short bar of its message ends, so the operand ends a little below it. An empty
+     * operand of a fragment which may be flat ends at its header row.
      * @return where the operand ends, which is where the next one starts */
     double closeOperand(OperandModel_V001 operand, double top) {
         OpenFragment frame = open.peek();
         double operandTop = frame.operandTops.get(frame.operandTops.size() - 1);
-        double bottom = Math.max(top + OPERAND_BOTTOM_GAP, operandTop + layouter.minOperandHeight());
+        boolean isFlat = frame.fragment.operator.mayBeFlat() && operand.events.isEmpty();
+        double bottom = Math.max(top + (isFlat ? 0 : OPERAND_BOTTOM_GAP),
+            operandTop + layoutOf(frame.fragment).minOperandHeight(frame.fragment.operator));
         if (operand.height != null) {
             bottom = Math.max(bottom, operandTop + operand.height);
         }
@@ -79,7 +83,7 @@ final class FragmentRows {
         OpenFragment frame = open.pop();
         double bottom = frame.operandBottoms.get(frame.operandBottoms.size() - 1);
         Rectangle2D.Double box = boxOf(frame, bottom);
-        areas.set(frame.slot, layouter.area(frame.fragment, frame.depth, box, frame.operandTops, frame.operandBottoms));
+        areas.set(frame.slot, layoutOf(frame.fragment).area(frame.fragment, frame.depth, box, frame.operandTops, frame.operandBottoms));
         covered = BoxGeometry.union(covered, box);
         contain(box);
         return bottom;
@@ -92,7 +96,7 @@ final class FragmentRows {
             return outsideOfFragments;
         }
         OpenFragment frame = open.peek();
-        return frame.operandTops.get(frame.operandTops.size() - 1) + layouter.headerRowHeight();
+        return frame.operandTops.get(frame.operandTops.size() - 1) + layoutOf(frame.fragment).headerRowHeight();
     }
 
     /** @return the y below which a message must stand which reaches from the left to the right x: a little below the bottom
@@ -162,7 +166,7 @@ final class FragmentRows {
             throw new IllegalArgumentException("A fragment covers no lifeline and has nothing inside which tells where it"
                 + " stands: the diagram has no lifeline at all");
         }
-        double width = Math.max(right - left + 2 * FRAGMENT_INSET, layouter.pentagonWidth(frame.fragment));
+        double width = Math.max(right - left + 2 * FRAGMENT_INSET, layoutOf(frame.fragment).pentagonWidth(frame.fragment));
         double boxLeft = pushedLeft(frame.fragment, leftCenter, left - FRAGMENT_INSET);
         double boxRight = pushedRight(frame.fragment, rightCenter, left - FRAGMENT_INSET + width);
         return new Rectangle2D.Double(boxLeft, frame.top, boxRight - boxLeft, bottom - frame.top);
@@ -197,6 +201,10 @@ final class FragmentRows {
         }
         Collection<String> inside = fragment.lifelineIdsInside();
         return inside.isEmpty() ? centers.keySet() : inside;
+    }
+
+    private FragmentLayouter layoutOf(FragmentModel_V001 fragment) {
+        return layouters.of(fragment.style);
     }
 
     private double centerOf(String lifelineId) {

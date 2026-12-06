@@ -25,7 +25,7 @@ class LifelineContextMenu extends JPopupMenu {
     add(entry(texts.get("menu.class.add.taggedvalue"), editing.canAddTaggedValueTo(lifeline),
       () -> textEditor.startNewTaggedValue(lifeline)));
     add(endEntry(editing, lifeline, texts, showDiagram));
-    add(new StyleMenuEntry(texts, lifeline, editing.canChangeStyle(lifeline), stylePicker,
+    add(new StyleMenuEntry(texts, lifeline.style, editing.canChangeStyle(lifeline), stylePicker,
       chosen -> editing.setStyle(lifeline, chosen), showDiagram));
   }
 

@@ -94,6 +94,10 @@ class FragmentDrawing implements ConnectionDrawing {
     fragment.leftReach = FragmentReaches.of(covered.get(0).centerX() - box.x);
     fragment.rightReach = FragmentReaches.of(box.getMaxX() - covered.get(covered.size() - 1).centerX());
     int count = operator.initialOperandCount();
+    if (isBand()) {
+      fragment.operands.add(new OperandModel_V001());
+      return fragment;
+    }
     int total = (int) Math.floor(box.getMaxY() - fragment.y);
     int first = firstOperandHeight(fragment.y, total, count);
     int other = first == total / count ? first : (total - first) / Math.max(1, count - 1);
@@ -105,6 +109,12 @@ class FragmentDrawing implements ConnectionDrawing {
       fragment.operands.add(operand);
     }
     return fragment;
+  }
+
+  /** @return true if the box makes a band: the operator may be flat and the box took nothing in. The fragment gets no
+   * height of the box then, only its least height, so it is as flat as its header row at once. */
+  private boolean isBand() {
+    return operator.mayBeFlat() && takenIn().isEmpty();
   }
 
   /** @return the height of the first operand: its equal share of the box, or more if the messages which it takes in need

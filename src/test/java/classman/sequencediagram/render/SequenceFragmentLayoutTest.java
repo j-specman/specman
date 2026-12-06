@@ -217,6 +217,31 @@ class SequenceFragmentLayoutTest {
     assertEquals(named.pentagon.x + DiagramStyle.PADDING_X, named.labelTextArea.x, DELTA);
   }
 
+  /** An empty group is as flat as its header row: the bottom of the box is the bottom of the pentagon, a thin band. An
+   * empty opt is higher, it keeps the room for a bar. */
+  @Test
+  void emptyGroupIsAsFlatAsItsHeader() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment group \"Effect\" { operand { } }\n"
+        + "fragment opt { operand { } }");
+
+    FragmentArea group = layout.fragmentAreas.get(0);
+    assertEquals(group.pentagon.getMaxY(), group.box.getMaxY(), DELTA);
+    assertEquals(group.operands.get(0).contentTop, group.box.getMaxY(), DELTA);
+    FragmentArea opt = layout.fragmentAreas.get(1);
+    assertTrue(opt.box.getMaxY() > opt.pentagon.getMaxY() + 1);
+  }
+
+  /** A group which holds a message keeps the air below the content like any fragment: the flatness is for an empty one. */
+  @Test
+  void groupWithContentIsNotFlat() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment group \"Effect\" { operand {\n"
+        + "message (aaaaaaa1) 11111111 -> 22222222 \"m\"\n } }");
+
+    FragmentArea group = layout.fragmentAreas.get(0);
+    MessageArea message = layout.messageAreas.get(0);
+    assertTrue(group.box.getMaxY() > message.arrowY + 1);
+  }
+
   /** The guard of the first operand stands right of the pentagon, the one of the second at the left margin. */
   @Test
   void guardsStandInTheCorner() throws Exception {

@@ -96,6 +96,7 @@ public class SequenceDiagramSerializer_V001 {
         appendChange(out, fragment.change);
         appendY(out, fragment.y);
         out.append(' ').append(fragment.operator.keyword);
+        appendStyle(out, fragment.style);
         if (fragment.text != null) {
             out.append(' ').append(quoted(fragment.text));
         }

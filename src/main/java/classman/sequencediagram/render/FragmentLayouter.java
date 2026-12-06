@@ -12,6 +12,7 @@ import classman.common.render.TextFont;
 import classman.common.render.TextHighlighter;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
+import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
 
 import java.awt.geom.Rectangle2D;
@@ -52,9 +53,10 @@ final class FragmentLayouter {
         return measurer.lineHeight() + 2 * PADDING_Y;
     }
 
-    /** The least height of an operand: its header and room for a bar, so that an empty operand stays visible. */
-    double minOperandHeight() {
-        return headerRowHeight() + ACTIVATION_MIN_HEIGHT;
+    /** The least height of an operand: its header and room for a bar, so that an empty operand stays visible. An operand of
+     * a fragment which may be flat is as high as its header. */
+    double minOperandHeight(FragmentOperator_V001 operator) {
+        return operator.mayBeFlat() ? headerRowHeight() : headerRowHeight() + ACTIVATION_MIN_HEIGHT;
     }
 
     /** The width of the pentagon, which the box is at least as wide as. */
@@ -131,13 +133,18 @@ final class FragmentLayouter {
         return "[" + (operand.guard == null ? "" : operand.guard.replace('\n', ' ')) + "]";
     }
 
-    /** The pale area of each operand which a change set added or removed, drawn below everything else of the diagram. */
+    /** The area of each operand which a change set added or removed in the pale color of the change set, and of each other
+     * operand in the fill of the style, if it has one, drawn below everything else of the diagram. */
     List<AbstractSceneElement> background(FragmentArea area) {
         List<AbstractSceneElement> elements = new ArrayList<>();
         for (OperandArea operand : area.operands) {
             if (operand.operand.change != null) {
                 elements.add(new SceneRectangle(operand.box.x, operand.box.y, operand.box.width, operand.box.height,
                     palette.pale(operand.operand.change.changeSet), null));
+            }
+            else if (area.fragment.style.fill != null) {
+                elements.add(new SceneRectangle(operand.box.x, operand.box.y, operand.box.width, operand.box.height,
+                    area.fragment.style.fill, null));
             }
         }
         return elements;
@@ -147,7 +154,7 @@ final class FragmentLayouter {
         FragmentModel_V001 fragment = area.fragment;
         Rectangle2D.Double box = area.box;
         boolean isRemoved = fragment.isRemoved();
-        String lineColor = isRemoved ? VEILED_STROKE : STROKE;
+        String lineColor = isRemoved ? VEILED_STROKE : fragment.style.lineColor != null ? fragment.style.lineColor : STROKE;
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (fragment.change != null) {
             elements.add(ChangeFrame.around(box.width, box.height, palette.strong(fragment.change.changeSet))
@@ -161,7 +168,8 @@ final class FragmentLayouter {
         List<SceneText> texts = new ArrayList<>();
         List<SceneText> struck = new ArrayList<>();
         elements.add(pentagon(area, lineColor));
-        SceneText label = text(labelOf(fragment), area.pentagon.x + PADDING_X, area.pentagon.y + PADDING_Y, isRemoved);
+        SceneText label = text(labelOf(fragment), area.pentagon.x + PADDING_X, area.pentagon.y + PADDING_Y,
+            textColor(fragment, isRemoved));
         texts.add(label);
         if (isRemoved) {
             struck.add(label);
@@ -172,7 +180,7 @@ final class FragmentLayouter {
             }
             boolean isGuardRemoved = isRemoved || operand.operand.isRemoved();
             SceneText guard = text(guardTextOf(operand.operand), operand.guardArea.x, operand.guardArea.y,
-                isGuardRemoved);
+                textColor(fragment, isGuardRemoved));
             elements.addAll(guardUnderlay(fragment, operand.operand, guard));
             texts.add(guard);
             if (isGuardRemoved) {
@@ -209,7 +217,7 @@ final class FragmentLayouter {
         Rectangle2D.Double pentagon = area.pentagon;
         double[] xs = {pentagon.x, pentagon.getMaxX(), pentagon.getMaxX(), pentagon.getMaxX() - PENTAGON_SLANT, pentagon.x};
         double[] ys = {pentagon.y, pentagon.y, pentagon.getMaxY() - PENTAGON_SLANT, pentagon.getMaxY(), pentagon.getMaxY()};
-        return new ScenePolygon(xs, ys, WHITE, lineColor);
+        return new ScenePolygon(xs, ys, area.fragment.style.fill != null ? area.fragment.style.fill : WHITE, lineColor);
     }
 
     /** What goes below the guard: the color of its operand if that is added or removed, else the marks of a changed text.
@@ -225,8 +233,13 @@ final class FragmentLayouter {
         return new ArrayList<>();
     }
 
-    private SceneText text(String text, double x, double top, boolean isRemoved) {
+    /** @return the color of a text of the fragment: veiled if it is removed, else the one of the style, null if it has none */
+    private static String textColor(FragmentModel_V001 fragment, boolean isRemoved) {
+        return isRemoved ? VEILED_TEXT : fragment.style.textColor;
+    }
+
+    private SceneText text(String text, double x, double top, String color) {
         return new SceneText(x, top + measurer.ascent(), text, false, TextAnchor.START, measurer.width(text, false),
-            isRemoved ? VEILED_TEXT : null, font);
+            color, font);
     }
 }

@@ -135,14 +135,14 @@ final class NewFragmentSpace {
 
   /** @return the least height of an operand */
   double minOperandHeight() {
-    return sizes.minOperandHeight();
+    return sizes.minOperandHeight(operator);
   }
 
   /** @return true if a fragment is made of the box: it covers a lifeline, and each operand has the room for its least
    * height */
   boolean isEnough(Rectangle2D.Double box) {
     return !coveredBy(box.getMinX(), box.getMaxX()).isEmpty()
-      && box.height >= operator.initialOperandCount() * sizes.minOperandHeight();
+      && box.height >= operator.initialOperandCount() * sizes.minOperandHeight(operator);
   }
 
   /** @return the lifelines which the box covers, from left to right */

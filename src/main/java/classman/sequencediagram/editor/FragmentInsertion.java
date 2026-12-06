@@ -16,8 +16,9 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Function;
 
-/** Puts the fragment which a drawing makes into the model: it gets IDs, and the mark of the change set if changes are
- * tracked, and goes to the place of its y. The layout is the judge: if it doesn't put the box where it was drawn, the
+/** Puts the fragment which a drawing makes into the model: it gets IDs, and the mark of the change set on the fragment and
+ * on each of its operands, which are new as well, if changes are tracked, and goes to the place of its y. The layout is
+ * the judge: if it doesn't put the box where it was drawn, the
  * fragment is taken out again. */
 final class FragmentInsertion {
   /** What is less than this away counts as the same place. */
@@ -35,6 +36,9 @@ final class FragmentInsertion {
     giveIds(model, fragment, ids);
     if (changeSet != null) {
       fragment.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+      for (OperandModel_V001 operand : fragment.operands) {
+        operand.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+      }
     }
     SequenceModelEdits edits;
     try {

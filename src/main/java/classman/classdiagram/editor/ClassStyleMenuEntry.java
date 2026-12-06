@@ -19,7 +19,7 @@ final class ClassStyleMenuEntry {
    * @param showDiagram shows the diagram as the editing has it now */
   static StyleMenuEntry of(DiagramEditing editing, AbstractDiagramElementModel_V001 element, EditorTexts texts,
                            UnaryOperator<ElementStyleModel_V001> stylePicker, Runnable showDiagram) {
-    return new StyleMenuEntry(texts, element, editing.canChangeStyle(element), stylePicker,
+    return new StyleMenuEntry(texts, element.style, editing.canChangeStyle(element), stylePicker,
       chosen -> editing.setStyle(element, chosen), showDiagram);
   }
 }

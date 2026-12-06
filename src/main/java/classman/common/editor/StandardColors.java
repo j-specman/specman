@@ -9,6 +9,9 @@ public final class StandardColors {
   public static final StandardColors NOTE = new StandardColors(DiagramStyle.NOTE_FILL, DiagramStyle.TEXT_COLOR,
     DiagramStyle.STROKE);
   public static final StandardColors RELATION = new StandardColors(null, DiagramStyle.TEXT_COLOR, DiagramStyle.STROKE);
+  /** The pentagon of a fragment is white, its operands have no background. */
+  public static final StandardColors FRAGMENT = new StandardColors(DiagramStyle.WHITE, DiagramStyle.TEXT_COLOR,
+    DiagramStyle.STROKE);
 
   /** The background, null for an element without one. */
   public final String fill;
