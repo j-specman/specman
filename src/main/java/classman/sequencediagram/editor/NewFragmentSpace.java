@@ -18,14 +18,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.DoublePredicate;
 
 /** The room in which a new fragment is drawn (rule 17 of the editor specification): the box stays inside of the operand
  * in which the press was, or anywhere if it was outside of all fragments, and keeps a distance from the heads of the
- * lifelines, the messages, the notes and the bands of other fragments (the layout puts what follows a fragment below it, so
- * nothing stands beside one). It never encloses existing messages. The
+ * lifelines, the notes and the bands of other fragments (the layout puts what follows a fragment below it, so
+ * nothing stands beside one). A message is an obstacle which the box may not cut: it holds it completely, so that the
+ * message is taken in, or it keeps its distance. The
  * lifelines whose middle is in the box are covered, and a box which would stand closer than an inset to the middle of
  * the outermost one, or be narrower than the pentagon, is made as wide as the layout will make it. A lifeline which
  * doesn't exist in the height of the box, because its head stands lower or it has ended, can't be covered. */
@@ -38,6 +41,7 @@ final class NewFragmentSpace {
   private final FragmentOperator_V001 operator;
   private final Rectangle2D.Double container;
   private final List<Rectangle2D.Double> obstacles = new ArrayList<>();
+  private final Map<MessageArea, Rectangle2D.Double> messageFrames = new LinkedHashMap<>();
   private final List<LifelineArea> lifelinesLeftToRight;
   private final Set<FragmentModel_V001> enclosing = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -71,13 +75,30 @@ final class NewFragmentSpace {
     return space.isClear(start) ? space : null;
   }
 
-  /** @return the box which the drag from the press to the mouse makes, as it would be: stopped at the first thing in
-   * its way, first sideways and then down or up, and then widened as the layout will make it */
+  /** @return the box which the drag from the press to the mouse makes, as it would be: where the mouse is if nothing is
+   * cut there (what the box holds completely is taken in, so it jumps over obstacles which it can take in), else stopped
+   * at the first thing in its way, first sideways and then down or up, and then widened as the layout will make it */
   Rectangle2D.Double boxBetween(Point2D pressedAt, Point2D mouse) {
+    Rectangle2D.Double atMouse = between(pressedAt, mouse.getX(), mouse.getY());
+    if (isClear(atMouse)) {
+      return layoutBox(atMouse);
+    }
     double x = slide(pressedAt.getX(), mouse.getX(),
       candidate -> isClear(between(pressedAt, candidate, pressedAt.getY())));
     double y = slide(pressedAt.getY(), mouse.getY(), candidate -> isClear(between(pressedAt, x, candidate)));
     return layoutBox(between(pressedAt, x, y));
+  }
+
+  /** @return the messages which the box holds completely, which then go into its first operand */
+  List<MessageArea> takenIn(Rectangle2D.Double box) {
+    Rectangle2D.Double content = contentOf(box);
+    return messageFrames.entrySet().stream().filter(entry -> content.contains(entry.getValue()))
+      .map(Map.Entry::getKey).toList();
+  }
+
+  /** @return the least height of an operand */
+  double minOperandHeight() {
+    return sizes.minOperandHeight();
   }
 
   /** @return true if a fragment is made of the box: it covers a lifeline, and each operand has the room for its least
@@ -116,7 +137,8 @@ final class NewFragmentSpace {
       obstacles.add(inflated(lifeline.head));
     }
     for (MessageArea message : layout.messageAreas) {
-      obstacles.add(inflated(message.frame()));
+      Rectangle2D frame = message.frame();
+      messageFrames.put(message, new Rectangle2D.Double(frame.getX(), frame.getY(), frame.getWidth(), frame.getHeight()));
     }
     for (DestroyArea destroy : layout.destroyAreas) {
       Rectangle2D.Double cross = new Rectangle2D.Double(destroy.x, destroy.y, 0, 0);
@@ -146,7 +168,8 @@ final class NewFragmentSpace {
   }
 
   /** @return true if nothing is in the way of the box, laid out as the layout makes it: it stays in the container, touches
-   * no obstacle, and every lifeline it covers exists in its whole height */
+   * no obstacle, cuts no message (what it touches of a message it holds completely), and every lifeline it covers exists
+   * in its whole height */
   private boolean isClear(Rectangle2D.Double drawn) {
     Rectangle2D.Double box = layoutBox(drawn);
     if (!holds(container, box.x, box.y, box.width, box.height)) {
@@ -157,8 +180,25 @@ final class NewFragmentSpace {
         return false;
       }
     }
+    Rectangle2D.Double content = contentOf(box);
+    for (Rectangle2D.Double frame : messageFrames.values()) {
+      if (touches(inflated(frame), box) && !content.contains(frame)) {
+        return false;
+      }
+    }
     return coveredBy(box.getMinX(), box.getMaxX()).stream().allMatch(lifeline ->
       LifelineExistence.isThere(model, lifeline, box.y, box.getMaxY()));
+  }
+
+  /** @return the room of the box in which a message is taken in: below the top edge and the air under it, above the
+   * clearance of the bottom and the least heights of the operands behind the first one, which takes the messages in. The
+   * header row is no limit: a message in it is pushed down below it when the fragment is made. It has no size if the box
+   * is too low for that. */
+  private Rectangle2D.Double contentOf(Rectangle2D.Double box) {
+    double top = box.y + FragmentArea.TOP_GAP;
+    double bottom = box.getMaxY() - FragmentArea.BOTTOM_CLEARANCE
+      - (operator.initialOperandCount() - 1) * sizes.minOperandHeight();
+    return new Rectangle2D.Double(box.x, top, box.width, bottom - top);
   }
 
   /** @return the box as the layout makes it: from an inset left of the leftmost covered lifeline to an inset right of the
@@ -208,18 +248,17 @@ final class NewFragmentSpace {
       Math.abs(x - pressedAt.getX()), Math.abs(y - pressedAt.getY()));
   }
 
-  /** @return how far the value can go from the start towards the target in steps of one, which is the last value before
-   * the first one which isn't clear */
+  /** @return how far the value can go from the start towards the target in steps of one, which is the last value which is
+   * clear: it goes on past values which aren't, because a box which cuts a message on the way may hold it further on */
   private static double slide(double from, double to, DoublePredicate isClear) {
     double direction = Math.signum(to - from);
     double distance = Math.abs(to - from);
     double last = from;
     for (double step = 1; step <= distance; step++) {
       double candidate = from + direction * step;
-      if (!isClear.test(candidate)) {
-        return last;
+      if (isClear.test(candidate)) {
+        last = candidate;
       }
-      last = candidate;
     }
     return isClear.test(to) ? to : last;
   }

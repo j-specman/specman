@@ -17,6 +17,11 @@ public final class FragmentSizes {
         return layouter.minOperandHeight();
     }
 
+    /** @return the height of the header row of an operand, where the pentagon stands */
+    public double headerRowHeight() {
+        return layouter.headerRowHeight();
+    }
+
     /** @return the width of the pentagon with the operator, which the box is at least as wide as */
     public double pentagonWidth(FragmentOperator_V001 operator) {
         return layouter.pentagonWidth(new FragmentModel_V001(operator));

@@ -38,7 +38,9 @@ final class FragmentInsertion {
     }
     SequenceModelEdits edits;
     try {
-      edits = pushSolver.insertFragment(model, fragment, drawing.enclosing());
+      edits = drawing.takenIn().isEmpty()
+        ? pushSolver.insertFragment(model, fragment, drawing.enclosing())
+        : pushSolver.messageMover().fragmentInserted(model, fragment, drawing.enclosing(), drawing.takenIn());
     }
     catch (IllegalArgumentException cannotGoThere) {
       return false;

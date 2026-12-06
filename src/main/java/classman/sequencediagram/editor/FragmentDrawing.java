@@ -2,6 +2,7 @@ package classman.sequencediagram.editor;
 
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
+import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.LifelineArea;
@@ -10,6 +11,8 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -73,9 +76,16 @@ class FragmentDrawing implements ConnectionDrawing {
     return space.isEnough(box);
   }
 
+  /** @return the messages which the box holds completely: they go into the first operand of the fragment */
+  Set<MessageModel_V001> takenIn() {
+    Set<MessageModel_V001> messages = Collections.newSetFromMap(new IdentityHashMap<>());
+    space.takenIn(box).forEach(area -> messages.add(area.message));
+    return messages;
+  }
+
   /** @return the fragment which the box makes, without an ID and change mark, to be put at the place of its y: it covers
    * the lifelines whose middle is in the box, a side which stands further out than the layout makes it by itself is
-   * written, and the operands share the height of the box
+   * written, and the operands share the height of the box, the first one takes what is in the box if it needs the room
    * @throws IllegalStateException if no fragment is made of the box, see {@link #isAccepted()} */
   FragmentModel_V001 fragment() {
     if (!isAccepted()) {
@@ -89,11 +99,25 @@ class FragmentDrawing implements ConnectionDrawing {
     fragment.rightReach = FragmentReaches.of(box.getMaxX() - covered.get(covered.size() - 1).centerX());
     int count = operator.initialOperandCount();
     int total = (int) Math.floor(box.getMaxY() - fragment.y);
+    int first = firstOperandHeight(fragment.y, total, count);
+    int other = first == total / count ? first : (total - first) / Math.max(1, count - 1);
+    int used = 0;
     for (int i = 0; i < count; i++) {
       OperandModel_V001 operand = new OperandModel_V001();
-      operand.height = i < count - 1 ? total / count : total - (count - 1) * (total / count);
+      operand.height = i == 0 && count > 1 ? first : i < count - 1 ? other : total - used;
+      used += operand.height;
       fragment.operands.add(operand);
     }
     return fragment;
+  }
+
+  /** @return the height of the first operand: its equal share of the box, or more if the messages which it takes in need
+   * the room, as far as the other operands keep their least height */
+  private int firstOperandHeight(int top, int total, int count) {
+    int share = total / count;
+    double lowest = space.takenIn(box).stream().mapToDouble(area -> area.frame().getMaxY()).max().orElse(top);
+    int needed = (int) Math.ceil(lowest + FragmentArea.BOTTOM_CLEARANCE - top);
+    int most = total - (count - 1) * (int) Math.ceil(space.minOperandHeight());
+    return Math.max(share, Math.min(most, needed));
   }
 }

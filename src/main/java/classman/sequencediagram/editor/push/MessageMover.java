@@ -50,6 +50,39 @@ public final class MessageMover {
     this.settler = new SequenceSettler(layouter);
   }
 
+  /** Puts a new fragment into the diagram together with the messages which its box holds: they go into its first operand,
+   * in the order of the source. A message which stands in the header row of the fragment moves down below it, with all
+   * that follows it in the source (the settler does that, rigid). The diagram is settled first, like for every move.
+   * @param enclosing the fragments around the place where the box was started
+   * @param takenIn the messages inside of the box
+   * @return what was written, to take back with {@link SequenceModelEdits#revert()}
+   * @throws IllegalArgumentException if the box starts in the header row of an operand or the diagram can't be laid out;
+   * the model is as before then */
+  public SequenceModelEdits fragmentInserted(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
+                                             Set<FragmentModel_V001> enclosing, Set<MessageModel_V001> takenIn) {
+    return afterSettling(model, run -> {
+      SequenceDiagramLayout layout = layouter.apply(model);
+      List<EventModel_V001> inSourceOrder = new ArrayList<>(model.rows());
+      inSourceOrder.removeIf(row -> !takenIn.contains(row));
+      SourceNesting nesting = new SourceNesting(model);
+      for (EventModel_V001 message : inSourceOrder) {
+        run.edits.remove(writable(nesting.listOf(message)), message);
+      }
+      InsertionPlace place = InsertionSlot.of(model, layout, run.baseline, fragment.y, enclosing::contains);
+      run.edits.add(place.list, place.index, fragment);
+      List<EventModel_V001> first = fragment.operands.get(0).events;
+      for (EventModel_V001 message : inSourceOrder) {
+        run.edits.add(first, first.size(), message);
+      }
+      settle(run, List.of());
+    });
+  }
+
+  @SuppressWarnings("unchecked")
+  private static List<EventModel_V001> writable(List<?> list) {
+    return (List<EventModel_V001>) list;
+  }
+
   /** Moves the message down by the distance, and lets it tear through the barriers if it is alone, see {@link PushSolver}.
    * @return what was written, to take back with {@link SequenceModelEdits#revert()}; nothing if the distance isn't positive
    * @throws IllegalArgumentException if the diagram can't be laid out; the model is as before then */
