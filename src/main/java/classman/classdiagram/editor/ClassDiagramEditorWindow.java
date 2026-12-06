@@ -90,6 +90,7 @@ public class ClassDiagramEditorWindow extends JDialog {
     keys.bind(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK, editing::selectAllBoxes);
     keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
     keys.bind(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
+    keys.bindNudging(canvas, (dx, dy) -> editing.canNudge(), editing::nudgeSelected);
     WindowPlacement.placeNear(this, owner, scrollPane);
   }
 

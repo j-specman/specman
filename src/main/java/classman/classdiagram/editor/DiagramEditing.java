@@ -1128,6 +1128,39 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     startDrag(at, DEFAULT_LINE_TOLERANCE);
   }
 
+  /** @return true if the selected box, or the selected group of boxes, can be moved by keys: not while the mouse is
+   * dragging or a connection is drawn */
+  public boolean canNudge() {
+    boolean isBoxSelected = selected instanceof AbstractBoxModel_V001 box && box != pendingBox
+      && scene.elementAreaOf(box) != null;
+    return drag == null && drawing == null && band == null && (isBoxSelected || !group.isEmpty());
+  }
+
+  /** Moves the selected box, or all boxes of the selected group together, by the distance, as dragging them by that
+   * distance would, so they stop at the left and upper edge of the diagram. One operation. The selection stays. */
+  public void nudgeSelected(int dx, int dy) {
+    if (!canNudge()) {
+      return;
+    }
+    Point2D origin = new Point2D.Double(0, 0);
+    if (!group.isEmpty()) {
+      List<AbstractBoxModel_V001> members = group.members();
+      drag = new GroupDrag(members, members.get(0), origin, scene, positionFreezer(),
+        new GroupLines(model, members).waypointLists());
+    }
+    else {
+      drag = new BoxDrag((AbstractBoxModel_V001) selected, origin, scene, positionFreezer());
+    }
+    lineEndRepair = new LineEndRepair(model, drag.movedBoxes());
+    dragTo(new Point2D.Double(dx, dy));
+    if (drag.hasMoved()) {
+      endDrag();
+      return;
+    }
+    drag = null;
+    lineEndRepair = null;
+  }
+
   private Drag handleDrag(int handle, Point2D at) {
     if (selected instanceof AttachLineModel_V001 attachLine) {
       Rectangle2D startArea = scene.elementAreaOf(model.boxWithId(attachLine.startId)).area;

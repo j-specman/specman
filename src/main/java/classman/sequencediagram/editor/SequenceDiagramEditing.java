@@ -568,6 +568,48 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    startDrag(at, DEFAULT_LINE_TOLERANCE);
  }
 
+ // ---- moving by keys ----
+
+ /** @return true if the selected element can be moved by that distance: a note any way, a lifeline sideways, a message,
+  * a bar and a fragment up and down. Nothing can while the mouse is dragging or a message is drawn. */
+ public boolean canNudge(int dx, int dy) {
+   if (drag != null || drawing != null) {
+     return false;
+   }
+   boolean canMoveSideways = selectedNote != null || selected != null;
+   boolean canMoveUpAndDown = selectedNote != null || selectedMessage != null || selectedActivation != null
+     || selectedFragment != null;
+   return dx != 0 && canMoveSideways || dy != 0 && canMoveUpAndDown;
+ }
+
+ /** Moves the selected element by the distance, as dragging it by that distance with the mouse would, so the same rules
+  * hold: what is pushed, what stops. One operation. Nothing happens if the element can't move that way, or if the
+  * drop would not be allowed. */
+ public void nudgeSelected(int dx, int dy) {
+   if (!canNudge(dx, dy)) {
+     return;
+   }
+   Point2D start = new Point2D.Double(0, 0);
+   if (selectedActivation != null) {
+     drag = new BarDrag(model, selectedActivation, pushSolver, 0);
+   }
+   else if (selectedFragment != null) {
+     drag = new FragmentDrag(model, selectedFragment, pushSolver, 0);
+   }
+   else if (selectedNote != null) {
+     drag = new NoteDrag(selectedNote, start, layout, new NotePositionFreezer(layout, model.notes()));
+   }
+   else if (selectedMessage != null) {
+     drag = new MessageDrag(model, selectedMessage, pushSolver, 0,
+       () -> new NewBars(ids, this::takenIds, host.trackedChangeSet()));
+   }
+   else {
+     drag = new LifelineDrag(selected, 0, layout, new LifelinePositionFreezer(layout, model.lifelines()));
+   }
+   drag.to(new Point2D.Double(dx, dy));
+   endDrag();
+ }
+
  /** @return the drag of the handle of the selected anchor line which the point is at, null if it is at none */
  private DiagramGesture anchorLineHandleDrag(Point2D at, double tolerance) {
    int handle = handleIndexAt(at, tolerance);

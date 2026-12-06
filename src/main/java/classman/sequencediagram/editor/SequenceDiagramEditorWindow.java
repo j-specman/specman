@@ -81,6 +81,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
     keys.bindEscape(this::escape);
     keys.bindUndoRedo(editing);
     keys.bind(KeyEvent.VK_DELETE, 0, editing::deleteSelected);
+    keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
     WindowPlacement.placeNear(this, owner, scrollPane);
   }
 
