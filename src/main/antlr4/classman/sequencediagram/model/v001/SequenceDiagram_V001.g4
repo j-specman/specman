@@ -101,7 +101,8 @@ grammar SequenceDiagram_V001;
 //     type stays in one line, and the head is never narrower than the widest word of the name or the whole type.
 //   * A note has its own place at(x, y), the top left corner in the pixels of the diagram, and does not take part in the
 //     time of the messages. A note without it is placed in a column right of everything else, the unplaced notes
-//     one below the other in source order. width=N and the text work as in a note of ClassDiagram_V001.g4.
+//     one below the other in source order. y may be negative: the note then stands above the heads of the lifelines (a title,
+//     a box around lifelines), which the editor allows for notes only; x is not negative in the editor. width=N and the text work as in a note of ClassDiagram_V001.g4.
 //   * A note has the same style(...) as a note of ClassDiagram_V001.g4, behind width= and before its text:
 //     note style(fill="#fff2b3", textcolor="#222222", linecolor="#cc0000", font=Roboto, fontsize=14) "text".
 //   * A note is attached to what it is about by an anchor line, an element of its own like a message which names the

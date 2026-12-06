@@ -102,16 +102,17 @@ class SequenceNoteCreationTest {
     assertEquals(20, parsed(editing).notes().get(0).position.x);
   }
 
-  /** A note dropped left of or above the diagram is put at its top left corner. */
+  /** A note dropped left of the diagram is put at its left side, one dropped above the heads stays there: a note may
+   * stand over the lifelines. */
   @Test
-  void stopsAtOrigin() throws SequenceDiagramParseException {
+  void stopsAtTheLeftButMayStandAbove() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = editing();
 
-    editing.newNote(-40, -5);
+    editing.newNote(-40, -85);
     editing.completeNote("x");
 
     assertEquals(0, parsed(editing).notes().get(0).position.x);
-    assertEquals(0, parsed(editing).notes().get(0).position.y);
+    assertEquals(-85, parsed(editing).notes().get(0).position.y);
   }
 
   /** While changes are tracked the new note is marked as added by the change set. */

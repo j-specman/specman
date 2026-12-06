@@ -105,16 +105,17 @@ class SequenceNoteEditingTest {
     assertEquals(0, host.reportedCount());
   }
 
-  /** A note which is dragged left of or above the diagram stops at its top left corner. */
+  /** A note which is dragged left of the diagram stops at its left side, and one which is dragged above the top goes on:
+   * it may stand over the heads of the lifelines. */
   @Test
-  void stopsAtOrigin() throws SequenceDiagramParseException {
+  void stopsAtTheLeftButMayGoAbove() throws SequenceDiagramParseException {
     SequenceDiagramEditing editing = dragged(IN_PLACED, new Point2D.Double(-500, -500));
 
     editing.endDrag();
 
     SequenceNoteModel_V001 moved = note(parsed(editing), "aaaaaaa1");
     assertEquals(0, moved.position.x);
-    assertEquals(0, moved.position.y);
+    assertTrue(moved.position.y < 0, "y: " + moved.position.y);
   }
 
   /** The notes without a position keep their places when one of them is moved: the others get a position. */

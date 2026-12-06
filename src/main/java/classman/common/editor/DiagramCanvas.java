@@ -51,13 +51,16 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private double zoom = rememberedZoom;
 
   /** The point of the diagram at the top left of the canvas, and the size of the canvas in points of the diagram. The
-   * origin is fixed: the point (0, 0) of the diagram stands at the same place of the canvas whatever the user moves,
+   * origin stays where it is while the user works: the point (0, 0) of the diagram stands at the same place of the canvas,
    * and the user moves the visible part with the scroll bars only. It is the diagram's own top left corner minus a
-   * margin, further out only if a diagram which has been made earlier reaches into negative coordinates. The size
+   * margin, further out if a diagram reaches into negative coordinates. It moves further up or left only when something is
+   * put beyond it (a note over the heads of the lifelines) and the editor asked for it, see growBeyondOrigin; the visible
+   * part moves along, see keepViewStill. The size
    * follows the scene. */
   private double originX;
   private double originY;
   private boolean hasOrigin;
+  private boolean growsBeyondOrigin;
   private double extentWidth;
   private double extentHeight;
   private final PointerAdapter pointer = new PointerAdapter(this::toDiagram, this::showPoint);
@@ -86,15 +89,48 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   public void setScene(Scene scene) {
     this.scene = scene;
     SvgFrame frame = SvgFrame.of(scene);
+    double shiftX = 0;
+    double shiftY = 0;
     if (!hasOrigin) {
       originX = Math.min(frame.x, -DiagramStyle.SVG_MARGIN);
       originY = Math.min(frame.y, -DiagramStyle.SVG_MARGIN);
       hasOrigin = true;
     }
+    else if (growsBeyondOrigin) {
+      shiftX = Math.max(0, originX - frame.x);
+      shiftY = Math.max(0, originY - frame.y);
+      originX -= shiftX;
+      originY -= shiftY;
+      extentWidth += shiftX;
+      extentHeight += shiftY;
+    }
     extentWidth = Math.max(extentWidth, Math.max(0, frame.x + frame.width - originX));
     extentHeight = Math.max(extentHeight, Math.max(0, frame.y + frame.height - originY));
     revalidate();
     repaint();
+    if (shiftX > 0 || shiftY > 0) {
+      keepViewStill(shiftX, shiftY);
+    }
+  }
+
+  /** Lets the origin move further up or left when a scene reaches beyond it, with the visible part moving along. Without
+   * this the origin never moves, as the class diagram editor wants it. */
+  public void growBeyondOrigin() {
+    growsBeyondOrigin = true;
+  }
+
+  /** The origin has moved up or left because something was put beyond it, which the user does with a note: the visible
+   * part is moved with it, so that what the user sees stays where it is on the screen. A canvas which fills the window
+   * has no scroll bars to do that with, so the diagram moves down or right instead and what is dragged stays under the
+   * mouse. */
+  private void keepViewStill(double shiftX, double shiftY) {
+    if (!(getParent() instanceof JViewport viewport)) {
+      return;
+    }
+    setSize(getPreferredSize());
+    Point position = viewport.getViewPosition();
+    viewport.setViewPosition(new Point(position.x + (int) Math.round(shiftX * zoom),
+      position.y + (int) Math.round(shiftY * zoom)));
   }
 
   /** Shows the cursor which the diagram wants where the mouse is, after something has changed without the mouse

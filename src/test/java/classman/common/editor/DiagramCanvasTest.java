@@ -66,4 +66,44 @@ class DiagramCanvasTest {
     assertEquals(wide.width, both.width);
     assertEquals(tall.height, both.height);
   }
+
+  /** A scene which reaches above the origin (a note over the heads of the lifelines) makes the canvas reach further up:
+   * the point at its top is above the old one, and the canvas is higher by the same amount. */
+  @Test
+  void growsUpwardsForWhatIsPutAboveIt() throws Exception {
+    Object[] result = new Object[2];
+    SwingUtilities.invokeAndWait(() -> {
+      DiagramCanvas canvas = new DiagramCanvas(sceneOf(800, 600));
+      canvas.growBeyondOrigin();
+      double topBefore = canvas.toDiagram(new java.awt.Point(0, 0)).getY();
+      int heightBefore = canvas.getPreferredSize().height;
+      canvas.setScene(new Scene(List.of(), 0, -300, 800, 900));
+      result[0] = canvas.toDiagram(new java.awt.Point(0, 0)).getY() - topBefore;
+      result[1] = canvas.getPreferredSize().height - heightBefore;
+    });
+
+    assertTrue((double) result[0] < -100, "The top moved up: " + result[0]);
+    assertEquals(-(double) result[0], (int) result[1], 1);
+  }
+
+  /** In a scroll pane the visible part moves along, so that what the user sees stays where it is on the screen. */
+  @Test
+  void viewStaysStillWhenTheCanvasGrowsUpwards() throws Exception {
+    double[] shown = new double[2];
+    SwingUtilities.invokeAndWait(() -> {
+      DiagramCanvas canvas = new DiagramCanvas(sceneOf(800, 2000));
+      canvas.growBeyondOrigin();
+      javax.swing.JScrollPane pane = new javax.swing.JScrollPane(canvas);
+      pane.setSize(300, 300);
+      pane.validate();
+      pane.getViewport().setViewPosition(new java.awt.Point(0, 400));
+      shown[0] = canvas.toDiagram(pane.getViewport().getViewPosition()).getY();
+
+      canvas.setScene(new Scene(List.of(), 0, -300, 800, 2300));
+
+      shown[1] = canvas.toDiagram(pane.getViewport().getViewPosition()).getY();
+    });
+
+    assertEquals(shown[0], shown[1], 1);
+  }
 }

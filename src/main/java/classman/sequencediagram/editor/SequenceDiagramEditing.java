@@ -1462,7 +1462,8 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
 
 // ---- adding a note ----
 
- /** Puts a note without a text at the point of the diagram, not left of or above its top left corner, and selects it.
+ /** Puts a note without a text at the point of the diagram, not left of its left side (above the top it may stand, over
+  * the heads of the lifelines), and selects it.
   * It is part of the picture, but not reported to the host, until it is given a text with {@link #completeNote}:
   * the text is typed into it at once. While changes are tracked it is marked as added by the change set.
   * @return where the note and its text are */
@@ -1470,7 +1471,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    discardPendingNote();
    SequenceNoteModel_V001 note = new SequenceNoteModel_V001("");
    note.id = ids.newIdNotIn(takenIds());
-   note.position = new PositionModel_V001(Math.max(0, x), Math.max(0, y));
+   note.position = new PositionModel_V001(Math.max(0, x), y);
    note.width = DiagramStyle.NEW_BOX_WIDTH;
    String changeSet = host.trackedChangeSet();
    if (changeSet != null) {

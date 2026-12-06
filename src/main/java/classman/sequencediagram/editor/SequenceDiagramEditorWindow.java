@@ -58,6 +58,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
       ? texts.get("window.title.sequence")
       : texts.get("window.title.sequence") + " - " + editing.diagramName());
     canvas = new DiagramCanvas(editing.scene());
+    canvas.growBeyondOrigin();
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
       message -> textEditor.start(message, false), textEditor::startNote, textEditor::startStereotype,
