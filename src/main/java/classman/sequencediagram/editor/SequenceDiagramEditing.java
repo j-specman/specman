@@ -10,10 +10,12 @@ import classman.common.editor.HandleSelection;
 import classman.common.editor.ResizeEdge;
 import classman.common.editor.ResizeEdges;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.ElementGroup;
 import classman.common.editor.FormatPainter;
 import classman.common.editor.ElementIds;
 import classman.common.editor.PendingStereotype;
 import classman.common.editor.ResizeSide;
+import classman.common.editor.RubberBand;
 import classman.common.editor.TaggedValueEditing;
 import classman.common.editor.WaypointEndRepair;
 import classman.common.editor.SelectionMarks;
@@ -77,6 +79,7 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -101,6 +104,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private DestroyModel_V001 selectedDestroy;
  private ActivationModel_V001 selectedActivation;
  private FragmentModel_V001 selectedFragment;
+ private final ElementGroup<AbstractElementModel_V001> group = new ElementGroup<>();
+ private RubberBand<AbstractElementModel_V001> band;
+ private AbstractElementModel_V001 pressedMember;
  private final ElementIds ids = new ElementIds(new SecureRandom());
  private DiagramGesture drag;
  private MessageKind_V001 armedMessageKind;
@@ -147,6 +153,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedDestroy = null;
    selectedActivation = null;
    selectedFragment = null;
+   group.clear();
+   band = null;
    drag = null;
    putMessageToolsAway();
    isAnchorToolArmed = false;
@@ -216,6 +224,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * time. A point on a handle of the selected anchor line, or at the bottom of the bar of the selected activation,
   * keeps it selected. */
  public void selectAt(Point2D point, double tolerance) {
+   if (!group.isEmpty() && group.contains(ElementHits.at(layout, point, tolerance))) {
+     return;
+   }
    if (isOnHandle(point, tolerance) || isOnActivationEnd(point, tolerance)) {
      return;
    }
@@ -225,23 +236,33 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (movableGuardAt(point) != null && layout.noteAreaAt(point, tolerance) == null) {
      return;
    }
-   NoteArea noteHit = layout.noteAreaAt(point, tolerance);
-   DestroyArea destroyHit = noteHit == null ? layout.destroyAreaAt(point, tolerance) : null;
-   ActivationArea activationHit = noteHit == null && destroyHit == null ? layout.activationAreaAt(point) : null;
-   boolean isUnclaimed = noteHit == null && destroyHit == null && activationHit == null;
-   FragmentArea fragmentHit = isUnclaimed ? FragmentHits.selectableAt(layout, point, tolerance) : null;
-   isUnclaimed = isUnclaimed && fragmentHit == null;
-   LifelineArea hit = isUnclaimed ? layout.areaAt(point, tolerance) : null;
-   MessageArea messageHit = isUnclaimed && hit == null ? layout.messageAreaAt(point, tolerance) : null;
-   AnchorLineArea lineHit = isUnclaimed && hit == null && messageHit == null
-       ? layout.anchorLineAreaAt(point, tolerance) : null;
-   selectedNote = noteHit != null ? noteHit.note : null;
-   selectedDestroy = destroyHit != null ? destroyHit.destroy : null;
-   selectedActivation = activationHit != null ? activationHit.activation : null;
-   selected = hit != null ? hit.lifeline : null;
-   selectedMessage = messageHit != null ? messageHit.message : null;
-   selectedFragment = fragmentHit != null ? fragmentHit.fragment : null;
-   selectedAnchorLine = lineHit != null ? lineHit.anchorLine : null;
+   select(ElementHits.at(layout, point, tolerance));
+ }
+
+ /** Makes the element the only selected one, or selects nothing if it is null. */
+ private void select(AbstractElementModel_V001 element) {
+   deselect();
+   if (element instanceof LifelineModel_V001 lifeline) {
+     selected = lifeline;
+   }
+   else if (element instanceof MessageModel_V001 message) {
+     selectedMessage = message;
+   }
+   else if (element instanceof SequenceNoteModel_V001 note) {
+     selectedNote = note;
+   }
+   else if (element instanceof DestroyModel_V001 destroy) {
+     selectedDestroy = destroy;
+   }
+   else if (element instanceof ActivationModel_V001 activation) {
+     selectedActivation = activation;
+   }
+   else if (element instanceof FragmentModel_V001 fragment) {
+     selectedFragment = fragment;
+   }
+   else if (element instanceof AnchorLineModel_V001 anchorLine) {
+     selectedAnchorLine = anchorLine;
+   }
  }
 
  /** Selects the note, lifeline, message, destroy, activation or anchor line at the point, or nothing if there is none. */
@@ -257,11 +278,100 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedDestroy = null;
    selectedActivation = null;
    selectedFragment = null;
+   group.clear();
  }
 
  public boolean hasSelection() {
    return selected != null || selectedMessage != null || selectedNote != null || selectedAnchorLine != null
-     || selectedDestroy != null || selectedActivation != null || selectedFragment != null;
+     || selectedDestroy != null || selectedActivation != null || selectedFragment != null || !group.isEmpty();
+ }
+
+ // ---- selecting several elements ----
+
+ /** @return the elements which are selected: the ones of the group, the one which is selected, none if nothing is */
+ public List<AbstractElementModel_V001> selectedElements() {
+   if (!group.isEmpty()) {
+     return group.members();
+   }
+   AbstractElementModel_V001 single = selectedElement();
+   return single != null ? List.of(single) : List.of();
+ }
+
+ /** @return the notes of the selected group, null if there is no group or something else than notes is in it: only a
+  * group of notes only can be moved */
+ private List<SequenceNoteModel_V001> notesOfGroup() {
+   List<AbstractElementModel_V001> members = group.members();
+   if (members.isEmpty() || !members.stream().allMatch(member -> member instanceof SequenceNoteModel_V001)) {
+     return null;
+   }
+   return members.stream().map(member -> (SequenceNoteModel_V001) member).toList();
+ }
+
+ /** Selects the elements together, if there are two or more. One element is selected like any, and none means nothing
+  * selected. */
+ private void selectElements(List<AbstractElementModel_V001> elements) {
+   if (elements.size() < 2) {
+     select(elements.isEmpty() ? null : elements.get(0));
+     return;
+   }
+   deselect();
+   group.replace(elements);
+ }
+
+ /** A press with Ctrl: the element at the point is added to the selected ones, or taken out if it is one of them.
+  * Where there is no element, a rectangle is started which adds the elements in it to the selected ones. */
+ public void pressWithCtrl(Point2D at, double tolerance) {
+   AbstractElementModel_V001 element = ElementHits.at(layout, at, tolerance);
+   if (element != null) {
+     List<AbstractElementModel_V001> elements = new ArrayList<>(selectedElements());
+     if (!elements.remove(element)) {
+       elements.add(element);
+     }
+     selectElements(elements);
+     return;
+   }
+   if (drag == null && drawing == null && band == null) {
+     band = new RubberBand<>(at, selectedElements());
+   }
+ }
+
+ /** Starts to pull a rectangle open from the point, if nothing is selected. Dragging makes it grow, and the elements
+  * which lie completely inside of it are selected when the mouse is released. */
+ public void startRubberBand(Point2D at) {
+   if (!hasSelection() && drag == null && drawing == null) {
+     band = new RubberBand<>(at);
+   }
+ }
+
+ /** Selects everything which can be selected. */
+ public void selectAllElements() {
+   selectElements(SequenceElementFrames.selectable(model, layout));
+ }
+
+ private void finishBand() {
+   RubberBand<AbstractElementModel_V001> finished = band;
+   band = null;
+   if (finished.isAdditive() && !finished.hasMoved()) {
+     return;
+   }
+   selectElements(elementsOf(finished));
+ }
+
+ /** @return the elements which the rectangle selects as it is now: the ones which stay, and the ones inside of it */
+ private List<AbstractElementModel_V001> elementsOf(RubberBand<AbstractElementModel_V001> pulled) {
+   Set<AbstractElementModel_V001> elements = new LinkedHashSet<>(pulled.keptElements());
+   elements.addAll(SequenceElementFrames.inside(model, layout, pulled.rectangle()));
+   return List.copyOf(elements);
+ }
+
+ private SelectionMarks groupMarks() {
+   List<AbstractElementModel_V001> shown = band != null ? elementsOf(band) : group.members();
+   List<Rectangle2D> frames = new ArrayList<>();
+   for (AbstractElementModel_V001 element : shown) {
+     frames.add(SequenceElementFrames.of(layout, element));
+   }
+   return new SelectionMarks(frames, List.of(), List.of(), List.of(), null, null, null,
+     band != null ? band.rectangle() : null, null);
  }
 
  /** @return true if the point is at the bottom of the bar of the selected activation, at most the tolerance away from
@@ -356,6 +466,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (drag != null && drag.marks() != null) {
      return drag.marks();
    }
+   if (band != null || !group.isEmpty()) {
+     return groupMarks();
+   }
    if (dropCandidate() != null) {
      return SelectionMarks.framing(List.of(layout.areaOf(dropCandidate()).head));
    }
@@ -388,22 +501,28 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * line, as one operation, and selects nothing afterwards. What hangs on the element goes with it: the anchor lines of
   * a note, lifeline or message, the bars of a lifeline, the messages linked with a deleted bar, and the bar which a
   * deleted message starts, see {@code SequenceDeletionCascade_V001}. While changes are tracked, what the change set has
-  * added is removed and the rest is marked as removed, so that the deletion can be rejected. Nothing happens if nothing
-  * is selected. */
+  * added is removed and the rest is marked as removed, so that the deletion can be rejected. Several selected elements
+  * of any kinds are deleted together, as one operation: one which has gone with another is not deleted twice. Nothing
+  * happens if nothing is selected. */
  public void deleteSelected() {
-   AbstractElementModel_V001 element = selectedElement();
-   if (element == null) {
+   List<AbstractElementModel_V001> elements = selectedElements();
+   if (elements.isEmpty()) {
      return;
    }
    ActivationAssignments.complete(layout, this::ensureId);
    SequenceDiagramLayout before = layout;
    String changeSet = host.trackedChangeSet();
-   if (changeSet != null) {
-     ensureId(element);
-     deleter.delete(model, element, changeSet);
-   }
-   else {
-     deleter.delete(model, element);
+   for (AbstractElementModel_V001 element : elements) {
+     if (!model.allElements().contains(element)) {
+       continue;
+     }
+     if (changeSet != null) {
+       ensureId(element);
+       deleter.delete(model, element, changeSet);
+     }
+     else {
+       deleter.delete(model, element);
+     }
    }
    EventKeeping.keepInPlace(model, before, diagram -> host.renderer().laidOut(diagram));
    deselect();
@@ -486,6 +605,15 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * tolerance away from it, which makes that lifeline the selected one, else the selected lifeline, if there is one.
   * Nothing is dragged if the user only clicks. */
  public void startDrag(Point2D at, double tolerance) {
+   pressedMember = null;
+   if (!group.isEmpty()) {
+     pressedMember = ElementHits.at(layout, at, tolerance);
+     List<SequenceNoteModel_V001> notes = notesOfGroup();
+     drag = notes != null
+       ? new NoteGroupDrag(notes, at, layout, new NotePositionFreezer(layout, model.notes()))
+       : null;
+     return;
+   }
    if (selectedAnchorLine != null) {
      drag = anchorLineHandleDrag(at, tolerance);
      return;
@@ -573,12 +701,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** @return true if the selected element can be moved by that distance: a note any way, a lifeline sideways, a message,
   * a bar and a fragment up and down. Nothing can while the mouse is dragging or a message is drawn. */
  public boolean canNudge(int dx, int dy) {
-   if (drag != null || drawing != null) {
+   if (drag != null || drawing != null || band != null) {
      return false;
    }
-   boolean canMoveSideways = selectedNote != null || selected != null;
+   boolean canMoveSideways = selectedNote != null || selected != null || notesOfGroup() != null;
    boolean canMoveUpAndDown = selectedNote != null || selectedMessage != null || selectedActivation != null
-     || selectedFragment != null;
+     || selectedFragment != null || notesOfGroup() != null;
    return dx != 0 && canMoveSideways || dy != 0 && canMoveUpAndDown;
  }
 
@@ -590,7 +718,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return;
    }
    Point2D start = new Point2D.Double(0, 0);
-   if (selectedActivation != null) {
+   if (!group.isEmpty()) {
+     drag = new NoteGroupDrag(notesOfGroup(), start, layout, new NotePositionFreezer(layout, model.notes()));
+   }
+   else if (selectedActivation != null) {
      drag = new BarDrag(model, selectedActivation, pushSolver, 0);
    }
    else if (selectedFragment != null) {
@@ -730,7 +861,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** Shows the dragged lifeline or note, or the message which is drawn, where the mouse is. Nothing is reported to the host
   * until the drag ends. */
  public void dragTo(Point2D at) {
-   if (drawing != null) {
+   if (band != null) {
+     band.to(at);
+   }
+   else if (drawing != null) {
      drawing.to(at, layout);
    }
    else if (drag != null) {
@@ -750,13 +884,22 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * reported then, so the history doesn't get an entry. A message which is drawn and ends at a lifeline becomes the
   * pending message, see {@link #hasPendingMessage()}. */
  public void endDrag() {
+   if (band != null) {
+     finishBand();
+     return;
+   }
    if (drawing != null) {
      endDrawing();
      return;
    }
    DiagramGesture ended = drag;
    drag = null;
+   AbstractElementModel_V001 pressed = pressedMember;
+   pressedMember = null;
    if (ended == null || !ended.hasMoved()) {
+     if (pressed != null && !group.isEmpty()) {
+       select(pressed);
+     }
      return;
    }
    try {
@@ -779,12 +922,17 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** Puts the dragged lifeline back where it was before the drag, or stops the message which is drawn.
   * @return false if there was no drag which had moved something, and no message was drawn */
  public boolean cancelDrag() {
+   if (band != null) {
+     band = null;
+     return true;
+   }
    if (drawing != null) {
      drawing = null;
      return true;
    }
    DiagramGesture cancelled = drag;
    drag = null;
+   pressedMember = null;
    if (cancelled == null || !cancelled.hasMoved()) {
      return false;
    }

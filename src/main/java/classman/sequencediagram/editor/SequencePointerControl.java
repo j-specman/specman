@@ -122,14 +122,22 @@ class SequencePointerControl implements PointerListener {
     else {
       editing.selectAt(at, tolerance);
       editing.startDrag(at, tolerance);
+      editing.startRubberBand(at);
     }
     showDiagram.run();
   }
 
-  /** There is only one lifeline selected at a time, so Ctrl makes no difference. */
+  /** A press with Ctrl on an element adds it to the selected elements, or takes it out if it is among them. A press on
+   * empty space starts a rectangle which adds the elements in it to the selection. While a tool or the format painter
+   * is armed, Ctrl makes no difference. */
   @Override
   public void pressedWithCtrl(Point2D at) {
-    pressed(at);
+    if (editing.isFormatPainterArmed() || editing.isToolArmed()) {
+      pressed(at);
+      return;
+    }
+    editing.pressWithCtrl(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
+    showDiagram.run();
   }
 
   @Override

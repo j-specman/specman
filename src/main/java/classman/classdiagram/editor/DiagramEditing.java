@@ -16,7 +16,9 @@ import classman.common.editor.TaggedValueEditing;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.ElementGroup;
 import classman.common.editor.ElementIds;
+import classman.common.editor.RubberBand;
 import classman.common.editor.SelectionMarks;
 import classman.classdiagram.render.ClassDiagramScene;
 import classman.classdiagram.model.v001.AbstractBoxModel_V001;
@@ -102,8 +104,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private AbstractDiagramElementModel_V001 selected;
   private AbstractMemberModel_V001 selectedMember;
   private boolean isMemberSelectedByThisPress;
-  private final BoxGroup group = new BoxGroup();
-  private RubberBand band;
+  private final ElementGroup<AbstractBoxModel_V001> group = new ElementGroup<>();
+  private RubberBand<AbstractBoxModel_V001> band;
   private LineEndRepair lineEndRepair;
   private Drag drag;
   private ConnectionDrawing drawing;
@@ -335,7 +337,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
     boolean onLine = handleIndexAt(at, tolerance) >= 0 || scene.connectionLineAt(at, tolerance) != null;
     if (!onLine && drag == null && drawing == null) {
-      band = new RubberBand(at, currentBoxes());
+      band = new RubberBand<>(at, currentBoxes());
     }
   }
 
@@ -358,7 +360,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * which lie completely inside of it are selected when the mouse is released. */
   public void startRubberBand(Point2D at) {
     if (!hasSelection() && drag == null && drawing == null) {
-      band = new RubberBand(at);
+      band = new RubberBand<>(at);
     }
   }
 
@@ -1351,12 +1353,12 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Selects the boxes in the rectangle, together with those which were kept if it adds to the selection. A rectangle
    * which adds to the selection and hasn't been pulled open leaves the selection as it is. */
   private void finishBand() {
-    RubberBand finished = band;
+    RubberBand<AbstractBoxModel_V001> finished = band;
     band = null;
     if (finished.isAdditive() && !finished.hasMoved()) {
       return;
     }
-    List<AbstractBoxModel_V001> boxes = new ArrayList<>(finished.keptBoxes());
+    List<AbstractBoxModel_V001> boxes = new ArrayList<>(finished.keptElements());
     boxes.addAll(boxesInside(finished.rectangle()));
     selectBoxes(inDrawingOrder(boxes));
   }
