@@ -65,7 +65,6 @@ import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.sequencediagram.render.AnchorLineArea;
 import classman.sequencediagram.render.ActivationArea;
-import classman.sequencediagram.render.DestroyArea;
 import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
@@ -184,6 +183,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** @return the layout of the model as it is now, in the middle of a drag too: what the preview shows */
  SequenceDiagramLayout layout() { return layout; }
+
+ /** @return the picture of the diagram as it is now, without what the editing marks: the thicker line of the selection */
+ public Scene plainScene() { return layout.scene; }
 
  /** @return the picture of the diagram as it is now, with the line of the selected anchor line, message or lifeline
   * drawn thicker, and the line of the lifeline which a message that is drawn would end at */
@@ -1014,9 +1016,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** Arms the tool for the kind of message, or puts it away if it is armed already. */
  public void toggleMessageTool(MessageKind_V001 kind) {
-   MessageKind_V001 wasArmed = armedMessageKind;
+   armMessageTool(armedMessageKind == kind ? null : kind);
+ }
+
+ /** Arms the tool for the kind of message, or puts every tool away if it is null. */
+ public void armMessageTool(MessageKind_V001 kind) {
    putMessageToolsAway();
-   armedMessageKind = wasArmed == kind ? null : kind;
+   armedMessageKind = kind;
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
    hoveredLifeline = null;
@@ -1025,9 +1031,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** Arms the tool which makes a message by a click or a drag of its own, or puts it away if it is armed already. */
  public void toggleSpecialTool(SpecialMessageTool tool) {
-   SpecialMessageTool wasArmed = armedSpecialTool;
+   armSpecialTool(armedSpecialTool == tool ? null : tool);
+ }
+
+ /** Arms the tool which makes a message by a click or a drag of its own, or puts every tool away if it is null. */
+ public void armSpecialTool(SpecialMessageTool tool) {
    putMessageToolsAway();
-   armedSpecialTool = wasArmed == tool ? null : tool;
+   armedSpecialTool = tool;
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
    hoveredLifeline = null;

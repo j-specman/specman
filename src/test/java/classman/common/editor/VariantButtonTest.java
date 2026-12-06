@@ -1,7 +1,5 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
-import classman.common.editor.EditorIcons;
-import classman.common.editor.EditorTexts;
 import classman.classdiagram.model.v001.RelationType_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,9 +24,9 @@ class VariantButtonTest {
 
   private VariantButton<RelationType_V001> button(String name) {
     return new VariantButton<>(texts, List.of(
-      new PaletteVariant<>("association", RelationType_V001.ASSOCIATION, ClassEditorIcons.ASSOCIATION),
-      new PaletteVariant<>("aggregation", RelationType_V001.AGGREGATION, ClassEditorIcons.AGGREGATION),
-      new PaletteVariant<>("composition", RelationType_V001.COMPOSITION, ClassEditorIcons.COMPOSITION)), name, type -> { });
+      new PaletteVariant<>("association", RelationType_V001.ASSOCIATION, "classman/classdiagram/editor/icons/association.svg"),
+      new PaletteVariant<>("aggregation", RelationType_V001.AGGREGATION, "classman/classdiagram/editor/icons/aggregation.svg"),
+      new PaletteVariant<>("composition", RelationType_V001.COMPOSITION, "classman/classdiagram/editor/icons/composition.svg")), name, type -> { });
   }
 
   /** Nobody has chosen yet: the first kind. */
@@ -59,6 +57,22 @@ class VariantButtonTest {
     button("variants").showValue(RelationType_V001.AGGREGATION);
 
     assertEquals(RelationType_V001.ASSOCIATION, button("variants").currentValue());
+  }
+
+  /** A kind which has no icon yet is shown with its text even when the texts are switched off, so the button is not
+   * empty. */
+  @Test
+  void kindWithoutIconKeepsItsText() {
+    VariantButton<RelationType_V001> withoutIcon = new VariantButton<>(texts, List.of(
+      new PaletteVariant<>("association", RelationType_V001.ASSOCIATION, null),
+      new PaletteVariant<>("aggregation", RelationType_V001.AGGREGATION,
+        "classman/classdiagram/editor/icons/aggregation.svg")), "noicon", type -> { });
+
+    withoutIcon.showText(false);
+    assertEquals("Association", withoutIcon.getText());
+
+    withoutIcon.showValue(RelationType_V001.AGGREGATION);
+    assertEquals(null, withoutIcon.getText());
   }
 
   /** A restart of the application forgets the choices. */

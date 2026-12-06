@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import classman.common.render.Scene;
 import classman.common.render.SceneBitmap;
@@ -17,20 +17,20 @@ import java.nio.file.Files;
 
 /** Writes a diagram to a file. Pictures of pixels have the zoom which the editor shows the diagram in, the SVG is the
  * one which the PDF export places, and the Classman format is the source of the diagram as it is. */
-class DiagramExporter {
+public class DiagramExporter {
   private static final float JPEG_QUALITY = 0.92f;
 
   private final Scene scene;
   private final double zoom;
   private final String source;
 
-  DiagramExporter(Scene scene, double zoom, String source) {
+  public DiagramExporter(Scene scene, double zoom, String source) {
     this.scene = scene;
     this.zoom = zoom;
     this.source = source;
   }
 
-  void write(ExportFormat format, File file) throws IOException {
+  public void write(ExportFormat format, File file) throws IOException {
     switch (format) {
       case PNG -> writePng(SceneBitmap.of(scene, zoom), file);
       case JPEG -> writeJpeg(SceneBitmap.of(scene, zoom), file);

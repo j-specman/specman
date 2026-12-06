@@ -15,6 +15,11 @@ import java.awt.Toolkit;
 /** Where a window opens: as near as possible to the thing it belongs to, but always completely on the screen if it
  * fits there. Being seen completely wins over being near. */
 public final class WindowPlacement {
+  /** The least size of the window of a diagram editor, the same for every kind of diagram, so that the palette is seen
+   * completely. */
+  public static final int MIN_EDITOR_WIDTH = 900;
+  public static final int MIN_EDITOR_HEIGHT = 650;
+
   private WindowPlacement() {}
 
   /** @param size the size the window would like to have

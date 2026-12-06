@@ -22,6 +22,9 @@ public final class EditorIcons {
   public static final String TRACK_CHANGES = "images/svg/material/format_ink_highlighter.svg";
   public static final String COPY = "images/svg/material/content_copy.svg";
   public static final String EXPORT = "images/svg/specman/file-export.svg";
+  /** The icons which the editors of several kinds of diagram share. */
+  public static final String NOTE = "classman/classdiagram/editor/icons/note.svg";
+  public static final String ANCHOR = "classman/classdiagram/editor/icons/anchor.svg";
   public static final String HIDE_TEXT = "images/svg/material/left_panel_close.svg";
   public static final String SHOW_TEXT = "images/svg/material/left_panel_open.svg";
   public static final String LOGO = "images/svg/specman/classman-colored.svg";

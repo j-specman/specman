@@ -2,7 +2,6 @@ package classman.sequencediagram.editor;
 
 import classman.common.editor.ChangeTrackingControls;
 import classman.common.editor.DiagramCanvas;
-import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
@@ -10,11 +9,8 @@ import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
-import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
-import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
-import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
@@ -25,7 +21,6 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
@@ -36,9 +31,6 @@ import java.awt.geom.Rectangle2D;
  * be operated, so nothing else changes the diagram. Esc and closing the window leave the editor, every operation has
  * already been reported to the host when it was completed. */
 public class SequenceDiagramEditorWindow extends JDialog {
-  private static final int MIN_WIDTH = 700;
-  private static final int MIN_HEIGHT = 450;
-
   private final SequenceEditorHost host;
   private final EditorTexts texts;
   private final SequenceDiagramEditing editing;
@@ -69,18 +61,15 @@ public class SequenceDiagramEditorWindow extends JDialog {
       this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
-    palette = new SequencePalette(texts, this::messageToolToggled, this::specialToolToggled,
-      this::fragmentToolToggled, this::fragmentOperatorChosen, this::anchorToolToggled,
-      this::formatPainterToggled, this::noteDropped, point -> lifelineDropped(point, LifelineKind_V001.LIFELINE),
-      point -> lifelineDropped(point, LifelineKind_V001.ACTOR),
-      this::dragSourcePressed,
-      new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
-        EditorIcons.TOGGLE_SIZE));
+    palette = new SequencePalette(texts,
+      new SequencePaletteActions(editing, canvas, scrollPane, textEditor, texts, this, this::showDiagram),
+      new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(), EditorIcons.SIZE));
     getContentPane().add(palette, BorderLayout.WEST);
     getContentPane().add(scrollPane, BorderLayout.CENTER);
 
     pack();
-    setSize(Math.max(MIN_WIDTH, getWidth()), Math.max(MIN_HEIGHT, getHeight()));
+    setSize(Math.max(WindowPlacement.MIN_EDITOR_WIDTH, getWidth()),
+      Math.max(WindowPlacement.MIN_EDITOR_HEIGHT, getHeight()));
     EditorKeys keys = new EditorKeys(getRootPane(), textEditor::isEditing, this::showDiagram);
     keys.bindEscape(this::escape);
     keys.bindUndoRedo(editing);
@@ -165,58 +154,6 @@ public class SequenceDiagramEditorWindow extends JDialog {
   private ElementStyleModel_V001 chooseLifelineStyle(LifelineModel_V001 lifeline, ElementStyleModel_V001 start) {
     return SequenceStyleDialogs.forLifeline(this, lifeline, start, host.renderer(), host.changeSets(), texts)
       .choose();
-  }
-
-  private void messageToolToggled(MessageKind_V001 kind) {
-    editing.toggleMessageTool(kind);
-    showDiagram();
-  }
-
-  private void specialToolToggled(SpecialMessageTool tool) {
-    editing.toggleSpecialTool(tool);
-    showDiagram();
-  }
-
-  private void fragmentToolToggled(FragmentOperator_V001 operator) {
-    editing.toggleFragmentTool(operator);
-    showDiagram();
-  }
-
-  private void fragmentOperatorChosen(FragmentOperator_V001 operator) {
-    editing.armFragmentTool(operator);
-    showDiagram();
-  }
-
-  private void formatPainterToggled() {
-    editing.toggleFormatPainter();
-    showDiagram();
-  }
-
-  private void anchorToolToggled() {
-    editing.toggleAnchorTool();
-    showDiagram();
-  }
-
-  /** Puts a new note where the note button was dropped, if that is on the diagram, and lets the user type its text. */
-  private void noteDropped(Point screenPoint) {
-    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
-    if (inDiagram != null) {
-      textEditor.startNewNote(inDiagram.x, inDiagram.y);
-    }
-  }
-
-  /** Puts a new lifeline where the lifeline button was dropped, if that is on the diagram, and lets the user type its
-   * name. Only the place sideways counts, the heads of the lifelines stand in a row at the top. */
-  private void lifelineDropped(Point screenPoint, LifelineKind_V001 kind) {
-    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
-    if (inDiagram != null) {
-      textEditor.startNewLifeline(inDiagram.x, kind);
-    }
-  }
-
-  private void dragSourcePressed() {
-    editing.disarmTool();
-    showDiagram();
   }
 
   /** Lets the user type the text of the message which has just been drawn, at once. */

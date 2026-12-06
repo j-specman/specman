@@ -1,6 +1,5 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
-import classman.common.editor.EditorTexts;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileFilter;
@@ -13,14 +12,14 @@ import java.util.Map;
 /** The dialog in which the user chooses the file to export the diagram to. The file type selector chooses the format,
  * unless the user types a name with the extension of another format. The directory and the format which were chosen
  * last are offered the next time, as long as the application runs. */
-class ExportFileChooser extends JFileChooser {
+public class ExportFileChooser extends JFileChooser {
   private static File lastDirectory;
   private static ExportFormat lastFormat = ExportFormat.PNG;
 
   private final EditorTexts texts;
   private final Map<FileFilter, ExportFormat> formats = new LinkedHashMap<>();
 
-  ExportFileChooser(EditorTexts texts) {
+  public ExportFileChooser(EditorTexts texts) {
     super(lastDirectory);
     this.texts = texts;
     setDialogTitle(texts.get("export.title"));
@@ -37,7 +36,7 @@ class ExportFileChooser extends JFileChooser {
   }
 
   /** @return the file which the user chose, with the extension of its format, null if the user gave up */
-  File choose(Component parent) {
+  public File choose(Component parent) {
     if (showSaveDialog(parent) != APPROVE_OPTION) {
       return null;
     }
@@ -47,7 +46,7 @@ class ExportFileChooser extends JFileChooser {
   }
 
   /** @return the format of the file which the user chose */
-  ExportFormat format() {
+  public ExportFormat format() {
     ExportFormat byName = ExportFormat.ofFileName(getSelectedFile().getName());
     return byName != null ? byName : formats.get(getFileFilter());
   }

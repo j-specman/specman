@@ -1,8 +1,5 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
-import classman.common.editor.DropdownArrowButton;
-import classman.common.editor.EditorIcons;
-import classman.common.editor.EditorTexts;
 import javax.swing.Icon;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
@@ -15,7 +12,7 @@ import java.util.function.Consumer;
  * current kind and has a small arrow at its corner, which opens a menu with all kinds. Choosing one makes it the
  * current kind, which is remembered while the application runs, and arms the tool for it. A button which is made
  * for the first time shows its first kind. */
-class VariantButton<T> extends DropdownArrowButton {
+public class VariantButton<T> extends DropdownArrowButton {
   /** The kind which the user chose last, by the name of the button, as long as the application runs. */
   private static final Map<String, String> CHOSEN = new HashMap<>();
 
@@ -29,7 +26,7 @@ class VariantButton<T> extends DropdownArrowButton {
   /** @param variants the kinds of the button, the first one is current as long as the user hasn't chosen
    * @param buttonName names the button, under this name the choice is remembered
    * @param chosen is run with the value of a kind which the user chose in the menu */
-  VariantButton(EditorTexts texts, List<PaletteVariant<T>> variants, String buttonName, Consumer<T> chosen) {
+  public VariantButton(EditorTexts texts, List<PaletteVariant<T>> variants, String buttonName, Consumer<T> chosen) {
     this.texts = texts;
     this.variants = variants;
     this.buttonName = buttonName;
@@ -38,25 +35,25 @@ class VariantButton<T> extends DropdownArrowButton {
     show(current);
   }
 
-  T currentValue() {
+  public T currentValue() {
     return current.value;
   }
 
-  String currentIconPath() {
+  public String currentIconPath() {
     return current.iconPath;
   }
 
-  String currentLabel() {
+  public String currentLabel() {
     return labelOf(current);
   }
 
   /** @return true if the button has a kind with the value */
-  boolean offers(T value) {
+  public boolean offers(T value) {
     return variants.stream().anyMatch(v -> v.value == value);
   }
 
   /** Shows the kind with the value as the current one, without remembering it. */
-  void showValue(T value) {
+  public void showValue(T value) {
     for (PaletteVariant<T> variant : variants) {
       if (variant.value == value) {
         show(variant);
@@ -76,7 +73,7 @@ class VariantButton<T> extends DropdownArrowButton {
 
   private void show(PaletteVariant<T> variant) {
     current = variant;
-    setIcon(EditorIcons.read(variant.iconPath, EditorIcons.SIZE));
+    setIcon(variant.iconPath == null ? null : EditorIcons.read(variant.iconPath, EditorIcons.SIZE));
     refreshTexts();
   }
 
@@ -85,13 +82,14 @@ class VariantButton<T> extends DropdownArrowButton {
   }
 
   /** Shows the text of the current kind, or none. */
-  void showText(boolean withText) {
+  public void showText(boolean withText) {
     this.withText = withText;
     refreshTexts();
   }
 
   private void refreshTexts() {
-    setText(withText ? labelOf(current) : null);
+    boolean showsText = withText || current.iconPath == null;
+    setText(showsText ? labelOf(current) : null);
     setToolTipText(withText ? null : texts.get("palette.create." + current.key()));
   }
 
@@ -105,7 +103,7 @@ class VariantButton<T> extends DropdownArrowButton {
   protected void openMenu() {
     JPopupMenu menu = new JPopupMenu();
     for (PaletteVariant<T> variant : variants) {
-      Icon icon = EditorIcons.read(variant.iconPath, EditorIcons.TOGGLE_SIZE);
+      Icon icon = variant.iconPath == null ? null : EditorIcons.read(variant.iconPath, EditorIcons.TOGGLE_SIZE);
       JMenuItem item = new JMenuItem(labelOf(variant), icon);
       item.addActionListener(e -> choose(variant));
       menu.add(item);
@@ -114,7 +112,7 @@ class VariantButton<T> extends DropdownArrowButton {
   }
 
   /** Makes the kind with the value the current one, remembers it, and runs what a choice in the menu runs. */
-  void chooseValue(T value) {
+  public void chooseValue(T value) {
     for (PaletteVariant<T> variant : variants) {
       if (variant.value == value) {
         choose(variant);
@@ -123,7 +121,7 @@ class VariantButton<T> extends DropdownArrowButton {
   }
 
   /** Lets all buttons start with their first kind again, as after a restart of the application. */
-  static void forgetChoices() {
+  public static void forgetChoices() {
     CHOSEN.clear();
   }
 

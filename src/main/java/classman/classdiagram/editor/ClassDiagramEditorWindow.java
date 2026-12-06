@@ -5,7 +5,9 @@ import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
+import classman.common.editor.DiagramExporter;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.ExportFileChooser;
 import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
 import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
@@ -43,9 +45,6 @@ import java.awt.geom.Rectangle2D;
  * be operated, so nothing else changes the diagram. Esc and closing the window leave the editor, every operation has
  * already been reported to the host when it was completed. */
 public class ClassDiagramEditorWindow extends JDialog {
-  private static final int MIN_WIDTH = 900;
-  private static final int MIN_HEIGHT = 650;
-
   private final ClassEditorHost host;
   private final DiagramEditing editing;
   private final EditorTexts texts;
@@ -82,7 +81,8 @@ public class ClassDiagramEditorWindow extends JDialog {
     getContentPane().add(scrollPane, BorderLayout.CENTER);
 
     pack();
-    setSize(Math.max(MIN_WIDTH, getWidth()), Math.max(MIN_HEIGHT, getHeight()));
+    setSize(Math.max(WindowPlacement.MIN_EDITOR_WIDTH, getWidth()),
+      Math.max(WindowPlacement.MIN_EDITOR_HEIGHT, getHeight()));
     EditorKeys keys = new EditorKeys(getRootPane(), textEditor::isEditing, this::showDiagram);
     keys.bindEscape(this::escape);
     keys.bindUndoRedo(editing);

@@ -1,4 +1,4 @@
-package classman.classdiagram.editor;
+package classman.common.editor;
 
 import classman.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.common.render.AwtTextMeasurer;

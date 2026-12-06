@@ -1,117 +1,108 @@
 package classman.sequencediagram.editor;
 
-import classman.common.editor.EditorTexts;
+import classman.common.editor.AbstractEditorPalette;
 import classman.common.editor.ChangeTrackingControls;
-import classman.common.editor.PaletteDragAdapter;
+import classman.common.editor.EditorIcons;
+import classman.common.editor.EditorTexts;
+import classman.common.editor.PaletteVariant;
+import classman.common.editor.VariantButton;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
+import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 
-import javax.swing.Box;
-import javax.swing.JButton;
 import javax.swing.JToggleButton;
-import javax.swing.JToolBar;
-import java.awt.Point;
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.function.Consumer;
+import java.util.List;
 
-/** The vertical tool bar at the left edge of the sequence diagram editor: a button for each kind of message, those for
- * the messages which are made by a click or a drag of their own, one for the anchor line of a note and the format
- * painter, which are switched on and then used on the diagram, and the button of a note, which is dragged onto the
- * diagram. The destroy of a lifeline is an entry of its context menu. */
-class SequencePalette extends JToolBar {
-  private final Map<MessageKind_V001, JToggleButton> kindButtons = new EnumMap<>(MessageKind_V001.class);
-  private final Map<SpecialMessageTool, JToggleButton> specialButtons = new EnumMap<>(SpecialMessageTool.class);
-  private final JToggleButton anchorButton;
-  private final FragmentToolButton fragmentButton;
-  private final JToggleButton formatPainterButton;
+/**
+ * The tool bar of the sequence diagram editor, from the top: the lifeline and the actor, which are dragged onto the
+ * diagram from one button with variants; the messages between two lifelines, found and lost ones too, which are drawn
+ * from one button with variants; the self message, create and delete, which have buttons of their own; the fragments
+ * whose cases are told apart (alt, par) and those with one case, a button with variants each; the note, which is dragged
+ * onto the diagram, and the anchor line. Behind them stand the buttons which every editor has, see
+ * {@link AbstractEditorPalette}.
+ */
+class SequencePalette extends AbstractEditorPalette {
+  /** The operators of the buttons for the fragments, those whose cases are told apart first. */
+  static final List<FragmentOperator_V001> MULTI_OPERAND_OPERATORS = List.of(FragmentOperator_V001.ALT,
+    FragmentOperator_V001.PAR);
+  static final List<FragmentOperator_V001> SINGLE_OPERAND_OPERATORS = List.of(FragmentOperator_V001.GROUP,
+    FragmentOperator_V001.OPT, FragmentOperator_V001.LOOP, FragmentOperator_V001.BREAK, FragmentOperator_V001.CRITICAL,
+    FragmentOperator_V001.NEG);
 
-  /** @param toolToggled is run with the kind of message when its button is pressed
-   * @param specialToolToggled is run with the tool when the button of a message which is made by a click or a drag of its
-   * own is pressed
-   * @param fragmentToolToggled is run with the operator when the button of the fragment is pressed
-   * @param fragmentOperatorChosen is run with the operator which the user chose in the menu of that button
-   * @param anchorToolToggled is run when the button of the anchor line is pressed
-   * @param formatPainterToggled is run when the button of the format painter is pressed
-   * @param noteDropped gets the point on the screen where the note button was released
-   * @param lifelineDropped gets the point on the screen where the lifeline button was released
-   * @param actorDropped gets the point on the screen where the actor button was released
-   * @param dragSourcePressed is run when the mouse is pressed on the note or lifeline button, which is dragged and not switched
-   * on, so that a tool which is armed is put away
-   * @param changeTracking the buttons of the tracking of changes, which stand at the bottom, with their texts */
-  SequencePalette(EditorTexts texts, Consumer<MessageKind_V001> toolToggled,
-                  Consumer<SpecialMessageTool> specialToolToggled, Consumer<FragmentOperator_V001> fragmentToolToggled,
-                  Consumer<FragmentOperator_V001> fragmentOperatorChosen, Runnable anchorToolToggled,
-                  Runnable formatPainterToggled,
-                  Consumer<Point> noteDropped, Consumer<Point> lifelineDropped, Consumer<Point> actorDropped,
-                  Runnable dragSourcePressed,
-                  ChangeTrackingControls changeTracking) {
-    super(JToolBar.VERTICAL);
-    setFloatable(false);
-    add(dragButton(texts, "lifeline", lifelineDropped, dragSourcePressed));
-    add(dragButton(texts, "actor", actorDropped, dragSourcePressed));
-    addSeparator();
-    for (MessageKind_V001 kind : MessageKind_V001.values()) {
-      JToggleButton button = toolButton(texts, kind.keyword, () -> toolToggled.accept(kind));
-      kindButtons.put(kind, button);
-      add(button);
+  private final SequencePaletteListener listener;
+  private final VariantButton<Object> messageButton;
+  private final JToggleButton selfButton = new JToggleButton();
+  private final JToggleButton createButton = new JToggleButton();
+  private final JToggleButton deleteButton = new JToggleButton();
+  private final VariantButton<FragmentOperator_V001> multiOperandButton;
+  private final VariantButton<FragmentOperator_V001> singleOperandButton;
+  private final JToggleButton anchorButton = new JToggleButton();
+
+  /** @param changeTracking the buttons of the tracking of changes, which show a text like the others if the palette does */
+  SequencePalette(EditorTexts texts, SequencePaletteListener listener, ChangeTrackingControls changeTracking) {
+    super(texts, listener::dragSourcePressed, changeTracking);
+    this.listener = listener;
+    addVariantDragButton("variantLifeline", List.of(
+      new PaletteVariant<>("lifeline", LifelineKind_V001.LIFELINE, SequenceEditorIcons.LIFELINE),
+      new PaletteVariant<>("actor", LifelineKind_V001.ACTOR, SequenceEditorIcons.ACTOR)), listener::lifelineDropped);
+    messageButton = addVariantToolButton("variantMessage", List.of(
+      new PaletteVariant<Object>("message", MessageKind_V001.MESSAGE, SequenceEditorIcons.MESSAGE),
+      new PaletteVariant<Object>("async", MessageKind_V001.ASYNC, SequenceEditorIcons.ASYNC),
+      new PaletteVariant<Object>("return", MessageKind_V001.RETURN, SequenceEditorIcons.RETURN),
+      new PaletteVariant<Object>("lost", SpecialMessageTool.LOST, SequenceEditorIcons.LOST),
+      new PaletteVariant<Object>("found", SpecialMessageTool.FOUND, SequenceEditorIcons.FOUND)), this::messageToolToggled,
+      this::messageToolChosen);
+    addToolButton("self", SequenceEditorIcons.SELF, selfButton, () -> listener.specialToolToggled(SpecialMessageTool.SELF));
+    addToolButton("create", SequenceEditorIcons.CREATE, createButton, () -> listener.messageToolToggled(MessageKind_V001.CREATE));
+    addToolButton("delete", SequenceEditorIcons.DELETE, deleteButton, () -> listener.messageToolToggled(MessageKind_V001.DELETE));
+    multiOperandButton = addFragmentButton("variantMultiOperandFragment", MULTI_OPERAND_OPERATORS);
+    singleOperandButton = addFragmentButton("variantSingleOperandFragment", SINGLE_OPERAND_OPERATORS);
+    addDragButton("note", EditorIcons.NOTE, listener::noteDropped);
+    addToolButton("anchor", EditorIcons.ANCHOR, anchorButton, listener::anchorToolToggled);
+    addStandardButtons(listener::formatPainterToggled, listener::zoomedIn, listener::zoomedOut, listener::copied,
+      listener::exported);
+  }
+
+  private VariantButton<FragmentOperator_V001> addFragmentButton(String buttonName, List<FragmentOperator_V001> operators) {
+    List<PaletteVariant<FragmentOperator_V001>> variants = operators.stream()
+      .map(operator -> new PaletteVariant<>("fragment." + operator.keyword, operator, iconOf(operator))).toList();
+    return addVariantToolButton(buttonName, variants, listener::fragmentToolToggled, listener::fragmentOperatorChosen);
+  }
+
+  /** @return the path of the icon of the operator, null for one which has none yet */
+  private static String iconOf(FragmentOperator_V001 operator) {
+    return switch (operator) {
+      case ALT -> SequenceEditorIcons.ALT;
+      case OPT -> SequenceEditorIcons.OPT;
+      case PAR -> SequenceEditorIcons.PAR;
+      case LOOP -> SequenceEditorIcons.LOOP;
+      case NEG -> SequenceEditorIcons.NEG;
+      case BREAK -> SequenceEditorIcons.BREAK;
+      case CRITICAL -> SequenceEditorIcons.CRITICAL;
+      case GROUP -> SequenceEditorIcons.GROUP;
+      default -> null;
+    };
+  }
+
+  private void messageToolToggled(Object tool) {
+    if (tool instanceof MessageKind_V001 kind) {
+      listener.messageToolToggled(kind);
     }
-    for (SpecialMessageTool tool : SpecialMessageTool.values()) {
-      JToggleButton button = toolButton(texts, tool.textKey(), () -> specialToolToggled.accept(tool));
-      specialButtons.put(tool, button);
-      add(button);
+    else {
+      listener.specialToolToggled((SpecialMessageTool) tool);
     }
-    fragmentButton = new FragmentToolButton(texts, fragmentToolToggled, fragmentOperatorChosen);
-    add(fragmentButton);
-    anchorButton = anchorButton(texts, anchorToolToggled);
-    add(anchorButton);
-    add(dragButton(texts, "note", noteDropped, dragSourcePressed));
-    addSeparator();
-    formatPainterButton = formatPainterButton(texts, formatPainterToggled);
-    add(formatPainterButton);
-    add(Box.createVerticalGlue());
-    addSeparator();
-    add(changeTracking.trackButton());
-    add(changeTracking.changeSetButton());
   }
 
-  private JButton dragButton(EditorTexts texts, String name, Consumer<Point> dropped, Runnable dragSourcePressed) {
-    JButton button = new JButton(texts.get("palette.label." + name));
-    button.setToolTipText(texts.get("palette.create." + name));
-    button.setFocusable(false);
-    PaletteDragAdapter dragAdapter = new PaletteDragAdapter(() -> texts.get("palette.label." + name), () -> null,
-      dropped, dragSourcePressed);
-    button.addMouseListener(dragAdapter);
-    button.addMouseMotionListener(dragAdapter);
-    return button;
+  private void messageToolChosen(Object tool) {
+    if (tool instanceof MessageKind_V001 kind) {
+      listener.messageToolChosen(kind);
+    }
+    else {
+      listener.specialToolChosen((SpecialMessageTool) tool);
+    }
   }
 
-  private JToggleButton formatPainterButton(EditorTexts texts, Runnable formatPainterToggled) {
-    JToggleButton button = new JToggleButton(texts.get("palette.label.formatpainter"));
-    button.setToolTipText(texts.get("palette.create.formatpainter"));
-    button.setFocusable(false);
-    button.setEnabled(false);
-    button.addActionListener(e -> formatPainterToggled.run());
-    return button;
-  }
-
-  private JToggleButton anchorButton(EditorTexts texts, Runnable anchorToolToggled) {
-    JToggleButton button = new JToggleButton(texts.get("palette.label.anchor"));
-    button.setToolTipText(texts.get("palette.create.anchor"));
-    button.setFocusable(false);
-    button.addActionListener(e -> anchorToolToggled.run());
-    return button;
-  }
-
-  private JToggleButton toolButton(EditorTexts texts, String name, Runnable toggled) {
-    JToggleButton button = new JToggleButton(texts.get("palette.label." + name));
-    button.setToolTipText(texts.get("palette.create." + name));
-    button.setFocusable(false);
-    button.addActionListener(e -> toggled.run());
-    return button;
-  }
-
-  /** Shows which tool is armed.
+  /** Shows which tool is armed. A button with variants shows the variant which is armed, if it has it.
    * @param armed the kind of message which the armed tool draws, null if no tool or another one is armed
    * @param armedSpecial the armed tool which makes a message by a click or a drag of its own, null if none is armed
    * @param armedFragment the operator of the armed tool for fragments, null if that is not armed
@@ -121,11 +112,26 @@ class SequencePalette extends JToolBar {
    * can be pressed while it is armed or while that is so */
   void showToolArmed(MessageKind_V001 armed, SpecialMessageTool armedSpecial, FragmentOperator_V001 armedFragment,
                      boolean isAnchorToolArmed, boolean isFormatPainterArmed, boolean canPickUpFormat) {
-    formatPainterButton.setSelected(isFormatPainterArmed);
-    formatPainterButton.setEnabled(isFormatPainterArmed || canPickUpFormat);
+    Object armedMessageTool = armed != null ? armed : armedSpecial;
+    boolean isMessageToolArmed = armedMessageTool != null && messageButton.offers(armedMessageTool);
+    if (isMessageToolArmed) {
+      messageButton.showValue(armedMessageTool);
+    }
+    messageButton.setSelected(isMessageToolArmed);
+    selfButton.setSelected(armedSpecial == SpecialMessageTool.SELF);
+    createButton.setSelected(armed == MessageKind_V001.CREATE);
+    deleteButton.setSelected(armed == MessageKind_V001.DELETE);
+    showFragmentArmed(multiOperandButton, armedFragment);
+    showFragmentArmed(singleOperandButton, armedFragment);
     anchorButton.setSelected(isAnchorToolArmed);
-    fragmentButton.setSelected(armedFragment != null);
-    kindButtons.forEach((kind, button) -> button.setSelected(armed == kind));
-    specialButtons.forEach((tool, button) -> button.setSelected(armedSpecial == tool));
+    showFormatPainter(isFormatPainterArmed, canPickUpFormat);
+  }
+
+  private static void showFragmentArmed(VariantButton<FragmentOperator_V001> button, FragmentOperator_V001 armed) {
+    boolean isArmed = armed != null && button.offers(armed);
+    if (isArmed) {
+      button.showValue(armed);
+    }
+    button.setSelected(isArmed);
   }
 }
