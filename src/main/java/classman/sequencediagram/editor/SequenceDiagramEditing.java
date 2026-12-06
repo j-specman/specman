@@ -1366,9 +1366,19 @@ public void removeOperand(FragmentModel_V001 fragment, OperandModel_V001 operand
   publish();
 }
 
+/** @return whether the fragment can get another operand: no, with the reason, for a group, which only frames what
+ * belongs together and has no cases to tell apart */
+public Can canAddOperand(FragmentModel_V001 fragment) {
+  return Can.IF(!fragment.operator.hasSingleOperand(), texts.get("reason.operand.group"));
+}
+
 /** Puts a new, empty operand behind the last one of the fragment, as one operation. While changes are tracked it is
- * marked as added. What follows the fragment stays where it is, but for what the box has grown over. */
+ * marked as added. What follows the fragment stays where it is, but for what the box has grown over. Nothing happens if
+ * the user may not. */
 public void addOperand(FragmentModel_V001 fragment) {
+  if (!canAddOperand(fragment).can()) {
+    return;
+  }
   OperandModel_V001 operand = new OperandModel_V001();
   operand.id = ids.newIdNotIn(takenIds());
   String changeSet = host.trackedChangeSet();

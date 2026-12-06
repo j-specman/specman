@@ -34,7 +34,8 @@ class FragmentContextMenu extends JPopupMenu {
     add(operators);
     addSeparator();
     OperandModel_V001 operand = editing.operandAt(fragment, at);
-    add(entry(texts.get("menu.fragment.operand.add"), Can.YES, () -> editing.addOperand(fragment), showDiagram));
+    add(entry(texts.get("menu.fragment.operand.add"), editing.canAddOperand(fragment), () -> editing.addOperand(fragment),
+      showDiagram));
     add(entry(texts.get("menu.fragment.operand.remove"), editing.canRemoveOperand(fragment, operand),
       () -> editing.removeOperand(fragment, operand), showDiagram));
     add(entry(texts.get("menu.fragment.operand.up"), editing.canMoveOperand(fragment, operand, true),

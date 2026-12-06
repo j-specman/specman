@@ -203,6 +203,20 @@ class SequenceFragmentLayoutTest {
     assertEquals(measurer.width("loop 1, *", false) + 2 * DiagramStyle.PADDING_X, area.pentagon.width, DELTA);
   }
 
+  /** A group shows only its text in the pentagon, and its word as long as it has none. */
+  @Test
+  void groupShowsOnlyItsText() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment group \"Effect\" { operand { } }\n"
+        + "fragment group { operand { } }");
+
+    assertTrue(hasText(layout, "Effect"));
+    assertTrue(!hasText(layout, "group Effect"));
+    assertTrue(hasText(layout, "group"));
+    FragmentArea named = layout.fragmentAreas.get(0);
+    assertEquals(measurer.width("Effect", false) + 2 * DiagramStyle.PADDING_X, named.pentagon.width, DELTA);
+    assertEquals(named.pentagon.x + DiagramStyle.PADDING_X, named.labelTextArea.x, DELTA);
+  }
+
   /** The guard of the first operand stands right of the pentagon, the one of the second at the left margin. */
   @Test
   void guardsStandInTheCorner() throws Exception {
@@ -246,15 +260,18 @@ class SequenceFragmentLayoutTest {
     assertEquals(header + SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT, layout.fragmentAreas.get(0).box.height, DELTA);
   }
 
-  /** The y of a fragment is honored below the row it would start at and ignored above it. */
+  /** The y of a fragment is honored below the least place and raised to it above: the usual air below the arrow of the
+   * message before it. No room is kept for the short bar of that message, bars run through the box of a fragment. */
   @Test
   void fragmentAtItsY() throws Exception {
     String message = "message 11111111 -> 22222222 \"one\"\n";
     double natural = laidOut(message + "fragment alt { operand { } }").fragmentAreas.get(0).box.y;
+    double arrowY = laidOut(message).messageAreas.get(0).arrowY;
 
     assertEquals(natural + 100, laidOut(message + "fragment y=" + (int) (natural + 100) + " alt { operand { } }")
         .fragmentAreas.get(0).box.y, DELTA);
-    assertEquals(natural, laidOut(message + "fragment y=0 alt { operand { } }").fragmentAreas.get(0).box.y, DELTA);
+    assertEquals(arrowY + SequenceDiagramStyle.FRAGMENT_TOP_GAP,
+      laidOut(message + "fragment y=0 alt { operand { } }").fragmentAreas.get(0).box.y, DELTA);
   }
 
   /** The height of an operand is honored if it is larger than its content needs, else the content decides. */

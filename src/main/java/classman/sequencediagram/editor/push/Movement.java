@@ -67,6 +67,12 @@ final class Movement {
     return !fragments.isEmpty();
   }
 
+  /** @return true if a fragment is dragged by itself: it pushes what follows it, other fragments too, as a message does
+   * not push a fragment but a fragment pushes everything */
+  boolean isFragmentDrag() {
+    return fragment != null;
+  }
+
   /** @return the fragments which move as a whole */
   Set<FragmentModel_V001> fragments() {
     return fragments;

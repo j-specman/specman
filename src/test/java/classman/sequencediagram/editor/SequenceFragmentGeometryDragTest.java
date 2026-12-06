@@ -35,6 +35,16 @@ class SequenceFragmentGeometryDragTest {
     + "  fragment (fffffff1) y=250 alt covers 22222222 33333333 {\n"
     + "    operand (00000001) height=150 \"x\" {\n      message (aaaaaaa2) 22222222 -> 33333333 \"in\"\n    }\n  }\n"
     + "  message (aaaaaaa3) y=600 11111111 -> 22222222 \"last\"\n}";
+  /** An empty fragment, a message under it and a second fragment with content behind that. */
+  private static final String TWO_FRAGMENTS = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n  lifeline C (33333333) at(500)\n"
+    + "  message (aaaaaaa1) y=100 11111111 -> 22222222 \"top\"\n"
+    + "  fragment (fffffff1) y=150 opt covers 11111111 22222222 33333333 {\n"
+    + "    operand (00000001) height=100 {\n    }\n  }\n"
+    + "  message (aaaaaaa4) y=300 11111111 -> 22222222 \"first\"\n"
+    + "  fragment (fffffff2) y=350 alt covers 22222222 33333333 {\n"
+    + "    operand (00000002) height=150 \"x\" {\n      message (aaaaaaa2) 22222222 -> 33333333 \"in\"\n    }\n  }\n"
+    + "  message (aaaaaaa3) y=600 11111111 -> 22222222 \"last\"\n}";
   private static final String NESTED = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n  lifeline C (33333333) at(500)\n"
     + "  message (aaaaaaa1) 11111111 -> 22222222 \"first\"\n"
@@ -305,6 +315,30 @@ class SequenceFragmentGeometryDragTest {
     assertTrue(isStopped, "the content has stopped the bottom");
     dragBy(editing, pressed, 0);
     assertEquals(rowYs(new SequenceDiagramParser_V001().parse(FLOW)), rowYs(editing.model()), "the way back");
+    editing.cancelDrag();
+  }
+
+  /** An empty fragment which is moved down pushes what follows it, a message and the fragment behind it, like any fragment
+   * pushes the messages: nothing in the way stops it, and the order and the distances below stay. */
+  @Test
+  void fragmentPushesTheFragmentBehindIt() throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(TWO_FRAGMENTS);
+    Map<String, Integer> start = settledStart(TWO_FRAGMENTS);
+    Point2D pressed = pentagonOf(editing, "fffffff1");
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+
+    dragBy(editing, pressed, 300);
+
+    Map<String, Integer> now = rowYs(editing.model());
+    assertTrue(settler.isSettled(editing.model()), "settled");
+    assertEquals(start.get("fffffff1") + 300, now.get("fffffff1"), "the fragment follows the mouse");
+    assertEquals(start.get("aaaaaaa2") - start.get("fffffff2"), now.get("aaaaaaa2") - now.get("fffffff2"),
+      "the content of the pushed fragment keeps its distance");
+    assertTrue(now.get("fffffff2") > start.get("fffffff2") + 100, "the fragment behind it has been pushed");
+    assertEquals(start.get("aaaaaaa3") + now.get("fffffff2") - start.get("fffffff2"), now.get("aaaaaaa3"),
+      "everything behind moves by the same distance");
+    assertEquals(List.of("aaaaaaa1", "fffffff1", "aaaaaaa4", "fffffff2", "aaaaaaa2", "aaaaaaa3"), sourceOrder(editing));
     editing.cancelDrag();
   }
 

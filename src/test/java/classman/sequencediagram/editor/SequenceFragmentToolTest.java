@@ -76,6 +76,31 @@ class SequenceFragmentToolTest {
     return fragments.get(0);
   }
 
+  /** The box can start right below the arrow of a message, where its short bar reaches: bars are no obstacle, they run
+   * through the box. */
+  @Test
+  void boxCanStartWhereABarReaches() throws SequenceDiagramParseException {
+    String withBars = "sequencediagram {\n" + LIFELINES
+      + "  message (aaaaaaa1) y=100 11111111 -> 22222222 \"first\"\n"
+      + "  message (aaaaaaa2) y=400 33333333 -> 44444444 \"last\"\n"
+      + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa1 extend=150\n"
+      + "  activation (bbbbbbb2) 11111111 from aaaaaaa1 to aaaaaaa1 extend=150\n}";
+    RecordingSequenceEditorHost barHost = new RecordingSequenceEditorHost(withBars);
+    SequenceDiagramEditing barEditing = editingOn(withBars, barHost);
+    double arrowY = barHost.renderer().laidOut(barEditing.model()).messageAreas.get(0).arrowY;
+    double pressY = arrowY + FragmentArea.TOP_GAP + 3;
+
+    barEditing.toggleFragmentTool(FragmentOperator_V001.ALT);
+    barEditing.startDrawing(at(60, pressY), TOLERANCE);
+    barEditing.dragTo(at(300, pressY + 120));
+    barEditing.endDrag();
+
+    List<FragmentModel_V001> fragments = barEditing.model().fragments();
+    assertEquals(1, fragments.size());
+    assertEquals(List.of("11111111", "22222222"), fragments.get(0).coveredLifelineIds);
+    assertEquals(Math.ceil(pressY), fragments.get(0).y, 1);
+  }
+
   /** The box drawn between two messages makes a fragment which covers the lifelines it holds, in the place of its y. */
   @Test
   void boxInFreeRoomMakesFragment() throws SequenceDiagramParseException {
@@ -94,6 +119,16 @@ class SequenceFragmentToolTest {
     assertEquals(180, area.box.y, 1);
     assertEquals(300, area.box.getMaxY(), 1);
     assertEquals(60, area.box.x, 1);
+  }
+
+  /** A group is drawn like the other fragments and starts with one operand. */
+  @Test
+  void groupStartsWithOneOperand() throws SequenceDiagramParseException {
+    draw(FragmentOperator_V001.GROUP, at(60, 180), at(300, 300));
+
+    FragmentModel_V001 fragment = onlyFragment();
+    assertEquals(FragmentOperator_V001.GROUP, fragment.operator);
+    assertEquals(1, fragment.operands.size());
   }
 
   /** A box which is no wider than the layout makes it anyway has no side of its own. */

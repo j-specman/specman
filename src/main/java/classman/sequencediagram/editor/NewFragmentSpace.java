@@ -113,35 +113,36 @@ final class NewFragmentSpace {
 
   private void collectObstacles(Point2D pressedAt) {
     for (LifelineArea lifeline : layout.lifelineAreas) {
-      obstacles.add(inflated(lifeline.head, 0));
+      obstacles.add(inflated(lifeline.head));
     }
     for (MessageArea message : layout.messageAreas) {
-      obstacles.add(inflated(message.frame(), FragmentArea.BAR_REACH));
+      obstacles.add(inflated(message.frame()));
     }
     for (DestroyArea destroy : layout.destroyAreas) {
       Rectangle2D.Double cross = new Rectangle2D.Double(destroy.x, destroy.y, 0, 0);
       destroy.cross.forEach(line -> cross.add(new Rectangle2D.Double(line.x1, line.y1, 0, 0)));
       destroy.cross.forEach(line -> cross.add(new Rectangle2D.Double(line.x2, line.y2, 0, 0)));
-      obstacles.add(inflated(cross, 0));
+      obstacles.add(inflated(cross));
     }
     for (NoteArea note : layout.noteAreas) {
-      obstacles.add(inflated(note.frame, 0));
+      obstacles.add(inflated(note.frame));
     }
     for (FragmentArea fragment : layout.fragmentAreas) {
       if (fragment.box.contains(pressedAt)) {
         enclosing.add(fragment.fragment);
       }
       else {
-        obstacles.add(inflated(new Rectangle2D.Double(-NO_LIMIT, fragment.box.y, 2 * NO_LIMIT, fragment.box.height), 0));
+        obstacles.add(inflated(new Rectangle2D.Double(-NO_LIMIT, fragment.box.y, 2 * NO_LIMIT, fragment.box.height)));
       }
     }
   }
 
-  /** @param extraBelow how much further than the usual air the rectangle reaches down */
-  private static Rectangle2D.Double inflated(Rectangle2D rectangle, double extraBelow) {
+  /** @return the rectangle with the usual air around it. What is only a bar of a lifeline is no obstacle: bars run through
+   * the box of a fragment as they like, so the air under an arrow is no room which is kept for its short bar. */
+  private static Rectangle2D.Double inflated(Rectangle2D rectangle) {
     double gap = FragmentArea.TOP_GAP;
     return new Rectangle2D.Double(rectangle.getX() - gap, rectangle.getY() - gap,
-      rectangle.getWidth() + 2 * gap, rectangle.getHeight() + 2 * gap + extraBelow);
+      rectangle.getWidth() + 2 * gap, rectangle.getHeight() + 2 * gap);
   }
 
   /** @return true if nothing is in the way of the box, laid out as the layout makes it: it stays in the container, touches

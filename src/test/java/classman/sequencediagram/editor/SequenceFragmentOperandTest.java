@@ -111,6 +111,21 @@ class SequenceFragmentOperandTest {
     assertEquals(1, host.reportedCount());
   }
 
+  /** A group only frames what belongs together: it gets no second operand. */
+  @Test
+  void groupGetsNoSecondOperand() throws SequenceDiagramParseException {
+    String group = ONE_OPERAND.replace(" opt ", " group ");
+    RecordingSequenceEditorHost groupHost = new RecordingSequenceEditorHost(group);
+    SequenceDiagramEditing groupEditing = editingOn(group, groupHost);
+    FragmentModel_V001 fragment = selected(groupEditing, groupHost);
+
+    assertFalse(groupEditing.canAddOperand(fragment).can());
+    groupEditing.addOperand(fragment);
+
+    assertEquals(1, fragment(groupEditing).operands.size());
+    assertEquals(0, groupHost.reportedCount());
+  }
+
   /** While changes are tracked the new operand is marked as added. */
   @Test
   void trackedAddIsMarked() throws SequenceDiagramParseException {

@@ -15,7 +15,7 @@ import java.util.function.Consumer;
 class FragmentToolButton extends DropdownArrowButton {
   static final List<FragmentOperator_V001> OPERATORS = List.of(FragmentOperator_V001.ALT, FragmentOperator_V001.OPT,
     FragmentOperator_V001.LOOP, FragmentOperator_V001.PAR, FragmentOperator_V001.BREAK, FragmentOperator_V001.CRITICAL,
-    FragmentOperator_V001.NEG);
+    FragmentOperator_V001.NEG, FragmentOperator_V001.GROUP);
 
   private final EditorTexts texts;
   private final Consumer<FragmentOperator_V001> chosen;

@@ -337,9 +337,9 @@ public class SequenceDiagramLayouter {
             return followsRow ? top + FRAGMENT_TOP_GAP : top;
         }
         double[] span = fragmentRows.leastSpanOf(fragment);
-        double clearance = MESSAGE_GAP + FRAGMENT_TOP_GAP;
-        double belowMessages = placedRows.floorBelow(span[0] - FRAGMENT_TOP_GAP, span[1] + FRAGMENT_TOP_GAP, clearance);
-        double belowFragments = fragmentRows.lowestClosedBottom() + clearance;
+        double belowMessages = placedRows.floorBelow(span[0] - FRAGMENT_TOP_GAP, span[1] + FRAGMENT_TOP_GAP,
+            FRAGMENT_TOP_GAP);
+        double belowFragments = fragmentRows.lowestClosedBottom() + MESSAGE_GAP + FRAGMENT_TOP_GAP;
         return Math.max(fragmentFloor, Math.max(belowMessages, belowFragments));
     }
 

@@ -118,8 +118,9 @@ grammar SequenceDiagram_V001;
 //   * A fragment (combined fragment) is a block of events: messages, destroys and further fragments. It is an event of the
 //     time itself, so it stands where the source puts it, and the events of its operands are the time of the diagram in
 //     the order of the source, depth first. Activations, notes and anchor lines never stand inside of a fragment. The
-//     operator is one of alt, opt, loop, par, break, critical, neg, assert, ignore, consider, seq, strict; ref is left out
-//     on purpose. A fragment has at least one operand, which are drawn one below the other. The operator and its text
+//     operator is one of alt, opt, loop, par, break, critical, neg, assert, ignore, consider, seq, strict, group; ref is left out
+//     on purpose. group is no operator of the UML: it only frames events which belong together, its pentagon shows the text
+//     instead of the word (the word as long as there is no text) and the editor gives it one operand. A fragment has at least one operand, which are drawn one below the other. The operator and its text
 //     stand in the pentagon at the top left corner, the guard of an operand in square brackets (the brackets belong to the
 //     drawing, the model stores the text between them). covers names the lifelines the box spans, which stays so when
 //     they move: the box follows them. Without covers the box spans the lifelines which the events inside touch, a

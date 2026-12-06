@@ -80,6 +80,9 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     });
   }
 
+  /** Shows the scene. The canvas never gets smaller than it has been: what is dragged back up or to the left, or deleted,
+   * would shrink it under the hands of the user while he edits. The empty space at the right and at the bottom is cut when
+   * the editor is closed, the picture is made from the source then. */
   public void setScene(Scene scene) {
     this.scene = scene;
     SvgFrame frame = SvgFrame.of(scene);
@@ -88,8 +91,8 @@ public class DiagramCanvas extends JPanel implements Scrollable {
       originY = Math.min(frame.y, -DiagramStyle.SVG_MARGIN);
       hasOrigin = true;
     }
-    extentWidth = Math.max(0, frame.x + frame.width - originX);
-    extentHeight = Math.max(0, frame.y + frame.height - originY);
+    extentWidth = Math.max(extentWidth, Math.max(0, frame.x + frame.width - originX));
+    extentHeight = Math.max(extentHeight, Math.max(0, frame.y + frame.height - originY));
     revalidate();
     repaint();
   }

@@ -101,7 +101,7 @@ final class FragmentLayouter {
     /** Where the free text of the fragment stands in the pentagon, behind the operator: it is typed there. It has no
      * width if the fragment has no text. */
     private Rectangle2D.Double labelTextArea(FragmentModel_V001 fragment, Rectangle2D.Double pentagon) {
-        double operatorWidth = measurer.width(fragment.operator.keyword + " ", false);
+        double operatorWidth = measurer.width(fragment.operator.labelPrefix(fragment.text), false);
         double width = fragment.text == null ? 0 : measurer.width(fragment.text.replace('\n', ' '), false);
         return new Rectangle2D.Double(pentagon.x + PADDING_X + operatorWidth, pentagon.y + PADDING_Y, width,
             measurer.lineHeight());
@@ -121,8 +121,10 @@ final class FragmentLayouter {
     }
 
     private String labelOf(FragmentModel_V001 fragment) {
-        String label = fragment.operator.keyword;
-        return fragment.text == null ? label : label + " " + fragment.text.replace('\n', ' ');
+        if (fragment.text == null) {
+            return fragment.operator.keyword;
+        }
+        return fragment.operator.labelPrefix(fragment.text) + fragment.text.replace('\n', ' ');
     }
 
     private String guardTextOf(OperandModel_V001 operand) {
