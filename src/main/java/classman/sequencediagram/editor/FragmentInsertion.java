@@ -45,11 +45,16 @@ final class FragmentInsertion {
     catch (IllegalArgumentException cannotGoThere) {
       return false;
     }
-    if (!isWhereDrawn(model, fragment, drawing.box(), layouter)) {
+    if (!isWhereDrawn(model, fragment, drawing.box(), layouter, hasTakenInFragment(drawing))) {
       edits.revert();
       return false;
     }
     return true;
+  }
+
+  /** @return true if the box holds a fragment: the layout makes the new box wider than drawn then, by an inset around it */
+  private static boolean hasTakenInFragment(FragmentDrawing drawing) {
+    return drawing.takenIn().stream().anyMatch(FragmentModel_V001.class::isInstance);
   }
 
   private static void giveIds(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment, ElementIds ids) {
@@ -63,11 +68,17 @@ final class FragmentInsertion {
   }
 
   private static boolean isWhereDrawn(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
-                                      Rectangle2D.Double drawn, Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter) {
+                                      Rectangle2D.Double drawn, Function<SequenceDiagramModel_V001, SequenceDiagramLayout> layouter,
+                                      boolean mayBeWider) {
     try {
       FragmentArea area = layouter.apply(model).areaOf(fragment);
-      return area != null && Math.abs(area.box.y - fragment.y) < ROUNDING
-        && Math.abs(area.box.x - drawn.x) < ROUNDING && Math.abs(area.box.width - drawn.width) < ROUNDING;
+      if (area == null || Math.abs(area.box.y - fragment.y) >= ROUNDING) {
+        return false;
+      }
+      if (mayBeWider) {
+        return area.box.x <= drawn.x + ROUNDING && area.box.getMaxX() >= drawn.getMaxX() - ROUNDING;
+      }
+      return Math.abs(area.box.x - drawn.x) < ROUNDING && Math.abs(area.box.width - drawn.width) < ROUNDING;
     }
     catch (IllegalArgumentException cannotBeLaidOut) {
       return false;

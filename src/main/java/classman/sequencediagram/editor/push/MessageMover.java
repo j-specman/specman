@@ -50,16 +50,17 @@ public final class MessageMover {
     this.settler = new SequenceSettler(layouter);
   }
 
-  /** Puts a new fragment into the diagram together with the messages which its box holds: they go into its first operand,
-   * in the order of the source. A message which stands in the header row of the fragment moves down below it, with all
-   * that follows it in the source (the settler does that, rigid). The diagram is settled first, like for every move.
+  /** Puts a new fragment into the diagram together with the messages and fragments which its box holds: they go into its
+   * first operand, in the order of the source, a fragment with all that stands inside of it. A message or fragment which
+   * stands in the header row of the new fragment moves down below it, with all that follows it in the source (the
+   * settler does that, rigid). The diagram is settled first, like for every move.
    * @param enclosing the fragments around the place where the box was started
-   * @param takenIn the messages inside of the box
+   * @param takenIn the messages and fragments inside of the box, which stand in the list of the box
    * @return what was written, to take back with {@link SequenceModelEdits#revert()}
    * @throws IllegalArgumentException if the box starts in the header row of an operand or the diagram can't be laid out;
    * the model is as before then */
   public SequenceModelEdits fragmentInserted(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
-                                             Set<FragmentModel_V001> enclosing, Set<MessageModel_V001> takenIn) {
+                                             Set<FragmentModel_V001> enclosing, Set<EventModel_V001> takenIn) {
     return afterSettling(model, run -> {
       SequenceDiagramLayout layout = layouter.apply(model);
       List<EventModel_V001> inSourceOrder = new ArrayList<>(model.rows());

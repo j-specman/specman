@@ -114,27 +114,124 @@ class SequenceFragmentTakeInTest {
     assertEquals(380, box.getMaxY(), 0.5);
   }
 
-  /** Below the message which it holds, the box meets a fragment: it stops in front of it, it does not fall back to a place
-   * in front of the message. */
+  private static final String WITH_FRAGMENT = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
+    + "  message (aaaaaaa1) y=100 11111111 -> 22222222 \"first\"\n"
+    + "  message (aaaaaaa2) y=200 11111111 -> 22222222 \"inside\"\n"
+    + "  fragment (fffffff1) y=320 opt covers 11111111 22222222 {\n"
+    + "    operand (00000001) height=100 {\n"
+    + "      message (aaaaaaa3) y=370 11111111 -> 22222222 \"deep\"\n    }\n  }\n"
+    + "  message (aaaaaaa4) y=500 11111111 -> 22222222 \"after\"\n}";
+
+  /** Below the message which it holds, the box meets a fragment which it would cut: it stops in front of it, it does not
+   * fall back to a place in front of the message. */
   @Test
-  void boxStopsInFrontOfAFragmentBelowTheMessageItHolds() throws SequenceDiagramParseException {
-    String withFragment = "sequencediagram {\n"
-      + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
-      + "  message (aaaaaaa1) y=100 11111111 -> 22222222 \"first\"\n"
-      + "  message (aaaaaaa2) y=200 11111111 -> 22222222 \"inside\"\n"
-      + "  fragment (fffffff1) y=320 opt covers 11111111 22222222 {\n"
-      + "    operand (00000001) height=100 {\n    }\n  }\n}";
-    RecordingSequenceEditorHost fragmentHost = new RecordingSequenceEditorHost(withFragment);
-    SequenceDiagramEditing fragmentEditing = new SequenceDiagramEditing(withFragment, fragmentHost);
+  void boxStopsInFrontOfAFragmentItWouldCut() throws SequenceDiagramParseException {
+    RecordingSequenceEditorHost fragmentHost = new RecordingSequenceEditorHost(WITH_FRAGMENT);
+    SequenceDiagramEditing fragmentEditing = new SequenceDiagramEditing(WITH_FRAGMENT, fragmentHost);
     Rectangle2D held = fragmentHost.renderer().laidOut(fragmentEditing.model()).messageAreas.get(1).frame();
 
     fragmentEditing.toggleFragmentTool(FragmentOperator_V001.OPT);
     fragmentEditing.startDrawing(at(60, PRESS_Y), TOLERANCE);
-    fragmentEditing.dragTo(at(300, 500));
+    fragmentEditing.dragTo(at(300, 370));
     Rectangle2D box = fragmentEditing.selectionMarks().rubberBand;
 
     assertTrue(box.getMaxY() > held.getMaxY(), "The box still holds the message");
-    assertTrue(box.getMaxY() < 320, "The box ends in front of the fragment");
+    assertTrue(box.getMaxY() < 320, "The box ends in front of the fragment, with a hairline of air");
+  }
+
+  /** A box which holds a fragment completely takes it in, with what stands inside of it: the message inside stays in
+   * its fragment, which stands in the first operand of the new one next to the message above it. */
+  @Test
+  void fragmentHeldCompletelyGoesIntoTheFirstOperand() throws SequenceDiagramParseException {
+    RecordingSequenceEditorHost fragmentHost = new RecordingSequenceEditorHost(WITH_FRAGMENT);
+    SequenceDiagramEditing fragmentEditing = new SequenceDiagramEditing(WITH_FRAGMENT, fragmentHost);
+
+    fragmentEditing.toggleFragmentTool(FragmentOperator_V001.GROUP);
+    fragmentEditing.startDrawing(at(40, PRESS_Y), TOLERANCE);
+    fragmentEditing.dragTo(at(300, 460));
+    assertEquals(460, fragmentEditing.selectionMarks().rubberBand.getMaxY(), 0.5);
+    fragmentEditing.endDrag();
+
+    assertEquals(2, fragmentEditing.model().fragments().size());
+    FragmentModel_V001 group = fragmentEditing.model().fragments().get(0);
+    assertEquals(FragmentOperator_V001.GROUP, group.operator);
+    assertEquals(List.of("aaaaaaa2", "fffffff1"), idsOf(group.operands.get(0)));
+    FragmentModel_V001 inner = (FragmentModel_V001) group.operands.get(0).events.get(1);
+    assertEquals(List.of("aaaaaaa3"), idsOf(inner.operands.get(0)));
+    FragmentArea outer = fragmentHost.renderer().laidOut(fragmentEditing.model()).areaOf(group);
+    assertEquals(460, outer.box.getMaxY(), 1);
+  }
+
+  /** A message close below the fragment which the box takes in is no reason for the box to stop: the box can end right
+   * below the fragment, and when the fragment is made the message is pushed down, with what follows it, since the operand
+   * needs air below its content. */
+  @Test
+  void messageCloseBelowIsPushedDownAtTheDrop() throws SequenceDiagramParseException {
+    String closeBelow = WITH_FRAGMENT.replace("y=500", "y=400");
+    RecordingSequenceEditorHost fragmentHost = new RecordingSequenceEditorHost(closeBelow);
+    SequenceDiagramEditing fragmentEditing = new SequenceDiagramEditing(closeBelow, fragmentHost);
+    FragmentArea inner = fragmentHost.renderer().laidOut(fragmentEditing.model()).fragmentAreas.get(0);
+    double mouseY = inner.box.getMaxY() + 2;
+    double belowTop = fragmentHost.renderer().laidOut(fragmentEditing.model()).messageAreas.get(3).frame().getY();
+    assertTrue(belowTop > mouseY, "The message stands close below the fragment, but not at the mouse");
+    assertTrue(belowTop < inner.box.getMaxY() + FragmentArea.BOTTOM_CLEARANCE, "It is closer than the air the box needs");
+
+    fragmentEditing.toggleFragmentTool(FragmentOperator_V001.GROUP);
+    fragmentEditing.startDrawing(at(40, PRESS_Y), TOLERANCE);
+    fragmentEditing.dragTo(at(300, belowTop + 5));
+    double stoppedAt = fragmentEditing.selectionMarks().rubberBand.getMaxY();
+    assertTrue(stoppedAt > inner.box.getMaxY() && stoppedAt <= belowTop, "The box stops in front of the message it would cut");
+    fragmentEditing.dragTo(at(300, mouseY));
+    double endsAt = fragmentEditing.selectionMarks().rubberBand.getMaxY();
+    assertTrue(endsAt >= inner.box.getMaxY() && endsAt < belowTop, "The box holds the fragment and keeps a hairline from the message");
+    fragmentEditing.endDrag();
+
+    FragmentModel_V001 group = fragmentEditing.model().fragments().get(0);
+    assertEquals(List.of("aaaaaaa2", "fffffff1"), idsOf(group.operands.get(0)));
+    FragmentArea outer = fragmentHost.renderer().laidOut(fragmentEditing.model()).areaOf(group);
+    MessageArea below = fragmentHost.renderer().laidOut(fragmentEditing.model()).messageAreas.get(3);
+    assertEquals("aaaaaaa4", below.message.id);
+    assertTrue(outer.box.getMaxY() >= inner.box.getMaxY() + FragmentArea.BOTTOM_CLEARANCE - 1, "The box has its air");
+    assertTrue(below.frame().getY() >= outer.box.getMaxY(), "The message stands below the new box");
+  }
+
+  /** A box which stands only a little outside of a fragment holds it: it is not visible to the user why it should not, and
+   * the layout makes the outer box wider than the inner one by itself. */
+  @Test
+  void boxJustOutsideOfAFragmentHoldsIt() throws SequenceDiagramParseException {
+    RecordingSequenceEditorHost fragmentHost = new RecordingSequenceEditorHost(WITH_FRAGMENT);
+    SequenceDiagramEditing fragmentEditing = new SequenceDiagramEditing(WITH_FRAGMENT, fragmentHost);
+    FragmentArea inner = fragmentHost.renderer().laidOut(fragmentEditing.model()).fragmentAreas.get(0);
+    double mouseY = inner.box.getMaxY() + 3;
+
+    fragmentEditing.toggleFragmentTool(FragmentOperator_V001.GROUP);
+    fragmentEditing.startDrawing(at(inner.box.x - 4, PRESS_Y), TOLERANCE);
+    fragmentEditing.dragTo(at(inner.box.getMaxX() + 4, mouseY));
+    assertEquals(mouseY, fragmentEditing.selectionMarks().rubberBand.getMaxY(), 0.5);
+    fragmentEditing.endDrag();
+
+    FragmentModel_V001 group = fragmentEditing.model().fragments().get(0);
+    assertEquals(List.of("aaaaaaa2", "fffffff1"), idsOf(group.operands.get(0)));
+    FragmentArea outer = fragmentHost.renderer().laidOut(fragmentEditing.model()).areaOf(group);
+    assertTrue(outer.box.x < inner.box.x && outer.box.getMaxX() > inner.box.getMaxX(), "The outer box surrounds the inner");
+  }
+
+  /** A message inside a fragment is never taken out of it by a box which does not hold the fragment: the fragment is cut,
+   * so the box stops in front of it. */
+  @Test
+  void messageInsideAFragmentIsNotTakenOutOfIt() throws SequenceDiagramParseException {
+    RecordingSequenceEditorHost fragmentHost = new RecordingSequenceEditorHost(WITH_FRAGMENT);
+    SequenceDiagramEditing fragmentEditing = new SequenceDiagramEditing(WITH_FRAGMENT, fragmentHost);
+
+    fragmentEditing.toggleFragmentTool(FragmentOperator_V001.OPT);
+    fragmentEditing.startDrawing(at(60, PRESS_Y), TOLERANCE);
+    fragmentEditing.dragTo(at(300, 390));
+    fragmentEditing.endDrag();
+
+    FragmentModel_V001 original = fragmentEditing.model().fragments().stream()
+      .filter(fragment -> "fffffff1".equals(fragment.id)).findFirst().orElseThrow();
+    assertEquals(List.of("aaaaaaa3"), idsOf(original.operands.get(0)));
   }
 
   private static List<String> idsOf(OperandModel_V001 operand) {
@@ -188,23 +285,22 @@ class SequenceFragmentTakeInTest {
     assertTrue(area.operands.get(0).contentTop <= held.get(0).y);
   }
 
-  /** The first operand of an alt gets the room of the messages, and the box has room for the second one too: a box which
-   * would leave it less than its least height does not hold the messages yet. */
+  /** The first operand of an alt gets the room of the messages, and the second one its least height: a box which gives it
+   * less takes the message in all the same, and the fragment grows when it is made, pushing down what follows. */
   @Test
-  void firstOperandTakesTheRoomOfTheMessages() {
+  void altGrowsForItsSecondOperand() {
     editing.toggleFragmentTool(FragmentOperator_V001.ALT);
     editing.startDrawing(at(60, PRESS_Y), TOLERANCE);
     editing.dragTo(at(400, 380));
-    double stoppedAt = editing.selectionMarks().rubberBand.getMaxY();
-    editing.dragTo(at(400, 460));
+    assertEquals(380, editing.selectionMarks().rubberBand.getMaxY(), 0.5);
     editing.endDrag();
 
     FragmentModel_V001 fragment = editing.model().fragments().get(0);
     FragmentArea area = host.renderer().laidOut(editing.model()).areaOf(fragment);
-    assertTrue(stoppedAt < 330, "At 380 the second operand has no room, so the lower message is not held");
     assertEquals(2, fragment.operands.size());
     assertEquals(List.of("aaaaaaa2", "aaaaaaa3"), idsOf(fragment.operands.get(0)));
-    assertEquals(460, area.box.getMaxY(), 1);
+    assertTrue(area.box.getMaxY() > 380, "The box has grown for the second operand");
+    assertTrue(area.operands.get(1).box.y >= area.operands.get(0).box.getMaxY() - 0.5);
     assertTrue(area.operands.get(0).box.getMaxY() > 330);
   }
 }

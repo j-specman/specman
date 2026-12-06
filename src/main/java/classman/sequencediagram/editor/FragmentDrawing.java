@@ -1,8 +1,8 @@
 package classman.sequencediagram.editor;
 
+import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
-import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.LifelineArea;
@@ -11,8 +11,6 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
-import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -76,11 +74,9 @@ class FragmentDrawing implements ConnectionDrawing {
     return space.isEnough(box);
   }
 
-  /** @return the messages which the box holds completely: they go into the first operand of the fragment */
-  Set<MessageModel_V001> takenIn() {
-    Set<MessageModel_V001> messages = Collections.newSetFromMap(new IdentityHashMap<>());
-    space.takenIn(box).forEach(area -> messages.add(area.message));
-    return messages;
+  /** @return the messages and fragments which the box holds completely: they go into the first operand of the fragment */
+  Set<EventModel_V001> takenIn() {
+    return space.takenIn(box);
   }
 
   /** @return the fragment which the box makes, without an ID and change mark, to be put at the place of its y: it covers
@@ -115,7 +111,7 @@ class FragmentDrawing implements ConnectionDrawing {
    * the room, as far as the other operands keep their least height */
   private int firstOperandHeight(int top, int total, int count) {
     int share = total / count;
-    double lowest = space.takenIn(box).stream().mapToDouble(area -> area.frame().getMaxY()).max().orElse(top);
+    double lowest = space.lowestTakenInBottom(box, top);
     int needed = (int) Math.ceil(lowest + FragmentArea.BOTTOM_CLEARANCE - top);
     int most = total - (count - 1) * (int) Math.ceil(space.minOperandHeight());
     return Math.max(share, Math.min(most, needed));

@@ -1,5 +1,7 @@
 package classman.sequencediagram.editor;
 
+import classman.common.model.v001.AbstractElementModel_V001;
+import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
@@ -26,14 +28,18 @@ import java.util.function.DoublePredicate;
 
 /** The room in which a new fragment is drawn (rule 17 of the editor specification): the box stays inside of the operand
  * in which the press was, or anywhere if it was outside of all fragments, and keeps a distance from the heads of the
- * lifelines, the notes and the bands of other fragments (the layout puts what follows a fragment below it, so
- * nothing stands beside one). A message is an obstacle which the box may not cut: it holds it completely, so that the
- * message is taken in, or it keeps its distance. The
+ * lifelines and the notes. A message or a fragment is an obstacle which the box may not cut: it holds it completely, so
+ * that it is taken in, or it keeps its distance (the layout puts what follows a fragment below it, so nothing stands
+ * beside one). A fragment is held with its box, and the layout then makes the outer box wider than it by an inset on
+ * each side. The
  * lifelines whose middle is in the box are covered, and a box which would stand closer than an inset to the middle of
  * the outermost one, or be narrower than the pentagon, is made as wide as the layout will make it. A lifeline which
  * doesn't exist in the height of the box, because its head stands lower or it has ended, can't be covered. */
 final class NewFragmentSpace {
   private static final double NO_LIMIT = 1e6;
+  /** The thin air which a box which takes something in keeps from what is not taken in below it, so that the user sees
+   * that it is left out. The usual air is not kept there, since what stands below is moved down when the fragment is made. */
+  private static final double HAIRLINE_GAP = FragmentArea.TOP_GAP / 4;
 
   private final SequenceDiagramModel_V001 model;
   private final SequenceDiagramLayout layout;
@@ -42,6 +48,9 @@ final class NewFragmentSpace {
   private final Rectangle2D.Double container;
   private final List<Rectangle2D.Double> obstacles = new ArrayList<>();
   private final Map<MessageArea, Rectangle2D.Double> messageFrames = new LinkedHashMap<>();
+  private final Map<FragmentArea, Rectangle2D.Double> fragmentBands = new LinkedHashMap<>();
+  private final Map<FragmentArea, Rectangle2D.Double> fragmentFrames = new LinkedHashMap<>();
+  private final Set<AbstractElementModel_V001> insideOtherFragments = Collections.newSetFromMap(new IdentityHashMap<>());
   private final List<LifelineArea> lifelinesLeftToRight;
   private final Set<FragmentModel_V001> enclosing = Collections.newSetFromMap(new IdentityHashMap<>());
 
@@ -89,11 +98,39 @@ final class NewFragmentSpace {
     return layoutBox(between(pressedAt, x, y));
   }
 
-  /** @return the messages which the box holds completely, which then go into its first operand */
-  List<MessageArea> takenIn(Rectangle2D.Double box) {
+  /** @return the messages and fragments which the box holds completely, which then go into its first operand: only what
+   * stands in the same list as the box, not what is inside of another fragment, which goes along with it */
+  Set<EventModel_V001> takenIn(Rectangle2D.Double box) {
     Rectangle2D.Double content = contentOf(box);
-    return messageFrames.entrySet().stream().filter(entry -> content.contains(entry.getValue()))
-      .map(Map.Entry::getKey).toList();
+    Set<EventModel_V001> held = Collections.newSetFromMap(new IdentityHashMap<>());
+    messageFrames.forEach((area, frame) -> {
+      if (content.contains(frame) && !insideOtherFragments.contains(area.message)) {
+        held.add(area.message);
+      }
+    });
+    fragmentFrames.forEach((area, frame) -> {
+      if (content.contains(frame)) {
+        held.add(area.fragment);
+      }
+    });
+    return held;
+  }
+
+  /** @return the lowest bottom of what the box takes in, the given y if it takes in nothing */
+  double lowestTakenInBottom(Rectangle2D.Double box, double none) {
+    Rectangle2D.Double content = contentOf(box);
+    double lowest = none;
+    for (Map.Entry<MessageArea, Rectangle2D.Double> entry : messageFrames.entrySet()) {
+      if (content.contains(entry.getValue()) && !insideOtherFragments.contains(entry.getKey().message)) {
+        lowest = Math.max(lowest, entry.getValue().getMaxY());
+      }
+    }
+    for (Rectangle2D.Double frame : fragmentFrames.values()) {
+      if (content.contains(frame)) {
+        lowest = Math.max(lowest, frame.getMaxY());
+      }
+    }
+    return lowest;
   }
 
   /** @return the least height of an operand */
@@ -149,12 +186,22 @@ final class NewFragmentSpace {
     for (NoteArea note : layout.noteAreas) {
       obstacles.add(inflated(note.frame));
     }
+    List<FragmentArea> others = new ArrayList<>();
     for (FragmentArea fragment : layout.fragmentAreas) {
       if (fragment.box.contains(pressedAt)) {
         enclosing.add(fragment.fragment);
       }
       else {
-        obstacles.add(inflated(new Rectangle2D.Double(-NO_LIMIT, fragment.box.y, 2 * NO_LIMIT, fragment.box.height)));
+        others.add(fragment);
+        insideOtherFragments.addAll(fragment.fragment.contents());
+      }
+    }
+    for (FragmentArea fragment : others) {
+      if (!insideOtherFragments.contains(fragment.fragment)) {
+        fragmentBands.put(fragment, inflated(new Rectangle2D.Double(-NO_LIMIT, fragment.box.y, 2 * NO_LIMIT,
+          fragment.box.height)));
+        fragmentFrames.put(fragment, new Rectangle2D.Double(fragment.box.x, fragment.box.y, fragment.box.width,
+          fragment.box.height));
       }
     }
   }
@@ -181,8 +228,14 @@ final class NewFragmentSpace {
       }
     }
     Rectangle2D.Double content = contentOf(box);
+    boolean isTakingIn = !takenIn(box).isEmpty();
     for (Rectangle2D.Double frame : messageFrames.values()) {
-      if (touches(inflated(frame), box) && !content.contains(frame)) {
+      if (isInTheWay(frame, inflated(frame), box, content, isTakingIn)) {
+        return false;
+      }
+    }
+    for (Map.Entry<FragmentArea, Rectangle2D.Double> band : fragmentBands.entrySet()) {
+      if (isInTheWay(fragmentFrames.get(band.getKey()), band.getValue(), box, content, isTakingIn)) {
         return false;
       }
     }
@@ -190,15 +243,28 @@ final class NewFragmentSpace {
       LifelineExistence.isThere(model, lifeline, box.y, box.getMaxY()));
   }
 
-  /** @return the room of the box in which a message is taken in: below the top edge and the air under it, above the
-   * clearance of the bottom and the least heights of the operands behind the first one, which takes the messages in. The
-   * header row is no limit: a message in it is pushed down below it when the fragment is made. It has no size if the box
-   * is too low for that. */
+  /** @param frame what a message or fragment takes up
+   * @param air the frame with the air which the box keeps from it
+   * @param isTakingIn true if the box holds a message or fragment completely
+   * @return true if the item is cut by the box or too close to it. An item which the box holds is no obstacle, and neither
+   * is one which begins below the bottom of a box which takes something in: it is moved down when the fragment is made,
+   * with all that follows it, since the operand needs air below its content. A box which takes in nothing keeps its
+   * distance as before. */
+  private static boolean isInTheWay(Rectangle2D.Double frame, Rectangle2D.Double air, Rectangle2D.Double box,
+                                    Rectangle2D.Double content, boolean isTakingIn) {
+    if (content.contains(frame) || !touches(air, box)) {
+      return false;
+    }
+    return !(isTakingIn && frame.y >= box.getMaxY() + HAIRLINE_GAP);
+  }
+
+  /** @return the room of the box in which a message is taken in: everything of the box below the top edge and the air
+   * under it. What it holds completely goes into the first operand, which grows when the fragment is made if it needs more
+   * room than the box gives it (the air below its content, the least height of the operands behind it), and what follows
+   * is moved down. The header row is no limit either: a message in it is pushed down below it. */
   private Rectangle2D.Double contentOf(Rectangle2D.Double box) {
     double top = box.y + FragmentArea.TOP_GAP;
-    double bottom = box.getMaxY() - FragmentArea.BOTTOM_CLEARANCE
-      - (operator.initialOperandCount() - 1) * sizes.minOperandHeight();
-    return new Rectangle2D.Double(box.x, top, box.width, bottom - top);
+    return new Rectangle2D.Double(box.x, top, box.width, box.getMaxY() - top);
   }
 
   /** @return the box as the layout makes it: from an inset left of the leftmost covered lifeline to an inset right of the
