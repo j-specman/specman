@@ -77,6 +77,44 @@ class SequenceStereotypeResolutionTest {
     assertEquals("pink", lifeline(model, 3).stereotypeElementChange.changeSet);
   }
 
+  /** The stereotype of a fragment goes through the same resolution as the one of a lifeline. */
+  @Test
+  void fragmentStereotypeIsResolved() throws SequenceDiagramParseException {
+    String source = """
+        sequencediagram {
+            lifeline A (aaaaaaaa)
+            fragment alt <<Entity>> (a1a1a1a1) change(added, blue) { operand { } }
+            fragment alt <<Entity>> (b1b1b1b1) change(removed, blue) { operand { } }
+            fragment alt <<Table>> was(blue, Entity) { operand { } }
+        }
+        """;
+    SequenceDiagramModel_V001 accepted = new SequenceDiagramParser_V001().parse(source);
+    SequenceDiagramModel_V001 rejected = new SequenceDiagramParser_V001().parse(source);
+
+    resolver.accept(accepted, "blue");
+    resolver.reject(rejected, "blue");
+
+    assertEquals("Entity", accepted.fragments().get(0).stereotype);
+    assertNull(accepted.fragments().get(0).stereotypeElementChange);
+    assertNull(accepted.fragments().get(1).stereotype);
+    assertNull(accepted.fragments().get(1).stereotypeId);
+    assertEquals("Table", accepted.fragments().get(2).stereotype);
+    assertNull(rejected.fragments().get(0).stereotype);
+    assertEquals("Entity", rejected.fragments().get(1).stereotype);
+    assertEquals("Entity", rejected.fragments().get(2).stereotype);
+  }
+
+  /** Renaming a change set renames the marks of the stereotype of a fragment too. */
+  @Test
+  void fragmentMarkIsRenamed() throws SequenceDiagramParseException {
+    SequenceDiagramModel_V001 model = new SequenceDiagramParser_V001().parse(
+      "sequencediagram { lifeline A (aaaaaaaa) fragment alt <<Entity>> change(added, blue) { operand { } } }");
+
+    new SequenceChangeSetRenamer_V001().rename(model, "blue", "green");
+
+    assertEquals("green", model.fragments().get(0).stereotypeElementChange.changeSet);
+  }
+
   /** Renaming a change set renames the marks of the stereotypes, of the element and of the text. */
   @Test
   void renamed() throws SequenceDiagramParseException {

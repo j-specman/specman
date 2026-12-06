@@ -313,8 +313,16 @@ destroy
 // style(fill="#e8f0ff", linecolor="#003399") "text". Its parts are the background of the pentagon and of the operands
 // which no change set marks, the color of the texts, the color of the lines of the box and of the pentagon, the font and
 // the font size of all texts of the fragment.
+// A stereotype stands behind the style and before the text, with the same marks, ID and rules as the one of a lifeline:
+// fragment (f1) alt <<:db_configured>> "tenant". It REPLACES the word of the operator in the pentagon and stands before the
+// text, the icon of a configuration of the host follows the text. A configuration without a label shows no row: with an
+// icon and without a text the pentagon shows only the icon. A reference which the host doesn't know is shown as written,
+// with the icon which says so. The colors of the configuration are the fill, the line color and the text color of the
+// fragment where its own style has none.
 combinedFragment
-    : FRAGMENT ELEMENT_ID? changeMark? ySpec? operator=NAME styleSpec? fragmentText=QUOTED_STRING? coversSpec? leftSpec? rightSpec?
+    : FRAGMENT fragmentId=ELEMENT_ID? fragmentMark=changeMark? ySpec? operator=NAME styleSpec?
+      (STEREOTYPE stereotypeChange=textChange? stereotypeId=ELEMENT_ID? stereotypeMark=changeMark?)?
+      fragmentText=QUOTED_STRING? coversSpec? leftSpec? rightSpec?
       LBRACE operand+ RBRACE
     ;
 

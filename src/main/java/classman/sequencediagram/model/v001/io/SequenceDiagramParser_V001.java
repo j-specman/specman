@@ -134,10 +134,14 @@ public class SequenceDiagramParser_V001 {
                 + FragmentOperator_V001.keywords() + ".");
         }
         FragmentModel_V001 model = new FragmentModel_V001(operator);
-        model.id = id(ctx.ELEMENT_ID());
-        model.change = change(ctx.changeMark());
+        model.id = idText(ctx.fragmentId);
+        model.change = change(ctx.fragmentMark);
         model.y = y(ctx.ySpec());
         model.style = fragmentStyleReader.read(ctx.styleSpec());
+        model.stereotype = stereotype(ctx.STEREOTYPE());
+        model.stereotypeChange = textChange(ctx.stereotypeChange);
+        model.stereotypeId = idText(ctx.stereotypeId);
+        model.stereotypeElementChange = change(ctx.stereotypeMark);
         model.text = ctx.fragmentText == null ? null : unquote(ctx.fragmentText.getText());
         if (ctx.coversSpec() != null) {
             for (TerminalNode lifeline : ctx.coversSpec().HEX_ID()) {

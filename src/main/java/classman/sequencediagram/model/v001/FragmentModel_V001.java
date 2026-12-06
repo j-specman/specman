@@ -1,7 +1,9 @@
 package classman.sequencediagram.model.v001;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -33,6 +35,16 @@ public class FragmentModel_V001 extends EventModel_V001 {
     /** The look of the fragment: the background of the pentagon and of the operands which no change set marks, the color of
      * its texts and lines, the font of all its texts. Never null, the standard look is a style without any part. */
     public ElementStyleModel_V001 style = new ElementStyleModel_V001();
+    /** The text between the angle brackets without them, null if there is no stereotype. A text which begins with a
+     * colon refers to a configuration of the host. It replaces the word of the operator in the pentagon. */
+    public String stereotype;
+    /** Null if no change set changed the stereotype. */
+    public TextChangeModel_V001 stereotypeChange;
+    /** Null if the stereotype has no ID, or there is no stereotype. */
+    public String stereotypeId;
+    /** Null if no change set added or removed the stereotype. A removed stereotype keeps its text and is shown struck
+     * through. */
+    public ChangeModel_V001 stereotypeElementChange;
 
     public FragmentModel_V001(FragmentOperator_V001 operator) {
         this.operator = operator;

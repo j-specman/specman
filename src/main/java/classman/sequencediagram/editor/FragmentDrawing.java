@@ -16,7 +16,7 @@ import java.util.Set;
 
 /** The drawing of a new fragment with the tool for it (rule 17 of the editor specification): the mouse is pressed in the
  * free room of the diagram, and the box is pulled open from there. It stops at what is in its way, see
- * {@link NewFragmentSpace}. A box which covers no lifeline, or is too low for the operands of the fragment, makes no
+ * {@link NewFragmentSpace}. A box which covers no lifeline, or has no height at all, makes no
  * fragment. */
 class FragmentDrawing implements ConnectionDrawing {
   private final NewFragmentSpace space;
@@ -81,7 +81,9 @@ class FragmentDrawing implements ConnectionDrawing {
 
   /** @return the fragment which the box makes, without an ID and change mark, to be put at the place of its y: it covers
    * the lifelines whose middle is in the box, a side which stands further out than the layout makes it by itself is
-   * written, and the operands share the height of the box, the first one takes what is in the box if it needs the room
+   * written, and the operands share the height of the box, the first one takes what is in the box if it needs the room.
+   * A box which is too low for the least heights of the operands gives them no height: the layout makes them as high as
+   * they need, and what stands below is moved down
    * @throws IllegalStateException if no fragment is made of the box, see {@link #isAccepted()} */
   FragmentModel_V001 fragment() {
     if (!isAccepted()) {
@@ -99,6 +101,12 @@ class FragmentDrawing implements ConnectionDrawing {
       return fragment;
     }
     int total = (int) Math.floor(box.getMaxY() - fragment.y);
+    if (total < count * (int) Math.ceil(space.minOperandHeight())) {
+      for (int i = 0; i < count; i++) {
+        fragment.operands.add(new OperandModel_V001());
+      }
+      return fragment;
+    }
     int first = firstOperandHeight(fragment.y, total, count);
     int other = first == total / count ? first : (total - first) / Math.max(1, count - 1);
     int used = 0;

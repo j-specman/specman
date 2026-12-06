@@ -119,7 +119,7 @@ class SequenceFragmentStyleTest {
   /** The preview of the dialog shows a fragment in the style: the pentagon and the operands have the fill. */
   @Test
   void previewShowsTheStyle() {
-    Scene scene = SequenceFragmentPreview.scene(host.renderer(), style("#336699"), null);
+    Scene scene = SequenceFragmentPreview.scene(host.renderer(), style("#336699"), null, null);
 
     List<ScenePolygon> pentagons = scene.elements.stream().filter(ScenePolygon.class::isInstance)
       .map(ScenePolygon.class::cast).toList();
@@ -132,7 +132,7 @@ class SequenceFragmentStyleTest {
    * the fill of the style. */
   @Test
   void previewOfANewFragmentFillsOnlyThePentagon() {
-    Scene scene = SequenceFragmentPreview.scene(host.renderer(), style("#336699"), "yellow");
+    Scene scene = SequenceFragmentPreview.scene(host.renderer(), style("#336699"), "yellow", null);
 
     assertEquals("#336699", scene.elements.stream().filter(ScenePolygon.class::isInstance)
       .map(ScenePolygon.class::cast).findFirst().orElseThrow().fill);

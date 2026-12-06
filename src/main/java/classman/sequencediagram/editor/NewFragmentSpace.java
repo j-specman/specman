@@ -37,7 +37,9 @@ import java.util.function.DoublePredicate;
  * doesn't exist in the height of the box, because its head stands lower or it has ended, can't be covered. */
 final class NewFragmentSpace {
   private static final double NO_LIMIT = 1e6;
-  /** The thin air which a box which takes something in keeps from what is not taken in below it, so that the user sees
+  /** The least height of a drawn box: it has to be pulled open a little, a mere click makes no fragment. */
+  private static final double MIN_DRAWN_HEIGHT = 1;
+  /** The thin air which a box keeps from what is not taken in below it, so that the user sees
    * that it is left out. The usual air is not kept there, since what stands below is moved down when the fragment is made. */
   private static final double HAIRLINE_GAP = FragmentArea.TOP_GAP / 4;
 
@@ -47,6 +49,7 @@ final class NewFragmentSpace {
   private final FragmentOperator_V001 operator;
   private final Rectangle2D.Double container;
   private final List<Rectangle2D.Double> obstacles = new ArrayList<>();
+  private final List<Rectangle2D.Double> destroyCrosses = new ArrayList<>();
   private final Map<MessageArea, Rectangle2D.Double> messageFrames = new LinkedHashMap<>();
   private final Map<FragmentArea, Rectangle2D.Double> fragmentBands = new LinkedHashMap<>();
   private final Map<FragmentArea, Rectangle2D.Double> fragmentFrames = new LinkedHashMap<>();
@@ -138,11 +141,10 @@ final class NewFragmentSpace {
     return sizes.minOperandHeight(operator);
   }
 
-  /** @return true if a fragment is made of the box: it covers a lifeline, and each operand has the room for its least
-   * height */
+  /** @return true if a fragment is made of the box: it covers a lifeline and has some height. It needs no more than that:
+   * what the operands need beyond the box is made by moving down what stands below it, see {@link #isInTheWay}. */
   boolean isEnough(Rectangle2D.Double box) {
-    return !coveredBy(box.getMinX(), box.getMaxX()).isEmpty()
-      && box.height >= operator.initialOperandCount() * sizes.minOperandHeight(operator);
+    return !coveredBy(box.getMinX(), box.getMaxX()).isEmpty() && box.height >= MIN_DRAWN_HEIGHT;
   }
 
   /** @return the lifelines which the box covers, from left to right */
@@ -181,7 +183,7 @@ final class NewFragmentSpace {
       Rectangle2D.Double cross = new Rectangle2D.Double(destroy.x, destroy.y, 0, 0);
       destroy.cross.forEach(line -> cross.add(new Rectangle2D.Double(line.x1, line.y1, 0, 0)));
       destroy.cross.forEach(line -> cross.add(new Rectangle2D.Double(line.x2, line.y2, 0, 0)));
-      obstacles.add(inflated(cross));
+      destroyCrosses.add(cross);
     }
     for (NoteArea note : layout.noteAreas) {
       obstacles.add(inflated(note.frame));
@@ -228,14 +230,18 @@ final class NewFragmentSpace {
       }
     }
     Rectangle2D.Double content = contentOf(box);
-    boolean isTakingIn = !takenIn(box).isEmpty();
+    for (Rectangle2D.Double cross : destroyCrosses) {
+      if (touches(inflated(cross), box) && !isPushedDown(cross, box)) {
+        return false;
+      }
+    }
     for (Rectangle2D.Double frame : messageFrames.values()) {
-      if (isInTheWay(frame, inflated(frame), box, content, isTakingIn)) {
+      if (isInTheWay(frame, inflated(frame), box, content)) {
         return false;
       }
     }
     for (Map.Entry<FragmentArea, Rectangle2D.Double> band : fragmentBands.entrySet()) {
-      if (isInTheWay(fragmentFrames.get(band.getKey()), band.getValue(), box, content, isTakingIn)) {
+      if (isInTheWay(fragmentFrames.get(band.getKey()), band.getValue(), box, content)) {
         return false;
       }
     }
@@ -245,17 +251,22 @@ final class NewFragmentSpace {
 
   /** @param frame what a message or fragment takes up
    * @param air the frame with the air which the box keeps from it
-   * @param isTakingIn true if the box holds a message or fragment completely
    * @return true if the item is cut by the box or too close to it. An item which the box holds is no obstacle, and neither
-   * is one which begins below the bottom of a box which takes something in: it is moved down when the fragment is made,
-   * with all that follows it, since the operand needs air below its content. A box which takes in nothing keeps its
-   * distance as before. */
+   * is one which begins below the bottom of the box: it is moved down when the fragment is made, with all that follows
+   * it, since the fragment needs the height of its operands and the operand which takes something in needs air below its
+   * content. So a box can be drawn as low as the user likes, and the room between two messages needs no height. */
   private static boolean isInTheWay(Rectangle2D.Double frame, Rectangle2D.Double air, Rectangle2D.Double box,
-                                    Rectangle2D.Double content, boolean isTakingIn) {
+                                    Rectangle2D.Double content) {
     if (content.contains(frame) || !touches(air, box)) {
       return false;
     }
-    return !(isTakingIn && frame.y >= box.getMaxY() + HAIRLINE_GAP);
+    return !isPushedDown(frame, box);
+  }
+
+  /** @return true if the item begins below the bottom of the box, by a hairline of air: the fragment which is made moves
+   * it down if it needs the room */
+  private static boolean isPushedDown(Rectangle2D.Double frame, Rectangle2D.Double box) {
+    return frame.y >= box.getMaxY() + HAIRLINE_GAP;
   }
 
   /** @return the room of the box in which a message is taken in: everything of the box below the top edge and the air

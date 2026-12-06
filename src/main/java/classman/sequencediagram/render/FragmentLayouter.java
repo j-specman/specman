@@ -7,6 +7,10 @@ import classman.common.render.SceneLine;
 import classman.common.render.ScenePolygon;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.StereotypeLook;
+import classman.common.render.StereotypeResolver;
+import classman.common.render.StereotypeRow;
 import classman.common.render.TextAnchor;
 import classman.common.render.TextFont;
 import classman.common.render.TextHighlighter;
@@ -21,10 +25,7 @@ import java.util.List;
 
 import static classman.common.render.DiagramStyle.PADDING_X;
 import static classman.common.render.DiagramStyle.PADDING_Y;
-import static classman.common.render.DiagramStyle.STROKE;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
-import static classman.common.render.DiagramStyle.VEILED_STROKE;
-import static classman.common.render.DiagramStyle.VEILED_TEXT;
 import static classman.common.render.DiagramStyle.WHITE;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.PENTAGON_SLANT;
@@ -39,13 +40,28 @@ final class FragmentLayouter {
     private final TextMeasurer measurer;
     private final TextFont font;
     private final ChangePalette palette;
+    private final StereotypeResolver stereotypes;
     private final TextHighlighter highlighter;
 
-    FragmentLayouter(TextMeasurer measurer, TextFont font, ChangePalette palette) {
+    /** @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
+    FragmentLayouter(TextMeasurer measurer, TextFont font, ChangePalette palette, StereotypeResolver stereotypes) {
         this.measurer = measurer;
         this.font = font;
         this.palette = palette;
+        this.stereotypes = stereotypes;
         this.highlighter = new TextHighlighter(measurer, palette);
+    }
+
+    private StereotypeLook lookOf(FragmentModel_V001 fragment) {
+        return StereotypeRow.lookOf(fragment.stereotype, stereotypes);
+    }
+
+    private PentagonLabel pentagonLabelOf(FragmentModel_V001 fragment) {
+        return PentagonLabel.of(fragment, lookOf(fragment), measurer);
+    }
+
+    private FragmentColors colorsOf(FragmentModel_V001 fragment) {
+        return new FragmentColors(fragment, lookOf(fragment));
     }
 
     /** The height of the top of an operand, in which its guard stands and, in the first one, the pentagon. */
@@ -61,7 +77,7 @@ final class FragmentLayouter {
 
     /** The width of the pentagon, which the box is at least as wide as. */
     double pentagonWidth(FragmentModel_V001 fragment) {
-        return measurer.width(labelOf(fragment), false) + 2 * PADDING_X;
+        return pentagonLabelOf(fragment).width + 2 * PADDING_X;
     }
 
     /** @param operandTops where the operands start, from top to bottom
@@ -79,7 +95,29 @@ final class FragmentLayouter {
             operands.add(new OperandArea(operand, operandBox, operandBox.y + headerRowHeight(),
                 guardArea(operand, operandBox, minX), guardTextArea(operand, operandBox, minX)));
         }
-        return new FragmentArea(fragment, box, pentagon, depth, operands, labelTextArea(fragment, pentagon));
+        PentagonLabel label = pentagonLabelOf(fragment);
+        Rectangle2D.Double row = stereotypeRowArea(label, pentagon);
+        return new FragmentArea(fragment, box, pentagon, depth, operands, labelTextArea(label, pentagon), row,
+            stereotypeTextArea(row));
+    }
+
+    /** The area of the stereotype row with its angle brackets, null if there is none. */
+    private Rectangle2D.Double stereotypeRowArea(PentagonLabel label, Rectangle2D.Double pentagon) {
+        if (label.stereotypeRow == null) {
+            return null;
+        }
+        return new Rectangle2D.Double(pentagon.x + PADDING_X, pentagon.y + PADDING_Y, label.stereotypeWidth,
+            measurer.lineHeight());
+    }
+
+    /** The area of the text between the angle brackets of the stereotype row, which is where the user types it. */
+    private Rectangle2D.Double stereotypeTextArea(Rectangle2D.Double row) {
+        if (row == null) {
+            return null;
+        }
+        double prefixWidth = measurer.width(StereotypeRow.PREFIX, false);
+        double suffixWidth = measurer.width(StereotypeRow.SUFFIX, false);
+        return new Rectangle2D.Double(row.x + prefixWidth, row.y, row.width - prefixWidth - suffixWidth, row.height);
     }
 
     /** Where the guard stands: in the corner, or at the percent of the operand box which the user chose, moved left if it
@@ -100,12 +138,10 @@ final class FragmentLayouter {
             whole.height);
     }
 
-    /** Where the free text of the fragment stands in the pentagon, behind the operator: it is typed there. It has no
-     * width if the fragment has no text. */
-    private Rectangle2D.Double labelTextArea(FragmentModel_V001 fragment, Rectangle2D.Double pentagon) {
-        double operatorWidth = measurer.width(fragment.operator.labelPrefix(fragment.text), false);
-        double width = fragment.text == null ? 0 : measurer.width(fragment.text.replace('\n', ' '), false);
-        return new Rectangle2D.Double(pentagon.x + PADDING_X + operatorWidth, pentagon.y + PADDING_Y, width,
+    /** Where the free text of the fragment stands in the pentagon, behind the operator or the stereotype: it is typed
+     * there. It has no width if the fragment has no text. */
+    private Rectangle2D.Double labelTextArea(PentagonLabel label, Rectangle2D.Double pentagon) {
+        return new Rectangle2D.Double(pentagon.x + PADDING_X + label.textOffset, pentagon.y + PADDING_Y, label.textWidth,
             measurer.lineHeight());
     }
 
@@ -122,13 +158,6 @@ final class FragmentLayouter {
         return new Rectangle2D.Double(x, y, width, measurer.lineHeight());
     }
 
-    private String labelOf(FragmentModel_V001 fragment) {
-        if (fragment.text == null) {
-            return fragment.operator.keyword;
-        }
-        return fragment.operator.labelPrefix(fragment.text) + fragment.text.replace('\n', ' ');
-    }
-
     private String guardTextOf(OperandModel_V001 operand) {
         return "[" + (operand.guard == null ? "" : operand.guard.replace('\n', ' ')) + "]";
     }
@@ -137,14 +166,15 @@ final class FragmentLayouter {
      * operand in the fill of the style, if it has one, drawn below everything else of the diagram. */
     List<AbstractSceneElement> background(FragmentArea area) {
         List<AbstractSceneElement> elements = new ArrayList<>();
+        String fill = colorsOf(area.fragment).fill;
         for (OperandArea operand : area.operands) {
             if (operand.operand.change != null) {
                 elements.add(new SceneRectangle(operand.box.x, operand.box.y, operand.box.width, operand.box.height,
                     palette.pale(operand.operand.change.changeSet), null));
             }
-            else if (area.fragment.style.fill != null) {
+            else if (fill != null) {
                 elements.add(new SceneRectangle(operand.box.x, operand.box.y, operand.box.width, operand.box.height,
-                    area.fragment.style.fill, null));
+                    fill, null));
             }
         }
         return elements;
@@ -154,7 +184,8 @@ final class FragmentLayouter {
         FragmentModel_V001 fragment = area.fragment;
         Rectangle2D.Double box = area.box;
         boolean isRemoved = fragment.isRemoved();
-        String lineColor = isRemoved ? VEILED_STROKE : fragment.style.lineColor != null ? fragment.style.lineColor : STROKE;
+        FragmentColors colors = colorsOf(fragment);
+        String lineColor = colors.line;
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (fragment.change != null) {
             elements.add(ChangeFrame.around(box.width, box.height, palette.strong(fragment.change.changeSet))
@@ -165,14 +196,23 @@ final class FragmentLayouter {
             double y = area.operands.get(i).box.y;
             elements.add(new SceneLine(box.x, y, box.getMaxX(), y, true, lineColor, STROKE_WIDTH));
         }
-        List<SceneText> texts = new ArrayList<>();
+        PentagonLabel label = pentagonLabelOf(fragment);
+        List<SceneText> labelTexts = labelTexts(area, label, colors);
+        List<SceneText> row = label.stereotypeRow == null ? List.of() : labelTexts.subList(0, 1);
+        SceneVectorImage icon = label.icon == null ? null : new SceneVectorImage(
+            area.pentagon.x + PADDING_X + label.iconOffset, area.pentagon.y + PADDING_Y, label.iconSize, label.iconSize,
+            label.icon);
+        elements.add(pentagon(area, colors));
+        if (fragment.change == null) {
+            elements.addAll(stereotypeMarks(fragment, row, icon));
+        }
+        if (icon != null) {
+            elements.add(icon);
+        }
+        List<SceneText> texts = new ArrayList<>(labelTexts);
         List<SceneText> struck = new ArrayList<>();
-        elements.add(pentagon(area, lineColor));
-        SceneText label = text(labelOf(fragment), area.pentagon.x + PADDING_X, area.pentagon.y + PADDING_Y,
-            textColor(fragment, isRemoved));
-        texts.add(label);
         if (isRemoved) {
-            struck.add(label);
+            struck.addAll(labelTexts);
         }
         for (OperandArea operand : area.operands) {
             if (operand.guardArea == null) {
@@ -180,7 +220,7 @@ final class FragmentLayouter {
             }
             boolean isGuardRemoved = isRemoved || operand.operand.isRemoved();
             SceneText guard = text(guardTextOf(operand.operand), operand.guardArea.x, operand.guardArea.y,
-                textColor(fragment, isGuardRemoved));
+                colors.textColor(isGuardRemoved));
             elements.addAll(guardUnderlay(fragment, operand.operand, guard));
             texts.add(guard);
             if (isGuardRemoved) {
@@ -189,7 +229,47 @@ final class FragmentLayouter {
         }
         elements.addAll(texts);
         elements.addAll(highlighter.strikes(struck));
+        if (fragment.change == null) {
+            elements.addAll(stereotypeStrikes(fragment, row, icon));
+        }
         return elements;
+    }
+
+    /** The stereotype row, then the text of the fragment, in the pentagon. */
+    private List<SceneText> labelTexts(FragmentArea area, PentagonLabel label, FragmentColors colors) {
+        double left = area.pentagon.x + PADDING_X;
+        double top = area.pentagon.y + PADDING_Y;
+        List<SceneText> texts = new ArrayList<>();
+        if (label.stereotypeRow != null) {
+            texts.add(text(label.stereotypeRow, left, top, colors.text));
+        }
+        if (label.name != null) {
+            texts.add(text(label.name, left + label.nameOffset, top, colors.text));
+        }
+        return texts;
+    }
+
+    /** What marks a stereotype which a change set added or changed, below the row and the icon. */
+    private List<AbstractSceneElement> stereotypeMarks(FragmentModel_V001 fragment, List<SceneText> row,
+                                                       SceneVectorImage icon) {
+        List<AbstractSceneElement> marks = new ArrayList<>(StereotypeRow.backgrounds(highlighter,
+            fragment.stereotypeElementChange, fragment.stereotypeChange, row));
+        if (icon != null) {
+            marks.addAll(StereotypeRow.iconBackgrounds(palette, fragment.stereotypeElementChange,
+                fragment.stereotypeChange, icon));
+        }
+        return marks;
+    }
+
+    /** The lines through a stereotype which a change set removed. */
+    private List<AbstractSceneElement> stereotypeStrikes(FragmentModel_V001 fragment, List<SceneText> row,
+                                                         SceneVectorImage icon) {
+        List<AbstractSceneElement> strikes = new ArrayList<>(
+            StereotypeRow.strikes(highlighter, fragment.stereotypeElementChange, row));
+        if (icon != null) {
+            strikes.addAll(StereotypeRow.iconStrikes(fragment.stereotypeElementChange, icon));
+        }
+        return strikes;
     }
 
     /** The glass over everything which a removed fragment or removed operand holds, to be drawn after all fragments: it
@@ -213,11 +293,11 @@ final class FragmentLayouter {
         return new SceneRectangle(box.x, box.y, box.width, box.height, REMOVED_GLASS, null);
     }
 
-    private ScenePolygon pentagon(FragmentArea area, String lineColor) {
+    private ScenePolygon pentagon(FragmentArea area, FragmentColors colors) {
         Rectangle2D.Double pentagon = area.pentagon;
         double[] xs = {pentagon.x, pentagon.getMaxX(), pentagon.getMaxX(), pentagon.getMaxX() - PENTAGON_SLANT, pentagon.x};
         double[] ys = {pentagon.y, pentagon.y, pentagon.getMaxY() - PENTAGON_SLANT, pentagon.getMaxY(), pentagon.getMaxY()};
-        return new ScenePolygon(xs, ys, area.fragment.style.fill != null ? area.fragment.style.fill : WHITE, lineColor);
+        return new ScenePolygon(xs, ys, colors.fill != null ? colors.fill : WHITE, colors.line);
     }
 
     /** What goes below the guard: the color of its operand if that is added or removed, else the marks of a changed text.
@@ -231,11 +311,6 @@ final class FragmentLayouter {
             return new ArrayList<>(highlighter.changeHighlights(operand.guardChange, operand.guard, List.of(guard)));
         }
         return new ArrayList<>();
-    }
-
-    /** @return the color of a text of the fragment: veiled if it is removed, else the one of the style, null if it has none */
-    private static String textColor(FragmentModel_V001 fragment, boolean isRemoved) {
-        return isRemoved ? VEILED_TEXT : fragment.style.textColor;
     }
 
     private SceneText text(String text, double x, double top, String color) {

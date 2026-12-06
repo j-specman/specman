@@ -37,6 +37,24 @@ class SequenceStereotypeReferencesTest {
     assertTrue(references.usersOf(SOURCE, "Gone").isEmpty());
   }
 
+  /** A fragment is named by its text, or by its operator without one. */
+  @Test
+  void fragmentsUsingConfigAreNamed() {
+    String source = """
+        sequencediagram {
+            lifeline A (aaaaaaaa)
+            fragment alt <<:Db>> "tenant" { operand { } }
+            fragment opt <<:Db>> { operand { } }
+            fragment loop <<Free>> "x" { operand { } }
+        }
+        """;
+
+    assertEquals(Set.of("Db"), references.configsUsedIn(source));
+    assertEquals(List.of("tenant", "opt"), references.usersOf(source, "Db"));
+    assertEquals(List.of("fragment 'tenant'", "fragment 'opt'"), references.describedUsersOf(source, "Db"));
+    assertFalse(references.withoutConfigs(source, Set.of("Db")).contains(":Db"));
+  }
+
   @Test
   void sourceWhichCanNotBeReadUsesNothing() {
     assertTrue(references.configsUsedIn("sequencediagram {").isEmpty());

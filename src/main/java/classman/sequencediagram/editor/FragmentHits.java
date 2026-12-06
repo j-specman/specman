@@ -73,6 +73,9 @@ final class FragmentHits {
       return null;
     }
     if (fragment.pentagon.contains(point)) {
+      if (fragment.stereotypeRow != null && fragment.stereotypeRow.contains(point)) {
+        return FragmentTextTarget.stereotypeOf(fragment.fragment, fragment.stereotypeText);
+      }
       return new FragmentTextTarget(fragment.fragment, null, fragment.labelTextArea);
     }
     OperandArea placedGuard = guardAt(fragment, point);

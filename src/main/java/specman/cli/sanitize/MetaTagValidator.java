@@ -110,9 +110,9 @@ public class MetaTagValidator extends AbstractModelValidator {
     DiagramKinds kinds = ClassmanKinds.kinds();
     for (String configName : kinds.configsUsedIn(source)) {
       if (!configNames.contains(configName)) {
-        for (String elementName : kinds.usersOf(source, configName)) {
-          errors.add(describe(site) + ": " + kinds.userWordOf(source) + " '" + elementName
-            + "' has a stereotype of the tag '" + configName + "' which has no configuration");
+        for (String user : kinds.describedUsersOf(source, configName)) {
+          errors.add(describe(site) + ": " + user
+            + " has a stereotype of the tag '" + configName + "' which has no configuration");
         }
       }
     }

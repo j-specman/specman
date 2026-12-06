@@ -1,6 +1,7 @@
 package classman.sequencediagram.model.v001.change;
 
 import classman.common.model.v001.ChangeType_V001;
+import classman.common.model.v001.change.StereotypeChanger_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import org.junit.jupiter.api.Test;
 
@@ -8,15 +9,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class LifelineStereotypeChangeTest {
-  private final LifelineTextChanger_V001 changer = new LifelineTextChanger_V001();
+  private final StereotypeChanger_V001 stereotypes = new StereotypeChanger_V001();
+
+  private void setStereotype(LifelineModel_V001 lifeline, String text, String changeSet) {
+    stereotypes.set(SequenceTextSlots_V001.stereotypeSlotOf(lifeline), text, changeSet);
+  }
+
+  private void setStereotype(LifelineModel_V001 lifeline, String text) {
+    setStereotype(lifeline, text, null);
+  }
 
   /** A stereotype which a change set puts on a lifeline is marked as added, a later text is no change of its own. */
   @Test
   void addedWhileTracked() {
     LifelineModel_V001 lifeline = new LifelineModel_V001("Portal");
 
-    changer.setStereotype(lifeline, "Boundary", "blue");
-    changer.setStereotype(lifeline, "Control", "blue");
+    setStereotype(lifeline, "Boundary", "blue");
+    setStereotype(lifeline, "Control", "blue");
 
     assertEquals("Control", lifeline.stereotype);
     assertEquals(ChangeType_V001.ADDED, lifeline.stereotypeElementChange.type);
@@ -29,7 +38,7 @@ class LifelineStereotypeChangeTest {
     LifelineModel_V001 lifeline = new LifelineModel_V001("Portal");
     lifeline.stereotype = "Boundary";
 
-    changer.setStereotype(lifeline, "Control", "blue");
+    setStereotype(lifeline, "Control", "blue");
 
     assertEquals("Control", lifeline.stereotype);
     assertEquals("Boundary", lifeline.stereotypeChange.backup);
@@ -42,10 +51,10 @@ class LifelineStereotypeChangeTest {
     LifelineModel_V001 lifeline = new LifelineModel_V001("Portal");
     lifeline.stereotype = "Boundary";
     LifelineModel_V001 added = new LifelineModel_V001("Backend");
-    changer.setStereotype(added, "Entity", "blue");
+    setStereotype(added, "Entity", "blue");
 
-    changer.setStereotype(lifeline, "", "blue");
-    changer.setStereotype(added, "", "blue");
+    setStereotype(lifeline, "", "blue");
+    setStereotype(added, "", "blue");
 
     assertEquals("Boundary", lifeline.stereotype);
     assertEquals(ChangeType_V001.REMOVED, lifeline.stereotypeElementChange.type);
@@ -60,11 +69,11 @@ class LifelineStereotypeChangeTest {
     lifeline.stereotype = "Boundary";
     lifeline.stereotypeId = "e3a1d7c2";
 
-    changer.setStereotype(lifeline, "Control");
+    setStereotype(lifeline, "Control");
     assertEquals("Control", lifeline.stereotype);
     assertNull(lifeline.stereotypeChange);
 
-    changer.setStereotype(lifeline, "");
+    setStereotype(lifeline, "");
     assertNull(lifeline.stereotype);
     assertNull(lifeline.stereotypeId);
   }

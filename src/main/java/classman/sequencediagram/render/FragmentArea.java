@@ -33,15 +33,22 @@ public class FragmentArea {
     public final List<OperandArea> operands;
     /** Where the free text of the fragment stands in the pentagon, behind the operator; no width if there is none. */
     public final Rectangle2D.Double labelTextArea;
+    /** The row of the stereotype with its angle brackets in the pentagon, null if the fragment shows none. */
+    public final Rectangle2D.Double stereotypeRow;
+    /** The text between the angle brackets of the stereotype row, which is where the user types it; null like the row. */
+    public final Rectangle2D.Double stereotypeText;
 
     public FragmentArea(FragmentModel_V001 fragment, Rectangle2D.Double box, Rectangle2D.Double pentagon, int depth,
-                        List<OperandArea> operands, Rectangle2D.Double labelTextArea) {
+                        List<OperandArea> operands, Rectangle2D.Double labelTextArea,
+                        Rectangle2D.Double stereotypeRow, Rectangle2D.Double stereotypeText) {
         this.fragment = fragment;
         this.box = box;
         this.pentagon = pentagon;
         this.depth = depth;
         this.operands = List.copyOf(operands);
         this.labelTextArea = labelTextArea;
+        this.stereotypeRow = stereotypeRow;
+        this.stereotypeText = stereotypeText;
     }
 
     /** @return true if what the frame takes up is beside the box, at least a gap away from its sides, so that it may stand

@@ -21,7 +21,7 @@ class LifelineContextMenu extends JPopupMenu {
    * @param showDiagram shows the diagram as the editing has it now */
   LifelineContextMenu(SequenceDiagramEditing editing, LifelineModel_V001 lifeline, SequenceTextEditor textEditor,
                       EditorTexts texts, UnaryOperator<ElementStyleModel_V001> stylePicker, Runnable showDiagram) {
-    add(new LifelineStereotypeMenu(editing, lifeline, textEditor, texts, showDiagram));
+    add(StereotypeMenu.of(editing, lifeline, textEditor, texts, showDiagram));
     add(entry(texts.get("menu.class.add.taggedvalue"), editing.canAddTaggedValueTo(lifeline),
       () -> textEditor.startNewTaggedValue(lifeline)));
     add(endEntry(editing, lifeline, texts, showDiagram));

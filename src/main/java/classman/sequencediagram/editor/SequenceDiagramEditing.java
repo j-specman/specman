@@ -21,6 +21,9 @@ import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.StereotypeReference_V001;
+import classman.common.model.v001.StyleProperty_V001;
+import classman.common.model.v001.change.StereotypeChanger_V001;
+import classman.common.model.v001.change.StereotypeSlot_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
@@ -45,7 +48,7 @@ import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
-import classman.sequencediagram.model.v001.change.LifelineTextChanger_V001;
+import classman.sequencediagram.model.v001.change.SequenceTextSlots_V001;
 import classman.sequencediagram.model.v001.change.MessageTextChanger_V001;
 import classman.sequencediagram.model.v001.change.NoteTextChanger_V001;
 import classman.sequencediagram.model.v001.change.OperandGuardChanger_V001;
@@ -109,7 +112,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private ConnectionDrawing drawing;
  private LifelineModel_V001 hoveredLifeline;
  private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
- private final LifelineTextChanger_V001 lifelineTextChanger = new LifelineTextChanger_V001();
+ private final StereotypeChanger_V001 stereotypeChanger = new StereotypeChanger_V001();
  private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
  private final OperandGuardChanger_V001 guardChanger = new OperandGuardChanger_V001();
  private final EditorTexts texts;
@@ -1280,10 +1283,18 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** @return the selected fragment, null if none is selected */
  public FragmentModel_V001 selectedFragment() { return selectedFragment; }
 
- /** @return the text at the point: the free text of a fragment if the point is on its pentagon, the guard of an operand
-  * if it is in the header row of the operand, null if it is on none */
+ /** @return the text at the point: the free text of a fragment if the point is on its pentagon, the free text of its
+  * stereotype if it is in the stereotype row and the user can type it (not a reference to a configuration, which the
+  * user chooses from the menu), the guard of an operand if it is in the header row of the operand, null if it is on
+  * none */
  FragmentTextTarget editableFragmentTextAt(Point2D point) {
-   return FragmentHits.textAt(layout, point);
+   FragmentTextTarget target = FragmentHits.textAt(layout, point);
+   if (target != null && target.isStereotype()
+       && (!canChangeStereotypeOf(target.fragment).can()
+         || StereotypeReference_V001.isReference(stereotypeTextOf(target.fragment)))) {
+     return null;
+   }
+   return target;
  }
 
  /** @return the text which the target holds, empty if there is none */
@@ -1586,44 +1597,66 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
 
  public boolean isFormatPainterArmed() { return isFormatPainterArmed; }
 
- /** @return true if a note or a lifeline is selected, whose style the format painter can pick up */
+ /** @return true if a note, a lifeline or a fragment is selected, whose style the format painter can pick up */
  public boolean canPickUpFormat() {
-   return selectedStyled() != null;
+   return selectedStyled() != null || selectedFragment != null;
  }
 
- /** @return the selected note or lifeline, null if there is none: what has a style */
+ /** @return the selected note or lifeline, null if there is none: what has a style as an element of the diagram */
  private AbstractDiagramElementModel_V001 selectedStyled() {
    return selectedNote != null ? selectedNote : selected;
  }
 
- /** Arms the format painter with the style of the selected note or lifeline, or disarms it if it is armed. Nothing
-  * happens if no element which has a style is selected. */
+ /** Arms the format painter with the style of the selected note, lifeline or fragment, or disarms it if it is armed.
+  * Nothing happens if no element which has a style is selected. */
  public void toggleFormatPainter() {
    if (isFormatPainterArmed) {
      isFormatPainterArmed = false;
    }
    else if (canPickUpFormat()) {
-     formatPainter.pickUp(selectedStyled());
+     if (selectedFragment != null) {
+       formatPainter.pickUp(selectedFragment.style, StyleProperty_V001.ALL);
+     }
+     else {
+       formatPainter.pickUp(selectedStyled());
+     }
      putMessageToolsAway();
      isAnchorToolArmed = false;
      isFormatPainterArmed = true;
    }
  }
 
- /** Gives the note or lifeline at the point the style which the format painter has picked up, as far as the two have the
-  * same parts, and leaves the tool. The target is selected. One operation, which is none if the target looks like that
-  * already. Nothing happens, and the tool stays armed so that the user can try again, if there is no note or lifeline
-  * at the point or a change set has removed it. A note is found before a lifeline, as when selecting. */
+ /** Gives the note, fragment or lifeline at the point the style which the format painter has picked up, as far as the
+  * two have the same parts, and leaves the tool. The target is selected. One operation, which is none if the target
+  * looks like that already. Nothing happens, and the tool stays armed so that the user can try again, if there is none
+  * at the point or a change set has removed it. A note is found before a fragment (its pentagon, border or lines) and a
+  * fragment before a lifeline, as when selecting. */
  public void paintFormatAt(Point2D at, double tolerance) {
    NoteArea noteHit = layout.noteAreaAt(at, tolerance);
    if (noteHit != null) {
      paint(noteHit.note, canChangeStyle(noteHit.note));
      return;
    }
+   FragmentArea fragmentHit = FragmentHits.selectableAt(layout, at, tolerance);
+   if (fragmentHit != null) {
+     paintFragment(fragmentHit.fragment);
+     return;
+   }
    LifelineArea lifelineHit = layout.areaAt(at, tolerance);
    if (lifelineHit != null) {
      paint(lifelineHit.lifeline, canChangeStyle(lifelineHit.lifeline));
    }
+ }
+
+ private void paintFragment(FragmentModel_V001 target) {
+   Can can = canChangeStyle(target);
+   if (!can.can()) {
+     return;
+   }
+   setStyle(target, formatPainter.styleFor(target.style, StyleProperty_V001.ALL));
+   deselect();
+   selectedFragment = target;
+   isFormatPainterArmed = false;
  }
 
  private void paint(AbstractDiagramElementModel_V001 target, Can can) {
@@ -1641,7 +1674,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    isFormatPainterArmed = false;
  }
 
- // ---- the stereotype of a lifeline ----
+ // ---- the stereotype of a lifeline or a fragment ----
 
  /** @return the names of the configurations of the host which a stereotype can refer to */
  public List<String> stereotypeConfigs() {
@@ -1657,35 +1690,81 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    return Can.IF(!lifeline.isRemoved(), texts.get("reason.lifeline.removed"));
  }
 
+ /** @return whether the fragment can get another stereotype, or have its stereotype changed or removed: no change set
+  * has removed the fragment */
+ public Can canChangeStereotypeOf(FragmentModel_V001 fragment) {
+   if (!model.fragments().contains(fragment)) {
+     return Can.NOT;
+   }
+   return Can.IF(!fragment.isRemoved(), texts.get("reason.fragment.removed"));
+ }
+
  /** @return whether the lifeline has a stereotype which can be removed: one which a change set has removed doesn't
   * count */
  public Can canRemoveStereotypeOf(LifelineModel_V001 lifeline) {
-   Can change = canChangeStereotypeOf(lifeline);
+   return canRemoveStereotype(canChangeStereotypeOf(lifeline), stereotypeOf(lifeline),
+     "reason.lifeline.stereotype.missing");
+ }
+
+ /** @return whether the fragment has a stereotype which can be removed: one which a change set has removed doesn't
+  * count */
+ public Can canRemoveStereotypeOf(FragmentModel_V001 fragment) {
+   return canRemoveStereotype(canChangeStereotypeOf(fragment), stereotypeOf(fragment),
+     "reason.fragment.stereotype.missing");
+ }
+
+ private Can canRemoveStereotype(Can change, StereotypeSlot_V001 stereotype, String missingReason) {
    if (!change.can()) {
      return change;
    }
-   return Can.IF(!stereotypeOf(lifeline).isEmpty(), texts.get("reason.lifeline.stereotype.missing"));
+   return Can.IF(!stereotypeTextOf(stereotype).isEmpty(), texts.get(missingReason));
  }
 
  /** @return the name of the configuration of the host which the stereotype of the lifeline refers to, null if the
   * lifeline has no stereotype or one which is a free text */
  public String stereotypeConfigOf(LifelineModel_V001 lifeline) {
-   String stereotype = stereotypeOf(lifeline);
-   return StereotypeReference_V001.isReference(stereotype) ? StereotypeReference_V001.nameOf(stereotype) : null;
+   return configOf(stereotypeOf(lifeline));
+ }
+
+ /** @return the name of the configuration of the host which the stereotype of the fragment refers to, null if the
+  * fragment has no stereotype or one which is a free text */
+ public String stereotypeConfigOf(FragmentModel_V001 fragment) {
+   return configOf(stereotypeOf(fragment));
+ }
+
+ private static String configOf(StereotypeSlot_V001 stereotype) {
+   String text = stereotypeTextOf(stereotype);
+   return StereotypeReference_V001.isReference(text) ? StereotypeReference_V001.nameOf(text) : null;
  }
 
  /** @return true if the lifeline has a stereotype which is a free text */
  public boolean hasFreeTextStereotype(LifelineModel_V001 lifeline) {
-   String stereotype = stereotypeOf(lifeline);
-   return !stereotype.isEmpty() && StereotypeReference_V001.isFreeText(stereotype);
+   return isFreeText(stereotypeOf(lifeline));
+ }
+
+ /** @return true if the fragment has a stereotype which is a free text */
+ public boolean hasFreeTextStereotype(FragmentModel_V001 fragment) {
+   return isFreeText(stereotypeOf(fragment));
+ }
+
+ private static boolean isFreeText(StereotypeSlot_V001 stereotype) {
+   String text = stereotypeTextOf(stereotype);
+   return !text.isEmpty() && StereotypeReference_V001.isFreeText(text);
+ }
+
+ private static StereotypeSlot_V001 stereotypeOf(LifelineModel_V001 lifeline) {
+   return SequenceTextSlots_V001.stereotypeSlotOf(lifeline);
+ }
+
+ private static StereotypeSlot_V001 stereotypeOf(FragmentModel_V001 fragment) {
+   return SequenceTextSlots_V001.stereotypeSlotOf(fragment);
  }
 
  /** A stereotype which a change set has removed still stands in the head, struck through, but counts as missing:
   * typing it again takes the removal back, and another text changes the stereotype. */
- private static String stereotypeOf(LifelineModel_V001 lifeline) {
-   boolean isRemoved = lifeline.stereotypeElementChange != null
-     && lifeline.stereotypeElementChange.type == ChangeType_V001.REMOVED;
-   return isRemoved || lifeline.stereotype == null ? "" : lifeline.stereotype;
+ private static String stereotypeTextOf(StereotypeSlot_V001 stereotype) {
+   boolean isRemoved = stereotype.elementChange() != null && stereotype.elementChange().type == ChangeType_V001.REMOVED;
+   return isRemoved || stereotype.text() == null ? "" : stereotype.text();
  }
 
  /** @return the selected lifeline if the point is in the row of its stereotype and the user can type it: the
@@ -1693,7 +1772,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * from the menu. Null otherwise. */
  public LifelineModel_V001 editableStereotypeAt(Point2D point) {
    if (selected == null || !canChangeStereotypeOf(selected).can()
-       || StereotypeReference_V001.isReference(stereotypeOf(selected))) {
+       || StereotypeReference_V001.isReference(stereotypeTextOf(stereotypeOf(selected)))) {
      return null;
    }
    Rectangle2D.Double row = layout.areaOf(selected).stereotypeRow;
@@ -1702,7 +1781,12 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
 
  /** @return the text of the stereotype which the user edits, empty if the lifeline has none */
  public String stereotypeTextOf(LifelineModel_V001 lifeline) {
-   return stereotypeOf(lifeline);
+   return stereotypeTextOf(stereotypeOf(lifeline));
+ }
+
+ /** @return the text of the stereotype which the user edits, empty if the fragment has none */
+ public String stereotypeTextOf(FragmentModel_V001 fragment) {
+   return stereotypeTextOf(stereotypeOf(fragment));
  }
 
  /** Gives the lifeline the stereotype which refers to the configuration of the host, in place of the one it has. Like
@@ -1710,27 +1794,49 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * @throws IllegalArgumentException if the lifeline can't get a stereotype, or the name isn't one which a
   * configuration can have */
  public void setStereotypeConfig(LifelineModel_V001 lifeline, String configName) {
-   if (!canChangeStereotypeOf(lifeline).can() || !StereotypeReference_V001.isValidName(configName)) {
-     throw new IllegalArgumentException("The lifeline can't get the stereotype " + configName + ": " + lifeline.name);
+   setStereotypeConfig(canChangeStereotypeOf(lifeline), stereotypeOf(lifeline), configName);
+ }
+
+ /** Gives the fragment the stereotype which refers to the configuration of the host, with the rules of
+  * {@link #setStereotypeConfig(LifelineModel_V001, String)}.
+  * @throws IllegalArgumentException if the fragment can't get a stereotype, or the name isn't one which a
+  * configuration can have */
+ public void setStereotypeConfig(FragmentModel_V001 fragment, String configName) {
+   setStereotypeConfig(canChangeStereotypeOf(fragment), stereotypeOf(fragment), configName);
+ }
+
+ private void setStereotypeConfig(Can can, StereotypeSlot_V001 stereotype, String configName) {
+   if (!can.can() || !StereotypeReference_V001.isValidName(configName)) {
+     throw new IllegalArgumentException("The element can't get the stereotype " + configName);
    }
    String reference = StereotypeReference_V001.textOf(configName);
-   if (reference.equals(stereotypeOf(lifeline))) {
+   if (reference.equals(stereotypeTextOf(stereotype))) {
      discardPendingStereotype();
      return;
    }
    pendingStereotype.discard();
-   lifelineTextChanger.setStereotype(lifeline, reference, host.trackedChangeSet());
+   stereotypeChanger.set(stereotype, reference, host.trackedChangeSet());
    publish();
  }
 
  /** Takes the stereotype away from the lifeline. While changes are tracked it stays, marked as removed.
   * @throws IllegalArgumentException if the lifeline has no stereotype to remove */
  public void removeStereotype(LifelineModel_V001 lifeline) {
-   if (!canRemoveStereotypeOf(lifeline).can()) {
-     throw new IllegalArgumentException("The lifeline has no stereotype to remove: " + lifeline.name);
+   removeStereotype(canRemoveStereotypeOf(lifeline), stereotypeOf(lifeline));
+ }
+
+ /** Takes the stereotype away from the fragment. While changes are tracked it stays, marked as removed.
+  * @throws IllegalArgumentException if the fragment has no stereotype to remove */
+ public void removeStereotype(FragmentModel_V001 fragment) {
+   removeStereotype(canRemoveStereotypeOf(fragment), stereotypeOf(fragment));
+ }
+
+ private void removeStereotype(Can can, StereotypeSlot_V001 stereotype) {
+   if (!can.can()) {
+     throw new IllegalArgumentException("The element has no stereotype to remove");
    }
    pendingStereotype.discard();
-   lifelineTextChanger.setStereotype(lifeline, "", host.trackedChangeSet());
+   stereotypeChanger.set(stereotype, "", host.trackedChangeSet());
    publish();
  }
 
@@ -1742,14 +1848,26 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * @return the area of the text between the angle brackets
   * @throws IllegalArgumentException if the lifeline can't get a stereotype */
  public Rectangle2D stereotypeTextArea(LifelineModel_V001 lifeline) {
-   if (!canChangeStereotypeOf(lifeline).can()) {
-     throw new IllegalArgumentException("The lifeline can't get a stereotype: " + lifeline.name);
+   putBlankStereotypeRow(canChangeStereotypeOf(lifeline), stereotypeOf(lifeline));
+   return layout.areaOf(lifeline).stereotypeText;
+ }
+
+ /** Gives the place to type a stereotype of free text into, like {@link #stereotypeTextArea(LifelineModel_V001)}, in the
+  * pentagon of the fragment.
+  * @throws IllegalArgumentException if the fragment can't get a stereotype */
+ public Rectangle2D stereotypeTextArea(FragmentModel_V001 fragment) {
+   putBlankStereotypeRow(canChangeStereotypeOf(fragment), stereotypeOf(fragment));
+   return layout.areaOf(fragment).stereotypeText;
+ }
+
+ private void putBlankStereotypeRow(Can can, StereotypeSlot_V001 stereotype) {
+   if (!can.can()) {
+     throw new IllegalArgumentException("The element can't get a stereotype");
    }
-   if (lifeline.stereotype == null || StereotypeReference_V001.isReference(stereotypeOf(lifeline))) {
-     pendingStereotype.replace(lifeline.stereotype, text -> lifeline.stereotype = text);
+   if (stereotype.text() == null || StereotypeReference_V001.isReference(stereotypeTextOf(stereotype))) {
+     pendingStereotype.replace(stereotype.text(), stereotype::setText);
      layout = host.renderer().laidOut(model);
    }
-   return layout.areaOf(lifeline).stereotypeText;
  }
 
  /** @return false if the text can't be a stereotype of free text: it is one line without a closing angle bracket, and
@@ -1763,7 +1881,18 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * already is no operation, and a blank row which stays empty goes away.
   * @throws IllegalArgumentException if {@link #acceptsStereotypeText} says no */
  public void setStereotypeText(LifelineModel_V001 lifeline, String newText) {
-   if (stereotypeOf(lifeline).equals(newText)) {
+   setStereotypeText(stereotypeOf(lifeline), newText);
+ }
+
+ /** Gives the fragment the stereotype of free text, with the rules of
+  * {@link #setStereotypeText(LifelineModel_V001, String)}.
+  * @throws IllegalArgumentException if {@link #acceptsStereotypeText} says no */
+ public void setStereotypeText(FragmentModel_V001 fragment, String newText) {
+   setStereotypeText(stereotypeOf(fragment), newText);
+ }
+
+ private void setStereotypeText(StereotypeSlot_V001 stereotype, String newText) {
+   if (stereotypeTextOf(stereotype).equals(newText)) {
      discardPendingStereotype();
      return;
    }
@@ -1771,7 +1900,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
      throw new IllegalArgumentException("The stereotype can't have the content: " + newText);
    }
    pendingStereotype.discard();
-   lifelineTextChanger.setStereotype(lifeline, newText, host.trackedChangeSet());
+   stereotypeChanger.set(stereotype, newText, host.trackedChangeSet());
    publish();
  }
 

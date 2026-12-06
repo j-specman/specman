@@ -97,6 +97,8 @@ public class SequenceDiagramSerializer_V001 {
         appendY(out, fragment.y);
         out.append(' ').append(fragment.operator.keyword);
         appendStyle(out, fragment.style);
+        appendStereotype(out, fragment.stereotype, fragment.stereotypeChange, fragment.stereotypeId,
+            fragment.stereotypeElementChange);
         if (fragment.text != null) {
             out.append(' ').append(quoted(fragment.text));
         }

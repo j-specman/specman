@@ -18,16 +18,19 @@ final class SequenceFragmentPreview {
   private SequenceFragmentPreview() {
   }
 
-  /** @return the picture of the fragment in the style */
-  static Scene scene(SequenceDiagramRenderer renderer, ElementStyleModel_V001 style, String changeSet) {
-    return renderer.layout(of(style, changeSet));
+  /** @param stereotype the stereotype of the fragment which the style is for, null if it has none
+   * @return the picture of the fragment in the style */
+  static Scene scene(SequenceDiagramRenderer renderer, ElementStyleModel_V001 style, String changeSet,
+                     String stereotype) {
+    return renderer.layout(of(style, changeSet, stereotype));
   }
 
   /** @return a diagram with the lifelines A and B and an alt over them, which has a copy of the style. Names and guards
    * are the same in every language, so the preview needs no texts of its own. */
-  private static SequenceDiagramModel_V001 of(ElementStyleModel_V001 style, String changeSet) {
+  private static SequenceDiagramModel_V001 of(ElementStyleModel_V001 style, String changeSet, String stereotype) {
     FragmentModel_V001 fragment = new FragmentModel_V001(FragmentOperator_V001.ALT);
     fragment.style = style.copy();
+    fragment.stereotype = stereotype;
     fragment.operands.add(operand("a", changeSet));
     fragment.operands.add(operand("b", changeSet));
     if (changeSet != null) {

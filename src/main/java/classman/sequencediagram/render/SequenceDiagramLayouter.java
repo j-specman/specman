@@ -77,7 +77,7 @@ public class SequenceDiagramLayouter {
         this.messageLayouter = new MessageLayouter(fontMeasurer, TextFont.DEFAULT, palette);
         this.activationLayouter = new ActivationLayouter(palette);
         this.fragmentLayouters = new FontLayouters<>(measurer,
-            (fragmentMeasurer, font) -> new FragmentLayouter(fragmentMeasurer, font, palette));
+            (fragmentMeasurer, font) -> new FragmentLayouter(fragmentMeasurer, font, palette, stereotypes));
         this.notePlacer = new NotePlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
     }

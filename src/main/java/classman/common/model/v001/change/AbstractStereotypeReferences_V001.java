@@ -48,6 +48,18 @@ public abstract class AbstractStereotypeReferences_V001<M> {
         return names;
     }
 
+    /** @return the elements whose stereotype refers to the configuration as the user would say it, like lifeline 'A', in
+     * the order of the source, none for a source which can't be read */
+    public List<String> describedUsersOf(String source, String configName) {
+        List<String> descriptions = new ArrayList<>();
+        for (StereotypeBearer_V001 bearer : bearersOf(source)) {
+            if (refersTo(bearer, configName)) {
+                descriptions.add((bearer.word != null ? bearer.word : elementWord()) + " '" + bearer.name + "'");
+            }
+        }
+        return descriptions;
+    }
+
     /** Takes the stereotype away from every element which refers to one of the configurations, with its marks: a
      * configuration which goes is not a change of the content, so it leaves no change mark.
      * @return the source without them, the given source itself if no element refers to one of them */

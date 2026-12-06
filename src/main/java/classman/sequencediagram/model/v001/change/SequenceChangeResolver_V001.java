@@ -3,6 +3,7 @@ package classman.sequencediagram.model.v001.change;
 import classman.common.model.v001.AnchorLineModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.change.ChangeResolution_V001;
+import classman.common.model.v001.change.StereotypeSlot_V001;
 import classman.common.model.v001.change.TextSlotResolver_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.TaggedValueModel_V001;
@@ -12,6 +13,7 @@ import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -52,10 +54,12 @@ public class SequenceChangeResolver_V001 {
         resolveStereotypeMarks(model, changeSet, resolution);
         resolveTaggedValueMarks(model, changeSet, resolution);
         new TextSlotResolver_V001(changeSet, resolution).resolve(SequenceTextSlots_V001.of(model));
-        for (LifelineModel_V001 lifeline : model.lifelines()) {
-            if (lifeline.stereotype == null) {
-                SequenceTextSlots_V001.stereotypeSlotOf(lifeline).clear();
+        for (StereotypeSlot_V001 stereotype : stereotypeSlots(model)) {
+            if (stereotype.text() == null) {
+                stereotype.clear();
             }
+        }
+        for (LifelineModel_V001 lifeline : model.lifelines()) {
             if (lifeline.type == null) {
                 lifeline.typeId = null;
             }
@@ -65,14 +69,22 @@ public class SequenceChangeResolver_V001 {
     /** A stereotype which goes away leaves with everything which belongs to it, one which stays loses its mark. */
     private void resolveStereotypeMarks(SequenceDiagramModel_V001 model, String changeSet,
                                         ChangeResolution_V001 resolution) {
-        for (LifelineModel_V001 lifeline : model.lifelines()) {
-            if (resolution.removesElement(lifeline.stereotypeElementChange, changeSet)) {
-                SequenceTextSlots_V001.stereotypeSlotOf(lifeline).clear();
+        for (StereotypeSlot_V001 stereotype : stereotypeSlots(model)) {
+            if (resolution.removesElement(stereotype.elementChange(), changeSet)) {
+                stereotype.clear();
             }
-            else if (isMine(lifeline.stereotypeElementChange, changeSet)) {
-                lifeline.stereotypeElementChange = null;
+            else if (isMine(stereotype.elementChange(), changeSet)) {
+                stereotype.setElementChange(null);
             }
         }
+    }
+
+    /** The stereotypes of the lifelines and of the fragments. */
+    private List<StereotypeSlot_V001> stereotypeSlots(SequenceDiagramModel_V001 model) {
+        List<StereotypeSlot_V001> slots = new ArrayList<>();
+        model.lifelines().forEach(lifeline -> slots.add(SequenceTextSlots_V001.stereotypeSlotOf(lifeline)));
+        model.fragments().forEach(fragment -> slots.add(SequenceTextSlots_V001.stereotypeSlotOf(fragment)));
+        return slots;
     }
 
     /** A tagged value which goes away is taken out of the list, one which stays loses its mark. */

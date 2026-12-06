@@ -123,11 +123,11 @@ public final class DiagramKinds {
     return kind != null ? kind.stereotypeReferences().usersOf(source, configName) : List.of();
   }
 
-  /** @return what the user calls the elements of the diagram which have stereotypes, like class, element if its kind
-   * is not known */
-  public String userWordOf(String source) {
+  /** @return the elements of the diagram whose stereotype refers to the configuration as the user would say it, like
+   * class 'A', none if its kind is not known or it can't be read */
+  public List<String> describedUsersOf(String source, String configName) {
     DiagramKind kind = knownKindOf(source);
-    return kind != null ? kind.stereotypeReferences().elementWord() : "element";
+    return kind != null ? kind.stereotypeReferences().describedUsersOf(source, configName) : List.of();
   }
 
   /** @return the source without the stereotypes which refer to one of the configurations and without their marks, the

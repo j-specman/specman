@@ -15,7 +15,8 @@ import javax.swing.JRadioButtonMenuItem;
 import java.awt.geom.Point2D;
 import java.util.function.UnaryOperator;
 
-/** The menu of a fragment: the submenu with all operators, of which the one of the fragment is marked, the entries to
+/** The menu of a fragment: the submenu with all operators, of which the one of the fragment is marked, the submenu for its
+ * stereotype, the entries to
  * add an operand, and to remove or move the one which the menu was asked at, and the style of the fragment. An entry which
  * doesn't fit right now is there but can't be chosen, and its tooltip says why. */
 class FragmentContextMenu extends JPopupMenu {
@@ -25,7 +26,8 @@ class FragmentContextMenu extends JPopupMenu {
    * @param stylePicker asks the user for a style, given a copy of the one to start from, and gives null if the user
    * doesn't choose one
    * @param showDiagram shows the diagram as the editing has it now */
-  FragmentContextMenu(SequenceDiagramEditing editing, FragmentModel_V001 fragment, Point2D at, EditorTexts texts,
+  FragmentContextMenu(SequenceDiagramEditing editing, FragmentModel_V001 fragment, Point2D at,
+                      SequenceTextEditor textEditor, EditorTexts texts,
                       UnaryOperator<ElementStyleModel_V001> stylePicker, Runnable showDiagram) {
     JMenu operators = new JMenu(texts.get("menu.fragment.operator"));
     for (FragmentOperator_V001 operator : FragmentOperator_V001.values()) {
@@ -37,6 +39,7 @@ class FragmentContextMenu extends JPopupMenu {
       operators.add(item);
     }
     add(operators);
+    add(StereotypeMenu.of(editing, fragment, textEditor, texts, showDiagram));
     addSeparator();
     OperandModel_V001 operand = editing.operandAt(fragment, at);
     add(entry(texts.get("menu.fragment.operand.add"), editing.canAddOperand(fragment), () -> editing.addOperand(fragment),

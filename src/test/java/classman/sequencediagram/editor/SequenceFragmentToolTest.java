@@ -132,18 +132,72 @@ class SequenceFragmentToolTest {
     assertEquals(1, fragment.operands.size());
   }
 
-  /** A group can be drawn as flat as its header row, where an opt of that height is too low. */
+  /** A group can be drawn as flat as its header row. */
   @Test
   void groupCanBeDrawnAsFlatAsItsHeader() throws SequenceDiagramParseException {
     double header = host.renderer().fragmentSizes().headerRowHeight();
 
-    draw(FragmentOperator_V001.OPT, at(60, 180), at(300, 180 + header + 1));
-    assertEquals(0, host.reportedCount());
-
     draw(FragmentOperator_V001.GROUP, at(60, 180), at(300, 180 + header + 1));
+
     assertEquals(1, host.reportedCount());
     FragmentArea area = layout().fragmentAreas.get(0);
     assertEquals(area.pentagon.getMaxY(), area.box.getMaxY(), 1.5);
+  }
+
+  /** A box which is lower than the operands of the fragment need makes the fragment anyway: it gets its least height,
+   * and the operands have no height of their own which the box would have to give them. */
+  @Test
+  void lowBoxMakesFragmentOfItsLeastHeight() throws SequenceDiagramParseException {
+    double least = 2 * host.renderer().fragmentSizes().minOperandHeight(FragmentOperator_V001.ALT);
+
+    draw(FragmentOperator_V001.ALT, at(60, 180), at(300, 190));
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(onlyFragment().operands.stream().allMatch(operand -> operand.height == null));
+    FragmentArea area = layout().fragmentAreas.get(0);
+    assertEquals(180, area.box.y, 1);
+    assertEquals(least, area.box.height, 1);
+  }
+
+  /** In a gap between two messages which is lower than the fragment needs, a low box is enough: what stands below it
+   * moves down together, so that the distances below stay what they were. */
+  @Test
+  void lowBoxInTightGapPushesWhatIsBelow() throws SequenceDiagramParseException {
+    String tight = "sequencediagram {\n" + LIFELINES
+      + "  message (aaaaaaa1) y=100 11111111 -> 22222222 \"first\"\n"
+      + "  message (aaaaaaa2) y=165 11111111 -> 22222222 \"second\"\n"
+      + "  message (aaaaaaa3) y=225 33333333 -> 44444444 \"third\"\n}";
+    RecordingSequenceEditorHost tightHost = new RecordingSequenceEditorHost(tight);
+    SequenceDiagramEditing tightEditing = editingOn(tight, tightHost);
+    List<MessageArea> before = tightHost.renderer().laidOut(tightEditing.model()).messageAreas;
+    double distanceBetweenLast = before.get(2).arrowY - before.get(1).arrowY;
+
+    tightEditing.toggleFragmentTool(FragmentOperator_V001.ALT);
+    tightEditing.startDrawing(at(60, 130), TOLERANCE);
+    tightEditing.dragTo(at(300, 138));
+    assertEquals(138, tightEditing.selectionMarks().rubberBand.getMaxY(), 0.5);
+    tightEditing.endDrag();
+
+    assertEquals(1, tightEditing.model().fragments().size());
+    SequenceDiagramLayout after = tightHost.renderer().laidOut(tightEditing.model());
+    FragmentArea area = after.fragmentAreas.get(0);
+    assertTrue(after.messageAreas.get(1).textArea.y >= area.box.getMaxY(), "The second message is below the fragment");
+    assertEquals(before.get(0).arrowY, after.messageAreas.get(0).arrowY, 0.5);
+    assertEquals(distanceBetweenLast, after.messageAreas.get(2).arrowY - after.messageAreas.get(1).arrowY, 0.5);
+  }
+
+  /** A press which is let go without pulling the box open makes no fragment. */
+  @Test
+  void boxWithoutHeightMakesNothing() throws SequenceDiagramParseException {
+    editing.toggleFragmentTool(FragmentOperator_V001.ALT);
+    editing.startDrawing(at(60, 180), TOLERANCE);
+    editing.dragTo(at(300, 180));
+
+    assertTrue(editing.isDropForbidden());
+    editing.endDrag();
+
+    assertEquals(0, host.reportedCount());
+    assertEquals(FragmentOperator_V001.ALT, editing.armedFragmentOperator());
   }
 
   /** A group which took nothing in gets no height of the drawn box, only its least height: it is a band at once. */
@@ -196,20 +250,6 @@ class SequenceFragmentToolTest {
     FragmentArea area = layout().fragmentAreas.get(0);
     assertTrue(area.box.getMaxY() < last.textArea.y, "The box ends above the text of the message");
     assertEquals(List.of("11111111", "22222222", "33333333"), onlyFragment().coveredLifelineIds);
-  }
-
-  /** A box which is too low for the operands of the fragment makes none, and tells the user while the mouse is down. */
-  @Test
-  void boxTooLowMakesNothing() throws SequenceDiagramParseException {
-    editing.toggleFragmentTool(FragmentOperator_V001.ALT);
-    editing.startDrawing(at(60, 180), TOLERANCE);
-    editing.dragTo(at(300, 190));
-
-    assertTrue(editing.isDropForbidden());
-    editing.endDrag();
-
-    assertEquals(0, host.reportedCount());
-    assertEquals(FragmentOperator_V001.ALT, editing.armedFragmentOperator());
   }
 
   /** A box which holds no lifeline makes no fragment. */

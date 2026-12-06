@@ -145,23 +145,6 @@ public final class PushSolver {
     return run.edits;
   }
 
-  /** Puts a new fragment into the model at the place of its y: behind the events above it, inside of the operand which
-   * holds that y, as deep as the fragments nest. Nothing else is written, a fragment which is drawn in free room moves
-   * nothing.
-   * @param fragment has its y
-   * @param enclosing the fragments around the place where the box was drawn: the new one goes into their operands, and
-   * not into other fragments which stand beside it at that y
-   * @return what was written: reverting takes the fragment out again
-   * @throws IllegalArgumentException if the y is in the header row of an operand, or the diagram can't be laid out */
-  public SequenceModelEdits insertFragment(SequenceDiagramModel_V001 model, FragmentModel_V001 fragment,
-                                           Set<FragmentModel_V001> enclosing) {
-    SequenceDiagramLayout baseline = layouter.apply(model);
-    PushRun run = new PushRun(model, baseline);
-    InsertionPlace place = InsertionSlot.of(model, baseline, run.baseline, fragment.y, enclosing::contains);
-    run.edits.add(place.list, place.index, fragment);
-    return run.edits;
-  }
-
   /** Completes a message which was put into the model by {@link #insertDraft}: the {@code change} gives it its text, its
    * bars and takes the draft mark off, and then the room is made which the message needs, and no more. Everything which
    * follows it in the time moves down together, so no distance between the messages below it changes; bars which reach

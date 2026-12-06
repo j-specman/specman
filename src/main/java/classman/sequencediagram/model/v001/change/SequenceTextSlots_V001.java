@@ -4,6 +4,7 @@ import classman.common.model.v001.TaggedValueModel_V001;
 import classman.common.model.v001.change.StereotypeSlot_V001;
 import classman.common.model.v001.change.TaggedValueSlots_V001;
 import classman.common.model.v001.change.TextSlot_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.OperandModel_V001;
@@ -17,16 +18,23 @@ import static classman.common.model.v001.change.TextSlot_V001.mandatory;
 import static classman.common.model.v001.change.TextSlot_V001.optional;
 
 /** Knows every text of a sequence diagram which a change set can change, so that nobody else has to. */
-final class SequenceTextSlots_V001 {
+public final class SequenceTextSlots_V001 {
 
     private SequenceTextSlots_V001() {
     }
 
-    static StereotypeSlot_V001 stereotypeSlotOf(LifelineModel_V001 lifeline) {
+    public static StereotypeSlot_V001 stereotypeSlotOf(LifelineModel_V001 lifeline) {
         TextSlot_V001 text = optional(() -> lifeline.stereotype, stereotype -> lifeline.stereotype = stereotype,
             () -> lifeline.stereotypeChange, mark -> lifeline.stereotypeChange = mark);
         return new StereotypeSlot_V001(text, () -> lifeline.stereotypeElementChange,
             change -> lifeline.stereotypeElementChange = change, id -> lifeline.stereotypeId = id);
+    }
+
+    public static StereotypeSlot_V001 stereotypeSlotOf(FragmentModel_V001 fragment) {
+        TextSlot_V001 text = optional(() -> fragment.stereotype, stereotype -> fragment.stereotype = stereotype,
+            () -> fragment.stereotypeChange, mark -> fragment.stereotypeChange = mark);
+        return new StereotypeSlot_V001(text, () -> fragment.stereotypeElementChange,
+            change -> fragment.stereotypeElementChange = change, id -> fragment.stereotypeId = id);
     }
 
     static TextSlot_V001 noteTextOf(SequenceNoteModel_V001 note) {
@@ -52,6 +60,9 @@ final class SequenceTextSlots_V001 {
         for (MessageModel_V001 message : model.messages()) {
             slots.add(optional(() -> message.text, text -> message.text = text,
                 () -> message.textChange, mark -> message.textChange = mark));
+        }
+        for (FragmentModel_V001 fragment : model.fragments()) {
+            slots.add(stereotypeSlotOf(fragment).textSlot());
         }
         for (OperandModel_V001 operand : model.operands()) {
             slots.add(optional(() -> operand.guard, text -> operand.guard = text,

@@ -132,6 +132,17 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** The stereotype of a fragment stands behind the style and before the text, with its marks. */
+  @Test
+  void fragmentStereotypeKept() throws Exception {
+    String written = roundTrip("sequencediagram { lifeline A (11111111) fragment (fffffff1) alt style(fill=\"#e8f0ff\") "
+      + "<<:db>> was(yellow, Old) (fffffff2) change(added, yellow) \"tenant\" covers 11111111 { operand { } } }");
+
+    assertTrue(written.contains("    fragment (fffffff1) alt style(fill=\"#e8f0ff\") <<:db>> was(yellow, Old) (fffffff2) "
+      + "change(added, yellow) \"tenant\" covers 11111111 {\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** The tagged values are written last, behind the type, with their marks, and read again. */
   @Test
   void taggedValuesKept() throws Exception {

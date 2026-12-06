@@ -6,6 +6,7 @@ import classman.common.editor.InlineTextSpec;
 import classman.common.render.StereotypeRow;
 import classman.common.render.TextFont;
 import classman.common.model.v001.TaggedValueModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.NoteArea;
@@ -64,6 +65,10 @@ void startFragmentText(FragmentTextTarget target) {
   if (field != null) {
     return;
   }
+  if (target.isStereotype()) {
+    startStereotype(target.fragment);
+    return;
+  }
   String prefix = target.isGuard() ? "[" : "";
   String suffix = target.isGuard() ? "]" : "";
   InlineTextSpec spec = new InlineTextSpec(editing.textOf(target), target.area, null, TextFont.DEFAULT, false, false,
@@ -109,6 +114,20 @@ void startFragmentText(FragmentTextTarget target) {
     open(spec(editing.stereotypeTextOf(lifeline), area, MIN_STEREOTYPE_FIELD_WIDTH, false, StereotypeRow.PREFIX,
         StereotypeRow.SUFFIX),
       editing::acceptsStereotypeText, text -> editing.setStereotypeText(lifeline, text),
+      editing::discardPendingStereotype);
+  }
+
+  /** Starts to type a stereotype of free text into the pentagon of the fragment, with the same rules as for a
+   * lifeline. Nothing happens while another text is being edited. */
+  void startStereotype(FragmentModel_V001 fragment) {
+    if (field != null) {
+      return;
+    }
+    Rectangle2D area = editing.stereotypeTextArea(fragment);
+    showDiagram.run();
+    open(spec(editing.stereotypeTextOf(fragment), area, MIN_STEREOTYPE_FIELD_WIDTH, false, StereotypeRow.PREFIX,
+        StereotypeRow.SUFFIX),
+      editing::acceptsStereotypeText, text -> editing.setStereotypeText(fragment, text),
       editing::discardPendingStereotype);
   }
 

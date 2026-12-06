@@ -15,16 +15,28 @@ public final class FormatPainter {
 
   /** Takes the style of the element, which must have one. */
   public void pickUp(AbstractDiagramElementModel_V001 source) {
-    style = source.style.copy();
-    properties = source.styleProperties();
+    pickUp(source.style, source.styleProperties());
+  }
+
+  /** Takes the style of an element which isn't an {@link AbstractDiagramElementModel_V001}, like a fragment.
+   * @param sourceProperties the parts which the element has */
+  public void pickUp(ElementStyleModel_V001 sourceStyle, Set<StyleProperty_V001> sourceProperties) {
+    style = sourceStyle.copy();
+    properties = sourceProperties;
   }
 
   /** @return the style which the target gets: its own, with the parts it has in common with the element which was
    * picked up replaced by those of that element, so that a standard part takes a style back, too */
   public ElementStyleModel_V001 styleFor(AbstractDiagramElementModel_V001 target) {
+    return styleFor(target.style, target.styleProperties());
+  }
+
+  /** @return the style which a target gets whose own style and parts are given, see
+   * {@link #styleFor(AbstractDiagramElementModel_V001)} */
+  public ElementStyleModel_V001 styleFor(ElementStyleModel_V001 targetStyle, Set<StyleProperty_V001> targetProperties) {
     Set<StyleProperty_V001> common = EnumSet.noneOf(StyleProperty_V001.class);
     common.addAll(properties);
-    common.retainAll(target.styleProperties());
-    return target.style.with(style, common);
+    common.retainAll(targetProperties);
+    return targetStyle.with(style, common);
   }
 }
