@@ -664,12 +664,12 @@ The numbers refer to the picture above.
 * *(1)* You tell the agent what to do with the specification (the prompt). In many cases the prompts refer to step numbers you see on the screen in your running Specman UI, e.g. _"Please suggest checks for weak search criteria after step 3.4."_
 * *(2)* The agent writes the changes into the working copy. All changes should be written in a single operation, because Specman may load the file in between two writes.
 * *(3)* The agent runs the sanitizer on the working copy, see below. The picture calls it _Specman CLI_, because the sanitizer is one of the command-line operations of Specman.
-* *(4), (5)* The sanitizer loads the working copy, repairs what can be repaired and reports what it did. Above all, it reports which steps have been renumbered. The agent needs this to understand your next prompt, because you refer to the numbers you see in the window. If the sanitizer reports an error instead, the agent fixes the file in another edit and runs the sanitizer again.
+* *(4), (5)* The sanitizer loads the working copy, repairs what can be repaired and reports what it did. Above all, it reports which steps have been renumbered. The agent needs this to understand your next prompt, because you refer to the numbers you see in the UI. If the sanitizer reports an error instead, the agent fixes the file in another edit and runs the sanitizer again.
 * *(6)* Specman notices the changed working copy and loads it automatically. The diagram is rebuilt, and Specman now treats it as unsaved.
 
-Your own edits in the window take the opposite way: auto-save writes them into the working copy, so the agent always works on your latest state. Once you are happy with the result, save the diagram (_save_ in the picture). This is the only thing which writes the model file. Loading a diagram (_load_) is the moment where Specman creates the working copy.
+Your own edits in the UI take the opposite way: auto-save writes them into the working copy, so the agent always works on your latest state. Once you are happy with the result, save the diagram (_save_ in the picture). This is the only thing which writes the model file. Loading a diagram (_load_) is the moment where Specman creates the working copy.
 
-Loading replaces the entire diagram, including the undo history. Undo does not reach back behind the agent's changes. Your edits that have not yet been written to the working copy yet are replaced without asking, which is why auto-save is recommended.
+Loading replaces the entire diagram, including the undo history. Undo does not reach back behind the agent's changes. Your edits that have not yet been written to the working copy are replaced without asking, which is why auto-save is recommended.
 
 ### The sanitizer
 The sanitizer checks a file and repairs what can be repaired automatically. It is a command-line operation of Specman: it runs without a window and without a running Specman, and usually only takes a second to check and repair a file. There are two reasons for the sanitizer to exist:
@@ -714,7 +714,8 @@ Tell the agent where the grammar and the reference model are, and that it has to
 * Step numbers may be made up, the sanitizer fixes them. Existing numbers should not be "corrected" by the agent.
 * Step IDs are stable, step numbers are not: they change whenever steps are inserted or moved. An agent should therefore identify a step by its ID when editing the file, even though your prompts refer to step _numbers_.
 * The text of a step is HTML in backticks and must not contain backticks itself.
-* Plain text renditions (`plain=`) are generated and the agent doesn't have to spent time with deriving them from the HTML content.
+* Every text of a specification is also stored as plain text in the file (`plain=`). The agent can read this rendition to understand the content, because formatting rarely matters for that and the HTML contains a lot of noise. The plain text is also the reference for change marks: their offsets count characters in the plain text, so the agent does not have to count them in the HTML.
+* The agent only writes the HTML. It does not have to provide the plain text along with its changes: Specman generates it from the HTML when it writes the file, and the sanitizer regenerates it.
 * Bitmap blocks (`type=png`) consist of Base64 data. The agent leaves them alone and skips them when reading the file, because they are large and of no use to it. Blocks of type `plantuml` hold the source of a PlantUML diagram in backticks, which the agent reads and edits like the text of a step, see <<plantuml,Class diagrams with PlantUML>>. Blocks of type `svg` hold the source of an SVG graphic in backticks. The agent can read it, but it is rarely of use.
 
 The reference model contains an example of everything the format can express and is the best source for the agent to copy patterns from.
