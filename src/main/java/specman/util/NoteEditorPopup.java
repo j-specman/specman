@@ -81,7 +81,7 @@ public class NoteEditorPopup extends JPopupMenu {
     add(contentPanel);
 
     bindKey(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "cancel", this::cancel);
-    bindKey(UiInputConventions.menuShortcut(KeyEvent.VK_ENTER), "commit", () -> setVisible(false));
+    bindKey(UiInputConventions.current().menuShortcut(KeyEvent.VK_ENTER), "commit", () -> setVisible(false));
 
     textArea.addFocusListener(new FocusAdapter() {
       @Override

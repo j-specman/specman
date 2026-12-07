@@ -1,5 +1,6 @@
 package headless.steps;
 
+import common.UiInputConventions;
 import headless.HeadlessExtension;
 import headless.SpecmanFT;
 import net.atlanticbb.tantlinger.ui.text.actions.PlantUmlAction;
@@ -48,11 +49,13 @@ class ContextMenuTriggerTest {
     } else {
       System.setProperty("os.name", originalOsName);
     }
+    UiInputConventions.reinitialize();
   }
 
   @Test
   void testMacCtrlClickOnStepNumberOpensContextMenu() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     EinfacherSchrittView step1 = specman.clickNewSimpleStep();
     specman.focus(step1);
     EinfacherSchrittView step2 = specman.clickNewSimpleStep();
@@ -72,6 +75,7 @@ class ContextMenuTriggerTest {
   @Test
   void testWindowsCtrlClickOnStepNumberDoesNotOpenContextMenu() {
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     EinfacherSchrittView step1 = specman.clickNewSimpleStep();
     specman.focus(step1);
     EinfacherSchrittView step2 = specman.clickNewSimpleStep();
@@ -91,6 +95,7 @@ class ContextMenuTriggerTest {
   @Test
   void testMacCtrlClickOnMetaTagOpensContextMenu() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     EinfacherSchrittView step = specman.clickNewSimpleStep();
     MetaTagConfig config = new MetaTagConfig("tag1", "T1", null, Color.YELLOW, null, null, true);
     GenericMetaTag tag = new GenericMetaTag(config, "some note");
@@ -106,6 +111,7 @@ class ContextMenuTriggerTest {
   @Test
   void testMacCtrlClickOnPlantUmlDiagramOpensContextMenu() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     EinfacherSchrittView step = specman.clickNewSimpleStep();
     specman.focus(step);
     EditContainer container = step.getFirstEditArea().asTextArea().getParent();
@@ -124,6 +130,7 @@ class ContextMenuTriggerTest {
   @Test
   void testMacCtrlClickOnClassmanDiagramOpensContextMenu() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     EinfacherSchrittView step = specman.clickNewSimpleStep();
     specman.focus(step);
     EditContainer container = step.getFirstEditArea().asTextArea().getParent();
@@ -140,6 +147,7 @@ class ContextMenuTriggerTest {
   @Test
   void testMacCtrlClickOnLinkedClassmanPlaceholderOpensContextMenuWithoutRelinking() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     EinfacherSchrittView step = specman.clickNewSimpleStep();
     specman.focus(step);
     EditContainer container = step.getFirstEditArea().asTextArea().getParent();
@@ -174,6 +182,7 @@ class ContextMenuTriggerTest {
     StepnumberLabel breakLabel = specman.findStepnumberLabel(breakStep);
 
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     breakLabel.dispatchEvent(new MouseEvent(breakLabel, MouseEvent.MOUSE_ENTERED, 0L, MouseEvent.CTRL_DOWN_MASK, 1, 1, 0, false));
     assertNull(breakLabel.getToolTipText(), "Ctrl hover on macOS must not show link-follow tooltip");
 
@@ -182,6 +191,7 @@ class ContextMenuTriggerTest {
     breakLabel.dispatchEvent(new MouseEvent(breakLabel, MouseEvent.MOUSE_EXITED, 0L, 0, 1, 1, 0, false));
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     breakLabel.dispatchEvent(new MouseEvent(breakLabel, MouseEvent.MOUSE_ENTERED, 0L, MouseEvent.META_DOWN_MASK, 1, 1, 0, false));
     assertNull(breakLabel.getToolTipText(), "Meta hover on Windows must not show link-follow tooltip");
 

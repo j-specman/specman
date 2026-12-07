@@ -29,13 +29,13 @@ class ClassmanClipboardTest extends AbstractClassmanTest {
 
   private static void pressOnDiagram(ClassmanImageEditArea diagram, int keyCode) {
     specman.focus(diagram);
-    specman.press(keyCode, UiInputConventions.menuShortcutMask());
+    specman.press(keyCode, UiInputConventions.current().menuShortcutMask());
   }
 
   /** Pastes into the text of a new step and returns its container. */
   private static EditContainer pasteIntoNewStep() {
     EditContainer target = containerOfNewStep();
-    specman.press(VK_V, UiInputConventions.menuShortcutMask());
+    specman.press(VK_V, UiInputConventions.current().menuShortcutMask());
     specman.layoutComponents();
     return target;
   }

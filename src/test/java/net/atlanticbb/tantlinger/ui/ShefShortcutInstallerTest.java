@@ -1,5 +1,6 @@
 package net.atlanticbb.tantlinger.ui;
 
+import common.UiInputConventions;
 import headless.HeadlessExtension;
 import net.atlanticbb.tantlinger.shef.HTMLEditorPane;
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
@@ -39,12 +40,14 @@ class ShefShortcutInstallerTest {
     } else {
       System.setProperty("os.name", originalOsName);
     }
+    UiInputConventions.reinitialize();
     ShefShortcutInstaller.install(List.of(CompoundUndoManager.UNDO, CompoundUndoManager.REDO));
   }
 
   @Test
   void installAdaptsShefActionsForMacAndKeepsCtrlOnWindows() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     Action copy = new CopyAction();
     Action bold = new HTMLInlineAction(HTMLInlineAction.BOLD);
     Action clearStyles = new ClearStylesAction();
@@ -66,6 +69,7 @@ class ShefShortcutInstallerTest {
     assertNull(blockquote.getValue(Action.ACCELERATOR_KEY));
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     Action winCopy = new CopyAction();
     Action winHeading5 = new HTMLBlockAction(HTMLBlockAction.H5);
     ShefShortcutInstaller.install(List.of(CompoundUndoManager.UNDO, CompoundUndoManager.REDO, winCopy, winHeading5));
@@ -79,6 +83,7 @@ class ShefShortcutInstallerTest {
   @Test
   void menuBarOnMacHasNoCtrlOrBareAltAccelerators() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     HTMLEditorPane editorPane = new HTMLEditorPane(new UndoManager());
     SpecmanMenuBar menuBar = new SpecmanMenuBar(specman, editorPane);
 

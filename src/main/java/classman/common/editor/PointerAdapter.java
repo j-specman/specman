@@ -60,12 +60,12 @@ class PointerAdapter extends MouseAdapter {
       return;
     }
     lastAt = e.getPoint();
-    if (UiInputConventions.isPopupTrigger(e)) {
+    if (UiInputConventions.current().isPopupTrigger(e)) {
       requestContextMenu(e);
     }
-    else if (UiInputConventions.isPrimaryButton(e)) {
+    else if (UiInputConventions.current().isPrimaryButton(e)) {
       e.getComponent().requestFocusInWindow();
-      boolean multiSelect = UiInputConventions.isMenuShortcutDown(e);
+      boolean multiSelect = UiInputConventions.current().isMenuShortcutDown(e);
       if (e.getClickCount() > 1 && !multiSelect) {
         listener.doubleClicked(toDiagram.apply(e.getPoint()));
         return;
@@ -117,7 +117,7 @@ class PointerAdapter extends MouseAdapter {
 
   @Override
   public void mouseReleased(MouseEvent e) {
-    if (listener != null && UiInputConventions.isPopupTrigger(e)) {
+    if (listener != null && UiInputConventions.current().isPopupTrigger(e)) {
       requestContextMenu(e);
       return;
     }

@@ -432,7 +432,7 @@ public class SpecmanFT extends Specman {
 
   private static void dispatchMouse(Component component, int id, long when, int modifiers, int button) {
     MouseEvent raw = new MouseEvent(component, id, when, modifiers, 1, 1, 1, false, button);
-    boolean popupTrigger = UiInputConventions.isPopupTrigger(raw);
+    boolean popupTrigger = UiInputConventions.current().isPopupTrigger(raw);
     component.dispatchEvent(popupTrigger
       ? new MouseEvent(component, id, when, modifiers, 1, 1, 1, true, button)
       : raw);
@@ -747,7 +747,7 @@ public class SpecmanFT extends Specman {
 
   /** Simulates the user pressing the mouse button on the first visible character of the text while holding the platform link modifier (Cmd on macOS, Ctrl elsewhere). */
   public void ctrlClickOnFirstCharacter(TextEditArea text) {
-    pressMouseOnFirstCharacter(text, UiInputConventions.menuShortcutMask());
+    pressMouseOnFirstCharacter(text, UiInputConventions.current().menuShortcutMask());
   }
 
   /** Simulates the user pressing the mouse button on the first visible character of the text. */

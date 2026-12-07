@@ -13,7 +13,7 @@ public class LeftKeyPressedHandler extends AbstractRemovalKeyPressedHandler {
   }
 
   void handle() {
-    if (UiInputConventions.isMenuShortcutDown(event) && event.isAltDown()) {
+    if (UiInputConventions.current().isMenuShortcutDown(event) && event.isAltDown()) {
       editor().scrollBackwardInEditHistory();
       event.consume();
     }

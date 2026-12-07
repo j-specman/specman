@@ -51,7 +51,7 @@ public abstract class DropdownArrowButton extends JToggleButton {
   protected void processMouseEvent(MouseEvent e) {
     boolean isPress = e.getID() == MouseEvent.MOUSE_PRESSED || e.getID() == MouseEvent.MOUSE_RELEASED
       || e.getID() == MouseEvent.MOUSE_CLICKED;
-    if (isPress && UiInputConventions.isPrimaryButton(e) && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
+    if (isPress && UiInputConventions.current().isPrimaryButton(e) && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
       if (e.getID() == MouseEvent.MOUSE_PRESSED && isEnabled()) {
         openMenu();
       }

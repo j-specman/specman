@@ -23,13 +23,13 @@ public class TextEditAreaKeyListener extends AbstractKeyHandler implements KeyLi
 
   @Override
   public void keyPressed(KeyEvent e) {
-    if (UiInputConventions.isShortcut(e, KeyEvent.VK_C)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_C)) {
       keyCopyPressed(e);
     }
-    if (UiInputConventions.isShortcut(e, KeyEvent.VK_V)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_V)) {
       keyPastePressed(e);
     }
-    if (UiInputConventions.isShortcut(e, KeyEvent.VK_X)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_X)) {
       keyCutPressed(e);
     }
     switch (e.getKeyCode()) {

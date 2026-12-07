@@ -123,7 +123,7 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   @Override
   public void mouseClicked(MouseEvent e) {
     super.mouseClicked(e);
-    if (isPlaceholder() && UiInputConventions.isPrimaryButton(e) && e.getClickCount() == 1) {
+    if (isPlaceholder() && UiInputConventions.current().isPrimaryButton(e) && e.getClickCount() == 1) {
       editor().relinkClassman(this);
     }
   }

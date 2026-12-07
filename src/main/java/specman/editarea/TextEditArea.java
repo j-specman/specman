@@ -112,7 +112,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-            if (UiInputConventions.isMenuShortcutDown(e)) {
+            if (UiInputConventions.current().isMenuShortcutDown(e)) {
                 if (stepnumberLinkStyleSetAt(getWrappedCaretPosition())) {
                     scrollToStepnumber();
                 }
@@ -159,7 +159,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
 
         EditorI editor = editor();
         Cursor cursorToUse;
-        if (editor.isKeyPressed(UiInputConventions.menuShortcutKeyCode()) && isFollowableLink(hoveredElement)) {
+        if (editor.isKeyPressed(UiInputConventions.current().menuShortcutKeyCode()) && isFollowableLink(hoveredElement)) {
             cursorToUse = BreakCatchScrollMouseAdapter.SCROLL_CURSOR;
         } else {
             cursorToUse = Cursor.getDefaultCursor();

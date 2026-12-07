@@ -106,7 +106,7 @@ public final class InlineTextField {
         ((AbstractDocument) component.getDocument()).setDocumentFilter(new AfterChangeFilter(this::alignToText));
       }
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
-        UiInputConventions.menuShortcut(KeyEvent.VK_ENTER), JComponent.WHEN_FOCUSED);
+        UiInputConventions.current().menuShortcut(KeyEvent.VK_ENTER), JComponent.WHEN_FOCUSED);
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
         KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK), JComponent.WHEN_FOCUSED);
     }

@@ -44,34 +44,34 @@ public class SpecmanMenuBar extends JMenuBar {
 
   private @NotNull JMenu createFileMenu(SpecmanOpContext context) {
     JMenuItem neu = new IMenuItem(NEW_ITEM, icon(SpecmanIcons.FILE_NEW));
-    neu.setAccelerator(UiInputConventions.menuShortcut(KeyEvent.VK_N));
+    neu.setAccelerator(UiInputConventions.current().menuShortcut(KeyEvent.VK_N));
     neu.addActionListener(e -> context.diagrammNeu());
 
     JMenuItem laden = new IMenuItem(LOAD_ITEM, icon(SpecmanIcons.FILE_OPEN));
-    laden.setAccelerator(UiInputConventions.menuShortcut(KeyEvent.VK_O));
+    laden.setAccelerator(UiInputConventions.current().menuShortcut(KeyEvent.VK_O));
     laden.addActionListener(e -> context.diagrammLaden());
 
     JMenuItem speichern = new IMenuItem(SAVE_ITEM, icon(SpecmanIcons.FILE_SAVE));
-    speichern.setAccelerator(UiInputConventions.menuShortcut(KeyEvent.VK_S));
+    speichern.setAccelerator(UiInputConventions.current().menuShortcut(KeyEvent.VK_S));
     speichern.addActionListener(e -> context.diagrammSpeichern(false));
 
     JMenuItem speichernUnter = new IMenuItem(SAVE_AS_ITEM, icon(SpecmanIcons.FILE_SAVE_AS));
-    speichernUnter.setAccelerator(UiInputConventions.menuShortcut(KeyEvent.VK_S, KeyEvent.SHIFT_DOWN_MASK));
+    speichernUnter.setAccelerator(UiInputConventions.current().menuShortcut(KeyEvent.VK_S, KeyEvent.SHIFT_DOWN_MASK));
     speichernUnter.addActionListener(e -> context.diagrammSpeichern(true));
 
     JMenuItem exportAsPDF = new IMenuItem(EXPORT_PDF_ITEM);
-    exportAsPDF.setAccelerator(UiInputConventions.menuShortcut(KeyEvent.VK_E));
+    exportAsPDF.setAccelerator(UiInputConventions.current().menuShortcut(KeyEvent.VK_E));
     exportAsPDF.addActionListener(e -> context.exportAsPDF());
 
     JMenuItem exportAsGraphviz = new IMenuItem(EXPORT_GRAPHVIZ_ITEM);
     exportAsGraphviz.addActionListener(e -> context.exportAsGraphviz());
 
     JMenuItem openLink = new IMenuItem(OPEN_LINK_ITEM);
-    openLink.setAccelerator(UiInputConventions.menuShortcut(KeyEvent.VK_L));
+    openLink.setAccelerator(UiInputConventions.current().menuShortcut(KeyEvent.VK_L));
     openLink.addActionListener(e -> context.navigateToLinkInClipboard());
 
     JMenuItem exit = new IMenuItem(EXIT_ITEM, icon(SpecmanIcons.EXIT));
-    exit.setAccelerator(UiInputConventions.exitKeyStroke());
+    exit.setAccelerator(UiInputConventions.current().exitKeyStroke());
     exit.addActionListener(e -> context.exit());
 
     JMenuItem metaTags = new IMenuItem(META_TAGS_ITEM);
@@ -81,7 +81,7 @@ public class SpecmanMenuBar extends JMenuBar {
     aliases.addActionListener(e -> context.openAliases());
 
     JMenuItem settings = new IMenuItem(SETTINGS_ITEM, icon(SpecmanIcons.SETTINGS));
-    KeyStroke settingsAccelerator = UiInputConventions.settingsKeyStroke();
+    KeyStroke settingsAccelerator = UiInputConventions.current().settingsKeyStroke();
     if (settingsAccelerator != null) {
       settings.setAccelerator(settingsAccelerator);
     }

@@ -39,7 +39,7 @@ class MetaTagDragReorder extends MouseAdapter {
     reordered = false;
     moves.clear();
     step = null;
-    if (UiInputConventions.isPrimaryButton(e) && !tag.isDeleted()) {
+    if (UiInputConventions.current().isPrimaryButton(e) && !tag.isDeleted()) {
       step = editor().findStep(tag);
     }
   }

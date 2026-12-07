@@ -34,7 +34,7 @@ public class DragMouseAdapter extends MouseAdapter {
     @Override
     public void mousePressed(MouseEvent e) {
         floatingLabel = null;
-        if (!UiInputConventions.isPrimaryButton(e) || BreakCatchScrollMouseAdapter.userWantsToScroll(e)) {
+        if (!UiInputConventions.current().isPrimaryButton(e) || BreakCatchScrollMouseAdapter.userWantsToScroll(e)) {
             return;
         }
         floatingLabel = new JTextField(floatingLabelText(e));

@@ -62,7 +62,7 @@ public class SourceEditorPopup extends NoteEditorPopup {
       BorderFactory.createEmptyBorder(2, 4, 2, 4)));
     setBelowText(statusLabel);
     problemCheckTimer.setRepeats(false);
-    for (KeyStroke refreshKey : UiInputConventions.refreshKeyStrokes()) {
+    for (KeyStroke refreshKey : UiInputConventions.current().refreshKeyStrokes()) {
       bindKey(refreshKey, "preview", this::preview);
     }
   }
@@ -108,7 +108,7 @@ public class SourceEditorPopup extends NoteEditorPopup {
 
   private void showStatus(String problem) {
     statusLabel.setForeground(problem != null ? Styles.PROBLEM_COLOR : HINT_COLOR);
-    String effectiveHintKey = UiInputConventions.platformKey(hintMessageKey, Messages::hasKey);
+    String effectiveHintKey = UiInputConventions.current().platformKey(hintMessageKey, Messages::hasKey);
     statusLabel.setText(wrappedToTextWidth(problem != null ? problem : i18n(effectiveHintKey)));
     pack();
   }

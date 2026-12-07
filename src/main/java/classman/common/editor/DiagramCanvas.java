@@ -74,7 +74,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     addMouseListener(pointer);
     addMouseMotionListener(pointer);
     addMouseWheelListener(e -> {
-      if (UiInputConventions.isMenuShortcutDown(e)) {
+      if (UiInputConventions.current().isMenuShortcutDown(e)) {
         zoomBy(e.getWheelRotation() < 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
       }
       else {

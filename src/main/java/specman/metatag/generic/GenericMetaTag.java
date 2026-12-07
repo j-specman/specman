@@ -76,7 +76,7 @@ public class GenericMetaTag extends AbstractMetaTag implements InteractiveStepFr
     addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (freetextEditable && !dragReorder.hasReordered() && UiInputConventions.isPrimaryButton(e)) {
+        if (freetextEditable && !dragReorder.hasReordered() && UiInputConventions.current().isPrimaryButton(e)) {
           editFreetext();
         }
       }

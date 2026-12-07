@@ -19,11 +19,11 @@ public class BreakCatchScrollMouseAdapter extends MouseAdapter {
   static BreakCatchScrollMouseAdapter instance = new BreakCatchScrollMouseAdapter();
 
   public static boolean userWantsToScroll(MouseEvent e) {
-    return UiInputConventions.isMenuShortcutDown(e) && e.getSource() instanceof StepnumberLabel;
+    return UiInputConventions.current().isMenuShortcutDown(e) && e.getSource() instanceof StepnumberLabel;
   }
 
   public static String scrollTooltip() {
-    return i18n(UiInputConventions.platformKey("tooltip.stepnumber.scroll", Messages::hasKey));
+    return i18n(UiInputConventions.current().platformKey("tooltip.stepnumber.scroll", Messages::hasKey));
   }
 
   @Override
@@ -48,7 +48,7 @@ public class BreakCatchScrollMouseAdapter extends MouseAdapter {
 
   @Override
   public void mouseClicked(MouseEvent e) {
-    if (UiInputConventions.isPrimaryButton(e) && userWantsToScroll(e)) {
+    if (UiInputConventions.current().isPrimaryButton(e) && userWantsToScroll(e)) {
       StepnumberLabel stepnumberLabel = source(e);
       AbstractSchrittView step = editor().findStep(stepnumberLabel);
       if (step instanceof BreakSchrittView) {

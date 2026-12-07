@@ -26,16 +26,16 @@ public final class ShefShortcutInstaller {
 
   private static void installOn(Action action) {
     if (action == CompoundUndoManager.UNDO) {
-      action.putValue(Action.ACCELERATOR_KEY, UiInputConventions.menuShortcut(KeyEvent.VK_Z));
+      action.putValue(Action.ACCELERATOR_KEY, UiInputConventions.current().menuShortcut(KeyEvent.VK_Z));
       return;
     }
     if (action == CompoundUndoManager.REDO) {
-      action.putValue(Action.ACCELERATOR_KEY, UiInputConventions.redoKeyStroke());
+      action.putValue(Action.ACCELERATOR_KEY, UiInputConventions.current().redoKeyStroke());
       return;
     }
     Object value = action.getValue(Action.ACCELERATOR_KEY);
     if (value instanceof KeyStroke keyStroke) {
-      KeyStroke adapted = UiInputConventions.adaptForPlatform(keyStroke);
+      KeyStroke adapted = UiInputConventions.current().adaptForPlatform(keyStroke);
       if (adapted != keyStroke) {
         action.putValue(Action.ACCELERATOR_KEY, adapted);
       }

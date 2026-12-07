@@ -162,7 +162,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   private void keyCopyPressed(KeyEvent e) {
-    if (UiInputConventions.isShortcut(e, KeyEvent.VK_C)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_C)) {
       copyToClipboard(e);
     }
   }
@@ -179,7 +179,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   private void keyCutPressed(KeyEvent e) {
-    if (UiInputConventions.isShortcut(e, KeyEvent.VK_X)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_X)) {
       copyToClipboard(e);
       deleteUDBL();
     }

@@ -64,7 +64,7 @@ public class TableEditAreaSelectionTracker implements MouseListener, MouseMotion
   @Override public void mouseDragged(MouseEvent e) {}
 
   @Override public void mouseClicked(MouseEvent e) {
-    if (!UiInputConventions.isPrimaryButton(e)) {
+    if (!UiInputConventions.current().isPrimaryButton(e)) {
       return;
     }
     try(UndoRecording ur = editor().composeUndo()) {
@@ -119,13 +119,13 @@ public class TableEditAreaSelectionTracker implements MouseListener, MouseMotion
     if (e.getID() != KeyEvent.KEY_PRESSED || selectionOperation != Operation.RemoveTable) {
       return false;
     }
-    if (UiInputConventions.isShortcut(e, KeyEvent.VK_C)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_C)) {
       return performAndConsume(e, () -> editor().copyTableToClipboard(editArea));
     }
-    if (UiInputConventions.isShortcut(e, KeyEvent.VK_X)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_X)) {
       return performAndConsume(e, () -> editor().cutTableToClipboard(editArea));
     }
-    if (UiInputConventions.isDeleteKey(e)) {
+    if (UiInputConventions.current().isDeleteKey(e)) {
       return performAndConsume(e, this::removeTableWithUndo);
     }
     return false;

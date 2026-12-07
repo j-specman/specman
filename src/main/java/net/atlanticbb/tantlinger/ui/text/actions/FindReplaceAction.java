@@ -26,7 +26,7 @@ public class FindReplaceAction extends BasicEditAction {
     } else {
       this.putValue("Name", i18n.str("find_"));
       this.putValue("MnemonicKey", Integer.valueOf(i18n.mnem("find_")));
-      this.putValue(Action.ACCELERATOR_KEY, UiInputConventions.menuShortcut(KeyEvent.VK_F));
+      this.putValue(Action.ACCELERATOR_KEY, UiInputConventions.current().menuShortcut(KeyEvent.VK_F));
     }
 
     this.isReplaceTab = isReplace;

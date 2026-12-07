@@ -43,7 +43,7 @@ public class PaletteDragAdapter extends MouseAdapter {
   @Override
   public void mousePressed(MouseEvent e) {
     pressedAt = null;
-    if (!UiInputConventions.isPrimaryButton(e)) {
+    if (!UiInputConventions.current().isPrimaryButton(e)) {
       return;
     }
     pressedAt = e.getLocationOnScreen();

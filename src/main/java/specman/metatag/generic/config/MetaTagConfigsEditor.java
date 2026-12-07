@@ -89,7 +89,7 @@ public class MetaTagConfigsEditor extends JPanel {
     list.addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (UiInputConventions.isPrimaryButton(e) && e.getClickCount() == 2 && list.getSelectedValue() != null) {
+        if (UiInputConventions.current().isPrimaryButton(e) && e.getClickCount() == 2 && list.getSelectedValue() != null) {
           editSelected();
         }
       }

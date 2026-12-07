@@ -151,7 +151,7 @@ public class CompoundUndoManager implements UndoableEditListener {
       this.putValue("LARGE_ICON", IconReader.readSvgIcon(SpecmanIcons.REDO, SpecmanIcons.SIZE_TOOLBAR));
       this.putValue("MnemonicKey", (int) CompoundUndoManager.i18n.mnem("redo"));
       this.setEnabled(false);
-      this.putValue(Action.ACCELERATOR_KEY, UiInputConventions.redoKeyStroke());
+      this.putValue(Action.ACCELERATOR_KEY, UiInputConventions.current().redoKeyStroke());
       this.putValue("ShortDescription", this.getValue("Name"));
     }
 
@@ -185,7 +185,7 @@ public class CompoundUndoManager implements UndoableEditListener {
       this.putValue("LARGE_ICON", IconReader.readSvgIcon(SpecmanIcons.UNDO, SpecmanIcons.SIZE_TOOLBAR));
       this.putValue("MnemonicKey", (int) CompoundUndoManager.i18n.mnem("undo"));
       this.setEnabled(false);
-      this.putValue(Action.ACCELERATOR_KEY, UiInputConventions.menuShortcut(KeyEvent.VK_Z));
+      this.putValue(Action.ACCELERATOR_KEY, UiInputConventions.current().menuShortcut(KeyEvent.VK_Z));
       this.putValue("ShortDescription", this.getValue("Name"));
     }
 

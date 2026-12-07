@@ -69,7 +69,7 @@ public class MetaTagContextMenu implements MouseListener {
   }
 
   private void maybeShowPopup(MouseEvent e) {
-    if (UiInputConventions.isPopupTrigger(e)) {
+    if (UiInputConventions.current().isPopupTrigger(e)) {
       GenericMetaTag tag = (GenericMetaTag) e.getComponent();
       AbstractSchrittView step = editor().findStep(tag);
       // A tag outside of a step, like the one in the preview of the configuration dialog, has no menu,

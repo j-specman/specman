@@ -141,7 +141,7 @@ public class PlantUmlImageEditArea extends AbstractSourceImageEditArea {
 
   @Override
   public void keyPressed(KeyEvent e) {
-    if (UiInputConventions.isRefreshKey(e)) {
+    if (UiInputConventions.current().isRefreshKey(e)) {
       reload();
       e.consume();
     }

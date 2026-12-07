@@ -135,7 +135,7 @@ public class AliasListPanel extends JPanel {
     table.addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (UiInputConventions.isPrimaryButton(e) && e.getClickCount() == 2) {
+        if (UiInputConventions.current().isPrimaryButton(e) && e.getClickCount() == 2) {
           chooseFileOfClickedRow(e.getPoint());
         }
       }
