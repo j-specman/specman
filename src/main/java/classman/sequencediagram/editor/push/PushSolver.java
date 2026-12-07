@@ -5,9 +5,13 @@ import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.render.ActivationArea;
+import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
@@ -138,11 +142,31 @@ public final class PushSolver {
       run.edits.add(model.elements, model.elements.size(), message);
       return run.edits;
     }
-    InsertionPlace place = InsertionSlot.of(model, baseline, run.baseline, y);
+    InsertionPlace place = InsertionSlot.of(model, baseline, run.baseline, y, Set.of(), reachOf(baseline, message, y));
     run.edits.add(place.list, place.index, message);
     run.edits.setY(message, y);
     message.isDraft = true;
     return run.edits;
+  }
+
+  /** @return what the message takes up sideways: from its first to its last end at a lifeline or a dot, so that a
+   * fragment which it is beside is no place for it; null if no end is known */
+  private static Rectangle2D reachOf(SequenceDiagramLayout baseline, MessageModel_V001 message, int y) {
+    List<Double> xs = new ArrayList<>();
+    for (String id : new String[] {message.fromId, message.toId}) {
+      LifelineArea lifeline = id == null ? null : baseline.lifelineAreaWithId(id);
+      if (lifeline != null) {
+        xs.add(lifeline.centerX());
+      }
+    }
+    if (message.openEndX != null) {
+      xs.add((double) message.openEndX);
+    }
+    if (xs.isEmpty()) {
+      return null;
+    }
+    double least = Collections.min(xs);
+    return new Rectangle2D.Double(least, y, Collections.max(xs) - least, 0);
   }
 
   /** Completes a message which was put into the model by {@link #insertDraft}: the {@code change} gives it its text, its
@@ -161,6 +185,25 @@ public final class PushSolver {
       change.run();
       new GapOpening(run, layouter, pending, FollowerEvents.afterMessage(model, message)).open();
       settle(run, List.of(new CoverMessages(), new ContainNewSelfCalls()));
+    }
+    catch (RuntimeException problem) {
+      run.edits.revert();
+      throw problem;
+    }
+    return run.edits;
+  }
+
+  /** Lets the bars reach down to the messages which the layout has moved down on its own, as it does for the rows beside
+   * a fragment which a dragged lifeline makes wider: a bar which a moved message hangs at gets longer, so that the
+   * message doesn't hang in the air. Nothing is written for messages which didn't move.
+   * @param baseline the layout of the diagram before the change which moved the rows
+   * @return what was written, to take it back with {@link SequenceModelEdits#revert()}; if the layout fails, the writes
+   * are taken back and the exception goes on
+   * @throws IllegalArgumentException if the diagram can't be laid out */
+  public SequenceModelEdits coverMovedMessages(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline) {
+    PushRun run = new PushRun(model, baseline);
+    try {
+      settle(run, List.of(new CoverMessages()));
     }
     catch (RuntimeException problem) {
       run.edits.revert();

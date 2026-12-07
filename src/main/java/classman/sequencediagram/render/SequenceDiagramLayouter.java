@@ -188,6 +188,7 @@ public class SequenceDiagramLayouter {
                     2 * END_CROSS_HALF, 2 * END_CROSS_HALF);
                 covered = BoxGeometry.union(covered, crossBounds);
                 fragmentRows.contain(crossBounds);
+                fragmentRows.noteRow(y);
                 lowestY = Math.max(lowestY, y);
                 lastArrowY = y;
                 placedRows.add(x - END_CROSS_HALF, x + END_CROSS_HALF, y);
@@ -238,6 +239,7 @@ public class SequenceDiagramLayouter {
                 continue;
             }
             fragmentRows.contain(layout.bounds);
+            fragmentRows.noteRow(Math.max(layout.arrivalY(), messageBottom));
             lowestY = Math.max(lowestY, Math.max(layout.arrivalY(), messageBottom));
             lastArrowY = layout.arrivalY();
             placedRows.add(layout.bounds.x, layout.bounds.getMaxX(), layout.arrivalY());
@@ -341,7 +343,8 @@ public class SequenceDiagramLayouter {
         double[] span = fragmentRows.leastSpanOf(fragment);
         double belowMessages = placedRows.floorBelow(span[0] - FRAGMENT_TOP_GAP, span[1] + FRAGMENT_TOP_GAP,
             FRAGMENT_TOP_GAP);
-        double belowFragments = fragmentRows.lowestClosedBottom() + MESSAGE_GAP + FRAGMENT_TOP_GAP;
+        double belowFragments = fragmentRows.lowestClosedBottomOverlapping(span[0], span[1]) + MESSAGE_GAP
+            + FRAGMENT_TOP_GAP;
         return Math.max(fragmentFloor, Math.max(belowMessages, belowFragments));
     }
 

@@ -465,11 +465,15 @@ public final class MessageMover {
     throw new IllegalStateException("The move of the message doesn't settle");
   }
 
-  /** @return how far an operand which holds a message of the group has grown, or, unless a fragment is dragged by itself,
-   * a fragment which holds none has been pushed down, by what is written to the model now: the group has to wait that
-   * much higher */
+  /** @return how far an operand which holds a message or a carried fragment of the group has grown, or a fragment which
+   * holds none has been pushed down, by what is written to the model now: the group has to wait that much higher. A
+   * fragment which is dragged by itself waits for nothing: it pushes everything below it, and the operand it stands in,
+   * with the fragment around it, grows as far as that takes, like the box does when its bottom edge is dragged. */
   private double heldAmount(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline, Movement movement,
                             Set<MessageModel_V001> group) {
+    if (movement.isFragmentDrag()) {
+      return 0;
+    }
     SequenceDiagramLayout now = layouter.apply(model);
     double held = 0;
     SourceNesting nesting = new SourceNesting(model);
@@ -484,7 +488,7 @@ public final class MessageMover {
     for (FragmentArea area : now.fragmentAreas) {
       FragmentArea before = baseline.areaOf(area.fragment);
       boolean isPushed = before != null && !movement.isInside(area.fragment) && !holdsAny(area.fragment, group);
-      if (isPushed && !movement.isFragmentDrag()) {
+      if (isPushed) {
         held = Math.max(held, area.box.y - before.box.y);
       }
     }

@@ -61,7 +61,7 @@ class MessageEndDrag implements DiagramGesture {
     this.solver = solver;
     this.newBars = newBars;
     this.ensureId = ensureId;
-    this.barrier = new FragmentBarrier(layout, Math.round(area.arrowY));
+    this.barrier = new FragmentBarrier(layout, Math.round(area.arrowY), isSourceEnd ? area.toX : area.fromX);
     this.mouseX = isSourceEnd ? area.fromX : area.toX;
   }
 

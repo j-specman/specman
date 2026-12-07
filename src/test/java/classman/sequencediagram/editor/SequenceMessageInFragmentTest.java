@@ -160,16 +160,44 @@ class SequenceMessageInFragmentTest {
     assertFalse(editing.hasPendingMessage());
   }
 
-  /** At a lifeline which the fragment doesn't cover, a press at the height of the fragment starts nothing. */
+  /** At a lifeline which the fragment doesn't cover, a press at the height of the fragment draws a message beside the box:
+   * it stays out of the operands, at the height where it was pressed, and the box doesn't move. */
   @Test
-  void noMessageAtALifelineOutsideOfTheFragment() throws Exception {
+  void messageBesideTheBoxStaysOutsideOfIt() throws Exception {
     FragmentArea fragment = layoutOf(TWO_OPERANDS).fragmentAreas.get(0);
     SequenceDiagramEditing editing = editingOn(TWO_OPERANDS);
+    double y = fragment.operands.get(0).box.getMaxY() - 8;
 
-    draw(editing, at(C, fragment.operands.get(0).box.getMaxY() - 8), at(520, 0));
+    draw(editing, at(C, y), at(520, 0));
 
+    assertTrue(editing.hasPendingMessage());
+    editing.completeMessage("beside");
+    assertEquals(List.of("one"), textsOfOperand(editing, 0, 0));
+    assertEquals(List.of("two"), textsOfOperand(editing, 0, 1));
+    SequenceDiagramLayout layout = layoutOf(editing.source());
+    assertEquals(fragment.box.y, layout.fragmentAreas.get(0).box.y, 0.001);
+    assertEquals(fragment.box.height, layout.fragmentAreas.get(0).box.height, 0.001);
+    assertEquals(Math.round(y), layout.messageAreas.stream().filter(area -> "beside".equals(area.message.text))
+      .findFirst().orElseThrow().arrowY, 0.001);
+  }
+
+  /** The line of a message beside the box doesn't go into it: it stops a gap before the side, and a drop at a lifeline
+   * which the box covers makes no message. */
+  @Test
+  void lineBesideTheBoxStopsBeforeIt() throws Exception {
+    FragmentArea fragment = layoutOf(TWO_OPERANDS).fragmentAreas.get(0);
+    SequenceDiagramEditing editing = editingOn(TWO_OPERANDS);
+    double y = fragment.operands.get(0).box.getMaxY() - 8;
+
+    editing.toggleMessageTool(MessageKind_V001.MESSAGE);
+    editing.startDrawing(at(C, y), 4);
+    editing.dragTo(at(B, y));
+
+    assertEquals(fragment.box.getMaxX() + FragmentArea.TOP_GAP, editing.selectionMarks().connectionLine.getX2(), 0.001);
+    editing.endDrag();
     assertFalse(editing.hasPendingMessage());
   }
+
 
   /** The side of the box is a barrier: a line from inside doesn't end at a lifeline outside. */
   @Test

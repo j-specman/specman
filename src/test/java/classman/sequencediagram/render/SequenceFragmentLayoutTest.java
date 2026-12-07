@@ -548,6 +548,26 @@ class SequenceFragmentLayoutTest {
     assertTrue(outer.getMaxX() - inner.getMaxX() >= SequenceDiagramStyle.FRAGMENT_INSET - DELTA);
   }
 
+  /** Fragments which share no lifeline may stand at the same height: the one after in the source stays where its y puts it
+   * beside the box before, and its operands end below their own rows, not below the lower rows of the box beside. */
+  @Test
+  void fragmentsWithoutCommonLifelineStandSideBySide() throws Exception {
+    SequenceDiagramLayout layout = laidOut("fragment (f0000001) y=100 group covers 33333333 {\n"
+        + "  operand (00000001) height=300 {\n  }\n}\n"
+        + "fragment (f0000002) y=120 alt covers 11111111 22222222 {\n"
+        + "  operand (00000002) \"x\" {\n    message (aaaaaaa1) y=150 11111111 -> 22222222 \"one\"\n  }\n"
+        + "  operand (00000003) \"y\" {\n    message (aaaaaaa2) y=260 11111111 -> 22222222 \"two\"\n  }\n}");
+
+    FragmentArea left = layout.fragmentAreas.stream().filter(area -> "f0000002".equals(area.fragment.id)).findFirst()
+        .orElseThrow();
+    FragmentArea right = layout.fragmentAreas.stream().filter(area -> "f0000001".equals(area.fragment.id)).findFirst()
+        .orElseThrow();
+    assertEquals(100, right.box.y, DELTA);
+    assertEquals(120, left.box.y, DELTA);
+    assertTrue(left.operands.get(0).box.getMaxY() < right.box.getMaxY() - 100, "the first operand is not stretched");
+    assertEquals(260, layout.messageAreas.get(1).arrowY, DELTA);
+  }
+
   private static int indexOfRectangle(List<AbstractSceneElement> elements, Rectangle2D.Double area) {
     for (int i = 0; i < elements.size(); i++) {
       if (elements.get(i) instanceof SceneRectangle rectangle && rectangle.x == area.x && rectangle.y == area.y

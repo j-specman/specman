@@ -19,6 +19,9 @@ final class OpenFragment {
     final List<Double> operandBottoms = new ArrayList<>();
     /** What the events inside and the boxes of the fragments inside took, null as long as there is nothing. */
     private Rectangle2D.Double bounds;
+    /** The y of the lowest row in the operand which is open now: where the last message of it arrives, or the bottom of
+     * a fragment in it; negative infinity as long as it has none. */
+    private double lowestRow = Double.NEGATIVE_INFINITY;
 
     OpenFragment(FragmentModel_V001 fragment, int depth, double top, int slot) {
         this.fragment = fragment;
@@ -29,6 +32,21 @@ final class OpenFragment {
 
     void contain(Rectangle2D.Double added) {
         bounds = BoxGeometry.union(bounds, added);
+    }
+
+    /** Notes a row which stands in the operand which is open now. */
+    void noteRow(double y) {
+        lowestRow = Math.max(lowestRow, y);
+    }
+
+    /** @return the y of the lowest row in the operand which is open now, negative infinity if it has none */
+    double lowestRow() {
+        return lowestRow;
+    }
+
+    /** Starts to look at the rows of the next operand. */
+    void startOperand() {
+        lowestRow = Double.NEGATIVE_INFINITY;
     }
 
     /** @return what the box has to enclose besides the lifelines it covers, null if there is nothing */

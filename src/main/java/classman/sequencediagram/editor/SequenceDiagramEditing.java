@@ -695,7 +695,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    else {
      drag = selected != null
-       ? new LifelineDrag(selected, at.getX(), layout, new LifelinePositionFreezer(layout, model.lifelines()))
+       ? new LifelineDrag(model, pushSolver, selected, at.getX(), layout, new LifelinePositionFreezer(layout, model.lifelines()))
        : null;
    }
  }
@@ -744,7 +744,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
        () -> new NewBars(ids, this::takenIds, host.trackedChangeSet()));
    }
    else {
-     drag = new LifelineDrag(selected, 0, layout, new LifelinePositionFreezer(layout, model.lifelines()));
+     drag = new LifelineDrag(model, pushSolver, selected, 0, layout, new LifelinePositionFreezer(layout, model.lifelines()));
    }
    drag.to(new Point2D.Double(dx, dy));
    endDrag();
@@ -1206,7 +1206,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (hit == null || armedMessageKind == null || model.isEnded(hit.lifeline.id)) {
      return;
    }
-   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()), hit.centerX());
    ActivationArea returnTarget = armedMessageKind == MessageKind_V001.RETURN
      ? new ReturnTarget(model, layout).barFor(hit.lifeline.id, barrier.y()) : null;
    boolean isReturnWithoutTarget = armedMessageKind == MessageKind_V001.RETURN && returnTarget == null;
@@ -1227,7 +1227,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    ActivationArea bar = layout.activationAreaAt(at);
    LifelineArea lifeline = bar == null ? null : layout.lifelineAreaWithId(bar.activation.lifelineId);
    if (lifeline == null || model.isEnded(lifeline.lifeline.id)
-       || !canStartMessage(MessageKind_V001.MESSAGE, new FragmentBarrier(layout, Math.round(at.getY())), lifeline)) {
+       || !canStartMessage(MessageKind_V001.MESSAGE, new FragmentBarrier(layout, Math.round(at.getY()), lifeline.centerX()), lifeline)) {
      return null;
    }
    return new SelfMessageDrawing(lifeline, bar, at);
@@ -1240,7 +1240,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (hit == null || model.isEnded(hit.lifeline.id)) {
      return null;
    }
-   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()), hit.centerX());
    return canStartMessage(MessageKind_V001.ASYNC, barrier, hit) ? new LostMessageDrawing(hit, at, tolerance, barrier)
      : null;
  }
@@ -1250,9 +1250,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private FoundMessageDrawing foundMessageDrawingAt(Point2D at, double tolerance) {
    boolean isFree = layout.areaAt(at, tolerance) == null && layout.activationAreaAt(at) == null
      && layout.noteAreaAt(at, tolerance) == null;
-   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()), at.getX());
    boolean mayStart = isPlacedAtPress(MessageKind_V001.ASYNC, barrier.y())
-     && (!barrier.isInsideOfFragment() || barrier.allowsStartAt(at.getX()));
+     && barrier.allowsStartAt(at.getX());
    return isFree && mayStart ? new FoundMessageDrawing(model, at, tolerance, barrier) : null;
  }
 
