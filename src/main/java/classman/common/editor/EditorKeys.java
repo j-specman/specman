@@ -1,6 +1,6 @@
 package classman.common.editor;
 
-import common.PlatformInput;
+import common.UiInputConventions;
 
 import javax.swing.JComponent;
 import javax.swing.JRootPane;
@@ -40,7 +40,7 @@ public class EditorKeys {
   /** Binds undo (Cmd+Z on macOS, Ctrl+Z elsewhere) and redo (Cmd+Shift+Z on macOS, Ctrl+Y and Ctrl+Shift+Z elsewhere). */
   public void bindUndoRedo(AbstractDiagramEditing<?> editing) {
     bindMenuShortcut(KeyEvent.VK_Z, editing::undo);
-    for (KeyStroke redo : PlatformInput.redoKeyStrokes()) {
+    for (KeyStroke redo : UiInputConventions.redoKeyStrokes()) {
       bind(redo, editing::redo);
     }
   }
@@ -53,12 +53,12 @@ public class EditorKeys {
 
   /** Binds the key with the platform shortcut modifier (Cmd on macOS, Ctrl elsewhere). */
   public void bindMenuShortcut(int keyCode, Runnable operation) {
-    bind(keyCode, PlatformInput.menuShortcutMask(), operation);
+    bind(keyCode, UiInputConventions.menuShortcutMask(), operation);
   }
 
   /** Binds the key with the platform shortcut modifier combined with extra modifiers. */
   public void bindMenuShortcut(int keyCode, int extraModifiers, Runnable operation) {
-    bind(keyCode, PlatformInput.menuShortcutMask() | extraModifiers, operation);
+    bind(keyCode, UiInputConventions.menuShortcutMask() | extraModifiers, operation);
   }
 
   /** Runs the operation on the key and shows the diagram as it is afterwards. */

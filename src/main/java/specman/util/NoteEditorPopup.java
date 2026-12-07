@@ -1,6 +1,6 @@
 package specman.util;
 
-import common.PlatformInput;
+import common.UiInputConventions;
 
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
@@ -81,7 +81,7 @@ public class NoteEditorPopup extends JPopupMenu {
     add(contentPanel);
 
     bindKey(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "cancel", this::cancel);
-    bindKey(PlatformInput.menuShortcut(KeyEvent.VK_ENTER), "commit", () -> setVisible(false));
+    bindKey(UiInputConventions.menuShortcut(KeyEvent.VK_ENTER), "commit", () -> setVisible(false));
 
     textArea.addFocusListener(new FocusAdapter() {
       @Override

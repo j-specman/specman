@@ -25,8 +25,8 @@ import java.util.function.Predicate;
  * The operating system property {@code os.name} is read on each call so tests can exercise both
  * platforms by setting the system property.
  */
-public final class PlatformInput {
-  private PlatformInput() {}
+public final class UiInputConventions {
+  private UiInputConventions() {}
 
   private static boolean isMac() {
     return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("mac");

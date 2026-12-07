@@ -1,6 +1,6 @@
 package headless;
 
-import common.PlatformInput;
+import common.UiInputConventions;
 import net.atlanticbb.tantlinger.ui.text.actions.BasicEditAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkPanel;
@@ -432,7 +432,7 @@ public class SpecmanFT extends Specman {
 
   private static void dispatchMouse(Component component, int id, long when, int modifiers, int button) {
     MouseEvent raw = new MouseEvent(component, id, when, modifiers, 1, 1, 1, false, button);
-    boolean popupTrigger = PlatformInput.isPopupTrigger(raw);
+    boolean popupTrigger = UiInputConventions.isPopupTrigger(raw);
     component.dispatchEvent(popupTrigger
       ? new MouseEvent(component, id, when, modifiers, 1, 1, 1, true, button)
       : raw);
@@ -747,7 +747,7 @@ public class SpecmanFT extends Specman {
 
   /** Simulates the user pressing the mouse button on the first visible character of the text while holding the platform link modifier (Cmd on macOS, Ctrl elsewhere). */
   public void ctrlClickOnFirstCharacter(TextEditArea text) {
-    pressMouseOnFirstCharacter(text, PlatformInput.menuShortcutMask());
+    pressMouseOnFirstCharacter(text, UiInputConventions.menuShortcutMask());
   }
 
   /** Simulates the user pressing the mouse button on the first visible character of the text. */

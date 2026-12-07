@@ -4,7 +4,7 @@ import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
 import classman.common.render.SceneGraphicsPainter;
 import classman.common.render.SvgFrame;
-import common.PlatformInput;
+import common.UiInputConventions;
 
 import javax.swing.JPanel;
 import javax.swing.JViewport;
@@ -74,7 +74,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     addMouseListener(pointer);
     addMouseMotionListener(pointer);
     addMouseWheelListener(e -> {
-      if (PlatformInput.isMenuShortcutDown(e)) {
+      if (UiInputConventions.isMenuShortcutDown(e)) {
         zoomBy(e.getWheelRotation() < 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
       }
       else {

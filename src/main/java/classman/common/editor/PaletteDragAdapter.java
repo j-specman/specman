@@ -1,6 +1,6 @@
 package classman.common.editor;
 
-import common.PlatformInput;
+import common.UiInputConventions;
 
 import javax.swing.AbstractButton;
 import javax.swing.Icon;
@@ -43,7 +43,7 @@ public class PaletteDragAdapter extends MouseAdapter {
   @Override
   public void mousePressed(MouseEvent e) {
     pressedAt = null;
-    if (!PlatformInput.isPrimaryButton(e)) {
+    if (!UiInputConventions.isPrimaryButton(e)) {
       return;
     }
     pressedAt = e.getLocationOnScreen();

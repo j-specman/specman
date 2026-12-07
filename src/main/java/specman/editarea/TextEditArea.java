@@ -32,7 +32,7 @@ import specman.undo.UndoableStepnumberLinkAdded;
 import specman.undo.UndoableStepnumberLinkRemoved;
 import specman.undo.manager.UndoRecording;
 import specman.undo.props.UDBL;
-import common.PlatformInput;
+import common.UiInputConventions;
 import specman.view.AbstractSchrittView;
 import specman.view.CatchUeberschrift;
 
@@ -112,7 +112,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-            if (PlatformInput.isMenuShortcutDown(e)) {
+            if (UiInputConventions.isMenuShortcutDown(e)) {
                 if (stepnumberLinkStyleSetAt(getWrappedCaretPosition())) {
                     scrollToStepnumber();
                 }
@@ -159,7 +159,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
 
         EditorI editor = editor();
         Cursor cursorToUse;
-        if (editor.isKeyPressed(PlatformInput.menuShortcutKeyCode()) && isFollowableLink(hoveredElement)) {
+        if (editor.isKeyPressed(UiInputConventions.menuShortcutKeyCode()) && isFollowableLink(hoveredElement)) {
             cursorToUse = BreakCatchScrollMouseAdapter.SCROLL_CURSOR;
         } else {
             cursorToUse = Cursor.getDefaultCursor();

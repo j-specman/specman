@@ -4,7 +4,7 @@ import specman.metatag.MetaTagPanel;
 import specman.metatag.TagMoveDirection;
 import specman.undo.UndoableMetaTagMoved;
 import specman.undo.manager.UndoRecording;
-import common.PlatformInput;
+import common.UiInputConventions;
 import specman.view.AbstractSchrittView;
 
 import javax.swing.SwingUtilities;
@@ -39,7 +39,7 @@ class MetaTagDragReorder extends MouseAdapter {
     reordered = false;
     moves.clear();
     step = null;
-    if (PlatformInput.isPrimaryButton(e) && !tag.isDeleted()) {
+    if (UiInputConventions.isPrimaryButton(e) && !tag.isDeleted()) {
       step = editor().findStep(tag);
     }
   }
