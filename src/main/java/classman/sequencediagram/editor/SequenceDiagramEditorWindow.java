@@ -55,6 +55,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
       message -> textEditor.start(message, false), textEditor::startNote, textEditor::startLifelineName,
+      textEditor::startLifelineType,
       textEditor::startStereotype,
       tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), textEditor::startFragmentText,
       this::showContextMenu,

@@ -281,7 +281,7 @@ public final class MessageMover {
     SequenceModelEdits probe = new SequenceModelEdits();
     try {
       Map<EventModel_V001, Double> wanted = movement.shifted(baseline, group, -distance);
-      probe.append(derived(model, baseline, movement.isLoneMessage(group), wanted, wanted,
+      probe.append(derived(model, baseline, movement.isLoneMessage(group), false, wanted, wanted,
         Barrier.passedEventsOf(tearable)));
       double limit = movement.upwardLimit(model, baseline, layouter, group, tearable);
       return Math.min(distance, Math.floor(limit));
@@ -306,7 +306,7 @@ public final class MessageMover {
     JumpFit fit = new JumpFit(model, group, movement::isInside);
     PushRun run = new PushRun(model, baseline);
     try {
-      if (isPlaced(run, baseline, movement, group, true, -distance, -distance, List.of())) {
+      if (isPlaced(run, baseline, movement, group, true, movement.isFragmentDrag(), -distance, -distance, List.of())) {
         settle(run, RULES_GROUP_UP);
         if (fit.isFitAfter(movement.shiftedAll(baseline, group, -distance), layouter.apply(model))) {
           return run.edits;
@@ -387,30 +387,60 @@ public final class MessageMover {
    * border which would split messages which stood in one list */
   private boolean isPlaced(PushRun run, SequenceDiagramLayout baseline, Movement movement, Set<MessageModel_V001> group,
                            boolean mayReorder, double applied, double structureShift, List<Barrier> torn) {
+    return isPlaced(run, baseline, movement, group, mayReorder, false, applied, structureShift, torn);
+  }
+
+  /** @param mayLeaveOperands true for a fragment which is dragged by itself and has jumped: it goes into the operand which
+   * holds the y of its top, also another one or none, when the fragments there cover its lifelines */
+  private boolean isPlaced(PushRun run, SequenceDiagramLayout baseline, Movement movement, Set<MessageModel_V001> group,
+                           boolean mayReorder, boolean mayLeaveOperands, double applied, double structureShift,
+                           List<Barrier> torn) {
     EndRelease.apply(run, baseline, Barrier.releasedEndsOf(torn));
     SourceNesting before = new SourceNesting(run.model);
     Set<MessageModel_V001> carried = movement.carried(group);
     Map<MessageModel_V001, List<?>> listsBefore = new IdentityHashMap<>();
     carried.forEach(message -> listsBefore.put(message, before.listOf(message)));
     try {
-      run.edits.append(derived(run.model, baseline, mayReorder, movement.shifted(baseline, group, applied),
+      run.edits.append(derived(run.model, baseline, mayReorder, mayLeaveOperands, movement.shifted(baseline, group, applied),
         movement.shifted(baseline, group, structureShift), Barrier.passedEventsOf(torn)));
     }
     catch (IllegalArgumentException headerRow) {
       return false;
     }
-    return isCovered(run.model, carried) && isTogether(run.model, listsBefore);
+    return isCovered(run.model, carried) && (!mayLeaveOperands || areFragmentsCovered(run.model, movement.fragments()))
+      && isTogether(run.model, listsBefore);
   }
 
   /** @param mayReorder false if the messages are moved as a group, which keeps the order on the lifelines
+   * @param mayLeaveOperands true if a moved fragment may change its operand
    * @param written the y each message gets
    * @param byStructure the y which tells where each message belongs in the structure
    * @throws IllegalArgumentException if a structure y is in the header row of an operand */
   private static SequenceModelEdits derived(SequenceDiagramModel_V001 model, SequenceDiagramLayout baseline,
-                                            boolean mayReorder, Map<EventModel_V001, Double> written,
+                                            boolean mayReorder, boolean mayLeaveOperands,
+                                            Map<EventModel_V001, Double> written,
                                             Map<EventModel_V001, Double> byStructure, Set<EventModel_V001> passed) {
     StructureDerivation derivation = new StructureDerivation(model, new SessionGeometry(model, baseline));
+    if (mayLeaveOperands) {
+      derivation.changingOperandsOfFragments();
+    }
     return (mayReorder ? derivation : derivation.keepingOrderOnLifelines()).derive(written, byStructure, passed);
+  }
+
+  /** @return false if a fragment around a moved fragment covers lifelines of the diagram but not all those of the moved
+   * one: its box would have to grow to the lifeline, which the user doesn't want */
+  private static boolean areFragmentsCovered(SequenceDiagramModel_V001 model, Set<FragmentModel_V001> moved) {
+    SourceNesting nesting = new SourceNesting(model);
+    for (FragmentModel_V001 fragment : moved) {
+      Set<String> needed = FragmentCoverage_V001.of(model, fragment);
+      for (FragmentModel_V001 around : nesting.fragmentsAround(nesting.listOf(fragment))) {
+        Set<String> covered = FragmentCoverage_V001.of(model, around);
+        if (!covered.isEmpty() && !covered.containsAll(needed)) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /** @return false if a fragment around a message covers lifelines of the diagram but not both ends of the message: its

@@ -11,7 +11,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import java.util.function.UnaryOperator;
 
-/** The menu of a lifeline: the submenu for its stereotype, adding a tagged value, which is typed into its place in the
+/** The menu of a lifeline: the submenu for its stereotype, typing its type, adding a tagged value, which is typed into its place in the
  * head right away, ending the lifeline with a destroy, which the entry switches, and its style. An entry which doesn't
  * fit the lifeline right now is there but can't be chosen, and its tooltip says why. */
 class LifelineContextMenu extends JPopupMenu {
@@ -22,6 +22,8 @@ class LifelineContextMenu extends JPopupMenu {
   LifelineContextMenu(SequenceDiagramEditing editing, LifelineModel_V001 lifeline, SequenceTextEditor textEditor,
                       EditorTexts texts, UnaryOperator<ElementStyleModel_V001> stylePicker, Runnable showDiagram) {
     add(StereotypeMenu.of(editing, lifeline, textEditor, texts, showDiagram));
+    add(entry(texts.get("menu.lifeline.type"), editing.canChangeTypeOf(lifeline),
+      () -> textEditor.startLifelineType(lifeline)));
     add(entry(texts.get("menu.class.add.taggedvalue"), editing.canAddTaggedValueTo(lifeline),
       () -> textEditor.startNewTaggedValue(lifeline)));
     add(endEntry(editing, lifeline, texts, showDiagram));

@@ -47,6 +47,11 @@ public final class SequenceTextSlots_V001 {
             () -> lifeline.nameChange, mark -> lifeline.nameChange = mark);
     }
 
+    static TextSlot_V001 typeOf(LifelineModel_V001 lifeline) {
+        return optional(() -> lifeline.type, text -> lifeline.type = text,
+            () -> lifeline.typeChange, mark -> lifeline.typeChange = mark);
+    }
+
     static List<TextSlot_V001> of(SequenceDiagramModel_V001 model) {
         List<TextSlot_V001> slots = new ArrayList<>();
         slots.add(mandatory(() -> model.name, text -> model.name = text,
@@ -58,8 +63,7 @@ public final class SequenceTextSlots_V001 {
                 slots.add(TaggedValueSlots_V001.keyOf(tag));
                 slots.add(TaggedValueSlots_V001.valueOf(tag));
             }
-            slots.add(optional(() -> lifeline.type, text -> lifeline.type = text,
-                () -> lifeline.typeChange, mark -> lifeline.typeChange = mark));
+            slots.add(typeOf(lifeline));
         }
         for (MessageModel_V001 message : model.messages()) {
             slots.add(optional(() -> message.text, text -> message.text = text,

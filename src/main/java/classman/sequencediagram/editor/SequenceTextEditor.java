@@ -9,6 +9,7 @@ import classman.common.model.v001.TaggedValueModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.NoteArea;
 
@@ -28,6 +29,7 @@ class SequenceTextEditor {
   private static final int MIN_TAGGED_VALUE_FIELD_WIDTH = 120;
   private static final int MIN_NOTE_FIELD_WIDTH = 120;
   private static final int MIN_NAME_FIELD_WIDTH = 80;
+  private static final int MIN_TYPE_FIELD_WIDTH = 80;
   private static final int MIN_FRAGMENT_FIELD_WIDTH = 80;
 
   private final DiagramCanvas canvas;
@@ -117,6 +119,19 @@ void startFragmentText(FragmentTextTarget target) {
       return;
     }
     open(nameSpec(lifeline), text -> true, text -> editing.setLifelineName(lifeline, text), () -> { });
+  }
+
+  /** Starts to type the type of the lifeline into its head, behind the colon: into a blank row if it shows none, else
+   * the type is edited where it stands. The empty text removes the type. Nothing happens while another text is being
+   * edited. */
+  void startLifelineType(LifelineModel_V001 lifeline) {
+    if (field != null) {
+      return;
+    }
+    Rectangle2D area = editing.typeTextArea(lifeline);
+    showDiagram.run();
+    open(spec(editing.typeTextOf(lifeline), area, MIN_TYPE_FIELD_WIDTH, true, LifelineArea.TYPE_PREFIX, ""),
+      editing::acceptsTypeText, text -> editing.setTypeText(lifeline, text), editing::discardPendingType);
   }
 
   private InlineTextSpec nameSpec(LifelineModel_V001 lifeline) {

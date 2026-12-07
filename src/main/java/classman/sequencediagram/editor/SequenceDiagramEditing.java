@@ -13,7 +13,7 @@ import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementGroup;
 import classman.common.editor.FormatPainter;
 import classman.common.editor.ElementIds;
-import classman.common.editor.PendingStereotype;
+import classman.common.editor.PendingBlankText;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.RubberBand;
 import classman.common.editor.TaggedValueEditing;
@@ -123,8 +123,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
  private final OperandGuardChanger_V001 guardChanger = new OperandGuardChanger_V001();
  private final EditorTexts texts;
- private PendingStereotype pendingStereotype = new PendingStereotype();
+ private PendingBlankText pendingStereotype = new PendingBlankText("");
  private TaggedValueEditing taggedValueEditing = new TaggedValueEditing();
+ private LifelineTypeEditing typeEditing = new LifelineTypeEditing();
  private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
  private final AttachLineRouting attachLineRouting = new AttachLineRouting();
  private MessageModel_V001 pendingMessage;
@@ -170,8 +171,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pendingNote = null;
    pendingLifeline = null;
    pendingLifelineFreezer = null;
-   pendingStereotype = new PendingStereotype();
+   pendingStereotype = new PendingBlankText("");
    taggedValueEditing = new TaggedValueEditing();
+   typeEditing = new LifelineTypeEditing();
    lifelinesGivenId.clear();
  }
 
@@ -2234,6 +2236,78 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    }
  }
 
+ // ---- the type of a lifeline ----
+
+ /** @return whether the lifeline can get a type, or have its type changed or removed: no change set has removed the
+  * lifeline */
+ public Can canChangeTypeOf(LifelineModel_V001 lifeline) {
+   return canChangeStereotypeOf(lifeline);
+ }
+
+ /** @return the text of the type which the user edits, empty if the lifeline shows none */
+ public String typeTextOf(LifelineModel_V001 lifeline) {
+   return typeEditing.textOf(lifeline);
+ }
+
+ /** Gives the place to type the type into. A lifeline which shows no type gets a blank row, which is part of the
+  * picture, but not of the diagram, until it is given a text with {@link #setTypeText}, or dropped with
+  * {@link #discardPendingType()}.
+  * @return the area of the text behind the colon
+  * @throws IllegalArgumentException if the lifeline can't get a type */
+ public Rectangle2D typeTextArea(LifelineModel_V001 lifeline) {
+   if (!canChangeTypeOf(lifeline).can()) {
+     throw new IllegalArgumentException("The lifeline can't get a type: " + lifeline.name);
+   }
+   if (typeEditing.putBlankRowIfMissing(lifeline)) {
+     layout = host.renderer().laidOut(model);
+   }
+   return layout.areaOf(lifeline).typeText;
+ }
+
+ /** @return the lifeline whose row of the type the point is at, across the width of its head: the user can change the
+  * type there. Null if there is none, the lifeline shows no type, or a change set has removed it. */
+ public LifelineModel_V001 editableTypeAt(Point2D point) {
+   for (LifelineArea area : layout.lifelineAreas) {
+     if (area.typeText == null || area.lifeline.isRemoved()) {
+       continue;
+     }
+     Rectangle2D row = new Rectangle2D.Double(area.head.x, area.typeText.y, area.head.width, area.typeText.height);
+     if (row.contains(point)) {
+       return area.lifeline;
+     }
+   }
+   return null;
+ }
+
+ /** @return false if the text can't be a type: it is one line. The empty text is fine, it removes the type. */
+ public boolean acceptsTypeText(String newText) {
+   return !newText.contains("\n");
+ }
+
+ /** Gives the lifeline the type, as one operation. The empty text removes it. While changes are tracked the type gets
+  * the mark of the change set with the former type, unless the lifeline is added, and a removed type stays as the empty
+  * text with its mark. The type it has already is no operation, and a blank row which stays empty goes away.
+  * @throws IllegalArgumentException if the lifeline can't get a type, or {@link #acceptsTypeText} says no */
+ public void setTypeText(LifelineModel_V001 lifeline, String newText) {
+   if (!canChangeTypeOf(lifeline).can() || !acceptsTypeText(newText)) {
+     throw new IllegalArgumentException("The lifeline can't get the type: " + newText);
+   }
+   if (typeEditing.set(lifeline, newText, host.trackedChangeSet())) {
+     publish();
+   }
+   else {
+     layout = host.renderer().laidOut(model);
+   }
+ }
+
+ /** Takes away the blank row for a type, if it is still there. Nothing is reported to the host, so the history has no
+  * entry. */
+ public void discardPendingType() {
+   if (typeEditing.discardPending()) {
+     layout = host.renderer().laidOut(model);
+   }
+ }
+
  // ---- the tagged values of a lifeline ----
 
  /** @return whether the lifeline can get another tagged value, or have one changed or deleted: no change set has
@@ -2346,6 +2420,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
  private void publish() {
    taggedValueEditing.discardPending();
    pendingStereotype.discard();
+   typeEditing.discardPending();
    layout = host.renderer().laidOut(model);
    ActivationAssignments.complete(layout, this::ensureId);
    report(serializer.serialize(model));

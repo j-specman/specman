@@ -10,7 +10,7 @@ import classman.common.editor.Can;
 import classman.common.editor.HandleSelection;
 import classman.common.editor.ResizeEdge;
 import classman.common.editor.ResizeEdges;
-import classman.common.editor.PendingStereotype;
+import classman.common.editor.PendingBlankText;
 import classman.common.editor.WaypointEndRepair;
 import classman.common.editor.TaggedValueEditing;
 import classman.common.editor.ResizeSide;
@@ -98,7 +98,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private ClassDiagramModel_V001 model;
   private final Map<Compartment_V001, MemberEditing<?, ?>> memberEditings = new EnumMap<>(Compartment_V001.class);
   private TaggedValueEditing taggedValueEditing;
-  private PendingStereotype pendingStereotype;
+  private PendingBlankText pendingStereotype;
   private AbstractBoxModel_V001 pendingBox;
   private ClassDiagramScene scene;
   private AbstractDiagramElementModel_V001 selected;
@@ -128,7 +128,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     memberEditings.put(Compartment_V001.ATTRIBUTES, new AttributeEditing(model));
     memberEditings.put(Compartment_V001.METHODS, new MethodEditing(model));
     taggedValueEditing = new TaggedValueEditing();
-    pendingStereotype = new PendingStereotype();
+    pendingStereotype = new PendingBlankText("");
     pendingBox = null;
     scene = host.renderer().layout(model);
     select(null);

@@ -2,6 +2,7 @@ package classman.sequencediagram.editor;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
+import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -65,6 +66,25 @@ class SequenceFragmentGeometryDragTest {
     + "  fragment (fffffff2) y=500 alt covers 11111111 22222222 {\n"
     + "    operand (00000002) height=120 \"x\" {\n      message (aaaaaaa3) y=550 11111111 -> 22222222 \"in\"\n    }\n  }\n}";
 
+  /** A nested fragment in a fragment which has room above it. */
+  private static final String LEAVING = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n  lifeline C (33333333) at(500)\n"
+    + "  message (aaaaaaa1) y=50 11111111 -> 22222222 \"first\"\n"
+    + "  fragment (fffffff1) y=300 alt covers 22222222 33333333 {\n"
+    + "    operand (00000001) height=300 \"x\" {\n"
+    + "      fragment (fffffff2) y=360 opt covers 22222222 33333333 {\n"
+    + "        operand (00000002) {\n          message (aaaaaaa3) y=400 22222222 -> 33333333 \"inner\"\n        }\n"
+    + "      }\n    }\n  }\n}";
+  /** The first operand has free room below its message, the nested fragment stands in the second one. */
+  private static final String TWO_OPERANDS_WITH_NESTED = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n  lifeline C (33333333) at(500)\n"
+    + "  message (aaaaaaa1) y=50 11111111 -> 22222222 \"first\"\n"
+    + "  fragment (fffffff1) y=100 alt covers 22222222 33333333 {\n"
+    + "    operand (00000001) height=300 \"x\" {\n      message (aaaaaaa2) y=160 22222222 -> 33333333 \"above\"\n    }\n"
+    + "    operand (00000003) \"y\" {\n"
+    + "      fragment (fffffff2) opt covers 22222222 33333333 {\n"
+    + "        operand (00000002) {\n          message (aaaaaaa3) 22222222 -> 33333333 \"inner\"\n        }\n"
+    + "      }\n      message (aaaaaaa4) 22222222 -> 33333333 \"tail\"\n    }\n  }\n}";
   /** The nested fragment with a message behind it in the same operand. */
   private static final String FOLLOWED = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n  lifeline C (33333333) at(500)\n"
@@ -280,6 +300,89 @@ class SequenceFragmentGeometryDragTest {
     assertEquals(start.get("fffffff1"), now.get("fffffff1"), "the fragment beside stays");
     assertEquals(start.get("aaaaaaa2"), now.get("aaaaaaa2"), "the message stays");
     assertEquals(start.get("aaaaaaa1"), now.get("aaaaaaa1"), "the message above stays");
+  }
+
+  /** Drags the fragment by its pentagon so that its top is at the y, in steps, and lets go.
+   * @return the model parsed from the source afterwards */
+  private SequenceDiagramModel_V001 dragTopTo(String source, String fragmentId, double topY)
+    throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = dragWithoutLettingGo(source, fragmentId, topY);
+    editing.endDrag();
+    return new SequenceDiagramParser_V001().parse(editing.source());
+  }
+
+  /** Drags like {@link #dragTopTo} but keeps the mouse down.
+   * @return the editing, whose model is what the canvas shows now */
+  private SequenceDiagramEditing dragWithoutLettingGo(String source, String fragmentId, double topY)
+    throws SequenceDiagramParseException {
+    SequenceDiagramEditing editing = editingOf(source);
+    FragmentArea area = editing.layout().fragmentAreas.stream().filter(a -> fragmentId.equals(a.fragment.id))
+      .findFirst().orElseThrow();
+    double distance = area.box.y - topY;
+    Point2D pressed = pentagonOf(editing, fragmentId);
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+    for (int step = STEP; step < distance + STEP; step += STEP) {
+      dragBy(editing, pressed, -Math.min(step, distance));
+    }
+    return editing;
+  }
+
+  private static FragmentModel_V001 fragmentOf(SequenceDiagramModel_V001 model, String id) {
+    return model.fragments().stream().filter(fragment -> id.equals(fragment.id)).findFirst().orElseThrow();
+  }
+
+  /** A nested fragment which is pulled up out of the box of the fragment around it, to a place with room above that box,
+   * leaves it: it stands at the top level then, before that fragment, and nothing else moves. */
+  @Test
+  void nestedFragmentLeavesTheFragmentAroundItUpwards() throws SequenceDiagramParseException {
+    SequenceDiagramModel_V001 after = dragTopTo(LEAVING, "fffffff2", 150);
+
+    assertTrue(after.elements.contains(fragmentOf(after, "fffffff2")), "the fragment is at the top level");
+    assertTrue(after.elements.indexOf(fragmentOf(after, "fffffff2")) < after.elements.indexOf(fragmentOf(after, "fffffff1")),
+      "it is before the fragment which it left");
+    assertEquals(150, fragmentOf(after, "fffffff2").y, STEP);
+    assertEquals(300, fragmentOf(after, "fffffff1").y, 1, "the fragment which it left stays");
+    assertEquals(1, fragmentOf(after, "fffffff2").operands.get(0).events.size(), "its content went with it");
+  }
+
+  /** A nested fragment which is pulled up into the free room of the operand above its own takes that operand. */
+  @Test
+  void nestedFragmentChangesToTheOperandAbove() throws SequenceDiagramParseException {
+    SequenceDiagramModel_V001 after = dragTopTo(TWO_OPERANDS_WITH_NESTED, "fffffff2", 260);
+
+    FragmentModel_V001 outer = fragmentOf(after, "fffffff1");
+    assertTrue(outer.operands.get(0).events.contains(fragmentOf(after, "fffffff2")), "it is in the first operand now");
+    assertTrue(!outer.operands.get(1).events.contains(fragmentOf(after, "fffffff2")), "the second operand has lost it");
+    assertEquals(260, fragmentOf(after, "fffffff2").y, STEP);
+  }
+
+  /** Where the operand above has no free room for the box, the fragment stays in its operand: the operand would have to
+   * grow, and push the message below the fragment around it. */
+  @Test
+  void nestedFragmentStaysWhereTheOperandAboveHasNoRoom() throws SequenceDiagramParseException {
+    String tight = TWO_OPERANDS_WITH_NESTED.replace("operand (00000001) height=300 ", "operand (00000001) ");
+    tight = tight.substring(0, tight.length() - 1) + "  message (aaaaaaa5) 11111111 -> 22222222 \"after\"\n}";
+
+    SequenceDiagramModel_V001 after = dragTopTo(tight, "fffffff2", 120);
+
+    FragmentModel_V001 outer = fragmentOf(after, "fffffff1");
+    assertTrue(outer.operands.get(1).events.contains(fragmentOf(after, "fffffff2")), "it stays in its operand");
+  }
+
+  /** A fragment does not enter a fragment which doesn't cover all its lifelines: the box around it would have to grow. */
+  @Test
+  void nestedFragmentDoesNotEnterAFragmentWhichCoversTooLittle() throws SequenceDiagramParseException {
+    String narrow = LEAVING.replace("y=360", "y=660").replace("(aaaaaaa3) y=400", "(aaaaaaa3) y=700")
+      .replace("  fragment (fffffff1) y=300",
+      "  fragment (fffffff0) y=100 alt covers 22222222 {\n    operand (00000009) height=150 {\n    }\n  }\n"
+        + "  fragment (fffffff1) y=600");
+
+    SequenceDiagramEditing editing = dragWithoutLettingGo(narrow, "fffffff2", 130);
+
+    FragmentModel_V001 narrowFragment = fragmentOf(editing.model(), "fffffff0");
+    assertTrue(narrowFragment.operands.get(0).events.isEmpty(), "the narrow fragment stays empty while the mouse is down");
+    editing.cancelDrag();
   }
 
   private static double fragmentBottom(SequenceDiagramEditing editing, String fragmentId) {

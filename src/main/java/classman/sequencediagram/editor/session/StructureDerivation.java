@@ -28,9 +28,9 @@ import java.util.Set;
  * A moved row gets its wanted y written. An operand which has lost a row keeps its height as a least height, so that the
  * gesture changes nothing else. The model must be settled before the gesture, see {@link SessionGeometry}.
  *
- * <p>A moved fragment is put by its top, keeps its list and its operand (it neither enters nor leaves another fragment),
- * and its content, which must not be among the moved rows, rides along with the same distance, so the structure inside
- * of it does not change.
+ * <p>A moved fragment is put by its top, keeps its list and its operand (it neither enters nor leaves another fragment,
+ * unless {@link #changingOperandsOfFragments()} is asked for), and its content, which must not be among the moved rows,
+ * rides along with the same distance, so the structure inside of it does not change.
  *
  * <p>A row beside a fragment (it doesn't reach under the box) changes its side of the fragment only when it has passed the
  * whole box: a row which stood before the fragment in the source stays before it until its y is below the box, a row
@@ -46,6 +46,7 @@ public final class StructureDerivation {
   private Map<EventModel_V001, Double> structureY;
   private Set<EventModel_V001> passed = Set.of();
   private boolean isKeepingOrderOnLifelines;
+  private boolean isChangingOperandsOfFragments;
 
   /** @param geometry the picture of the model as it was before the gesture */
   public StructureDerivation(SequenceDiagramModel_V001 model, SessionGeometry geometry) {
@@ -53,6 +54,14 @@ public final class StructureDerivation {
     this.geometry = geometry;
     this.nesting = new SourceNesting(model);
     geometry.rows().forEach(row -> sourceOrder.add(row.event));
+  }
+
+  /** A moved fragment is then put like a message: into the operand which holds the y of its top, as deep as the fragments
+   * nest, so it can change its operand and leave the fragment it is in. The caller sees to it that the box fits there.
+   * @return this */
+  public StructureDerivation changingOperandsOfFragments() {
+    isChangingOperandsOfFragments = true;
+    return this;
   }
 
   /** A moved row then never passes a row which touches one of its lifelines, whatever its y: the order on a lifeline is
@@ -105,8 +114,13 @@ public final class StructureDerivation {
       for (int i = 0; i < moved.size(); i++) {
         EventModel_V001 event = moved.get(i);
         if (event instanceof FragmentModel_V001 fragment) {
-          List<?> home = (List<?>) listsBefore.get(i);
-          edits.add(writable(home), placeInList(fragment, home), event);
+          if (isChangingOperandsOfFragments) {
+            insertFragment(fragment, edits);
+          }
+          else {
+            List<?> home = (List<?>) listsBefore.get(i);
+            edits.add(writable(home), placeInList(fragment, home), event);
+          }
           shiftContent(fragment, edits);
         }
         else {
@@ -231,6 +245,14 @@ public final class StructureDerivation {
     insertInto(model.elements, event, structureY.get(event), frame, edits);
   }
 
+  /** Puts the moved fragment into the operand which holds the y of its top, with its box at the place it is moved to as
+   * the frame which the fragments beside it are told apart by. */
+  private void insertFragment(FragmentModel_V001 fragment, SequenceModelEdits edits) {
+    Rectangle2D.Double box = geometry.areaOf(fragment).box;
+    Rectangle2D frame = new Rectangle2D.Double(box.x, box.y + structureShift.get(fragment), box.width, box.height);
+    insertInto(model.elements, fragment, structureY.get(fragment), frame, edits);
+  }
+
   /** Puts the event into the list, or into the operand of a fragment of it which holds the y, as deep as they nest. */
   private void insertInto(List<?> level, EventModel_V001 event, double y, Rectangle2D frame, SequenceModelEdits edits) {
     int firstOfTime = level.size();
@@ -279,6 +301,9 @@ public final class StructureDerivation {
    * a clearance below the box for its text, and then its arrow. A row whose y is between the bottom of the box and this
    * stays in the last operand, so it leaves the fragment only when it fits at the y of the mouse with its text. */
   private double reachBelow(FragmentArea area, EventModel_V001 event) {
+    if (event instanceof FragmentModel_V001) {
+      return area.box.getMaxY();
+    }
     SessionRow row = geometry.rowOf(event);
     return area.box.getMaxY() + MessageArea.ROW_CLEARANCE + row.y - row.frame.getMinY();
   }
