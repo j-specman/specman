@@ -1,10 +1,10 @@
 grammar SequenceDiagram_V001;
 // ============================================================
-// Classman sequence diagram text format, version 001 (spike) — maps 1:1 to SequenceDiagramModel_V001
+// Classman sequence diagram text format, version 001 (draft) — maps 1:1 to SequenceDiagramModel_V001
 //
 // First line of a file: JSON envelope comment, skipped like any comment, read separately:
 //   // {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
-// The first word of a source, sequencediagram, tells which grammar reads it, see DiagramForm_V001. The envelope is
+// The first word of a source, sequencediagram, tells which grammar reads it. The envelope is
 // information about the version only.
 //
 // The diagram may have a name and an ID, both optional and in this order:  sequencediagram "Name" (0a1b2c3d) { ... }
@@ -156,8 +156,8 @@ grammar SequenceDiagram_V001;
 //     empty string with the mark.
 //   * Strings are in double quotes. Escapes as in ClassDiagram_V001.g4.
 //
-// The rules for names, strings, IDs and change marks are the same as in ClassDiagram_V001.g4 on purpose, for the
-// time of the spike: comparing the two grammars shows what the common core is.
+// The rules for names, strings, IDs and change marks are the same as in ClassDiagram_V001.g4 on purpose: each
+// grammar is complete on its own, so the shared core is repeated here and not imported.
 // ============================================================
 
 // ============================================================

@@ -6,7 +6,7 @@
 
     <groupId>de.specman</groupId>
     <artifactId>specman</artifactId>
-    <version>1.5.0</version>
+    <version>1.6.0</version>
     <packaging>jar</packaging>
 
     <repositories>
@@ -554,6 +554,7 @@
                                         <copy todir="${specman.inno.extraDir}" flatten="true">
                                             <fileset file="${project.basedir}/src/main/antlr4/specman/model/v002/SpecmanModel_V002.g4"/>
                                             <fileset file="${project.basedir}/src/main/antlr4/classman/classdiagram/model/v001/ClassDiagram_V001.g4"/>
+                                            <fileset file="${project.basedir}/src/main/antlr4/classman/sequencediagram/model/v001/SequenceDiagram_V001.g4"/>
                                             <fileset dir="${project.basedir}" includes="specman-reference-v${specman.release.version}-*.nsd"/>
                                             <fileset file="${project.build.directory}/specman-manual.pdf"/>
                                         </copy>
@@ -679,6 +680,7 @@
                                             <fileset file="${project.build.directory}/${project.artifactId}-${project.version}-jar-with-dependencies.jar"/>
                                             <fileset file="${project.basedir}/src/main/antlr4/specman/model/v002/SpecmanModel_V002.g4"/>
                                             <fileset file="${project.basedir}/src/main/antlr4/classman/classdiagram/model/v001/ClassDiagram_V001.g4"/>
+                                            <fileset file="${project.basedir}/src/main/antlr4/classman/sequencediagram/model/v001/SequenceDiagram_V001.g4"/>
                                             <fileset dir="${project.basedir}" includes="specman-reference-v${specman.release.version}-*.nsd"/>
                                             <fileset file="${project.basedir}/src/main/resources/images/specman.png"/>
                                             <fileset file="${project.build.directory}/specman-manual.pdf"/>
