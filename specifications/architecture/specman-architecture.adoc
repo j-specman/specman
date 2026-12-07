@@ -6,11 +6,11 @@
 This document is a loose collection of information about the architecture of Specman. It is not intended as a complete specification. Instead, it grows incrementally from experience and observation, wherever further development has repeatedly raised a need for explanation or decisions.
 
 ## Manifest
-We, the authors of Specman, work on this tool with the following general principles in mind, based on decades of experience in software development:
+We, the authors of Specman, work on this tool with the following general principles in mind, based on decades of experience in software engineering:
 
 - Precise specifications are crucial for high-quality software development and should be written before implementation.
 
-- Specification work is a collaborative and iterative process, and specifications must be understandable to all stakeholders.
+- Specification work is a collaborative and iterative process. Specifications are therefore not one-shot documents but the starting point for the permanent extension and adaption of a system and must be understandable to all stakeholders.
 
 - Every stakeholder should use powerful tools to work efficiently. Software specifications must therefore also be easy for machines to read and write.
 
