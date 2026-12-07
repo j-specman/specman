@@ -5,6 +5,39 @@
 ## Introduction
 This document is a loose collection of information about the architecture of Specman. It is not intended as a complete specification. Instead, it grows incrementally from experience and observation, wherever further development has repeatedly raised a need for explanation or decisions.
 
+## Manifest
+We, the authors of Specman, work on this tool with the following general principles in mind, based on decades of experience in software development:
+
+- Precise specifications are crucial for high-quality software development and should be written before implementation.
+
+- Specification work is a collaborative and iterative process, and specifications must be understandable to all stakeholders.
+
+- Every stakeholder should use powerful tools to work efficiently. Software specifications must therefore also be easy for machines to read and write.
+
+As of 2026, the most noteworthy tool assistance comes from AI agents, which is why Specman's design principles address them explicitly.
+
+### Derived concepts
+The principles above lead to a few concepts which shape Specman as a whole.
+
+- *Change mode with strong colors.* Collaborative work means that several people, and increasingly AI agents, change the same specification. Whoever reviews such changes must be able to rely on not missing any of them. Specman therefore marks changes with strong colors and ensures that they are never completely hidden. Simply scrolling through a document once is enough to be sure that you have come across all existing changes.
+
+- *Grammar-based pseudocode file format.* A specification is stored in a text format with a pseudocode-like syntax which follows a formal grammar. This makes the files easily accessible for machines. An AI agent can edit a specification directly in the file, while the grammar allows Specman to check the result and report precisely what is wrong.
+
+- *Self-contained files.* A Specman file by default contains everything which belongs to the specification, including embedded images and diagram sources. It does not necessarily depend on further files next to it. This makes it simple to share a specification by sending a single file, and to keep it under version control.
+
+### Rejected alternatives
+Specman was developed on the basis of long experience with the following alternatives for software specification. They were rejected for various reasons, which are worth keeping in mind when considering the design of Specman:
+
+- *Word and other word processors.* They cope well with large amounts of detail and have a good change mode. However, the control structures of process descriptions are hard to express, and direct collaboration of AI agents on the file format is complicated.
+
+- *Established UML tools.* They are good at presenting control structures, e.g. in activity diagrams. In contrast to word processors, however, they hardly cope with the necessary level of detail, and they have no change tracking. Their file formats, too, are not well suited for direct collaboration with AI agents. XMI, an at least partly standardized exchange format, is very complex and hard to process.
+
+- *Markdown / AsciiDoc.* They are well suited for direct collaboration with AI agents, but unsuitable for presenting process structures in a user-friendly way. Maintaining deeply nested structures by hand is tedious. Changes can only be derived from plain text diffs, which in our experience is too weak for strongly structured documents. As of 2026, these formats are hyped in the context of spec-driven development. We consider this questionable.
+
+- *Confluence / wikis.* They have the advantage that specifications are immediately accessible for humans without installing a tool. However, creating and presenting process structures is cumbersome, and detecting changes is complicated. Collaboration with AI agents is tricky due to the need for remote access and authentication.
+
+- *Nassi.* An alternative editor for Actograms with conceptual similarities to Specman. Diagrams are created in the tool's source code, which is only practical for technical staff, so collaboration is limited. Nevertheless, it is a noteworthy alternative for certain environments.
+
 ## Technology
 * Java 21, built with Maven.
 * Swing UI with FlatLaf look and feel and JGoodies FormLayout for the diagram layout.
