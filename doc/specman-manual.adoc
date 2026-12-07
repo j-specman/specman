@@ -556,7 +556,7 @@ The context menu of the diagram has two more items: _Import..._ replaces the sou
 Class diagrams are the "first class citizens" among the diagrams which matter for understanding a specification. Besides PlantUML, a comfortable integrated editor is available especially for this kind of diagram. By default, the source of a diagram is embedded in the specification, but it can also be moved out into a separate file. The editor is a preview of the modeling tool Classman, which will be released in early 2027 and offers a clean separation of model and diagram (see <<_professional_class_modeling,Professional class modeling>>). The Classman editor carries Specman's basic principles over into class modeling. The layout is done in WYSIWYG style, and in change mode every single change is tracked and highlighted in color. The syntax of the diagrams in the file format is optimized for direct collaboration with AI agents. For more details see chapter <<aiassisted,AI-assisted specification>>.
 
 ### Adding a class diagram
-A class diagram is added by selecting _Insert_ > _Class diagram_ from the main menu, or by pressing the class diagram button image:../src/main/resources/images/svg/specman/classman.svg[Class Diagram Button,20] from the ribbon bar. A file chooser lets you pick an existing diagram file or create an empty diagram by pressing the appropriate button in the dialog. The diagram is inserted in the step of the specification which holds the caret. A new empty diagram opens in the editor right away, in a separate window.
+A class diagram is added by selecting _Insert_ > _Classman diagram_ from the main menu, or by pressing the classman diagram button image:../src/main/resources/images/svg/specman/classman.svg[Class Diagram Button,20] from the ribbon bar. A file chooser lets you pick an existing diagram file or create an empty diagram by pressing the appropriate button in the dialog. The diagram is inserted in the step of the specification which holds the caret. A new empty diagram opens in the editor right away, in a separate window.
 
 Every completed editing interaction in the editor window is immediately reflected in the diagram displayed in the specification. The interactions are incorporated in the undo history of the Specman editor and can be undone and redone as usual, even after having closed the editor window. The editor window is closed by pressing Esc or by clicking the close button of the window in the upper right corner. To open the editor again, double-click the diagram in the specification or select _Edit_ from its context menu. _Import..._ replaces the source by the content of a file, and _Delete_ removes the diagram. The size of a diagram in the specification can be changed like that of any other image, see <<_images,Images>>.
 
@@ -636,6 +636,53 @@ image::uml-classdiagram.png[UML class diagram from a real project]
 Wouldn't it then be smart to specify the procedures in UML as well - e.g. as activity diagrams - if a professional tool is at hand anyway? In principle, this is possible, but it gives up the particular advantages Specman brings to this work, see the <<_introduction,Introduction>>. For example, none of the UML tools we know offers a change mode for iterative software engineering. They offer versioning and model comparison, but they do not mark changes in the diagram itself the way Specman or MS Word do, see <<changetracking,Change Tracking>>. So a reasonable compromise is to model the class structures in a UML tool, as they change less often, and the procedures in Specman. The two tools complement each other.
 
 The modeling tool Classman, which is planned for release in 2027, will combine principles of UML (separation of model and diagram, stereotyping, ...) with the principles of Specman (change tracking, direct AI collaboration, ...).
+
+[#sequence-diagrams]
+## Sequence diagrams with Classman
+Beside class diagrams, the Classman integration also supports sequence diagrams. They are added and edited in the same way as class diagrams, see <<classman,Class diagrams with Classman>>. The _Empty diagram_ button of the file chooser offers both kinds. Embedded or linked storage, copy and export, _Style..._ and the format painter, stereotypes from meta tag configurations (for lifelines and fragments) and change mode work as described there. This chapter only covers what is specific to the sequence editor.
+
+image::classman-editor-sequence.png[Classman Editor for sequence diagrams]
+
+### Drawing
+Lifelines and actors are dragged from the palette onto the canvas. Only the horizontal position of the drop matters. A message is drawn by clicking its button in the palette and then dragging the mouse from one lifeline to another. The message is placed at the height where you pressed the mouse button.
+
+Activation bars have no tool of their own. They appear automatically when you draw messages: a call gets one at its target lifeline, and a synchronous message into an activation which is already running gets a nested one. To make an activation longer, drag its bottom edge. It follows the mouse without snapping. A return message always starts at an activation and goes back to the lifeline of the caller. For that reason, it cannot be drawn from a lifeline which has no activation.
+
+### Fragments and groups
+Fragments mark parts of a sequence which run under special conditions, for example repeatedly (`loop`) or alternatively (`alt`). The palette has a button for each operator of a fragment (`alt`, `par`, `opt`, `loop`, `break`, `critical`, `neg` and `group`). To draw a fragment, click its button, press the mouse on an empty spot of the diagram, and drag. A box opens while you drag. The fragment covers all lifelines whose center line lies inside the box.
+
+A fragment consists of one or more operands. An operand is one case of the fragment, for example the "if" and the "else" case of an `alt`. The operators `alt` and `par` start with two operands, all others with one. The context menu of a fragment lets you add further operands, remove them, move them up or down, and change the operator.
+
+If you draw the box of a new fragment around messages or other fragments which already exist, the new fragment takes them in. Anything which the box would cover only partly is an obstacle: while you drag, the box stops in front of it.
+
+The operator `group` is not part of UML. It is only a frame around things which belong together, and it has just one operand. If you draw a `group` with nothing inside, it does not become a box but a flat band across the lifelines. Such a band separates phases of the sequence from each other, for example "Initialization" and "Processing".
+
+### Moving: push down, jump up
+You move messages, activations and fragments by dragging them with the mouse. The editor never changes the order of the messages on its own, because the order on a lifeline is part of the content of the diagram. You change it yourself, and the following rules describe what happens while you drag.
+
+Dragging an activation bar up and down keeps its attached message in place and thus may cause related activations to be enlarged or shortened or moved as well.
+
+A single message can be dragged freely along the activation bars it relates to, as long as nothing is in its way. If it reaches another message or the end of an activation bar, it resists the mouse movement. It seems to stick. Only after the mouse has moved past that point, the message tears loose from its activation or swaps its position with the other message.
+
+The uppermost message of an activation bar is its _initiating message_. If you drag this message, it does not slide down the bar but moves the bar along.
+
+Dragging a fragment causes its messages and nested fragments to move along, but there is an important difference between dragging down and dragging up:
+
+* *Dragging down:* everything below the dragged fragment moves down together with it, and the distances between these elements stay the same. Just like moving activation bars, no message orders are changed and the movement creates empty space on the lifelines above the fragment.
+
+* *Dragging up:* the dragged fragment stops when it touches something above it. If you keep pulling, it jumps in front of the other element as soon as there is enough room for it at the position of the mouse. This is how you can swap fragments or move a nested one out of the fragment around it.
+
+### Deletion
+Deleting an element never closes the gap which it leaves. Everything else stays where it is. If you delete an activation bar, the messages which belong to it are deleted too, and so are the activations which these messages initiate. If you delete a message, an activation which ended with it becomes shorter. If the message initiated an activation, the activation is deleted too, unless another message belongs to that activation.
+
+### Good to know
+* *Change mode:* added and removed elements and changed texts are marked. Moving elements, attaching the end of a message to another lifeline, swapping operands and changing the operator are not marked.
+
+* *Selection:* selecting several elements is of limited use. A selection of elements of different kinds can only be deleted. If only notes are selected, they can also be moved. The arrow keys move the selection by one unit, together with the Shift key by ten units.
+
+* *Notes:* a note may also stand above the heads of the lifelines, for example as a title. The _Anchor_ tool connects a note with a lifeline, a message or a fragment.
+
+* *Sanitizing:* while the editor causes messages and activation bars to be placed at explicitly defined positions, they are not actually required to define the structure of the sequence. Positions are therefore optional in the file format and do not have to be added by collaborating tools like AI agents. Specman's sanitizer can be used to add them, see <<_the_sanitizer,The sanitizer>>.
 
 [#aiassisted]
 ## AI-assisted specification
