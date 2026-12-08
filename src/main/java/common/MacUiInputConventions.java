@@ -9,13 +9,13 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * macOS implementation of {@link UiInputConventions}.
+ * macOS implementation of {@link SystemUiInputConventions}.
  * <p>
  * Ctrl+left-click is treated as a context-menu gesture (for one-button mice and trackpads) and
  * popup menus open on {@code mousePressed}. Primary keyboard shortcuts, wheel zoom,
  * multi-selection, and link/step-jump clicks use Cmd ({@code META_DOWN_MASK}).
  */
-final class MacUiInputConventions implements UiInputConventions {
+final class MacUiInputConventions implements SystemUiInputConventions {
 
   @Override
   public boolean isPopupTrigger(MouseEvent e) {

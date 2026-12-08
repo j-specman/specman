@@ -1,6 +1,5 @@
 package specman.editarea.image;
 
-import common.UiInputConventions;
 import org.apache.commons.lang.StringEscapeUtils;
 import specman.graphics.Styles;
 import specman.i18n.Messages;
@@ -16,6 +15,8 @@ import java.awt.Font;
 import java.awt.Insets;
 import java.util.function.Consumer;
 
+import static common.UiInputConventions.platformKey;
+import static common.UiInputConventions.refreshKeyStrokes;
 import static specman.Specman.editor;
 import static specman.i18n.Messages.i18n;
 
@@ -62,7 +63,7 @@ public class SourceEditorPopup extends NoteEditorPopup {
       BorderFactory.createEmptyBorder(2, 4, 2, 4)));
     setBelowText(statusLabel);
     problemCheckTimer.setRepeats(false);
-    for (KeyStroke refreshKey : UiInputConventions.current().refreshKeyStrokes()) {
+    for (KeyStroke refreshKey : refreshKeyStrokes()) {
       bindKey(refreshKey, "preview", this::preview);
     }
   }
@@ -108,7 +109,7 @@ public class SourceEditorPopup extends NoteEditorPopup {
 
   private void showStatus(String problem) {
     statusLabel.setForeground(problem != null ? Styles.PROBLEM_COLOR : HINT_COLOR);
-    String effectiveHintKey = UiInputConventions.current().platformKey(hintMessageKey, Messages::hasKey);
+    String effectiveHintKey = platformKey(hintMessageKey, Messages::hasKey);
     statusLabel.setText(wrappedToTextWidth(problem != null ? problem : i18n(effectiveHintKey)));
     pack();
   }

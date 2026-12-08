@@ -239,13 +239,13 @@ Things to keep in mind:
 * During development, plain literals may be written in the code. The externalization into the bundles is done in a dedicated step and can usually be delegated to an AI assistant.
 
 ## Platform Independence
-Specman and Classman are meant to run on Windows, macOS and Linux and to follow the input conventions users of each platform expect. Development happens mainly on Windows, so code written without thinking about it tends to become Windows-only. Everything in the input handling which differs between the platforms is therefore encapsulated behind the interface `common.UiInputConventions` (with `MacUiInputConventions` for macOS and `DefaultUiInputConventions` for Windows and Linux), accessed via `UiInputConventions.current()`:
+Specman and Classman are meant to run on Windows, macOS and Linux and to follow the input conventions users of each platform expect. Development happens mainly on Windows, so code written without thinking about it tends to become Windows-only. Everything in the input handling which differs between the platforms is therefore encapsulated behind `common.UiInputConventions` (a static facade wrapping the active `SystemUiInputConventions` singleton, implemented by `MacUiInputConventions` for macOS and `DefaultUiInputConventions` for Windows and Linux), imported via static imports at call sites:
 
-* Code outside of `common` does not ask for the operating system and does not read raw modifiers or buttons to decide what a gesture or key means. E.g. use the semantic method `UiInputConventions.current().isMenuShortcutDown(...)` rather than `isControlDown()` or `CTRL_DOWN_MASK` to ensure that you ask for Cmd on macOS and Ctrl elsewhere.
+* Code outside of `common` does not ask for the operating system and does not read raw modifiers or buttons to decide what a gesture or key means. E.g. use the statically imported semantic method `isMenuShortcutDown(...)` rather than `isControlDown()` or `CTRL_DOWN_MASK` to ensure that you ask for Cmd on macOS and Ctrl elsewhere.
 
 * A context menu opens on `mousePressed` and `mouseReleased` through `isPopupTrigger`, never on `mouseClicked`, because macOS opens it on the press and Windows and Linux on the release.
 
-* Texts which name a key exist in a variant for macOS with the suffix `.mac` (`tooltip.stepnumber.scroll.mac`), resolved by `UiInputConventions.current().platformKey(...)`. Accelerators of the SHEF actions, which hardcode Ctrl, are adapted by `ShefShortcutInstaller`.
+* Texts which name a key exist in a variant for macOS with the suffix `.mac` (`tooltip.stepnumber.scroll.mac`), resolved by `platformKey(...)`. Accelerators of the SHEF actions, which hardcode Ctrl, are adapted by `ShefShortcutInstaller`.
 
 * Tests that simulate another OS by modifying the `os.name` system property call `UiInputConventions.reinitialize()` afterwards (and again when restoring the property) to refresh the cached instance.
 

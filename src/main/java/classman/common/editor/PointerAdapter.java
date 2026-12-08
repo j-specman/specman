@@ -1,7 +1,5 @@
 package classman.common.editor;
 
-import common.UiInputConventions;
-
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Point;
@@ -10,6 +8,10 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.Point2D;
 import java.util.function.Consumer;
 import java.util.function.Function;
+
+import static common.UiInputConventions.isMenuShortcutDown;
+import static common.UiInputConventions.isPopupTrigger;
+import static common.UiInputConventions.isPrimaryButton;
 
 /** Turns the mouse events of the left button into the calls of a {@link PointerListener}, in points of the diagram,
  * and a click which opens the context menu into a request for it.
@@ -36,7 +38,6 @@ class PointerAdapter extends MouseAdapter {
     this.listener = listener;
   }
 
-
   /** Gives the component the cursor which the listener wants at the place where the mouse was last seen. While the
    * mouse is dragged the cursor stays as it is. */
   void updateCursor(Component component) {
@@ -60,12 +61,12 @@ class PointerAdapter extends MouseAdapter {
       return;
     }
     lastAt = e.getPoint();
-    if (UiInputConventions.current().isPopupTrigger(e)) {
+    if (isPopupTrigger(e)) {
       requestContextMenu(e);
     }
-    else if (UiInputConventions.current().isPrimaryButton(e)) {
+    else if (isPrimaryButton(e)) {
       e.getComponent().requestFocusInWindow();
-      boolean multiSelect = UiInputConventions.current().isMenuShortcutDown(e);
+      boolean multiSelect = isMenuShortcutDown(e);
       if (e.getClickCount() > 1 && !multiSelect) {
         listener.doubleClicked(toDiagram.apply(e.getPoint()));
         return;
@@ -117,7 +118,7 @@ class PointerAdapter extends MouseAdapter {
 
   @Override
   public void mouseReleased(MouseEvent e) {
-    if (listener != null && UiInputConventions.current().isPopupTrigger(e)) {
+    if (listener != null && isPopupTrigger(e)) {
       requestContextMenu(e);
       return;
     }

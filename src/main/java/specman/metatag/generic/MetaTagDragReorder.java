@@ -4,7 +4,6 @@ import specman.metatag.MetaTagPanel;
 import specman.metatag.TagMoveDirection;
 import specman.undo.UndoableMetaTagMoved;
 import specman.undo.manager.UndoRecording;
-import common.UiInputConventions;
 import specman.view.AbstractSchrittView;
 
 import javax.swing.SwingUtilities;
@@ -14,6 +13,7 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
 
+import static common.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 
 /** Reorders the tags of a step by dragging one of them horizontally, wherever the mouse is. All
@@ -39,7 +39,7 @@ class MetaTagDragReorder extends MouseAdapter {
     reordered = false;
     moves.clear();
     step = null;
-    if (UiInputConventions.current().isPrimaryButton(e) && !tag.isDeleted()) {
+    if (isPrimaryButton(e) && !tag.isDeleted()) {
       step = editor().findStep(tag);
     }
   }

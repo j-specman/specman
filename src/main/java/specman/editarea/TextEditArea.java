@@ -10,6 +10,8 @@ import specman.visitor.StopTraversalException;
 
 import specman.EditorI;
 import specman.Specman;
+import static common.UiInputConventions.isMenuShortcutDown;
+import static common.UiInputConventions.menuShortcutKeyCode;
 import static specman.ChangeSet.changeset;
 
 import specman.editarea.keylistener.TextEditAreaKeyListener;
@@ -32,7 +34,6 @@ import specman.undo.UndoableStepnumberLinkAdded;
 import specman.undo.UndoableStepnumberLinkRemoved;
 import specman.undo.manager.UndoRecording;
 import specman.undo.props.UDBL;
-import common.UiInputConventions;
 import specman.view.AbstractSchrittView;
 import specman.view.CatchUeberschrift;
 
@@ -112,7 +113,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-            if (UiInputConventions.current().isMenuShortcutDown(e)) {
+            if (isMenuShortcutDown(e)) {
                 if (stepnumberLinkStyleSetAt(getWrappedCaretPosition())) {
                     scrollToStepnumber();
                 }
@@ -159,7 +160,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
 
         EditorI editor = editor();
         Cursor cursorToUse;
-        if (editor.isKeyPressed(UiInputConventions.current().menuShortcutKeyCode()) && isFollowableLink(hoveredElement)) {
+        if (editor.isKeyPressed(menuShortcutKeyCode()) && isFollowableLink(hoveredElement)) {
             cursorToUse = BreakCatchScrollMouseAdapter.SCROLL_CURSOR;
         } else {
             cursorToUse = Cursor.getDefaultCursor();
@@ -631,11 +632,9 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
         return stepnumberLinkNormalStyleSet(getWrappedDocument().getCharacterElement(position));
     }
 
-
     public boolean stepnumberLinkStyleSetAt(WrappedPosition position) {
         return stepnumberLinkStyleSet(getWrappedDocument().getCharacterElement(position));
     }
-
 
     public WrappedPosition getStartOffsetFromPosition(WrappedPosition position) {
         return getWrappedDocument().getCharacterElement(position).getStartOffset();

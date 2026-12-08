@@ -9,13 +9,13 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * Default implementation of {@link UiInputConventions} for Windows, Linux, and other non-macOS
+ * Default implementation of {@link SystemUiInputConventions} for Windows, Linux, and other non-macOS
  * platforms.
  * <p>
  * Popup menus open on right-click {@code mouseReleased}, and primary keyboard shortcuts, wheel
  * zoom, multi-selection, and link/step-jump clicks use Ctrl ({@code CTRL_DOWN_MASK}).
  */
-final class DefaultUiInputConventions implements UiInputConventions {
+final class DefaultUiInputConventions implements SystemUiInputConventions {
 
   @Override
   public boolean isPopupTrigger(MouseEvent e) {

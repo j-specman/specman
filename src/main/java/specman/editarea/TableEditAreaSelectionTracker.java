@@ -1,7 +1,6 @@
 package specman.editarea;
 
 import specman.undo.manager.UndoRecording;
-import common.UiInputConventions;
 
 import javax.swing.*;
 import java.awt.*;
@@ -12,6 +11,9 @@ import java.awt.event.MouseMotionListener;
 import java.util.List;
 import java.util.Objects;
 
+import static common.UiInputConventions.isDeleteKey;
+import static common.UiInputConventions.isPrimaryButton;
+import static common.UiInputConventions.isShortcut;
 import static specman.Aenderungsart.Geloescht;
 import static specman.CursorFactory.HotspotPlacement.Bottom;
 import static specman.CursorFactory.HotspotPlacement.BottomRight;
@@ -64,7 +66,7 @@ public class TableEditAreaSelectionTracker implements MouseListener, MouseMotion
   @Override public void mouseDragged(MouseEvent e) {}
 
   @Override public void mouseClicked(MouseEvent e) {
-    if (!UiInputConventions.current().isPrimaryButton(e)) {
+    if (!isPrimaryButton(e)) {
       return;
     }
     try(UndoRecording ur = editor().composeUndo()) {
@@ -119,13 +121,13 @@ public class TableEditAreaSelectionTracker implements MouseListener, MouseMotion
     if (e.getID() != KeyEvent.KEY_PRESSED || selectionOperation != Operation.RemoveTable) {
       return false;
     }
-    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_C)) {
+    if (isShortcut(e, KeyEvent.VK_C)) {
       return performAndConsume(e, () -> editor().copyTableToClipboard(editArea));
     }
-    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_X)) {
+    if (isShortcut(e, KeyEvent.VK_X)) {
       return performAndConsume(e, () -> editor().cutTableToClipboard(editArea));
     }
-    if (UiInputConventions.current().isDeleteKey(e)) {
+    if (isDeleteKey(e)) {
       return performAndConsume(e, this::removeTableWithUndo);
     }
     return false;

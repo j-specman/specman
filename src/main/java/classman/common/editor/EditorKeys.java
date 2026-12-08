@@ -1,7 +1,5 @@
 package classman.common.editor;
 
-import common.UiInputConventions;
-
 import javax.swing.JComponent;
 import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
@@ -10,6 +8,9 @@ import java.awt.event.KeyEvent;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
+
+import static common.UiInputConventions.menuShortcutMask;
+import static common.UiInputConventions.redoKeyStrokes;
 
 /** The keys of a diagram editor window which every form has: what they run, and that the diagram is shown as it is
  * afterwards. While a text is typed, the keys belong to the text field. */
@@ -40,7 +41,7 @@ public class EditorKeys {
   /** Binds undo (Cmd+Z on macOS, Ctrl+Z elsewhere) and redo (Cmd+Shift+Z on macOS, Ctrl+Y and Ctrl+Shift+Z elsewhere). */
   public void bindUndoRedo(AbstractDiagramEditing<?> editing) {
     bindMenuShortcut(KeyEvent.VK_Z, editing::undo);
-    for (KeyStroke redo : UiInputConventions.current().redoKeyStrokes()) {
+    for (KeyStroke redo : redoKeyStrokes()) {
       bind(redo, editing::redo);
     }
   }
@@ -53,12 +54,12 @@ public class EditorKeys {
 
   /** Binds the key with the platform shortcut modifier (Cmd on macOS, Ctrl elsewhere). */
   public void bindMenuShortcut(int keyCode, Runnable operation) {
-    bind(keyCode, UiInputConventions.current().menuShortcutMask(), operation);
+    bind(keyCode, menuShortcutMask(), operation);
   }
 
   /** Binds the key with the platform shortcut modifier combined with extra modifiers. */
   public void bindMenuShortcut(int keyCode, int extraModifiers, Runnable operation) {
-    bind(keyCode, UiInputConventions.current().menuShortcutMask() | extraModifiers, operation);
+    bind(keyCode, menuShortcutMask() | extraModifiers, operation);
   }
 
   /** Runs the operation on the key and shows the diagram as it is afterwards. */

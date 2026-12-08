@@ -1,6 +1,5 @@
 package headless;
 
-import common.UiInputConventions;
 import net.atlanticbb.tantlinger.ui.text.actions.BasicEditAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkAction;
 import net.atlanticbb.tantlinger.ui.text.actions.StepnumberLinkPanel;
@@ -66,6 +65,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+import static common.UiInputConventions.isPopupTrigger;
+import static common.UiInputConventions.menuShortcutMask;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -432,7 +433,7 @@ public class SpecmanFT extends Specman {
 
   private static void dispatchMouse(Component component, int id, long when, int modifiers, int button) {
     MouseEvent raw = new MouseEvent(component, id, when, modifiers, 1, 1, 1, false, button);
-    boolean popupTrigger = UiInputConventions.current().isPopupTrigger(raw);
+    boolean popupTrigger = isPopupTrigger(raw);
     component.dispatchEvent(popupTrigger
       ? new MouseEvent(component, id, when, modifiers, 1, 1, 1, true, button)
       : raw);
@@ -747,7 +748,7 @@ public class SpecmanFT extends Specman {
 
   /** Simulates the user pressing the mouse button on the first visible character of the text while holding the platform link modifier (Cmd on macOS, Ctrl elsewhere). */
   public void ctrlClickOnFirstCharacter(TextEditArea text) {
-    pressMouseOnFirstCharacter(text, UiInputConventions.current().menuShortcutMask());
+    pressMouseOnFirstCharacter(text, menuShortcutMask());
   }
 
   /** Simulates the user pressing the mouse button on the first visible character of the text. */
