@@ -55,7 +55,10 @@ grammar SequenceDiagram_V001;
 //     an arrow belongs to is content (which execution calls whom), also where that rule would pick the right one. A file
 //     written by hand or by an agent may leave them out, e.g. when an arrow hangs at the outer activation of a nested one
 //     and meets the row of the inner one. The activation must stand on the lifeline of that end, and a lost or found end,
-//     and the end of a create or a delete, have no activation.
+//     and the end of a create or a delete, have no activation. An end must stand at its activation, between the top and the
+//     bottom of the bar: the bar ends at its end message plus extend=N, so a message behind that one needs an extend= which
+//     reaches it, else the arrow hangs in the air and the sanitizer reports the diagram as broken. The bar which a self
+//     message starts must lie inside of the bar which that message leaves, else the sanitizer reports it too.
 //   * message is a synchronous call (solid line, filled arrowhead), async an asynchronous message (solid line, open
 //     arrowhead), return the answer to a call (dashed line, open arrowhead). All three have the same parts.
 //   * A message or async can be lost, its arrow ends in a filled dot which belongs to no lifeline, or found, its arrow

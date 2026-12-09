@@ -258,7 +258,7 @@ class StructureDerivationTest {
     FragmentModel_V001 alt = (FragmentModel_V001) row(1);
     double wholeBoxAbove = geometry.rowOf(row(0)).frame.getMinY() - layout.areaOf(alt).box.height - 50;
     StructureDerivation derivation = new StructureDerivation(model, geometry);
-    (isKeepingOrder ? derivation.keepingOrderOnLifelines() : derivation).derive(Map.of(alt, wholeBoxAbove));
+    (isKeepingOrder ? derivation.keeping(OrderKeeping.ON_LIFELINES) : derivation).derive(Map.of(alt, wholeBoxAbove));
   }
 
   /** A fragment which moves with a group never passes a row at its lifelines, not even with the whole box. */

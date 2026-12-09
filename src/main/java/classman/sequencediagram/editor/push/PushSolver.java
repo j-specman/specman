@@ -184,7 +184,7 @@ public final class PushSolver {
     try {
       change.run();
       new GapOpening(run, layouter, pending, FollowerEvents.afterMessage(model, message)).open();
-      settle(run, List.of(new CoverMessages(), new ContainNewSelfCalls()));
+      settle(run, List.of(new CoverMessages(), new ContainSelfCalls()));
     }
     catch (RuntimeException problem) {
       run.edits.revert();

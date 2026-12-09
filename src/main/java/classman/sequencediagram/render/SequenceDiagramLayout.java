@@ -8,6 +8,7 @@ import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
@@ -105,6 +106,20 @@ public class SequenceDiagramLayout {
     public ActivationArea activationOf(MessageModel_V001 message, boolean atStart) {
         MessageArea area = areaOf(message);
         return area == null ? null : ActivationLayouter.barAt(activationAreas, message, atStart, area.yOf(atStart));
+    }
+
+    /** @return the bar which the departure of the synchronous self message leaves that starts the nested bar, null if the
+     * bar was not started by a self message */
+    public ActivationArea outerBarOf(ActivationArea nested) {
+        for (MessageArea area : messageAreas) {
+            MessageModel_V001 message = area.message;
+            boolean isStarter = message.id != null && message.id.equals(nested.activation.fromId);
+            if (isStarter && message.isSelf() && message.kind == MessageKind_V001.MESSAGE) {
+                ActivationArea outer = activationOf(message, true);
+                return outer == nested ? null : outer;
+            }
+        }
+        return null;
     }
 
     /** @return true if a bar of an activation of the lifeline is there at the y, edges included */

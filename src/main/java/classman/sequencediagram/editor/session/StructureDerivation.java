@@ -45,7 +45,7 @@ public final class StructureDerivation {
   private final Map<FragmentModel_V001, Double> writtenShift = new IdentityHashMap<>();
   private Map<EventModel_V001, Double> structureY;
   private Set<EventModel_V001> passed = Set.of();
-  private boolean isKeepingOrderOnLifelines;
+  private OrderKeeping orderKeeping = OrderKeeping.NONE;
   private boolean isChangingOperandsOfFragments;
 
   /** @param geometry the picture of the model as it was before the gesture */
@@ -64,12 +64,10 @@ public final class StructureDerivation {
     return this;
   }
 
-  /** A moved row then never passes a row which touches one of its lifelines, whatever its y: the order on a lifeline is
-   * what happens there, and a group of rows which is moved as a whole (a bar with its messages) is not meant to change
-   * it. What stands in the way is pushed down by the settler instead.
+  /** Limits how far a moved row may pass the rows which don't move, see {@link OrderKeeping}; without it the y decides.
    * @return this */
-  public StructureDerivation keepingOrderOnLifelines() {
-    isKeepingOrderOnLifelines = true;
+  public StructureDerivation keeping(OrderKeeping order) {
+    orderKeeping = order;
     return this;
   }
 
@@ -229,7 +227,7 @@ public final class StructureDerivation {
       boolean wasAbove = sourceOrder.indexOf(row) < sourceOrder.indexOf(fragment);
       Rectangle2D frame = row instanceof FragmentModel_V001 other ? geometry.areaOf(other).box : geometry.rowOf(row).frame;
       boolean isAbove;
-      if (structureY.containsKey(row) || isKeepingOrderOnLifelines && !area.isBeside(frame)) {
+      if (structureY.containsKey(row) || orderKeeping != OrderKeeping.NONE && !area.isBeside(frame)) {
         isAbove = wasAbove;
       }
       else {
@@ -285,7 +283,7 @@ public final class StructureDerivation {
    * row has torn through that row */
   private boolean isAbove(EventModel_V001 row, EventModel_V001 moved, double y) {
     boolean wasAbove = sourceOrder.indexOf(row) < sourceOrder.indexOf(moved);
-    if (isKeepingOrderOnLifelines && EventLifelines.share(row, moved)) {
+    if (orderKeeping == OrderKeeping.ALL || orderKeeping != OrderKeeping.NONE && EventLifelines.share(row, moved)) {
       return wasAbove;
     }
     double rowY = yOf(row);
