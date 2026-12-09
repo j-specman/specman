@@ -9,6 +9,7 @@ import classman.common.render.FontLayouters;
 import classman.common.render.Scene;
 import classman.common.render.SceneLine;
 import classman.common.render.StereotypeResolver;
+import classman.common.render.StereotypeRow;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
@@ -54,6 +55,7 @@ public class SequenceDiagramLayouter {
     private final FontLayouters<FragmentLayouter> fragmentLayouters;
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
+    private final StereotypeResolver stereotypes;
     private final LifelinePlacer placer = new LifelinePlacer();
     private final SequenceRuleChecker_V001 ruleChecker = new SequenceRuleChecker_V001();
 
@@ -68,6 +70,7 @@ public class SequenceDiagramLayouter {
 
     /** @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
     public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes) {
+        this.stereotypes = stereotypes;
         TextMeasurer fontMeasurer = measurer.forFont(TextFont.DEFAULT);
         ChangePalette palette = new ChangePalette(changeColors);
         this.headLayouters = new FontLayouters<>(measurer,
@@ -260,7 +263,9 @@ public class SequenceDiagramLayouter {
         covered = BoxGeometry.union(covered, fragmentRows.covered());
         List<ActivationArea> lowestFirst = activationAreas.stream().sorted(Comparator.comparingInt(area -> area.level)).toList();
         for (ActivationArea activationArea : lowestFirst) {
-            elements.addAll(activationLayouter.layout(activationArea));
+            LifelineModel_V001 lifeline = model.lifelineWithId(activationArea.activation.lifelineId);
+            elements.addAll(activationLayouter.layout(activationArea,
+                new LifelineColors(lifeline, StereotypeRow.lookOf(lifeline.stereotype, stereotypes))));
             covered = BoxGeometry.union(covered, activationArea.bar);
         }
         for (Map.Entry<LifelineModel_V001, LifelineHeadLayout> head : heads.entrySet()) {

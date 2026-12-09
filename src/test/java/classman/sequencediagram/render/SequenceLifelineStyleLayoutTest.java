@@ -102,6 +102,38 @@ class SequenceLifelineStyleLayoutTest {
     assertNotEquals("#cc0000", dashedLine(layout).stroke);
   }
 
+  private static SceneRectangle barOf(SequenceDiagramLayout layout, String lifelineId) {
+    ActivationArea area = layout.activationAreas.stream()
+      .filter(bar -> lifelineId.equals(bar.activation.lifelineId)).findFirst().orElseThrow();
+    return all(layout, SceneRectangle.class).stream()
+      .filter(r -> r.x == area.bar.x && r.y == area.bar.y).findFirst().orElseThrow();
+  }
+
+  private static final String CALL = "\nlifeline Client (aaaaaaaa) at(100)\n"
+    + "message (11111111) aaaaaaaa -> bbbbbbbb \"call\" arrives(a0000001)\n"
+    + "return (22222222) bbbbbbbb -> aaaaaaaa leaves(a0000001)\n"
+    + "activation (a0000001) bbbbbbbb from 11111111 to 22222222\n";
+
+  /** The bars of a lifeline have the colors of its head: the fill and the line color of its style, and what its
+   * stereotype configuration gives for the rest. A lifeline without a style keeps the standard bar. */
+  @Test
+  void barsHaveTheColorsOfTheHead() throws SequenceDiagramParseException {
+    SequenceDiagramLayout styled = layout("lifeline Portal (bbbbbbbb) at(400) style(fill=\"#336699\", "
+      + "linecolor=\"#cc0000\")" + CALL);
+    SequenceDiagramLayout configured = layout("lifeline Portal (bbbbbbbb) at(400) style(fill=\"#336699\") <<:red>>"
+      + CALL);
+    SequenceDiagramLayout plain = layout("lifeline Portal (bbbbbbbb) at(400)" + CALL);
+
+    SceneRectangle bar = barOf(styled, "bbbbbbbb");
+    assertEquals("#336699", bar.fill);
+    assertEquals("#cc0000", bar.stroke);
+    assertEquals("#336699", barOf(configured, "bbbbbbbb").fill);
+    assertEquals("#00ff00", barOf(configured, "bbbbbbbb").stroke, "border of the configuration");
+    SceneRectangle standard = barOf(plain, "bbbbbbbb");
+    assertEquals(all(plain, SceneRectangle.class).get(0).fill, standard.fill);
+    assertEquals(all(plain, SceneRectangle.class).get(0).stroke, standard.stroke);
+  }
+
   /** A larger font makes the head larger and each head is measured in its own font. */
   @Test
   void fontSizeChangesTheHead() throws SequenceDiagramParseException {

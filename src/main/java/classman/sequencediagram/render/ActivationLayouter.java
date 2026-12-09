@@ -4,7 +4,6 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.ChangeFrame;
 import classman.common.render.ChangePalette;
 import classman.common.render.SceneRectangle;
-import classman.common.render.StyleColors;
 import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 
@@ -17,9 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import static classman.common.render.DiagramStyle.STROKE;
-import static classman.common.render.DiagramStyle.VEILED_STROKE;
-import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_FILL;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_NESTING_SHIFT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_MIN_HEIGHT;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ACTIVATION_OVERHANG_TOP;
@@ -118,17 +114,17 @@ final class ActivationLayouter {
         return known == null || other.level > known.level ? other : known;
     }
 
-    List<AbstractSceneElement> layout(ActivationArea area) {
+    /** @param colors the colors of the lifeline the bar stands on: it has those of the head */
+    List<AbstractSceneElement> layout(ActivationArea area, LifelineColors colors) {
         Rectangle2D.Double bar = area.bar;
         boolean isRemoved = area.activation.isRemoved();
-        StyleColors colors = new StyleColors(null, null, null, ACTIVATION_FILL, STROKE, VEILED_STROKE);
         List<AbstractSceneElement> elements = new ArrayList<>();
         if (area.activation.change != null) {
             elements.add(ChangeFrame.of(bar.width, bar.height, palette.strong(area.activation.change.changeSet))
                 .translated(bar.x, bar.y));
         }
-        elements.add(new SceneRectangle(bar.x, bar.y, bar.width, bar.height, colors.fill(isRemoved),
-            colors.line(isRemoved)));
+        elements.add(new SceneRectangle(bar.x, bar.y, bar.width, bar.height, colors.barFill(isRemoved),
+            colors.barStroke(isRemoved)));
         return elements;
     }
 

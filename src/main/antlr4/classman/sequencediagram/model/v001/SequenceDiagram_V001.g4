@@ -92,7 +92,8 @@ grammar SequenceDiagram_V001;
 //     parts as a lifeline and is spelled the same, only with the keyword actor.
 //   * A lifeline has the same style(...) as a note, behind width= and before the stereotype:
 //     lifeline Portal style(fill="#e8f0ff", linecolor="#003399") <<Service>> : Store. Its parts are the fill of the head,
-//     the color of the text, the color of the lines of the head and of the dashed line, the font and the font size.
+//     the color of the text, the color of the lines of the head and of the dashed line, the font and the font size. The
+//     activations of the lifeline have the fill and the line color of its head (its style, else its configuration).
 //   * A stereotype <<Name>> stands behind the style and before the type, as a row above the name. <<:name>> refers to a
 //     configuration of the host application (label, icon, colors), a text without the colon is free text. Same rules
 //     as in ClassDiagram_V001.g4.
