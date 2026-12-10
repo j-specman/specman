@@ -1193,8 +1193,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      drawing = fragmentDrawingAt(at);
      return;
    }
-   if (armedSpecialTool == SpecialMessageTool.SELF) {
-     drawing = selfMessageDrawingAt(at);
+   if (armedSpecialTool == SpecialMessageTool.SELF || armedSpecialTool == SpecialMessageTool.SELF_ASYNC) {
+     drawing = selfMessageDrawingAt(at, armedSpecialTool == SpecialMessageTool.SELF_ASYNC
+       ? MessageKind_V001.ASYNC : MessageKind_V001.MESSAGE);
      return;
    }
    if (armedSpecialTool == SpecialMessageTool.FOUND) {
@@ -1224,16 +1225,17 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return space == null ? null : new FragmentDrawing(space, armedFragmentOperator, at);
  }
 
- /** @return the click of the tool for a message from a bar to itself, null if the point is on no bar of a lifeline which
-  * has not ended, or the bar is in a place where no message can start, see {@link #canStartMessage} */
- private SelfMessageDrawing selfMessageDrawingAt(Point2D at) {
+ /** @return the click of the tool for a message of the kind (synchronous or asynchronous) from a bar to itself, null if the
+  * point is on no bar of a lifeline which has not ended, or the bar is in a place where no message can start, see
+  * {@link #canStartMessage} */
+ private SelfMessageDrawing selfMessageDrawingAt(Point2D at, MessageKind_V001 kind) {
    ActivationArea bar = layout.activationAreaAt(at);
    LifelineArea lifeline = bar == null ? null : layout.lifelineAreaWithId(bar.activation.lifelineId);
    if (lifeline == null || model.isEnded(lifeline.lifeline.id)
-       || !canStartMessage(MessageKind_V001.MESSAGE, new FragmentBarrier(layout, Math.round(at.getY()), lifeline.centerX()), lifeline)) {
+       || !canStartMessage(kind, new FragmentBarrier(layout, Math.round(at.getY()), lifeline.centerX()), lifeline)) {
      return null;
    }
-   return new SelfMessageDrawing(lifeline, bar, at);
+   return new SelfMessageDrawing(kind, lifeline, bar, at);
  }
 
  /** @return the start of a lost message at the lifeline whose head is at the point or whose line is at most the tolerance

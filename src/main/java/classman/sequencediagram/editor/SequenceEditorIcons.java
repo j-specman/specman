@@ -10,6 +10,7 @@ final class SequenceEditorIcons {
   static final String FOUND = "classman/sequencediagram/editor/icons/found.svg";
   static final String LOST = "classman/sequencediagram/editor/icons/lost.svg";
   static final String SELF = "classman/sequencediagram/editor/icons/self.svg";
+  static final String SELF_ASYNC = "classman/sequencediagram/editor/icons/selfasync.svg";
   static final String CREATE = "classman/sequencediagram/editor/icons/create.svg";
   static final String DELETE = "classman/sequencediagram/editor/icons/delete.svg";
   static final String ALT = "classman/sequencediagram/editor/icons/alt.svg";

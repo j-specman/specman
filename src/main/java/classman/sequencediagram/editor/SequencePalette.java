@@ -16,7 +16,8 @@ import java.util.List;
 /**
  * The tool bar of the sequence diagram editor, from the top: the lifeline and the actor, which are dragged onto the
  * diagram from one button with variants; the messages between two lifelines, found and lost ones too, which are drawn
- * from one button with variants; the self message, create and delete, which have buttons of their own; the fragments
+ * from one button with variants; the self message, synchronous or asynchronous, from one button with variants; create and
+ * delete, which have buttons of their own; the fragments
  * whose cases are told apart (alt, par) and those with one case, a button with variants each; the note, which is dragged
  * onto the diagram, and the anchor line. Behind them stand the buttons which every editor has, see
  * {@link AbstractEditorPalette}.
@@ -31,7 +32,7 @@ class SequencePalette extends AbstractEditorPalette {
 
   private final SequencePaletteListener listener;
   private final VariantButton<Object> messageButton;
-  private final JToggleButton selfButton = new JToggleButton();
+  private final VariantButton<SpecialMessageTool> selfButton;
   private final JToggleButton createButton = new JToggleButton();
   private final JToggleButton deleteButton = new JToggleButton();
   private final VariantButton<FragmentOperator_V001> multiOperandButton;
@@ -52,7 +53,10 @@ class SequencePalette extends AbstractEditorPalette {
       new PaletteVariant<Object>("lost", SpecialMessageTool.LOST, SequenceEditorIcons.LOST),
       new PaletteVariant<Object>("found", SpecialMessageTool.FOUND, SequenceEditorIcons.FOUND)), this::messageToolToggled,
       this::messageToolChosen);
-    addToolButton("self", SequenceEditorIcons.SELF, selfButton, () -> listener.specialToolToggled(SpecialMessageTool.SELF));
+    selfButton = addVariantToolButton("variantSelf", List.of(
+      new PaletteVariant<>("self", SpecialMessageTool.SELF, SequenceEditorIcons.SELF),
+      new PaletteVariant<>("selfasync", SpecialMessageTool.SELF_ASYNC, SequenceEditorIcons.SELF_ASYNC)),
+      listener::specialToolToggled, listener::specialToolChosen);
     addToolButton("create", SequenceEditorIcons.CREATE, createButton, () -> listener.messageToolToggled(MessageKind_V001.CREATE));
     addToolButton("delete", SequenceEditorIcons.DELETE, deleteButton, () -> listener.messageToolToggled(MessageKind_V001.DELETE));
     multiOperandButton = addFragmentButton("variantMultiOperandFragment", MULTI_OPERAND_OPERATORS);
@@ -118,7 +122,11 @@ class SequencePalette extends AbstractEditorPalette {
       messageButton.showValue(armedMessageTool);
     }
     messageButton.setSelected(isMessageToolArmed);
-    selfButton.setSelected(armedSpecial == SpecialMessageTool.SELF);
+    boolean isSelfToolArmed = armedSpecial != null && selfButton.offers(armedSpecial);
+    if (isSelfToolArmed) {
+      selfButton.showValue(armedSpecial);
+    }
+    selfButton.setSelected(isSelfToolArmed);
     createButton.setSelected(armed == MessageKind_V001.CREATE);
     deleteButton.setSelected(armed == MessageKind_V001.DELETE);
     showFragmentArmed(multiOperandButton, armedFragment);
