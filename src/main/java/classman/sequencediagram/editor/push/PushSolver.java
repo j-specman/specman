@@ -109,6 +109,43 @@ public final class PushSolver {
     return run.edits;
   }
 
+  /** @return true if the bar can be hung onto the lifeline by {@link #hangBar}: it is another lifeline, no self message
+   * binds the bar to another one, the lifeline exists over the span of the bar and has room for it
+   * @throws IllegalArgumentException if the bar isn't one of the diagram, or the diagram can't be laid out */
+  public boolean canHangBar(SequenceDiagramModel_V001 model, ActivationModel_V001 bar, String lifelineId) {
+    return new BarHanging(layouter.apply(model), bar).fitsOn(lifelineId);
+  }
+
+  /** @return true if a self message started the bar, so that it belongs to the bar of that message and can't be hung onto
+   * another lifeline
+   * @throws IllegalArgumentException if the bar isn't one of the diagram, or the diagram can't be laid out */
+  public boolean isBarBound(SequenceDiagramModel_V001 model, ActivationModel_V001 bar) {
+    return new BarHanging(layouter.apply(model), bar).isBound();
+  }
+
+  /** Hangs the bar onto another lifeline, at the y it has: the bar, the bars inside of it and the ends of all the messages
+   * at them get the lifeline, nothing else is written, no y moves.
+   * @return what was written, to take it back with {@link SequenceModelEdits#revert()}; if the layout fails, the writes
+   * are taken back and the exception goes on
+   * @throws IllegalArgumentException if the bar can't be hung there, see {@link #canHangBar}, or the diagram can't be
+   * laid out */
+  public SequenceModelEdits hangBar(SequenceDiagramModel_V001 model, ActivationModel_V001 bar, String lifelineId) {
+    BarHanging hanging = new BarHanging(layouter.apply(model), bar);
+    if (!hanging.fitsOn(lifelineId)) {
+      throw new IllegalArgumentException("The bar doesn't fit onto the lifeline");
+    }
+    SequenceModelEdits edits = new SequenceModelEdits();
+    try {
+      hanging.hangOnto(lifelineId, edits);
+      layouter.apply(model);
+    }
+    catch (RuntimeException problem) {
+      edits.revert();
+      throw problem;
+    }
+    return edits;
+  }
+
   private MessageModel_V001 firstOf(List<ReleasedEnd> released, SequenceDiagramLayout layout) {
     Set<MessageModel_V001> releasing = ReleasedEnd.messagesOf(released);
     for (MessageArea area : layout.messageAreas) {

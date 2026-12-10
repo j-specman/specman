@@ -94,6 +94,18 @@ public final class SequenceModelEdits {
     }
   }
 
+  void setActivationLifeline(ActivationModel_V001 activation, String lifelineId) {
+    String before = activation.lifelineId;
+    restorers.add(() -> activation.lifelineId = before);
+    activation.lifelineId = lifelineId;
+  }
+
+  void setOpenEndX(MessageModel_V001 message, Integer x) {
+    Integer before = message.openEndX;
+    restorers.add(() -> message.openEndX = before);
+    message.openEndX = x;
+  }
+
   void setEnd(ActivationModel_V001 activation, String endMessageId, int extension) {
     String endBefore = activation.toId;
     int extensionBefore = activation.extension;

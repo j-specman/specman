@@ -632,7 +632,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (selectedActivation != null) {
      drag = isOnActivationEnd(at, tolerance)
        ? activationResize(at)
-       : new BarDrag(model, selectedActivation, pushSolver, at.getY());
+       : new BarDragChoice(at, new BarDrag(model, selectedActivation, pushSolver, at.getY()),
+         new BarHangDrag(model, layout, selectedActivation, pushSolver, this::ensureId));
      return;
    }
    if (selectedFragment != null) {
