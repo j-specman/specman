@@ -1,8 +1,8 @@
 :toc:
 :sectnums:
 
-# Specman 1.5 Manual
-:revdate: 2026-11-29
+# Specman 1.6 Manual
+:revdate: 2026-12-10
 
 _Last updated: {revdate}_
 
@@ -703,7 +703,7 @@ Choose _File_ > _Settings_ and switch on _Auto-load_. Specman then watches the w
 
 Specman creates the working copy next to the model file when loading or saving a diagram, as long as auto-load or auto-save is on. A new diagram therefore needs to be saved once before an agent can work on it.
 
-The agent needs to know the file format. The grammar `SpecmanModel_V002.g4` and the reference model `specman-reference-v1.5-model-v2.nsd` are located in the root directory of the installation, next to the launcher. Point your agent to them, and tell it how to work with them, see <<teachingtheagent,Teaching the agent>>. If you use the integrated diagram editor (see chapters <<classman>> and <<sequence-diagrams>>), also point it to the grammar of the diagram kind for the diagram syntax: `ClassDiagram_V001.g4` for class diagrams and `SequenceDiagram_V001.g4` for sequence diagrams. Both are located in the same directory.
+The agent needs to know the file format. The grammar `SpecmanModel_V002.g4` and the reference model `specman-reference-v1.6-model-v2.nsd` are located in the root directory of the installation, next to the launcher. Point your agent to them, and tell it how to work with them, see <<teachingtheagent,Teaching the agent>>. If you use the integrated diagram editor (see chapters <<classman>> and <<sequence-diagrams>>), also point it to the grammar of the diagram kind for the diagram syntax: `ClassDiagram_V001.g4` for class diagrams and `SequenceDiagram_V001.g4` for sequence diagrams. Both are located in the same directory.
 
 ### A round trip
 The numbers refer to the picture above.
