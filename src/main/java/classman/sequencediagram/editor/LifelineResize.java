@@ -6,12 +6,14 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 
 /** The dragging of the left or right side of a head, which gives it a width of its own. The opposite side stays where
  * it is, so the middle of the lifeline moves by half of the change of the width. The head doesn't get narrower than its
  * layout allows, which is the widest word of its name. A lifeline which is resized has a position afterwards, like all
  * the others, see {@link LifelinePositionFreezer}. */
 class LifelineResize extends LifelineGesture {
+  private final LifelineModel_V001 lifeline;
   private final ResizeSide side;
   private final Rectangle2D startHead;
   private final double minimumWidth;
@@ -21,7 +23,8 @@ class LifelineResize extends LifelineGesture {
    * @param minimumWidth the width below which the head can't be made, in units of the diagram */
   LifelineResize(LifelineModel_V001 lifeline, ResizeSide side, SequenceDiagramLayout startLayout, double minimumWidth,
                  LifelinePositionFreezer freezer) {
-    super(lifeline, freezer);
+    super(List.of(lifeline), freezer);
+    this.lifeline = lifeline;
     this.side = side;
     this.startHead = startLayout.areaOf(lifeline).head;
     this.minimumWidth = minimumWidth;

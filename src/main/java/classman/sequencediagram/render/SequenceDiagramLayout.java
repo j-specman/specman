@@ -15,6 +15,7 @@ import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** A laid out sequence diagram: the scene, and where its lifelines are, for whoever has to find them with the mouse. */
@@ -204,12 +205,18 @@ public class SequenceDiagramLayout {
      * {@link SequenceDiagramStyle#MIN_HEAD_DISTANCE}, which also holds for heads which overlap. Heads which are just that far
      * apart are fine. */
     public boolean isTooCloseToAnother(LifelineModel_V001 lifeline) {
+        return isTooCloseToAnother(lifeline, List.of());
+    }
+
+    /** @param movingAlong lifelines which are moved together with it: their heads are no obstacle
+     * @return true if the head of the lifeline is closer to the head of another lifeline than allowed, or over it */
+    public boolean isTooCloseToAnother(LifelineModel_V001 lifeline, Collection<LifelineModel_V001> movingAlong) {
         Rectangle2D.Double head = areaOf(lifeline).head;
         double room = SequenceDiagramStyle.MIN_HEAD_DISTANCE;
         Rectangle2D.Double withRoom = new Rectangle2D.Double(head.x - room, head.y - room, head.width + 2 * room,
             head.height + 2 * room);
         for (LifelineArea other : lifelineAreas) {
-            if (other.lifeline != lifeline && other.head.intersects(withRoom)) {
+            if (other.lifeline != lifeline && !movingAlong.contains(other.lifeline) && other.head.intersects(withRoom)) {
                 return true;
             }
         }

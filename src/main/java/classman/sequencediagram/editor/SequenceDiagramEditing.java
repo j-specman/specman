@@ -318,6 +318,29 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return members.stream().map(member -> (SequenceNoteModel_V001) member).toList();
  }
 
+ /** @return the lifelines of the selected group, null if there is no group or something else than lifelines is in it: a
+  * group of lifelines only can be moved sideways together */
+ private List<LifelineModel_V001> lifelinesOfGroup() {
+   List<AbstractElementModel_V001> members = group.members();
+   if (members.isEmpty() || !members.stream().allMatch(member -> member instanceof LifelineModel_V001)) {
+     return null;
+   }
+   return members.stream().map(member -> (LifelineModel_V001) member).toList();
+ }
+
+ /** @return the drag which moves the selected group, null if it can't be moved: a group of notes only, or of lifelines
+  * only */
+ private DiagramGesture groupDrag(Point2D at) {
+   List<SequenceNoteModel_V001> notes = notesOfGroup();
+   if (notes != null) {
+     return new NoteGroupDrag(notes, at, layout, new NotePositionFreezer(layout, model.notes()));
+   }
+   List<LifelineModel_V001> lifelines = lifelinesOfGroup();
+   return lifelines == null ? null
+     : new LifelineDrag(model, pushSolver, lifelines, at.getX(), layout,
+       new LifelinePositionFreezer(layout, model.lifelines()));
+ }
+
  /** Selects the elements together, if there are two or more. One element is selected like any, and none means nothing
   * selected. */
  private void selectElements(List<AbstractElementModel_V001> elements) {
@@ -619,10 +642,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pressedMember = null;
    if (!group.isEmpty()) {
      pressedMember = ElementHits.at(layout, at, tolerance);
-     List<SequenceNoteModel_V001> notes = notesOfGroup();
-     drag = notes != null
-       ? new NoteGroupDrag(notes, at, layout, new NotePositionFreezer(layout, model.notes()))
-       : null;
+     drag = groupDrag(at);
      return;
    }
    if (selectedAnchorLine != null) {
@@ -698,7 +718,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    else {
      drag = selected != null
-       ? new LifelineDrag(model, pushSolver, selected, at.getX(), layout, new LifelinePositionFreezer(layout, model.lifelines()))
+       ? new LifelineDrag(model, pushSolver, List.of(selected), at.getX(), layout,
+         new LifelinePositionFreezer(layout, model.lifelines()))
        : null;
    }
  }
@@ -716,7 +737,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (drag != null || drawing != null || band != null) {
      return false;
    }
-   boolean canMoveSideways = selectedNote != null || selected != null || notesOfGroup() != null;
+   boolean canMoveSideways = selectedNote != null || selected != null || notesOfGroup() != null
+     || lifelinesOfGroup() != null;
    boolean canMoveUpAndDown = selectedNote != null || selectedMessage != null || selectedActivation != null
      || selectedFragment != null || notesOfGroup() != null;
    return dx != 0 && canMoveSideways || dy != 0 && canMoveUpAndDown;
@@ -731,7 +753,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    Point2D start = new Point2D.Double(0, 0);
    if (!group.isEmpty()) {
-     drag = new NoteGroupDrag(notesOfGroup(), start, layout, new NotePositionFreezer(layout, model.notes()));
+     drag = groupDrag(start);
    }
    else if (selectedActivation != null) {
      drag = new BarDrag(model, selectedActivation, pushSolver, 0);
@@ -747,7 +769,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
        () -> new NewBars(ids, this::takenIds, host.trackedChangeSet()));
    }
    else {
-     drag = new LifelineDrag(model, pushSolver, selected, 0, layout, new LifelinePositionFreezer(layout, model.lifelines()));
+     drag = new LifelineDrag(model, pushSolver, List.of(selected), 0, layout,
+       new LifelinePositionFreezer(layout, model.lifelines()));
    }
    drag.to(new Point2D.Double(dx, dy));
    endDrag();

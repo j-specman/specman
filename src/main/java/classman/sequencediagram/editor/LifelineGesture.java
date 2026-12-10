@@ -3,22 +3,25 @@ package classman.sequencediagram.editor;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 
-/** A drag of one lifeline, which changes the model as the mouse moves and can put it back. */
+import java.util.List;
+
+/** A drag of one or several lifelines, which changes the model as the mouse moves and can put it back. */
 abstract class LifelineGesture implements DiagramGesture {
-  protected final LifelineModel_V001 lifeline;
+  protected final List<LifelineModel_V001> lifelines;
   protected final LifelinePositionFreezer freezer;
 
-  LifelineGesture(LifelineModel_V001 lifeline, LifelinePositionFreezer freezer) {
-    this.lifeline = lifeline;
+  LifelineGesture(List<LifelineModel_V001> lifelines, LifelinePositionFreezer freezer) {
+    this.lifelines = lifelines;
     this.freezer = freezer;
   }
 
   @Override
   public boolean hasMoved() { return freezer.isFrozen(); }
 
-  /** A head which ends up closer to another one than allowed, or over it, is not fine. */
+  /** A head which ends up closer to a head which stays than allowed, or over it, is not fine. Heads which move together
+   * keep their distances. */
   @Override
   public boolean isAcceptable(SequenceDiagramLayout layout) {
-    return !layout.isTooCloseToAnother(lifeline);
+    return lifelines.stream().noneMatch(lifeline -> layout.isTooCloseToAnother(lifeline, lifelines));
   }
 }
