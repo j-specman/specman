@@ -111,7 +111,7 @@ grammar SequenceDiagram_V001;
 //     note style(fill="#fff2b3", textcolor="#222222", linecolor="#cc0000", font=Roboto, fontsize=14) "text".
 //   * A note is attached to what it is about by an anchor line, an element of its own like a message which names the
 //     note and the target by their IDs: anchor bbbbbbb1 -- 22222222. The target is a lifeline, a message, a
-//     return or a fragment (the line ends at the border of its box, on the way to its middle). The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
+//     return, an activation or a fragment (the line ends at the border of its box, on the way to its middle). The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
 //     (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222. Where the line ends is computed by the renderer, unless
 //     the line has a route.
 //   * A route gives an anchor line waypoints (absolute pixel points) and fixes its ends, as in ClassDiagram_V001.g4:

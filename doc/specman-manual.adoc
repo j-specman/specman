@@ -680,7 +680,7 @@ Deleting an element never closes the gap which it leaves. Everything else stays 
 
 * *Selection:* selecting several elements is of limited use. A selection of elements of different kinds can only be deleted. If only notes are selected, they can also be moved. The arrow keys move the selection by one unit, together with the Shift key by ten units.
 
-* *Notes:* a note may also stand above the heads of the lifelines, for example as a title. The _Anchor_ tool connects a note with a lifeline, a message or a fragment.
+* *Notes:* a note may also stand above the heads of the lifelines, for example as a title. The _Anchor_ tool connects a note with a lifeline, a message, an activation or a fragment. The end of the line can be dragged along the border of its target. On an activation it keeps its place relative to the bar when the bar gets longer or shorter.
 
 * *Sanitizing:* while the editor causes messages and activation bars to be placed at explicitly defined positions, they are not actually required to define the structure of the sequence. Positions are therefore optional in the file format and do not have to be added by collaborating tools like AI agents. Specman's sanitizer can be used to add them, see <<_the_sanitizer,The sanitizer>>.
 
