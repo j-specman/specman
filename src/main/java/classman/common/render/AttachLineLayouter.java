@@ -20,8 +20,7 @@ public class AttachLineLayouter {
      * @param color the color of the dashed line */
     public ScenePolyline layout(Rectangle2D.Double boxArea, AttachTarget target, List<Point2D.Double> waypoints,
                                 AnchorModel_V001 startAnchor, AnchorModel_V001 endAnchor, String color) {
-        Point2D.Double fixedStart = startAnchor == null ? null
-            : AnchorGeometry.sidePoint(boxArea, startAnchor.side, startAnchor.offset);
+        Point2D.Double fixedStart = startAnchor == null ? null : AnchorGeometry.sidePoint(boxArea, startAnchor);
         Point2D.Double fixedEnd = endAnchor == null ? null : target.fixedPoint(endAnchor);
         Point2D.Double end = fixedEnd != null ? fixedEnd : target.endFacing(endLooksFrom(boxArea, waypoints, fixedStart));
         Point2D.Double start = fixedStart != null ? fixedStart

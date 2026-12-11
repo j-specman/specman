@@ -8,6 +8,7 @@ import java.awt.geom.Rectangle2D;
 
 /** Points on the sides of a box, where the ends of the lines of a diagram are anchored. */
 public final class AnchorGeometry {
+    private static final double FULL_PERCENT = 100.0;
 
     private AnchorGeometry() {
     }
@@ -24,6 +25,19 @@ public final class AnchorGeometry {
             default:
                 return new Point2D.Double(box.getMaxX(), box.getY() + BoxGeometry.clamp(offset, box.getHeight()));
         }
+    }
+
+    /** The point of the border of the box which the anchor names: its offset in pixels or in percent of the side. */
+    public static Point2D.Double sidePoint(Rectangle2D box, AnchorModel_V001 anchor) {
+        return anchor.percent ? sidePointPercent(box, anchor.side, anchor.offset)
+            : sidePoint(box, anchor.side, anchor.offset);
+    }
+
+    /** The point on a side of the box, given in percent of the length of that side, counted from the start of the side. */
+    public static Point2D.Double sidePointPercent(Rectangle2D box, Side_V001 side, double percent) {
+        boolean horizontal = side == Side_V001.TOP || side == Side_V001.BOTTOM;
+        double length = horizontal ? box.getWidth() : box.getHeight();
+        return sidePoint(box, side, length * percent / FULL_PERCENT);
     }
 
     /** The anchor on the side of the box which is closest to the point, at the point of that side which is closest to

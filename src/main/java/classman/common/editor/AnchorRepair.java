@@ -19,7 +19,7 @@ public final class AnchorRepair {
     if (anchor == null || anchor.center || anchor.isOnLine()) {
       return anchor;
     }
-    Point2D endPoint = AnchorGeometry.sidePoint(area, anchor.side, anchor.offset);
+    Point2D endPoint = AnchorGeometry.sidePoint(area, anchor);
     Point2D entry = BoxGeometry.entryIntoInterior(area, neighbor, endPoint);
     return entry != null ? AnchorGeometry.nearestAnchor(anchor.classId, area, entry) : anchor;
   }

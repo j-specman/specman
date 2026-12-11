@@ -108,10 +108,10 @@ class HandleDrag extends Drag {
   private Point2D placedHandle() {
     RouteModel_V001 route = relation.route;
     if (handle == 0) {
-      return AnchorGeometry.sidePoint(hanging.current().target().box(), route.start.side, route.start.offset);
+      return AnchorGeometry.sidePoint(hanging.current().target().box(), route.start);
     }
     if (handle == path.size() - 1) {
-      return AnchorGeometry.sidePoint(hanging.current().target().box(), route.end.side, route.end.offset);
+      return AnchorGeometry.sidePoint(hanging.current().target().box(), route.end);
     }
     PositionModel_V001 waypoint = route.waypoints.get(handle - 1);
     return new Point2D.Double(waypoint.x, waypoint.y);

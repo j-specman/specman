@@ -295,6 +295,15 @@ class SequenceDiagramRoundTripTest {
     assertEquals(written, roundTrip(written));
   }
 
+  /** A percent on the side of the end of an anchor line is kept. */
+  @Test
+  void anchorLinePercentOnSideKept() throws Exception {
+    String written = roundTrip("sequencediagram { anchor bbbbbbb1 -- 22222222 route 22222222.right@30% }");
+
+    assertTrue(written.contains("    anchor bbbbbbb1 -- 22222222 route 22222222.right@30%\n"), written);
+    assertEquals(written, roundTrip(written));
+  }
+
   /** The words of a route are keywords: as lifeline names they are quoted, as types they aren't. */
   @Test
   void routeWordsAsNames() throws Exception {

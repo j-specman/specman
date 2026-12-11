@@ -118,7 +118,8 @@ grammar SequenceDiagram_V001;
 //     the start at a point of the border of the note (noteId.side@offset, offset in pixels from the start of the
 //     side), the end at a point of the border of the head of a lifeline (lifelineId.side@offset), of the dashed line of
 //     a lifeline, of the arrow of a message (id@40%, percent of its length) or of the border of the box of a fragment
-//     (fragmentId.side@offset). A single anchor belongs to the start if
+//     (fragmentId.side@offset). A percent sign behind the offset (activationId.right@30%) makes it a percent of the length
+//     of the side, so the point moves with the side when the box is resized. A single anchor belongs to the start if
 //     it names the note, else to the end. An end without an anchor is computed. An anchor which doesn't fit the target
 //     is ignored by the renderer.
 //   * A fragment (combined fragment) is a block of events: messages, destroys and further fragments. It is an event of the
@@ -416,7 +417,7 @@ linePoint
     ;
 
 anchor
-    : HEX_ID DOT side AT_SIGN NUMBER
+    : HEX_ID DOT side AT_SIGN NUMBER PERCENT?
     ;
 
 side
