@@ -81,7 +81,7 @@ All Specman code lives in `specman`. Notable sub-packages:
 |`specman.pdf` |PDF export
 |`specman.cli` |Command line operations (headless, e.g. `--sanitize`)
 |`specman.i18n` |Localization
-|`common` |Code shared by Specman and Classman, so far `PlatformInput`, see <<Platform Independence>>
+|`common` |Code shared by Specman and Classman, so far `UiInputConventions`, see <<Platform Independence>>
 |===
 
 ## Specman Class and Operations
@@ -239,13 +239,15 @@ Things to keep in mind:
 * During development, plain literals may be written in the code. The externalization into the bundles is done in a dedicated step and can usually be delegated to an AI assistant.
 
 ## Platform Independence
-Specman and Classman are meant to run on Windows, macOS and Linux and to follow the input conventions users of each platform expect. Development happens mainly on Windows, so code written without thinking about it tends to become Windows-only. Everything in the input handling which differs between the platforms is therefore encapsulated in one class, `common.PlatformInput`, and this encapsulation has to be used:
+Specman and Classman are meant to run on Windows, macOS and Linux and to follow the input conventions users of each platform expect. Development happens mainly on Windows, so code written without thinking about it tends to become Windows-only. Everything in the input handling which differs between the platforms is therefore encapsulated behind the interface `common.UiInputConventions` (with `MacUiInputConventions` for macOS and `DefaultUiInputConventions` for Windows and Linux), accessed via `UiInputConventions.current()`:
 
-* Code outside of `PlatformInput` does not ask for the operating system and does not read raw modifiers or buttons to decide what a gesture or key means. E.g. use the semantic method `isMenuShortcutDown(...)` rather than `isControlDown()` or `CTRL_DOWN_MASK` to ensure that you ask for Cmd on macOS and Ctrl elsewhere.
+* Code outside of `common` does not ask for the operating system and does not read raw modifiers or buttons to decide what a gesture or key means. E.g. use the semantic method `UiInputConventions.current().isMenuShortcutDown(...)` rather than `isControlDown()` or `CTRL_DOWN_MASK` to ensure that you ask for Cmd on macOS and Ctrl elsewhere.
 
 * A context menu opens on `mousePressed` and `mouseReleased` through `isPopupTrigger`, never on `mouseClicked`, because macOS opens it on the press and Windows and Linux on the release.
 
-* Texts which name a key exist in a variant for macOS with the suffix `.mac` (`tooltip.stepnumber.scroll.mac`), resolved by `PlatformInput.platformKey`. Accelerators of the SHEF actions, which hardcode Ctrl, are adapted by `ShefShortcutInstaller`.
+* Texts which name a key exist in a variant for macOS with the suffix `.mac` (`tooltip.stepnumber.scroll.mac`), resolved by `UiInputConventions.current().platformKey(...)`. Accelerators of the SHEF actions, which hardcode Ctrl, are adapted by `ShefShortcutInstaller`.
+
+* Tests that simulate another OS by modifying the `os.name` system property call `UiInputConventions.reinitialize()` afterwards (and again when restoring the property) to refresh the cached instance.
 
 ## Headless Tests
 The regression test suite runs without a display even though most of the tests address UI functionality. The prerequisite is that `Specman` can be instantiated headless with the real component tree, without fakes. This is achieved by the following design:

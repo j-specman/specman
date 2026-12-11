@@ -3,7 +3,7 @@ package specman.editarea.image;
 import specman.ChangeInfo;
 import specman.undo.manager.UndoRecording;
 import specman.undo.props.UDBL;
-import common.PlatformInput;
+import common.UiInputConventions;
 
 import java.awt.event.MouseEvent;
 
@@ -87,7 +87,7 @@ public abstract class AbstractSourceImageEditArea extends AbstractVectorImageEdi
   @Override
   public void mousePressed(MouseEvent e) {
     super.mousePressed(e);
-    if (PlatformInput.isPopupTrigger(e)) {
+    if (UiInputConventions.current().isPopupTrigger(e)) {
       requestFocus();
       SourceImageContextMenu.open(this, e);
     }
@@ -96,7 +96,7 @@ public abstract class AbstractSourceImageEditArea extends AbstractVectorImageEdi
   @Override
   public void mouseReleased(MouseEvent e) {
     super.mouseReleased(e);
-    if (PlatformInput.isPopupTrigger(e)) {
+    if (UiInputConventions.current().isPopupTrigger(e)) {
       requestFocus();
       SourceImageContextMenu.open(this, e);
     }
@@ -105,7 +105,7 @@ public abstract class AbstractSourceImageEditArea extends AbstractVectorImageEdi
   @Override
   public void mouseClicked(MouseEvent e) {
     super.mouseClicked(e);
-    if (PlatformInput.isPrimaryButton(e) && e.getClickCount() == 2 && !getChangeInfo().isDeleted()) {
+    if (UiInputConventions.current().isPrimaryButton(e) && e.getClickCount() == 2 && !getChangeInfo().isDeleted()) {
       doubleClicked();
     }
   }

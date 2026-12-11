@@ -8,7 +8,7 @@ import specman.i18n.IButton;
 import specman.i18n.IFileNameExtensionFilter;
 import specman.i18n.IHeaderPanel;
 import specman.link.LinkAliases.Entry;
-import common.PlatformInput;
+import common.UiInputConventions;
 
 import javax.swing.AbstractAction;
 import javax.swing.DefaultCellEditor;
@@ -135,7 +135,7 @@ public class AliasListPanel extends JPanel {
     table.addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (PlatformInput.isPrimaryButton(e) && e.getClickCount() == 2) {
+        if (UiInputConventions.current().isPrimaryButton(e) && e.getClickCount() == 2) {
           chooseFileOfClickedRow(e.getPoint());
         }
       }

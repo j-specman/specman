@@ -15,9 +15,10 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class PlatformInputTest {
+class UiInputConventionsTest {
   static {
     System.setProperty("java.awt.headless", "true");
   }
@@ -32,66 +33,85 @@ class PlatformInputTest {
     } else {
       System.setProperty("os.name", originalOsName);
     }
+    UiInputConventions.reinitialize();
+  }
+
+  @Test
+  void reinitializeSelectsPlatformImplementationAndCachesUntilNextReinitialize() {
+    UiInputConventions mac = forOs("Mac OS X");
+    assertEquals(MacUiInputConventions.class, mac.getClass());
+
+    // Changing os.name alone keeps the cached instance until reinitialize() is called
+    System.setProperty("os.name", "Windows 11");
+    assertSame(mac, UiInputConventions.current());
+
+    UiInputConventions.reinitialize();
+    UiInputConventions windows = UiInputConventions.current();
+    assertEquals(DefaultUiInputConventions.class, windows.getClass());
+
+    UiInputConventions linux = forOs("Linux");
+    assertEquals(DefaultUiInputConventions.class, linux.getClass());
+    assertSame(windows, linux);
   }
 
   @Test
   void macCtrlLeftClickIsPopupTriggerOnPressAndNotPrimary() {
-    System.setProperty("os.name", "Mac OS X");
+    UiInputConventions mac = forOs("Mac OS X");
 
     MouseEvent pressed = mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, true);
     MouseEvent pressedWithoutFlag = mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, false);
     MouseEvent released = mouse(MouseEvent.MOUSE_RELEASED, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, false);
     MouseEvent clicked = mouse(MouseEvent.MOUSE_CLICKED, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, false);
 
-    assertTrue(PlatformInput.isPopupTrigger(pressed));
-    assertTrue(PlatformInput.isPopupTrigger(pressedWithoutFlag));
-    assertFalse(PlatformInput.isPopupTrigger(released));
-    assertFalse(PlatformInput.isPopupTrigger(clicked));
+    assertTrue(mac.isPopupTrigger(pressed));
+    assertTrue(mac.isPopupTrigger(pressedWithoutFlag));
+    assertFalse(mac.isPopupTrigger(released));
+    assertFalse(mac.isPopupTrigger(clicked));
 
-    assertFalse(PlatformInput.isPrimaryButton(pressed));
-    assertFalse(PlatformInput.isPrimaryButton(released));
-    assertFalse(PlatformInput.isPrimaryButton(clicked));
+    assertFalse(mac.isPrimaryButton(pressed));
+    assertFalse(mac.isPrimaryButton(released));
+    assertFalse(mac.isPrimaryButton(clicked));
   }
 
   @Test
   void macRightClickIsPopupTriggerOnPressOnly() {
-    System.setProperty("os.name", "Mac OS X");
+    UiInputConventions mac = forOs("Mac OS X");
 
     MouseEvent pressed = mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON3_DOWN_MASK, MouseEvent.BUTTON3, true);
     MouseEvent released = mouse(MouseEvent.MOUSE_RELEASED, 0, MouseEvent.BUTTON3, false);
 
-    assertTrue(PlatformInput.isPopupTrigger(pressed));
-    assertFalse(PlatformInput.isPopupTrigger(released));
-    assertFalse(PlatformInput.isPrimaryButton(pressed));
+    assertTrue(mac.isPopupTrigger(pressed));
+    assertFalse(mac.isPopupTrigger(released));
+    assertFalse(mac.isPrimaryButton(pressed));
   }
 
   @Test
   void windowsRightClickIsPopupTriggerOnReleaseOnly() {
-    System.setProperty("os.name", "Windows 11");
+    UiInputConventions win = forOs("Windows 11");
 
     MouseEvent pressed = mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON3_DOWN_MASK, MouseEvent.BUTTON3, false);
     MouseEvent released = mouse(MouseEvent.MOUSE_RELEASED, 0, MouseEvent.BUTTON3, true);
     MouseEvent releasedWithoutFlag = mouse(MouseEvent.MOUSE_RELEASED, 0, MouseEvent.BUTTON3, false);
 
-    assertFalse(PlatformInput.isPopupTrigger(pressed));
-    assertTrue(PlatformInput.isPopupTrigger(released));
-    assertTrue(PlatformInput.isPopupTrigger(releasedWithoutFlag));
-    assertFalse(PlatformInput.isPrimaryButton(pressed));
+    assertFalse(win.isPopupTrigger(pressed));
+    assertTrue(win.isPopupTrigger(released));
+    assertTrue(win.isPopupTrigger(releasedWithoutFlag));
+    assertFalse(win.isPrimaryButton(pressed));
   }
 
   @Test
   void windowsCtrlLeftClickIsNotPopupTriggerAndStaysPrimary() {
-    System.setProperty("os.name", "Windows 11");
+    UiInputConventions win = forOs("Windows 11");
 
     MouseEvent pressed = mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, false);
     MouseEvent released = mouse(MouseEvent.MOUSE_RELEASED, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, false);
     MouseEvent clicked = mouse(MouseEvent.MOUSE_CLICKED, MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, false);
 
-    assertFalse(PlatformInput.isPopupTrigger(pressed));
-    assertFalse(PlatformInput.isPopupTrigger(released));
-    assertFalse(PlatformInput.isPopupTrigger(clicked));
-    assertTrue(PlatformInput.isPrimaryButton(pressed));
-    assertTrue(PlatformInput.isPrimaryButton(clicked));
+    assertFalse(win.isPopupTrigger(pressed));
+    assertFalse(win.isPopupTrigger(released));
+    assertFalse(win.isPopupTrigger(clicked));
+    assertTrue(win.isPrimaryButton(pressed));
+    assertTrue(win.isPrimaryButton(clicked));
   }
 
   @Test
@@ -99,50 +119,50 @@ class PlatformInputTest {
     MouseEvent withMeta = mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.META_DOWN_MASK, MouseEvent.BUTTON1, false);
     MouseEvent withCtrl = mouse(MouseEvent.MOUSE_PRESSED, MouseEvent.BUTTON1_DOWN_MASK | MouseEvent.CTRL_DOWN_MASK, MouseEvent.BUTTON1, false);
 
-    System.setProperty("os.name", "Mac OS X");
-    assertEquals(InputEvent.META_DOWN_MASK, PlatformInput.menuShortcutMask());
-    assertEquals(KeyEvent.VK_META, PlatformInput.menuShortcutKeyCode());
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_A, InputEvent.META_DOWN_MASK), PlatformInput.menuShortcut(KeyEvent.VK_A));
+    UiInputConventions mac = forOs("Mac OS X");
+    assertEquals(InputEvent.META_DOWN_MASK, mac.menuShortcutMask());
+    assertEquals(KeyEvent.VK_META, mac.menuShortcutKeyCode());
+    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_A, InputEvent.META_DOWN_MASK), mac.menuShortcut(KeyEvent.VK_A));
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-      PlatformInput.menuShortcut(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK));
+      mac.menuShortcut(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK));
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-      PlatformInput.redoKeyStroke());
+      mac.redoKeyStroke());
     assertEquals(
       List.of(KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK)),
-      PlatformInput.redoKeyStrokes());
+      mac.redoKeyStrokes());
     assertEquals(
       List.of(
         KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0),
         KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.META_DOWN_MASK)),
-      PlatformInput.refreshKeyStrokes());
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.META_DOWN_MASK), PlatformInput.exitKeyStroke());
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_COMMA, InputEvent.META_DOWN_MASK), PlatformInput.settingsKeyStroke());
-    assertTrue(PlatformInput.isMenuShortcutDown(withMeta));
-    assertFalse(PlatformInput.isMenuShortcutDown(withCtrl));
-    assertTrue(PlatformInput.isPrimaryButton(withMeta));
+      mac.refreshKeyStrokes());
+    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.META_DOWN_MASK), mac.exitKeyStroke());
+    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_COMMA, InputEvent.META_DOWN_MASK), mac.settingsKeyStroke());
+    assertTrue(mac.isMenuShortcutDown(withMeta));
+    assertFalse(mac.isMenuShortcutDown(withCtrl));
+    assertTrue(mac.isPrimaryButton(withMeta));
 
-    System.setProperty("os.name", "Windows 11");
-    assertEquals(InputEvent.CTRL_DOWN_MASK, PlatformInput.menuShortcutMask());
-    assertEquals(KeyEvent.VK_CONTROL, PlatformInput.menuShortcutKeyCode());
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK), PlatformInput.menuShortcut(KeyEvent.VK_A));
+    UiInputConventions win = forOs("Windows 11");
+    assertEquals(InputEvent.CTRL_DOWN_MASK, win.menuShortcutMask());
+    assertEquals(KeyEvent.VK_CONTROL, win.menuShortcutKeyCode());
+    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_A, InputEvent.CTRL_DOWN_MASK), win.menuShortcut(KeyEvent.VK_A));
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-      PlatformInput.menuShortcut(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK));
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK), PlatformInput.redoKeyStroke());
+      win.menuShortcut(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK));
+    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK), win.redoKeyStroke());
     assertEquals(
       List.of(
         KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK),
         KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK)),
-      PlatformInput.redoKeyStrokes());
-    assertEquals(List.of(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0)), PlatformInput.refreshKeyStrokes());
+      win.redoKeyStrokes());
+    assertEquals(List.of(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0)), win.refreshKeyStrokes());
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-      PlatformInput.exitKeyStroke());
-    assertNull(PlatformInput.settingsKeyStroke());
-    assertTrue(PlatformInput.isMenuShortcutDown(withCtrl));
-    assertFalse(PlatformInput.isMenuShortcutDown(withMeta));
+      win.exitKeyStroke());
+    assertNull(win.settingsKeyStroke());
+    assertTrue(win.isMenuShortcutDown(withCtrl));
+    assertFalse(win.isMenuShortcutDown(withMeta));
   }
 
   @Test
@@ -154,27 +174,28 @@ class PlatformInputTest {
     KeyEvent ctrlR = keyEvent(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK);
     KeyEvent f5 = keyEvent(KeyEvent.VK_F5, 0);
 
-    System.setProperty("os.name", "Mac OS X");
-    assertTrue(PlatformInput.isShortcut(cmdC, KeyEvent.VK_C));
-    assertFalse(PlatformInput.isShortcut(ctrlC, KeyEvent.VK_C));
-    assertFalse(PlatformInput.isShortcut(cmdShiftC, KeyEvent.VK_C));
-    assertTrue(PlatformInput.isRefreshKey(f5));
-    assertTrue(PlatformInput.isRefreshKey(cmdR));
-    assertFalse(PlatformInput.isRefreshKey(ctrlR));
+    UiInputConventions mac = forOs("Mac OS X");
+    assertTrue(mac.isShortcut(cmdC, KeyEvent.VK_C));
+    assertFalse(mac.isShortcut(ctrlC, KeyEvent.VK_C));
+    assertFalse(mac.isShortcut(cmdShiftC, KeyEvent.VK_C));
+    assertTrue(mac.isRefreshKey(f5));
+    assertTrue(mac.isRefreshKey(cmdR));
+    assertFalse(mac.isRefreshKey(ctrlR));
 
-    System.setProperty("os.name", "Windows 11");
-    assertTrue(PlatformInput.isShortcut(ctrlC, KeyEvent.VK_C));
-    assertFalse(PlatformInput.isShortcut(cmdC, KeyEvent.VK_C));
-    assertTrue(PlatformInput.isRefreshKey(f5));
-    assertFalse(PlatformInput.isRefreshKey(cmdR));
-    assertFalse(PlatformInput.isRefreshKey(ctrlR));
+    UiInputConventions win = forOs("Windows 11");
+    assertTrue(win.isShortcut(ctrlC, KeyEvent.VK_C));
+    assertFalse(win.isShortcut(cmdC, KeyEvent.VK_C));
+    assertTrue(win.isRefreshKey(f5));
+    assertFalse(win.isRefreshKey(cmdR));
+    assertFalse(win.isRefreshKey(ctrlR));
   }
 
   @Test
   void deleteKeyAcceptsDeleteAndBackspace() {
-    assertTrue(PlatformInput.isDeleteKey(keyEvent(KeyEvent.VK_DELETE, 0)));
-    assertTrue(PlatformInput.isDeleteKey(keyEvent(KeyEvent.VK_BACK_SPACE, 0)));
-    assertFalse(PlatformInput.isDeleteKey(keyEvent(KeyEvent.VK_X, 0)));
+    UiInputConventions current = UiInputConventions.current();
+    assertTrue(current.isDeleteKey(keyEvent(KeyEvent.VK_DELETE, 0)));
+    assertTrue(current.isDeleteKey(keyEvent(KeyEvent.VK_BACK_SPACE, 0)));
+    assertFalse(current.isDeleteKey(keyEvent(KeyEvent.VK_X, 0)));
   }
 
   @Test
@@ -186,39 +207,45 @@ class PlatformInputTest {
     KeyStroke altQ = KeyStroke.getKeyStroke(KeyEvent.VK_Q, InputEvent.ALT_MASK);
     KeyStroke shiftEnter = KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_MASK);
 
-    System.setProperty("os.name", "Mac OS X");
-    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.META_DOWN_MASK), PlatformInput.adaptForPlatform(ctrlB));
+    UiInputConventions mac = forOs("Mac OS X");
+    assertEquals(KeyStroke.getKeyStroke(KeyEvent.VK_B, InputEvent.META_DOWN_MASK), mac.adaptForPlatform(ctrlB));
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.META_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK),
-      PlatformInput.adaptForPlatform(shiftCtrlY));
+      mac.adaptForPlatform(shiftCtrlY));
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_5, InputEvent.META_DOWN_MASK | InputEvent.ALT_DOWN_MASK),
-      PlatformInput.adaptForPlatform(alt5));
+      mac.adaptForPlatform(alt5));
     assertEquals(
       KeyStroke.getKeyStroke(KeyEvent.VK_0, InputEvent.META_DOWN_MASK | InputEvent.ALT_DOWN_MASK),
-      PlatformInput.adaptForPlatform(altD));
-    assertNull(PlatformInput.adaptForPlatform(altQ));
-    assertEquals(shiftEnter, PlatformInput.adaptForPlatform(shiftEnter));
+      mac.adaptForPlatform(altD));
+    assertNull(mac.adaptForPlatform(altQ));
+    assertEquals(shiftEnter, mac.adaptForPlatform(shiftEnter));
 
-    System.setProperty("os.name", "Windows 11");
-    assertEquals(ctrlB, PlatformInput.adaptForPlatform(ctrlB));
-    assertEquals(shiftCtrlY, PlatformInput.adaptForPlatform(shiftCtrlY));
-    assertEquals(alt5, PlatformInput.adaptForPlatform(alt5));
-    assertEquals(altD, PlatformInput.adaptForPlatform(altD));
-    assertEquals(altQ, PlatformInput.adaptForPlatform(altQ));
+    UiInputConventions win = forOs("Windows 11");
+    assertEquals(ctrlB, win.adaptForPlatform(ctrlB));
+    assertEquals(shiftCtrlY, win.adaptForPlatform(shiftCtrlY));
+    assertEquals(alt5, win.adaptForPlatform(alt5));
+    assertEquals(altD, win.adaptForPlatform(altD));
+    assertEquals(altQ, win.adaptForPlatform(altQ));
   }
 
   @Test
   void platformKeyUsesMacVariantWhenPresentOnMacOnly() {
     Set<String> available = Set.of("msg.hint", "msg.hint.mac", "msg.plain");
 
-    System.setProperty("os.name", "Mac OS X");
-    assertEquals("msg.hint.mac", PlatformInput.platformKey("msg.hint", available::contains));
-    assertEquals("msg.plain", PlatformInput.platformKey("msg.plain", available::contains));
+    UiInputConventions mac = forOs("Mac OS X");
+    assertEquals("msg.hint.mac", mac.platformKey("msg.hint", available::contains));
+    assertEquals("msg.plain", mac.platformKey("msg.plain", available::contains));
 
-    System.setProperty("os.name", "Windows 11");
-    assertEquals("msg.hint", PlatformInput.platformKey("msg.hint", available::contains));
-    assertEquals("msg.plain", PlatformInput.platformKey("msg.plain", available::contains));
+    UiInputConventions win = forOs("Windows 11");
+    assertEquals("msg.hint", win.platformKey("msg.hint", available::contains));
+    assertEquals("msg.plain", win.platformKey("msg.plain", available::contains));
+  }
+
+  private static UiInputConventions forOs(String osName) {
+    System.setProperty("os.name", osName);
+    UiInputConventions.reinitialize();
+    return UiInputConventions.current();
   }
 
   private MouseEvent mouse(int id, int modifiersEx, int button, boolean popupTrigger) {

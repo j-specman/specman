@@ -10,7 +10,7 @@ import javax.swing.JEditorPane;
 import javax.swing.SwingUtilities;
 import javax.swing.text.BadLocationException;
 
-import common.PlatformInput;
+import common.UiInputConventions;
 import net.atlanticbb.tantlinger.ui.text.dialogs.TextFinderDialog;
 
 public class FindReplaceAction extends BasicEditAction {
@@ -26,7 +26,7 @@ public class FindReplaceAction extends BasicEditAction {
     } else {
       this.putValue("Name", i18n.str("find_"));
       this.putValue("MnemonicKey", Integer.valueOf(i18n.mnem("find_")));
-      this.putValue(Action.ACCELERATOR_KEY, PlatformInput.menuShortcut(KeyEvent.VK_F));
+      this.putValue(Action.ACCELERATOR_KEY, UiInputConventions.current().menuShortcut(KeyEvent.VK_F));
     }
 
     this.isReplaceTab = isReplace;

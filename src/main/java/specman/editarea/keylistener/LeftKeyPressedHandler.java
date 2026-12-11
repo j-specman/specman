@@ -2,7 +2,7 @@ package specman.editarea.keylistener;
 
 import specman.Specman;
 import specman.editarea.TextEditArea;
-import common.PlatformInput;
+import common.UiInputConventions;
 import static specman.Specman.editor;
 
 import java.awt.event.KeyEvent;
@@ -13,7 +13,7 @@ public class LeftKeyPressedHandler extends AbstractRemovalKeyPressedHandler {
   }
 
   void handle() {
-    if (PlatformInput.isMenuShortcutDown(event) && event.isAltDown()) {
+    if (UiInputConventions.current().isMenuShortcutDown(event) && event.isAltDown()) {
       editor().scrollBackwardInEditHistory();
       event.consume();
     }

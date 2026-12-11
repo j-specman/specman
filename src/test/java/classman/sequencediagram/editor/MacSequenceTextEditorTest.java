@@ -5,6 +5,7 @@ import classman.common.render.ChangeColors;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.SequenceDiagramRenderer;
+import common.UiInputConventions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -37,11 +38,13 @@ class MacSequenceTextEditorTest {
     } else {
       System.setProperty("os.name", originalOsName);
     }
+    UiInputConventions.reinitialize();
   }
 
   @Test
   void sequenceTextEditorNewlineUsesCmdEnterOnMacAndCtrlEnterOnWindows() throws Exception {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     JTextComponent macField = openMessageField();
     assertNotNull(macField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.META_DOWN_MASK)));
     assertNotNull(macField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK)));
@@ -56,6 +59,7 @@ class MacSequenceTextEditorTest {
     assertEquals("ping\n", macField.getText());
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     JTextComponent winField = openMessageField();
     assertNotNull(winField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK)));
     assertNotNull(winField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK)));

@@ -21,7 +21,7 @@ import specman.pdf.ShapeBitmapImage;
 import specman.pdf.ShapeImage;
 import specman.undo.manager.UndoRecording;
 import specman.undo.props.UDBL;
-import common.PlatformInput;
+import common.UiInputConventions;
 import specman.visitor.DiagramVisitor;
 import specman.visitor.StopTraversalException;
 
@@ -162,7 +162,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   private void keyCopyPressed(KeyEvent e) {
-    if (PlatformInput.isShortcut(e, KeyEvent.VK_C)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_C)) {
       copyToClipboard(e);
     }
   }
@@ -179,7 +179,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   private void keyCutPressed(KeyEvent e) {
-    if (PlatformInput.isShortcut(e, KeyEvent.VK_X)) {
+    if (UiInputConventions.current().isShortcut(e, KeyEvent.VK_X)) {
       copyToClipboard(e);
       deleteUDBL();
     }
