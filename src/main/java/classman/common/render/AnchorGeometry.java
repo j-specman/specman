@@ -56,6 +56,33 @@ public final class AnchorGeometry {
         return closest;
     }
 
+    /** The anchor on the side of the box which is closest to the point, like {@link #nearestAnchor}, but the offset is
+     * given in whole percent of the length of the side, so the point moves with the side when the box is resized. */
+    public static AnchorModel_V001 nearestAnchorInPercent(String boxId, Rectangle2D box, Point2D point) {
+        AnchorModel_V001 closest = null;
+        double closestDistance = Double.MAX_VALUE;
+        for (Side_V001 side : Side_V001.values()) {
+            AnchorModel_V001 anchor = AnchorModel_V001.onSidePercent(boxId, side, percentOn(side, box, point));
+            double distance = sidePoint(box, anchor).distance(point);
+            if (distance < closestDistance) {
+                closest = anchor;
+                closestDistance = distance;
+            }
+        }
+        return closest;
+    }
+
+    /** How far from the start of the side the point is, in whole percent of the length of the side, between 0 and 100.
+     * Only the coordinate along the side counts. */
+    private static int percentOn(Side_V001 side, Rectangle2D box, Point2D point) {
+        boolean horizontal = side == Side_V001.TOP || side == Side_V001.BOTTOM;
+        double length = horizontal ? box.getWidth() : box.getHeight();
+        if (length <= 0) {
+            return 0;
+        }
+        return (int) Math.round(offsetOn(side, box, point) * FULL_PERCENT / length);
+    }
+
     /** How far from the start of the side the point is, in whole pixels, at most the length of the side. Only the
      * coordinate along the side counts. */
     public static int offsetOn(Side_V001 side, Rectangle2D box, Point2D point) {

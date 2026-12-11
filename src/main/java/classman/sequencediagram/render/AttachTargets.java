@@ -25,7 +25,7 @@ final class AttachTargets {
     }
     for (ActivationArea activation : activations) {
       if (id.equals(activation.activation.id)) {
-        return new BoxAttachTarget(activation.bar);
+        return new ActivationAttachTarget(activation.bar);
       }
     }
     for (FragmentArea fragment : fragments) {
