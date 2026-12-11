@@ -1,0 +1,86 @@
+:toc:
+
+# Sketch Diagram: Concept
+
+*Status: 2026-12-11, plan approved, nothing built yet. Step S0 (this document).*
+
+## Goal
+A third diagram kind next to the class diagram and the sequence diagram: a free-form drawing of boxes, ellipses, text and lines, with a very small subset of what PowerPoint offers for basic shapes. Its purpose is to keep small schematic pictures (a layout of a screen, a sketch of a mouse gesture, a rough architecture picture) inside a specification, so that a specification never has to leave Specman. The specification of the sequence diagram had to be drawn in PowerPoint, which made it unreachable for AI agents and led to a specification which was not kept up to date. This must not happen again.
+
+The diagram source is plain text like the other kinds, so agents can read and write it. It is also preparation for the planned stand-alone Classman, which will need a lot of specification with gesture sketches.
+
+When the editor is done, the specification of the sequence diagram is moved from PowerPoint to this form. That is the practical test, and the reason to collect missing functions early.
+
+Not in the first version: rotating elements (it makes text and its editing tricky), scaling of groups, images, rich text inside one element.
+
+## Reuse
+The kind plugs into `classman.kind.DiagramKinds`, everything else in Specman (insert, PDF export, clipboard, sanitizer, links to `.cld` files, change mode) goes through the kind abstraction and needs nothing new. The editor window, pointer control, palette and the editing state machine have to be written for this kind, as for the other two. Shared pieces to use: `AbstractDiagramEditing`, `DiagramCanvas`, `InlineTextField`, `ElementStyleDialog`, `FormatPainter`, `AbstractEditorPalette`, `EditorKeys`, `RubberBand`, `SelectionMarks`, `ResizeEdges`, `PointSnapper`, `AttachLineHandleMover`, `AttachLineRouting`, `EndHanging`, `DiagramExporter`, `ChangeTrackingControls`; for the picture `Scene*`, `TextWrapper`, `Arrowheads`, `PathGeometry`, `BoxGeometry`, `AttachTarget`; for the model `ElementStyleModel_V001`, `ChangeModel_V001`, `AbstractElementModel_V001`, `SourceText_V001` and the change mark logic of `common.model.v001.change`.
+
+What the common code lacks and this kind needs: an ellipse and a rounded rectangle as scene elements, italic text, the width and the style (dashed, dotted) of a line in the model, groups as model element, a grid, operations on the order of elements, and the font Comic Neue.
+
+## Format
+The keyword is `sketchdiagram`, the grammar `SketchDiagram_V001.g4` in `src/main/antlr4/classman/sketchdiagram/model/v001`. The shared core of the grammars is repeated unchanged, `SharedGrammarCoreTest` finds the new file by itself. The envelope comment is `// {"classmanVersion":"0.1","modelType":"SketchDiagramModel_V001"}`, as for the other kinds.
+
+```
+sketchdiagram "Gesture" (a1b2c3d4) {
+  grid=10
+  box (b1) at(40, 30) size(120, 60) radius=12 align(center, middle) bold "Save"
+  ellipse (e1) at(200, 30) size(80, 60) style(fill="#fff2b3") "OK"
+  text (t1) at(40, 120) width=160 italic "Hint"
+  text (t2) at(40, 160) size(160, 60) align(left, bottom) "With a fixed minimum height"
+  line (l1) from b1@25% via (180, 60) to e1 arrows(end) line(width=2, dashed)
+  group (g1) { ... }
+}
+```
+
+* *Order is z-order.* The last element in the source is drawn on top. "To front" and "to back" only move an element within its list.
+* *Absolute coordinates* in pixels of the scene, `at(x, y)` is the top left corner, as for notes in the other kinds.
+* *Grid:* `grid=N` is an attribute of the diagram, so that reopening and agents see the same. The editor snaps to it when placing and moving, and shows it as a raster of dots. Without it there is no grid.
+* *Style:* fill, line color, text color, font and font size go through the shared `style(...)`, so the style dialog and the format painter work as they do elsewhere. What is specific for sketches stands next to it and leaves the shared grammar untouched: `bold`, `italic`, `align(horizontal, vertical)` with left/center/right and top/middle/bottom, `radius=N` (corner radius of a box), `line(width=N, dashed)` or `dotted`.
+* *Text:* fixed line breaks (Ctrl+Return in the editor) are `\n` in the string, otherwise text wraps at blanks at the width. One style for the whole text of an element.
+* *Lines and polylines are one element,* `line`: a start, waypoints, an end. An end is a free point or glued to a shape. If both ends are free points and equal, the line is closed and can have a `fill`, which is how the user draws shapes of his own (thick arrows, flashes, a file symbol with a folded corner). Arrowheads at the start and at the end are optional.
+* *Groups* are an element of their own, `group (g1) { ... }`, with other elements inside, also groups. Moving works, scaling a group does not in the first version.
+* IDs, `change(...)` and `was(...)` as in the other kinds.
+
+## Sizes
+(Proposal, to be confirmed.) Boxes, ellipses and text fields follow one rule: `size(w, h)` is the *minimum size*. The width stays as it is, and if the text needs more height, the element grows downwards on its own, as a note in the class diagram does. Dragging a side or a corner sets `w` and `h` anew; the height can not be dragged below the height of the text, the handle stops there. That gives the vertical alignment a meaning: only a field which is higher than its text can move the text. A text field without a height (`width=160`) has the height of its text and grows freely. In an ellipse the text lies in the inscribed rectangle; if the text needs more, the height of the ellipse grows.
+
+Open: does a text field which is dragged open get a fixed height at once, or none until the user drags its bottom edge? Proposal: none, as for notes.
+
+## Gluing a line to a shape
+* Dragging the start or the end of a line clearly into a shape (box, ellipse, text field, closed line) glues the end to its middle. By default the line then ends where a line to the middle crosses the border of the shape (as `BoxAttachTarget` does for fragments and class boxes).
+* The user can then slide the point along the border, as in the other diagrams. It is stored as a percent of the circumference, `b1@30%`, so it keeps its place when the shape is resized. The border of a shape is a closed path; `PathGeometry.pointAlong` and `percentNear` give the points and the nearest percent. Boxes, ellipses and closed lines are paths too, so one `PerimeterAttachTarget` serves all of them.
+* Dragging the handle clearly away from the border releases the line.
+* Moving or resizing the shape moves the glued end along.
+* Waypoints incline to horizontal and vertical, as in the class diagram (`AttachLineHandleMover`, `PointSnapper`).
+
+## Change mode
+Minimal, as in the other kinds. Only the creation and the deletion of elements and changes of texts are marked. Moving, resizing, changes of style, grouping, gluing and changes of the order are not changes. The user can switch change mode off at any time when a picture gets crowded with marks of deleted elements.
+
+* Format as for notes: `change(added, yellow)` at the element, a text with `was(yellow, "old text")`.
+* Display as before: an added element has a frame in the color of its change set, a removed one is veiled and struck through, a changed text has a colored background (`ChangeFrame`, `TextHighlighter`, `TextDiffMarks`).
+* Deleting with change mode on marks the element as removed. An element which a change set added disappears at once. A group and all its members are marked together. Lines glued to a deleted shape go with it (as anchor lines do in the other kinds, `AbstractElementDeleter_V001`).
+* Accept, reject and renaming of a change set are `SketchSourceMarks` (pattern `AbstractSourceMarks_V001`, `ChangeResolution_V001`). A line glued to a shape which goes, goes with it, and rejecting the creation of a shape takes the lines glued to it along.
+
+## Fonts
+* Italic is new for the diagram fonts (`DiagramFonts`, `TextFont` and `SceneText` know plain and bold). The italic files of the three fonts are in `resources/fonts` already.
+* Comic Sans MS is a Microsoft font and, to my knowledge, not allowed to ship. Proposal: Comic Neue (SIL OFL, regular, bold, italic, bold italic) with the family name written without a blank, `ComicNeue`, like the other fonts (see `specman-fonts-readme.txt`), as a fourth value of `FontFamily_V001`, in `DiagramFonts`, the PDF font provider (`FormattedShapeText`) and the font dialog of the HTML editor. The license has to be checked before it is added (the same holds for Sitka, which is a Microsoft font, too).
+
+## Steps
+Each step ends with a review of the user.
+
+. *S0 Concept:* this document, kept current.
+. *S1 Fonts:* Comic Neue, italic in the diagram fonts, the PDF font provider and the HTML font dialog. Helps the other kinds, targeted tests.
+. *S2 Drawing parts:* `SceneEllipse`, corner radius at `SceneRectangle`, dotted lines; painter, `SceneSvgWriter`, `SceneBitmap`.
+. *S3 Grammar and model:* `SketchDiagram_V001.g4`, model classes with `change` and `textChange` at each element, parser, serializer, round trip.
+. *S4 Layout:* model to `Scene`: shapes, wrapping and alignment of text, lines with arrowheads, closed lines with fill, groups, `PerimeterAttachTarget`, the display of the change marks. First checked by eye with a throw-away renderer to PNG.
+. *S5 Integration:* `SketchDiagramKind`, `DiagramKinds`, render error key, entry in the menu "Empty diagram", i18n, window title key, grammar in both lists of `pom.xml`, `SourceFileChooserTest` and `DiagramKindsTest`. From here a sketch can be inserted as text, shown, and exported to PDF.
+. *S6 Editor frame:* window, palette, grid, selection, moving, deleting, undo, copy and export, boxes and ellipses, sizes by handles, the radius handle in the upper left corner.
+. *S7 Text:* editing in place, text fields, alignment, bold and italic, Ctrl+Return, style dialog and format painter.
+. *S8 Lines:* drawing, handles, incline to horizontal and vertical, inserting and deleting waypoints, arrowheads, width and style, closed lines with fill.
+. *S9 Gluing:* gluing by dragging into a shape, sliding along the border in percent, releasing, following the shape.
+. *S10 Graphic operations:* multi selection, group and ungroup, order, copy and paste, nudging with the arrow keys.
+. *S11 Change mode:* `SketchSourceMarks`, tracked deletion, added marks.
+. *S12 Documentation:* manual chapter "Sketch diagrams with Classman", grammar in the delivery documentation, release notes.
+
+After that, separately: move the specification of the sequence diagram from PowerPoint to a sketch diagram.
