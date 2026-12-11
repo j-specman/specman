@@ -1,0 +1,43 @@
+package classman.sketchdiagram.model.v001;
+
+import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.TextChangeModel_V001;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Model of a sketch diagram as written in a sketchdiagram source. The order of the elements is the order in which they
+ * are drawn, the last one on top. */
+public class SketchDiagramModel_V001 {
+    /** Null for a diagram without a name. */
+    public String name;
+    /** Null if no change set changed the name. */
+    public TextChangeModel_V001 nameChange;
+    /** 8 hex characters without parentheses, null for a diagram without an ID. */
+    public String id;
+    /** The grid of the editor in pixels, null for a diagram without a grid. */
+    public Integer grid;
+    /** The top level of the source in its order. A group holds its members itself; {@link #allElements} walks
+     * through them. */
+    public final List<AbstractElementModel_V001> elements = new ArrayList<>();
+
+    public SketchDiagramModel_V001(String name) {
+        this.name = name;
+    }
+
+    /** Every element depth first: a group is followed by its members. */
+    public List<AbstractElementModel_V001> allElements() {
+        List<AbstractElementModel_V001> result = new ArrayList<>();
+        collect(elements, result);
+        return result;
+    }
+
+    private void collect(List<AbstractElementModel_V001> level, List<AbstractElementModel_V001> result) {
+        for (AbstractElementModel_V001 element : level) {
+            result.add(element);
+            if (element instanceof GroupModel_V001 group) {
+                collect(group.members, result);
+            }
+        }
+    }
+}

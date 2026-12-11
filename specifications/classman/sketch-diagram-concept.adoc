@@ -2,7 +2,7 @@
 
 # Sketch Diagram: Concept
 
-*Status: 2026-12-11, plan approved. Steps S0 (this document), S1 (fonts) and S2 (drawing parts) are done, see "Built" at the end.*
+*Status: 2026-12-11, plan approved. Steps S0 (this document), S1 (fonts), S2 (drawing parts) and S3 (grammar and model) are done, see "Built" at the end.*
 
 ## Goal
 A third diagram kind next to the class diagram and the sequence diagram: a free-form drawing of boxes, ellipses, text and lines, with a very small subset of what PowerPoint offers for basic shapes. Its purpose is to keep small schematic pictures (a layout of a screen, a sketch of a mouse gesture, a rough architecture picture) inside a specification, so that a specification never has to leave Specman. The specification of the sequence diagram had to be drawn in PowerPoint, which made it unreachable for AI agents and led to a specification which was not kept up to date. This must not happen again.
@@ -24,12 +24,16 @@ The keyword is `sketchdiagram`, the grammar `SketchDiagram_V001.g4` in `src/main
 ```
 sketchdiagram "Gesture" (a1b2c3d4) {
   grid=10
-  box (b1) at(40, 30) size(120, 60) radius=12 align(center, middle) bold "Save"
-  ellipse (e1) at(200, 30) size(80, 60) style(fill="#fff2b3") "OK"
-  text (t1) at(40, 120) width=160 italic "Hint"
-  text (t2) at(40, 160) size(160, 60) align(left, bottom) "With a fixed minimum height"
-  line (l1) from b1@25% via (180, 60) to e1 arrows(end) line(width=2, dashed)
-  group (g1) { ... }
+  box (b1b1b1b1) at(40, 30) size(120, 60) radius=12 align(center, middle) bold "Save"
+  ellipse (e1e1e1e1) at(200, 30) size(80, 60) style(fill="#fff2b3") line(width=2, dashed) "OK"
+  text (d1d1d1d1) at(40, 120) width=160 italic "Hint"
+  text (d2d2d2d2) at(40, 160) size(160, 60) align(left, bottom) "With a fixed minimum height"
+  line (a0a0a0a1) from b1b1b1b1@25% via (180, 60) to e1e1e1e1 arrows(end) line(width=2, dotted)
+  line from (10, 200) via (50, 200) (30, 240) to (10, 200) style(fill="#ffe0e0")
+  group (9f9f9f9f) {
+    box at(0, 300) size(30, 30)
+    box at(40, 300) size(30, 30)
+  }
 }
 ```
 
@@ -88,3 +92,4 @@ After that, separately: move the specification of the sequence diagram from Powe
 ## Built
 * *S1 Fonts (2026-12-11).* `FontFamily_V001.COMIC` (source name `ComicNeue`), available in Specman as a whole and in Classman: the four font files are in `resources/fonts/comicneue` with `OFL.txt` (the family name of the files is changed to `ComicNeue` in the name IDs 1 and 4, see `specman-fonts-readme.txt`), they are listed in `Styles.FONTFILES` (AWT registration and PDF font provider) and the HTML editor offers the font in its font list (`SpecmanHTMLFontDialog.FontFamily.COMIC`). `ElementStyleDialog` and `StyleReader_V001` take it from `FontFamily_V001.values()`, so every Classman element can use it (`style(font=ComicNeue)`). `DiagramFonts.of(family, bold, italic, size)` holds all four styles of each family; `TextFont` has an `italic` flag (`withItalic`), which the measurer, the painter and the inline text field follow (`SceneText` itself is unchanged, its `font` says it), `SceneSvgWriter` writes `font-style="italic"` and the fallback `ComicNeue, cursive`. Tests: `DiagramFontsTest`, and `ClassmanImageTest.testComicNoteIsExportedWithComicFont` for the PDF. No element can be italic yet, that comes with the sketch elements (S3).
 * *S2 Drawing parts (2026-12-11).* `SceneEllipse` (the rectangle it fills, painted as `Ellipse2D`, written as `<ellipse cx cy rx ry>`). `SceneRectangle.withCornerRadius(r)` (a `RoundRectangle2D`, written as `rx`/`ry`; a radius larger than half of a side is cut down to that half, as SVG does). `LinePattern` (`SOLID`, `DASHED`, `DOTTED`) with `dashes(strokeWidth)`, which painter and SVG writer both ask, so they can not drift apart: dashed is the old 5 on, 4 off; a dotted line has dots as long as it is wide (at least 1.5) and gaps of twice that. `SceneLine`, `ScenePolyline`, `ScenePolygon`, `SceneRectangle` and `SceneEllipse` have a `pattern` (`withPattern` where there was no constructor for it), so a dashed or dotted outline works for every shape of a sketch. `SceneLine` and `ScenePolyline` keep their `dashed` flag and the boolean constructors, so the other kinds are untouched. `SceneGraphicsPainter` (and with it `SceneBitmap` and the editor) and `SceneSvgWriter` know all of it. Tests: `SceneShapesSvgTest`, `SceneShapesBitmapTest`.
+* *S3 Grammar and model (2026-12-11).* `SketchDiagram_V001.g4` and the model in `classman.sketchdiagram.model.v001`: `SketchDiagramModel_V001` (name, ID, `grid`, the elements; `allElements()` lists a group before its members), `BoxModel_V001` (with `radius`), `EllipseModel_V001`, `TextFieldModel_V001` (the last three share `AbstractShapeModel_V001`: place, width, optional minimum height, text with `textChange`, `align`, `bold`, `italic`; box and ellipse add the `OutlineModel_V001` through `AbstractOutlinedShapeModel_V001`, a text field has no outline and no line color), `LineModel_V001` with `LineEndModel_V001` for start and end (`free(x, y)`, `glued(id)`, `gluedAt(id, percent)`), waypoints, `startArrow`/`endArrow`, outline and `isClosed()` (same free point at both ends and at least two waypoints), `GroupModel_V001`. `io`: `SketchDiagramParser_V001`, `SketchDiagramSerializer_V001` (canonical text, with the envelope), `SketchStyleReader_V001` (the shared `StyleReader_V001`; which style parts an element has is `styleProperties()`). The format is as in the sample above. Fixed order of the parts of a shape: ID, change mark, `at(x, y)`, `size(w, h)` or `width=N`, `radius=N` (box only), `align(h, v)`, `bold`, `italic`, `style(...)`, `line(...)` (box and ellipse), text with `was(...)`. A line: ID, change mark, `from END [via (x, y) ...] to END`, `arrows(start, end)`, `style(...)`, `line(...)`, where an END is `(x, y)`, a shape ID or `shapeId@percent%`. The parser checks what the grammar can not: width and height at least 1, radius at least 0, grid at least 1, line width at least 1, a glue percent from 0 to 100, no part of an outline or of the arrows twice, dashed and dotted not together, numbers which fit into an int. Not checked yet, because it needs the whole diagram: that a glued shape exists and is a shape, double IDs. That belongs to the layout (S4: a line glued to nothing is drawn to where the end was last known, to be decided there) and to the sanitizer (S5). Where the percent of the circumference starts is decided in S4 with `PerimeterAttachTarget`. Defaults which are not in the file: box and ellipse center their text, a text field starts it at the top left corner. Tests: `SketchDiagram_V001GrammarTest`, `SketchDiagramParserTest`, `SketchDiagramRoundTripTest`.
