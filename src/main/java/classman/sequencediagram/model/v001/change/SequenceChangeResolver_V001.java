@@ -118,15 +118,29 @@ public class SequenceChangeResolver_V001 {
         }
         retargetStartedBars(model, vanishing, vanishingIds);
         shortenEndedBars(model, vanishing, vanishingIds);
+        Set<String> goneIds = withBarsWhichCannotStay(model, vanishing, vanishingIds);
         model.elements.removeIf(element -> vanishing.contains(element)
             || element instanceof ActivationModel_V001 activation && activation.cannotStayWithout(vanishingIds)
-            || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(vanishingIds));
+            || element instanceof AnchorLineModel_V001 line && line.refersToOneOf(goneIds));
         for (FragmentModel_V001 fragment : model.fragments()) {
             fragment.operands.removeIf(vanishing::contains);
             fragment.operands.forEach(operand -> operand.events.removeIf(vanishing::contains));
             fragment.coveredLifelineIds.removeIf(vanishingLifelineIds::contains);
         }
         model.forgetMissingActivations();
+    }
+
+    /** The IDs of the vanishing elements and of the bars which go with them (their lifeline or starting message goes),
+     * which an anchor line can lead to. */
+    private Set<String> withBarsWhichCannotStay(SequenceDiagramModel_V001 model,
+                                                Set<AbstractElementModel_V001> vanishing, Set<String> vanishingIds) {
+        Set<String> goneIds = new HashSet<>(vanishingIds);
+        for (ActivationModel_V001 bar : model.activations()) {
+            if (bar.id != null && !vanishing.contains(bar) && bar.cannotStayWithout(vanishingIds)) {
+                goneIds.add(bar.id);
+            }
+        }
+        return goneIds;
     }
 
     /** A bar which a message starts, and which isn't going itself, stays when that message goes and other messages are

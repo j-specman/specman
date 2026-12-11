@@ -280,7 +280,7 @@ public class SequenceDiagramLayouter {
         }
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
-            messageAreas, fragmentRows.areas());
+            messageAreas, activationAreas, fragmentRows.areas());
         elements.addAll(anchorLines.elements);
         elements.addAll(notes.elements);
         covered = BoxGeometry.union(notes.covered, anchorLines.covered);

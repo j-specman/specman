@@ -26,15 +26,17 @@ class AnchorLineLayouter {
     }
 
     /** @throws IllegalArgumentException if a line starts at an ID which no note has, or leads to an ID which no
-     * lifeline, message or fragment has */
+     * lifeline, message, activation or fragment has */
     PlacedAnchorLines layout(List<AnchorLineModel_V001> lines, List<NoteArea> notes, List<LifelineArea> lifelines,
-                             List<MessageArea> messages, List<FragmentArea> fragments) {
+                             List<MessageArea> messages, List<ActivationArea> activations,
+                             List<FragmentArea> fragments) {
         List<AbstractSceneElement> elements = new ArrayList<>();
         List<AnchorLineArea> areas = new ArrayList<>();
         Rectangle2D.Double covered = null;
         for (AnchorLineModel_V001 anchorLine : lines) {
             NoteArea note = noteWithId(notes, anchorLine.startId);
-            ScenePolyline line = lineLayouter.layout(note.frame, targetWithId(anchorLine.targetId, lifelines, messages, fragments),
+            ScenePolyline line = lineLayouter.layout(note.frame,
+                targetWithId(anchorLine.targetId, lifelines, messages, activations, fragments),
                 waypointsOf(anchorLine), anchorLine.start, anchorLine.end, markLayouter.lineColor(anchorLine));
             elements.addAll(markLayouter.underlay(anchorLine, line));
             elements.add(line);
@@ -63,11 +65,11 @@ class AnchorLineLayouter {
     }
 
     private AttachTarget targetWithId(String id, List<LifelineArea> lifelines, List<MessageArea> messages,
-                                      List<FragmentArea> fragments) {
-        AttachTarget target = AttachTargets.find(id, lifelines, messages, fragments);
+                                      List<ActivationArea> activations, List<FragmentArea> fragments) {
+        AttachTarget target = AttachTargets.find(id, lifelines, messages, activations, fragments);
         if (target == null) {
-            throw new IllegalArgumentException("The diagram has no lifeline, message or fragment with the ID " + id
-                + ", an anchor line leads to it");
+            throw new IllegalArgumentException("The diagram has no lifeline, message, activation or fragment with the ID "
+                + id + ", an anchor line leads to it");
         }
         return target;
     }
