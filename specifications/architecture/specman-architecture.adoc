@@ -293,7 +293,7 @@ With every extension of the modeling features, and thereby of the file format, t
 
 * Keep classes short. Even though there is no strict limit, a class should be understandable at a glance. Try to stay below 100 lines of pure code.
 
-* Keep lines short and try to apply the five-token rule: if a line consists of no more than five tokens, an average reader can take in the complete line at a single glance. Otherwise they must "parse" it mentally. Consider using static imports to keep the origin of a token out of the code line, since it is usually not of primary interest.
+* Keep lines short enough to be grasped at a glance. As a rough guide, a line should not exceed a number of five meaningful units (a call, a condition, a variable). This is a heuristic, inspired by research on working memory and https://pmc.ncbi.nlm.nih.gov/articles/PMC2864034/["visual chunking"], not a measured limit. Readers with more experience chunk larger units. Consider using static imports to keep the origin of a token out of the code line, since it is usually not of primary interest.
 
 * Local variables always have an explicit type, never `var`.
 
