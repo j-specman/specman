@@ -6,6 +6,8 @@ import java.awt.geom.Rectangle2D;
 public class ScenePolyline extends AbstractSceneElement {
     public final double[] xs;
     public final double[] ys;
+    public final LinePattern pattern;
+    /** True if the pattern is {@link LinePattern#DASHED}. */
     public final boolean dashed;
     /** A color like #000000. */
     public final String stroke;
@@ -20,14 +22,19 @@ public class ScenePolyline extends AbstractSceneElement {
     }
 
     public ScenePolyline(double[] xs, double[] ys, boolean dashed, String stroke, double strokeWidth) {
-        this(xs, ys, dashed, stroke, strokeWidth, false, false);
+        this(xs, ys, LinePattern.ofDashed(dashed), stroke, strokeWidth);
     }
 
-    private ScenePolyline(double[] xs, double[] ys, boolean dashed, String stroke, double strokeWidth,
+    public ScenePolyline(double[] xs, double[] ys, LinePattern pattern, String stroke, double strokeWidth) {
+        this(xs, ys, pattern, stroke, strokeWidth, false, false);
+    }
+
+    private ScenePolyline(double[] xs, double[] ys, LinePattern pattern, String stroke, double strokeWidth,
                           boolean keepsVisible, boolean roundCorners) {
         this.xs = xs.clone();
         this.ys = ys.clone();
-        this.dashed = dashed;
+        this.pattern = pattern;
+        this.dashed = pattern == LinePattern.DASHED;
         this.stroke = stroke;
         this.strokeWidth = strokeWidth;
         this.keepsVisible = keepsVisible;
@@ -37,24 +44,24 @@ public class ScenePolyline extends AbstractSceneElement {
     /** @return the same line which painters don't make thinner than {@link DiagramStyle#MIN_VISIBLE_STROKE} on the
      * screen, however small the diagram is painted */
     public ScenePolyline keepingVisible() {
-        return new ScenePolyline(xs, ys, dashed, stroke, strokeWidth, true, roundCorners);
+        return new ScenePolyline(xs, ys, pattern, stroke, strokeWidth, true, roundCorners);
     }
 
     /** @return the same line with round corners. A thick line with a sharp corner has a spike beyond it, a round
      * corner reaches only half the width beyond. The SVG writer doesn't know this: it is for the display of the
      * editor. */
     public ScenePolyline withRoundCorners() {
-        return new ScenePolyline(xs, ys, dashed, stroke, strokeWidth, keepsVisible, true);
+        return new ScenePolyline(xs, ys, pattern, stroke, strokeWidth, keepsVisible, true);
     }
 
     /** @return the same line with another width */
     public ScenePolyline withStrokeWidth(double width) {
-        return new ScenePolyline(xs, ys, dashed, stroke, width, keepsVisible, roundCorners);
+        return new ScenePolyline(xs, ys, pattern, stroke, width, keepsVisible, roundCorners);
     }
 
     /** @return the same line with another course */
     public ScenePolyline withPoints(double[] newXs, double[] newYs) {
-        return new ScenePolyline(newXs, newYs, dashed, stroke, strokeWidth, keepsVisible, roundCorners);
+        return new ScenePolyline(newXs, newYs, pattern, stroke, strokeWidth, keepsVisible, roundCorners);
     }
 
     /** The smallest rectangle around all points. */
@@ -80,6 +87,6 @@ public class ScenePolyline extends AbstractSceneElement {
             movedXs[i] = xs[i] + dx;
             movedYs[i] = ys[i] + dy;
         }
-        return new ScenePolyline(movedXs, movedYs, dashed, stroke, strokeWidth, keepsVisible, roundCorners);
+        return new ScenePolyline(movedXs, movedYs, pattern, stroke, strokeWidth, keepsVisible, roundCorners);
     }
 }

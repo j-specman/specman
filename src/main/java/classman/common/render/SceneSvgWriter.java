@@ -15,12 +15,10 @@ import classman.common.model.v001.FontFamily_V001;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-import static classman.common.render.DiagramStyle.DASH_GAP;
-import static classman.common.render.DiagramStyle.DASH_LENGTH;
 import static classman.common.render.DiagramStyle.STROKE_WIDTH;
 
 /**
- * Writes a scene as SVG. It uses only rect, line, polyline, polygon, text and image, in the order of the scene.
+ * Writes a scene as SVG. It uses only rect, ellipse, line, polyline, polygon, text and image, in the order of the scene.
  * The numbers are written with up to two decimals. A vector graphic is written as an image with a PNG in a high
  * resolution: every program which reads the SVG, among them the PDF export, can show that.
  */
@@ -45,6 +43,9 @@ public class SceneSvgWriter {
         if (element instanceof SceneRectangle rectangle) {
             return rectangle(rectangle);
         }
+        if (element instanceof SceneEllipse ellipse) {
+            return ellipse(ellipse);
+        }
         if (element instanceof SceneLine line) {
             return line(line);
         }
@@ -66,24 +67,35 @@ public class SceneSvgWriter {
     private String rectangle(SceneRectangle rectangle) {
         return "<rect x=\"" + number(rectangle.x) + "\" y=\"" + number(rectangle.y)
             + "\" width=\"" + number(rectangle.width) + "\" height=\"" + number(rectangle.height)
-            + "\" " + paint("fill", rectangle.fill) + " " + paint("stroke", rectangle.stroke)
-            + strokeWidth(rectangle.strokeWidth) + "/>";
+            + "\"" + cornerRadius(rectangle.cornerRadius) + " " + paint("fill", rectangle.fill) + " "
+            + paint("stroke", rectangle.stroke) + strokeWidth(rectangle.strokeWidth)
+            + dashes(rectangle.pattern, rectangle.strokeWidth) + "/>";
+    }
+
+    private String ellipse(SceneEllipse ellipse) {
+        return "<ellipse cx=\"" + number(ellipse.x + ellipse.width / 2)
+            + "\" cy=\"" + number(ellipse.y + ellipse.height / 2)
+            + "\" rx=\"" + number(ellipse.width / 2) + "\" ry=\"" + number(ellipse.height / 2)
+            + "\" " + paint("fill", ellipse.fill) + " " + paint("stroke", ellipse.stroke)
+            + strokeWidth(ellipse.strokeWidth) + dashes(ellipse.pattern, ellipse.strokeWidth) + "/>";
     }
 
     private String line(SceneLine line) {
         return "<line x1=\"" + number(line.x1) + "\" y1=\"" + number(line.y1)
             + "\" x2=\"" + number(line.x2) + "\" y2=\"" + number(line.y2)
-            + "\" " + paint("stroke", line.stroke) + strokeWidth(line.strokeWidth) + dashes(line.dashed) + "/>";
+            + "\" " + paint("stroke", line.stroke) + strokeWidth(line.strokeWidth) + dashes(line.pattern, line.strokeWidth) + "/>";
     }
 
     private String polyline(ScenePolyline polyline) {
         return "<polyline points=\"" + points(polyline.xs, polyline.ys) + "\" fill=\"none\" "
-            + paint("stroke", polyline.stroke) + strokeWidth(polyline.strokeWidth) + dashes(polyline.dashed) + "/>";
+            + paint("stroke", polyline.stroke) + strokeWidth(polyline.strokeWidth)
+            + dashes(polyline.pattern, polyline.strokeWidth) + "/>";
     }
 
     private String polygon(ScenePolygon polygon) {
         return "<polygon points=\"" + points(polygon.xs, polygon.ys) + "\" " + paint("fill", polygon.fill) + " "
-            + paint("stroke", polygon.stroke) + strokeWidth(polygon.strokeWidth) + "/>";
+            + paint("stroke", polygon.stroke) + strokeWidth(polygon.strokeWidth)
+            + dashes(polygon.pattern, polygon.strokeWidth) + "/>";
     }
 
     private String vectorImage(SceneVectorImage vector) {
@@ -134,8 +146,17 @@ public class SceneSvgWriter {
         return points.toString();
     }
 
-    private String dashes(boolean dashed) {
-        return dashed ? " stroke-dasharray=\"" + DASH_LENGTH + "," + DASH_GAP + "\"" : "";
+    private String dashes(LinePattern pattern, double strokeWidth) {
+        float[] dashes = pattern.dashes(strokeWidth);
+        if (dashes == null) {
+            return "";
+        }
+        return " stroke-dasharray=\"" + number(dashes[0]) + "," + number(dashes[1]) + "\"";
+    }
+
+    /** Only a rectangle with rounded corners says its radius. */
+    private String cornerRadius(double radius) {
+        return radius > 0 ? " rx=\"" + number(radius) + "\" ry=\"" + number(radius) + "\"" : "";
     }
 
     /** The attribute for a color, none for no color; a color which is not opaque gets the attribute for its opacity,

@@ -43,6 +43,10 @@ public final class DiagramStyle {
     /** The pattern of a dashed line: this many pixels of line, then this many of gap. */
     public static final int DASH_LENGTH = 5;
     public static final int DASH_GAP = 4;
+    /** A dotted line has dots as long as the line is wide, but not shorter than this. */
+    public static final double MIN_DOT_LENGTH = 1.5;
+    /** The gap between two dots, as multiple of the length of a dot. */
+    public static final int DOT_GAP_FACTOR = 2;
     /** The miter limit of an SVG stroke by default, painters follow it so corners look the same. */
     public static final float MITER_LIMIT = 4;
 

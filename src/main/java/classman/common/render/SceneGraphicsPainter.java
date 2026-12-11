@@ -18,12 +18,12 @@ import java.awt.RenderingHints;
 import java.awt.Shape;
 import java.awt.Stroke;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Rectangle2D;
+import java.awt.geom.RoundRectangle2D;
 
-import static classman.common.render.DiagramStyle.DASH_GAP;
-import static classman.common.render.DiagramStyle.DASH_LENGTH;
 import static classman.common.render.DiagramStyle.MIN_VISIBLE_HIGHLIGHT;
 import static classman.common.render.DiagramStyle.MIN_VISIBLE_STROKE;
 import static classman.common.render.DiagramStyle.MITER_LIMIT;
@@ -59,15 +59,19 @@ public class SceneGraphicsPainter {
 
     private void paintElement(AbstractSceneElement element, Graphics2D g) {
         if (element instanceof SceneRectangle rectangle) {
-            fillAndStroke(g, rectangleShape(g, rectangle), rectangle.fill, rectangle.stroke, strokeWidthOf(g, rectangle.strokeWidth, rectangle.keepsVisible), false);
+            fillAndStroke(g, rectangleShape(g, rectangle), rectangle.fill, rectangle.stroke,
+                strokeWidthOf(g, rectangle.strokeWidth, rectangle.keepsVisible), rectangle.pattern, false);
+        } else if (element instanceof SceneEllipse ellipse) {
+            fillAndStroke(g, new Ellipse2D.Double(ellipse.x, ellipse.y, ellipse.width, ellipse.height), ellipse.fill,
+                ellipse.stroke, ellipse.strokeWidth, ellipse.pattern, false);
         } else if (element instanceof SceneLine line) {
-            stroke(g, new Line2D.Double(line.x1, line.y1, line.x2, line.y2), line.stroke, line.strokeWidth, line.dashed, false);
+            stroke(g, new Line2D.Double(line.x1, line.y1, line.x2, line.y2), line.stroke, line.strokeWidth, line.pattern, false);
         } else if (element instanceof ScenePolyline polyline) {
             stroke(g, path(polyline.xs, polyline.ys, false), polyline.stroke,
-                strokeWidthOf(g, polyline.strokeWidth, polyline.keepsVisible), polyline.dashed, polyline.roundCorners);
+                strokeWidthOf(g, polyline.strokeWidth, polyline.keepsVisible), polyline.pattern, polyline.roundCorners);
         } else if (element instanceof ScenePolygon polygon) {
             fillAndStroke(g, path(polygon.xs, polygon.ys, true), polygon.fill, polygon.stroke,
-                strokeWidthOf(g, polygon.strokeWidth, polygon.keepsVisible), polygon.roundCorners);
+                strokeWidthOf(g, polygon.strokeWidth, polygon.keepsVisible), polygon.pattern, polygon.roundCorners);
         } else if (element instanceof SceneText text) {
             paintText(g, text);
         } else if (element instanceof SceneVectorImage vector) {
@@ -89,15 +93,23 @@ public class SceneGraphicsPainter {
     }
 
     /** A filled rectangle which keeps itself visible grows around its center to the minimum size on the screen. */
-    private Rectangle2D.Double rectangleShape(Graphics2D g, SceneRectangle rectangle) {
+    private Shape rectangleShape(Graphics2D g, SceneRectangle rectangle) {
         if (!rectangle.keepsVisible || rectangle.fill == null) {
-            return new Rectangle2D.Double(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
+            return rectangleShape(rectangle, rectangle.x, rectangle.y, rectangle.width, rectangle.height);
         }
         double minimumSize = MIN_VISIBLE_HIGHLIGHT / deviceScale(g);
         double width = Math.max(rectangle.width, minimumSize);
         double height = Math.max(rectangle.height, minimumSize);
-        return new Rectangle2D.Double(rectangle.x - (width - rectangle.width) / 2,
+        return rectangleShape(rectangle, rectangle.x - (width - rectangle.width) / 2,
             rectangle.y - (height - rectangle.height) / 2, width, height);
+    }
+
+    private Shape rectangleShape(SceneRectangle rectangle, double x, double y, double width, double height) {
+        if (rectangle.cornerRadius > 0) {
+            return new RoundRectangle2D.Double(x, y, width, height, 2 * rectangle.cornerRadius,
+                2 * rectangle.cornerRadius);
+        }
+        return new Rectangle2D.Double(x, y, width, height);
     }
 
     /** How many pixels of the screen a unit of the scene covers. */
@@ -107,25 +119,26 @@ public class SceneGraphicsPainter {
     }
 
     private void fillAndStroke(Graphics2D g, Shape shape, String fill, String stroke, double strokeWidth,
-                               boolean roundCorners) {
+                               LinePattern pattern, boolean roundCorners) {
         if (fill != null) {
             g.setColor(SceneColor.parse(fill));
             g.fill(shape);
         }
         if (stroke != null) {
-            stroke(g, shape, stroke, strokeWidth, false, roundCorners);
+            stroke(g, shape, stroke, strokeWidth, pattern, roundCorners);
         }
     }
 
-    private void stroke(Graphics2D g, Shape shape, String color, double width, boolean dashed, boolean roundCorners) {
+    private void stroke(Graphics2D g, Shape shape, String color, double width, LinePattern pattern,
+                        boolean roundCorners) {
         g.setColor(SceneColor.parse(color));
-        g.setStroke(strokeOf(width, dashed, roundCorners));
+        g.setStroke(strokeOf(width, pattern, roundCorners));
         g.draw(shape);
     }
 
     /** Butt ends and mitered corners, like the default of an SVG stroke, unless the corners are to be round. */
-    private Stroke strokeOf(double width, boolean dashed, boolean roundCorners) {
-        float[] dashes = dashed ? new float[] {DASH_LENGTH, DASH_GAP} : null;
+    private Stroke strokeOf(double width, LinePattern pattern, boolean roundCorners) {
+        float[] dashes = pattern.dashes(width);
         int join = roundCorners ? BasicStroke.JOIN_ROUND : BasicStroke.JOIN_MITER;
         return new BasicStroke((float) width, BasicStroke.CAP_BUTT, join, MITER_LIMIT, dashes, 0);
     }
