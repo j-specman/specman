@@ -270,6 +270,26 @@ class ClassmanImageTest {
     assertTrue(fonts.stream().anyMatch(name -> name.contains("Roboto")), fonts.toString());
   }
 
+  /** Scenario: The font Comic Neue is shipped with Specman, so a note set in it is exported with that font. */
+  @Test
+  void testComicNoteIsExportedWithComicFont(@TempDir Path directory) throws IOException {
+    containerOfNewStep();
+    addImage(classdiagramFile(directory, """
+      classdiagram {
+          class Hello (a0000001)
+          note style(font=ComicNeue) "handwritten"
+      }
+      """));
+    specman.layoutComponents();
+    File pdf = directory.resolve("classman-comic.pdf").toFile();
+
+    specman.exportPdf(pdf, "A4", true, false);
+
+    assertEquals(List.of(), specman.shownMessages());
+    Set<String> fonts = fontNamesOfTexts(pdf);
+    assertTrue(fonts.stream().anyMatch(name -> name.contains("ComicNeue")), fonts.toString());
+  }
+
   private static EditContainer containerOfNewStep() {
     EinfacherSchrittView step = specman.clickNewSimpleStep();
     specman.focus(step);

@@ -84,7 +84,7 @@ public final class InlineTextField {
   private JTextComponent newField(Runnable onReturn, Runnable onFocusLost, Runnable onEscape) {
     JTextComponent component = spec.wrapped ? wrappingArea(spec.content) : textPane(spec.content, alignmentOf(spec.content));
     float size = (float) (spec.font.size * canvas.zoom());
-    component.setFont(spec.bold ? DiagramFonts.bold(spec.font.family, size) : DiagramFonts.plain(spec.font.family, size));
+    component.setFont(DiagramFonts.of(spec.font.family, spec.bold, spec.font.italic, size));
     component.setBorder(border(BORDER_COLOR));
     component.setBackground(spec.trackedColor != null ? spec.trackedColor : Color.WHITE);
     component.getDocument().addDocumentListener(new DocumentChangeAdapter(() -> {

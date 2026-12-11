@@ -34,7 +34,12 @@ public class Styles {
       MONOSPACE_FONTFILE,
       "fonts/courierprime/CourierPrime-Italic.ttf",
       "fonts/courierprime/CourierPrime-Bold.ttf",
-      "fonts/courierprime/CourierPrime-BoldItalic.ttf"
+      "fonts/courierprime/CourierPrime-BoldItalic.ttf",
+
+      "fonts/comicneue/ComicNeue.ttf",
+      "fonts/comicneue/ComicNeue-Italic.ttf",
+      "fonts/comicneue/ComicNeue-Bold.ttf",
+      "fonts/comicneue/ComicNeue-BoldItalic.ttf"
     );
 
     public static Font DEFAULTFONT;

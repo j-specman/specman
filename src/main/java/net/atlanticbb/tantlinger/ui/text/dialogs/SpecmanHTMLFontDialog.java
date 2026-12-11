@@ -359,9 +359,10 @@ public class SpecmanHTMLFontDialog extends HTMLOptionDialog {
     public static final FontFamily SITKA = new FontFamily("Sitka - Serif", "SitkaDisplay");
     public static final FontFamily ROBOTO = new FontFamily("Roboto - Sans Serif", "Roboto");
     public static final FontFamily COURIER_PRIME = new FontFamily("Courier - Monospace", "CourierPrime");
+    public static final FontFamily COMIC = new FontFamily("Comic Neue - Handwriting", "ComicNeue");
 
     public static final Vector ALL_FONTS = new Vector(java.util.List.of(
-      SITKA, ROBOTO, COURIER_PRIME
+      SITKA, ROBOTO, COURIER_PRIME, COMIC
     ));
 
     private final String displayName, familiyName;

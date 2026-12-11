@@ -1,10 +1,11 @@
 package classman.common.model.v001;
 
-/** The fonts a class box can have: the three fonts which Specman ships. */
+/** The fonts an element can have: the fonts which Specman ships. */
 public enum FontFamily_V001 {
     SITKA("SitkaDisplay"),
     ROBOTO("Roboto"),
-    COURIER("CourierPrime");
+    COURIER("CourierPrime"),
+    COMIC("ComicNeue");
 
     /** The family name without blanks, as the source writes it and as the PDF knows it. */
     public final String sourceName;

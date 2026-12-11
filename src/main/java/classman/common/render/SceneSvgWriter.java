@@ -99,6 +99,7 @@ public class SceneSvgWriter {
         return "<text x=\"" + number(text.left()) + "\" y=\"" + number(text.y)
             + "\" font-family=\"" + fontFamilies(text.font.family)
             + "\" font-size=\"" + text.font.size + "\"" + (text.bold ? " font-weight=\"bold\"" : "")
+            + (text.font.italic ? " font-style=\"italic\"" : "")
             + (text.fill == null ? "" : " " + paint("fill", text.fill)) + ">"
             + escaped(text.text) + "</text>";
     }
@@ -110,6 +111,8 @@ public class SceneSvgWriter {
                 return family.sourceName + ", serif";
             case COURIER:
                 return family.sourceName + ", monospace";
+            case COMIC:
+                return family.sourceName + ", cursive";
             default:
                 return family.sourceName + ", Arial, sans-serif";
         }

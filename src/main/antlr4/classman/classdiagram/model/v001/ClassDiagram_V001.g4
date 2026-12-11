@@ -36,7 +36,7 @@ grammar ClassDiagram_V001;
 //     collisions are not resolved.
 //   * A class with width=N is N pixels wide; text wraps at spaces. Without width the content decides.
 //   * style(fill="#rrggbb", textcolor="#rrggbb", linecolor="#rrggbb", font=Roboto, fontsize=14) in the head gives the
-//     class box a look of its own: background, text and line color, font (SitkaDisplay, Roboto or CourierPrime) and
+//     class box a look of its own: background, text and line color, font (SitkaDisplay, Roboto, CourierPrime or ComicNeue) and
 //     font size. A color is "#rrggbb", or "#rrggbbaa" if it is not opaque (aa is the alpha, ff is opaque, 00 invisible).
 //     The entries come in any order, each is optional and may stand once. The words hideattributes and
 //     hidemethods behind the style hide the attribute compartment (the values of an enum) and the method compartment;
