@@ -21,14 +21,15 @@ final class SketchShapePreview {
     }
 
     /** @param template the shape whose kind and look of the text the preview has
-     * @param changeSet the change set which marks the text, null for no mark */
+     * @param changeSet the change set which marks the text, null for no mark
+     * @param bold whether the text of the preview is bold, as the dialog has it now */
     static Scene scene(SketchDiagramRenderer renderer, AbstractShapeModel_V001 template, ElementStyleModel_V001 style,
-                       String changeSet) {
+                       String changeSet, boolean bold, boolean italic) {
         AbstractShapeModel_V001 shape = shapeLike(template);
         shape.style = style.copy();
         shape.text = StylePreview.NOTE_TEXT;
-        shape.bold = template.bold;
-        shape.italic = template.italic;
+        shape.bold = bold;
+        shape.italic = italic;
         shape.align = template.align;
         if (changeSet != null) {
             shape.textChange = new TextChangeModel_V001(changeSet, StylePreview.NOTE_TEXT_BEFORE);

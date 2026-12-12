@@ -9,6 +9,7 @@ import classman.common.render.Scene;
 import classman.common.render.TextFont;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
+import com.jgoodies.forms.layout.RowSpec;
 
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
@@ -52,6 +53,10 @@ public class ElementStyleDialog extends JDialog {
   private final JButton okButton;
   private ElementStyleModel_V001 result;
   private String shownChangeSet;
+  private final List<Runnable> resetCallbacks = new ArrayList<>();
+  private JPanel formPanel;
+  private int lastFormRow;
+  private boolean extrasAreStandard = true;
 
   /** @param start the style of the element, which the dialog doesn't change
    * @param palette the colors of the change sets
@@ -106,6 +111,30 @@ public class ElementStyleDialog extends JDialog {
 
   JButton resetButton() { return resetButton; }
 
+  /** Adds a row below the others, for a part of the look which is not in the style model: a derived dialog calls this
+   * after the constructor of this class is done, so that its own fields are set. */
+  protected final void appendRow(String labelKey, JComponent component) {
+    FormLayout layout = (FormLayout) formPanel.getLayout();
+    layout.appendRow(RowSpec.decode("8px"));
+    layout.appendRow(RowSpec.decode("pref"));
+    lastFormRow += 2;
+    formPanel.add(new JLabel(texts.get(labelKey)), CC.xy(1, lastFormRow));
+    formPanel.add(component, CC.xy(3, lastFormRow));
+    pack();
+  }
+
+  /** Registers what is done when the user takes everything back to the standard, for the rows which were appended. */
+  protected final void onResetToStandard(Runnable callback) {
+    resetCallbacks.add(callback);
+  }
+
+  /** Tells the dialog whether the appended rows show the standard, which decides whether there is anything to reset,
+   * and shows the preview anew. */
+  protected final void extrasChanged(boolean areStandard) {
+    extrasAreStandard = areStandard;
+    refreshPreview();
+  }
+
   /** @return the choices of the colors the element has, in the order fill, text, line */
   List<ColorChoice> colorChoices() { return colorChoices; }
 
@@ -141,10 +170,12 @@ public class ElementStyleDialog extends JDialog {
       rowSpecs.append(i == 0 ? "pref" : ", 8px, pref");
     }
     JPanel form = new JPanel(new FormLayout("right:pref, 12px, fill:pref", rowSpecs.toString()));
+    formPanel = form;
     int row = 1;
     for (Map.Entry<String, JComponent> entry : rows.entrySet()) {
       form.add(new JLabel(texts.get(entry.getKey())), CC.xy(1, row));
       form.add(entry.getValue(), CC.xy(3, row));
+      lastFormRow = row;
       row += 2;
     }
     return form;
@@ -253,6 +284,8 @@ public class ElementStyleDialog extends JDialog {
     style.font = null;
     style.fontSize = null;
     colorChoices.forEach(ColorChoice::showStandard);
+    resetCallbacks.forEach(Runnable::run);
+    extrasAreStandard = true;
     fontCombo.setSelectedItem(TextFont.DEFAULT.family);
     sizeCombo.setSelectedItem(TextFont.DEFAULT.size);
     refreshPreview();
@@ -261,6 +294,6 @@ public class ElementStyleDialog extends JDialog {
   /** The button which resets everything can only be pressed while something is not standard. */
   private void refreshPreview() {
     preview.show(style, shownChangeSet);
-    resetButton.setEnabled(!style.isStandard());
+    resetButton.setEnabled(!style.isStandard() || !extrasAreStandard);
   }
 }

@@ -91,6 +91,19 @@ final class ShapeFormatting {
         return changed;
     }
 
+    /** Gives each shape what the user chose in the style dialog: the parts of the style which it has, and bold and
+     * italic where the user touched them. */
+    boolean apply(SketchStyleChoice choice) {
+        boolean changed = setStyle(choice.style);
+        if (choice.bold != null) {
+            changed |= setBold(choice.bold);
+        }
+        if (choice.italic != null) {
+            changed |= setItalic(choice.italic);
+        }
+        return changed;
+    }
+
     /** Gives each shape the parts of the style which it has, as far as the style has them. */
     boolean setStyle(ElementStyleModel_V001 chosen) {
         boolean changed = false;

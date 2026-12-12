@@ -9,7 +9,6 @@ import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.WindowPlacement;
-import classman.common.model.v001.ElementStyleModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 
@@ -113,10 +112,12 @@ public class SketchDiagramEditorWindow extends JDialog {
         new ShapeContextMenu(editing, texts, this::chooseStyle, this::showDiagram).show(canvas, where.x, where.y);
     }
 
-    /** Asks the user for the style of the selected shapes, starting from the given one. @return null if the user cancels */
-    private ElementStyleModel_V001 chooseStyle(ElementStyleModel_V001 start) {
-        return SketchStyleDialogs.forShapes(this, editing.formattingOfSelection(), start, host.renderer(),
-            host.changeSets(), texts).choose();
+    /** Asks the user for the style and the font look of the selected shapes, starting from those of the first one.
+     * @return null if the user cancels */
+    private SketchStyleChoice chooseStyle() {
+        ShapeFormatting formatting = editing.formattingOfSelection();
+        return SketchStyleDialog.of(this, formatting, formatting.first().style.copy(), host.renderer(), host.changeSets(),
+            texts).chooseLook();
     }
 
     /** Esc puts back what is being dragged first, then puts the format painter away, then takes the selection away, and leaves the editor if there is none. */

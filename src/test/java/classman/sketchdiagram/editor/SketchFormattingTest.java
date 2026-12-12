@@ -117,6 +117,22 @@ class SketchFormattingTest {
     assertTrue(lastSource().matches("(?s).*text \\(d1d1d1d1\\)[^\\n]*textcolor.*"), lastSource());
   }
 
+  /** What the user chose in the style dialog goes to all shapes in one operation; bold and italic which the user left
+   * alone stay as they are. */
+  @Test
+  void dialogChoiceKeepsUntouchedFontLook() throws Exception {
+    SketchDiagramEditing editing = open(SHAPES);
+    editing.selectAllElements();
+    ElementStyleModel_V001 style = new ElementStyleModel_V001();
+    style.textColor = "#0000ff";
+
+    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(style, null, true)));
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30) size(120, 60) bold italic"), lastSource());
+    assertTrue(lastSource().contains("ellipse (e1e1e1e1) at(240, 30) size(80, 60) italic"), lastSource());
+  }
+
   /** What the shapes have in common is shown in the menu: mixed bold is not bold, equal alignment is known. */
   @Test
   void commonLookOfSelection() throws Exception {
