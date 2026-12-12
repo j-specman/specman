@@ -2,6 +2,7 @@ package classman.sketchdiagram.editor;
 
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.render.BoxGeometry;
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
@@ -47,6 +48,23 @@ final class SketchHits {
             }
         }
         return null;
+    }
+
+    /** @return the topmost box, ellipse or text field at the point, also one inside a group, null if there is none */
+    AbstractShapeModel_V001 shapeAt(Point2D at) {
+        List<AbstractElementModel_V001> all = model.allElements();
+        for (int index = all.size() - 1; index >= 0; index--) {
+            AbstractElementModel_V001 element = all.get(index);
+            if (shapes.containsKey(element) && isHit(element, at, 0)) {
+                return shapes.get(element).shape;
+            }
+        }
+        return null;
+    }
+
+    /** @return the layout of the shape, null for anything else */
+    ShapeLayout layoutOf(AbstractElementModel_V001 shape) {
+        return shapes.get(shape);
     }
 
     private boolean isHit(AbstractElementModel_V001 element, Point2D at, double tolerance) {

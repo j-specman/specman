@@ -37,6 +37,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private static final int RUBBER_BAND_FILL_ALPHA = 40;
   private static final int MEMBER_ROW_FILL_ALPHA = 60;
   private static final double HANDLE_DIAMETER = 9;
+  private static final double SQUARE_HANDLE_SIDE = 8;
   private static final double PLACEHOLDER_DASH = 3;
   private static final int PLACEHOLDER_GAP = 2;
   private static final Color HANDLE_FILL = Color.WHITE;
@@ -226,6 +227,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
       paintPlaceholders(g);
       paintLeaders(g);
       paintHandles(g);
+      paintSquareHandles(g);
     }
     finally {
       g.dispose();
@@ -335,6 +337,19 @@ public class DiagramCanvas extends JPanel implements Scrollable {
       g.setColor(selectionColor());
       g.setStroke(new BasicStroke((float) (SELECTION_WIDTH / zoom)));
       g.draw(circle);
+    }
+  }
+
+  /** Small white squares outlined in the color of the selection, as large on the screen at every zoom. */
+  private void paintSquareHandles(Graphics2D g) {
+    double side = SQUARE_HANDLE_SIDE / zoom;
+    for (Point2D handle : marks.squareHandles) {
+      Rectangle2D square = new Rectangle2D.Double(handle.getX() - side / 2, handle.getY() - side / 2, side, side);
+      g.setColor(HANDLE_FILL);
+      g.fill(square);
+      g.setColor(selectionColor());
+      g.setStroke(new BasicStroke((float) (SELECTION_WIDTH / zoom)));
+      g.draw(square);
     }
   }
 

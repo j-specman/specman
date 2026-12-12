@@ -1,9 +1,11 @@
 package classman.sketchdiagram.editor;
 
 import classman.common.editor.PointerListener;
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 
 import java.awt.Cursor;
 import java.awt.geom.Point2D;
+import java.util.function.Consumer;
 import java.util.function.DoubleUnaryOperator;
 
 /** What the mouse does in the sketch diagram editor: a press selects the element below it or takes hold of a handle of the
@@ -17,10 +19,14 @@ class SketchPointerControl implements PointerListener {
     private final SketchDiagramEditing editing;
     private final Runnable showDiagram;
     private final DoubleUnaryOperator toDiagramLength;
+    private final Consumer<AbstractShapeModel_V001> editText;
 
     /** @param showDiagram shows the diagram and the selection as the editing has them now
+     * @param editText starts to edit the text of a shape
      * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
-    SketchPointerControl(SketchDiagramEditing editing, Runnable showDiagram, DoubleUnaryOperator toDiagramLength) {
+    SketchPointerControl(SketchDiagramEditing editing, Runnable showDiagram, Consumer<AbstractShapeModel_V001> editText,
+                         DoubleUnaryOperator toDiagramLength) {
+        this.editText = editText;
         this.editing = editing;
         this.showDiagram = showDiagram;
         this.toDiagramLength = toDiagramLength;
@@ -57,9 +63,13 @@ class SketchPointerControl implements PointerListener {
         showDiagram.run();
     }
 
-    /** Nothing happens yet: a double click will edit the text. */
+    /** A double click on a box, an ellipse or a text field edits its text. */
     @Override
     public void doubleClicked(Point2D at) {
+        AbstractShapeModel_V001 shape = editing.shapeAt(at);
+        if (shape != null) {
+            editText.accept(shape);
+        }
     }
 
     /** Nothing happens yet: the context menu comes with the text. */

@@ -3,6 +3,7 @@ package classman.sketchdiagram.editor;
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.ElementIds;
 import classman.common.editor.Handles;
+import classman.common.editor.InlineTextSpec;
 import classman.common.editor.RubberBand;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.AbstractElementModel_V001;
@@ -12,6 +13,7 @@ import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
+import classman.sketchdiagram.model.v001.TextFieldModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001;
@@ -23,8 +25,10 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** The state of the editing of a sketch diagram: the model, how it is laid out, the selection and the drag or rubber
  * band which is in progress. Every completed operation writes the source anew and reports it to the host, which makes it
@@ -47,6 +51,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private SketchDrag drag;
     private RubberBand<AbstractElementModel_V001> band;
     private List<AbstractElementModel_V001> selectionBeforeBand = new ArrayList<>();
+    private AbstractShapeModel_V001 pendingTextField;
+    private Integer gridBeforePendingTextField;
 
     /** @throws SketchDiagramParseException if the source has a syntax error
      * @throws IllegalArgumentException if the diagram has an ID twice, or a line glued to something which isn't there */
@@ -100,10 +106,10 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     /** A selected line shows only handles at its start, its waypoints and its end, no frame; everything else a frame.
-     * A single selected shape shows the handles for its size. */
+     * A single selected shape shows square handles for its size and, for a box, a round one for its radius. */
     public SelectionMarks selectionMarks() {
         List<Rectangle2D> frames = new ArrayList<>();
-        List<Point2D> handles = new ArrayList<>(handlePoints());
+        List<Point2D> handles = new ArrayList<>(handlePoints(handle -> handle == ShapeHandle.RADIUS));
         for (AbstractElementModel_V001 element : selection) {
             if (element instanceof LineModel_V001) {
                 handles.addAll(hits.pathOf(element));
@@ -115,7 +121,9 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (band != null) {
             return SelectionMarks.drawingArea(band.rectangle(), frames);
         }
-        return handles.isEmpty() ? SelectionMarks.framing(frames) : SelectionMarks.handles(handles, frames);
+        List<Point2D> squareHandles = handlePoints(handle -> handle != ShapeHandle.RADIUS);
+        return handles.isEmpty() && squareHandles.isEmpty()
+            ? SelectionMarks.framing(frames) : SelectionMarks.handles(handles, squareHandles, frames);
     }
 
     public boolean hasSelection() {
@@ -180,21 +188,25 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return union;
     }
 
-    /** @return the shape whose handles are shown: the selected one if it is the only one, else null */
-    private AbstractShapeModel_V001 handledShape() {
+    /** @return the shape whose handles are shown, and which text editing starts on by key: the selected one if it is the
+     * only one, else null */
+    AbstractShapeModel_V001 selectedShape() {
         if (selection.size() == 1 && selection.get(0) instanceof AbstractShapeModel_V001 shape) {
             return shape;
         }
         return null;
     }
 
-    private List<Point2D> handlePoints() {
-        AbstractShapeModel_V001 shape = handledShape();
+    /** @return the points of those handles of the selected shape which are wanted, in the order of the handles */
+    private List<Point2D> handlePoints(Predicate<ShapeHandle> wanted) {
+        AbstractShapeModel_V001 shape = selectedShape();
         List<Point2D> points = new ArrayList<>();
         if (shape != null) {
             Rectangle2D.Double frame = hits.boundsOf(shape);
             for (ShapeHandle handle : ShapeHandle.of(shape)) {
-                points.add(handle.pointOn(frame, radiusOf(shape)));
+                if (wanted.test(handle)) {
+                    points.add(handle.pointOn(frame, radiusOf(shape)));
+                }
             }
         }
         return points;
@@ -207,16 +219,16 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** @return the handle of the selected shape which is at most the tolerance away from the point, null if there is
      * none or no single shape is selected */
     ShapeHandle handleAt(Point2D at, double tolerance) {
-        AbstractShapeModel_V001 shape = handledShape();
+        AbstractShapeModel_V001 shape = selectedShape();
         if (shape == null) {
             return null;
         }
-        int index = Handles.indexAt(handlePoints(), at, tolerance);
+        int index = Handles.indexAt(handlePoints(handle -> true), at, tolerance);
         return index < 0 ? null : ShapeHandle.of(shape).get(index);
     }
 
     private SketchDrag dragOf(ShapeHandle handle) {
-        AbstractShapeModel_V001 shape = handledShape();
+        AbstractShapeModel_V001 shape = selectedShape();
         Rectangle2D.Double frame = hits.boundsOf(shape);
         if (handle == ShapeHandle.RADIUS) {
             return new RadiusDrag((BoxModel_V001) shape, frame);
@@ -289,6 +301,71 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             model.grid = DEFAULT_GRID;
         }
         return new GridSnap(model.grid);
+    }
+
+    // ---- text ----
+
+    /** @return the topmost box, ellipse or text field at the point, also inside a group, null if there is none */
+    AbstractShapeModel_V001 shapeAt(Point2D at) {
+        return hits.shapeAt(at);
+    }
+
+    /** @return what the text field for the text of the shape needs to know */
+    InlineTextSpec textSpecOf(AbstractShapeModel_V001 shape) {
+        return ShapeTextSpecs.of(hits.layoutOf(shape));
+    }
+
+    /** Gives the shape the text, which is an operation. The empty text takes the text away; a text field without text
+     * is nothing, so it is deleted then. */
+    void setText(AbstractShapeModel_V001 shape, String text) {
+        String newText = text.isEmpty() ? null : text;
+        if (Objects.equals(shape.text, newText)) {
+            return;
+        }
+        if (newText == null && shape instanceof TextFieldModel_V001) {
+            selection = new ArrayList<>(List.of(shape));
+            deleteSelected();
+            return;
+        }
+        shape.text = newText;
+        layOut();
+        commit();
+    }
+
+    /** Puts a text field without a text at the point, snapped to the grid, and selects it. It is not an operation yet:
+     * it becomes one when it gets its text with {@link #completeTextField}, or is dropped with
+     * {@link #cancelPendingTextField}.
+     * @return the new text field, so that the text can be typed into it */
+    AbstractShapeModel_V001 newTextField(int x, int y) {
+        gridBeforePendingTextField = model.grid;
+        GridSnap snap = giveEmptyDiagramAGrid();
+        pendingTextField = factory.textField(snap.snap(x), snap.snap(y), newId());
+        model.elements.add(pendingTextField);
+        selection = new ArrayList<>(List.of(pendingTextField));
+        layOut();
+        return pendingTextField;
+    }
+
+    /** Gives the text field which was put with {@link #newTextField} its text, which makes it an operation. The empty
+     * text drops it. */
+    void completeTextField(String text) {
+        if (text.isEmpty()) {
+            cancelPendingTextField();
+            return;
+        }
+        pendingTextField.text = text;
+        pendingTextField = null;
+        layOut();
+        commit();
+    }
+
+    /** Drops the text field which was put with {@link #newTextField}, and the grid which it brought. */
+    void cancelPendingTextField() {
+        model.elements.remove(pendingTextField);
+        model.grid = gridBeforePendingTextField;
+        pendingTextField = null;
+        selection = new ArrayList<>();
+        layOut();
     }
 
     private void add(AbstractElementModel_V001 element) {

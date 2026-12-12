@@ -18,6 +18,8 @@ public final class InlineTextSpec {
   public final boolean bold;
   /** True if the text is centered, false if it starts at the left. */
   public final boolean centered;
+  /** True if the text ends at the right, which only a text wrapped at the width of its box can do. */
+  public final boolean rightAligned;
   /** True if a centered text which has several lines is flush left instead: the block stays where it was centered. */
   public final boolean flushLeftWhenSeveralLines;
   /** True if the text is wrapped at the width of its box, false if the box grows with the text. */
@@ -37,12 +39,21 @@ public final class InlineTextSpec {
   public InlineTextSpec(String content, Rectangle2D textArea, Rectangle2D boxArea, TextFont font, boolean bold,
                         boolean centered, boolean flushLeftWhenSeveralLines, boolean wrapped, boolean placeholder, boolean singleLine, int minFieldWidth,
                         String prefix, String suffix, Color trackedColor) {
+    this(content, textArea, boxArea, font, bold, centered, false, flushLeftWhenSeveralLines, wrapped, placeholder,
+      singleLine, minFieldWidth, prefix, suffix, trackedColor);
+  }
+
+  public InlineTextSpec(String content, Rectangle2D textArea, Rectangle2D boxArea, TextFont font, boolean bold,
+                        boolean centered, boolean rightAligned, boolean flushLeftWhenSeveralLines, boolean wrapped,
+                        boolean placeholder, boolean singleLine, int minFieldWidth, String prefix, String suffix,
+                        Color trackedColor) {
     this.content = content;
     this.textArea = textArea;
     this.boxArea = boxArea;
     this.font = font;
     this.bold = bold;
     this.centered = centered;
+    this.rightAligned = rightAligned;
     this.flushLeftWhenSeveralLines = flushLeftWhenSeveralLines;
     this.wrapped = wrapped;
     this.placeholder = placeholder;

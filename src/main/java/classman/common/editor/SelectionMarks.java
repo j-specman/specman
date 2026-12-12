@@ -27,12 +27,22 @@ public class SelectionMarks {
   public final Rectangle2D rubberBand;
   /** The row of the selected member, across the width of its class, null if no row is selected. */
   public final Rectangle2D memberRow;
+  /** The points of a selected shape which are marked with small squares: the handles for its size. */
+  public final List<Point2D> squareHandles;
 
   public SelectionMarks(List<Rectangle2D> frames, List<Point2D> handles, List<Rectangle2D> placeholders, List<Line2D> leaders,
                  Color placeholderFill, Line2D connectionLine, Color specialColor, Rectangle2D rubberBand,
                  Rectangle2D memberRow) {
+    this(frames, handles, List.of(), placeholders, leaders, placeholderFill, connectionLine, specialColor, rubberBand,
+      memberRow);
+  }
+
+  public SelectionMarks(List<Rectangle2D> frames, List<Point2D> handles, List<Point2D> squareHandles,
+                 List<Rectangle2D> placeholders, List<Line2D> leaders, Color placeholderFill, Line2D connectionLine,
+                 Color specialColor, Rectangle2D rubberBand, Rectangle2D memberRow) {
     this.frames = List.copyOf(frames);
     this.handles = List.copyOf(handles);
+    this.squareHandles = List.copyOf(squareHandles);
     this.placeholders = List.copyOf(placeholders);
     this.leaders = List.copyOf(leaders);
     this.placeholderFill = placeholderFill;
@@ -55,6 +65,12 @@ public class SelectionMarks {
    * the dragged end would be hung onto. */
   public static SelectionMarks handles(List<Point2D> handles, List<Rectangle2D> frames) {
     return new SelectionMarks(frames, handles, List.of(), List.of(), null, null, null, null, null);
+  }
+
+  /** The marks of a kind of diagram whose selected shape shows round handles (for what is not its size) and square ones
+   * (for its size). */
+  public static SelectionMarks handles(List<Point2D> roundHandles, List<Point2D> squareHandles, List<Rectangle2D> frames) {
+    return new SelectionMarks(frames, roundHandles, squareHandles, List.of(), List.of(), null, null, null, null, null);
   }
 
   /** The marks of a selected line which shows handles, and the thin lines from its texts to it. */

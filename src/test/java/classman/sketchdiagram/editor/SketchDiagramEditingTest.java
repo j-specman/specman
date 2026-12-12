@@ -37,6 +37,10 @@ class SketchDiagramEditingTest {
     return host.history.get(host.reportedCount());
   }
 
+  private static int handleCount(SketchDiagramEditing editing) {
+    return editing.selectionMarks().handles.size() + editing.selectionMarks().squareHandles.size();
+  }
+
   /** The first box in an empty diagram brings the grid, lands on it, has an ID and a size, and is one undo step. */
   @Test
   void firstBoxGivesTheDiagramAGrid() throws Exception {
@@ -312,11 +316,13 @@ class SketchDiagramEditingTest {
         }""");
 
     editing.press(at(50, 25), HIT, HANDLE);
-    assertEquals(9, editing.selectionMarks().handles.size());
+    assertEquals(9, handleCount(editing));
+    assertEquals(8, editing.selectionMarks().squareHandles.size());
+    assertEquals(1, editing.selectionMarks().handles.size());
     editing.press(at(250, 25), HIT, HANDLE);
-    assertEquals(8, editing.selectionMarks().handles.size());
+    assertEquals(8, handleCount(editing));
     editing.selectAllElements();
-    assertEquals(0, editing.selectionMarks().handles.size());
+    assertEquals(0, handleCount(editing));
   }
 
   /** The handle at the bottom right corner changes width and height, snapped to the grid, in one operation. */

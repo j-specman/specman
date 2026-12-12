@@ -77,10 +77,17 @@ public class SketchShapeLayouter {
         if (isRemoved) {
             elements.addAll(textLayouter.highlighter().strikes(placed));
         }
-        return new ShapeLayout(shape, frame, textArea, elements);
+        Rectangle2D.Double textBlock = textLayouter.block(lines.size(), textArea, alignOf(shape));
+        return new ShapeLayout(shape, frame, textArea, textBlock, elements);
     }
 
-    private TextAlignModel_V001 alignOf(AbstractShapeModel_V001 shape) {
+    /** @return the font of the text of the shape, without bold, which is a flag of its own */
+    public static TextFont fontOf(AbstractShapeModel_V001 shape) {
+        return TextFont.of(shape.style.font, shape.style.fontSize).withItalic(shape.italic);
+    }
+
+    /** @return how the text of the shape is aligned: as it says, else as its kind does by default */
+    public static TextAlignModel_V001 alignOf(AbstractShapeModel_V001 shape) {
         if (shape.align != null) {
             return shape.align;
         }
@@ -110,7 +117,7 @@ public class SketchShapeLayouter {
     }
 
     private ShapeTextLayouter textLayouterOf(AbstractShapeModel_V001 shape) {
-        return textLayouters.of(TextFont.of(shape.style.font, shape.style.fontSize).withItalic(shape.italic));
+        return textLayouters.of(fontOf(shape));
     }
 
     private List<String> wrap(AbstractShapeModel_V001 shape, ShapeTextLayouter textLayouter) {

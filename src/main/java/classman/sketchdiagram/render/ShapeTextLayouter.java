@@ -38,15 +38,23 @@ public class ShapeTextLayouter {
         return Math.max(1, lineCount) * measurer.lineHeight();
     }
 
-    /** @return the lines as texts which stand in the area as the alignment says */
-    public List<SceneText> place(List<String> lines, Rectangle2D.Double area, TextAlignModel_V001 align, boolean bold,
-                                 String color) {
-        double free = Math.max(0, area.height - lines.size() * measurer.lineHeight());
-        double lineTop = area.y + switch (align.vertical) {
+    /** @return the rectangle which the lines occupy in the area as the alignment says: as wide as the area, as high as
+     * the lines need, as for {@link #blockHeight}; where the text of a shape stands, or would stand if it had some */
+    public Rectangle2D.Double block(int lineCount, Rectangle2D.Double area, TextAlignModel_V001 align) {
+        double height = blockHeight(lineCount);
+        double free = Math.max(0, area.height - height);
+        double top = area.y + switch (align.vertical) {
             case TOP -> 0;
             case MIDDLE -> free / 2;
             case BOTTOM -> free;
         };
+        return new Rectangle2D.Double(area.x, top, area.width, height);
+    }
+
+    /** @return the lines as texts which stand in the area as the alignment says */
+    public List<SceneText> place(List<String> lines, Rectangle2D.Double area, TextAlignModel_V001 align, boolean bold,
+                                 String color) {
+        double lineTop = block(lines.size(), area, align).y;
         List<SceneText> placed = new ArrayList<>();
         for (String line : lines) {
             placed.add(new SceneText(anchorX(area, align), lineTop + measurer.ascent(), line, bold, anchorOf(align),

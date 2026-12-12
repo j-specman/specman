@@ -13,13 +13,17 @@ public class ShapeLayout {
      * frame of a change mark. */
     public final Rectangle2D.Double frame;
     public final Rectangle2D.Double textArea;
+    /** Where the lines of the text stand inside the text area, as the alignment says: as wide as the text area, as high
+     * as the lines (one line for a shape without text). */
+    public final Rectangle2D.Double textBlock;
     public final List<AbstractSceneElement> elements;
 
     public ShapeLayout(AbstractShapeModel_V001 shape, Rectangle2D.Double frame, Rectangle2D.Double textArea,
-                       List<AbstractSceneElement> elements) {
+                       Rectangle2D.Double textBlock, List<AbstractSceneElement> elements) {
         this.shape = shape;
         this.frame = frame;
         this.textArea = textArea;
+        this.textBlock = textBlock;
         this.elements = List.copyOf(elements);
     }
 }
