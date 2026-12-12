@@ -1,6 +1,7 @@
 package headless.image.classman;
 
 import classman.kind.SequenceDiagramKind;
+import classman.kind.SketchDiagramKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import specman.editarea.EditContainer;
@@ -50,6 +51,20 @@ class ClassmanInsertTest extends AbstractClassmanTest {
     assertTrue(hasDiagram(container), "diagram must be inserted");
     ClassmanImageEditArea diagram = (ClassmanImageEditArea) container.getEditAreaAt(1);
     assertTrue(diagram.getSource().matches("sequencediagram \\([0-9a-f]{8}\\) \\{\n\n}"), diagram.getSource());
+    assertTrue(diagram.getFullSizeImage().getWidth() > 0, "Even an empty diagram must have an extent");
+  }
+
+  /** Scenario: The user chooses a sketch diagram in the menu of the button for an empty diagram. The new diagram is a
+   * sketch diagram with an ID of its own, and it is shown like any other. */
+  @Test
+  void testEmptySketchDiagramCanBeChosen() {
+    EditContainer container = containerOfNewStep();
+
+    insertFrom(SourceFileChoice.emptyDiagram(SketchDiagramKind.KEYWORD));
+
+    assertTrue(hasDiagram(container), "diagram must be inserted");
+    ClassmanImageEditArea diagram = (ClassmanImageEditArea) container.getEditAreaAt(1);
+    assertTrue(diagram.getSource().matches("sketchdiagram \\([0-9a-f]{8}\\) \\{\n\n}"), diagram.getSource());
     assertTrue(diagram.getFullSizeImage().getWidth() > 0, "Even an empty diagram must have an extent");
   }
 

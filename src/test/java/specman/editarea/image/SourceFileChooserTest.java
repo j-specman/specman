@@ -92,9 +92,10 @@ class SourceFileChooserTest {
   void emptyDiagramMenuOffersTheKindsOfDiagram() {
     SourceFileChooser chooser = new SourceFileChooser(ClassmanImageEditArea.FILE_KIND, null, true);
 
-    assertEquals(2, chooser.emptyDiagramMenu().getComponentCount());
+    assertEquals(3, chooser.emptyDiagramMenu().getComponentCount());
     assertNotNull(menuItem(chooser, "dialog.classman.empty.class"));
     assertNotNull(menuItem(chooser, "dialog.classman.empty.sequence"));
+    assertNotNull(menuItem(chooser, "dialog.classman.empty.sketch"));
   }
 
   /** Choosing a kind in the menu ends the dialog with an empty diagram of that kind. */

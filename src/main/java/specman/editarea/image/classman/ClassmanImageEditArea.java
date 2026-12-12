@@ -4,6 +4,7 @@ import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import classman.kind.ClassDiagramKind;
 import classman.kind.SequenceDiagramKind;
+import classman.kind.SketchDiagramKind;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
 import specman.ChangeSet;
@@ -40,7 +41,8 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
     "dialog.classman.choose.title", "dialog.classman.import.title",
     "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true,
     List.of(new EmptyDiagramType(ClassDiagramKind.KEYWORD, "dialog.classman.empty.class"),
-      new EmptyDiagramType(SequenceDiagramKind.KEYWORD, "dialog.classman.empty.sequence")));
+      new EmptyDiagramType(SequenceDiagramKind.KEYWORD, "dialog.classman.empty.sequence"),
+      new EmptyDiagramType(SketchDiagramKind.KEYWORD, "dialog.classman.empty.sketch")));
 
   /** Shows the diagram anew when a configuration which its stereotypes may refer to was edited. It is registered as
    * long as the diagram is part of the window, see {@link #addNotify()}. */

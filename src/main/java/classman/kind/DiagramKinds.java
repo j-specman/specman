@@ -22,6 +22,7 @@ public final class DiagramKinds {
 
   public final ClassDiagramKind classDiagram;
   public final SequenceDiagramKind sequenceDiagram;
+  public final SketchDiagramKind sketchDiagram;
   private final List<DiagramKind> kinds;
   private final ClassmanServices services;
 
@@ -29,7 +30,8 @@ public final class DiagramKinds {
     this.services = services;
     classDiagram = new ClassDiagramKind(services);
     sequenceDiagram = new SequenceDiagramKind(services);
-    kinds = List.of(classDiagram, sequenceDiagram);
+    sketchDiagram = new SketchDiagramKind(services);
+    kinds = List.of(classDiagram, sequenceDiagram, sketchDiagram);
   }
 
   /** @return the kind whose keyword the source begins with. A source which has no word at all is taken for a class

@@ -54,6 +54,19 @@ class ClassmanSourceValidatorTest {
   }
 
   @Test
+  void validSketchSourceHasNoProblem() {
+    assertNull(validator.problemOf("sketchdiagram {\n  box (b1b1b1b1) at(0, 0) size(50, 30)\n  line from b1b1b1b1 to (90, 90)\n}"));
+  }
+
+  @Test
+  void lineGluedToNothingIsReported() {
+    String problem = validator.problemOf("sketchdiagram {\n  box at(0, 0) size(50, 30)\n  line from 99999999 to (90, 90)\n}");
+
+    assertNotNull(problem);
+    assertTrue(problem.contains("99999999"), problem);
+  }
+
+  @Test
   void unknownLifelineIdIsReported() {
     String problem = validator.problemOf(
       "sequencediagram {\n  lifeline A (aaaaaaaa)\n  message aaaaaaaa -> 99999999\n}");

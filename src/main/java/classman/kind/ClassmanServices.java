@@ -12,6 +12,7 @@ public interface ClassmanServices {
   String EMPTY_DIAGRAM_KEY = "msg.classman.empty";
   String CLASS_RENDER_ERROR_KEY = "msg.classman.render.error";
   String SEQUENCE_RENDER_ERROR_KEY = "msg.sequence.render.error";
+  String SKETCH_RENDER_ERROR_KEY = "msg.sketch.render.error";
 
   ChangeColors changeColors();
 

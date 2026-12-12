@@ -51,6 +51,15 @@ class ClassmanImageTest {
     }
     """;
 
+  private static final String GESTURE = """
+    // {"classmanVersion":"0.1","modelType":"SketchDiagramModel_V001"}
+    sketchdiagram "Gesture" {
+        box (b1b1b1b1) at(40, 30) size(120, 60) "Save"
+        ellipse (e1e1e1e1) at(240, 30) size(80, 60) "Done"
+        line from b1b1b1b1 to e1e1e1e1 arrows(end)
+    }
+    """;
+
   /** Scenario: The user chooses a class diagram file with the image button. The diagram is added after the text and
    * rendered, and a single undo takes it out again. */
   @Test
@@ -185,6 +194,32 @@ class ClassmanImageTest {
     specman.diagrammLaden(directory.resolve("classman.nsd").toFile());
 
     assertEquals(VACATION, reloadedDiagram().getSource());
+  }
+
+  /** Scenario: A sketch diagram file is chosen like a class diagram file. It is shown as a diagram, painted, its source
+   * survives saving and loading, and its texts are real PDF text. */
+  @Test
+  void testSketchDiagramIsAddedPersistedAndExported(@TempDir Path directory) throws IOException {
+    EditContainer container = containerOfNewStep();
+
+    addImage(classdiagramFile(directory, GESTURE));
+
+    ClassmanImageEditArea diagram = (ClassmanImageEditArea) container.getEditAreaAt(1);
+    assertEquals(GESTURE, diagram.getSource());
+    assertTrue(hasVisiblePixel(diagram.getFullSizeImage()), "the sketch diagram must be painted");
+    assertEquals(List.of(), specman.shownMessages());
+
+    save(directory);
+    specman.diagrammLaden(directory.resolve("classman.nsd").toFile());
+    assertEquals(GESTURE, reloadedDiagram().getSource());
+
+    File pdf = directory.resolve("sketch.pdf").toFile();
+    specman.exportPdf(pdf, "A4", true, false);
+
+    assertEquals(List.of(), specman.shownMessages());
+    String pdfText = text(pdf);
+    assertTrue(pdfText.contains("Save"), pdfText);
+    assertTrue(pdfText.contains("Done"), pdfText);
   }
 
   /** Scenario: The texts of a sequence diagram are real PDF text too. */
