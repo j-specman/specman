@@ -41,6 +41,9 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private static final int PLACEHOLDER_GAP = 2;
   private static final Color HANDLE_FILL = Color.WHITE;
   private static final Color DEFAULT_SELECTION_COLOR = new Color(0x2D7FF9);
+  private static final Color GRID_COLOR = new Color(0xB0B0B0);
+  private static final double MIN_GRID_PIXELS = 4;
+  private static final double GRID_DOT_PIXELS = 1.5;
   /** The zoom which the user chose last, for the canvases which are made from now on, as long as the application
    * runs. It belongs to the editor and has nothing to do with the zoom of the activity diagram. */
   private static double rememberedZoom = 1;
@@ -49,6 +52,8 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private Scene scene;
   private SelectionMarks marks = SelectionMarks.none();
   private double zoom = rememberedZoom;
+  /** The distance of the grid points of the diagram, 0 for a diagram without a grid. */
+  private int grid;
 
   /** The point of the diagram at the top left of the canvas, and the size of the canvas in points of the diagram. The
    * origin stays where it is while the user works: the point (0, 0) of the diagram stands at the same place of the canvas,
@@ -147,6 +152,16 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     scrollRectToVisible(new Rectangle(canvasPoint.x, canvasPoint.y, 1, 1));
   }
 
+  /** Shows the grid points of the diagram as dots, a distance of the diagram apart.
+   * @param spacing null for a diagram without a grid */
+  public void setGrid(Integer spacing) {
+    int newGrid = spacing == null ? 0 : spacing;
+    if (newGrid != grid) {
+      grid = newGrid;
+      repaint();
+    }
+  }
+
   public void setSelection(SelectionMarks marks) {
     this.marks = marks;
     repaint();
@@ -202,6 +217,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     try {
       g.scale(zoom, zoom);
       g.translate(-originX, -originY);
+      paintGrid(g);
       painter.paint(scene, g);
       paintMemberRow(g);
       paintSelection(g);
@@ -213,6 +229,24 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     }
     finally {
       g.dispose();
+    }
+  }
+
+  /** The grid points in the visible part, as dots which are as large on the screen at every zoom. Not drawn where
+   * they would be too close to tell apart. */
+  private void paintGrid(Graphics2D g) {
+    Rectangle visible = g.getClipBounds();
+    if (grid <= 0 || visible == null || grid * zoom < MIN_GRID_PIXELS) {
+      return;
+    }
+    double dot = GRID_DOT_PIXELS / zoom;
+    g.setColor(GRID_COLOR);
+    long firstColumn = (long) Math.floor(visible.getMinX() / grid);
+    long firstRow = (long) Math.floor(visible.getMinY() / grid);
+    for (long column = firstColumn; column * grid <= visible.getMaxX(); column++) {
+      for (long row = firstRow; row * grid <= visible.getMaxY(); row++) {
+        g.fill(new Rectangle2D.Double(column * grid - dot / 2, row * grid - dot / 2, dot, dot));
+      }
     }
   }
 

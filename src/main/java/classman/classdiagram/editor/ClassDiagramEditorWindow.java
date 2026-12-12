@@ -1,16 +1,14 @@
 package classman.classdiagram.editor;
 
 import classman.common.editor.ChangeTrackingControls;
+import classman.common.editor.CopyAndExport;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
-import classman.common.editor.DiagramExporter;
 import classman.common.editor.EditorTexts;
-import classman.common.editor.ExportFileChooser;
 import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
-import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.ClassKind_V001;
@@ -18,11 +16,9 @@ import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.RelationEnd_V001;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.classdiagram.model.v001.io.ClassDiagramParseException;
-import classman.common.render.SceneBitmap;
 import classman.classdiagram.render.SceneTextArea;
 
 import javax.swing.JDialog;
-import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JViewport;
@@ -30,13 +26,10 @@ import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Rectangle;
-import java.awt.Toolkit;
 import java.awt.Point;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
-import java.io.File;
-import java.io.IOException;
 import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 import java.awt.geom.Rectangle2D;
@@ -52,6 +45,7 @@ public class ClassDiagramEditorWindow extends JDialog {
   private final JScrollPane scrollPane;
   private final TextEditor textEditor;
   private final EditorPalette palette;
+  private final CopyAndExport copyAndExport;
 
   /** @throws ClassDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
@@ -69,6 +63,7 @@ public class ClassDiagramEditorWindow extends JDialog {
     canvas.setPointerListener(new PointerControl(editing, this::showDiagram, textEditor::start, this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
+    copyAndExport = new CopyAndExport(this, texts, canvas, "window.title", ClassDiagramTransferable::of);
 
     palette = new EditorPalette(texts, this::classDropped,
       screenPoint -> boxDropped(screenPoint, textEditor::startNewNote), this::relationToolToggled,
@@ -177,34 +172,12 @@ public class ClassDiagramEditorWindow extends JDialog {
     showDiagram();
   }
 
-  /** Asks for a file and writes the diagram to it in the zoom which is set now, without the marks of the editing. */
   private void exportToFile() {
-    ExportFileChooser chooser = new ExportFileChooser(texts);
-    File file = chooser.choose(this);
-    if (file == null) {
-      return;
-    }
-    try {
-      new DiagramExporter(editing.plainScene(), canvas.zoom(), editing.source()).write(chooser.format(), file);
-    }
-    catch (IOException problem) {
-      JOptionPane.showMessageDialog(this, texts.get("export.failed") + "\n" + problem.getMessage(),
-        texts.get("export.title"), JOptionPane.ERROR_MESSAGE);
-    }
+    copyAndExport.export(editing.plainScene(), editing.source());
   }
 
-  /** Puts the diagram on the clipboard in the zoom which is set now, without the marks of the editing: as a picture,
-   * and as source for pasting it as a diagram. */
   private void copyToClipboard() {
-    try {
-      Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
-        new ClassDiagramTransferable(new ClassDiagramClipboardContent(editing.source()),
-          SceneBitmap.of(editing.plainScene(), canvas.zoom())), null);
-    }
-    catch (IllegalStateException clipboardIsBusy) {
-      JOptionPane.showMessageDialog(this, texts.get("copy.failed"), texts.get("window.title"),
-        JOptionPane.ERROR_MESSAGE);
-    }
+    copyAndExport.copy(editing.plainScene(), editing.source());
   }
 
   private void anchorToolToggled() {

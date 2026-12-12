@@ -2,6 +2,7 @@ package classman.sketchdiagram.render;
 
 import classman.common.render.AwtTextMeasurer;
 import classman.common.render.ChangeColors;
+import classman.common.render.ChangePalette;
 import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
@@ -28,6 +29,11 @@ public final class SketchDiagramRenderer {
         catch (SketchDiagramParseException | IllegalArgumentException problem) {
             return new ProblemScene(new AwtTextMeasurer()).of(problemTitle, problem.getMessage());
         }
+    }
+
+    /** @return the colors of the change marks of the host's change sets */
+    public ChangePalette changePalette() {
+        return new ChangePalette(changeColors);
     }
 
     /** @throws IllegalArgumentException if two elements have the same ID, or a line is glued to an ID which no shape has */

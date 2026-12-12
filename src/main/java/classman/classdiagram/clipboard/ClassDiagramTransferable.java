@@ -22,6 +22,11 @@ public class ClassDiagramTransferable implements Transferable {
     this.picture = picture;
   }
 
+  /** @return what is put on the clipboard for a diagram of any kind: its source and its picture */
+  public static ClassDiagramTransferable of(String source, BufferedImage picture) {
+    return new ClassDiagramTransferable(new ClassDiagramClipboardContent(source), picture);
+  }
+
   @Override
   public DataFlavor[] getTransferDataFlavors() {
     return SUPPORTED_FLAVORS.clone();

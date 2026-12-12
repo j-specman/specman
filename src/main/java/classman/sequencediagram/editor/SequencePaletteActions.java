@@ -1,24 +1,17 @@
 package classman.sequencediagram.editor;
 
-import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
+import classman.common.editor.CopyAndExport;
 import classman.common.editor.DiagramCanvas;
-import classman.common.editor.DiagramExporter;
 import classman.common.editor.DropPoint;
 import classman.common.editor.EditorTexts;
-import classman.common.editor.ExportFileChooser;
-import classman.common.render.SceneBitmap;
 import classman.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.sequencediagram.model.v001.LifelineKind_V001;
 import classman.sequencediagram.model.v001.MessageKind_V001;
 
-import javax.swing.JOptionPane;
 import javax.swing.JScrollPane;
 import java.awt.Component;
 import java.awt.Point;
-import java.awt.Toolkit;
-import java.io.File;
-import java.io.IOException;
 
 /** What the buttons of the tool bar of the sequence diagram editor do to the editing, and to the window: the tools are
  * armed, what is dragged onto the diagram is put there, the diagram is zoomed, copied and exported. Whatever changes the
@@ -28,8 +21,8 @@ class SequencePaletteActions implements SequencePaletteListener {
   private final DiagramCanvas canvas;
   private final JScrollPane scrollPane;
   private final SequenceTextEditor textEditor;
-  private final EditorTexts texts;
   private final Component window;
+  private final CopyAndExport copyAndExport;
   private final Runnable showDiagram;
 
   /** @param window the window of the editor, which the dialogs of the export and the messages belong to
@@ -40,8 +33,8 @@ class SequencePaletteActions implements SequencePaletteListener {
     this.canvas = canvas;
     this.scrollPane = scrollPane;
     this.textEditor = textEditor;
-    this.texts = texts;
     this.window = window;
+    this.copyAndExport = new CopyAndExport(window, texts, canvas, "window.title.sequence", ClassDiagramTransferable::of);
     this.showDiagram = showDiagram;
   }
 
@@ -128,35 +121,13 @@ class SequencePaletteActions implements SequencePaletteListener {
     canvas.zoomOut();
   }
 
-  /** Puts the diagram on the clipboard in the zoom which is set now, without the marks of the editing: as a picture,
-   * and as source for pasting it as a diagram. */
   @Override
   public void copied() {
-    try {
-      Toolkit.getDefaultToolkit().getSystemClipboard().setContents(
-        new ClassDiagramTransferable(new ClassDiagramClipboardContent(editing.source()),
-          SceneBitmap.of(editing.plainScene(), canvas.zoom())), null);
-    }
-    catch (IllegalStateException clipboardIsBusy) {
-      JOptionPane.showMessageDialog(window, texts.get("copy.failed"), texts.get("window.title.sequence"),
-        JOptionPane.ERROR_MESSAGE);
-    }
+    copyAndExport.copy(editing.plainScene(), editing.source());
   }
 
-  /** Asks for a file and writes the diagram to it in the zoom which is set now, without the marks of the editing. */
   @Override
   public void exported() {
-    ExportFileChooser chooser = new ExportFileChooser(texts);
-    File file = chooser.choose(window);
-    if (file == null) {
-      return;
-    }
-    try {
-      new DiagramExporter(editing.plainScene(), canvas.zoom(), editing.source()).write(chooser.format(), file);
-    }
-    catch (IOException problem) {
-      JOptionPane.showMessageDialog(window, texts.get("export.failed") + "\n" + problem.getMessage(),
-        texts.get("export.title"), JOptionPane.ERROR_MESSAGE);
-    }
+    copyAndExport.export(editing.plainScene(), editing.source());
   }
 }

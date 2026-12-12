@@ -4,6 +4,9 @@ import classman.common.editor.EditorHost;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
 import classman.common.model.v001.change.AbstractStereotypeReferences_V001;
 import classman.common.render.Scene;
+import classman.sketchdiagram.editor.SketchDiagramEditorWindow;
+import classman.sketchdiagram.editor.SketchEditorHost;
+import classman.sketchdiagram.editor.SketchEditorHostAdapter;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.change.SketchSourceMarks_V001;
 import classman.sketchdiagram.model.v001.change.SketchStereotypeReferences_V001;
@@ -82,15 +85,25 @@ public final class SketchDiagramKind implements DiagramKind {
     }
   }
 
-  /** There is no editor for sketch diagrams yet. */
   @Override
   public boolean openEditor(Component owner, String source, EditorHost host) {
-    return false;
+    try {
+      new SketchDiagramEditorWindow(owner, source, editorHost(host)).setVisible(true);
+      return true;
+    }
+    catch (SketchDiagramParseException | IllegalArgumentException problem) {
+      return false;
+    }
   }
 
   /** @return the renderer with what the application knows about change sets and language */
   public SketchDiagramRenderer renderer() {
     return new SketchDiagramRenderer(services.changeColors(),
       services.text(ClassmanServices.SKETCH_RENDER_ERROR_KEY));
+  }
+
+  /** @return the host which the sketch diagram editor needs, made from the general one */
+  public SketchEditorHost editorHost(EditorHost host) {
+    return new SketchEditorHostAdapter(host, renderer(), services::changeSets);
   }
 }
