@@ -11,6 +11,7 @@ import classman.common.render.BoxGeometry;
 import classman.common.render.Scene;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
+import classman.sketchdiagram.model.v001.GroupModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.TextFieldModel_V001;
@@ -44,6 +45,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private final SketchShapeFactory factory = new SketchShapeFactory();
     private final SketchMover mover = new SketchMover();
     private final SketchDeletion deletion = new SketchDeletion();
+    private final SketchArrangement arrangement = new SketchArrangement();
     private SketchDiagramModel_V001 model;
     private SketchDiagramLayout layout;
     private SketchHits hits;
@@ -660,6 +662,52 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         selection = new ArrayList<>();
         layOut();
         commit();
+    }
+
+    /** @return true if two elements at least are selected, which a group can be made of */
+    public boolean canGroup() {
+        return arrangement.canGroup(selection);
+    }
+
+    /** @return true if a group is selected */
+    public boolean canUngroup() {
+        return arrangement.canUngroup(selection);
+    }
+
+    /** Puts the selected elements into a group, which is selected then. */
+    public void groupSelected() {
+        GroupModel_V001 group = arrangement.group(model, selection, newId());
+        if (group != null) {
+            selection = new ArrayList<>(List.of(group));
+            layOut();
+            commit();
+        }
+    }
+
+    /** Dissolves the selected groups; their members are selected then. */
+    public void ungroupSelected() {
+        if (canUngroup()) {
+            selection = arrangement.ungroup(model, selection);
+            layOut();
+            commit();
+        }
+    }
+
+    /** Puts the selected elements on top of all others. Nothing happens if they are on top already. */
+    public void selectedToFront() {
+        changeOrder(arrangement.toFront(model, selection));
+    }
+
+    /** Puts the selected elements below all others. Nothing happens if they are at the bottom already. */
+    public void selectedToBack() {
+        changeOrder(arrangement.toBack(model, selection));
+    }
+
+    private void changeOrder(boolean changed) {
+        if (changed) {
+            layOut();
+            commit();
+        }
     }
 
     /** @return true if there is a selection which an arrow key can move */

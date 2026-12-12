@@ -66,7 +66,8 @@ public class EditorKeys {
     bind(KeyStroke.getKeyStroke(keyCode, modifiers), operation);
   }
 
-  private void bind(KeyStroke keyStroke, Runnable operation) {
+  /** Runs the operation on the key and shows the diagram as it is afterwards. */
+  public void bind(KeyStroke keyStroke, Runnable operation) {
     rootPane.registerKeyboardAction(e -> {
       if (!isTextTyped.getAsBoolean()) {
         operation.run();

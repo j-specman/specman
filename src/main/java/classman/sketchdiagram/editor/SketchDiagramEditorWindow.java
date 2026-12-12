@@ -19,9 +19,9 @@ import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
-import java.awt.event.KeyEvent;
 import java.util.function.BiConsumer;
 
 /** The window in which a sketch diagram is edited. It is modal: While it is open the rest of the application can't be
@@ -78,6 +78,10 @@ public class SketchDiagramEditorWindow extends JDialog {
         keys.bindMenuShortcut(KeyEvent.VK_B, () -> editing.changeFormat(shapes -> shapes.setBold(!shapes.allBold())));
         keys.bindMenuShortcut(KeyEvent.VK_I, () -> editing.changeFormat(shapes -> shapes.setItalic(!shapes.allItalic())));
         keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllElements);
+        keys.bind(SketchShortcuts.GROUP, editing::groupSelected);
+        keys.bind(SketchShortcuts.UNGROUP, editing::ungroupSelected);
+        keys.bind(SketchShortcuts.TO_FRONT, editing::selectedToFront);
+        keys.bind(SketchShortcuts.TO_BACK, editing::selectedToBack);
         keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
         showDiagram();
         WindowPlacement.placeNear(this, owner, scrollPane);

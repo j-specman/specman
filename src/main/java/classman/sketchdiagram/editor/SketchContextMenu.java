@@ -9,6 +9,7 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JRadioButtonMenuItem;
+import javax.swing.KeyStroke;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -40,6 +41,27 @@ class SketchContextMenu extends JPopupMenu {
             add(styleItem(hasShapes ? "menu.sketch.linestyle" : "menu.style", lineStylePicker,
                 chosen -> editing.changeLineFormat(lines -> lines.apply(chosen))));
         }
+        addSeparator();
+        addArrangementItems(editing);
+    }
+
+    private void addArrangementItems(SketchDiagramEditing editing) {
+        add(action("menu.sketch.group", SketchShortcuts.GROUP, editing.canGroup(), editing::groupSelected));
+        add(action("menu.sketch.ungroup", SketchShortcuts.UNGROUP, editing.canUngroup(), editing::ungroupSelected));
+        addSeparator();
+        add(action("menu.sketch.tofront", SketchShortcuts.TO_FRONT, true, editing::selectedToFront));
+        add(action("menu.sketch.toback", SketchShortcuts.TO_BACK, true, editing::selectedToBack));
+    }
+
+    private JMenuItem action(String textKey, KeyStroke shortcut, boolean isEnabled, Runnable operation) {
+        JMenuItem item = new JMenuItem(texts.get(textKey));
+        item.setAccelerator(shortcut);
+        item.setEnabled(isEnabled);
+        item.addActionListener(e -> {
+            operation.run();
+            showDiagram.run();
+        });
+        return item;
     }
 
     private void addShapeItems(SketchDiagramEditing editing, Supplier<SketchStyleChoice> stylePicker) {
