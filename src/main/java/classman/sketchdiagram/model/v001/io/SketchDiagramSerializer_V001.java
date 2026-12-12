@@ -3,6 +3,7 @@ package classman.sketchdiagram.model.v001.io;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
@@ -147,15 +148,20 @@ public class SketchDiagramSerializer_V001 {
 
     private void appendArrows(StringBuilder out, LineModel_V001 line) {
         List<String> ends = new ArrayList<>();
-        if (line.startArrow) {
-            ends.add("start");
+        if (line.startArrowhead != Arrowhead_V001.NONE) {
+            ends.add(arrowEntry("start", line.startArrowhead));
         }
-        if (line.endArrow) {
-            ends.add("end");
+        if (line.endArrowhead != Arrowhead_V001.NONE) {
+            ends.add(arrowEntry("end", line.endArrowhead));
         }
         if (!ends.isEmpty()) {
             out.append(" arrows(").append(String.join(", ", ends)).append(')');
         }
+    }
+
+    /** @return the end alone for an open arrowhead, else with the kind, like end=filled */
+    private String arrowEntry(String end, Arrowhead_V001 arrowhead) {
+        return arrowhead == Arrowhead_V001.OPEN ? end : end + "=" + arrowhead.keyword();
     }
 
     private void appendOutline(StringBuilder out, OutlineModel_V001 outline) {

@@ -57,6 +57,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private Integer gridBeforePending;
     private boolean isFormatPainterArmed;
     private SketchTextLook pickedLook;
+    private SketchLineLook pickedLineLook;
 
     /** @throws SketchDiagramParseException if the source has a syntax error
      * @throws IllegalArgumentException if the diagram has an ID twice, or a line glued to something which isn't there */
@@ -367,7 +368,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
      * until the mouse has moved it away from its start and is released. */
     private void startLine(Point2D at, double tolerance) {
         GridSnap snap = giveEmptyDiagramAGrid();
-        LineModel_V001 line = factory.line(snap.snap(at.getX()), snap.snap(at.getY()), armedTool.endArrow, newId());
+        LineModel_V001 line = factory.line(snap.snap(at.getX()), snap.snap(at.getY()), armedTool.endArrowhead, newId());
         putPending(line);
         layOut();
         drag = new LineHandleDrag(line, 1, hits.pathOf(line), at, snap, tolerance);
@@ -429,19 +430,40 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** @return the boxes, ellipses and text fields among the selection, also those in selected groups, in the order of
      * the source */
     private List<AbstractShapeModel_V001> selectedShapes() {
+        return selectedOf(AbstractShapeModel_V001.class);
+    }
+
+    private List<LineModel_V001> selectedLines() {
+        return selectedOf(LineModel_V001.class);
+    }
+
+    private <T extends AbstractElementModel_V001> List<T> selectedOf(Class<T> kind) {
         Set<AbstractElementModel_V001> selected = SketchElements.withMembers(selection);
-        List<AbstractShapeModel_V001> shapes = new ArrayList<>();
+        List<T> found = new ArrayList<>();
         for (AbstractElementModel_V001 element : model.allElements()) {
-            if (element instanceof AbstractShapeModel_V001 shape && selected.contains(element)) {
-                shapes.add(shape);
+            if (kind.isInstance(element) && selected.contains(element)) {
+                found.add(kind.cast(element));
             }
         }
-        return shapes;
+        return found;
     }
 
     /** @return the look of the selected shapes, which can tell what they have in common */
     ShapeFormatting formattingOfSelection() {
         return new ShapeFormatting(selectedShapes());
+    }
+
+    /** @return the look of the selected lines, which can tell what they have in common */
+    LineFormatting lineFormattingOfSelection() {
+        return new LineFormatting(selectedLines());
+    }
+
+    /** Applies the change to the selected lines and makes it one operation if it changed anything. */
+    void changeLineFormat(Predicate<LineFormatting> change) {
+        if (change.test(lineFormattingOfSelection())) {
+            layOut();
+            commit();
+        }
     }
 
     /** Applies the change to the selected shapes and makes it one operation if it changed anything. */
@@ -459,16 +481,16 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (hit != null && !selection.contains(hit)) {
             selection = new ArrayList<>(List.of(hit));
         }
-        return !selectedShapes().isEmpty();
+        return !selectedShapes().isEmpty() || !selectedLines().isEmpty();
     }
 
     public boolean isFormatPainterArmed() {
         return isFormatPainterArmed;
     }
 
-    /** @return true if a shape is selected, whose look the format painter can pick up */
+    /** @return true if a shape or a line is selected, whose look the format painter can pick up */
     public boolean canPickUpFormat() {
-        return !selectedShapes().isEmpty();
+        return !selectedShapes().isEmpty() || !selectedLines().isEmpty();
     }
 
     /** Arms the format painter with the look of the first selected shape, or puts it away if it is armed. */
@@ -477,9 +499,29 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             isFormatPainterArmed = false;
         }
         else if (canPickUpFormat()) {
-            pickedLook = new SketchTextLook(selectedShapes().get(0));
+            pickUpFormat();
             isFormatPainterArmed = true;
             armedTool = null;
+        }
+    }
+
+    /** Picks up the look of the first selected shape or line, in the order of the source. */
+    private void pickUpFormat() {
+        Set<AbstractElementModel_V001> selected = SketchElements.withMembers(selection);
+        pickedLook = null;
+        pickedLineLook = null;
+        for (AbstractElementModel_V001 element : model.allElements()) {
+            if (!selected.contains(element)) {
+                continue;
+            }
+            if (element instanceof AbstractShapeModel_V001 shape) {
+                pickedLook = new SketchTextLook(shape);
+                return;
+            }
+            if (element instanceof LineModel_V001 line) {
+                pickedLineLook = new SketchLineLook(line);
+                return;
+            }
         }
     }
 
@@ -489,13 +531,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** Gives the shape at the point the look which the format painter has picked up, selects it and puts the tool away:
      * one operation, none if the shape looked like that already. Nothing happens, and the tool stays armed, if there
-     * is no shape at the point. */
-    public void paintFormatAt(Point2D at) {
-        AbstractShapeModel_V001 target = hits.shapeAt(at);
-        if (target == null) {
+     * is nothing at the point which has the kind of look that was picked up. */
+    public void paintFormatAt(Point2D at, double tolerance) {
+        AbstractElementModel_V001 target = hits.leafAt(at, tolerance);
+        boolean changed;
+        if (target instanceof AbstractShapeModel_V001 shape && pickedLook != null) {
+            changed = pickedLook.applyTo(shape);
+        }
+        else if (target instanceof LineModel_V001 line && pickedLineLook != null) {
+            changed = pickedLineLook.applyTo(line);
+        }
+        else {
             return;
         }
-        boolean changed = pickedLook.applyTo(target);
         selection = new ArrayList<>(List.of(target));
         isFormatPainterArmed = false;
         if (changed) {

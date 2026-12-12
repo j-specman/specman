@@ -1,6 +1,7 @@
 package classman.sketchdiagram.editor;
 
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.LineEndModel_V001;
@@ -22,9 +23,9 @@ final class SketchShapeFactory {
     }
 
     /** @return a line from the point to the same point, whose end is dragged away to give it its length */
-    LineModel_V001 line(int x, int y, boolean endArrow, String id) {
+    LineModel_V001 line(int x, int y, Arrowhead_V001 endArrowhead, String id) {
         LineModel_V001 line = new LineModel_V001(LineEndModel_V001.free(x, y), LineEndModel_V001.free(x, y));
-        line.endArrow = endArrow;
+        line.endArrowhead = endArrowhead;
         line.id = id;
         return line;
     }

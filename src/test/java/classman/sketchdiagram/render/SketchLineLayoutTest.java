@@ -89,6 +89,22 @@ class SketchLineLayoutTest {
     assertEquals(3, all(both.scene, ScenePolyline.class).size());
   }
 
+  /** A filled arrowhead is a solid triangle in the color of the line, a hollow one a triangle with a white inside. */
+  @Test
+  void filledAndHollowArrowheads() throws Exception {
+    SketchDiagramLayout layout = layout("line from (0, 0) to (100, 0) arrows(start=filled, end=hollow)"
+      + " style(linecolor=\"#cc0000\")");
+
+    java.util.List<ScenePolygon> heads = all(layout.scene, ScenePolygon.class);
+    assertEquals(2, heads.size());
+    assertEquals("#cc0000", heads.get(0).fill);
+    assertEquals(0, heads.get(0).xs[0], DELTA);
+    assertEquals("#ffffff", heads.get(1).fill);
+    assertEquals("#cc0000", heads.get(1).stroke);
+    assertEquals(100, heads.get(1).xs[0], DELTA);
+    assertEquals(1, all(layout.scene, ScenePolyline.class).size());
+  }
+
   /** A line without length has no arrowheads, there is no direction. */
   @Test
   void noArrowheadWithoutLength() throws Exception {

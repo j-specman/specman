@@ -171,7 +171,7 @@ class SketchFormattingTest {
 
     editing.toggleFormatPainter();
     assertTrue(editing.isFormatPainterArmed());
-    editing.paintFormatAt(at(280, 60));
+    editing.paintFormatAt(at(280, 60), HIT);
 
     assertFalse(editing.isFormatPainterArmed());
     assertEquals(1, host.reportedCount());
@@ -187,7 +187,7 @@ class SketchFormattingTest {
     editing.endDrag();
     editing.toggleFormatPainter();
 
-    editing.paintFormatAt(at(600, 600));
+    editing.paintFormatAt(at(600, 600), HIT);
 
     assertTrue(editing.isFormatPainterArmed());
     assertEquals(0, host.reportedCount());

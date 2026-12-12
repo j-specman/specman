@@ -3,6 +3,7 @@ package classman.sketchdiagram.model.v001.io;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.FontFamily_V001;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
@@ -140,11 +141,24 @@ class SketchDiagramParserTest {
     LineModel_V001 line = (LineModel_V001) parse("line (a0a0a0a1) from (0, 0) to (9, 9) arrows(start, end)"
       + " style(linecolor=\"#cc0000\") line(width=3)").elements.get(0);
 
-    assertTrue(line.startArrow);
-    assertTrue(line.endArrow);
+    assertEquals(Arrowhead_V001.OPEN, line.startArrowhead);
+    assertEquals(Arrowhead_V001.OPEN, line.endArrowhead);
     assertEquals("#cc0000", line.style.lineColor);
     assertEquals(3, line.outline.width);
     assertEquals(LinePattern_V001.SOLID, line.outline.pattern);
+  }
+
+  /** The kind of an arrowhead is named after the end, an end alone is an open arrowhead. */
+  @Test
+  void arrowheadKinds() throws Exception {
+    LineModel_V001 line = (LineModel_V001) parse("line from (0, 0) to (9, 9) arrows(start=hollow, end=filled)").elements.get(0);
+    LineModel_V001 open = (LineModel_V001) parse("line from (0, 0) to (9, 9) arrows(end=open)").elements.get(0);
+
+    assertEquals(Arrowhead_V001.HOLLOW, line.startArrowhead);
+    assertEquals(Arrowhead_V001.FILLED, line.endArrowhead);
+    assertEquals(Arrowhead_V001.NONE, open.startArrowhead);
+    assertEquals(Arrowhead_V001.OPEN, open.endArrowhead);
+    assertThrows(SketchDiagramParseException.class, () -> parse("line from (0, 0) to (9, 9) arrows(end, end=filled)"));
   }
 
   /** A line is closed if start and end are the same free point and it has at least two waypoints. */

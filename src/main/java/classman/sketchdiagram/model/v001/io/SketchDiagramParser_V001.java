@@ -8,6 +8,7 @@ import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
@@ -225,14 +226,16 @@ public class SketchDiagramParser_V001 {
             throws SketchDiagramParseException {
         for (ArrowEndContext arrowEnd : spec.arrowEnd()) {
             boolean atStart = arrowEnd.START() != null;
-            if (atStart ? model.startArrow : model.endArrow) {
-                throw mistake(arrowEnd.getStart(), "The arrows of a line name " + arrowEnd.getText() + " twice.");
+            if ((atStart ? model.startArrowhead : model.endArrowhead) != Arrowhead_V001.NONE) {
+                throw mistake(arrowEnd.getStart(), "The arrows of a line name " + (atStart ? "start" : "end") + " twice.");
             }
+            Arrowhead_V001 kind = arrowEnd.arrowKind() == null
+                ? Arrowhead_V001.OPEN : Arrowhead_V001.fromKeyword(arrowEnd.arrowKind().getText());
             if (atStart) {
-                model.startArrow = true;
+                model.startArrowhead = kind;
             }
             else {
-                model.endArrow = true;
+                model.endArrowhead = kind;
             }
         }
     }

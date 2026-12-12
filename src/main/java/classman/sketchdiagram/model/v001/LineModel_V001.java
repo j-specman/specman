@@ -19,8 +19,8 @@ public class LineModel_V001 extends AbstractDiagramElementModel_V001 {
     /** The points between start and end, in absolute pixels of the diagram. */
     public final List<PositionModel_V001> waypoints = new ArrayList<>();
     public LineEndModel_V001 end;
-    public boolean startArrow;
-    public boolean endArrow;
+    public Arrowhead_V001 startArrowhead = Arrowhead_V001.NONE;
+    public Arrowhead_V001 endArrowhead = Arrowhead_V001.NONE;
     /** Never null, the standard line is one without any part set. */
     public OutlineModel_V001 outline = new OutlineModel_V001();
 

@@ -57,7 +57,7 @@ class SketchPointerControl implements PointerListener {
     @Override
     public void pressed(Point2D at) {
         if (editing.isFormatPainterArmed()) {
-            editing.paintFormatAt(at);
+            editing.paintFormatAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
             showDiagram.run();
             return;
         }

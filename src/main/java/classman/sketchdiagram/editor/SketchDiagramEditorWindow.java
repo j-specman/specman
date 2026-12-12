@@ -107,7 +107,7 @@ public class SketchDiagramEditorWindow extends JDialog {
         showDiagram();
     }
 
-    /** Shows the menu of the shapes at the point of the diagram, if the point or the selection has shapes. */
+    /** Shows the menu of the selected shapes and lines at the point of the diagram, if the point or the selection has some. */
     private void showContextMenu(Point2D at) {
         if (!editing.selectForMenuAt(at, canvas.toDiagramLength(SketchPointerControl.HIT_PIXELS))) {
             showDiagram();
@@ -115,7 +115,15 @@ public class SketchDiagramEditorWindow extends JDialog {
         }
         showDiagram();
         Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
-        new ShapeContextMenu(editing, texts, this::chooseStyle, this::showDiagram).show(canvas, where.x, where.y);
+        new SketchContextMenu(editing, texts, this::chooseStyle, this::chooseLineStyle, this::showDiagram).show(canvas, where.x, where.y);
+    }
+
+    /** Asks the user for the style and the look of the selected lines, starting from those of the first one.
+     * @return null if the user cancels */
+    private SketchLineChoice chooseLineStyle() {
+        LineFormatting formatting = editing.lineFormattingOfSelection();
+        return SketchLineDialog.of(this, formatting, formatting.first().style.copy(), host.renderer(), host.changeSets(),
+            texts).chooseLook();
     }
 
     /** Asks the user for the style and the font look of the selected shapes, starting from those of the first one.

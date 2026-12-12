@@ -1,0 +1,147 @@
+package classman.sketchdiagram.editor;
+
+import classman.common.model.v001.ElementStyleModel_V001;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
+import classman.sketchdiagram.model.v001.LinePattern_V001;
+import org.junit.jupiter.api.Test;
+
+import java.awt.geom.Point2D;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The look of lines, chosen in their style dialog or painted by the format painter, without a window. */
+class SketchLineFormattingTest {
+  private static final double HIT = 4;
+  private static final String LINES = """
+      sketchdiagram {
+          box (b1b1b1b1) at(0, 200) size(100, 50)
+          line (a0a0a0a1) from (0, 0) to (200, 0) arrows(end) style(linecolor="#ff0000") line(width=3, dashed)
+          line (a0a0a0a2) from (0, 50) to (200, 50)
+          line (a0a0a0a3) from (0, 100) via (100, 100) (100, 150) to (0, 100)
+      }""";
+
+  private RecordingSketchEditorHost host;
+
+  private SketchDiagramEditing open(String source) throws Exception {
+    host = new RecordingSketchEditorHost(source);
+    return new SketchDiagramEditing(source, host, new Random(1));
+  }
+
+  private static Point2D at(double x, double y) {
+    return new Point2D.Double(x, y);
+  }
+
+  private String lastSource() {
+    return host.history.get(host.reportedCount());
+  }
+
+  private void select(SketchDiagramEditing editing, double x, double y) {
+    editing.deselect();
+    editing.press(at(x, y), HIT, 6);
+    editing.endDrag();
+  }
+
+  /** What the user chose goes to the selected line in one operation. */
+  @Test
+  void dialogChoiceGivesLineItsLook() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    select(editing, 100, 50);
+    LineLookChoice look = new LineLookChoice();
+    look.startArrowhead = Arrowhead_V001.FILLED;
+    look.endArrowhead = Arrowhead_V001.HOLLOW;
+    look.outline.isWidthChosen = true;
+    look.outline.width = 4;
+    look.outline.pattern = LinePattern_V001.DOTTED;
+    ElementStyleModel_V001 style = new ElementStyleModel_V001();
+    style.lineColor = "#00ff00";
+
+    editing.changeLineFormat(lines -> lines.apply(new SketchLineChoice(style, look)));
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(lastSource().contains("line (a0a0a0a2) from (0, 50) to (200, 50) arrows(start=filled, end=hollow) "), lastSource());
+    assertTrue(lastSource().contains("line(width=4, dotted)"), lastSource());
+    assertTrue(lastSource().contains("#00ff00"), lastSource());
+  }
+
+  /** What the user did not touch stays as it is on each line, so lines which differ are not made equal. */
+  @Test
+  void untouchedPartsStayOnEachLine() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    select(editing, 100, 0);
+    editing.pressWithCtrl(at(100, 50), HIT);
+    LineLookChoice look = new LineLookChoice();
+    look.outline.pattern = LinePattern_V001.DOTTED;
+    ElementStyleModel_V001 style = editing.lineFormattingOfSelection().first().style.copy();
+
+    editing.changeLineFormat(lines -> lines.apply(new SketchLineChoice(style, look)));
+
+    assertTrue(lastSource().contains("line(width=3, dotted)"), lastSource());
+    assertTrue(lastSource().contains("arrows(end) style"), lastSource());
+    assertTrue(lastSource().matches("(?s).*line \\(a0a0a0a2\\) from \\(0, 50\\) to \\(200, 50\\) [^\\n]*dotted.*"),
+        lastSource());
+    assertFalse(lastSource().matches("(?s).*line \\(a0a0a0a2\\)[^\\n]*arrows.*"), lastSource());
+  }
+
+  /** Choosing the standard width takes the width out of the source. */
+  @Test
+  void standardWidthIsNotWritten() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    select(editing, 100, 0);
+    LineLookChoice look = new LineLookChoice();
+    look.outline.isWidthChosen = true;
+    look.outline.width = null;
+    ElementStyleModel_V001 style = editing.lineFormattingOfSelection().first().style.copy();
+
+    editing.changeLineFormat(lines -> lines.apply(new SketchLineChoice(style, look)));
+
+    assertFalse(lastSource().contains("width=3"), lastSource());
+    assertTrue(lastSource().contains("dashed"), lastSource());
+  }
+
+  /** An open line has no fill, a closed one has: the fill goes only to the closed line. */
+  @Test
+  void fillGoesOnlyToClosedLine() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    editing.selectAllElements();
+    ElementStyleModel_V001 style = new ElementStyleModel_V001();
+    style.fill = "#ffe0e0";
+
+    assertTrue(editing.lineFormattingOfSelection().styleProperties().contains(
+        classman.common.model.v001.StyleProperty_V001.FILL));
+    editing.changeLineFormat(lines -> lines.apply(new SketchLineChoice(style, new LineLookChoice())));
+
+    assertTrue(lastSource().matches("(?s).*line \\(a0a0a0a3\\)[^\\n]*fill=\"#ffe0e0\".*"), lastSource());
+    assertFalse(lastSource().matches("(?s).*line \\(a0a0a0a2\\)[^\\n]*fill.*"), lastSource());
+  }
+
+  /** The format painter takes style, arrowheads, width and pattern from a line to another one. */
+  @Test
+  void formatPainterPaintsLineOnLine() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    select(editing, 100, 0);
+
+    editing.toggleFormatPainter();
+    editing.paintFormatAt(at(100, 50), HIT);
+
+    assertFalse(editing.isFormatPainterArmed());
+    assertEquals(1, host.reportedCount());
+    assertTrue(lastSource().contains("line (a0a0a0a2) from (0, 50) to (200, 50) arrows(end) "
+        + "style(linecolor=\"#ff0000\") line(width=3, dashed)"), lastSource());
+  }
+
+  /** What was picked up from a line is not for a shape: the painter stays armed. */
+  @Test
+  void lineLookIsNotPaintedOnShape() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    select(editing, 100, 0);
+
+    editing.toggleFormatPainter();
+    editing.paintFormatAt(at(50, 225), HIT);
+
+    assertTrue(editing.isFormatPainterArmed());
+    assertEquals(0, host.reportedCount());
+  }
+}

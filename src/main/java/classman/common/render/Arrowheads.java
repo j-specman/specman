@@ -33,6 +33,17 @@ public final class Arrowheads {
             new double[]{tip.y, base[1] - sideY, base[1] + sideY}, color, color);
     }
 
+    /** @param direction the unit vector from the tip back into the line
+     * @return a triangle of the size of the open arrowhead, with a white inside and the stroke around it */
+    public static ScenePolygon hollow(Point2D.Double tip, double[] direction, String stroke) {
+        double[] base = along(tip, direction, ARROW_LENGTH);
+        double sideX = -direction[1] * ARROW_HALF_WIDTH;
+        double sideY = direction[0] * ARROW_HALF_WIDTH;
+        return new ScenePolygon(
+            new double[]{tip.x, base[0] - sideX, base[0] + sideX},
+            new double[]{tip.y, base[1] - sideY, base[1] + sideY}, DiagramStyle.WHITE, stroke);
+    }
+
     /** @return the point which is the distance away from the start in the direction, a unit vector */
     public static double[] along(Point2D.Double start, double[] direction, double distance) {
         return new double[]{start.x + direction[0] * distance, start.y + direction[1] * distance};

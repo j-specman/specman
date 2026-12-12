@@ -11,6 +11,7 @@ import classman.common.render.PathGeometry;
 import classman.common.render.ScenePolygon;
 import classman.common.render.ScenePolyline;
 import classman.common.render.StyleColors;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 
@@ -84,14 +85,25 @@ public class SketchLineLayouter {
         List<AbstractSceneElement> arrowheads = new ArrayList<>();
         double width = SketchOutlines.widthOf(line.outline);
         int last = path.size() - 1;
-        if (line.startArrow && path.get(0).distance(path.get(1)) > 0) {
-            arrowheads.add(Arrowheads.open(path.get(0), direction(path.get(0), path.get(1)), color).withStrokeWidth(width));
+        if (path.get(0).distance(path.get(1)) > 0) {
+            addArrowhead(arrowheads, line.startArrowhead, path.get(0), path.get(1), color, width);
         }
-        if (line.endArrow && path.get(last).distance(path.get(last - 1)) > 0) {
-            arrowheads.add(Arrowheads.open(path.get(last), direction(path.get(last), path.get(last - 1)), color)
-                .withStrokeWidth(width));
+        if (path.get(last).distance(path.get(last - 1)) > 0) {
+            addArrowhead(arrowheads, line.endArrowhead, path.get(last), path.get(last - 1), color, width);
         }
         return arrowheads;
+    }
+
+    /** Adds the arrowhead which stands at the tip of a line which comes from the neighbor, if there is one. */
+    private void addArrowhead(List<AbstractSceneElement> arrowheads, Arrowhead_V001 kind, Point2D.Double tip,
+                              Point2D.Double neighbor, String color, double width) {
+        double[] direction = direction(tip, neighbor);
+        switch (kind) {
+            case OPEN -> arrowheads.add(Arrowheads.open(tip, direction, color).withStrokeWidth(width));
+            case FILLED -> arrowheads.add(Arrowheads.filled(tip, direction, color).withStrokeWidth(width));
+            case HOLLOW -> arrowheads.add(Arrowheads.hollow(tip, direction, color).withStrokeWidth(width));
+            case NONE -> { }
+        }
     }
 
     /** @return the unit vector from the first point to the second, which must not be the same */

@@ -50,7 +50,9 @@ grammar SketchDiagram_V001;
 //     circumference of the shape, see the concept for where the count starts. A shape is a box, an ellipse, a text field
 //     or a closed line. A free start and end which are equal, with at least two waypoints, close the line: it can have a
 //     fill then.
-//   * arrows(start, end) says at which ends of a line an arrowhead is drawn.
+//   * arrows(start, end) says at which ends of a line an arrowhead is drawn: an open one (two strokes) if the end is named
+//     alone, arrows(start=filled, end=hollow) names the kind: open, filled (a solid triangle) or hollow (a triangle with a
+//     white inside). No arrows(...) or an end which is not named: no arrowhead.
 //   * IDs are optional, except that a shape which a line is glued to needs one. A change mark change(added, yellow) or
 //     change(removed, blue) follows the ID of every element.
 //   * A text change mark was(yellow, "old text") follows the text it belongs to: the diagram name and the text of a box,
@@ -188,8 +190,11 @@ arrowsSpec
     ;
 
 arrowEnd
-    : START
-    | END
+    : (START | END) (EQUALS arrowKind)?
+    ;
+
+arrowKind
+    : OPEN | FILLED | HOLLOW
     ;
 
 linePoint
@@ -245,7 +250,7 @@ plainWord
     : NAME
     | HEX_ID
     | SKETCHDIAGRAM | GRID | BOX | ELLIPSE | TEXT | LINE_WORD | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
-    | FROM | VIA | TO | ARROWS | START | END | DASHED | DOTTED
+    | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | DASHED | DOTTED
     | TOP | RIGHT | BOTTOM | LEFT | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -274,6 +279,9 @@ TO           : 'to' ;
 ARROWS       : 'arrows' ;
 START        : 'start' ;
 END          : 'end' ;
+OPEN         : 'open' ;
+FILLED       : 'filled' ;
+HOLLOW       : 'hollow' ;
 DASHED       : 'dashed' ;
 DOTTED       : 'dotted' ;
 TOP          : 'top' ;

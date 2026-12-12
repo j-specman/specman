@@ -7,6 +7,7 @@ import classman.common.render.ChangeColors;
 import classman.common.render.Scene;
 import classman.common.render.TextMeasurer;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
@@ -123,7 +124,7 @@ public class SketchDiagramLayouter {
         for (Point2D.Double point : layout.path) {
             bounds.add(point);
         }
-        if (layout.line.startArrow || layout.line.endArrow) {
+        if (layout.line.startArrowhead != Arrowhead_V001.NONE || layout.line.endArrowhead != Arrowhead_V001.NONE) {
             bounds.setRect(bounds.x - ARROW_HALF_WIDTH, bounds.y - ARROW_HALF_WIDTH,
                 bounds.width + 2 * ARROW_HALF_WIDTH, bounds.height + 2 * ARROW_HALF_WIDTH);
         }
