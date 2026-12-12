@@ -1,5 +1,8 @@
 package classman.sketchdiagram.render;
 
+import classman.sketchdiagram.model.v001.BoxModel_V001;
+import classman.sketchdiagram.model.v001.EllipseModel_V001;
+
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -15,6 +18,14 @@ public final class ShapePaths {
     private static final double QUARTER = Math.PI / 2;
 
     private ShapePaths() {
+    }
+
+    /** @return the border of a laid out box, ellipse or text field */
+    public static List<Point2D.Double> of(ShapeLayout layout) {
+        if (layout.shape instanceof EllipseModel_V001) {
+            return ellipse(layout.frame);
+        }
+        return rectangle(layout.frame, layout.shape instanceof BoxModel_V001 box ? box.radius : 0);
     }
 
     /** @param radius the radius of the corners, 0 for sharp ones; a radius larger than half a side is cut to half */

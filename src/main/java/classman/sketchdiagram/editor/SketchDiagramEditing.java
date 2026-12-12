@@ -165,7 +165,9 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         int lineHandle = lineHandleAt(at, handleTolerance);
         if (lineHandle >= 0) {
             LineModel_V001 line = selectedLine();
-            drag = new LineHandleDrag(line, lineHandle, hits.pathOf(line), at, new GridSnap(model.grid), handleTolerance);
+            List<Point2D.Double> path = hits.pathOf(line);
+            drag = new LineHandleDrag(line, lineHandle, path, at, new GridSnap(model.grid), handleTolerance,
+                endGluing(line, lineHandle, path));
             return;
         }
         AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
@@ -371,24 +373,28 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         LineModel_V001 line = factory.line(snap.snap(at.getX()), snap.snap(at.getY()), armedTool.endArrowhead, newId());
         putPending(line);
         layOut();
-        drag = new LineHandleDrag(line, 1, hits.pathOf(line), at, snap, tolerance);
+        List<Point2D.Double> path = hits.pathOf(line);
+        drag = new LineHandleDrag(line, 1, path, at, snap, tolerance, endGluing(line, 1, path));
+    }
+
+    private EndGluing endGluing(LineModel_V001 line, int index, List<Point2D.Double> path) {
+        boolean isStart = index == 0;
+        return new EndGluing(new GlueFinder(model, layout, line, isStart), isStart ? line.start : line.end,
+            path.get(index), this::newId);
     }
 
     private LineModel_V001 selectedLine() {
         return selection.size() == 1 && selection.get(0) instanceof LineModel_V001 line ? line : null;
     }
 
-    /** @return the index in its path of the point of the selected line which is at most the tolerance away from the point
-     * and can be dragged, -1 if there is none; an end which is glued stays where it is */
+    /** @return the index in its path of the point of the selected line which is at most the tolerance away from the point,
+     * -1 if there is none */
     private int lineHandleAt(Point2D at, double tolerance) {
         LineModel_V001 line = selectedLine();
         if (line == null) {
             return -1;
         }
-        List<Point2D.Double> path = hits.pathOf(line);
-        int index = Handles.indexAt(new ArrayList<Point2D>(path), at, tolerance);
-        boolean isGluedEnd = index == 0 && line.start.isGlued() || index == path.size() - 1 && line.end.isGlued();
-        return isGluedEnd ? -1 : index;
+        return Handles.indexAt(new ArrayList<Point2D>(hits.pathOf(line)), at, tolerance);
     }
 
     /** @return true if a point of the selected line can be taken hold of at the point */

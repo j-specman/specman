@@ -166,9 +166,9 @@ class SketchLineEditingTest {
     assertTrue(lastSource().contains("from (-20, -30) via (100, 0) (100, 100) to (-20, -30)"), lastSource());
   }
 
-  /** The end of a line which is glued to a shape is not a handle, it follows the shape. */
+  /** The end of a line which is glued to a shape has a handle at the border, like a free end. */
   @Test
-  void gluedEndHasNoHandle() throws Exception {
+  void gluedEndHasHandle() throws Exception {
     SketchDiagramEditing editing = open("""
         sketchdiagram {
             box (b1b1b1b1) at(0, 0) size(100, 50)
@@ -177,7 +177,7 @@ class SketchLineEditingTest {
     editing.press(at(200, 25), HIT, HANDLE);
     editing.endDrag();
 
-    assertFalse(editing.isOnLineHandle(at(100, 25), HANDLE));
+    assertTrue(editing.isOnLineHandle(at(100, 25), HANDLE));
     assertTrue(editing.isOnLineHandle(at(300, 25), HANDLE));
   }
 

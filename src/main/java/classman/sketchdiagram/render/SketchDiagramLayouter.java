@@ -8,8 +8,6 @@ import classman.common.render.Scene;
 import classman.common.render.TextMeasurer;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
-import classman.sketchdiagram.model.v001.BoxModel_V001;
-import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.rules.SketchRuleChecker_V001;
@@ -96,7 +94,7 @@ public class SketchDiagramLayouter {
             if (element instanceof AbstractShapeModel_V001 shape) {
                 ShapeLayout layout = shapeLayouter.layout(shape);
                 shapes.put(shape, layout);
-                border = borderOf(layout);
+                border = ShapePaths.of(layout);
             }
             else if (element instanceof LineModel_V001 line && line.isClosed()) {
                 LineLayout layout = lineLayouter.layout(line, Map.of());
@@ -108,14 +106,6 @@ public class SketchDiagramLayouter {
             }
         }
         return targets;
-    }
-
-    private List<Point2D.Double> borderOf(ShapeLayout layout) {
-        if (layout.shape instanceof EllipseModel_V001) {
-            return ShapePaths.ellipse(layout.frame);
-        }
-        double radius = layout.shape instanceof BoxModel_V001 box ? box.radius : 0;
-        return ShapePaths.rectangle(layout.frame, radius);
     }
 
     /** The smallest rectangle around the path of the line, and around its arrowheads. */

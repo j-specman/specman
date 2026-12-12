@@ -1,5 +1,7 @@
 package classman.sketchdiagram.model.v001;
 
+import java.util.Objects;
+
 /** The start or the end of a line: a free point of the diagram, or a point glued to a shape. */
 public class LineEndModel_V001 {
     /** The free point, meaningless if the end is glued. */
@@ -38,5 +40,14 @@ public class LineEndModel_V001 {
     /** @return true if both are free points at the same place */
     public boolean isSameFreePoint(LineEndModel_V001 other) {
         return !isGlued() && !other.isGlued() && x == other.x && y == other.y;
+    }
+
+    /** @return true if both are free points at the same place, or glued to the same place of the same shape */
+    public boolean isSameAs(LineEndModel_V001 other) {
+        if (isGlued() != other.isGlued()) {
+            return false;
+        }
+        return isGlued() ? shapeId.equals(other.shapeId) && Objects.equals(percent, other.percent)
+            : isSameFreePoint(other);
     }
 }

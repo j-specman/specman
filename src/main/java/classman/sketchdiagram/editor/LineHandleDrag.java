@@ -9,11 +9,12 @@ import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 
-/** The dragging of one point of a line: its start, a waypoint or its end, to a free place. The point follows the mouse by
- * the distance between where it was grabbed and its center, so it does not jump. It inclines to the coordinates of its
- * neighbors, so that horizontal and vertical lines are easy to get, else it lands on the grid. The start or the end of a
- * line with waypoints snaps onto the other end, which closes the line. The start and the end of a closed line are one
- * point, so they move together. */
+/** The dragging of one point of a line: its start, a waypoint or its end. The point follows the mouse by the distance
+ * between where it was grabbed and its center, so it does not jump. It inclines to the coordinates of its neighbors, so
+ * that horizontal and vertical lines are easy to get, else it lands on the grid. The start or the end of a line with
+ * waypoints snaps onto the other end, which closes the line. The start and the end of a closed line are one point, so
+ * they move together. An end of a line which is not closed is glued to the shape it is dragged into or along, see
+ * {@link EndGluing}, and is free elsewhere. */
 final class LineHandleDrag extends SketchDrag {
     private final LineModel_V001 line;
     private final int index;
@@ -25,6 +26,7 @@ final class LineHandleDrag extends SketchDrag {
     private final List<Double> neighborXs = new ArrayList<>();
     private final List<Double> neighborYs = new ArrayList<>();
     private final boolean movesBothEnds;
+    private final EndGluing gluing;
     private final Point2D closeOnto;
     private final LineEndModel_V001 startBefore;
     private final LineEndModel_V001 endBefore;
@@ -36,7 +38,7 @@ final class LineHandleDrag extends SketchDrag {
      * @param tolerance how close, in units of the diagram, a coordinate has to come to one of a neighbor to incline to it,
      * and the point to the other end to close the line */
     LineHandleDrag(LineModel_V001 line, int index, List<Point2D.Double> path, Point2D pressedAt, GridSnap snap,
-                   double tolerance) {
+                   double tolerance, EndGluing gluing) {
         this.line = line;
         this.index = index;
         this.last = path.size() - 1;
@@ -44,6 +46,7 @@ final class LineHandleDrag extends SketchDrag {
         this.pressedAt = pressedAt;
         this.snap = snap;
         this.tolerance = tolerance;
+        this.gluing = gluing;
         boolean isEnd = index == 0 || index == last;
         this.movesBothEnds = line.isClosed() && isEnd;
         this.closeOnto = closeOntoOf(line, index, last, path);
@@ -95,12 +98,39 @@ final class LineHandleDrag extends SketchDrag {
         Point2D target = targetFor(raw);
         int x = (int) Math.round(target.getX());
         int y = (int) Math.round(target.getY());
-        place(x, y);
-        moved = x != Math.round(grabbed.getX()) || y != Math.round(grabbed.getY());
+        place(glueAt(raw), x, y);
+        moved = differsFromBefore();
+    }
+
+    /** @return the glued end if the point is where an end of the line is glued, null if the end is free there */
+    private LineEndModel_V001 glueAt(Point2D raw) {
+        boolean isGluable = (index == 0 || index == last) && !movesBothEnds && !isClosingAt(raw);
+        LineEndModel_V001 glued = isGluable ? gluing.endAt(raw, tolerance) : null;
+        if (glued == null) {
+            gluing.takeIdBack();
+        }
+        return glued;
+    }
+
+    private boolean isClosingAt(Point2D raw) {
+        return closeOnto != null && closeOnto.distance(raw) <= tolerance;
+    }
+
+    private boolean differsFromBefore() {
+        if (!line.start.isSameAs(startBefore) || !line.end.isSameAs(endBefore)) {
+            return true;
+        }
+        for (int i = 0; i < waypointsBefore.size(); i++) {
+            PositionModel_V001 now = line.waypoints.get(i);
+            if (now.x != waypointsBefore.get(i).x || now.y != waypointsBefore.get(i).y) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private Point2D targetFor(Point2D raw) {
-        if (closeOnto != null && closeOnto.distance(raw) <= tolerance) {
+        if (isClosingAt(raw)) {
             return closeOnto;
         }
         Point2D inclined = PointSnapper.snapped(raw, neighborXs, neighborYs, tolerance);
@@ -109,9 +139,9 @@ final class LineHandleDrag extends SketchDrag {
         return new Point2D.Double(x, y);
     }
 
-    private void place(int x, int y) {
+    private void place(LineEndModel_V001 glued, int x, int y) {
         if (index == 0 || index == last) {
-            LineEndModel_V001 point = LineEndModel_V001.free(x, y);
+            LineEndModel_V001 point = glued != null ? glued : LineEndModel_V001.free(x, y);
             if (index == 0 || movesBothEnds) {
                 line.start = point;
             }
@@ -130,6 +160,7 @@ final class LineHandleDrag extends SketchDrag {
         line.end = endBefore;
         line.waypoints.clear();
         line.waypoints.addAll(waypointsBefore);
+        gluing.takeIdBack();
         moved = false;
     }
 }
