@@ -88,9 +88,12 @@ public class SketchShapeLayouter {
 
     /** @return how the text of the shape is aligned: as it says, else as its kind does by default */
     public static TextAlignModel_V001 alignOf(AbstractShapeModel_V001 shape) {
-        if (shape.align != null) {
-            return shape.align;
-        }
+        return shape.align != null ? shape.align : defaultAlignOf(shape);
+    }
+
+    /** @return how the text of the shape is aligned if it doesn't say: boxes and ellipses center it, a text field starts
+     * it at the top left */
+    public static TextAlignModel_V001 defaultAlignOf(AbstractShapeModel_V001 shape) {
         return shape instanceof AbstractOutlinedShapeModel_V001 ? CENTERED : TOP_LEFT;
     }
 

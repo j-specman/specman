@@ -20,33 +20,51 @@ class SketchPointerControl implements PointerListener {
     private final Runnable showDiagram;
     private final DoubleUnaryOperator toDiagramLength;
     private final Consumer<AbstractShapeModel_V001> editText;
+    private final Consumer<Point2D> showContextMenu;
 
     /** @param showDiagram shows the diagram and the selection as the editing has them now
      * @param editText starts to edit the text of a shape
+     * @param showContextMenu shows the menu of the selected shapes at the point, after the element there is selected
      * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
     SketchPointerControl(SketchDiagramEditing editing, Runnable showDiagram, Consumer<AbstractShapeModel_V001> editText,
-                         DoubleUnaryOperator toDiagramLength) {
+                         Consumer<Point2D> showContextMenu, DoubleUnaryOperator toDiagramLength) {
         this.editText = editText;
+        this.showContextMenu = showContextMenu;
         this.editing = editing;
         this.showDiagram = showDiagram;
         this.toDiagramLength = toDiagramLength;
     }
 
-    /** The cursor over a handle of the selected shape shows what dragging it does. */
+    /** The cursor is a hand while the format painter is armed, and over a handle of the selected shape it shows what
+     * dragging it does. */
     @Override
     public Cursor cursorAt(Point2D at) {
+        if (editing.isFormatPainterArmed()) {
+            return Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
+        }
         ShapeHandle handle = editing.handleAt(at, toDiagramLength.applyAsDouble(HANDLE_PIXELS));
         return Cursor.getPredefinedCursor(handle == null ? Cursor.DEFAULT_CURSOR : handle.cursor);
     }
 
+    /** A press selects what is below it; while the format painter is armed it gives the shape below it the look which
+     * was picked up. */
     @Override
     public void pressed(Point2D at) {
+        if (editing.isFormatPainterArmed()) {
+            editing.paintFormatAt(at);
+            showDiagram.run();
+            return;
+        }
         editing.press(at, toDiagramLength.applyAsDouble(HIT_PIXELS), toDiagramLength.applyAsDouble(HANDLE_PIXELS));
         showDiagram.run();
     }
 
     @Override
     public void pressedWithCtrl(Point2D at) {
+        if (editing.isFormatPainterArmed()) {
+            pressed(at);
+            return;
+        }
         editing.pressWithCtrl(at, toDiagramLength.applyAsDouble(HIT_PIXELS));
         showDiagram.run();
     }
@@ -72,8 +90,9 @@ class SketchPointerControl implements PointerListener {
         }
     }
 
-    /** Nothing happens yet: the context menu comes with the text. */
+    /** The menu of the shapes, if the point is on one or the selection has some. */
     @Override
     public void contextMenuRequested(Point2D at) {
+        showContextMenu.accept(at);
     }
 }

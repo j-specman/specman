@@ -32,4 +32,9 @@ class SketchEditorPalette extends AbstractEditorPalette {
         addDragButton("textfield", SketchEditorIcons.TEXT_FIELD, textFieldDropped);
         addStandardButtons(formatPainterToggled, zoomedIn, zoomedOut, copied, exported);
     }
+
+    /** Shows whether the format painter is armed, and whether a shape is selected whose look it can pick up. */
+    void showFormatPainterState(boolean isArmed, boolean canPickUpFormat) {
+        super.showFormatPainter(isArmed, canPickUpFormat);
+    }
 }

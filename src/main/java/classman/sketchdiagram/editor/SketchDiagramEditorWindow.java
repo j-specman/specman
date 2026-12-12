@@ -9,6 +9,7 @@ import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.WindowPlacement;
+import classman.common.model.v001.ElementStyleModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 
@@ -18,6 +19,9 @@ import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.awt.event.KeyEvent;
 import java.util.function.BiConsumer;
 
@@ -30,6 +34,9 @@ public class SketchDiagramEditorWindow extends JDialog {
     private final JScrollPane scrollPane;
     private final CopyAndExport copyAndExport;
     private final SketchTextEditor textEditor;
+    private final SketchEditorHost host;
+    private final EditorTexts texts;
+    private final SketchEditorPalette palette;
 
     /** @throws SketchDiagramParseException if the source has a syntax error
      * @throws IllegalArgumentException if the diagram has an ID twice, or a line glued to something which isn't there */
@@ -37,7 +44,8 @@ public class SketchDiagramEditorWindow extends JDialog {
             throws SketchDiagramParseException {
         super(SwingUtilities.getWindowAncestor(owner), ModalityType.APPLICATION_MODAL);
         setIconImages(EditorIcons.logoImages());
-        EditorTexts texts = new EditorTexts(host.locale());
+        this.host = host;
+        texts = new EditorTexts(host.locale());
         editing = new SketchDiagramEditing(source, host);
         setTitle(editing.diagramName() == null
             ? texts.get("window.title.sketch")
@@ -45,14 +53,14 @@ public class SketchDiagramEditorWindow extends JDialog {
         canvas = new DiagramCanvas(editing.scene());
         textEditor = new SketchTextEditor(canvas, editing, this::showDiagram);
         canvas.setPointerListener(new SketchPointerControl(editing, this::showDiagram, textEditor::start,
-            canvas::toDiagramLength));
+            this::showContextMenu, canvas::toDiagramLength));
         scrollPane = new JScrollPane(canvas);
         copyAndExport = new CopyAndExport(this, texts, canvas, "window.title.sketch", ClassDiagramTransferable::of);
-        SketchEditorPalette palette = new SketchEditorPalette(texts,
+        palette = new SketchEditorPalette(texts,
             screenPoint -> shapeDropped(screenPoint, editing::createBox),
             screenPoint -> shapeDropped(screenPoint, editing::createEllipse),
             screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField),
-            () -> { }, () -> { }, canvas::zoomIn, canvas::zoomOut,
+            this::putFormatPainterAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut,
             () -> copyAndExport.copy(editing.plainScene(), editing.source()),
             () -> copyAndExport.export(editing.plainScene(), editing.source()),
             new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
@@ -68,6 +76,8 @@ public class SketchDiagramEditorWindow extends JDialog {
         keys.bindUndoRedo(editing);
         keys.bindDelete(editing::deleteSelected);
         keys.bind(KeyEvent.VK_ENTER, 0, this::editTextOfSelectedShape);
+        keys.bindMenuShortcut(KeyEvent.VK_B, () -> editing.changeFormat(shapes -> shapes.setBold(!shapes.allBold())));
+        keys.bindMenuShortcut(KeyEvent.VK_I, () -> editing.changeFormat(shapes -> shapes.setItalic(!shapes.allItalic())));
         keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllElements);
         keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
         showDiagram();
@@ -82,9 +92,40 @@ public class SketchDiagramEditorWindow extends JDialog {
         }
     }
 
-    /** Esc puts back what is being dragged first, then takes the selection away, and leaves the editor if there is none. */
+    private void toggleFormatPainter() {
+        editing.toggleFormatPainter();
+        showDiagram();
+    }
+
+    private void putFormatPainterAway() {
+        editing.disarmFormatPainter();
+        showDiagram();
+    }
+
+    /** Shows the menu of the shapes at the point of the diagram, if the point or the selection has shapes. */
+    private void showContextMenu(Point2D at) {
+        if (!editing.selectForMenuAt(at, canvas.toDiagramLength(SketchPointerControl.HIT_PIXELS))) {
+            showDiagram();
+            return;
+        }
+        showDiagram();
+        Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
+        new ShapeContextMenu(editing, texts, this::chooseStyle, this::showDiagram).show(canvas, where.x, where.y);
+    }
+
+    /** Asks the user for the style of the selected shapes, starting from the given one. @return null if the user cancels */
+    private ElementStyleModel_V001 chooseStyle(ElementStyleModel_V001 start) {
+        return SketchStyleDialogs.forShapes(this, editing.formattingOfSelection(), start, host.renderer(),
+            host.changeSets(), texts).choose();
+    }
+
+    /** Esc puts back what is being dragged first, then puts the format painter away, then takes the selection away, and leaves the editor if there is none. */
     private void escape() {
         if (editing.cancelDrag()) {
+            showDiagram();
+        }
+        else if (editing.isFormatPainterArmed()) {
+            editing.disarmFormatPainter();
             showDiagram();
         }
         else if (editing.hasSelection()) {
@@ -100,6 +141,7 @@ public class SketchDiagramEditorWindow extends JDialog {
         canvas.setGrid(editing.grid());
         canvas.setScene(editing.scene());
         canvas.setSelection(editing.selectionMarks());
+        palette.showFormatPainterState(editing.isFormatPainterArmed(), editing.canPickUpFormat());
         canvas.refreshCursor();
     }
 

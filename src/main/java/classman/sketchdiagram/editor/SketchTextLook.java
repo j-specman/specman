@@ -1,0 +1,43 @@
+package classman.sketchdiagram.editor;
+
+import classman.common.model.v001.ElementStyleModel_V001;
+import classman.common.model.v001.StyleProperty_V001;
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.TextAlignModel_V001;
+import classman.sketchdiagram.render.SketchShapeLayouter;
+
+import java.util.EnumSet;
+import java.util.Set;
+
+/** What the format painter takes from a shape and gives to another: its style (as far as both have the same parts),
+ * bold, italic and the alignment of its text. Size, radius and outline stay as they are. */
+final class SketchTextLook {
+    private final ElementStyleModel_V001 style;
+    private final Set<StyleProperty_V001> styleProperties;
+    private final boolean bold;
+    private final boolean italic;
+    private final TextAlignModel_V001 align;
+
+    SketchTextLook(AbstractShapeModel_V001 source) {
+        this.style = source.style.copy();
+        this.styleProperties = EnumSet.noneOf(StyleProperty_V001.class);
+        this.styleProperties.addAll(source.styleProperties());
+        this.bold = source.bold;
+        this.italic = source.italic;
+        this.align = SketchShapeLayouter.alignOf(source);
+    }
+
+    /** Gives the shape the look.
+     * @return true if the shape looks different now */
+    boolean applyTo(AbstractShapeModel_V001 target) {
+        Set<StyleProperty_V001> common = EnumSet.noneOf(StyleProperty_V001.class);
+        common.addAll(styleProperties);
+        common.retainAll(target.styleProperties());
+        ElementStyleModel_V001 nextStyle = target.style.with(style, common);
+        boolean changed = !nextStyle.equals(target.style) || target.bold != bold || target.italic != italic;
+        target.style = nextStyle;
+        target.bold = bold;
+        target.italic = italic;
+        return ShapeFormatting.assignAlign(target, align) || changed;
+    }
+}

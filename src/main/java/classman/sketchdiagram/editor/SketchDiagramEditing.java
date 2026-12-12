@@ -53,6 +53,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private List<AbstractElementModel_V001> selectionBeforeBand = new ArrayList<>();
     private AbstractShapeModel_V001 pendingTextField;
     private Integer gridBeforePendingTextField;
+    private boolean isFormatPainterArmed;
+    private SketchTextLook pickedLook;
 
     /** @throws SketchDiagramParseException if the source has a syntax error
      * @throws IllegalArgumentException if the diagram has an ID twice, or a line glued to something which isn't there */
@@ -71,6 +73,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     protected void load(String newSource) throws SketchDiagramParseException {
         model = parser.parse(newSource);
         selection = new ArrayList<>();
+        isFormatPainterArmed = false;
         drag = null;
         band = null;
         layOut();
@@ -301,6 +304,85 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             model.grid = DEFAULT_GRID;
         }
         return new GridSnap(model.grid);
+    }
+
+    // ---- looks of the selected shapes ----
+
+    /** @return the boxes, ellipses and text fields among the selection, also those in selected groups, in the order of
+     * the source */
+    private List<AbstractShapeModel_V001> selectedShapes() {
+        Set<AbstractElementModel_V001> selected = SketchElements.withMembers(selection);
+        List<AbstractShapeModel_V001> shapes = new ArrayList<>();
+        for (AbstractElementModel_V001 element : model.allElements()) {
+            if (element instanceof AbstractShapeModel_V001 shape && selected.contains(element)) {
+                shapes.add(shape);
+            }
+        }
+        return shapes;
+    }
+
+    /** @return the look of the selected shapes, which can tell what they have in common */
+    ShapeFormatting formattingOfSelection() {
+        return new ShapeFormatting(selectedShapes());
+    }
+
+    /** Applies the change to the selected shapes and makes it one operation if it changed anything. */
+    void changeFormat(Predicate<ShapeFormatting> change) {
+        if (change.test(formattingOfSelection())) {
+            layOut();
+            commit();
+        }
+    }
+
+    /** The user asks for the menu at the point: the element there is selected unless it is selected already.
+     * @return true if shapes are selected now, so there is a menu for them */
+    boolean selectForMenuAt(Point2D at, double tolerance) {
+        AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
+        if (hit != null && !selection.contains(hit)) {
+            selection = new ArrayList<>(List.of(hit));
+        }
+        return !selectedShapes().isEmpty();
+    }
+
+    public boolean isFormatPainterArmed() {
+        return isFormatPainterArmed;
+    }
+
+    /** @return true if a shape is selected, whose look the format painter can pick up */
+    public boolean canPickUpFormat() {
+        return !selectedShapes().isEmpty();
+    }
+
+    /** Arms the format painter with the look of the first selected shape, or puts it away if it is armed. */
+    public void toggleFormatPainter() {
+        if (isFormatPainterArmed) {
+            isFormatPainterArmed = false;
+        }
+        else if (canPickUpFormat()) {
+            pickedLook = new SketchTextLook(selectedShapes().get(0));
+            isFormatPainterArmed = true;
+        }
+    }
+
+    public void disarmFormatPainter() {
+        isFormatPainterArmed = false;
+    }
+
+    /** Gives the shape at the point the look which the format painter has picked up, selects it and puts the tool away:
+     * one operation, none if the shape looked like that already. Nothing happens, and the tool stays armed, if there
+     * is no shape at the point. */
+    public void paintFormatAt(Point2D at) {
+        AbstractShapeModel_V001 target = hits.shapeAt(at);
+        if (target == null) {
+            return;
+        }
+        boolean changed = pickedLook.applyTo(target);
+        selection = new ArrayList<>(List.of(target));
+        isFormatPainterArmed = false;
+        if (changed) {
+            layOut();
+            commit();
+        }
     }
 
     // ---- text ----
