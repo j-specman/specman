@@ -2,6 +2,7 @@ package classman.sketchdiagram.editor;
 
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.StyleProperty_V001;
+import classman.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.HorizontalAlign_V001;
 import classman.sketchdiagram.model.v001.TextAlignModel_V001;
@@ -27,6 +28,12 @@ final class ShapeFormatting {
 
     AbstractShapeModel_V001 first() {
         return shapes.get(0);
+    }
+
+    /** @return the first of the shapes which have an outline, a box or an ellipse, null if there is none */
+    AbstractOutlinedShapeModel_V001 firstOutlined() {
+        return shapes.stream().filter(shape -> shape instanceof AbstractOutlinedShapeModel_V001)
+            .map(shape -> (AbstractOutlinedShapeModel_V001) shape).findFirst().orElse(null);
     }
 
     boolean allBold() {
@@ -91,10 +98,15 @@ final class ShapeFormatting {
         return changed;
     }
 
-    /** Gives each shape what the user chose in the style dialog: the parts of the style which it has, and bold and
-     * italic where the user touched them. */
+    /** Gives each shape what the user chose in the style dialog: the parts of the style which it has, bold and italic
+     * where the user touched them, and the width and the pattern of the outline of those which have one. */
     boolean apply(SketchStyleChoice choice) {
         boolean changed = setStyle(choice.style);
+        for (AbstractShapeModel_V001 shape : shapes) {
+            if (shape instanceof AbstractOutlinedShapeModel_V001 outlined) {
+                changed |= choice.outline.applyTo(outlined.outline);
+            }
+        }
         if (choice.bold != null) {
             changed |= setBold(choice.bold);
         }

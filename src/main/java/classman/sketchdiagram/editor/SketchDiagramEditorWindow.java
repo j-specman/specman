@@ -78,6 +78,9 @@ public class SketchDiagramEditorWindow extends JDialog {
         keys.bindMenuShortcut(KeyEvent.VK_B, () -> editing.changeFormat(shapes -> shapes.setBold(!shapes.allBold())));
         keys.bindMenuShortcut(KeyEvent.VK_I, () -> editing.changeFormat(shapes -> shapes.setItalic(!shapes.allItalic())));
         keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllElements);
+        keys.bindMenuShortcut(KeyEvent.VK_C, this::copySelectionOrDiagram);
+        keys.bindMenuShortcut(KeyEvent.VK_X, this::cutSelection);
+        keys.bindMenuShortcut(KeyEvent.VK_V, this::pasteFromClipboard);
         keys.bind(SketchShortcuts.GROUP, editing::groupSelected);
         keys.bind(SketchShortcuts.UNGROUP, editing::ungroupSelected);
         keys.bind(SketchShortcuts.TO_FRONT, editing::selectedToFront);
@@ -85,6 +88,32 @@ public class SketchDiagramEditorWindow extends JDialog {
         keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
         showDiagram();
         WindowPlacement.placeNear(this, owner, scrollPane);
+    }
+
+    /** Ctrl+C: the selected elements as a sketch diagram of their own, the whole diagram if nothing is selected. */
+    private void copySelectionOrDiagram() {
+        SketchClip clip = editing.clipOfSelection();
+        if (clip == null) {
+            copyAndExport.copy(editing.plainScene(), editing.source());
+        }
+        else {
+            copyAndExport.copy(clip.scene, clip.source);
+        }
+    }
+
+    private void cutSelection() {
+        SketchClip clip = editing.clipOfSelection();
+        if (clip != null) {
+            copyAndExport.copy(clip.scene, clip.source);
+            editing.deleteSelected();
+        }
+    }
+
+    private void pasteFromClipboard() {
+        String source = SketchClipboardSource.read();
+        if (source != null) {
+            editing.paste(source);
+        }
     }
 
     /** Return edits the text of the selected shape, if one shape is selected. */

@@ -2,6 +2,7 @@ package classman.sketchdiagram.editor;
 
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.sketchdiagram.model.v001.HorizontalAlign_V001;
+import classman.sketchdiagram.model.v001.LinePattern_V001;
 import classman.sketchdiagram.model.v001.VerticalAlign_V001;
 import org.junit.jupiter.api.Test;
 
@@ -126,7 +127,7 @@ class SketchFormattingTest {
     ElementStyleModel_V001 style = new ElementStyleModel_V001();
     style.textColor = "#0000ff";
 
-    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(style, null, true)));
+    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(style, null, true, new OutlineChoice())));
 
     assertEquals(1, host.reportedCount());
     assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30) size(120, 60) bold italic"), lastSource());
@@ -177,6 +178,46 @@ class SketchFormattingTest {
     assertEquals(1, host.reportedCount());
     assertTrue(lastSource().matches("(?s).*ellipse \\(e1e1e1e1\\) at\\(240, 30\\) size\\(80, 60\\) bold style\\(fill=\"#ffcccc\"\\).*"),
         lastSource());
+  }
+
+  /** The width and the pattern which the user chose in the dialog go to boxes and ellipses, not to text fields, which
+   * have no outline. */
+  @Test
+  void dialogChoiceGivesOutlineToBoxesAndEllipses() throws Exception {
+    SketchDiagramEditing editing = open(SHAPES);
+    editing.selectAllElements();
+    OutlineChoice outline = new OutlineChoice();
+    outline.isWidthChosen = true;
+    outline.width = 3;
+    outline.pattern = LinePattern_V001.DASHED;
+
+    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(lastSource().contains("box (b1b1b1b1)"), lastSource());
+    assertEquals(3, count(lastSource(), "line(width=3, dashed)"), lastSource());
+    assertFalse(lastSource().matches("(?s).*text \\(d1d1d1d1\\)[^\\n]*line\\(.*"), lastSource());
+  }
+
+  /** The format painter takes the outline from a box to an ellipse. */
+  @Test
+  void formatPainterGivesOutline() throws Exception {
+    SketchDiagramEditing editing = open("""
+        sketchdiagram {
+            box (b1b1b1b1) at(40, 30) size(120, 60) line(width=4, dotted)
+            ellipse (e1e1e1e1) at(240, 30) size(80, 60)
+        }""");
+    editing.press(at(50, 40), HIT, 6);
+    editing.endDrag();
+
+    editing.toggleFormatPainter();
+    editing.paintFormatAt(at(280, 60), HIT);
+
+    assertTrue(lastSource().matches("(?s).*ellipse \\(e1e1e1e1\\)[^\\n]*line\\(width=4, dotted\\).*"), lastSource());
+  }
+
+  private static int count(String text, String part) {
+    return text.split(java.util.regex.Pattern.quote(part), -1).length - 1;
   }
 
   /** The format painter waits for a shape: a click on empty ground leaves it armed. */

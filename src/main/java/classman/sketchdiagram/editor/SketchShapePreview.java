@@ -4,6 +4,7 @@ import classman.common.editor.StylePreview;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.render.Scene;
+import classman.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
@@ -21,11 +22,15 @@ final class SketchShapePreview {
     }
 
     /** @param template the shape whose kind and look of the text the preview has
+     * @param outline what the user chose for the outline, which the preview shows if the template has one
      * @param changeSet the change set which marks the text, null for no mark
      * @param bold whether the text of the preview is bold, as the dialog has it now */
     static Scene scene(SketchDiagramRenderer renderer, AbstractShapeModel_V001 template, ElementStyleModel_V001 style,
-                       String changeSet, boolean bold, boolean italic) {
+                       String changeSet, boolean bold, boolean italic, OutlineChoice outline) {
         AbstractShapeModel_V001 shape = shapeLike(template);
+        if (template instanceof AbstractOutlinedShapeModel_V001 outlined) {
+            ((AbstractOutlinedShapeModel_V001) shape).outline = outline.appliedTo(outlined.outline);
+        }
         shape.style = style.copy();
         shape.text = StylePreview.NOTE_TEXT;
         shape.bold = bold;

@@ -37,6 +37,8 @@ import java.util.function.Predicate;
 public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramParseException> {
     /** The grid which an empty diagram gets with its first element. */
     static final int DEFAULT_GRID = 10;
+    /** How far a pasted copy is moved from its original, as near as the grid allows. */
+    private static final int PASTE_DISTANCE = 20;
 
     private final SketchEditorHost host;
     private final ElementIds elementIds;
@@ -46,6 +48,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private final SketchMover mover = new SketchMover();
     private final SketchDeletion deletion = new SketchDeletion();
     private final SketchArrangement arrangement = new SketchArrangement();
+    private final SelectionCopier copier = new SelectionCopier();
+    private final SelectionPaster paster;
     private SketchDiagramModel_V001 model;
     private SketchDiagramLayout layout;
     private SketchHits hits;
@@ -60,6 +64,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private boolean isFormatPainterArmed;
     private SketchTextLook pickedLook;
     private SketchLineLook pickedLineLook;
+    private String lastPasted;
+    private int pastesInARow;
 
     /** @throws SketchDiagramParseException if the source has a syntax error
      * @throws IllegalArgumentException if the diagram has an ID twice, or a line glued to something which isn't there */
@@ -71,6 +77,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         super(host);
         this.host = host;
         this.elementIds = new ElementIds(random);
+        this.paster = new SelectionPaster(elementIds);
         open(source);
     }
 
@@ -643,6 +650,10 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     private String newId() {
+        return elementIds.newIdNotIn(takenIds());
+    }
+
+    private Set<String> takenIds() {
         Set<String> taken = new HashSet<>();
         for (AbstractElementModel_V001 element : model.allElements()) {
             taken.add(element.id);
@@ -650,7 +661,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (model.id != null) {
             taken.add(model.id);
         }
-        return elementIds.newIdNotIn(taken);
+        return taken;
     }
 
     /** Removes the selected elements, with the lines which are glued to them. */
@@ -708,6 +719,41 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             layOut();
             commit();
         }
+    }
+
+    /** @return what the selection puts on the clipboard: a sketch diagram of its own with the selected elements, null if
+     * nothing is selected */
+    SketchClip clipOfSelection() {
+        if (selection.isEmpty()) {
+            return null;
+        }
+        return copier.copy(model, selection, hits, copy -> host.renderer().laidOut(copy).scene);
+    }
+
+    /** Puts the elements of a sketch diagram which was copied into the diagram and selects them, as one operation. The
+     * source of something else than a sketch diagram is ignored.
+     * @return true if elements were pasted */
+    boolean paste(String clipboardSource) {
+        int earlier = clipboardSource.equals(lastPasted) ? pastesInARow : 0;
+        List<AbstractElementModel_V001> pasted = paster.paste(model, clipboardSource, takenIds(), pasteStep(), earlier);
+        if (pasted.isEmpty()) {
+            return false;
+        }
+        lastPasted = clipboardSource;
+        pastesInARow = earlier + 1;
+        selection = new ArrayList<>(pasted);
+        layOut();
+        commit();
+        return true;
+    }
+
+    /** @return how far a copy is moved to stand next to its original: about the same everywhere, a whole number of grid
+     * steps if there is a grid */
+    private int pasteStep() {
+        if (model.grid == null) {
+            return PASTE_DISTANCE;
+        }
+        return model.grid * Math.max(1, Math.round((float) PASTE_DISTANCE / model.grid));
     }
 
     /** @return true if there is a selection which an arrow key can move */
