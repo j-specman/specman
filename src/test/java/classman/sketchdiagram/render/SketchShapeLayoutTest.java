@@ -1,0 +1,162 @@
+package classman.sketchdiagram.render;
+
+import classman.common.render.LinePattern;
+import classman.common.render.SceneEllipse;
+import classman.common.render.SceneRectangle;
+import classman.common.render.SceneText;
+import classman.common.render.TextAnchor;
+import org.junit.jupiter.api.Test;
+
+import static classman.sketchdiagram.render.SketchLayoutTestSupport.all;
+import static classman.sketchdiagram.render.SketchLayoutTestSupport.layout;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** With 10 pixels a character and 20 a line, a box pads its text by 6 and 4: one line makes a box 28 high. */
+class SketchShapeLayoutTest {
+  private static final double DELTA = 0.01;
+
+  /** The width stays, the height is the one of the text. */
+  @Test
+  void boxHeightFromText() throws Exception {
+    ShapeLayout box = layout("box at(10, 20) width=100 \"Hi\"").shapes.get(0);
+
+    assertEquals(10, box.frame.x);
+    assertEquals(20, box.frame.y);
+    assertEquals(100, box.frame.width);
+    assertEquals(28, box.frame.height);
+  }
+
+  /** A text which doesn't fit into a line is wrapped at blanks, each line makes the box higher. */
+  @Test
+  void wrappedTextGrowsBox() throws Exception {
+    SketchDiagramLayout layout = layout("box at(0, 0) width=100 \"aaaa bbbb cccc\"");
+
+    assertEquals(3, all(layout.scene, SceneText.class).size());
+    assertEquals(3 * 20 + 8, layout.shapes.get(0).frame.height);
+  }
+
+  /** A fixed line break in the text makes a line of its own. */
+  @Test
+  void fixedLineBreak() throws Exception {
+    ShapeLayout box = layout("box at(0, 0) width=100 \"a\\nb\"").shapes.get(0);
+
+    assertEquals(2 * 20 + 8, box.frame.height);
+  }
+
+  /** The size is a minimum: a higher box stays as high as it is, a lower one grows to its text. */
+  @Test
+  void sizeIsMinimum() throws Exception {
+    assertEquals(60, layout("box at(0, 0) size(100, 60) \"Hi\"").shapes.get(0).frame.height);
+    assertEquals(28, layout("box at(0, 0) size(100, 10) \"Hi\"").shapes.get(0).frame.height);
+  }
+
+  /** A box without text is as high as one with a short text, so it can be seen and picked. */
+  @Test
+  void emptyBoxHasLineHeight() throws Exception {
+    assertEquals(28, layout("box at(0, 0) width=100").shapes.get(0).frame.height);
+  }
+
+  /** A box centers its text in both directions. */
+  @Test
+  void boxCentersByDefault() throws Exception {
+    SceneText text = all(layout("box at(0, 0) size(100, 60) \"Hi\"").scene, SceneText.class).get(0);
+
+    assertEquals(TextAnchor.MIDDLE, text.anchor);
+    assertEquals(50, text.x);
+    assertEquals(4 + 16 + 15, text.y);
+  }
+
+  /** The alignment puts the text to the sides of its area; vertically only a box which is higher than its text can. */
+  @Test
+  void alignment() throws Exception {
+    SceneText bottomLeft = all(layout("box at(0, 0) size(100, 60) align(left, bottom) \"Hi\"").scene,
+      SceneText.class).get(0);
+    SceneText topRight = all(layout("box at(0, 0) size(100, 60) align(right, top) \"Hi\"").scene,
+      SceneText.class).get(0);
+
+    assertEquals(TextAnchor.START, bottomLeft.anchor);
+    assertEquals(6, bottomLeft.x);
+    assertEquals(4 + 32 + 15, bottomLeft.y);
+    assertEquals(TextAnchor.END, topRight.anchor);
+    assertEquals(94, topRight.x);
+    assertEquals(4 + 15, topRight.y);
+  }
+
+  /** A text field starts its text at the top left corner, padded by two pixels, and draws nothing else. */
+  @Test
+  void textFieldTopLeft() throws Exception {
+    SketchDiagramLayout layout = layout("text at(0, 0) width=100 \"Hi\"");
+    SceneText text = all(layout.scene, SceneText.class).get(0);
+
+    assertEquals(24, layout.shapes.get(0).frame.height);
+    assertEquals(TextAnchor.START, text.anchor);
+    assertEquals(2, text.x);
+    assertEquals(2 + 15, text.y);
+    assertEquals(1, layout.scene.elements.size());
+  }
+
+  /** A text field with a fill is a filled rectangle without outline. */
+  @Test
+  void textFieldFill() throws Exception {
+    SceneRectangle background = all(layout("text at(0, 0) width=100 style(fill=\"#ffff00\") \"Hi\"").scene,
+      SceneRectangle.class).get(0);
+
+    assertEquals("#ffff00", background.fill);
+    assertNull(background.stroke);
+  }
+
+  /** The text of an ellipse lies in the rectangle which fits into it, so the ellipse is higher than a box. */
+  @Test
+  void ellipseTextInInscribedRectangle() throws Exception {
+    SketchDiagramLayout layout = layout("ellipse at(0, 0) width=100 \"Hi\"");
+    SceneText text = all(layout.scene, SceneText.class).get(0);
+
+    assertEquals((20 + 4) / Math.sqrt(0.5), layout.shapes.get(0).frame.height, DELTA);
+    assertEquals(50, text.x, DELTA);
+    assertEquals(layout.shapes.get(0).frame.getCenterY() - 10 + 15, text.y, DELTA);
+    assertEquals(1, all(layout.scene, SceneEllipse.class).size());
+  }
+
+  /** A box and an ellipse have a white background and a black outline unless the style says otherwise. */
+  @Test
+  void standardAndOwnColors() throws Exception {
+    SceneRectangle plain = all(layout("box at(0, 0) width=50").scene, SceneRectangle.class).get(0);
+    SceneEllipse own = all(layout("ellipse at(0, 0) width=50 style(fill=\"#ff0000\", linecolor=\"#00ff00\")").scene,
+      SceneEllipse.class).get(0);
+
+    assertEquals("#ffffff", plain.fill);
+    assertEquals("#000000", plain.stroke);
+    assertEquals(1, plain.strokeWidth);
+    assertEquals("#ff0000", own.fill);
+    assertEquals("#00ff00", own.stroke);
+  }
+
+  /** The radius, the width and the pattern of the outline reach the scene. */
+  @Test
+  void outlineLook() throws Exception {
+    SceneRectangle box = all(layout("box at(0, 0) width=50 radius=7 line(width=3, dotted)").scene,
+      SceneRectangle.class).get(0);
+    SceneEllipse ellipse = all(layout("ellipse at(0, 0) width=50 line(dashed)").scene, SceneEllipse.class).get(0);
+
+    assertEquals(7, box.cornerRadius);
+    assertEquals(3, box.strokeWidth);
+    assertEquals(LinePattern.DOTTED, box.pattern);
+    assertEquals(LinePattern.DASHED, ellipse.pattern);
+  }
+
+  /** Bold and italic apply to the text, the font size to the measures. */
+  @Test
+  void textLook() throws Exception {
+    SketchDiagramLayout layout = layout("box at(0, 0) width=100 bold italic style(fontsize=18, textcolor=\"#0000ff\") \"Hi\"");
+    SceneText text = all(layout.scene, SceneText.class).get(0);
+
+    assertTrue(text.bold);
+    assertTrue(text.font.italic);
+    assertEquals(18, text.font.size);
+    assertEquals("#0000ff", text.fill);
+    assertEquals(30, text.width, DELTA);
+    assertEquals(30 + 8, layout.shapes.get(0).frame.height, DELTA);
+  }
+}

@@ -1,0 +1,132 @@
+package classman.sketchdiagram.render;
+
+import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.render.AbstractSceneElement;
+import classman.common.render.BoxGeometry;
+import classman.common.render.ChangeColors;
+import classman.common.render.Scene;
+import classman.common.render.TextMeasurer;
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.BoxModel_V001;
+import classman.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.sketchdiagram.model.v001.LineModel_V001;
+import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
+import classman.sketchdiagram.model.v001.rules.SketchRuleChecker_V001;
+
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Map;
+
+import static classman.common.render.DiagramStyle.ARROW_HALF_WIDTH;
+
+/**
+ * Turns a sketch diagram model into a scene. The elements are drawn in the order of the source, the last one on top.
+ * Shapes stand where their place says; a line runs from its start over its waypoints to its end, glued ends stand at the
+ * border of their shapes. Groups only tell which elements belong together, they draw nothing.
+ */
+public class SketchDiagramLayouter {
+    private final SketchShapeLayouter shapeLayouter;
+    private final SketchLineLayouter lineLayouter;
+    private final SketchRuleChecker_V001 ruleChecker = new SketchRuleChecker_V001();
+
+    public SketchDiagramLayouter(TextMeasurer measurer) {
+        this(measurer, ChangeColors.NONE);
+    }
+
+    public SketchDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors) {
+        this.shapeLayouter = new SketchShapeLayouter(measurer, changeColors);
+        this.lineLayouter = new SketchLineLayouter(changeColors);
+    }
+
+    /** @return the scene of the diagram */
+    public Scene layout(SketchDiagramModel_V001 model) {
+        return laidOut(model).scene;
+    }
+
+    /** @return the scene of the diagram and where its shapes and lines are
+     * @throws IllegalArgumentException if two elements have the same ID, or an end of a line is glued to an ID which
+     * no shape has */
+    public SketchDiagramLayout laidOut(SketchDiagramModel_V001 model) {
+        checkIntegrity(model);
+        Map<AbstractElementModel_V001, ShapeLayout> shapes = new IdentityHashMap<>();
+        Map<AbstractElementModel_V001, LineLayout> lines = new IdentityHashMap<>();
+        Map<String, PerimeterAttachTarget> targets = layOutShapes(model, shapes, lines);
+
+        List<AbstractSceneElement> elements = new ArrayList<>();
+        List<ShapeLayout> shapeLayouts = new ArrayList<>();
+        List<LineLayout> lineLayouts = new ArrayList<>();
+        Rectangle2D.Double covered = null;
+        for (AbstractElementModel_V001 element : model.allElements()) {
+            if (shapes.containsKey(element)) {
+                ShapeLayout shape = shapes.get(element);
+                shapeLayouts.add(shape);
+                elements.addAll(shape.elements);
+                covered = BoxGeometry.union(covered, shape.frame);
+            }
+            else if (element instanceof LineModel_V001 line) {
+                LineLayout laidOut = lines.computeIfAbsent(line, key -> lineLayouter.layout(line, targets));
+                lineLayouts.add(laidOut);
+                elements.addAll(laidOut.elements);
+                covered = BoxGeometry.union(covered, boundsOf(laidOut));
+            }
+        }
+        Scene scene = covered == null ? new Scene(elements, 0, 0, 0, 0)
+            : new Scene(elements, covered.x, covered.y, covered.width, covered.height);
+        return new SketchDiagramLayout(scene, shapeLayouts, lineLayouts);
+    }
+
+    private void checkIntegrity(SketchDiagramModel_V001 model) {
+        List<String> problems = ruleChecker.problems(model);
+        if (!problems.isEmpty()) {
+            throw new IllegalArgumentException(problems.get(0));
+        }
+    }
+
+    /** Lays out what the glued ends of lines depend on: the shapes, and the closed lines, whose ends are free. */
+    private Map<String, PerimeterAttachTarget> layOutShapes(SketchDiagramModel_V001 model,
+            Map<AbstractElementModel_V001, ShapeLayout> shapes, Map<AbstractElementModel_V001, LineLayout> lines) {
+        Map<String, PerimeterAttachTarget> targets = new HashMap<>();
+        for (AbstractElementModel_V001 element : model.allElements()) {
+            List<Point2D.Double> border = null;
+            if (element instanceof AbstractShapeModel_V001 shape) {
+                ShapeLayout layout = shapeLayouter.layout(shape);
+                shapes.put(shape, layout);
+                border = borderOf(layout);
+            }
+            else if (element instanceof LineModel_V001 line && line.isClosed()) {
+                LineLayout layout = lineLayouter.layout(line, Map.of());
+                lines.put(line, layout);
+                border = layout.path;
+            }
+            if (border != null && element.id != null) {
+                targets.put(element.id, new PerimeterAttachTarget(border));
+            }
+        }
+        return targets;
+    }
+
+    private List<Point2D.Double> borderOf(ShapeLayout layout) {
+        if (layout.shape instanceof EllipseModel_V001) {
+            return ShapePaths.ellipse(layout.frame);
+        }
+        double radius = layout.shape instanceof BoxModel_V001 box ? box.radius : 0;
+        return ShapePaths.rectangle(layout.frame, radius);
+    }
+
+    /** The smallest rectangle around the path of the line, and around its arrowheads. */
+    private Rectangle2D.Double boundsOf(LineLayout layout) {
+        Rectangle2D.Double bounds = new Rectangle2D.Double(layout.path.get(0).x, layout.path.get(0).y, 0, 0);
+        for (Point2D.Double point : layout.path) {
+            bounds.add(point);
+        }
+        if (layout.line.startArrow || layout.line.endArrow) {
+            bounds.setRect(bounds.x - ARROW_HALF_WIDTH, bounds.y - ARROW_HALF_WIDTH,
+                bounds.width + 2 * ARROW_HALF_WIDTH, bounds.height + 2 * ARROW_HALF_WIDTH);
+        }
+        return bounds;
+    }
+}

@@ -20,6 +20,11 @@ public final class FontLayouters<T> {
 
     /** @return the layouter for the font of the style */
     public T of(ElementStyleModel_V001 style) {
-        return layouters.computeIfAbsent(TextFont.of(style.font, style.fontSize), font -> factory.apply(measurer.forFont(font), font));
+        return of(TextFont.of(style.font, style.fontSize));
+    }
+
+    /** @return the layouter for the font */
+    public T of(TextFont font) {
+        return layouters.computeIfAbsent(font, key -> factory.apply(measurer.forFont(key), key));
     }
 }
