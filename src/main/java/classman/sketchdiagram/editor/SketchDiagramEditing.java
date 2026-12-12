@@ -244,14 +244,27 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     /** @return the handle of the selected shape which is at most the tolerance away from the point, null if there is
-     * none or no single shape is selected */
+     * none or no single shape is selected. Where the radius handle stands on the handle of the top left corner, or close
+     * to it, a point at its right takes the radius handle and one at its left the corner. */
     ShapeHandle handleAt(Point2D at, double tolerance) {
         AbstractShapeModel_V001 shape = selectedShape();
         if (shape == null) {
             return null;
         }
-        int index = Handles.indexAt(handlePoints(handle -> true), at, tolerance);
-        return index < 0 ? null : ShapeHandle.of(shape).get(index);
+        List<Point2D> points = handlePoints(handle -> true);
+        List<ShapeHandle> handles = ShapeHandle.of(shape);
+        int index = Handles.indexAt(points, at, tolerance);
+        if (index < 0) {
+            return null;
+        }
+        if (handles.get(index) == ShapeHandle.RADIUS) {
+            int corner = handles.indexOf(ShapeHandle.NORTH_WEST);
+            boolean isLeftOfRadiusHandle = at.getX() <= points.get(index).getX();
+            if (isLeftOfRadiusHandle && points.get(corner).distance(at) <= tolerance) {
+                return ShapeHandle.NORTH_WEST;
+            }
+        }
+        return handles.get(index);
     }
 
     private SketchDrag dragOf(ShapeHandle handle) {

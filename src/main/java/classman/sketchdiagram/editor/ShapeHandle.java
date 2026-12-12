@@ -22,9 +22,6 @@ enum ShapeHandle {
     WEST(true, false, false, false, Cursor.W_RESIZE_CURSOR),
     RADIUS(false, false, false, false, Cursor.HAND_CURSOR);
 
-    /** How far right of the corner, in units of the diagram, the radius handle stands when the radius is 0. */
-    static final int RADIUS_HANDLE_OFFSET = 14;
-
     final boolean movesWest;
     final boolean movesEast;
     final boolean movesNorth;
@@ -54,7 +51,8 @@ enum ShapeHandle {
     }
 
     /** @return where the handle stands on the shape, which is drawn in the frame
-     * @param radius the radius of the corners, only the radius handle depends on it */
+     * @param radius the radius of the corners, only the radius handle depends on it: it stands on the top edge where the
+     * rounding of the top left corner begins, so at radius 0 on the handle of the corner */
     Point2D.Double pointOn(Rectangle2D frame, int radius) {
         return switch (this) {
             case NORTH_WEST -> new Point2D.Double(frame.getMinX(), frame.getMinY());
@@ -65,7 +63,7 @@ enum ShapeHandle {
             case SOUTH -> new Point2D.Double(frame.getCenterX(), frame.getMaxY());
             case SOUTH_WEST -> new Point2D.Double(frame.getMinX(), frame.getMaxY());
             case WEST -> new Point2D.Double(frame.getMinX(), frame.getCenterY());
-            case RADIUS -> new Point2D.Double(frame.getMinX() + RADIUS_HANDLE_OFFSET + radius, frame.getMinY());
+            case RADIUS -> new Point2D.Double(frame.getMinX() + radius, frame.getMinY());
         };
     }
 }

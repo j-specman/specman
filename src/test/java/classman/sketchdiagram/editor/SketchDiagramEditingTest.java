@@ -415,27 +415,40 @@ class SketchDiagramEditingTest {
     assertEquals(120, editing.selectionMarks().frames.get(0).getWidth(), 0.001);
   }
 
-  /** The radius handle sets the radius from where the mouse is, between 0 and half of the shorter side. */
+  /** The radius handle stands on the top edge where the rounding begins and sets the radius from how far right of the
+   * corner the mouse is, between 0 and half of the shorter side. */
   @Test
   void radiusHandleSetsTheRadius() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
     editing.press(at(50, 40), HIT, HANDLE);
     editing.endDrag();
 
-    editing.press(at(54, 30), HIT, HANDLE);
-    editing.dragTo(at(74, 30));
+    editing.press(at(42, 30), HIT, HANDLE);
+    editing.dragTo(at(60, 30));
     editing.endDrag();
     assertTrue(lastSource().contains("radius=20"), lastSource());
 
-    editing.press(at(74, 30), HIT, HANDLE);
+    editing.press(at(60, 30), HIT, HANDLE);
     editing.dragTo(at(500, 30));
     editing.endDrag();
     assertTrue(lastSource().contains("radius=30"), lastSource());
 
-    editing.press(at(84, 30), HIT, HANDLE);
+    editing.press(at(70, 30), HIT, HANDLE);
     editing.dragTo(at(0, 30));
     editing.endDrag();
     assertFalse(lastSource().contains("radius"), lastSource());
+  }
+
+  /** At radius 0 the radius handle stands on the handle of the top left corner: a press right of the corner takes the
+   * radius handle, a press left of it the corner. */
+  @Test
+  void radiusHandleAndCornerShareTheSpot() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    assertEquals(ShapeHandle.RADIUS, editing.handleAt(at(42, 30), HANDLE));
+    assertEquals(ShapeHandle.NORTH_WEST, editing.handleAt(at(38, 31), HANDLE));
   }
 
   /** Undo takes back the operation and redo does it again. */
