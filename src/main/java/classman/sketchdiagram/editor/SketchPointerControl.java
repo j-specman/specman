@@ -42,6 +42,12 @@ class SketchPointerControl implements PointerListener {
         if (editing.isFormatPainterArmed()) {
             return Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
         }
+        if (editing.isToolArmed()) {
+            return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
+        }
+        if (editing.isOnLineHandle(at, toDiagramLength.applyAsDouble(HANDLE_PIXELS))) {
+            return Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
+        }
         ShapeHandle handle = editing.handleAt(at, toDiagramLength.applyAsDouble(HANDLE_PIXELS));
         return Cursor.getPredefinedCursor(handle == null ? Cursor.DEFAULT_CURSOR : handle.cursor);
     }
@@ -61,7 +67,7 @@ class SketchPointerControl implements PointerListener {
 
     @Override
     public void pressedWithCtrl(Point2D at) {
-        if (editing.isFormatPainterArmed()) {
+        if (editing.isFormatPainterArmed() || editing.isToolArmed()) {
             pressed(at);
             return;
         }
@@ -81,9 +87,18 @@ class SketchPointerControl implements PointerListener {
         showDiagram.run();
     }
 
-    /** A double click on a box, an ellipse or a text field edits its text. */
+    /** A double click on a line puts a waypoint there, or takes the waypoint there out; on a box, an ellipse or a text
+     * field it edits the text. */
     @Override
     public void doubleClicked(Point2D at) {
+        if (editing.isToolArmed() || editing.isFormatPainterArmed()) {
+            return;
+        }
+        if (editing.editWaypointAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS),
+            toDiagramLength.applyAsDouble(HANDLE_PIXELS))) {
+            showDiagram.run();
+            return;
+        }
         AbstractShapeModel_V001 shape = editing.shapeAt(at);
         if (shape != null) {
             editText.accept(shape);

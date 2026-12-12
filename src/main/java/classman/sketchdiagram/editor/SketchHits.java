@@ -62,6 +62,18 @@ final class SketchHits {
         return null;
     }
 
+    /** @return the topmost box, ellipse, text field or line at the point, also inside a group, null if there is none
+     * @param tolerance how far from the path of a line the point may be to hit it */
+    AbstractElementModel_V001 leafAt(Point2D at, double tolerance) {
+        List<AbstractElementModel_V001> all = model.allElements();
+        for (int index = all.size() - 1; index >= 0; index--) {
+            if (isHit(all.get(index), at, tolerance)) {
+                return all.get(index);
+            }
+        }
+        return null;
+    }
+
     /** @return the layout of the shape, null for anything else */
     ShapeLayout layoutOf(AbstractElementModel_V001 shape) {
         return shapes.get(shape);

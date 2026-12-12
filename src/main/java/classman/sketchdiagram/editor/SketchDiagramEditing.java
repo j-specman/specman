@@ -51,8 +51,10 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private SketchDrag drag;
     private RubberBand<AbstractElementModel_V001> band;
     private List<AbstractElementModel_V001> selectionBeforeBand = new ArrayList<>();
-    private AbstractShapeModel_V001 pendingTextField;
-    private Integer gridBeforePendingTextField;
+    private AbstractElementModel_V001 pendingElement;
+    private SketchTool armedTool;
+    private final LineWaypoints waypoints = new LineWaypoints();
+    private Integer gridBeforePending;
     private boolean isFormatPainterArmed;
     private SketchTextLook pickedLook;
 
@@ -150,9 +152,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     public void press(Point2D at, double tolerance, double handleTolerance) {
         drag = null;
         band = null;
+        if (armedTool != null) {
+            startLine(at, handleTolerance);
+            return;
+        }
         ShapeHandle handle = handleAt(at, handleTolerance);
         if (handle != null) {
             drag = dragOf(handle);
+            return;
+        }
+        int lineHandle = lineHandleAt(at, handleTolerance);
+        if (lineHandle >= 0) {
+            LineModel_V001 line = selectedLine();
+            drag = new LineHandleDrag(line, lineHandle, hits.pathOf(line), at, new GridSnap(model.grid), handleTolerance);
             return;
         }
         AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
@@ -261,8 +273,24 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         SketchDrag ended = drag;
         drag = null;
         band = null;
-        if (ended != null && ended.hasMoved()) {
+        if (pendingElement instanceof LineModel_V001) {
+            finishPendingLine(ended);
+        }
+        else if (ended != null && ended.hasMoved()) {
             commit();
+        }
+    }
+
+    /** A line which was drawn is an operation if the mouse moved it away from its start, else it is dropped. */
+    private void finishPendingLine(SketchDrag ended) {
+        if (ended != null && ended.hasMoved()) {
+            pendingElement = null;
+            armedTool = null;
+            commit();
+        }
+        else {
+            dropPending();
+            layOut();
         }
     }
 
@@ -279,6 +307,11 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         }
         SketchDrag cancelled = drag;
         drag = null;
+        if (pendingElement instanceof LineModel_V001) {
+            dropPending();
+            layOut();
+            return true;
+        }
         if (cancelled == null || !cancelled.hasMoved()) {
             return false;
         }
@@ -300,10 +333,95 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     private GridSnap giveEmptyDiagramAGrid() {
+        gridBeforePending = model.grid;
         if (model.grid == null && model.elements.isEmpty()) {
             model.grid = DEFAULT_GRID;
         }
         return new GridSnap(model.grid);
+    }
+
+    // ---- lines ----
+
+    public boolean isToolArmed() {
+        return armedTool != null;
+    }
+
+    /** @return the tool which is switched on, null if none is */
+    public SketchTool armedTool() {
+        return armedTool;
+    }
+
+    /** Switches the tool on, or off if it is on. A tool and the format painter are never on together. */
+    public void toggleTool(SketchTool tool) {
+        armedTool = armedTool == tool ? null : tool;
+        if (armedTool != null) {
+            isFormatPainterArmed = false;
+        }
+    }
+
+    public void disarmTool() {
+        armedTool = null;
+    }
+
+    /** A press with a tool on starts a line at the point, snapped to the grid, and drags its end. The line is no operation
+     * until the mouse has moved it away from its start and is released. */
+    private void startLine(Point2D at, double tolerance) {
+        GridSnap snap = giveEmptyDiagramAGrid();
+        LineModel_V001 line = factory.line(snap.snap(at.getX()), snap.snap(at.getY()), armedTool.endArrow, newId());
+        putPending(line);
+        layOut();
+        drag = new LineHandleDrag(line, 1, hits.pathOf(line), at, snap, tolerance);
+    }
+
+    private LineModel_V001 selectedLine() {
+        return selection.size() == 1 && selection.get(0) instanceof LineModel_V001 line ? line : null;
+    }
+
+    /** @return the index in its path of the point of the selected line which is at most the tolerance away from the point
+     * and can be dragged, -1 if there is none; an end which is glued stays where it is */
+    private int lineHandleAt(Point2D at, double tolerance) {
+        LineModel_V001 line = selectedLine();
+        if (line == null) {
+            return -1;
+        }
+        List<Point2D.Double> path = hits.pathOf(line);
+        int index = Handles.indexAt(new ArrayList<Point2D>(path), at, tolerance);
+        boolean isGluedEnd = index == 0 && line.start.isGlued() || index == path.size() - 1 && line.end.isGlued();
+        return isGluedEnd ? -1 : index;
+    }
+
+    /** @return true if a point of the selected line can be taken hold of at the point */
+    boolean isOnLineHandle(Point2D at, double tolerance) {
+        return lineHandleAt(at, tolerance) >= 0;
+    }
+
+    /** A double click on a line: on a waypoint of the selected line it takes the waypoint out, on the path of a line it
+     * puts a new waypoint there. One operation each, none if the line can't have it (a closed line keeps its corners).
+     * @return true if there is a line at the point, so the double click is not for anything else */
+    boolean editWaypointAt(Point2D at, double tolerance, double handleTolerance) {
+        LineModel_V001 selected = selectedLine();
+        if (selected != null) {
+            List<Point2D.Double> path = hits.pathOf(selected);
+            int handle = Handles.indexAt(new ArrayList<Point2D>(path), at, handleTolerance);
+            if (handle > 0 && handle < path.size() - 1) {
+                changeLine(waypoints.delete(selected, handle - 1));
+                return true;
+            }
+        }
+        AbstractElementModel_V001 hit = hits.leafAt(at, tolerance);
+        if (!(hit instanceof LineModel_V001 line)) {
+            return false;
+        }
+        selection = new ArrayList<>(List.of(line));
+        changeLine(waypoints.insertAt(line, hits.pathOf(line), at, tolerance));
+        return true;
+    }
+
+    private void changeLine(boolean changed) {
+        if (changed) {
+            layOut();
+            commit();
+        }
     }
 
     // ---- looks of the selected shapes ----
@@ -361,6 +479,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         else if (canPickUpFormat()) {
             pickedLook = new SketchTextLook(selectedShapes().get(0));
             isFormatPainterArmed = true;
+            armedTool = null;
         }
     }
 
@@ -419,13 +538,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
      * {@link #cancelPendingTextField}.
      * @return the new text field, so that the text can be typed into it */
     AbstractShapeModel_V001 newTextField(int x, int y) {
-        gridBeforePendingTextField = model.grid;
         GridSnap snap = giveEmptyDiagramAGrid();
-        pendingTextField = factory.textField(snap.snap(x), snap.snap(y), newId());
-        model.elements.add(pendingTextField);
-        selection = new ArrayList<>(List.of(pendingTextField));
+        AbstractShapeModel_V001 field = factory.textField(snap.snap(x), snap.snap(y), newId());
+        putPending(field);
         layOut();
-        return pendingTextField;
+        return field;
+    }
+
+    /** Puts the element into the diagram and selects it, without making it an operation, and notes the grid which was
+     * there before, so that dropping the element takes back the grid which it brought. */
+    private void putPending(AbstractElementModel_V001 element) {
+        model.elements.add(element);
+        selection = new ArrayList<>(List.of(element));
+        pendingElement = element;
     }
 
     /** Gives the text field which was put with {@link #newTextField} its text, which makes it an operation. The empty
@@ -435,19 +560,23 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             cancelPendingTextField();
             return;
         }
-        pendingTextField.text = text;
-        pendingTextField = null;
+        ((AbstractShapeModel_V001) pendingElement).text = text;
+        pendingElement = null;
         layOut();
         commit();
     }
 
     /** Drops the text field which was put with {@link #newTextField}, and the grid which it brought. */
     void cancelPendingTextField() {
-        model.elements.remove(pendingTextField);
-        model.grid = gridBeforePendingTextField;
-        pendingTextField = null;
-        selection = new ArrayList<>();
+        dropPending();
         layOut();
+    }
+
+    private void dropPending() {
+        model.elements.remove(pendingElement);
+        model.grid = gridBeforePending;
+        pendingElement = null;
+        selection = new ArrayList<>();
     }
 
     private void add(AbstractElementModel_V001 element) {

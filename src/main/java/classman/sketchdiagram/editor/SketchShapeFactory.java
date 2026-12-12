@@ -3,6 +3,8 @@ package classman.sketchdiagram.editor;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.sketchdiagram.model.v001.LineEndModel_V001;
+import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.TextFieldModel_V001;
 
 /** Makes the shapes which the palette offers. */
@@ -17,6 +19,14 @@ final class SketchShapeFactory {
 
     EllipseModel_V001 ellipse(int x, int y, String id) {
         return sized(new EllipseModel_V001(x, y, DEFAULT_WIDTH), id);
+    }
+
+    /** @return a line from the point to the same point, whose end is dragged away to give it its length */
+    LineModel_V001 line(int x, int y, boolean endArrow, String id) {
+        LineModel_V001 line = new LineModel_V001(LineEndModel_V001.free(x, y), LineEndModel_V001.free(x, y));
+        line.endArrow = endArrow;
+        line.id = id;
+        return line;
     }
 
     /** @return a text field with a width and no height: it is as high as its text */

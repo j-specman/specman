@@ -58,8 +58,8 @@ public class SketchDiagramEditorWindow extends JDialog {
         palette = new SketchEditorPalette(texts,
             screenPoint -> shapeDropped(screenPoint, editing::createBox),
             screenPoint -> shapeDropped(screenPoint, editing::createEllipse),
-            screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField),
-            this::putFormatPainterAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut,
+            screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField), this::toggleTool,
+            this::putToolsAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut,
             () -> copyAndExport.copy(editing.plainScene(), editing.source()),
             () -> copyAndExport.export(editing.plainScene(), editing.source()),
             new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
@@ -96,8 +96,14 @@ public class SketchDiagramEditorWindow extends JDialog {
         showDiagram();
     }
 
-    private void putFormatPainterAway() {
+    private void toggleTool(SketchTool tool) {
+        editing.toggleTool(tool);
+        showDiagram();
+    }
+
+    private void putToolsAway() {
         editing.disarmFormatPainter();
+        editing.disarmTool();
         showDiagram();
     }
 
@@ -120,12 +126,13 @@ public class SketchDiagramEditorWindow extends JDialog {
             texts).chooseLook();
     }
 
-    /** Esc puts back what is being dragged first, then puts the format painter away, then takes the selection away, and leaves the editor if there is none. */
+    /** Esc puts back what is being dragged first, then puts a tool or the format painter away, then takes the selection away, and leaves the editor if there is none. */
     private void escape() {
         if (editing.cancelDrag()) {
             showDiagram();
         }
-        else if (editing.isFormatPainterArmed()) {
+        else if (editing.isToolArmed() || editing.isFormatPainterArmed()) {
+            editing.disarmTool();
             editing.disarmFormatPainter();
             showDiagram();
         }
@@ -143,6 +150,7 @@ public class SketchDiagramEditorWindow extends JDialog {
         canvas.setScene(editing.scene());
         canvas.setSelection(editing.selectionMarks());
         palette.showFormatPainterState(editing.isFormatPainterArmed(), editing.canPickUpFormat());
+        palette.showToolArmed(editing.armedTool());
         canvas.refreshCursor();
     }
 
