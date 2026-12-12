@@ -8,7 +8,7 @@ import java.util.List;
 
 /** The dragging of the selected elements over the diagram. It moves them in the model as the mouse moves, so that their
  * top left corner is on the grid, and can put them back. */
-final class ElementMoveDrag {
+final class ElementMoveDrag extends SketchDrag {
     private final SketchMover mover;
     private final List<AbstractElementModel_V001> moved;
     private final Rectangle2D startBounds;
@@ -27,11 +27,13 @@ final class ElementMoveDrag {
         this.snap = snap;
     }
 
+    @Override
     boolean hasMoved() {
         return movedX != 0 || movedY != 0;
     }
 
     /** Puts the elements where they are when the mouse is at the given point. */
+    @Override
     void to(Point2D at) {
         int totalX = snap.snap(startBounds.getX() + at.getX() - pressedAt.getX()) - (int) Math.round(startBounds.getX());
         int totalY = snap.snap(startBounds.getY() + at.getY() - pressedAt.getY()) - (int) Math.round(startBounds.getY());
@@ -41,6 +43,7 @@ final class ElementMoveDrag {
     }
 
     /** Puts everything back where it was before the first move. */
+    @Override
     void cancel() {
         translateBy(-movedX, -movedY);
         movedX = 0;

@@ -2,10 +2,15 @@ package classman.sketchdiagram.editor;
 
 import classman.common.editor.AbstractDiagramEditing;
 import classman.common.editor.ElementIds;
+import classman.common.editor.Handles;
+import classman.common.editor.RubberBand;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.render.BoxGeometry;
 import classman.common.render.Scene;
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.BoxModel_V001;
+import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
@@ -21,8 +26,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-/** The state of the editing of a sketch diagram: the model, how it is laid out, the selection and the drag which is in
- * progress. Every completed operation writes the source anew and reports it to the host, which makes it an undo step. */
+/** The state of the editing of a sketch diagram: the model, how it is laid out, the selection and the drag or rubber
+ * band which is in progress. Every completed operation writes the source anew and reports it to the host, which makes it
+ * an undo step. */
 public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramParseException> {
     /** The grid which an empty diagram gets with its first element. */
     static final int DEFAULT_GRID = 10;
@@ -38,7 +44,9 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private SketchDiagramLayout layout;
     private SketchHits hits;
     private List<AbstractElementModel_V001> selection = new ArrayList<>();
-    private ElementMoveDrag drag;
+    private SketchDrag drag;
+    private RubberBand<AbstractElementModel_V001> band;
+    private List<AbstractElementModel_V001> selectionBeforeBand = new ArrayList<>();
 
     /** @throws SketchDiagramParseException if the source has a syntax error
      * @throws IllegalArgumentException if the diagram has an ID twice, or a line glued to something which isn't there */
@@ -58,6 +66,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         model = parser.parse(newSource);
         selection = new ArrayList<>();
         drag = null;
+        band = null;
         layOut();
     }
 
@@ -90,15 +99,23 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return model.grid;
     }
 
+    /** A selected line shows only handles at its start, its waypoints and its end, no frame; everything else a frame.
+     * A single selected shape shows the handles for its size. */
     public SelectionMarks selectionMarks() {
         List<Rectangle2D> frames = new ArrayList<>();
+        List<Point2D> handles = new ArrayList<>(handlePoints());
         for (AbstractElementModel_V001 element : selection) {
-            Rectangle2D bounds = hits.boundsOf(element);
-            if (bounds != null) {
-                frames.add(bounds);
+            if (element instanceof LineModel_V001) {
+                handles.addAll(hits.pathOf(element));
+            }
+            else if (hits.boundsOf(element) != null) {
+                frames.add(hits.boundsOf(element));
             }
         }
-        return SelectionMarks.framing(frames);
+        if (band != null) {
+            return SelectionMarks.drawingArea(band.rectangle(), frames);
+        }
+        return handles.isEmpty() ? SelectionMarks.framing(frames) : SelectionMarks.handles(handles, frames);
     }
 
     public boolean hasSelection() {
@@ -114,20 +131,45 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         selection = new ArrayList<>(model.elements);
     }
 
-    /** A press: selects the element at the point unless it is selected already, which keeps a selection of several
-     * together, and prepares to drag the selection. Nothing at the point takes the selection away.
-     * @param tolerance how far from the path of a line, in units of the diagram, the point may be to hit it */
-    public void press(Point2D at, double tolerance) {
+    /** A press: a handle of the selected shape is taken hold of. Otherwise the element at the point is selected unless it
+     * is selected already, which keeps a selection of several together, and the selection is prepared to be dragged.
+     * Nothing at the point takes the selection away and starts a rubber band.
+     * @param tolerance how far from the path of a line, in units of the diagram, the point may be to hit it
+     * @param handleTolerance how far from the middle of a handle the point may be to take hold of it */
+    public void press(Point2D at, double tolerance, double handleTolerance) {
         drag = null;
+        band = null;
+        ShapeHandle handle = handleAt(at, handleTolerance);
+        if (handle != null) {
+            drag = dragOf(handle);
+            return;
+        }
         AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
         if (hit == null) {
-            deselect();
+            selectionBeforeBand = selection;
+            selection = new ArrayList<>();
+            band = new RubberBand<>(at);
             return;
         }
         if (!selection.contains(hit)) {
             selection = new ArrayList<>(List.of(hit));
         }
         drag = new ElementMoveDrag(mover, selection, boundsOfSelection(), at, new GridSnap(model.grid));
+    }
+
+    /** A press with Ctrl: an element at the point is added to the selection or taken out of it. Nothing at the point
+     * starts a rubber band which adds to the selection. */
+    public void pressWithCtrl(Point2D at, double tolerance) {
+        drag = null;
+        band = null;
+        AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
+        if (hit == null) {
+            selectionBeforeBand = selection;
+            band = new RubberBand<>(at, selection);
+        }
+        else if (!selection.remove(hit)) {
+            selection.add(hit);
+        }
     }
 
     private Rectangle2D.Double boundsOfSelection() {
@@ -138,26 +180,89 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return union;
     }
 
-    /** Moves the selection with the mouse, to where it would be if the mouse were released at the point. */
+    /** @return the shape whose handles are shown: the selected one if it is the only one, else null */
+    private AbstractShapeModel_V001 handledShape() {
+        if (selection.size() == 1 && selection.get(0) instanceof AbstractShapeModel_V001 shape) {
+            return shape;
+        }
+        return null;
+    }
+
+    private List<Point2D> handlePoints() {
+        AbstractShapeModel_V001 shape = handledShape();
+        List<Point2D> points = new ArrayList<>();
+        if (shape != null) {
+            Rectangle2D.Double frame = hits.boundsOf(shape);
+            for (ShapeHandle handle : ShapeHandle.of(shape)) {
+                points.add(handle.pointOn(frame, radiusOf(shape)));
+            }
+        }
+        return points;
+    }
+
+    private int radiusOf(AbstractShapeModel_V001 shape) {
+        return shape instanceof BoxModel_V001 box ? box.radius : 0;
+    }
+
+    /** @return the handle of the selected shape which is at most the tolerance away from the point, null if there is
+     * none or no single shape is selected */
+    ShapeHandle handleAt(Point2D at, double tolerance) {
+        AbstractShapeModel_V001 shape = handledShape();
+        if (shape == null) {
+            return null;
+        }
+        int index = Handles.indexAt(handlePoints(), at, tolerance);
+        return index < 0 ? null : ShapeHandle.of(shape).get(index);
+    }
+
+    private SketchDrag dragOf(ShapeHandle handle) {
+        AbstractShapeModel_V001 shape = handledShape();
+        Rectangle2D.Double frame = hits.boundsOf(shape);
+        if (handle == ShapeHandle.RADIUS) {
+            return new RadiusDrag((BoxModel_V001) shape, frame);
+        }
+        return new ShapeResizeDrag(shape, handle, frame, new GridSnap(model.grid), host.renderer()::minimumHeightOf);
+    }
+
+    /** Moves what the mouse drags, or pulls open the rubber band, to where the mouse is. */
     public void dragTo(Point2D at) {
-        if (drag != null) {
+        if (band != null) {
+            band.to(at);
+            selection = new ArrayList<>(band.keptElements());
+            for (AbstractElementModel_V001 element : hits.elementsWithin(band.rectangle())) {
+                if (!selection.contains(element)) {
+                    selection.add(element);
+                }
+            }
+        }
+        else if (drag != null) {
             drag.to(at);
             layOut();
         }
     }
 
-    /** The mouse is released: a drag which moved the selection is an operation. */
+    /** The mouse is released: a rubber band is finished, a drag which changed something is an operation. */
     public void endDrag() {
-        ElementMoveDrag ended = drag;
+        SketchDrag ended = drag;
         drag = null;
+        band = null;
         if (ended != null && ended.hasMoved()) {
             commit();
         }
     }
 
-    /** @return true if a drag was in progress which has moved something, which is put back now */
+    /** @return true if a drag was in progress which has changed something, which is put back now, or a rubber band which
+     * has been pulled open, which gives the selection back */
     public boolean cancelDrag() {
-        ElementMoveDrag cancelled = drag;
+        if (band != null) {
+            boolean pulled = band.hasMoved();
+            band = null;
+            if (pulled) {
+                selection = selectionBeforeBand;
+            }
+            return pulled;
+        }
+        SketchDrag cancelled = drag;
         drag = null;
         if (cancelled == null || !cancelled.hasMoved()) {
             return false;

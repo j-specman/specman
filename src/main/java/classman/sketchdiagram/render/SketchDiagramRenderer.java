@@ -5,6 +5,7 @@ import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
@@ -39,6 +40,11 @@ public final class SketchDiagramRenderer {
     /** @throws IllegalArgumentException if two elements have the same ID, or a line is glued to an ID which no shape has */
     public Scene layout(SketchDiagramModel_V001 model) {
         return laidOut(model).scene;
+    }
+
+    /** @return the height which the text of the shape needs at its width, the least the editor lets the shape be made */
+    public double minimumHeightOf(AbstractShapeModel_V001 shape) {
+        return new SketchShapeLayouter(new AwtTextMeasurer(), changeColors).minimumHeight(shape);
     }
 
     /** @return the scene of the diagram and where its shapes and lines are, for the editor

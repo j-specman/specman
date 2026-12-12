@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The editing of a sketch diagram without a window: what the mouse and the keys do to the source. */
 class SketchDiagramEditingTest {
   private static final double HIT = 4;
+  private static final double HANDLE = 6;
   private static final String EMPTY = "sketchdiagram (a1b2c3d4) {\n\n}";
   private static final String TWO_SHAPES = """
       sketchdiagram {
@@ -65,11 +66,11 @@ class SketchDiagramEditingTest {
   void pressSelectsTheElementBelowTheMouse() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
 
-    editing.press(at(280, 60), HIT);
+    editing.press(at(280, 60), HIT, HANDLE);
     assertEquals(1, editing.selectionMarks().frames.size());
     assertEquals(240, editing.selectionMarks().frames.get(0).getX(), 0.001);
 
-    editing.press(at(500, 500), HIT);
+    editing.press(at(500, 500), HIT, HANDLE);
     assertFalse(editing.hasSelection());
   }
 
@@ -78,10 +79,10 @@ class SketchDiagramEditingTest {
   void lineIsHitNearItsPath() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
 
-    editing.press(at(200, 60), HIT);
+    editing.press(at(200, 60), HIT, HANDLE);
     assertTrue(editing.hasSelection());
 
-    editing.press(at(200, 80), HIT);
+    editing.press(at(200, 80), HIT, HANDLE);
     assertFalse(editing.hasSelection());
   }
 
@@ -96,7 +97,7 @@ class SketchDiagramEditingTest {
             }
         }""");
 
-    editing.press(at(10, 10), HIT);
+    editing.press(at(10, 10), HIT, HANDLE);
 
     assertEquals(150, editing.selectionMarks().frames.get(0).getWidth(), 0.001);
   }
@@ -106,7 +107,7 @@ class SketchDiagramEditingTest {
   void dragMovesOnTheGrid() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
 
-    editing.press(at(50, 40), HIT);
+    editing.press(at(50, 40), HIT, HANDLE);
     editing.dragTo(at(77, 63));
     editing.endDrag();
 
@@ -120,7 +121,7 @@ class SketchDiagramEditingTest {
     SketchDiagramEditing editing = open(TWO_SHAPES);
     double before = editing.scene().width;
 
-    editing.press(at(280, 60), HIT);
+    editing.press(at(280, 60), HIT, HANDLE);
     editing.dragTo(at(480, 60));
     editing.endDrag();
 
@@ -133,7 +134,7 @@ class SketchDiagramEditingTest {
   void clickWithoutMovingReportsNothing() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
 
-    editing.press(at(50, 40), HIT);
+    editing.press(at(50, 40), HIT, HANDLE);
     editing.dragTo(at(51, 41));
     editing.endDrag();
 
@@ -145,7 +146,7 @@ class SketchDiagramEditingTest {
   void cancelPutsTheElementBack() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
 
-    editing.press(at(50, 40), HIT);
+    editing.press(at(50, 40), HIT, HANDLE);
     editing.dragTo(at(150, 140));
     assertTrue(editing.cancelDrag());
     editing.endDrag();
@@ -160,7 +161,7 @@ class SketchDiagramEditingTest {
   void deletingAShapeDeletesItsLines() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
 
-    editing.press(at(50, 40), HIT);
+    editing.press(at(50, 40), HIT, HANDLE);
     editing.endDrag();
     editing.deleteSelected();
 
@@ -182,7 +183,7 @@ class SketchDiagramEditingTest {
             line from b1b1b1b1 to c1c1c1c1
         }""");
 
-    editing.press(at(25, 10), HIT);
+    editing.press(at(25, 10), HIT, HANDLE);
     editing.deleteSelected();
 
     assertFalse(lastSource().contains("group"), lastSource());
@@ -197,7 +198,19 @@ class SketchDiagramEditingTest {
 
     editing.selectAllElements();
 
-    assertEquals(3, editing.selectionMarks().frames.size());
+    assertEquals(2, editing.selectionMarks().frames.size());
+    assertEquals(2, editing.selectionMarks().handles.size());
+  }
+
+  /** A selected line has no frame, only handles at its start, its waypoints and its end. */
+  @Test
+  void selectedLineShowsHandlesOnly() throws Exception {
+    SketchDiagramEditing editing = open("sketchdiagram { line from (0, 0) via (50, 0) to (50, 40) }");
+
+    editing.press(at(25, 0), HIT, HANDLE);
+
+    assertEquals(0, editing.selectionMarks().frames.size());
+    assertEquals(3, editing.selectionMarks().handles.size());
   }
 
   /** An arrow key moves by the step whatever the grid is, as an operation of its own. */
@@ -205,13 +218,218 @@ class SketchDiagramEditingTest {
   void nudgeMovesByOnePixel() throws Exception {
     SketchDiagramEditing editing = open(TWO_SHAPES);
 
-    editing.press(at(50, 40), HIT);
+    editing.press(at(50, 40), HIT, HANDLE);
     editing.endDrag();
     assertTrue(editing.canNudge(1, 0));
     editing.nudgeSelected(1, 0);
 
     assertTrue(lastSource().contains("box (b1b1b1b1) at(41, 30)"), lastSource());
     assertEquals(1, host.reportedCount());
+  }
+
+  /** Ctrl+press on an element adds it to the selection, on a selected one takes it out. */
+  @Test
+  void ctrlPressTogglesAnElement() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+    editing.pressWithCtrl(at(280, 60), HIT);
+    assertEquals(2, editing.selectionMarks().frames.size());
+
+    editing.pressWithCtrl(at(50, 40), HIT);
+    assertEquals(1, editing.selectionMarks().frames.size());
+  }
+
+  /** The rubber band selects what lies completely inside it, and nothing it only touches. */
+  @Test
+  void rubberBandSelectsWhatLiesInside() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+
+    editing.press(at(0, 0), HIT, HANDLE);
+    editing.dragTo(at(170, 100));
+    assertEquals(1, editing.selectionMarks().frames.size());
+    assertEquals(at(0, 0).getX(), editing.selectionMarks().rubberBand.getX(), 0.001);
+
+    editing.dragTo(at(50, 50));
+    assertEquals(0, editing.selectionMarks().frames.size());
+    editing.endDrag();
+    assertEquals(0, host.reportedCount());
+  }
+
+  /** A rubber band with Ctrl adds to the selection, without it replaces the selection. */
+  @Test
+  void ctrlRubberBandAddsToTheSelection() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(280, 60), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.pressWithCtrl(at(0, 0), HIT);
+    editing.dragTo(at(170, 100));
+    editing.endDrag();
+    assertEquals(2, editing.selectionMarks().frames.size());
+
+    editing.press(at(0, 0), HIT, HANDLE);
+    editing.dragTo(at(170, 100));
+    editing.endDrag();
+    assertEquals(1, editing.selectionMarks().frames.size());
+  }
+
+  /** Esc during a rubber band gives the former selection back. */
+  @Test
+  void cancelledRubberBandGivesTheSelectionBack() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(280, 60), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(0, 0), HIT, HANDLE);
+    editing.dragTo(at(170, 100));
+    assertTrue(editing.cancelDrag());
+
+    assertEquals(1, editing.selectionMarks().frames.size());
+    assertEquals(240, editing.selectionMarks().frames.get(0).getX(), 0.001);
+  }
+
+  /** A horizontal line, which has no height, is taken by the rubber band too. */
+  @Test
+  void rubberBandTakesAHorizontalLine() throws Exception {
+    SketchDiagramEditing editing = open("sketchdiagram { line from (10, 10) to (50, 10) }");
+
+    editing.press(at(0, 0), HIT, HANDLE);
+    editing.dragTo(at(60, 20));
+
+    assertTrue(editing.hasSelection());
+  }
+
+  /** A selected shape shows eight handles, a box a ninth, and a group none. */
+  @Test
+  void handlesOfTheSelectedShape() throws Exception {
+    SketchDiagramEditing editing = open("""
+        sketchdiagram {
+            box at(0, 0) size(100, 50)
+            ellipse at(200, 0) size(100, 50)
+            group { box at(0, 100) size(10, 10) }
+        }""");
+
+    editing.press(at(50, 25), HIT, HANDLE);
+    assertEquals(9, editing.selectionMarks().handles.size());
+    editing.press(at(250, 25), HIT, HANDLE);
+    assertEquals(8, editing.selectionMarks().handles.size());
+    editing.selectAllElements();
+    assertEquals(0, editing.selectionMarks().handles.size());
+  }
+
+  /** The handle at the bottom right corner changes width and height, snapped to the grid, in one operation. */
+  @Test
+  void cornerHandleResizesOnTheGrid() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(160, 90), HIT, HANDLE);
+    editing.dragTo(at(203, 118));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30) size(160, 90)"), lastSource());
+    assertEquals(1, host.reportedCount());
+  }
+
+  /** A top left handle moves the left and the top edge, the bottom right corner stays. */
+  @Test
+  void topLeftHandleKeepsTheOppositeCorner() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(40, 30), HIT, HANDLE);
+    editing.dragTo(at(23, 12));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(20, 10) size(140, 80)"), lastSource());
+  }
+
+  /** The width doesn't get below the least width. */
+  @Test
+  void widthStopsAtTheLeastWidth() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(160, 60), HIT, HANDLE);
+    editing.dragTo(at(45, 60));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30)") && lastSource().contains("size(20, 60)"),
+      lastSource());
+  }
+
+  /** The height doesn't get below what the text needs. */
+  @Test
+  void heightStopsAtTheHeightOfTheText() throws Exception {
+    SketchDiagramEditing editing = open("sketchdiagram { box at(0, 0) size(100, 60) \"one two three four five six\" }");
+    editing.press(at(50, 30), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(50, 60), HIT, HANDLE);
+    editing.dragTo(at(50, 2));
+    editing.endDrag();
+
+    int height = Integer.parseInt(lastSource().replaceAll("(?s).*size\\(100, (\\d+)\\).*", "$1"));
+    assertTrue(height > 30, lastSource());
+  }
+
+  /** A side handle changes the width only, a missing height stays missing. */
+  @Test
+  void sideHandleLeavesAMissingHeightMissing() throws Exception {
+    SketchDiagramEditing editing = open("sketchdiagram { box at(0, 0) width=100 \"x\" }");
+    editing.press(at(50, 10), HIT, HANDLE);
+    editing.endDrag();
+    double middle = editing.selectionMarks().frames.get(0).getCenterY();
+
+    editing.press(at(100, middle), HIT, HANDLE);
+    editing.dragTo(at(150, middle));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("width=150"), lastSource());
+  }
+
+  /** Esc during a resize puts the size back. */
+  @Test
+  void cancelPutsTheSizeBack() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(160, 90), HIT, HANDLE);
+    editing.dragTo(at(300, 200));
+    assertTrue(editing.cancelDrag());
+    editing.endDrag();
+
+    assertEquals(0, host.reportedCount());
+    assertEquals(120, editing.selectionMarks().frames.get(0).getWidth(), 0.001);
+  }
+
+  /** The radius handle sets the radius from where the mouse is, between 0 and half of the shorter side. */
+  @Test
+  void radiusHandleSetsTheRadius() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(54, 30), HIT, HANDLE);
+    editing.dragTo(at(74, 30));
+    editing.endDrag();
+    assertTrue(lastSource().contains("radius=20"), lastSource());
+
+    editing.press(at(74, 30), HIT, HANDLE);
+    editing.dragTo(at(500, 30));
+    editing.endDrag();
+    assertTrue(lastSource().contains("radius=30"), lastSource());
+
+    editing.press(at(84, 30), HIT, HANDLE);
+    editing.dragTo(at(0, 30));
+    editing.endDrag();
+    assertFalse(lastSource().contains("radius"), lastSource());
   }
 
   /** Undo takes back the operation and redo does it again. */

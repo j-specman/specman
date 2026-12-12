@@ -56,11 +56,10 @@ public class SketchShapeLayouter {
     }
 
     public ShapeLayout layout(AbstractShapeModel_V001 shape) {
-        TextFont font = TextFont.of(shape.style.font, shape.style.fontSize).withItalic(shape.italic);
-        ShapeTextLayouter textLayouter = textLayouters.of(font);
-        List<String> lines = textLayouter.wrap(shape.text, textWidth(shape), shape.bold);
+        ShapeTextLayouter textLayouter = textLayouterOf(shape);
+        List<String> lines = wrap(shape, textLayouter);
         double minimumHeight = shape.height == null ? 0 : shape.height;
-        double height = Math.max(minimumHeight, heightFor(shape, textLayouter.blockHeight(lines.size())));
+        double height = Math.max(minimumHeight, neededHeight(shape, textLayouter, lines));
         Rectangle2D.Double frame = new Rectangle2D.Double(shape.x, shape.y, shape.width, height);
         Rectangle2D.Double textArea = textAreaOf(shape, frame);
 
@@ -102,6 +101,25 @@ public class SketchShapeLayouter {
     }
 
     // ---- what the text gets: a rectangle inside of the shape ----
+
+    /** @return the height which the text of the shape needs at its width, at least one line: the least the shape can be
+     * made, whatever its minimum height says */
+    public double minimumHeight(AbstractShapeModel_V001 shape) {
+        ShapeTextLayouter textLayouter = textLayouterOf(shape);
+        return neededHeight(shape, textLayouter, wrap(shape, textLayouter));
+    }
+
+    private ShapeTextLayouter textLayouterOf(AbstractShapeModel_V001 shape) {
+        return textLayouters.of(TextFont.of(shape.style.font, shape.style.fontSize).withItalic(shape.italic));
+    }
+
+    private List<String> wrap(AbstractShapeModel_V001 shape, ShapeTextLayouter textLayouter) {
+        return textLayouter.wrap(shape.text, textWidth(shape), shape.bold);
+    }
+
+    private double neededHeight(AbstractShapeModel_V001 shape, ShapeTextLayouter textLayouter, List<String> lines) {
+        return heightFor(shape, textLayouter.blockHeight(lines.size()));
+    }
 
     private double textWidth(AbstractShapeModel_V001 shape) {
         if (shape instanceof EllipseModel_V001) {

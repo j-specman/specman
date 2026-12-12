@@ -14,6 +14,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,25 @@ final class SketchHits {
         }
         area.closePath();
         return area;
+    }
+
+    /** @return the points of the path of a line as it is drawn: start, waypoints, end; empty for anything else */
+    List<Point2D.Double> pathOf(AbstractElementModel_V001 element) {
+        LineLayout line = lines.get(element);
+        return line == null ? List.of() : line.path;
+    }
+
+    /** @return the elements of the top level which lie completely inside the area, in the order of the source */
+    List<AbstractElementModel_V001> elementsWithin(Rectangle2D area) {
+        List<AbstractElementModel_V001> inside = new ArrayList<>();
+        for (AbstractElementModel_V001 element : model.elements) {
+            Rectangle2D bounds = boundsOf(element);
+            if (bounds != null && area.contains(bounds.getMinX(), bounds.getMinY())
+                && area.contains(bounds.getMaxX(), bounds.getMaxY())) {
+                inside.add(element);
+            }
+        }
+        return inside;
     }
 
     /** @return the smallest rectangle around the element as it is drawn, around all its members for a group, null for

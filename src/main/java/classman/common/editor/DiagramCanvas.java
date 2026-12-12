@@ -41,7 +41,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private static final int PLACEHOLDER_GAP = 2;
   private static final Color HANDLE_FILL = Color.WHITE;
   private static final Color DEFAULT_SELECTION_COLOR = new Color(0x2D7FF9);
-  private static final Color GRID_COLOR = new Color(0xB0B0B0);
+  private static final Color GRID_COLOR = new Color(0xDEDEDE);
   private static final double MIN_GRID_PIXELS = 4;
   private static final double GRID_DOT_PIXELS = 1.5;
   /** The zoom which the user chose last, for the canvases which are made from now on, as long as the application
