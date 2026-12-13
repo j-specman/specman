@@ -44,9 +44,18 @@ public abstract class AttachTarget {
         return null;
     }
 
+    /** @return the point on the border of the target which is a given percent of the length of a side from the start
+     * of that side, null if the target has no sides to fix a line to */
+    public Point2D.Double anchorPointPercent(Side_V001 side, double percent) {
+        return null;
+    }
+
     /** @return the point where the anchor fixes the end of the line, null if the anchor doesn't fit the target */
     public Point2D.Double fixedPoint(AnchorModel_V001 anchor) {
-        return anchor.isOnLine() ? pointAlong(anchor.offset) : anchorPoint(anchor.side, anchor.offset);
+        if (anchor.isOnLine()) {
+            return pointAlong(anchor.offset);
+        }
+        return anchor.percent ? anchorPointPercent(anchor.side, anchor.offset) : anchorPoint(anchor.side, anchor.offset);
     }
 
     /** @param id the ID of the target

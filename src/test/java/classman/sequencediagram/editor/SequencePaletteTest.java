@@ -93,6 +93,18 @@ class SequencePaletteTest {
     assertFalse(button("Self").isSelected());
   }
 
+  /** The button for self messages starts the synchronous one and offers the asynchronous one too; it shows the one which
+   * is armed. */
+  @Test
+  void selfButtonOffersTheAsynchronousVariant() {
+    button("Self").doClick();
+    palette.showToolArmed(null, SpecialMessageTool.SELF_ASYNC, null, false, false, false);
+
+    assertEquals(List.of("specialToolToggled SELF"), listener.calls);
+    assertTrue(button("Self async").isSelected());
+    assertNull(button("Self"));
+  }
+
   /** Fragments with two cases (alt, par) have a button of their own, the others share another one. The button of the
    * operator which is armed shows it and is pressed. */
   @Test
@@ -149,6 +161,7 @@ class SequencePaletteTest {
     assertTrue(isDrawn(SequenceEditorIcons.DELETE));
     assertTrue(isDrawn(SequenceEditorIcons.CREATE));
     assertTrue(isDrawn(SequenceEditorIcons.SELF));
+    assertTrue(isDrawn(SequenceEditorIcons.SELF_ASYNC));
     assertNotNull(button("Self").getIcon());
     List.of(SequenceEditorIcons.LIFELINE, SequenceEditorIcons.ACTOR, SequenceEditorIcons.FOUND, SequenceEditorIcons.LOST)
       .forEach(path -> assertTrue(isDrawn(path), path));

@@ -26,6 +26,7 @@ class SequencePointerControl implements PointerListener {
   private final Consumer<MessageArea> editMessage;
   private final Consumer<NoteArea> editNote;
   private final Consumer<LifelineModel_V001> editLifelineName;
+  private final Consumer<LifelineModel_V001> editLifelineType;
   private final Consumer<LifelineModel_V001> editStereotype;
   private final Consumer<TaggedValueModel_V001> editTaggedValue;
   private final Consumer<FragmentTextTarget> editFragmentText;
@@ -38,6 +39,7 @@ class SequencePointerControl implements PointerListener {
    * @param editMessage lets the user change the text of a message
    * @param editNote lets the user change the text of a note
    * @param editLifelineName lets the user change the name of a lifeline
+   * @param editLifelineType lets the user change the type of a lifeline
    * @param editStereotype lets the user type the stereotype of a lifeline
    * @param editTaggedValue lets the user change a tagged value of the selected lifeline
    * @param editFragmentText lets the user change the guard of an operand or the free text of a fragment
@@ -47,6 +49,7 @@ class SequencePointerControl implements PointerListener {
   SequencePointerControl(SequenceDiagramEditing editing, Runnable showDiagram, Runnable messageDrawn,
                          Consumer<MessageArea> editMessage, Consumer<NoteArea> editNote,
                          Consumer<LifelineModel_V001> editLifelineName,
+                         Consumer<LifelineModel_V001> editLifelineType,
                          Consumer<LifelineModel_V001> editStereotype,
                          Consumer<TaggedValueModel_V001> editTaggedValue,
                          Consumer<FragmentTextTarget> editFragmentText,
@@ -58,6 +61,7 @@ class SequencePointerControl implements PointerListener {
     this.editMessage = editMessage;
     this.editNote = editNote;
     this.editLifelineName = editLifelineName;
+    this.editLifelineType = editLifelineType;
     this.editStereotype = editStereotype;
     this.editTaggedValue = editTaggedValue;
     this.editFragmentText = editFragmentText;
@@ -161,7 +165,8 @@ class SequencePointerControl implements PointerListener {
 
   /** A double click on a waypoint of the selected anchor line deletes it, one on the line itself puts a new waypoint
    * there. A double click on a note lets the user change its text, one on the text of a message, or on its arrow, the text of
-   * the message, and so does one on the free text stereotype or on a tagged value of the selected lifeline. Anywhere else it only selects, and nothing
+   * the message, and so does one on the free text stereotype or on a tagged value of the selected lifeline, and one on the
+   * name or the type of a lifeline. Anywhere else it only selects, and nothing
    * happens while the tool is armed. */
   @Override
   public void doubleClicked(Point2D at) {
@@ -198,6 +203,13 @@ class SequencePointerControl implements PointerListener {
       editing.selectAt(at, tolerance);
       showDiagram.run();
       editLifelineName.accept(named);
+      return;
+    }
+    LifelineModel_V001 typed = editing.editableTypeAt(at);
+    if (typed != null) {
+      editing.selectAt(at, tolerance);
+      showDiagram.run();
+      editLifelineType.accept(typed);
       return;
     }
     FragmentTextTarget fragmentText = editing.editableFragmentTextAt(at);

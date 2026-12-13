@@ -271,6 +271,20 @@ class SequenceDiagramParserTest {
     assertEquals(Side_V001.BOTTOM, endOnly.end.side);
   }
 
+  /** A side anchor with a percent is a point of that side in percent of its length, not in pixels. */
+  @Test
+  void anchorLineRouteWithPercentOnSide() throws Exception {
+    SequenceDiagramModel_V001 diagram = parser.parse("sequencediagram {\n"
+      + "  anchor bbbbbbb1 -- 22222222 route bbbbbbb1.left@5 22222222.right@30%\n}");
+
+    AnchorLineModel_V001 line = diagram.anchorLines().get(0);
+    assertFalse(line.start.percent);
+    assertEquals(Side_V001.RIGHT, line.end.side);
+    assertEquals(30, line.end.offset);
+    assertTrue(line.end.percent);
+    assertFalse(line.end.isOnLine());
+  }
+
   /** An anchor of a route belongs to the note or to the target, each once. */
   @Test
   void anchorLineRouteAnchorsChecked() {

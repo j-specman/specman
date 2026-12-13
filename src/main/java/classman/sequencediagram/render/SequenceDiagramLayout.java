@@ -8,12 +8,14 @@ import classman.sequencediagram.model.v001.DestroyModel_V001;
 import classman.sequencediagram.model.v001.EventModel_V001;
 import classman.sequencediagram.model.v001.FragmentModel_V001;
 import classman.sequencediagram.model.v001.LifelineModel_V001;
+import classman.sequencediagram.model.v001.MessageKind_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
 import classman.sequencediagram.model.v001.SequenceNoteModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** A laid out sequence diagram: the scene, and where its lifelines are, for whoever has to find them with the mouse. */
@@ -107,6 +109,20 @@ public class SequenceDiagramLayout {
         return area == null ? null : ActivationLayouter.barAt(activationAreas, message, atStart, area.yOf(atStart));
     }
 
+    /** @return the bar which the departure of the synchronous self message leaves that starts the nested bar, null if the
+     * bar was not started by a self message */
+    public ActivationArea outerBarOf(ActivationArea nested) {
+        for (MessageArea area : messageAreas) {
+            MessageModel_V001 message = area.message;
+            boolean isStarter = message.id != null && message.id.equals(nested.activation.fromId);
+            if (isStarter && message.isSelf() && message.kind == MessageKind_V001.MESSAGE) {
+                ActivationArea outer = activationOf(message, true);
+                return outer == nested ? null : outer;
+            }
+        }
+        return null;
+    }
+
     /** @return true if a bar of an activation of the lifeline is there at the y, edges included */
     public boolean hasBarAt(String lifelineId, double y) {
         return barAt(lifelineId, y) != null;
@@ -189,12 +205,18 @@ public class SequenceDiagramLayout {
      * {@link SequenceDiagramStyle#MIN_HEAD_DISTANCE}, which also holds for heads which overlap. Heads which are just that far
      * apart are fine. */
     public boolean isTooCloseToAnother(LifelineModel_V001 lifeline) {
+        return isTooCloseToAnother(lifeline, List.of());
+    }
+
+    /** @param movingAlong lifelines which are moved together with it: their heads are no obstacle
+     * @return true if the head of the lifeline is closer to the head of another lifeline than allowed, or over it */
+    public boolean isTooCloseToAnother(LifelineModel_V001 lifeline, Collection<LifelineModel_V001> movingAlong) {
         Rectangle2D.Double head = areaOf(lifeline).head;
         double room = SequenceDiagramStyle.MIN_HEAD_DISTANCE;
         Rectangle2D.Double withRoom = new Rectangle2D.Double(head.x - room, head.y - room, head.width + 2 * room,
             head.height + 2 * room);
         for (LifelineArea other : lifelineAreas) {
-            if (other.lifeline != lifeline && other.head.intersects(withRoom)) {
+            if (other.lifeline != lifeline && !movingAlong.contains(other.lifeline) && other.head.intersects(withRoom)) {
                 return true;
             }
         }
@@ -253,12 +275,14 @@ public class SequenceDiagramLayout {
         return null;
     }
 
-    /** @return what an anchor line to the lifeline, message or fragment with the ID leads to, null if there is none */
+    /** @return what an anchor line to the lifeline, message, activation or fragment with the ID leads to, null if there
+     * is none */
     public AttachTarget attachTargetWithId(String id) {
-        return AttachTargets.find(id, lifelineAreas, messageAreas, fragmentAreas);
+        return AttachTargets.find(id, lifelineAreas, messageAreas, activationAreas, fragmentAreas);
     }
 
-    /** @return the frame of the lifeline (its head), message or fragment with the ID, null if there is none */
+    /** @return the frame of the lifeline (its head), message, activation (its bar) or fragment with the ID, null if
+     * there is none */
     public Rectangle2D attachFrameWithId(String id) {
         LifelineArea lifeline = lifelineAreaWithId(id);
         if (lifeline != null) {
@@ -267,6 +291,11 @@ public class SequenceDiagramLayout {
         for (MessageArea message : messageAreas) {
             if (id.equals(message.message.id)) {
                 return message.frame();
+            }
+        }
+        for (ActivationArea activation : activationAreas) {
+            if (id.equals(activation.activation.id)) {
+                return activation.bar;
             }
         }
         for (FragmentArea fragment : fragmentAreas) {

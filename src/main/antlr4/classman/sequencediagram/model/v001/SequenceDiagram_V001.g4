@@ -1,10 +1,10 @@
 grammar SequenceDiagram_V001;
 // ============================================================
-// Classman sequence diagram text format, version 001 (spike) — maps 1:1 to SequenceDiagramModel_V001
+// Classman sequence diagram text format, version 001 (draft) — maps 1:1 to SequenceDiagramModel_V001
 //
 // First line of a file: JSON envelope comment, skipped like any comment, read separately:
 //   // {"classmanVersion":"0.1","modelType":"SequenceDiagramModel_V001"}
-// The first word of a source, sequencediagram, tells which grammar reads it, see DiagramForm_V001. The envelope is
+// The first word of a source, sequencediagram, tells which grammar reads it. The envelope is
 // information about the version only.
 //
 // The diagram may have a name and an ID, both optional and in this order:  sequencediagram "Name" (0a1b2c3d) { ... }
@@ -55,7 +55,10 @@ grammar SequenceDiagram_V001;
 //     an arrow belongs to is content (which execution calls whom), also where that rule would pick the right one. A file
 //     written by hand or by an agent may leave them out, e.g. when an arrow hangs at the outer activation of a nested one
 //     and meets the row of the inner one. The activation must stand on the lifeline of that end, and a lost or found end,
-//     and the end of a create or a delete, have no activation.
+//     and the end of a create or a delete, have no activation. An end must stand at its activation, between the top and the
+//     bottom of the bar: the bar ends at its end message plus extend=N, so a message behind that one needs an extend= which
+//     reaches it, else the arrow hangs in the air and the sanitizer reports the diagram as broken. The bar which a self
+//     message starts must lie inside of the bar which that message leaves, else the sanitizer reports it too.
 //   * message is a synchronous call (solid line, filled arrowhead), async an asynchronous message (solid line, open
 //     arrowhead), return the answer to a call (dashed line, open arrowhead). All three have the same parts.
 //   * A message or async can be lost, its arrow ends in a filled dot which belongs to no lifeline, or found, its arrow
@@ -89,7 +92,8 @@ grammar SequenceDiagram_V001;
 //     parts as a lifeline and is spelled the same, only with the keyword actor.
 //   * A lifeline has the same style(...) as a note, behind width= and before the stereotype:
 //     lifeline Portal style(fill="#e8f0ff", linecolor="#003399") <<Service>> : Store. Its parts are the fill of the head,
-//     the color of the text, the color of the lines of the head and of the dashed line, the font and the font size.
+//     the color of the text, the color of the lines of the head and of the dashed line, the font and the font size. The
+//     activations of the lifeline have the fill and the line color of its head (its style, else its configuration).
 //   * A stereotype <<Name>> stands behind the style and before the type, as a row above the name. <<:name>> refers to a
 //     configuration of the host application (label, icon, colors), a text without the colon is free text. Same rules
 //     as in ClassDiagram_V001.g4.
@@ -107,14 +111,15 @@ grammar SequenceDiagram_V001;
 //     note style(fill="#fff2b3", textcolor="#222222", linecolor="#cc0000", font=Roboto, fontsize=14) "text".
 //   * A note is attached to what it is about by an anchor line, an element of its own like a message which names the
 //     note and the target by their IDs: anchor bbbbbbb1 -- 22222222. The target is a lifeline, a message, a
-//     return or a fragment (the line ends at the border of its box, on the way to its middle). The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
+//     return, an activation or a fragment (the line ends at the border of its box, on the way to its middle). The note and the target need an ID. Like a message it can have an ID and a change mark: anchor
 //     (cccccc01) change(added, yellow) bbbbbbb1 -- 22222222. Where the line ends is computed by the renderer, unless
 //     the line has a route.
 //   * A route gives an anchor line waypoints (absolute pixel points) and fixes its ends, as in ClassDiagram_V001.g4:
 //     the start at a point of the border of the note (noteId.side@offset, offset in pixels from the start of the
 //     side), the end at a point of the border of the head of a lifeline (lifelineId.side@offset), of the dashed line of
 //     a lifeline, of the arrow of a message (id@40%, percent of its length) or of the border of the box of a fragment
-//     (fragmentId.side@offset). A single anchor belongs to the start if
+//     (fragmentId.side@offset). A percent sign behind the offset (activationId.right@30%) makes it a percent of the length
+//     of the side, so the point moves with the side when the box is resized. A single anchor belongs to the start if
 //     it names the note, else to the end. An end without an anchor is computed. An anchor which doesn't fit the target
 //     is ignored by the renderer.
 //   * A fragment (combined fragment) is a block of events: messages, destroys and further fragments. It is an event of the
@@ -156,8 +161,8 @@ grammar SequenceDiagram_V001;
 //     empty string with the mark.
 //   * Strings are in double quotes. Escapes as in ClassDiagram_V001.g4.
 //
-// The rules for names, strings, IDs and change marks are the same as in ClassDiagram_V001.g4 on purpose, for the
-// time of the spike: comparing the two grammars shows what the common core is.
+// The rules for names, strings, IDs and change marks are the same as in ClassDiagram_V001.g4 on purpose: each
+// grammar is complete on its own, so the shared core is repeated here and not imported.
 // ============================================================
 
 // ============================================================
@@ -412,7 +417,7 @@ linePoint
     ;
 
 anchor
-    : HEX_ID DOT side AT_SIGN NUMBER
+    : HEX_ID DOT side AT_SIGN NUMBER PERCENT?
     ;
 
 side

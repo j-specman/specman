@@ -8,6 +8,7 @@ import classman.sequencediagram.render.SequenceDiagramLayout;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -38,6 +39,19 @@ class SequenceBarMovingTest {
     + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa3\n"
     + "  activation (bbbbbbb2) 22222222 from aaaaaaa2 to aaaaaaa2\n"
     + "  activation (bbbbbbb3) 33333333 from aaaaaaa4 to aaaaaaa4\n}";
+
+  private static final String SELF_CALL_BEFORE_RETURN = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n  lifeline C (33333333) at(700)\n"
+    + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\" arrives(bbbbbbb1)\n"
+    + "  message (aaaaaaa2) 22222222 -> 33333333 \"load\" leaves(bbbbbbb1) arrives(bbbbbbb2)\n"
+    + "  message (aaaaaaa3) 33333333 -> 33333333 \"look up\" leaves(bbbbbbb2) arrives(bbbbbbb3)\n"
+    + "  return (aaaaaaa4) 33333333 -> 22222222 leaves(bbbbbbb2) arrives(bbbbbbb1)\n"
+    + "  message (aaaaaaa5) 22222222 -> 22222222 \"merge\" leaves(bbbbbbb1) arrives(bbbbbbb4)\n"
+    + "  return (aaaaaaa6) 22222222 -> 11111111 leaves(bbbbbbb1)\n"
+    + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa6\n"
+    + "  activation (bbbbbbb2) 33333333 from aaaaaaa2 to aaaaaaa4\n"
+    + "  activation (bbbbbbb3) 33333333 from aaaaaaa3 to aaaaaaa3\n"
+    + "  activation (bbbbbbb4) 22222222 from aaaaaaa5 to aaaaaaa5\n}";
 
   private RecordingSequenceEditorHost host;
 
@@ -193,6 +207,26 @@ class SequenceBarMovingTest {
     SequenceDiagramLayout after = layoutOf(editing);
     assertEquals(arrowY(after, "aaaaaaa1") + ActivationArea.NESTED_START_GAP, arrowY(after, "aaaaaaa2"), 1);
     assertTrue(bar(after, "bbbbbbb2").bar.getY() >= bar(after, "bbbbbbb1").bar.getY());
+  }
+
+  /** However far the nested bar is dragged down, past the message which ends its outer bar and past rows of other
+   * lifelines, its self message stays in front of that message and inside of the outer bar, which gets longer. */
+  @Test
+  void nestedBarStaysInItsOuterBarPastUnrelatedRows() throws SequenceDiagramParseException {
+    for (double distance : new double[] {40, 80, 110, 160, 300}) {
+      SequenceDiagramEditing editing = editingOf(SELF_CALL_BEFORE_RETURN);
+
+      drag(editing, "bbbbbbb3", distance);
+      editing.endDrag();
+
+      SequenceDiagramLayout after = layoutOf(editing);
+      List<String> order = new SequenceDiagramParser_V001().parse(editing.source()).messages().stream()
+        .map(message -> message.id).toList();
+      String reason = "distance " + distance;
+      assertTrue(order.indexOf("aaaaaaa3") < order.indexOf("aaaaaaa4"), reason);
+      ActivationArea outer = bar(after, "bbbbbbb2");
+      assertTrue(outer.bar.getY() <= arrowY(after, "aaaaaaa3") && arrowY(after, "aaaaaaa3") <= outer.bar.getMaxY(), reason);
+    }
   }
 
   /** A press on the body without moving only selects the bar. */

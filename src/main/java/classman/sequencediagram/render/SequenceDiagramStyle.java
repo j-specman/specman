@@ -50,8 +50,6 @@ final class SequenceDiagramStyle {
 
     /** How far a bar which overlaps another one of its lifeline stands right of it. */
     static final double ACTIVATION_NESTING_SHIFT = ACTIVATION_WIDTH / 2;
-    /** The fill of the bar of an activation, the same as that of a lifeline head. */
-    static final String ACTIVATION_FILL = HEAD_FILL;
 
     /** How far the loop of a message from a lifeline to itself reaches right of the bars it leaves and meets. */
     static final double SELF_LOOP_REACH = 3 * ACTIVATION_WIDTH;

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 import static classman.sequencediagram.render.SequenceDiagramStyle.FRAGMENT_INSET;
+import static classman.sequencediagram.render.SequenceDiagramStyle.MESSAGE_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.OPERAND_BOTTOM_GAP;
 import static classman.sequencediagram.render.SequenceDiagramStyle.ROW_CLEARANCE;
 
@@ -50,6 +51,7 @@ final class FragmentRows {
     /** @return the y where the events of the operand start, below its header row */
     double openOperand(double top) {
         open.peek().operandTops.add(top);
+        open.peek().startOperand();
         return top + layoutOf(open.peek().fragment).headerRowHeight();
     }
 
@@ -60,15 +62,25 @@ final class FragmentRows {
         }
     }
 
+    /** Tells the operand which is open that a row of it arrives at the y, so that the operand ends below its own rows and
+     * not below rows of other lifelines which stand lower beside the fragment. */
+    void noteRow(double y) {
+        if (!open.isEmpty()) {
+            open.peek().noteRow(y);
+        }
+    }
+
     /** @param top the row after the last event of the operand, or the first row of an operand without events: the row
      * after the last event is where a short bar of its message ends, so the operand ends a little below it. An empty
-     * operand of a fragment which may be flat ends at its header row.
+     * operand of a fragment which may be flat ends at its header row. For an operand with rows the rows which were noted
+     * count, not the top, which flows below everything laid out before.
      * @return where the operand ends, which is where the next one starts */
     double closeOperand(OperandModel_V001 operand, double top) {
         OpenFragment frame = open.peek();
         double operandTop = frame.operandTops.get(frame.operandTops.size() - 1);
         boolean isFlat = frame.fragment.operator.mayBeFlat() && operand.events.isEmpty();
-        double bottom = Math.max(top + (isFlat ? 0 : OPERAND_BOTTOM_GAP),
+        double rowsTop = frame.lowestRow() == Double.NEGATIVE_INFINITY ? top : frame.lowestRow() + MESSAGE_GAP;
+        double bottom = Math.max(rowsTop + (isFlat ? 0 : OPERAND_BOTTOM_GAP),
             operandTop + layoutOf(frame.fragment).minOperandHeight(frame.fragment.operator));
         if (operand.height != null) {
             bottom = Math.max(bottom, operandTop + operand.height);
@@ -86,6 +98,7 @@ final class FragmentRows {
         areas.set(frame.slot, layoutOf(frame.fragment).area(frame.fragment, frame.depth, box, frame.operandTops, frame.operandBottoms));
         covered = BoxGeometry.union(covered, box);
         contain(box);
+        noteRow(bottom);
         return bottom;
     }
 
@@ -111,15 +124,21 @@ final class FragmentRows {
         return floor;
     }
 
-    /** @return the y of the bottom of the lowest closed fragment, negative infinity if none is closed */
-    double lowestClosedBottom() {
+    /** @return the y of the bottom of the lowest closed fragment whose box is not beside the stretch from the left to the
+     * right x (by at least a gap), negative infinity if there is none: fragments which share no lifeline with it may stand
+     * at its height */
+    double lowestClosedBottomOverlapping(double left, double right) {
         double lowest = Double.NEGATIVE_INFINITY;
         for (FragmentArea area : areas) {
-            if (area != null) {
+            if (area != null && !isBeside(area, left, right)) {
                 lowest = Math.max(lowest, area.box.getMaxY());
             }
         }
         return lowest;
+    }
+
+    private static boolean isBeside(FragmentArea area, double left, double right) {
+        return area.box.getMaxX() + FragmentArea.TOP_GAP < left || area.box.x - FragmentArea.TOP_GAP > right;
     }
 
     /** @return from where to where the box of the fragment reaches at least, known when it opens: the covered

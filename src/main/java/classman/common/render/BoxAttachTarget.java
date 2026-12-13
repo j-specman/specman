@@ -46,6 +46,11 @@ public class BoxAttachTarget extends AttachTarget {
     }
 
     @Override
+    public Point2D.Double anchorPointPercent(Side_V001 side, double percent) {
+        return AnchorGeometry.sidePointPercent(area, side, percent);
+    }
+
+    @Override
     public AnchorModel_V001 anchorNear(String id, Point2D point) {
         return AnchorGeometry.nearestAnchor(id, area, point);
     }

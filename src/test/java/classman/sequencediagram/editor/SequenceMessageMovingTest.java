@@ -4,7 +4,9 @@ import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
+import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.sequencediagram.render.ActivationArea;
+import classman.sequencediagram.render.LayoutProblems;
 import classman.sequencediagram.render.MessageArea;
 import classman.sequencediagram.render.SequenceDiagramLayout;
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,32 @@ class SequenceMessageMovingTest {
     + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa3\n"
     + "  activation (bbbbbbb2) 22222222 from aaaaaaa2 to aaaaaaa2\n"
     + "  activation (bbbbbbb3) 33333333 from aaaaaaa4 to aaaaaaa4\n}";
+
+  private static final String LOAD_WITH_SELF_CALL = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n  lifeline C (33333333) at(700)\n"
+    + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\" arrives(bbbbbbb1)\n"
+    + "  message (aaaaaaa2) 22222222 -> 33333333 \"load\" leaves(bbbbbbb1) arrives(bbbbbbb2)\n"
+    + "  message (aaaaaaa3) 33333333 -> 33333333 \"look up\" leaves(bbbbbbb2) arrives(bbbbbbb3)\n"
+    + "  return (aaaaaaa4) 33333333 -> 22222222 leaves(bbbbbbb2) arrives(bbbbbbb1)\n"
+    + "  message (aaaaaaa5) 22222222 -> 22222222 \"merge\" leaves(bbbbbbb1) arrives(bbbbbbb4)\n"
+    + "  return (aaaaaaa6) 22222222 -> 11111111 leaves(bbbbbbb1)\n"
+    + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa6\n"
+    + "  activation (bbbbbbb2) 33333333 from aaaaaaa2 to aaaaaaa4\n"
+    + "  activation (bbbbbbb3) 33333333 from aaaaaaa3 to aaaaaaa3\n"
+    + "  activation (bbbbbbb4) 22222222 from aaaaaaa5 to aaaaaaa5\n}";
+
+  private static final String SELF_CALL_ENDS_ITS_BAR = "sequencediagram {\n"
+    + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n  lifeline C (33333333) at(700)\n"
+    + "  message (aaaaaaa1) y=50 11111111 -> 22222222 \"call\" arrives(bbbbbbb1)\n"
+    + "  message (aaaaaaa2) y=100 22222222 -> 33333333 \"load\" leaves(bbbbbbb1) arrives(bbbbbbb2)\n"
+    + "  return (aaaaaaa4) y=200 33333333 -> 22222222 leaves(bbbbbbb2) arrives(bbbbbbb1)\n"
+    + "  message (aaaaaaa3) y=250 33333333 -> 33333333 \"look up\" leaves(bbbbbbb2) arrives(bbbbbbb3)\n"
+    + "  message (aaaaaaa5) y=500 22222222 -> 22222222 \"merge\" leaves(bbbbbbb1) arrives(bbbbbbb4)\n"
+    + "  return (aaaaaaa6) y=600 22222222 -> 11111111 leaves(bbbbbbb1)\n"
+    + "  activation (bbbbbbb1) 22222222 from aaaaaaa1 to aaaaaaa6\n"
+    + "  activation (bbbbbbb2) 33333333 from aaaaaaa2 to aaaaaaa3 extend=90\n"
+    + "  activation (bbbbbbb3) 33333333 from aaaaaaa3 to aaaaaaa3\n"
+    + "  activation (bbbbbbb4) 22222222 from aaaaaaa5 to aaaaaaa5\n}";
 
   private static final String TWO_NOTIFIES = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n  lifeline C (33333333) at(700)\n"
@@ -119,6 +147,78 @@ class SequenceMessageMovingTest {
     assertEquals(message(before, "aaaaaaa2").arrowY + 300, message(after, "aaaaaaa2").arrowY, 1);
     assertTrue(bar(after, "bbbbbbb1").bar.getMaxY() > bar(before, "bbbbbbb1").bar.getMaxY());
     assertEquals("bbbbbbb1", model(editing).messages().get(2).toActivationId);
+  }
+
+  /** Whatever follows a message with its bar is pushed down with it, however far it is dragged: the group never passes
+   * a row of another lifeline which only stands above the mouse because it has not been pushed yet. */
+  @Test
+  void initiatingMessageDoesNotPassTheRowsWhichItPushes() throws SequenceDiagramParseException {
+    List<String> expected = List.of("aaaaaaa1", "aaaaaaa2", "aaaaaaa3", "aaaaaaa4", "aaaaaaa5", "aaaaaaa6");
+    for (double distance = 10; distance <= 400; distance += 10) {
+      SequenceDiagramEditing editing = editingOf(LOAD_WITH_SELF_CALL);
+
+      drag(editing, "aaaaaaa2", distance);
+      editing.endDrag();
+
+      List<String> order = model(editing).messages().stream().map(message -> message.id).toList();
+      assertEquals(expected, order, "distance " + distance);
+    }
+  }
+
+  /** The return which ends a bar is dragged up over a self message at that bar, one distance after the other: whatever
+   * the order is afterwards, the bar which the self message starts stays inside of the bar it leaves. */
+  @Test
+  void returnPulledUpOverASelfMessageLeavesNoBarOutside() throws SequenceDiagramParseException {
+    for (double distance = 10; distance <= 200; distance += 10) {
+      SequenceDiagramEditing editing = editingOf(LOAD_WITH_SELF_CALL);
+
+      drag(editing, "aaaaaaa4", -distance);
+      editing.endDrag();
+
+      assertEquals(List.of(), LayoutProblems.of(layoutOf(editing)), "distance " + distance + "\n" + editing.source());
+    }
+  }
+
+  /** The other way round: the self message is pulled down behind the return which ends its bar. */
+  @Test
+  void selfMessagePulledDownBehindTheReturnLeavesNoBarOutside() throws SequenceDiagramParseException {
+    for (double distance = 10; distance <= 300; distance += 10) {
+      SequenceDiagramEditing editing = editingOf(LOAD_WITH_SELF_CALL);
+
+      drag(editing, "aaaaaaa3", distance);
+      editing.endDrag();
+
+      assertEquals(List.of(), LayoutProblems.of(layoutOf(editing)), "distance " + distance + "\n" + editing.source());
+    }
+  }
+
+  /** The self message which ends its bar is pulled down past the bottom of that bar and the mouse goes on, down and up
+   * again: all the time the diagram which is shown can be drawn, and with the mouse back where it went down it is as it
+   * was, so the drag can be undone. */
+  @Test
+  void selfMessageAtTheEndOfItsBarCanBePulledAndReleasedAgain() throws Exception {
+    SequenceDiagramEditing editing = editingOf(SELF_CALL_ENDS_ITS_BAR);
+    String before = liveSourceOf(editing);
+    MessageArea area = message(layoutOf(editing), "aaaaaaa3");
+    Point2D pressed = new Point2D.Double(area.fromX + 0.2 * (area.toX - area.fromX), area.arrowY);
+    editing.selectAt(pressed, TOLERANCE);
+    editing.startDrag(pressed, TOLERANCE);
+
+    for (double distance : new double[] {50, 90, 100, 105, 110, 120, 160, 250, 300, 250, 160, 100, 50, 0}) {
+      editing.dragTo(new Point2D.Double(pressed.getX(), pressed.getY() + distance));
+
+      String live = liveSourceOf(editing);
+      String reason = "distance " + distance + "\n" + live;
+      assertEquals(List.of(), LayoutProblems.of(host.renderer().laidOut(new SequenceDiagramParser_V001().parse(live))), reason);
+    }
+    assertEquals(before, liveSourceOf(editing));
+  }
+
+  /** @return the source of the model as the drag has it now, which the editing reports only when the drag ends */
+  private static String liveSourceOf(SequenceDiagramEditing editing) throws Exception {
+    java.lang.reflect.Field field = SequenceDiagramEditing.class.getDeclaredField("model");
+    field.setAccessible(true);
+    return new SequenceDiagramSerializer_V001().serialize((SequenceDiagramModel_V001) field.get(editing));
   }
 
   /** Pulled down to the end of the bar it hangs at, a message is held there: the source stays as it was. */

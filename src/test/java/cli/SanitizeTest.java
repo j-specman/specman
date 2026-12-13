@@ -441,7 +441,7 @@ public class SanitizeTest {
         .withStep(simple("first").withLinkedClassmanDiagram(ClassmanLink.of(diagram, "nosuch", null, null))))
       .persist();
 
-    assertERROR(sanitize(nsdFile), "Invalid linked class diagrams", "Step 1", "alias 'nosuch'");
+    assertERROR(sanitize(nsdFile), "Invalid linked diagrams", "Step 1", "alias 'nosuch'");
   }
 
   /** A link to a file which doesn't exist is reported as ERROR including the file. */
@@ -453,7 +453,7 @@ public class SanitizeTest {
         .withStep(simple("first").withLinkedClassmanDiagram(linkTo(missing))))
       .persist();
 
-    assertERROR(sanitize(nsdFile), "Invalid linked class diagrams", "Step 1", "missing file", "missing.cld");
+    assertERROR(sanitize(nsdFile), "Invalid linked diagrams", "Step 1", "missing file", "missing.cld");
   }
 
   /** A file whose content is not a valid diagram is reported as ERROR including what is wrong with it. */
@@ -465,7 +465,7 @@ public class SanitizeTest {
         .withStep(simple("first").withLinkedClassmanDiagram(linkTo(broken))))
       .persist();
 
-    assertERROR(sanitize(nsdFile), "Invalid linked class diagrams", "Step 1", "not a valid diagram", "broken.cld");
+    assertERROR(sanitize(nsdFile), "Invalid linked diagrams", "Step 1", "not a valid diagram", "broken.cld");
   }
 
   /** A file which two diagrams link is reported once, at the second diagram, with the step of the first. */
@@ -480,7 +480,7 @@ public class SanitizeTest {
 
     CLIResult result = sanitize(nsdFile);
 
-    assertERROR(result, "Invalid linked class diagrams", "Step 2", "twice.cld", "which Step 1");
+    assertERROR(result, "Invalid linked diagrams", "Step 2", "twice.cld", "which Step 1");
     assertEquals(1, result.stderr.split("link '", -1).length - 1, "only the second link is reported: " + result.stderr);
   }
 

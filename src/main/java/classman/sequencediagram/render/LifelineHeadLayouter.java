@@ -41,7 +41,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.MIN_HEAD_WIDT
  * changed text gets a colored background.
  */
 final class LifelineHeadLayouter {
-    private static final String TYPE_PREFIX = ": ";
+    private static final String TYPE_PREFIX = LifelineArea.TYPE_PREFIX;
 
     private final TextMeasurer measurer;
     private final TextFont font;
@@ -107,9 +107,12 @@ final class LifelineHeadLayouter {
         double outset = lifeline.change == null ? 0 : FRAME_REACH;
         SceneText stereotypeRow = stereotypeTexts.isEmpty() ? null : stereotypeTexts.get(0);
         Rectangle2D.Double stereotypeText = stereotypeRow == null ? null : stereotypeTextArea(stereotypeRow, top);
+        Rectangle2D.Double typeText = typeTexts.isEmpty() ? null
+            : new Rectangle2D.Double(typeTexts.get(1).left(), typeBaseline - measurer.ascent(), typeTexts.get(1).width,
+                measurer.lineHeight());
         return new LifelineHeadLayout(width, height, elements, outset,
             stereotypeRow == null ? null : stereotypeRowArea(stereotypeRow, top), stereotypeText,
-            nameTextArea(names, namesTop), tags.areas,
+            nameTextArea(names, namesTop), typeText, tags.areas,
             isActor ? ACTOR_FIGURE_HEIGHT / 2 : height / 2, isActor ? ACTOR_ARM_REACH : width / 2);
     }
 

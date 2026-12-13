@@ -54,8 +54,8 @@ grammar ClassDiagram_V001;
 //     length of the route, the multiplicity 14 units along the route from its end, both 12 or 8 units to the left
 //     of the line (negative) seen from the source to the target; the middle of the text stands there.
 //   * Route anchors: classId.side@offset, side = top|right|bottom|left, offset in pixels from the start of the
-//     side (left end of top/bottom, upper end of left/right), clamped to the side's length. Waypoints are
-//     absolute pixel points.
+//     side (left end of top/bottom, upper end of left/right), clamped to the side's length. A percent sign behind the
+//     offset (classId.side@30%) makes it a percent of the length of the side. Waypoints are absolute pixel points.
 //   * A note is attached to a class, an attribute or a relation by an anchor line, an element of its own like a
 //     relation which names the note and the target by their IDs: anchor 11223344 -- 04de91aa. The note and the
 //     target need an ID. Like a relation it can have an ID and a change mark: anchor (5a5a5a5a) change(added, yellow)
@@ -352,7 +352,7 @@ centerAnchor
     ;
 
 anchor
-    : HEX_ID DOT side AT_SIGN NUMBER
+    : HEX_ID DOT side AT_SIGN NUMBER PERCENT?
     ;
 
 side

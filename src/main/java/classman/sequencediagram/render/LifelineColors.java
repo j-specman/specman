@@ -13,7 +13,7 @@ import static classman.sequencediagram.render.SequenceDiagramStyle.HEAD_FILL;
 
 /** The colors of the head of a lifeline: its own style where it has a color, else those of the configuration which its
  * stereotype refers to, where it has them, else the defaults. A removed lifeline has them veiled. A null color is the
- * default of the painter. */
+ * default of the painter. The activations of the lifeline have the fill and the line color of the head too. */
 final class LifelineColors {
     /** The fill of the box, or of the round head of an actor's figure. */
     final String fill;
@@ -23,20 +23,34 @@ final class LifelineColors {
     final String text;
     /** The color of the name. */
     final String name;
+    private final StyleColors colors;
+    private final boolean isRemoved;
 
     /** @param look what the host knows about the stereotype, null if there is none or it isn't known */
     LifelineColors(LifelineModel_V001 lifeline, StereotypeLook look) {
         ElementStyleModel_V001 style = lifeline.style;
-        StyleColors colors = new StyleColors(
+        colors = new StyleColors(
             first(style.fill, look == null ? null : look.background),
             first(style.lineColor, look == null ? null : look.border),
             first(style.textColor, look == null ? null : look.foreground),
             HEAD_FILL, STROKE, VEILED_STROKE);
-        boolean isRemoved = lifeline.isRemoved();
+        isRemoved = lifeline.isRemoved();
         fill = colors.fill(isRemoved);
         stroke = colors.line(isRemoved);
         text = colors.text(isRemoved, VEILED_TEXT);
         name = colors.markedText(isRemoved, VEILED_MARKED_TEXT);
+    }
+
+    /** @param isBarRemoved true if the activation is removed itself; one on a removed lifeline is veiled anyway
+     * @return the fill of a bar of the lifeline, the one of the head */
+    String barFill(boolean isBarRemoved) {
+        return colors.fill(isRemoved || isBarRemoved);
+    }
+
+    /** @param isBarRemoved true if the activation is removed itself; one on a removed lifeline is veiled anyway
+     * @return the line color of a bar of the lifeline, the one of the head */
+    String barStroke(boolean isBarRemoved) {
+        return colors.line(isRemoved || isBarRemoved);
     }
 
     private static String first(String own, String fromConfiguration) {

@@ -64,10 +64,24 @@ final class Barriers {
       return;
     }
     double y = area.yOf(atStart);
-    double stopAt = Math.max(0, bar.bar.getMaxY() - ActivationArea.NESTING_GAP - y);
+    double stopAt = Math.max(0, bar.bar.getMaxY() - ActivationArea.NESTING_GAP - y - nestedDepthBelow(layout, message, y));
     double beyond = bar.bar.getMaxY() + ActivationArea.NESTING_GAP - y;
     found.add(new Barrier(stopAt, stopAt + BAR_TEAR_DISTANCE, stopAt, Math.max(beyond, stopAt), Set.of(),
       List.of(new ReleasedEnd(message, atStart)), message.isSelf()));
+  }
+
+  /** @return how far the bar which the message starts reaches below the arrow at y, 0 if it starts none: a self message
+   * which goes down takes that bar with it, and the bar it leaves has to hold it, see {@link SelfCallNesting} */
+  private static double nestedDepthBelow(SequenceDiagramLayout layout, MessageModel_V001 message, double y) {
+    if (!message.isSelf()) {
+      return 0;
+    }
+    for (ActivationArea started : layout.activationAreas) {
+      if (message.id != null && message.id.equals(started.activation.fromId)) {
+        return Math.max(0, started.bar.getMaxY() - y);
+      }
+    }
+    return 0;
   }
 
   private static void addNextEvent(List<Barrier> found, SequenceDiagramModel_V001 model, SequenceDiagramLayout layout,

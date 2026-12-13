@@ -11,23 +11,26 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
-/** The click of the tool for a synchronous message from a bar to itself: it is made if the mouse is still on the bar
- * when it is let go. Until then the bar is framed, and the nested bar which the message would start is shown as a ghost. */
+/** The click of the tool for a message from a bar to itself: it is made if the mouse is still on the bar
+ * when it is let go. Until then the bar is framed, and for a synchronous message the nested bar which it would start is
+ * shown as a ghost; an asynchronous one starts none. */
 class SelfMessageDrawing implements NewMessageDrawing {
+  private final MessageKind_V001 kind;
   private final LifelineArea lifeline;
   private final ActivationArea bar;
   private final Point2D pressedAt;
   private boolean isOnBar = true;
 
   /** @param bar the bar which was pressed, the one the message leaves from */
-  SelfMessageDrawing(LifelineArea lifeline, ActivationArea bar, Point2D pressedAt) {
+  SelfMessageDrawing(MessageKind_V001 kind, LifelineArea lifeline, ActivationArea bar, Point2D pressedAt) {
+    this.kind = kind;
     this.lifeline = lifeline;
     this.bar = bar;
     this.pressedAt = pressedAt;
   }
 
   @Override
-  public MessageKind_V001 kind() { return MessageKind_V001.MESSAGE; }
+  public MessageKind_V001 kind() { return kind; }
 
   @Override
   public LifelineModel_V001 from() { return lifeline.lifeline; }
@@ -53,6 +56,6 @@ class SelfMessageDrawing implements NewMessageDrawing {
 
   @Override
   public List<Rectangle2D> ghostBars() {
-    return isOnBar ? List.of(ActivationArea.newBarFrameOfSelfMessage(lifeline.centerX(), y(), bar.level + 1)) : List.of();
+    return isOnBar && kind == MessageKind_V001.MESSAGE ? List.of(ActivationArea.newBarFrameOfSelfMessage(lifeline.centerX(), y(), bar.level + 1)) : List.of();
   }
 }

@@ -9,6 +9,7 @@ import classman.common.render.FontLayouters;
 import classman.common.render.Scene;
 import classman.common.render.SceneLine;
 import classman.common.render.StereotypeResolver;
+import classman.common.render.StereotypeRow;
 import classman.common.render.TextFont;
 import classman.common.render.TextMeasurer;
 import classman.sequencediagram.model.v001.DestroyModel_V001;
@@ -54,6 +55,7 @@ public class SequenceDiagramLayouter {
     private final FontLayouters<FragmentLayouter> fragmentLayouters;
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
+    private final StereotypeResolver stereotypes;
     private final LifelinePlacer placer = new LifelinePlacer();
     private final SequenceRuleChecker_V001 ruleChecker = new SequenceRuleChecker_V001();
 
@@ -68,6 +70,7 @@ public class SequenceDiagramLayouter {
 
     /** @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
     public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes) {
+        this.stereotypes = stereotypes;
         TextMeasurer fontMeasurer = measurer.forFont(TextFont.DEFAULT);
         ChangePalette palette = new ChangePalette(changeColors);
         this.headLayouters = new FontLayouters<>(measurer,
@@ -188,6 +191,7 @@ public class SequenceDiagramLayouter {
                     2 * END_CROSS_HALF, 2 * END_CROSS_HALF);
                 covered = BoxGeometry.union(covered, crossBounds);
                 fragmentRows.contain(crossBounds);
+                fragmentRows.noteRow(y);
                 lowestY = Math.max(lowestY, y);
                 lastArrowY = y;
                 placedRows.add(x - END_CROSS_HALF, x + END_CROSS_HALF, y);
@@ -238,6 +242,7 @@ public class SequenceDiagramLayouter {
                 continue;
             }
             fragmentRows.contain(layout.bounds);
+            fragmentRows.noteRow(Math.max(layout.arrivalY(), messageBottom));
             lowestY = Math.max(lowestY, Math.max(layout.arrivalY(), messageBottom));
             lastArrowY = layout.arrivalY();
             placedRows.add(layout.bounds.x, layout.bounds.getMaxX(), layout.arrivalY());
@@ -258,7 +263,9 @@ public class SequenceDiagramLayouter {
         covered = BoxGeometry.union(covered, fragmentRows.covered());
         List<ActivationArea> lowestFirst = activationAreas.stream().sorted(Comparator.comparingInt(area -> area.level)).toList();
         for (ActivationArea activationArea : lowestFirst) {
-            elements.addAll(activationLayouter.layout(activationArea));
+            LifelineModel_V001 lifeline = model.lifelineWithId(activationArea.activation.lifelineId);
+            elements.addAll(activationLayouter.layout(activationArea,
+                new LifelineColors(lifeline, StereotypeRow.lookOf(lifeline.stereotype, stereotypes))));
             covered = BoxGeometry.union(covered, activationArea.bar);
         }
         for (Map.Entry<LifelineModel_V001, LifelineHeadLayout> head : heads.entrySet()) {
@@ -273,7 +280,7 @@ public class SequenceDiagramLayouter {
         }
         PlacedNotes notes = notePlacer.place(model.notes(), covered);
         PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
-            messageAreas, fragmentRows.areas());
+            messageAreas, activationAreas, fragmentRows.areas());
         elements.addAll(anchorLines.elements);
         elements.addAll(notes.elements);
         covered = BoxGeometry.union(notes.covered, anchorLines.covered);
@@ -341,7 +348,8 @@ public class SequenceDiagramLayouter {
         double[] span = fragmentRows.leastSpanOf(fragment);
         double belowMessages = placedRows.floorBelow(span[0] - FRAGMENT_TOP_GAP, span[1] + FRAGMENT_TOP_GAP,
             FRAGMENT_TOP_GAP);
-        double belowFragments = fragmentRows.lowestClosedBottom() + MESSAGE_GAP + FRAGMENT_TOP_GAP;
+        double belowFragments = fragmentRows.lowestClosedBottomOverlapping(span[0], span[1]) + MESSAGE_GAP
+            + FRAGMENT_TOP_GAP;
         return Math.max(fragmentFloor, Math.max(belowMessages, belowFragments));
     }
 
@@ -409,6 +417,7 @@ public class SequenceDiagramLayouter {
             SceneLine dashedLine = dashedLines.get(lifeline);
             areas.add(new LifelineArea(lifeline, new Rectangle2D.Double(left, headTop, head.width, head.height),
                 head.stereotypeRowAt(left, headTop), head.stereotypeTextAt(left, headTop), head.nameTextAt(left, headTop),
+                head.typeTextAt(left, headTop),
                 head.taggedValueRowsAt(left, headTop), dashedLine.y2, dashedLine));
         });
         return areas;

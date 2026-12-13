@@ -1,5 +1,7 @@
-Release notes Specman 1.5.0
-- Integrierter Editor für Klassendiagramme
+Release notes Specman 1.7.0
+- Sequenzdiagramm-Editor: Notizen lassen sich an Aktivierungen (Balken) hängen. Der Anknüpfungspunkt ist frei wählbar
+  Upgrade-Hinweis: Dateien mit einer solchen Linie lassen sich in 1.6.0 nicht darstellen (unbekanntes Ziel).
+  Die Grammatik-Regel anchor hat dafür ein optionales Prozentzeichen (ClassDiagram_V001.g4 und SequenceDiagram_V001.g4).
 
 Aus aktueller Anwendung
 - Hat man 5 Sekunden Autosave-Intervall eingestellt, dann wird es auffällig, dass ein abhängendes Leerzeichen wegbereinigt wird.

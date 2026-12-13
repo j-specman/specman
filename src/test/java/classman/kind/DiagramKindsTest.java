@@ -57,4 +57,48 @@ class DiagramKindsTest {
     assertEquals(source, kinds.rejected(source, "set"));
     assertEquals(source, kinds.renamed(source, "set", "other"));
   }
+
+  private static String lateSelfMessage(String extension) {
+    return """
+        sequencediagram {
+          lifeline A (aaaaaaaa) at(100)
+          lifeline B (bbbbbbbb) at(300)
+          message (a0000001) aaaaaaaa -> bbbbbbbb "call" arrives(b0000001)
+          return (a0000002) bbbbbbbb -> aaaaaaaa leaves(b0000001)
+          message (a0000003) y=400 bbbbbbbb -> bbbbbbbb "late" leaves(b0000001) arrives(b0000002)
+          activation (b0000001) bbbbbbbb from a0000001 to a0000002%s
+          activation (b0000002) bbbbbbbb from a0000003 to a0000003
+        }""".formatted(extension);
+  }
+
+  /** An arrow end which names a bar that doesn't reach it would hang in the air: that is a problem of the diagram, which
+   * the sanitizer tells, and it names the message. A bar which is long enough through its extension is fine. */
+  @Test
+  void endBeyondItsBarIsAProblem() {
+    String problem = kinds.problemOf(lateSelfMessage(""));
+
+    assertTrue(problem != null && problem.contains("a0000003") && problem.contains("b0000001"), problem);
+    assertEquals(null, kinds.problemOf(lateSelfMessage(" extend=400")));
+  }
+
+  /** A bar which a self message starts lies in the bar which the message leaves. A self message behind the return which
+   * ends that bar, with the bar stretched just to its departure, lets the new bar reach out: that is reported too. */
+  @Test
+  void nestedBarOutOfItsOuterBarIsAProblem() {
+    String source = """
+        sequencediagram {
+          lifeline A (aaaaaaaa) at(100)
+          lifeline B (bbbbbbbb) at(300)
+          message (a0000001) aaaaaaaa -> bbbbbbbb "call" arrives(b0000001)
+          return (a0000002) y=200 bbbbbbbb -> aaaaaaaa leaves(b0000001)
+          message (a0000003) y=240 bbbbbbbb -> bbbbbbbb "late" leaves(b0000001) arrives(b0000002)
+          activation (b0000001) bbbbbbbb from a0000001 to a0000002 extend=%d
+          activation (b0000002) bbbbbbbb from a0000003 to a0000003
+        }""";
+
+    String problem = kinds.problemOf(source.formatted(40));
+
+    assertTrue(problem != null && problem.contains("b0000002") && problem.contains("reaches out"), problem);
+    assertEquals(null, kinds.problemOf(source.formatted(120)));
+  }
 }

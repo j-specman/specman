@@ -22,7 +22,7 @@ public class LinkedDiagramValidator extends AbstractModelValidator {
 
   /** @param resolver follows the links, relative to the document */
   public LinkedDiagramValidator(DiagramModel_V002 model, ClassmanLinkResolver resolver) {
-    super("Invalid linked class diagrams");
+    super("Invalid linked diagrams");
     this.model = model;
     this.resolver = resolver;
   }

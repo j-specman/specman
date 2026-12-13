@@ -133,7 +133,7 @@ public final class SourceText_V001 {
         }
     }
 
-    /** @return the anchor as written in a route: id.side@offset, id.center, or id@percent% */
+    /** @return the anchor as written in a route: id.side@offset, id.side@percent%, id.center, or id@percent% */
     public static String anchorText(AnchorModel_V001 anchor) {
         if (anchor.isOnLine()) {
             return anchor.classId + "@" + anchor.offset + "%";
@@ -141,7 +141,8 @@ public final class SourceText_V001 {
         if (anchor.center) {
             return anchor.classId + ".center";
         }
-        return anchor.classId + "." + anchor.side.name().toLowerCase(Locale.ROOT) + "@" + anchor.offset;
+        String side = anchor.classId + "." + anchor.side.name().toLowerCase(Locale.ROOT) + "@" + anchor.offset;
+        return anchor.percent ? side + "%" : side;
     }
 
     /** Appends the route of a dashed line, with a blank in front, if it has a fixed end or waypoints: route, the start

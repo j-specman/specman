@@ -3,7 +3,10 @@ package classman.sequencediagram.editor;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.render.AttachTarget;
 import classman.common.render.BoxAttachTarget;
+import classman.sequencediagram.model.v001.ActivationModel_V001;
 import classman.sequencediagram.model.v001.MessageModel_V001;
+import classman.sequencediagram.render.ActivationArea;
+import classman.sequencediagram.render.ActivationAttachTarget;
 import classman.sequencediagram.render.FragmentArea;
 import classman.sequencediagram.render.LifelineArea;
 import classman.sequencediagram.render.LifelineAttachTarget;
@@ -15,10 +18,11 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Set;
 
-/** What an anchor line would end at where the mouse is: a lifeline (the head or its line), a message (text or
- * arrow) or a fragment (its pentagon, border, lines between operands or guards, not the room inside), with its frame
- * and the target the line ends at. The lifeline is looked at first where an arrow meets it, the fragment last.
- * What a change set has removed is no target, nor is a message which hangs on a removed lifeline. */
+/** What an anchor line would end at where the mouse is: an activation (its bar), a lifeline (the head or its line), a
+ * message (text or arrow) or a fragment (its pentagon, border, lines between operands or guards, not the room inside),
+ * with its frame and the target the line ends at. The bar is looked at first, before the lifeline behind it, the
+ * fragment last. What a change set has removed is no target, nor is a message or bar which hangs on a removed
+ * lifeline. */
 class AnchorTargetPick {
   final AbstractElementModel_V001 element;
   final Rectangle2D frame;
@@ -37,6 +41,11 @@ class AnchorTargetPick {
     if (layout.noteAreaAt(point, tolerance) != null) {
       return null;
     }
+    ActivationArea bar = layout.activationAreaAt(point);
+    if (bar != null) {
+      return isFree(bar.activation, takenIds) && !isGone(layout, bar.activation)
+        ? new AnchorTargetPick(bar.activation, bar.bar, new ActivationAttachTarget(bar.bar)) : null;
+    }
     LifelineArea lifeline = layout.areaAt(point, tolerance);
     if (lifeline != null) {
       return isFree(lifeline.lifeline, takenIds) && !lifeline.lifeline.isRemoved()
@@ -50,6 +59,11 @@ class AnchorTargetPick {
     FragmentArea fragment = FragmentHits.selectableAt(layout, point, tolerance);
     return fragment != null && isFree(fragment.fragment, takenIds) && !fragment.fragment.isRemoved()
       ? new AnchorTargetPick(fragment.fragment, fragment.box, new BoxAttachTarget(fragment.box)) : null;
+  }
+
+  /** @return true if a change set has removed the bar or the lifeline it stands on */
+  private static boolean isGone(SequenceDiagramLayout layout, ActivationModel_V001 bar) {
+    return bar.isRemoved() || isOnRemovedLifeline(layout, bar.lifelineId);
   }
 
   /** @return true if a change set has removed the message or a lifeline it hangs on */

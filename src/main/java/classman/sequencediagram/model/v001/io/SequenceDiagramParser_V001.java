@@ -363,7 +363,9 @@ public class SequenceDiagramParser_V001 {
 
     private AnchorModel_V001 buildAnchor(AnchorContext anchor) {
         Side_V001 side = Side_V001.valueOf(anchor.side().getText().toUpperCase(Locale.ROOT));
-        return new AnchorModel_V001(anchor.HEX_ID().getText(), side, Integer.parseInt(anchor.NUMBER().getText()));
+        int offset = Integer.parseInt(anchor.NUMBER().getText());
+        return anchor.PERCENT() != null ? AnchorModel_V001.onSidePercent(anchor.HEX_ID().getText(), side, offset)
+            : new AnchorModel_V001(anchor.HEX_ID().getText(), side, offset);
     }
 
     private AnchorModel_V001 buildLinePoint(LinePointContext linePoint) {

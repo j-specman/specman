@@ -78,6 +78,17 @@ class SequenceLifelineMenuTest {
     assertEquals(0, host.reportedCount());
   }
 
+  /** The entry for the type can be chosen, except for a lifeline which a change set has removed. */
+  @Test
+  void typeEntryOfRemovedLifelineIsDisabled() throws SequenceDiagramParseException {
+    JMenuItem live = (JMenuItem) menuAt(HEAD_OF_A, start -> null).getComponent(1);
+    JMenuItem removed = (JMenuItem) menuAt(HEAD_OF_B, start -> null).getComponent(1);
+
+    assertEquals(texts.get("menu.lifeline.type"), live.getText());
+    assertTrue(live.isEnabled());
+    assertFalse(removed.isEnabled());
+  }
+
   /** The entry of a lifeline which a change set has removed can't be chosen, and says why. */
   @Test
   void removedLifelineCantBeStyled() throws SequenceDiagramParseException {

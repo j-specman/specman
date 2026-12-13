@@ -200,6 +200,17 @@ class ClassDiagramParser_V001Test {
     assertEquals("cccccccc", relations.get(1).toId);
   }
 
+  /** A percent behind the offset of a side anchor is read, so that the grammars of all forms can share the rule. */
+  @Test
+  void anchorLineRoutePercentOnSide() throws ClassDiagramParseException {
+    AnchorLineModel_V001 line = parse("class A (aaaaaaaa)\nnote (22222222) \"n\"\n"
+      + "anchor 22222222 -- aaaaaaaa route aaaaaaaa.left@25%").anchorLines().get(0);
+
+    assertEquals(Side_V001.LEFT, line.end.side);
+    assertEquals(25, line.end.offset);
+    assertTrue(line.end.percent);
+  }
+
   /** The route of an anchor line can fix its ends: an anchor on the note is the start, one on the target the end. */
   @Test
   void anchorLineRouteAnchors() throws ClassDiagramParseException {

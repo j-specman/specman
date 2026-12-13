@@ -13,7 +13,7 @@ import classman.common.editor.EditorTexts;
 import classman.common.editor.ElementGroup;
 import classman.common.editor.FormatPainter;
 import classman.common.editor.ElementIds;
-import classman.common.editor.PendingStereotype;
+import classman.common.editor.PendingBlankText;
 import classman.common.editor.ResizeSide;
 import classman.common.editor.RubberBand;
 import classman.common.editor.TaggedValueEditing;
@@ -123,8 +123,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
  private final OperandGuardChanger_V001 guardChanger = new OperandGuardChanger_V001();
  private final EditorTexts texts;
- private PendingStereotype pendingStereotype = new PendingStereotype();
+ private PendingBlankText pendingStereotype = new PendingBlankText("");
  private TaggedValueEditing taggedValueEditing = new TaggedValueEditing();
+ private LifelineTypeEditing typeEditing = new LifelineTypeEditing();
  private final SequenceElementDeleter_V001 deleter = new SequenceElementDeleter_V001();
  private final AttachLineRouting attachLineRouting = new AttachLineRouting();
  private MessageModel_V001 pendingMessage;
@@ -170,8 +171,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pendingNote = null;
    pendingLifeline = null;
    pendingLifelineFreezer = null;
-   pendingStereotype = new PendingStereotype();
+   pendingStereotype = new PendingBlankText("");
    taggedValueEditing = new TaggedValueEditing();
+   typeEditing = new LifelineTypeEditing();
    lifelinesGivenId.clear();
  }
 
@@ -314,6 +316,29 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return null;
    }
    return members.stream().map(member -> (SequenceNoteModel_V001) member).toList();
+ }
+
+ /** @return the lifelines of the selected group, null if there is no group or something else than lifelines is in it: a
+  * group of lifelines only can be moved sideways together */
+ private List<LifelineModel_V001> lifelinesOfGroup() {
+   List<AbstractElementModel_V001> members = group.members();
+   if (members.isEmpty() || !members.stream().allMatch(member -> member instanceof LifelineModel_V001)) {
+     return null;
+   }
+   return members.stream().map(member -> (LifelineModel_V001) member).toList();
+ }
+
+ /** @return the drag which moves the selected group, null if it can't be moved: a group of notes only, or of lifelines
+  * only */
+ private DiagramGesture groupDrag(Point2D at) {
+   List<SequenceNoteModel_V001> notes = notesOfGroup();
+   if (notes != null) {
+     return new NoteGroupDrag(notes, at, layout, new NotePositionFreezer(layout, model.notes()));
+   }
+   List<LifelineModel_V001> lifelines = lifelinesOfGroup();
+   return lifelines == null ? null
+     : new LifelineDrag(model, pushSolver, lifelines, at.getX(), layout,
+       new LifelinePositionFreezer(layout, model.lifelines()));
  }
 
  /** Selects the elements together, if there are two or more. One element is selected like any, and none means nothing
@@ -617,10 +642,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pressedMember = null;
    if (!group.isEmpty()) {
      pressedMember = ElementHits.at(layout, at, tolerance);
-     List<SequenceNoteModel_V001> notes = notesOfGroup();
-     drag = notes != null
-       ? new NoteGroupDrag(notes, at, layout, new NotePositionFreezer(layout, model.notes()))
-       : null;
+     drag = groupDrag(at);
      return;
    }
    if (selectedAnchorLine != null) {
@@ -630,7 +652,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (selectedActivation != null) {
      drag = isOnActivationEnd(at, tolerance)
        ? activationResize(at)
-       : new BarDrag(model, selectedActivation, pushSolver, at.getY());
+       : new BarDragChoice(at, new BarDrag(model, selectedActivation, pushSolver, at.getY()),
+         new BarHangDrag(model, layout, selectedActivation, pushSolver, this::ensureId));
      return;
    }
    if (selectedFragment != null) {
@@ -695,7 +718,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    else {
      drag = selected != null
-       ? new LifelineDrag(selected, at.getX(), layout, new LifelinePositionFreezer(layout, model.lifelines()))
+       ? new LifelineDrag(model, pushSolver, List.of(selected), at.getX(), layout,
+         new LifelinePositionFreezer(layout, model.lifelines()))
        : null;
    }
  }
@@ -713,7 +737,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (drag != null || drawing != null || band != null) {
      return false;
    }
-   boolean canMoveSideways = selectedNote != null || selected != null || notesOfGroup() != null;
+   boolean canMoveSideways = selectedNote != null || selected != null || notesOfGroup() != null
+     || lifelinesOfGroup() != null;
    boolean canMoveUpAndDown = selectedNote != null || selectedMessage != null || selectedActivation != null
      || selectedFragment != null || notesOfGroup() != null;
    return dx != 0 && canMoveSideways || dy != 0 && canMoveUpAndDown;
@@ -728,7 +753,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    Point2D start = new Point2D.Double(0, 0);
    if (!group.isEmpty()) {
-     drag = new NoteGroupDrag(notesOfGroup(), start, layout, new NotePositionFreezer(layout, model.notes()));
+     drag = groupDrag(start);
    }
    else if (selectedActivation != null) {
      drag = new BarDrag(model, selectedActivation, pushSolver, 0);
@@ -744,7 +769,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
        () -> new NewBars(ids, this::takenIds, host.trackedChangeSet()));
    }
    else {
-     drag = new LifelineDrag(selected, 0, layout, new LifelinePositionFreezer(layout, model.lifelines()));
+     drag = new LifelineDrag(model, pushSolver, List.of(selected), 0, layout,
+       new LifelinePositionFreezer(layout, model.lifelines()));
    }
    drag.to(new Point2D.Double(dx, dy));
    endDrag();
@@ -1190,8 +1216,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      drawing = fragmentDrawingAt(at);
      return;
    }
-   if (armedSpecialTool == SpecialMessageTool.SELF) {
-     drawing = selfMessageDrawingAt(at);
+   if (armedSpecialTool == SpecialMessageTool.SELF || armedSpecialTool == SpecialMessageTool.SELF_ASYNC) {
+     drawing = selfMessageDrawingAt(at, armedSpecialTool == SpecialMessageTool.SELF_ASYNC
+       ? MessageKind_V001.ASYNC : MessageKind_V001.MESSAGE);
      return;
    }
    if (armedSpecialTool == SpecialMessageTool.FOUND) {
@@ -1206,7 +1233,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (hit == null || armedMessageKind == null || model.isEnded(hit.lifeline.id)) {
      return;
    }
-   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()), hit.centerX());
    ActivationArea returnTarget = armedMessageKind == MessageKind_V001.RETURN
      ? new ReturnTarget(model, layout).barFor(hit.lifeline.id, barrier.y()) : null;
    boolean isReturnWithoutTarget = armedMessageKind == MessageKind_V001.RETURN && returnTarget == null;
@@ -1221,16 +1248,17 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return space == null ? null : new FragmentDrawing(space, armedFragmentOperator, at);
  }
 
- /** @return the click of the tool for a message from a bar to itself, null if the point is on no bar of a lifeline which
-  * has not ended, or the bar is in a place where no message can start, see {@link #canStartMessage} */
- private SelfMessageDrawing selfMessageDrawingAt(Point2D at) {
+ /** @return the click of the tool for a message of the kind (synchronous or asynchronous) from a bar to itself, null if the
+  * point is on no bar of a lifeline which has not ended, or the bar is in a place where no message can start, see
+  * {@link #canStartMessage} */
+ private SelfMessageDrawing selfMessageDrawingAt(Point2D at, MessageKind_V001 kind) {
    ActivationArea bar = layout.activationAreaAt(at);
    LifelineArea lifeline = bar == null ? null : layout.lifelineAreaWithId(bar.activation.lifelineId);
    if (lifeline == null || model.isEnded(lifeline.lifeline.id)
-       || !canStartMessage(MessageKind_V001.MESSAGE, new FragmentBarrier(layout, Math.round(at.getY())), lifeline)) {
+       || !canStartMessage(kind, new FragmentBarrier(layout, Math.round(at.getY()), lifeline.centerX()), lifeline)) {
      return null;
    }
-   return new SelfMessageDrawing(lifeline, bar, at);
+   return new SelfMessageDrawing(kind, lifeline, bar, at);
  }
 
  /** @return the start of a lost message at the lifeline whose head is at the point or whose line is at most the tolerance
@@ -1240,7 +1268,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (hit == null || model.isEnded(hit.lifeline.id)) {
      return null;
    }
-   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()), hit.centerX());
    return canStartMessage(MessageKind_V001.ASYNC, barrier, hit) ? new LostMessageDrawing(hit, at, tolerance, barrier)
      : null;
  }
@@ -1250,9 +1278,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private FoundMessageDrawing foundMessageDrawingAt(Point2D at, double tolerance) {
    boolean isFree = layout.areaAt(at, tolerance) == null && layout.activationAreaAt(at) == null
      && layout.noteAreaAt(at, tolerance) == null;
-   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()));
+   FragmentBarrier barrier = new FragmentBarrier(layout, Math.round(at.getY()), at.getX());
    boolean mayStart = isPlacedAtPress(MessageKind_V001.ASYNC, barrier.y())
-     && (!barrier.isInsideOfFragment() || barrier.allowsStartAt(at.getX()));
+     && barrier.allowsStartAt(at.getX());
    return isFree && mayStart ? new FoundMessageDrawing(model, at, tolerance, barrier) : null;
  }
 
@@ -2234,6 +2262,78 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    }
  }
 
+ // ---- the type of a lifeline ----
+
+ /** @return whether the lifeline can get a type, or have its type changed or removed: no change set has removed the
+  * lifeline */
+ public Can canChangeTypeOf(LifelineModel_V001 lifeline) {
+   return canChangeStereotypeOf(lifeline);
+ }
+
+ /** @return the text of the type which the user edits, empty if the lifeline shows none */
+ public String typeTextOf(LifelineModel_V001 lifeline) {
+   return typeEditing.textOf(lifeline);
+ }
+
+ /** Gives the place to type the type into. A lifeline which shows no type gets a blank row, which is part of the
+  * picture, but not of the diagram, until it is given a text with {@link #setTypeText}, or dropped with
+  * {@link #discardPendingType()}.
+  * @return the area of the text behind the colon
+  * @throws IllegalArgumentException if the lifeline can't get a type */
+ public Rectangle2D typeTextArea(LifelineModel_V001 lifeline) {
+   if (!canChangeTypeOf(lifeline).can()) {
+     throw new IllegalArgumentException("The lifeline can't get a type: " + lifeline.name);
+   }
+   if (typeEditing.putBlankRowIfMissing(lifeline)) {
+     layout = host.renderer().laidOut(model);
+   }
+   return layout.areaOf(lifeline).typeText;
+ }
+
+ /** @return the lifeline whose row of the type the point is at, across the width of its head: the user can change the
+  * type there. Null if there is none, the lifeline shows no type, or a change set has removed it. */
+ public LifelineModel_V001 editableTypeAt(Point2D point) {
+   for (LifelineArea area : layout.lifelineAreas) {
+     if (area.typeText == null || area.lifeline.isRemoved()) {
+       continue;
+     }
+     Rectangle2D row = new Rectangle2D.Double(area.head.x, area.typeText.y, area.head.width, area.typeText.height);
+     if (row.contains(point)) {
+       return area.lifeline;
+     }
+   }
+   return null;
+ }
+
+ /** @return false if the text can't be a type: it is one line. The empty text is fine, it removes the type. */
+ public boolean acceptsTypeText(String newText) {
+   return !newText.contains("\n");
+ }
+
+ /** Gives the lifeline the type, as one operation. The empty text removes it. While changes are tracked the type gets
+  * the mark of the change set with the former type, unless the lifeline is added, and a removed type stays as the empty
+  * text with its mark. The type it has already is no operation, and a blank row which stays empty goes away.
+  * @throws IllegalArgumentException if the lifeline can't get a type, or {@link #acceptsTypeText} says no */
+ public void setTypeText(LifelineModel_V001 lifeline, String newText) {
+   if (!canChangeTypeOf(lifeline).can() || !acceptsTypeText(newText)) {
+     throw new IllegalArgumentException("The lifeline can't get the type: " + newText);
+   }
+   if (typeEditing.set(lifeline, newText, host.trackedChangeSet())) {
+     publish();
+   }
+   else {
+     layout = host.renderer().laidOut(model);
+   }
+ }
+
+ /** Takes away the blank row for a type, if it is still there. Nothing is reported to the host, so the history has no
+  * entry. */
+ public void discardPendingType() {
+   if (typeEditing.discardPending()) {
+     layout = host.renderer().laidOut(model);
+   }
+ }
+
  // ---- the tagged values of a lifeline ----
 
  /** @return whether the lifeline can get another tagged value, or have one changed or deleted: no change set has
@@ -2346,6 +2446,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
  private void publish() {
    taggedValueEditing.discardPending();
    pendingStereotype.discard();
+   typeEditing.discardPending();
    layout = host.renderer().laidOut(model);
    ActivationAssignments.complete(layout, this::ensureId);
    report(serializer.serialize(model));

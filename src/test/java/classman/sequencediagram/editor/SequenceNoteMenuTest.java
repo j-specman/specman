@@ -93,7 +93,7 @@ class SequenceNoteMenuTest {
     editing = new SequenceDiagramEditing(SOURCE, host);
     List<Point2D> shownAt = new ArrayList<>();
     SequencePointerControl control = new SequencePointerControl(editing, () -> { }, () -> { }, message -> { },
-      note -> { }, name -> { }, lifeline -> { }, tag -> { }, target -> { }, shownAt::add, pixels -> pixels);
+      note -> { }, name -> { }, type -> { }, lifeline -> { }, tag -> { }, target -> { }, shownAt::add, pixels -> pixels);
 
     control.contextMenuRequested(IN_PLAIN);
     control.contextMenuRequested(new Point2D.Double(900, 900));

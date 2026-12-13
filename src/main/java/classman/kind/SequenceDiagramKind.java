@@ -15,10 +15,13 @@ import classman.sequencediagram.model.v001.change.SequenceSourceMarks_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
+import classman.sequencediagram.render.LayoutProblems;
+import classman.sequencediagram.render.SequenceDiagramLayout;
 import classman.sequencediagram.render.SequenceDiagramRenderer;
 
 import java.awt.Component;
 import java.security.SecureRandom;
+import java.util.List;
 
 /** The sequence diagram, beginning with sequencediagram. */
 public final class SequenceDiagramKind implements DiagramKind {
@@ -50,8 +53,9 @@ public final class SequenceDiagramKind implements DiagramKind {
       if (model.elements.isEmpty()) {
         return services.text(ClassmanServices.EMPTY_DIAGRAM_KEY);
       }
-      renderer().layout(model);
-      return null;
+      SequenceDiagramLayout layout = renderer().laidOut(model);
+      List<String> problems = LayoutProblems.of(layout);
+      return problems.isEmpty() ? null : String.join("\n", problems);
     }
     catch (SequenceDiagramParseException | IllegalArgumentException problem) {
       return problem.getMessage();
