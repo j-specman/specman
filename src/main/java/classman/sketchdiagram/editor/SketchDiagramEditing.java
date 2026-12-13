@@ -58,6 +58,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private RubberBand<AbstractElementModel_V001> band;
     private List<AbstractElementModel_V001> selectionBeforeBand = new ArrayList<>();
     private AbstractElementModel_V001 pendingElement;
+    /** The shape which a tool is putting, as long as the mouse has not been dragged: it is not on the diagram yet. */
+    private AbstractElementModel_V001 unplacedElement;
     private SketchTool armedTool;
     private final LineWaypoints waypoints = new LineWaypoints();
     private Integer gridBeforePending;
@@ -88,6 +90,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         isFormatPainterArmed = false;
         drag = null;
         band = null;
+        unplacedElement = null;
         layOut();
     }
 
@@ -166,8 +169,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     public void press(Point2D at, double tolerance, double handleTolerance) {
         drag = null;
         band = null;
+        unplacedElement = null;
         if (armedTool != null) {
-            startLine(at, handleTolerance);
+            if (armedTool.isPlacement()) {
+                startPlacement(at);
+            }
+            else {
+                startLine(at, handleTolerance);
+            }
             return;
         }
         ShapeHandle handle = handleAt(at, handleTolerance);
@@ -330,6 +339,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             }
         }
         else if (drag != null) {
+            putUnplacedElement();
             drag.to(at, keepsProportions);
             layOut();
         }
@@ -340,11 +350,37 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         SketchDrag ended = drag;
         drag = null;
         band = null;
-        if (pendingElement instanceof LineModel_V001) {
+        if (isPlacing()) {
+            finishPlacement();
+        }
+        else if (pendingElement instanceof LineModel_V001) {
             finishPendingLine(ended);
         }
         else if (ended != null && ended.hasMoved()) {
             commit();
+        }
+    }
+
+    /** A shape which was put with a tool is an operation, with the size it has: the usual one after a click, the one which
+     * was pulled open after a drag. The tool is put away. */
+    private void finishPlacement() {
+        putUnplacedElement();
+        pendingElement = null;
+        armedTool = null;
+        layOut();
+        commit();
+    }
+
+    private boolean isPlacing() {
+        return armedTool != null && armedTool.isPlacement() && (pendingElement != null || unplacedElement != null);
+    }
+
+    /** Puts the shape which a tool is putting onto the diagram, at the first move of the mouse or when it is released. */
+    private void putUnplacedElement() {
+        if (unplacedElement != null) {
+            giveEmptyDiagramAGrid();
+            putPending(unplacedElement);
+            unplacedElement = null;
         }
     }
 
@@ -374,7 +410,11 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         }
         SketchDrag cancelled = drag;
         drag = null;
-        if (pendingElement instanceof LineModel_V001) {
+        if (unplacedElement != null) {
+            unplacedElement = null;
+            return true;
+        }
+        if (isPlacing() || pendingElement instanceof LineModel_V001) {
             dropPending();
             layOut();
             return true;
@@ -397,6 +437,13 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     public void createEllipse(int x, int y) {
         GridSnap snap = giveEmptyDiagramAGrid();
         add(factory.ellipse(snap.snap(x), snap.snap(y), newId()));
+    }
+
+    /** Puts a new closed line of the kind with the top left corner of the rectangle around it at the point, snapped to
+     * the grid, and selects it. */
+    public void createClosedLine(SketchShapeKind kind, int x, int y) {
+        GridSnap snap = giveEmptyDiagramAGrid();
+        add(factory.closedLine(kind, snap.snap(x), snap.snap(y), newId()));
     }
 
     private GridSnap giveEmptyDiagramAGrid() {
@@ -445,6 +492,28 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         layOut();
         List<Point2D.Double> path = hits.pathOf(line);
         drag = new LineHandleDrag(line, 1, path, at, snap, tolerance, endGluing(line, 1, path));
+    }
+
+    /** A press with a tool for a shape prepares the shape with its top left corner at the point, snapped to the grid, in
+     * the size which a new one has, and lets the mouse pull it open. Nothing is shown before the mouse moves, and the
+     * shape is no operation until the mouse is released. */
+    private void startPlacement(Point2D at) {
+        boolean isGridToBeGiven = model.grid == null && model.elements.isEmpty();
+        GridSnap snap = new GridSnap(isGridToBeGiven ? DEFAULT_GRID : model.grid);
+        int x = snap.snap(at.getX());
+        int y = snap.snap(at.getY());
+        SketchShapeKind kind = armedTool.shape;
+        if (kind.isClosedLine()) {
+            LineModel_V001 line = factory.closedLine(kind, x, y, newId());
+            unplacedElement = line;
+            drag = new ClosedLinePlacementDrag(line, kind, x, y, snap, factory);
+        }
+        else {
+            AbstractShapeModel_V001 shape = kind == SketchShapeKind.BOX ? factory.box(x, y, newId())
+                : factory.ellipse(x, y, newId());
+            unplacedElement = shape;
+            drag = new BoxPlacementDrag(shape, snap, host.renderer()::minimumHeightOf);
+        }
     }
 
     private EndGluing endGluing(LineModel_V001 line, int index, List<Point2D.Double> path) {

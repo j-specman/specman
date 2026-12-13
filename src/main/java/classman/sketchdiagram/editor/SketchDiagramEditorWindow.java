@@ -202,7 +202,19 @@ public class SketchDiagramEditorWindow extends JDialog {
 
     /** Puts a new shape where its button was dropped, if that is on the diagram. */
     private void shapeDropped(SketchShapeKind kind, Point screenPoint) {
-        shapeDropped(screenPoint, kind == SketchShapeKind.BOX ? editing::createBox : editing::createEllipse);
+        shapeDropped(screenPoint, (x, y) -> createShape(kind, x, y));
+    }
+
+    private void createShape(SketchShapeKind kind, int x, int y) {
+        if (kind.isClosedLine()) {
+            editing.createClosedLine(kind, x, y);
+        }
+        else if (kind == SketchShapeKind.BOX) {
+            editing.createBox(x, y);
+        }
+        else {
+            editing.createEllipse(x, y);
+        }
     }
 
     private void shapeDropped(Point screenPoint, BiConsumer<Integer, Integer> create) {

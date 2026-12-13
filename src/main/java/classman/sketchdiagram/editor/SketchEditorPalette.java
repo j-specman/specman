@@ -11,20 +11,22 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
-/** The tool bar of the sketch diagram editor. A box or an ellipse (the variants of one button) or a text field is dragged from its button onto the
- * diagram. The button for lines, which can draw a line or an arrow, switches a tool on, which draws on the diagram. Below
- * a separator come the
- * buttons which work on what is there already, see {@link AbstractEditorPalette}. */
+/** The tool bar of the sketch diagram editor. A shape (the variants of one button) is dragged from its button onto the
+ * diagram, or its tool is switched on by a click on the button or a choice in its menu and then used on the diagram, as
+ * the tool of the button for lines, which can draw a line or an arrow. A text field is dragged from its button. Below a
+ * separator come the buttons which work on what is there already, see {@link AbstractEditorPalette}. */
 class SketchEditorPalette extends AbstractEditorPalette {
+    private final VariantButton<SketchTool> shapeButton;
     private final VariantButton<SketchTool> lineButton;
 
     /** @param shapeDropped gets the shape of the current variant of the button for shapes and the point on the screen
      * where the button was released
      * @param textFieldDropped gets the point on the screen where the button of the text field was released
-     * @param toolToggled is run with the tool of the current variant when the button for lines is pressed
-     * @param toolChosen is run with the tool which the user chose in the menu of the button for lines
-     * @param dragSourcePressed is run when the mouse is pressed on the button of a box, an ellipse or a text field, which
-     * are dragged and not switched on, so that a tool which is armed is put away
+     * @param toolToggled is run with the tool of the current variant when the button for shapes or the button for lines
+     * is pressed, and its tool is not on
+     * @param toolChosen is run with the tool which the user chose in the menu of the button for shapes or lines
+     * @param dragSourcePressed is run when the mouse is pressed on the button of a shape or a text field, which can be
+     * dragged, so that a tool which is armed is put away
      * @param formatPainterToggled is run when the button for the format painter is pressed
      * @param zoomedIn is run when the button for zooming in is pressed
      * @param zoomedOut is run when the button for zooming out is pressed
@@ -36,9 +38,11 @@ class SketchEditorPalette extends AbstractEditorPalette {
                         Consumer<SketchTool> toolChosen, Runnable dragSourcePressed, Runnable formatPainterToggled, Runnable zoomedIn,
                         Runnable zoomedOut, Runnable copied, Runnable exported, ChangeTrackingControls changeTracking) {
         super(texts, dragSourcePressed, changeTracking);
-        addVariantDragButton("variantSketchShape", List.of(
-            new PaletteVariant<>("box", SketchShapeKind.BOX, SketchEditorIcons.BOX),
-            new PaletteVariant<>("ellipse", SketchShapeKind.ELLIPSE, SketchEditorIcons.ELLIPSE)), shapeDropped);
+        shapeButton = addVariantDragToolButton("variantSketchShape", List.of(
+            new PaletteVariant<>("box", SketchTool.BOX, SketchEditorIcons.BOX),
+            new PaletteVariant<>("ellipse", SketchTool.ELLIPSE, SketchEditorIcons.ELLIPSE),
+            new PaletteVariant<>("triangle", SketchTool.TRIANGLE, SketchEditorIcons.TRIANGLE)),
+            (tool, screenPoint) -> shapeDropped.accept(tool.shape, screenPoint), toolToggled, toolChosen);
         addDragButton("textfield", SketchEditorIcons.TEXT_FIELD, textFieldDropped);
         lineButton = addVariantToolButton("variantSketchLine", List.of(
             new PaletteVariant<>("line", SketchTool.LINE, SketchEditorIcons.LINE),
@@ -51,12 +55,15 @@ class SketchEditorPalette extends AbstractEditorPalette {
         super.showFormatPainter(isArmed, canPickUpFormat);
     }
 
-    /** Shows which tool is switched on: the button for lines shows the variant which is armed.
+    /** Shows which tool is switched on: the button which has it shows the variant which is armed.
      * @param armed null if none is */
     void showToolArmed(SketchTool armed) {
-        if (armed != null) {
-            lineButton.showValue(armed);
+        for (VariantButton<SketchTool> button : List.of(shapeButton, lineButton)) {
+            boolean isOnThisButton = armed != null && button.offers(armed);
+            if (isOnThisButton) {
+                button.showValue(armed);
+            }
+            button.setSelected(isOnThisButton);
         }
-        lineButton.setSelected(armed != null);
     }
 }

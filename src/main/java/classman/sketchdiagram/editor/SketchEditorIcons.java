@@ -4,6 +4,7 @@ package classman.sketchdiagram.editor;
 final class SketchEditorIcons {
     static final String BOX = "classman/sketchdiagram/editor/icons/box.svg";
     static final String ELLIPSE = "classman/sketchdiagram/editor/icons/ellipse.svg";
+    static final String TRIANGLE = "classman/sketchdiagram/editor/icons/triangle.svg";
     static final String TEXT_FIELD = "classman/sketchdiagram/editor/icons/textfield.svg";
     static final String LINE = "classman/sketchdiagram/editor/icons/line.svg";
     static final String ARROW = "classman/sketchdiagram/editor/icons/arrow.svg";

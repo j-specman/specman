@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -96,6 +97,38 @@ public abstract class AbstractEditorPalette extends JToolBar {
                                                       Consumer<T> toggled, Consumer<T> chosen) {
     VariantButton<T> button = new VariantButton<>(texts, variants, buttonName, chosen);
     button.addActionListener(e -> toggled.accept(button.currentValue()));
+    styleElementButton(button);
+    add(button);
+    return button;
+  }
+
+  /** Adds a button with variants which can be dragged onto the diagram, as well as switched on as a tool by a click, or
+   * by choosing a variant in the menu. Pressing it first runs what a press on a drag button runs, which puts away the
+   * tool which is on; a click on the button of the tool which was on then leaves it off.
+   * @param dropped is run with the value of the current variant and the screen point where the button was dropped
+   * @param toggled is run with the value of the current variant when the button is clicked and its tool was not on
+   * @param chosen is run with the value of the variant which the user chose in the menu */
+  protected <T> VariantButton<T> addVariantDragToolButton(String buttonName, List<PaletteVariant<T>> variants,
+                                                          BiConsumer<T, Point> dropped, Consumer<T> toggled,
+                                                          Consumer<T> chosen) {
+    VariantButton<T> button = new VariantButton<>(texts, variants, buttonName, chosen);
+    AtomicBoolean wasOnAtPress = new AtomicBoolean();
+    PaletteDragAdapter dragAdapter = new PaletteDragAdapter(button::currentLabel,
+      () -> button.currentIconPath() == null ? null : EditorIcons.read(button.currentIconPath(), EditorIcons.SIZE),
+      screenPoint -> dropped.accept(button.currentValue(), screenPoint), () -> {
+        wasOnAtPress.set(button.isSelected());
+        dragSourcePressed.run();
+      });
+    button.addMouseListener(dragAdapter);
+    button.addMouseMotionListener(dragAdapter);
+    button.addActionListener(e -> {
+      if (wasOnAtPress.get()) {
+        button.setSelected(false);
+      }
+      else {
+        toggled.accept(button.currentValue());
+      }
+    });
     styleElementButton(button);
     add(button);
     return button;
