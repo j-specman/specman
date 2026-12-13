@@ -83,6 +83,7 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -2441,6 +2442,19 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
 
  private Set<String> takenIds() {
    return model.usedIds();
+ }
+
+ /** @return the zoom of the editor in percent which the diagram has stored, null if it has none */
+ public Integer zoomPercent() {
+   return model.zoom;
+ }
+
+ /** Stores the zoom of the editor in the diagram, as an operation of its own, unless it is stored already. */
+ public void rememberZoom(int percent) {
+   if (!Objects.equals(model.zoom, percent)) {
+     model.zoom = percent;
+     publish();
+   }
  }
 
  private void publish() {

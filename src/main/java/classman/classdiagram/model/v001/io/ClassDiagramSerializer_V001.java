@@ -75,6 +75,9 @@ public class ClassDiagramSerializer_V001 {
         }
         appendId(out, model.id);
         out.append(" {\n");
+        if (model.zoom != null) {
+            out.append(INDENT).append("zoom=").append(model.zoom).append('\n');
+        }
         boolean first = true;
         for (AbstractDiagramElementModel_V001 element : model.elements) {
             if (!first) {

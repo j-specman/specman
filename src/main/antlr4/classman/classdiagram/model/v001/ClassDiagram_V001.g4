@@ -112,7 +112,13 @@ grammar ClassDiagram_V001;
 // ============================================================
 
 classDiagram
-    : CLASSDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE element* RBRACE EOF
+    : CLASSDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE zoomSpec? element* RBRACE EOF
+    ;
+
+// The zoom of the editor in percent when it was left last, optional: a diagram without it opens with the zoom the editor
+// had last. The renderer ignores it.
+zoomSpec
+    : ZOOM EQUALS NUMBER
     ;
 
 diagramName
@@ -415,7 +421,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | CLASSDIAGRAM | CLASS | INTERFACE | ENUM | ASSOCCLASS | ASSOCIATION | AGGREGATION | COMPOSITION | EXTENDS | IMPLEMENTS | DEPENDENCY
+    | CLASSDIAGRAM | ZOOM | CLASS | INTERFACE | ENUM | ASSOCCLASS | ASSOCIATION | AGGREGATION | COMPOSITION | EXTENDS | IMPLEMENTS | DEPENDENCY
     | NOTE | ROUTE | ANCHOR | AT | WIDTH | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE | HIDEATTRIBUTES | HIDEMETHODS | SHOWMETHODS | TOP | RIGHT | BOTTOM | LEFT | CENTER
     ;
 
@@ -424,6 +430,7 @@ plainWord
 // ============================================================
 
 CLASSDIAGRAM : 'classdiagram' ;
+ZOOM         : 'zoom' ;
 CLASS        : 'class' ;
 INTERFACE    : 'interface' ;
 ENUM         : 'enum' ;

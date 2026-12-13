@@ -114,10 +114,20 @@ public class SketchDiagramLayouter {
         for (Point2D.Double point : layout.path) {
             bounds.add(point);
         }
-        if (layout.line.startArrowhead != Arrowhead_V001.NONE || layout.line.endArrowhead != Arrowhead_V001.NONE) {
-            bounds.setRect(bounds.x - ARROW_HALF_WIDTH, bounds.y - ARROW_HALF_WIDTH,
-                bounds.width + 2 * ARROW_HALF_WIDTH, bounds.height + 2 * ARROW_HALF_WIDTH);
-        }
+        double reach = arrowheadReach(layout.line);
+        bounds.setRect(bounds.x - reach, bounds.y - reach, bounds.width + 2 * reach, bounds.height + 2 * reach);
         return bounds;
+    }
+
+    /** @return how far the arrowheads of the line reach to the side of its path, 0 for a line without arrowheads */
+    private double arrowheadReach(LineModel_V001 line) {
+        double scale = 0;
+        if (line.startArrowhead != Arrowhead_V001.NONE) {
+            scale = line.startArrowSize.scale;
+        }
+        if (line.endArrowhead != Arrowhead_V001.NONE) {
+            scale = Math.max(scale, line.endArrowSize.scale);
+        }
+        return ARROW_HALF_WIDTH * scale;
     }
 }

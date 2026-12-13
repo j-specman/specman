@@ -3,6 +3,7 @@ package classman.sketchdiagram.model.v001.io;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
@@ -57,6 +58,9 @@ public class SketchDiagramSerializer_V001 {
         out.append(" {\n");
         if (model.grid != null) {
             out.append(INDENT).append("grid=").append(model.grid).append('\n');
+        }
+        if (model.zoom != null) {
+            out.append(INDENT).append("zoom=").append(model.zoom).append('\n');
         }
         for (AbstractElementModel_V001 element : model.elements) {
             appendElement(out, element, INDENT);
@@ -149,19 +153,21 @@ public class SketchDiagramSerializer_V001 {
     private void appendArrows(StringBuilder out, LineModel_V001 line) {
         List<String> ends = new ArrayList<>();
         if (line.startArrowhead != Arrowhead_V001.NONE) {
-            ends.add(arrowEntry("start", line.startArrowhead));
+            ends.add(arrowEntry("start", line.startArrowhead, line.startArrowSize));
         }
         if (line.endArrowhead != Arrowhead_V001.NONE) {
-            ends.add(arrowEntry("end", line.endArrowhead));
+            ends.add(arrowEntry("end", line.endArrowhead, line.endArrowSize));
         }
         if (!ends.isEmpty()) {
             out.append(" arrows(").append(String.join(", ", ends)).append(')');
         }
     }
 
-    /** @return the end alone for an open arrowhead, else with the kind, like end=filled */
-    private String arrowEntry(String end, Arrowhead_V001 arrowhead) {
-        return arrowhead == Arrowhead_V001.OPEN ? end : end + "=" + arrowhead.keyword();
+    /** @return the end alone for a standard open arrowhead, else with the kind, like end=filled, and the size if it is not
+     * the standard one, like end=filled small */
+    private String arrowEntry(String end, Arrowhead_V001 arrowhead, ArrowSize_V001 size) {
+        String entry = arrowhead == Arrowhead_V001.OPEN ? end : end + "=" + arrowhead.keyword();
+        return size == ArrowSize_V001.MEDIUM ? entry : entry + " " + size.keyword();
     }
 
     private void appendOutline(StringBuilder out, OutlineModel_V001 outline) {

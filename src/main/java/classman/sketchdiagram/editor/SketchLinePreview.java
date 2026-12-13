@@ -29,6 +29,8 @@ final class SketchLinePreview {
         line.style = style.copy();
         line.startArrowhead = look.startArrowhead != null ? look.startArrowhead : template.startArrowhead;
         line.endArrowhead = look.endArrowhead != null ? look.endArrowhead : template.endArrowhead;
+        line.startArrowSize = look.startArrowSize != null ? look.startArrowSize : template.startArrowSize;
+        line.endArrowSize = look.endArrowSize != null ? look.endArrowSize : template.endArrowSize;
         line.outline = look.outline.appliedTo(template.outline);
         if (changeSet != null) {
             line.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);

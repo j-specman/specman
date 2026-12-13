@@ -105,6 +105,31 @@ class SketchLineLayoutTest {
     assertEquals(1, all(layout.scene, ScenePolyline.class).size());
   }
 
+  /** The size of an arrowhead is half the standard for small and one and a half times for large, at each end. */
+  @Test
+  void arrowheadSizes() throws Exception {
+    ScenePolyline small = all(layout("line from (0, 0) to (100, 0) arrows(end small)").scene, ScenePolyline.class).get(1);
+    ScenePolyline large = all(layout("line from (0, 0) to (100, 0) arrows(end large)").scene, ScenePolyline.class).get(1);
+    java.util.List<ScenePolygon> mixed = all(layout("line from (0, 0) to (100, 0) arrows(start=filled small, end=filled large)")
+      .scene, ScenePolygon.class);
+
+    assertEquals(94, small.xs[0], DELTA);
+    assertEquals(2.5, small.ys[0], DELTA);
+    assertEquals(82, large.xs[0], DELTA);
+    assertEquals(7.5, large.ys[0], DELTA);
+    assertEquals(6, mixed.get(0).xs[1], DELTA);
+    assertEquals(82, mixed.get(1).xs[1], DELTA);
+  }
+
+  /** The bounds of a line leave room for its largest arrowhead. */
+  @Test
+  void boundsHoldLargeArrowhead() throws Exception {
+    SketchDiagramLayout small = layout("line from (0, 0) to (100, 0) arrows(end small)");
+    SketchDiagramLayout large = layout("line from (0, 0) to (100, 0) arrows(end large)");
+
+    assertTrue(large.scene.height > small.scene.height);
+  }
+
   /** A line without length has no arrowheads, there is no direction. */
   @Test
   void noArrowheadWithoutLength() throws Exception {

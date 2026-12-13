@@ -33,6 +33,26 @@ class DiagramCanvasTest {
     return size[0];
   }
 
+  /** The zoom is set and read in whole percent, and stays between the least and the largest one. */
+  @Test
+  void zoomIsSetInPercentWithinLimits() throws Exception {
+    int[] percents = new int[3];
+    SwingUtilities.invokeAndWait(() -> {
+      DiagramCanvas canvas = new DiagramCanvas(sceneOf(800, 600));
+      canvas.setZoomPercent(150);
+      percents[0] = canvas.zoomPercent();
+      canvas.setZoomPercent(1000);
+      percents[1] = canvas.zoomPercent();
+      canvas.setZoomPercent(1);
+      percents[2] = canvas.zoomPercent();
+      canvas.setZoomPercent(100);
+    });
+
+    assertEquals(150, percents[0]);
+    assertEquals(400, percents[1]);
+    assertEquals(25, percents[2]);
+  }
+
   /** A scene which gets smaller leaves the canvas as large as it was. */
   @Test
   void staysAsLargeWhenTheDiagramShrinks() throws Exception {

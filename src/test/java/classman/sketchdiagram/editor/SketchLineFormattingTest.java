@@ -1,6 +1,7 @@
 package classman.sketchdiagram.editor;
 
 import classman.common.model.v001.ElementStyleModel_V001;
+import classman.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.LinePattern_V001;
 import org.junit.jupiter.api.Test;
@@ -99,6 +100,56 @@ class SketchLineFormattingTest {
 
     assertFalse(lastSource().contains("width=3"), lastSource());
     assertTrue(lastSource().contains("dashed"), lastSource());
+  }
+
+  /** The size of each arrowhead is chosen with its kind, and goes to the line in the same operation. */
+  @Test
+  void dialogChoiceGivesArrowheadSizes() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    select(editing, 100, 50);
+    LineLookChoice look = new LineLookChoice();
+    look.startArrowhead = Arrowhead_V001.FILLED;
+    look.startArrowSize = ArrowSize_V001.SMALL;
+    look.endArrowhead = Arrowhead_V001.HOLLOW;
+    look.endArrowSize = ArrowSize_V001.LARGE;
+    ElementStyleModel_V001 style = editing.lineFormattingOfSelection().first().style.copy();
+
+    editing.changeLineFormat(lines -> lines.apply(new SketchLineChoice(style, look)));
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(lastSource().contains("(a0a0a0a2) from (0, 50) to (200, 50) arrows(start=filled small, end=hollow large)"),
+        lastSource());
+  }
+
+  /** A size which the user did not touch stays on each line, the kind of the arrowhead too. */
+  @Test
+  void untouchedArrowheadSizeStays() throws Exception {
+    SketchDiagramEditing editing = open(LINES);
+    select(editing, 100, 0);
+    LineLookChoice look = new LineLookChoice();
+    look.endArrowSize = ArrowSize_V001.LARGE;
+    ElementStyleModel_V001 style = editing.lineFormattingOfSelection().first().style.copy();
+
+    editing.changeLineFormat(lines -> lines.apply(new SketchLineChoice(style, look)));
+
+    assertTrue(lastSource().contains("(a0a0a0a1) from (0, 0) to (200, 0) arrows(end large) style"), lastSource());
+  }
+
+  /** The format painter takes the sizes of the arrowheads along. */
+  @Test
+  void formatPainterPaintsArrowheadSizes() throws Exception {
+    SketchDiagramEditing editing = open("""
+        sketchdiagram {
+            line (a0a0a0a1) from (0, 0) to (200, 0) arrows(start=filled large, end small)
+            line (a0a0a0a2) from (0, 50) to (200, 50)
+        }""");
+    select(editing, 100, 0);
+
+    editing.toggleFormatPainter();
+    editing.paintFormatAt(at(100, 50), HIT);
+
+    assertTrue(lastSource().contains("(a0a0a0a2) from (0, 50) to (200, 50) arrows(start=filled large, end small)"),
+        lastSource());
   }
 
   /** An open line has no fill, a closed one has: the fill goes only to the closed line. */

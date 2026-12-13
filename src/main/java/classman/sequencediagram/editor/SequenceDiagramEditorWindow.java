@@ -5,6 +5,7 @@ import classman.common.editor.DiagramCanvas;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.EditorZoom;
 import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
 import classman.common.model.v001.ElementStyleModel_V001;
@@ -34,6 +35,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
   private final EditorTexts texts;
   private final SequenceDiagramEditing editing;
   private final DiagramCanvas canvas;
+  private final EditorZoom zoom;
   private final SequenceTextEditor textEditor;
   private final SequencePalette palette;
   private final JScrollPane scrollPane;
@@ -51,6 +53,7 @@ public class SequenceDiagramEditorWindow extends JDialog {
       ? texts.get("window.title.sequence")
       : texts.get("window.title.sequence") + " - " + editing.diagramName());
     canvas = new DiagramCanvas(editing.scene());
+    zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
     canvas.growBeyondOrigin();
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new SequencePointerControl(editing, this::showDiagram, this::typeTextOfNewMessage,
@@ -76,7 +79,14 @@ public class SequenceDiagramEditorWindow extends JDialog {
     keys.bindDelete(editing::deleteSelected);
     keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllElements);
     keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
+    zoom.rememberWhenClosing(this);
     WindowPlacement.placeNear(this, owner, scrollPane);
+  }
+
+  @Override
+  public void dispose() {
+    zoom.remember();
+    super.dispose();
   }
 
   /** Esc puts a lifeline which is being dragged back first, or stops a message which is being drawn, then puts the tool

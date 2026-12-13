@@ -18,6 +18,8 @@ public class SequenceDiagramModel_V001 {
     public TextChangeModel_V001 nameChange;
     /** 8 hex characters without parentheses, null for a diagram without an ID. */
     public String id;
+    /** The zoom of the editor in percent when it was left last, null if the diagram has none. */
+    public Integer zoom;
     /** The top level of the source in its order. A fragment holds the events inside of it itself; {@link #allElements}
      * walks through them. */
     public final List<AbstractElementModel_V001> elements = new ArrayList<>();

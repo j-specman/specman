@@ -21,6 +21,9 @@ public class LineModel_V001 extends AbstractDiagramElementModel_V001 {
     public LineEndModel_V001 end;
     public Arrowhead_V001 startArrowhead = Arrowhead_V001.NONE;
     public Arrowhead_V001 endArrowhead = Arrowhead_V001.NONE;
+    /** The size of the arrowhead at the start; without an arrowhead it is MEDIUM. */
+    public ArrowSize_V001 startArrowSize = ArrowSize_V001.MEDIUM;
+    public ArrowSize_V001 endArrowSize = ArrowSize_V001.MEDIUM;
     /** Never null, the standard line is one without any part set. */
     public OutlineModel_V001 outline = new OutlineModel_V001();
 
@@ -33,6 +36,16 @@ public class LineModel_V001 extends AbstractDiagramElementModel_V001 {
      * line a closed shape */
     public boolean isClosed() {
         return waypoints.size() >= 2 && start.isSameFreePoint(end);
+    }
+
+    /** Takes the size of an end which has no arrowhead back to MEDIUM, so that the source has one way to say it. */
+    public void normalizeArrowSizes() {
+        if (startArrowhead == Arrowhead_V001.NONE) {
+            startArrowSize = ArrowSize_V001.MEDIUM;
+        }
+        if (endArrowhead == Arrowhead_V001.NONE) {
+            endArrowSize = ArrowSize_V001.MEDIUM;
+        }
     }
 
     @Override

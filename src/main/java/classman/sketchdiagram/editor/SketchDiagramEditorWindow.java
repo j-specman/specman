@@ -8,6 +8,7 @@ import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.EditorZoom;
 import classman.common.editor.WindowPlacement;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
@@ -31,6 +32,7 @@ public class SketchDiagramEditorWindow extends JDialog {
     private final SketchDiagramEditing editing;
     private final DiagramCanvas canvas;
     private final JScrollPane scrollPane;
+    private final EditorZoom zoom;
     private final CopyAndExport copyAndExport;
     private final SketchClipboardActions clipboard;
     private final SketchTextEditor textEditor;
@@ -51,6 +53,7 @@ public class SketchDiagramEditorWindow extends JDialog {
             ? texts.get("window.title.sketch")
             : texts.get("window.title.sketch") + " - " + editing.diagramName());
         canvas = new DiagramCanvas(editing.scene());
+        zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
         textEditor = new SketchTextEditor(canvas, editing, this::showDiagram);
         canvas.setPointerListener(new SketchPointerControl(editing, this::showDiagram, textEditor::start,
             textEditor::startTypingIntoPendingTextField, this::showContextMenu, canvas::toDiagramLength));
@@ -89,9 +92,17 @@ public class SketchDiagramEditorWindow extends JDialog {
         keys.bind(SketchShortcuts.FORWARD, editing::selectedForward);
         keys.bind(SketchShortcuts.BACKWARD, editing::selectedBackward);
         keys.bind(SketchShortcuts.TO_BACK, editing::selectedToBack);
-        keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
+        keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected, editing::plainNudgeStep,
+            editing::shiftNudgeStep);
+        zoom.rememberWhenClosing(this);
         showDiagram();
         WindowPlacement.placeNear(this, owner, scrollPane);
+    }
+
+    @Override
+    public void dispose() {
+        zoom.remember();
+        super.dispose();
     }
 
     /** Return edits the text of the selected shape, if one shape is selected. */

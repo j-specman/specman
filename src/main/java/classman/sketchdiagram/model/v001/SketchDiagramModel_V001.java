@@ -17,6 +17,8 @@ public class SketchDiagramModel_V001 {
     public String id;
     /** The grid of the editor in pixels, null for a diagram without a grid. */
     public Integer grid;
+    /** The zoom of the editor in percent when it was left last, null if the diagram has none. */
+    public Integer zoom;
     /** The top level of the source in its order. A group holds its members itself; {@link #allElements} walks
      * through them. */
     public final List<AbstractElementModel_V001> elements = new ArrayList<>();

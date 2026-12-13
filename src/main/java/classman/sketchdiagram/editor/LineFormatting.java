@@ -2,6 +2,8 @@ package classman.sketchdiagram.editor;
 
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.StyleProperty_V001;
+import classman.sketchdiagram.model.v001.ArrowSize_V001;
+import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 
 import java.util.EnumSet;
@@ -39,16 +41,33 @@ final class LineFormatting {
             changed |= !next.equals(line.style);
             line.style = next;
             changed |= choice.look.outline.applyTo(line.outline);
-            if (choice.look.startArrowhead != null) {
-                changed |= line.startArrowhead != choice.look.startArrowhead;
-                line.startArrowhead = choice.look.startArrowhead;
-            }
-            if (choice.look.endArrowhead != null) {
-                changed |= line.endArrowhead != choice.look.endArrowhead;
-                line.endArrowhead = choice.look.endArrowhead;
-            }
+            changed |= applyArrowheads(line, choice.look);
         }
         return changed;
+    }
+
+    /** Gives the line the kinds and sizes of arrowheads which the user touched; a size only stays with an arrowhead.
+     * @return true if the line has other arrowheads now */
+    private static boolean applyArrowheads(LineModel_V001 line, LineLookChoice look) {
+        Arrowhead_V001 startKind = line.startArrowhead;
+        Arrowhead_V001 endKind = line.endArrowhead;
+        ArrowSize_V001 startSize = line.startArrowSize;
+        ArrowSize_V001 endSize = line.endArrowSize;
+        if (look.startArrowhead != null) {
+            line.startArrowhead = look.startArrowhead;
+        }
+        if (look.endArrowhead != null) {
+            line.endArrowhead = look.endArrowhead;
+        }
+        if (look.startArrowSize != null) {
+            line.startArrowSize = look.startArrowSize;
+        }
+        if (look.endArrowSize != null) {
+            line.endArrowSize = look.endArrowSize;
+        }
+        line.normalizeArrowSizes();
+        return line.startArrowhead != startKind || line.endArrowhead != endKind
+            || line.startArrowSize != startSize || line.endArrowSize != endSize;
     }
 
     /** @return the parts of the style which show on the line: an open line has no fill */

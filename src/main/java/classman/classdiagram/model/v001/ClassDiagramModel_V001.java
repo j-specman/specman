@@ -16,6 +16,8 @@ public class ClassDiagramModel_V001 {
     public TextChangeModel_V001 nameChange;
     /** 8 hex characters without parentheses, null for a diagram without an ID. */
     public String id;
+    /** The zoom of the editor in percent when it was left last, null if the diagram has none. */
+    public Integer zoom;
     public final List<AbstractDiagramElementModel_V001> elements = new ArrayList<>();
 
     public ClassDiagramModel_V001(String name) {

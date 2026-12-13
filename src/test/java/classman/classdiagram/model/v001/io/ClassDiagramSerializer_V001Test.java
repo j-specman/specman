@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClassDiagramSerializer_V001Test {
@@ -54,6 +55,17 @@ class ClassDiagramSerializer_V001Test {
   void canonicalTextIsStable(String exampleName) throws Exception {
     String written = roundTrip(example(exampleName));
     assertEquals(written, roundTrip(written));
+  }
+
+  /** The zoom of the editor is written behind the brace, and a diagram without one gets none. */
+  @Test
+  void zoomIsWrittenOnlyIfThereIsOne() throws ClassDiagramParseException {
+    String with = roundTrip("classdiagram { zoom=150 class A (04de91aa) at(0, 0) }");
+    String without = roundTrip("classdiagram { class A (04de91aa) at(0, 0) }");
+
+    assertTrue(with.contains("{\n    zoom=150\n    class A"), with);
+    assertEquals(150, parser.parse(with).zoom);
+    assertFalse(without.contains("zoom"), without);
   }
 
   /** The first line is the JSON envelope comment with the version and the model type. */

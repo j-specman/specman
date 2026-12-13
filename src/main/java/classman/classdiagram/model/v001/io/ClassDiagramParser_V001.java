@@ -119,6 +119,9 @@ public class ClassDiagramParser_V001 {
         ClassDiagramModel_V001 model = new ClassDiagramModel_V001(name == null ? null : text(name));
         model.nameChange = textChange(tree.nameChange);
         model.id = id(tree.diagramId);
+        if (tree.zoomSpec() != null) {
+            model.zoom = zoomPercent(tree.zoomSpec().NUMBER().getSymbol());
+        }
         for (ElementContext element : tree.element()) {
             model.elements.add(buildElement(element));
         }
@@ -331,6 +334,20 @@ public class ClassDiagramParser_V001 {
         }
         return entry.getStart().getInputStream().getText(
             Interval.of(entry.getStart().getStartIndex(), entry.getStop().getStopIndex()));
+    }
+
+    private int zoomPercent(Token number) throws ClassDiagramParseException {
+        int percent;
+        try {
+            percent = Integer.parseInt(number.getText());
+        }
+        catch (NumberFormatException tooLarge) {
+            throw problem(number, "The zoom " + number.getText() + " is too large.");
+        }
+        if (percent < 1) {
+            throw problem(number, "The zoom must be at least 1.");
+        }
+        return percent;
     }
 
     private ClassDiagramParseException problem(Token at, String message) {

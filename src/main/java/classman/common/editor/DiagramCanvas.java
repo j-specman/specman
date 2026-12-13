@@ -206,6 +206,16 @@ public class DiagramCanvas extends JPanel implements Scrollable {
       (int) Math.round(diagramArea.getWidth() * zoom), (int) Math.round(diagramArea.getHeight() * zoom));
   }
 
+  /** @return the zoom in whole percent */
+  public int zoomPercent() {
+    return (int) Math.round(zoom * 100);
+  }
+
+  /** Zooms to the percent, which is held between the least and the largest zoom of the canvas. */
+  public void setZoomPercent(int percent) {
+    zoomTo(percent / 100.0);
+  }
+
   /** Zooms in to the next multiple of 10 percent. */
   public void zoomIn() {
     zoomTo((Math.floor(zoom * 10 + ZOOM_ROUNDING_TOLERANCE) + 1) / 10);

@@ -289,6 +289,31 @@ class SketchDiagramEditingTest {
     assertEquals(1, host.reportedCount());
   }
 
+  /** With a grid an arrow key moves by one grid width and Shift by one unit; without one by one unit and ten with Shift. */
+  @Test
+  void nudgeStepsFollowGrid() throws Exception {
+    SketchDiagramEditing withGrid = open(TWO_SHAPES);
+    SketchDiagramEditing withoutGrid = open("sketchdiagram { box at(0, 0) size(20, 20) }");
+
+    assertEquals(10, withGrid.plainNudgeStep());
+    assertEquals(1, withGrid.shiftNudgeStep());
+    assertEquals(1, withoutGrid.plainNudgeStep());
+    assertEquals(10, withoutGrid.shiftNudgeStep());
+  }
+
+  /** The zoom which the editor had is written to the diagram as one operation, and not again while it is the same. */
+  @Test
+  void zoomIsRememberedInTheDiagram() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+
+    editing.rememberZoom(150);
+    editing.rememberZoom(150);
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(lastSource().contains("grid=10\n    zoom=150\n"), lastSource());
+    assertEquals(Integer.valueOf(150), editing.zoomPercent());
+  }
+
   /** Ctrl+press on an element adds it to the selection, on a selected one takes it out. */
   @Test
   void ctrlPressTogglesAnElement() throws Exception {

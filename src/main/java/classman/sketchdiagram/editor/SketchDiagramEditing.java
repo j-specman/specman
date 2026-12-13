@@ -1,6 +1,7 @@
 package classman.sketchdiagram.editor;
 
 import classman.common.editor.AbstractDiagramEditing;
+import classman.common.editor.EditorKeys;
 import classman.common.editor.ElementIds;
 import classman.common.editor.Handles;
 import classman.common.editor.InlineTextSpec;
@@ -580,6 +581,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         }
     }
 
+    /** @return the zoom of the editor in percent which the diagram has stored, null if it has none */
+    public Integer zoomPercent() {
+        return model.zoom;
+    }
+
+    /** Stores the zoom of the editor in the diagram, as an operation of its own, unless it is stored already. */
+    void rememberZoom(int percent) {
+        if (!Objects.equals(model.zoom, percent)) {
+            model.zoom = percent;
+            commit();
+        }
+    }
+
     /** Switches the grid off for what is placed and dragged from now on, while the user holds the key for that, and on
      * again when the key is let go, also in the middle of a drag. */
     void suspendGrid(boolean isSuspended) {
@@ -1139,6 +1153,16 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** @return true if there is a selection which an arrow key can move */
     public boolean canNudge(int dx, int dy) {
         return !selection.isEmpty();
+    }
+
+    /** @return the distance of an arrow key: one grid width if the diagram has a grid, else one unit */
+    public int plainNudgeStep() {
+        return model.grid != null ? model.grid : EditorKeys.NUDGE_STEP;
+    }
+
+    /** @return the distance of an arrow key with Shift: one unit to fine tune if the diagram has a grid, else ten */
+    public int shiftNudgeStep() {
+        return model.grid != null ? EditorKeys.NUDGE_STEP : EditorKeys.BIG_NUDGE_STEP;
     }
 
     /** Moves the selection by the distance, whatever the grid is, which is an operation of its own. */

@@ -36,6 +36,8 @@ grammar SketchDiagram_V001;
 //   * size(w, h) is a minimum: the width stays, and if the text needs more height the element grows downwards. width=N
 //     alone has no minimum height. In an ellipse the text lies in the inscribed rectangle.
 //   * grid=N is the grid of the editor in pixels. Without it there is no grid. The renderer ignores it.
+//   * zoom=N, behind the grid, is the zoom of the editor in percent when it was closed last. Without it the editor uses
+//     the zoom it had last. The renderer ignores it.
 //   * A text is wrapped at blanks at the width of the element, \n in the string is a fixed line break. One style for the
 //     whole text of an element. Without align(...) a box and an ellipse center their text, a text field starts it at the
 //     top left corner. bold and italic apply to the whole text.
@@ -52,7 +54,8 @@ grammar SketchDiagram_V001;
 //     fill then.
 //   * arrows(start, end) says at which ends of a line an arrowhead is drawn: an open one (two strokes) if the end is named
 //     alone, arrows(start=filled, end=hollow) names the kind: open, filled (a solid triangle) or hollow (a triangle with a
-//     white inside). No arrows(...) or an end which is not named: no arrowhead.
+//     white inside). No arrows(...) or an end which is not named: no arrowhead. The size follows the kind, small or large
+//     (medium is the standard and is read, but not written): arrows(start=hollow large, end small).
 //   * IDs are optional, except that a shape which a line is glued to needs one. A change mark change(added, yellow) or
 //     change(removed, blue) follows the ID of every element.
 //   * A text change mark was(yellow, "old text") follows the text it belongs to: the diagram name and the text of a box,
@@ -68,7 +71,7 @@ grammar SketchDiagram_V001;
 // ============================================================
 
 sketchDiagram
-    : SKETCHDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE gridSpec? element* RBRACE EOF
+    : SKETCHDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE gridSpec? zoomSpec? element* RBRACE EOF
     ;
 
 diagramName
@@ -79,6 +82,10 @@ diagramName
 
 gridSpec
     : GRID EQUALS NUMBER
+    ;
+
+zoomSpec
+    : ZOOM EQUALS NUMBER
     ;
 
 element
@@ -190,7 +197,11 @@ arrowsSpec
     ;
 
 arrowEnd
-    : (START | END) (EQUALS arrowKind)?
+    : (START | END) (EQUALS arrowKind)? arrowSize?
+    ;
+
+arrowSize
+    : SMALL | MEDIUM | LARGE
     ;
 
 arrowKind
@@ -249,8 +260,8 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SKETCHDIAGRAM | GRID | BOX | ELLIPSE | TEXT | LINE_WORD | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
-    | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | DASHED | DOTTED
+    | SKETCHDIAGRAM | GRID | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
+    | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | SMALL | MEDIUM | LARGE | DASHED | DOTTED
     | TOP | RIGHT | BOTTOM | LEFT | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -261,6 +272,7 @@ plainWord
 
 SKETCHDIAGRAM : 'sketchdiagram' ;
 GRID         : 'grid' ;
+ZOOM         : 'zoom' ;
 BOX          : 'box' ;
 ELLIPSE      : 'ellipse' ;
 TEXT         : 'text' ;
@@ -282,6 +294,9 @@ END          : 'end' ;
 OPEN         : 'open' ;
 FILLED       : 'filled' ;
 HOLLOW       : 'hollow' ;
+SMALL        : 'small' ;
+MEDIUM       : 'medium' ;
+LARGE        : 'large' ;
 DASHED       : 'dashed' ;
 DOTTED       : 'dotted' ;
 TOP          : 'top' ;

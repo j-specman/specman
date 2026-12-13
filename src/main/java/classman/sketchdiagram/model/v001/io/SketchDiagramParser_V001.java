@@ -8,6 +8,7 @@ import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
@@ -89,6 +90,9 @@ public class SketchDiagramParser_V001 {
         model.id = idText(tree.diagramId);
         if (tree.gridSpec() != null) {
             model.grid = atLeast(tree.gridSpec().NUMBER().getSymbol(), 1, "The grid");
+        }
+        if (tree.zoomSpec() != null) {
+            model.zoom = atLeast(tree.zoomSpec().NUMBER().getSymbol(), 1, "The zoom");
         }
         for (ElementContext element : tree.element()) {
             model.elements.add(buildElement(element));
@@ -231,11 +235,15 @@ public class SketchDiagramParser_V001 {
             }
             Arrowhead_V001 kind = arrowEnd.arrowKind() == null
                 ? Arrowhead_V001.OPEN : Arrowhead_V001.fromKeyword(arrowEnd.arrowKind().getText());
+            ArrowSize_V001 size = arrowEnd.arrowSize() == null
+                ? ArrowSize_V001.MEDIUM : ArrowSize_V001.fromKeyword(arrowEnd.arrowSize().getText());
             if (atStart) {
                 model.startArrowhead = kind;
+                model.startArrowSize = size;
             }
             else {
                 model.endArrowhead = kind;
+                model.endArrowSize = size;
             }
         }
     }

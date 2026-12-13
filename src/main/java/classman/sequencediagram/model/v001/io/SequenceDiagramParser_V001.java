@@ -94,6 +94,9 @@ public class SequenceDiagramParser_V001 {
         SequenceDiagramModel_V001 model = new SequenceDiagramModel_V001(name == null ? null : text(name));
         model.nameChange = textChange(tree.nameChange);
         model.id = idText(tree.diagramId);
+        if (tree.zoomSpec() != null) {
+            model.zoom = zoomPercent(tree.zoomSpec().NUMBER().getSymbol());
+        }
         for (ElementContext element : tree.element()) {
             model.elements.add(buildElement(element));
         }
@@ -179,6 +182,20 @@ public class SequenceDiagramParser_V001 {
             model.events.add(buildEvent(event));
         }
         return model;
+    }
+
+    private int zoomPercent(Token number) throws SequenceDiagramParseException {
+        int percent;
+        try {
+            percent = Integer.parseInt(number.getText());
+        }
+        catch (NumberFormatException tooLarge) {
+            throw mistake(number, "The zoom " + number.getText() + " is too large.");
+        }
+        if (percent < 1) {
+            throw mistake(number, "The zoom must be at least 1.");
+        }
+        return percent;
     }
 
     private Integer reach(Token number, String side) throws SequenceDiagramParseException {

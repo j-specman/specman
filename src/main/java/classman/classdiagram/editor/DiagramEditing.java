@@ -75,6 +75,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
@@ -1746,6 +1747,19 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     String changeSet = host.trackedChangeSet();
     if (changeSet != null) {
       element.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+    }
+  }
+
+  /** @return the zoom of the editor in percent which the diagram has stored, null if it has none */
+  public Integer zoomPercent() {
+    return model.zoom;
+  }
+
+  /** Stores the zoom of the editor in the diagram, as an operation of its own, unless it is stored already. */
+  public void rememberZoom(int percent) {
+    if (!Objects.equals(model.zoom, percent)) {
+      model.zoom = percent;
+      publish();
     }
   }
 

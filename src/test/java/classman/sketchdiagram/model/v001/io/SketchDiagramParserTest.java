@@ -3,6 +3,7 @@ package classman.sketchdiagram.model.v001.io;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.FontFamily_V001;
+import classman.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
@@ -45,6 +46,18 @@ class SketchDiagramParserTest {
     assertEquals("Old", diagram.nameChange.backup);
     assertEquals("04de91aa", diagram.id);
     assertEquals(10, diagram.grid);
+  }
+
+  /** The zoom of the editor is stored in percent behind the grid. */
+  @Test
+  void zoomOfTheDiagram() throws Exception {
+    SketchDiagramModel_V001 diagram = parser.parse("sketchdiagram { grid=5 zoom=150 }");
+    SketchDiagramModel_V001 zoomOnly = parser.parse("sketchdiagram { zoom=80 }");
+
+    assertEquals(150, diagram.zoom);
+    assertEquals(80, zoomOnly.zoom);
+    assertNull(parse("").zoom);
+    assertThrows(SketchDiagramParseException.class, () -> parser.parse("sketchdiagram { zoom=0 }"));
   }
 
   /** A diagram without name, ID and grid has none of them. */
@@ -159,6 +172,24 @@ class SketchDiagramParserTest {
     assertEquals(Arrowhead_V001.NONE, open.startArrowhead);
     assertEquals(Arrowhead_V001.OPEN, open.endArrowhead);
     assertThrows(SketchDiagramParseException.class, () -> parse("line from (0, 0) to (9, 9) arrows(end, end=filled)"));
+  }
+
+  /** The size of an arrowhead follows its kind, medium is the standard. */
+  @Test
+  void arrowheadSizes() throws Exception {
+    LineModel_V001 both = (LineModel_V001) parse(
+      "line from (0, 0) to (9, 9) arrows(start=hollow large, end=filled small)").elements.get(0);
+    LineModel_V001 openSmall = (LineModel_V001) parse("line from (0, 0) to (9, 9) arrows(end small)").elements.get(0);
+    LineModel_V001 plain = (LineModel_V001) parse("line from (0, 0) to (9, 9) arrows(start, end=filled medium)").elements.get(0);
+
+    assertEquals(ArrowSize_V001.LARGE, both.startArrowSize);
+    assertEquals(ArrowSize_V001.SMALL, both.endArrowSize);
+    assertEquals(Arrowhead_V001.OPEN, openSmall.endArrowhead);
+    assertEquals(ArrowSize_V001.SMALL, openSmall.endArrowSize);
+    assertEquals(ArrowSize_V001.MEDIUM, openSmall.startArrowSize);
+    assertEquals(ArrowSize_V001.MEDIUM, plain.startArrowSize);
+    assertEquals(ArrowSize_V001.MEDIUM, plain.endArrowSize);
+    assertThrows(SketchDiagramParseException.class, () -> parse("line from (0, 0) to (9, 9) arrows(end small large)"));
   }
 
   /** A line is closed if start and end are the same free point and it has at least two waypoints. */

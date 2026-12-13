@@ -7,6 +7,7 @@ import classman.common.editor.DropPoint;
 import classman.common.editor.EditorIcons;
 import classman.common.editor.EditorKeys;
 import classman.common.editor.EditorTexts;
+import classman.common.editor.EditorZoom;
 import classman.common.editor.TextPlaceContextMenu;
 import classman.common.editor.WindowPlacement;
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
@@ -42,6 +43,7 @@ public class ClassDiagramEditorWindow extends JDialog {
   private final DiagramEditing editing;
   private final EditorTexts texts;
   private final DiagramCanvas canvas;
+  private final EditorZoom zoom;
   private final JScrollPane scrollPane;
   private final TextEditor textEditor;
   private final EditorPalette palette;
@@ -59,6 +61,7 @@ public class ClassDiagramEditorWindow extends JDialog {
       ? texts.get("window.title")
       : texts.get("window.title") + " - " + editing.diagramName());
     canvas = new DiagramCanvas(editing.scene());
+    zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
     textEditor = new TextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new PointerControl(editing, this::showDiagram, textEditor::start, this::showContextMenu,
       canvas::toDiagramLength));
@@ -86,7 +89,14 @@ public class ClassDiagramEditorWindow extends JDialog {
     keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
     keys.bind(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
     keys.bindNudging(canvas, (dx, dy) -> editing.canNudge(), editing::nudgeSelected);
+    zoom.rememberWhenClosing(this);
     WindowPlacement.placeNear(this, owner, scrollPane);
+  }
+
+  @Override
+  public void dispose() {
+    zoom.remember();
+    super.dispose();
   }
 
   /** Esc puts a box which is being dragged back first, or stops a connection which is being drawn, then puts the tool

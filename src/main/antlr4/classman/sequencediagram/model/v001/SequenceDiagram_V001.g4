@@ -170,7 +170,13 @@ grammar SequenceDiagram_V001;
 // ============================================================
 
 sequenceDiagram
-    : SEQUENCEDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE element* RBRACE EOF
+    : SEQUENCEDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE zoomSpec? element* RBRACE EOF
+    ;
+
+// The zoom of the editor in percent when it was left last, optional: a diagram without it opens with the zoom the editor
+// had last. The renderer ignores it.
+zoomSpec
+    : ZOOM EQUALS NUMBER
     ;
 
 diagramName
@@ -474,7 +480,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | ZOOM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | ACTIVATION | FROM | TO | EXTEND | Y | LEAVES | ARRIVES | FRAGMENT | OPERAND | COVERS | HEIGHT
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -484,6 +490,7 @@ plainWord
 // ============================================================
 
 SEQUENCEDIAGRAM : 'sequencediagram' ;
+ZOOM         : 'zoom' ;
 LIFELINE     : 'lifeline' ;
 ACTOR        : 'actor' ;
 MESSAGE      : 'message' ;
