@@ -140,4 +140,61 @@ class SketchArrangementTest {
 
     assertEquals(0, host.reportedCount());
   }
+
+  private static final String THREE_OVERLAPPING_AND_ONE_APART = """
+      sketchdiagram {
+          box (b0b0b0b1) at(0, 0) size(100, 60)
+          box (b0b0b0b2) at(500, 0) size(100, 60)
+          box (b0b0b0b3) at(50, 20) size(100, 60)
+          box (b0b0b0b4) at(80, 30) size(100, 60)
+      }""";
+
+  /** One step forward goes over the next element which covers or is covered, not over those which are far away. */
+  @Test
+  void forwardStepsOverNextOverlappingElement() throws Exception {
+    SketchDiagramEditing editing = open(THREE_OVERLAPPING_AND_ONE_APART);
+    select(editing, at(10, 10));
+
+    editing.selectedForward();
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(isBefore("b0b0b0b2", "b0b0b0b3"), lastSource());
+    assertTrue(isBefore("b0b0b0b3", "b0b0b0b1"), lastSource());
+    assertTrue(isBefore("b0b0b0b1", "b0b0b0b4"), lastSource());
+  }
+
+  /** One step backward goes under the next lower element which overlaps. */
+  @Test
+  void backwardStepsUnderNextOverlappingElement() throws Exception {
+    SketchDiagramEditing editing = open(THREE_OVERLAPPING_AND_ONE_APART);
+    select(editing, at(170, 80));
+
+    editing.selectedBackward();
+
+    assertTrue(isBefore("b0b0b0b1", "b0b0b0b4"), lastSource());
+    assertTrue(isBefore("b0b0b0b4", "b0b0b0b3"), lastSource());
+  }
+
+  /** Nothing covers the element: no operation. */
+  @Test
+  void forwardWithNothingAboveChangesNothing() throws Exception {
+    SketchDiagramEditing editing = open(THREE_OVERLAPPING_AND_ONE_APART);
+    select(editing, at(550, 30));
+
+    editing.selectedForward();
+
+    assertEquals(0, host.reportedCount());
+  }
+
+  /** Several selected elements each take one step and keep their order. */
+  @Test
+  void forwardKeepsOrderOfSelection() throws Exception {
+    SketchDiagramEditing editing = open(THREE_OVERLAPPING_AND_ONE_APART);
+    select(editing, at(10, 10), at(60, 25));
+
+    editing.selectedForward();
+
+    assertTrue(isBefore("b0b0b0b4", "b0b0b0b1"), lastSource());
+    assertTrue(isBefore("b0b0b0b1", "b0b0b0b3"), lastSource());
+  }
 }

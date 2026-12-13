@@ -10,25 +10,44 @@ import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.KeyStroke;
+import java.awt.geom.Point2D;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** The menu of the selected elements. Shapes have their style (with bold and italic) and the alignment of their text,
- * lines their style (colors, arrowheads, width, pattern). What the elements have in common is shown as set, and a choice
- * is made for all of them. */
+/** The menu of the diagram. With elements selected it has cut and copy, the style (shapes: with bold and italic, and the
+ * alignment of their text; lines: colors, arrowheads, width, pattern) and the arrangement. What the elements have in
+ * common is shown as set, and a choice is made for all of them. Paste is always there, it puts the pasted elements where
+ * the menu was asked for. */
 class SketchContextMenu extends JPopupMenu {
     private final EditorTexts texts;
     private final Runnable showDiagram;
 
-    /** @param shapeStylePicker asks the user for the style and the font look of the shapes, and gives null if the user
+    /** @param at the point of the diagram the menu was asked for
+     * @param shapeStylePicker asks the user for the style and the font look of the shapes, and gives null if the user
      * cancels
      * @param lineStylePicker asks the user for the style and the look of the lines, and gives null if the user cancels
      * @param showDiagram shows the diagram as the editing has it now */
-    SketchContextMenu(SketchDiagramEditing editing, EditorTexts texts, Supplier<SketchStyleChoice> shapeStylePicker,
-                      Supplier<SketchLineChoice> lineStylePicker, Runnable showDiagram) {
+    SketchContextMenu(SketchDiagramEditing editing, SketchClipboardActions clipboard, Point2D at, EditorTexts texts,
+                      Supplier<SketchStyleChoice> shapeStylePicker, Supplier<SketchLineChoice> lineStylePicker,
+                      Runnable showDiagram) {
         this.texts = texts;
         this.showDiagram = showDiagram;
+        boolean hasSelection = editing.hasSelection();
+        if (hasSelection) {
+            add(action("menu.sketch.cut", SketchShortcuts.CUT, true, clipboard::cutSelection));
+            add(action("menu.sketch.copy", SketchShortcuts.COPY, true, clipboard::copySelectionOrDiagram));
+        }
+        add(action("menu.sketch.paste", SketchShortcuts.PASTE, clipboard.canPaste(), () -> clipboard.pasteAt(at)));
+        if (hasSelection) {
+            addSeparator();
+            addStyleItems(editing, shapeStylePicker, lineStylePicker);
+            addArrangementItems(editing);
+        }
+    }
+
+    private void addStyleItems(SketchDiagramEditing editing, Supplier<SketchStyleChoice> shapeStylePicker,
+                               Supplier<SketchLineChoice> lineStylePicker) {
         boolean hasShapes = !editing.formattingOfSelection().isEmpty();
         boolean hasLines = !editing.lineFormattingOfSelection().isEmpty();
         if (hasShapes) {
@@ -41,16 +60,33 @@ class SketchContextMenu extends JPopupMenu {
             add(styleItem(hasShapes ? "menu.sketch.linestyle" : "menu.style", lineStylePicker,
                 chosen -> editing.changeLineFormat(lines -> lines.apply(chosen))));
         }
-        addSeparator();
-        addArrangementItems(editing);
+        if (hasShapes || hasLines) {
+            addSeparator();
+        }
     }
 
     private void addArrangementItems(SketchDiagramEditing editing) {
         add(action("menu.sketch.group", SketchShortcuts.GROUP, editing.canGroup(), editing::groupSelected));
         add(action("menu.sketch.ungroup", SketchShortcuts.UNGROUP, editing.canUngroup(), editing::ungroupSelected));
         addSeparator();
-        add(action("menu.sketch.tofront", SketchShortcuts.TO_FRONT, true, editing::selectedToFront));
-        add(action("menu.sketch.toback", SketchShortcuts.TO_BACK, true, editing::selectedToBack));
+        add(split("menu.sketch.tofront", editing::selectedToFront,
+            action("menu.sketch.tofront", SketchShortcuts.TO_FRONT, true, editing::selectedToFront),
+            action("menu.sketch.forward", SketchShortcuts.FORWARD, true, editing::selectedForward)));
+        add(split("menu.sketch.toback", editing::selectedToBack,
+            action("menu.sketch.toback", SketchShortcuts.TO_BACK, true, editing::selectedToBack),
+            action("menu.sketch.backward", SketchShortcuts.BACKWARD, true, editing::selectedBackward)));
+    }
+
+    /** An entry which does the operation when it is clicked, and has a submenu with the variants and their keys. */
+    private JMenu split(String textKey, Runnable operation, JMenuItem... variants) {
+        SplitMenu menu = new SplitMenu(texts.get(textKey), () -> {
+            operation.run();
+            showDiagram.run();
+        });
+        for (JMenuItem variant : variants) {
+            menu.add(variant);
+        }
+        return menu;
     }
 
     private JMenuItem action(String textKey, KeyStroke shortcut, boolean isEnabled, Runnable operation) {

@@ -115,6 +115,19 @@ class SketchCopyPasteTest {
     assertTrue(lastSource().contains("at(40, 40)"), lastSource());
   }
 
+  /** Pasted at a point, the copies stand with the corner of their frame on the grid point near it, the line along. */
+  @Test
+  void pasteAtPointPutsFrameCorner() throws Exception {
+    SketchDiagramEditing editing = open(TWO_BOXES_AND_LINE);
+    editing.selectAllElements();
+    String source = editing.clipOfSelection().source;
+
+    assertTrue(editing.pasteAt(source, at(403, 197)));
+
+    assertTrue(lastSource().contains("at(400, 200)"), lastSource());
+    assertTrue(lastSource().contains("at(600, 200)"), lastSource());
+  }
+
   /** What was cut and is pasted again stands where it stood. */
   @Test
   void cutAndPasteKeepsPlace() throws Exception {

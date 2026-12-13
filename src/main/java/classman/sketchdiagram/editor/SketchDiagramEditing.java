@@ -640,13 +640,13 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     /** The user asks for the menu at the point: the element there is selected unless it is selected already.
-     * @return true if shapes are selected now, so there is a menu for them */
+     * @return true if elements are selected now, so there is a menu for them */
     boolean selectForMenuAt(Point2D at, double tolerance) {
         AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
         if (hit != null && !selection.contains(hit)) {
             selection = new ArrayList<>(List.of(hit));
         }
-        return !selectedShapes().isEmpty() || !selectedLines().isEmpty();
+        return !selection.isEmpty();
     }
 
     public boolean isFormatPainterArmed() {
@@ -864,6 +864,25 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         changeOrder(arrangement.toBack(model, selection));
     }
 
+    /** Puts each selected element one step forward: above the next element above it which overlaps it. */
+    public void selectedForward() {
+        changeOrder(arrangement.forward(model, selection, this::isOverlapping));
+    }
+
+    /** Puts each selected element one step backward: below the next element below it which overlaps it. */
+    public void selectedBackward() {
+        changeOrder(arrangement.backward(model, selection, this::isOverlapping));
+    }
+
+    private boolean isOverlapping(AbstractElementModel_V001 first, AbstractElementModel_V001 second) {
+        Rectangle2D.Double a = hits.boundsOf(first);
+        Rectangle2D.Double b = hits.boundsOf(second);
+        if (a == null || b == null) {
+            return false;
+        }
+        return a.getMaxX() >= b.getX() && b.getMaxX() >= a.getX() && a.getMaxY() >= b.getY() && b.getMaxY() >= a.getY();
+    }
+
     private void changeOrder(boolean changed) {
         if (changed) {
             layOut();
@@ -884,6 +903,17 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
      * source of something else than a sketch diagram is ignored.
      * @return true if elements were pasted */
     boolean paste(String clipboardSource) {
+        return paste(clipboardSource, null);
+    }
+
+    /** Like {@link #paste(String)}, but the pasted elements stand with the top left corner of their frame at the point,
+     * snapped to the grid.
+     * @return true if elements were pasted */
+    boolean pasteAt(String clipboardSource, Point2D topLeft) {
+        return paste(clipboardSource, topLeft);
+    }
+
+    private boolean paste(String clipboardSource, Point2D topLeft) {
         int earlier = clipboardSource.equals(lastPasted) ? pastesInARow : 0;
         List<AbstractElementModel_V001> pasted = paster.paste(model, clipboardSource, takenIds(), pasteStep(), earlier);
         if (pasted.isEmpty()) {
@@ -893,8 +923,22 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         pastesInARow = earlier + 1;
         selection = new ArrayList<>(pasted);
         layOut();
+        if (topLeft != null) {
+            moveSelectionTo(topLeft);
+            layOut();
+        }
         commit();
         return true;
+    }
+
+    private void moveSelectionTo(Point2D topLeft) {
+        Rectangle2D.Double frame = boundsOfSelection();
+        GridSnap snap = gridSnap(model.grid);
+        int dx = snap.snap(topLeft.getX()) - (int) Math.round(frame.getX());
+        int dy = snap.snap(topLeft.getY()) - (int) Math.round(frame.getY());
+        for (AbstractElementModel_V001 element : selection) {
+            mover.translate(element, dx, dy);
+        }
     }
 
     /** @return how far a copy is moved to stand next to its original: about the same everywhere, a whole number of grid

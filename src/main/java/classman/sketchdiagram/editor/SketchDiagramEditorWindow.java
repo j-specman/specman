@@ -32,6 +32,7 @@ public class SketchDiagramEditorWindow extends JDialog {
     private final DiagramCanvas canvas;
     private final JScrollPane scrollPane;
     private final CopyAndExport copyAndExport;
+    private final SketchClipboardActions clipboard;
     private final SketchTextEditor textEditor;
     private final SketchEditorHost host;
     private final EditorTexts texts;
@@ -55,6 +56,7 @@ public class SketchDiagramEditorWindow extends JDialog {
             this::showContextMenu, canvas::toDiagramLength));
         scrollPane = new JScrollPane(canvas);
         copyAndExport = new CopyAndExport(this, texts, canvas, "window.title.sketch", ClassDiagramTransferable::of);
+        clipboard = new SketchClipboardActions(editing, copyAndExport);
         palette = new SketchEditorPalette(texts,
             this::shapeDropped,
             screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField), this::toggleTool,
@@ -78,42 +80,18 @@ public class SketchDiagramEditorWindow extends JDialog {
         keys.bindMenuShortcut(KeyEvent.VK_B, () -> editing.changeFormat(shapes -> shapes.setBold(!shapes.allBold())));
         keys.bindMenuShortcut(KeyEvent.VK_I, () -> editing.changeFormat(shapes -> shapes.setItalic(!shapes.allItalic())));
         keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllElements);
-        keys.bindMenuShortcut(KeyEvent.VK_C, this::copySelectionOrDiagram);
-        keys.bindMenuShortcut(KeyEvent.VK_X, this::cutSelection);
-        keys.bindMenuShortcut(KeyEvent.VK_V, this::pasteFromClipboard);
+        keys.bind(SketchShortcuts.COPY, clipboard::copySelectionOrDiagram);
+        keys.bind(SketchShortcuts.CUT, clipboard::cutSelection);
+        keys.bind(SketchShortcuts.PASTE, clipboard::paste);
         keys.bind(SketchShortcuts.GROUP, editing::groupSelected);
         keys.bind(SketchShortcuts.UNGROUP, editing::ungroupSelected);
         keys.bind(SketchShortcuts.TO_FRONT, editing::selectedToFront);
+        keys.bind(SketchShortcuts.FORWARD, editing::selectedForward);
+        keys.bind(SketchShortcuts.BACKWARD, editing::selectedBackward);
         keys.bind(SketchShortcuts.TO_BACK, editing::selectedToBack);
         keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
         showDiagram();
         WindowPlacement.placeNear(this, owner, scrollPane);
-    }
-
-    /** Ctrl+C: the selected elements as a sketch diagram of their own, the whole diagram if nothing is selected. */
-    private void copySelectionOrDiagram() {
-        SketchClip clip = editing.clipOfSelection();
-        if (clip == null) {
-            copyAndExport.copy(editing.plainScene(), editing.source());
-        }
-        else {
-            copyAndExport.copy(clip.scene, clip.source);
-        }
-    }
-
-    private void cutSelection() {
-        SketchClip clip = editing.clipOfSelection();
-        if (clip != null) {
-            copyAndExport.copy(clip.scene, clip.source);
-            editing.deleteSelected();
-        }
-    }
-
-    private void pasteFromClipboard() {
-        String source = SketchClipboardSource.read();
-        if (source != null) {
-            editing.paste(source);
-        }
     }
 
     /** Return edits the text of the selected shape, if one shape is selected. */
@@ -164,15 +142,17 @@ public class SketchDiagramEditorWindow extends JDialog {
         showDiagram();
     }
 
-    /** Shows the menu of the selected shapes and lines at the point of the diagram, if the point or the selection has some. */
+    /** Shows the menu at the point of the diagram: with the selection, if the point or the selection has elements, and
+     * with paste if the clipboard has something to paste. */
     private void showContextMenu(Point2D at) {
-        if (!editing.selectForMenuAt(at, canvas.toDiagramLength(SketchPointerControl.HIT_PIXELS))) {
-            showDiagram();
+        boolean hasSelection = editing.selectForMenuAt(at, canvas.toDiagramLength(SketchPointerControl.HIT_PIXELS));
+        showDiagram();
+        if (!hasSelection && !clipboard.canPaste()) {
             return;
         }
-        showDiagram();
         Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
-        new SketchContextMenu(editing, texts, this::chooseStyle, this::chooseLineStyle, this::showDiagram).show(canvas, where.x, where.y);
+        new SketchContextMenu(editing, clipboard, at, texts, this::chooseStyle, this::chooseLineStyle, this::showDiagram)
+            .show(canvas, where.x, where.y);
     }
 
     /** Asks the user for the style and the look of the selected lines, starting from those of the first one.

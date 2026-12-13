@@ -9,6 +9,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BiPredicate;
 
 /** Grouping, ungrouping and the order of the elements of the top level of a sketch. The order is the z-order: what stands
  * later is drawn on top. */
@@ -83,6 +84,55 @@ final class SketchArrangement {
         List<AbstractElementModel_V001> others = others(model, selection);
         List<AbstractElementModel_V001> chosen = chosen(model, selection);
         return reorder(model, chosen, others);
+    }
+
+    /** Puts each selected element above the next element which is above it and overlaps it, topmost first, so the
+     * selected elements keep their order. An element which nothing above it overlaps stays where it is.
+     * @return true if the order has changed */
+    boolean forward(SketchDiagramModel_V001 model, List<AbstractElementModel_V001> selection,
+                    BiPredicate<AbstractElementModel_V001, AbstractElementModel_V001> overlap) {
+        List<AbstractElementModel_V001> chosen = chosen(model, selection);
+        boolean hasChanged = false;
+        for (int index = chosen.size() - 1; index >= 0; index--) {
+            hasChanged |= stepOver(model, chosen.get(index), identitySet(selection), overlap, 1);
+        }
+        return hasChanged;
+    }
+
+    /** Puts each selected element below the next element which is below it and overlaps it, lowest first.
+     * @return true if the order has changed */
+    boolean backward(SketchDiagramModel_V001 model, List<AbstractElementModel_V001> selection,
+                     BiPredicate<AbstractElementModel_V001, AbstractElementModel_V001> overlap) {
+        List<AbstractElementModel_V001> chosen = chosen(model, selection);
+        boolean hasChanged = false;
+        for (AbstractElementModel_V001 element : chosen) {
+            hasChanged |= stepOver(model, element, identitySet(selection), overlap, -1);
+        }
+        return hasChanged;
+    }
+
+    private boolean stepOver(SketchDiagramModel_V001 model, AbstractElementModel_V001 element,
+                             Set<AbstractElementModel_V001> selected,
+                             BiPredicate<AbstractElementModel_V001, AbstractElementModel_V001> overlap, int direction) {
+        int from = indexOf(model.elements, element);
+        for (int index = from + direction; index >= 0 && index < model.elements.size(); index += direction) {
+            AbstractElementModel_V001 neighbor = model.elements.get(index);
+            if (!selected.contains(neighbor) && overlap.test(element, neighbor)) {
+                model.elements.remove(from);
+                model.elements.add(index, element);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int indexOf(List<AbstractElementModel_V001> elements, AbstractElementModel_V001 element) {
+        for (int index = 0; index < elements.size(); index++) {
+            if (elements.get(index) == element) {
+                return index;
+            }
+        }
+        return -1;
     }
 
     private boolean reorder(SketchDiagramModel_V001 model, List<AbstractElementModel_V001> below,
