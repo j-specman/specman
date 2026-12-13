@@ -9,6 +9,7 @@ import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.function.BooleanSupplier;
 
+import static common.UiInputConventions.deleteKeyStrokes;
 import static common.UiInputConventions.menuShortcutMask;
 import static common.UiInputConventions.redoKeyStrokes;
 
@@ -48,8 +49,9 @@ public class EditorKeys {
 
   /** Binds both Delete and Backspace to the operation (MacBooks have no dedicated Delete key). */
   public void bindDelete(Runnable operation) {
-    bind(KeyEvent.VK_DELETE, 0, operation);
-    bind(KeyEvent.VK_BACK_SPACE, 0, operation);
+    for (KeyStroke deleteKey : deleteKeyStrokes()) {
+      bind(deleteKey, operation);
+    }
   }
 
   /** Binds the key with the platform shortcut modifier (Cmd on macOS, Ctrl elsewhere). */

@@ -45,6 +45,12 @@ interface SystemUiInputConventions {
     return e.getKeyCode() == KeyEvent.VK_DELETE || e.getKeyCode() == KeyEvent.VK_BACK_SPACE;
   }
 
+  default List<KeyStroke> deleteKeyStrokes() {
+    return List.of(
+      KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0),
+      KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0));
+  }
+
   KeyStroke redoKeyStroke();
 
   default List<KeyStroke> redoKeyStrokes() {

@@ -45,6 +45,7 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Set;
 
+import static common.UiInputConventions.isDeleteKey;
 import static common.UiInputConventions.isShortcut;
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
@@ -120,17 +121,17 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   @Override public void keyTyped(KeyEvent e) {}
   @Override public void keyReleased(KeyEvent e) {}
   @Override public void keyPressed(KeyEvent e) {
+    if (isDeleteKey(e)) {
+      deleteUDBL();
+      e.consume();
+      return;
+    }
     switch (e.getKeyCode()) {
       case 'C':
         keyCopyPressed(e);
         break;
       case 'X':
         keyCutPressed(e);
-        break;
-      case KeyEvent.VK_BACK_SPACE:
-      case KeyEvent.VK_DELETE:
-        deleteUDBL();
-        e.consume();
         break;
       case KeyEvent.VK_ENTER:
         appendTextEditAreaByKeypressUDBL();

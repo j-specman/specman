@@ -100,6 +100,12 @@ public final class UiInputConventions {
     return current.isDeleteKey(e);
   }
 
+  /** All accepted delete shortcuts for keyboard bindings: Delete and Backspace (MacBooks have no
+   * dedicated Delete key). */
+  public static List<KeyStroke> deleteKeyStrokes() {
+    return current.deleteKeyStrokes();
+  }
+
   /** Primary redo shortcut (for menu accelerators): Cmd+Shift+Z on macOS, Ctrl+Y elsewhere. */
   public static KeyStroke redoKeyStroke() {
     return current.redoKeyStroke();

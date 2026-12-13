@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 import static common.UiInputConventions.adaptForPlatform;
+import static common.UiInputConventions.deleteKeyStrokes;
 import static common.UiInputConventions.exitKeyStroke;
 import static common.UiInputConventions.isDeleteKey;
 import static common.UiInputConventions.isMenuShortcutDown;
@@ -213,6 +214,9 @@ class UiInputConventionsTest {
     assertTrue(isDeleteKey(keyEvent(KeyEvent.VK_DELETE, 0)));
     assertTrue(isDeleteKey(keyEvent(KeyEvent.VK_BACK_SPACE, 0)));
     assertFalse(isDeleteKey(keyEvent(KeyEvent.VK_X, 0)));
+    assertEquals(
+      List.of(KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SPACE, 0)),
+      deleteKeyStrokes());
   }
 
   @Test
