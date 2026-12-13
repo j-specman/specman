@@ -18,6 +18,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
+import java.awt.RenderingHints;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
@@ -46,6 +47,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private static final double GRID_DOT_UP_TO_PIXELS = 20;
   private static final double GRID_FULL_CROSS_FROM_PIXELS = 50;
   private static final double GRID_ARM_PIXELS = 6;
+  private static final double MIN_CROSS_ARM_PIXELS = 1;
   private static final double MIN_GRID_PIXELS = 4;
   private static final double GRID_DOT_PIXELS = 1.5;
   /** The zoom which the user chose last, for the canvases which are made from now on, as long as the application
@@ -259,30 +261,42 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   }
 
   /** The grid points in the visible part, as dots which are as large on the screen at every zoom, which turn into crosses
-   * the farther apart they are. Not drawn where they would be too close to tell apart. */
-  private void paintGrid(Graphics2D g) {
-    Rectangle visible = g.getClipBounds();
+   * the farther apart they are. The arms of a cross are lines of one pixel of the screen at every zoom. Not drawn where
+   * the points would be too close to tell apart. */
+  private void paintGrid(Graphics2D canvasGraphics) {
+    Rectangle visible = canvasGraphics.getClipBounds();
     if (!isGridVisible || grid <= 0 || visible == null || grid * zoom < MIN_GRID_PIXELS) {
       return;
     }
-    double dot = GRID_DOT_PIXELS / zoom;
-    double arm = gridArmPixels(grid * zoom) / zoom;
-    g.setColor(GRID_COLOR);
-    long firstColumn = (long) Math.floor(visible.getMinX() / grid);
-    long firstRow = (long) Math.floor(visible.getMinY() / grid);
-    for (long column = firstColumn; column * grid <= visible.getMaxX(); column++) {
-      for (long row = firstRow; row * grid <= visible.getMaxY(); row++) {
-        paintGridPoint(g, column * grid, row * grid, dot, arm);
+    Graphics2D g = (Graphics2D) canvasGraphics.create();
+    try {
+      g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+      g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_NORMALIZE);
+      g.setStroke(new BasicStroke((float) (1 / zoom)));
+      g.setColor(GRID_COLOR);
+      double armPixels = gridArmPixels(grid * zoom);
+      long firstColumn = (long) Math.floor(visible.getMinX() / grid);
+      long firstRow = (long) Math.floor(visible.getMinY() / grid);
+      for (long column = firstColumn; column * grid <= visible.getMaxX(); column++) {
+        for (long row = firstRow; row * grid <= visible.getMaxY(); row++) {
+          paintGridPoint(g, column * grid, row * grid, armPixels);
+        }
       }
+    }
+    finally {
+      g.dispose();
     }
   }
 
-  private static void paintGridPoint(Graphics2D g, double x, double y, double dot, double arm) {
-    g.fill(new Rectangle2D.Double(x - dot / 2, y - dot / 2, dot, dot));
-    if (arm > 0) {
-      g.fill(new Rectangle2D.Double(x - dot / 2 - arm, y - dot / 2, dot + 2 * arm, dot));
-      g.fill(new Rectangle2D.Double(x - dot / 2, y - dot / 2 - arm, dot, dot + 2 * arm));
+  private void paintGridPoint(Graphics2D g, double x, double y, double armPixels) {
+    if (armPixels < MIN_CROSS_ARM_PIXELS) {
+      double dot = GRID_DOT_PIXELS / zoom;
+      g.fill(new Rectangle2D.Double(x - dot / 2, y - dot / 2, dot, dot));
+      return;
     }
+    double arm = armPixels / zoom;
+    g.draw(new Line2D.Double(x - arm, y, x + arm, y));
+    g.draw(new Line2D.Double(x, y - arm, x, y + arm));
   }
 
   /** A translucent frame around each framed box, so what it covers shines through. It is as thick and as far from the
