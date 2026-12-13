@@ -48,6 +48,8 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   /** The zoom which the user chose last, for the canvases which are made from now on, as long as the application
    * runs. It belongs to the editor and has nothing to do with the zoom of the activity diagram. */
   private static double rememberedZoom = 1;
+  /** Whether the grid points are shown on the canvases which are made from now on, as long as the application runs. */
+  private static boolean rememberedGridVisible = true;
 
   private final SceneGraphicsPainter painter = new SceneGraphicsPainter();
   private Scene scene;
@@ -55,6 +57,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private double zoom = rememberedZoom;
   /** The distance of the grid points of the diagram, 0 for a diagram without a grid. */
   private int grid;
+  private boolean isGridVisible = rememberedGridVisible;
 
   /** The point of the diagram at the top left of the canvas, and the size of the canvas in points of the diagram. The
    * origin stays where it is while the user works: the point (0, 0) of the diagram stands at the same place of the canvas,
@@ -163,6 +166,17 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     }
   }
 
+  /** Shows or hides the dots of the grid. The editor still snaps to the grid when they are hidden. */
+  public void setGridVisible(boolean isVisible) {
+    isGridVisible = isVisible;
+    rememberedGridVisible = isVisible;
+    repaint();
+  }
+
+  public boolean isGridVisible() {
+    return isGridVisible;
+  }
+
   public void setSelection(SelectionMarks marks) {
     this.marks = marks;
     repaint();
@@ -238,7 +252,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
    * they would be too close to tell apart. */
   private void paintGrid(Graphics2D g) {
     Rectangle visible = g.getClipBounds();
-    if (grid <= 0 || visible == null || grid * zoom < MIN_GRID_PIXELS) {
+    if (!isGridVisible || grid <= 0 || visible == null || grid * zoom < MIN_GRID_PIXELS) {
       return;
     }
     double dot = GRID_DOT_PIXELS / zoom;

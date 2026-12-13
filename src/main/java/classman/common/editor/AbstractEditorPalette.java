@@ -150,12 +150,19 @@ public abstract class AbstractEditorPalette extends JToolBar {
    * in and out, copy and export, the tracking of changes. */
   protected void addStandardButtons(Runnable formatPainterToggled, Runnable zoomedIn, Runnable zoomedOut, Runnable copied,
                                     Runnable exported) {
+    addStandardButtons(formatPainterToggled, zoomedIn, zoomedOut, () -> { }, copied, exported);
+  }
+
+  /** @param addViewButtons adds the buttons of an editor which change how the diagram is shown, behind the zoom buttons */
+  protected void addStandardButtons(Runnable formatPainterToggled, Runnable zoomedIn, Runnable zoomedOut,
+                                    Runnable addViewButtons, Runnable copied, Runnable exported) {
     addSeparator();
     addToolButton("formatpainter", EditorIcons.FORMAT_PAINTER, formatPainterButton, formatPainterToggled);
     formatPainterButton.setEnabled(false);
     addSeparator();
     addActionButton("zoomin", EditorIcons.ZOOM_IN, zoomedIn);
     addActionButton("zoomout", EditorIcons.ZOOM_OUT, zoomedOut);
+    addViewButtons.run();
     addSeparator();
     addActionButton("copy", EditorIcons.COPY, copied);
     addActionButton("export", EditorIcons.EXPORT, exported);

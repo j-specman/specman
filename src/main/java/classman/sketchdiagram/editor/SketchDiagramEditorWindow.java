@@ -59,13 +59,14 @@ public class SketchDiagramEditorWindow extends JDialog {
             this::shapeDropped,
             screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField), this::toggleTool,
             this::armTool,
-            this::putToolsAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut,
+            this::putToolsAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut, this::toggleGridVisible,
             () -> copyAndExport.copy(editing.plainScene(), editing.source()),
             () -> copyAndExport.export(editing.plainScene(), editing.source()),
             new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
                 EditorIcons.SIZE));
         getContentPane().add(palette, BorderLayout.WEST);
         getContentPane().add(scrollPane, BorderLayout.CENTER);
+        palette.showGridState(canvas.isGridVisible());
 
         pack();
         setSize(Math.max(WindowPlacement.MIN_EDITOR_WIDTH, getWidth()),
@@ -127,6 +128,11 @@ public class SketchDiagramEditorWindow extends JDialog {
     private void toggleFormatPainter() {
         editing.toggleFormatPainter();
         showDiagram();
+    }
+
+    private void toggleGridVisible() {
+        canvas.setGridVisible(!canvas.isGridVisible());
+        palette.showGridState(canvas.isGridVisible());
     }
 
     private void armTool(SketchTool tool) {

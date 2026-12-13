@@ -8,6 +8,7 @@ final class SketchEditorIcons {
     static final String TEXT_FIELD = "classman/sketchdiagram/editor/icons/textfield.svg";
     static final String LINE = "classman/sketchdiagram/editor/icons/line.svg";
     static final String ARROW = "classman/sketchdiagram/editor/icons/arrow.svg";
+    static final String GRID = "classman/sketchdiagram/editor/icons/grid.svg";
 
     private SketchEditorIcons() {
     }
