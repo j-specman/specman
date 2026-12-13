@@ -147,6 +147,36 @@ class SketchDiagramEditingTest {
     assertTrue(lastSource().contains("box (b1b1b1b1) at(70, 50)"), lastSource());
   }
 
+  /** A new width of the grid is an undo step of its own, and the next drag lands on the new grid; the elements stay. */
+  @Test
+  void gridWidthChange() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+
+    editing.setGrid(25);
+    editing.setGrid(25);
+
+    assertTrue(lastSource().contains("grid=25"), lastSource());
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30)"), lastSource());
+    assertEquals(1, host.reportedCount());
+
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.dragTo(at(77, 63));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(75, 50)"), lastSource());
+  }
+
+  /** No grid takes the line out of the source. */
+  @Test
+  void noGrid() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+
+    editing.setGrid(null);
+
+    assertFalse(lastSource().contains("grid"), lastSource());
+    assertEquals(null, editing.grid());
+  }
+
   /** A glued line follows the shape which is moved. */
   @Test
   void gluedLineFollowsItsShape() throws Exception {

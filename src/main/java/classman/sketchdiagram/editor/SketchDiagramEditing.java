@@ -459,6 +459,15 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return new GridSnap(grid, () -> isGridSuspended);
     }
 
+    /** Gives the diagram a grid of the width, or none. An operation of its own, the elements stay where they are.
+     * @param width null for no grid */
+    void setGrid(Integer width) {
+        if (!Objects.equals(model.grid, width)) {
+            model.grid = width;
+            commit();
+        }
+    }
+
     /** Switches the grid off for what is placed and dragged from now on, while the user holds the key for that, and on
      * again when the key is let go, also in the middle of a drag. */
     void suspendGrid(boolean isSuspended) {

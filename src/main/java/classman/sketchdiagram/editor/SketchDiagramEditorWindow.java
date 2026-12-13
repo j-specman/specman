@@ -59,14 +59,13 @@ public class SketchDiagramEditorWindow extends JDialog {
             this::shapeDropped,
             screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField), this::toggleTool,
             this::armTool,
-            this::putToolsAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut, this::toggleGridVisible,
+            this::putToolsAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut, this::toggleGridVisible, this::chooseGridWidth,
             () -> copyAndExport.copy(editing.plainScene(), editing.source()),
             () -> copyAndExport.export(editing.plainScene(), editing.source()),
             new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
                 EditorIcons.SIZE));
         getContentPane().add(palette, BorderLayout.WEST);
         getContentPane().add(scrollPane, BorderLayout.CENTER);
-        palette.showGridState(canvas.isGridVisible());
 
         pack();
         setSize(Math.max(WindowPlacement.MIN_EDITOR_WIDTH, getWidth()),
@@ -130,9 +129,23 @@ public class SketchDiagramEditorWindow extends JDialog {
         showDiagram();
     }
 
+    /** A press on the grid button shows or hides the dots; a diagram which has no grid is given one, with its dots shown. */
     private void toggleGridVisible() {
-        canvas.setGridVisible(!canvas.isGridVisible());
-        palette.showGridState(canvas.isGridVisible());
+        if (editing.grid() == null) {
+            editing.setGrid(SketchDiagramEditing.DEFAULT_GRID);
+            canvas.setGridVisible(true);
+        }
+        else {
+            canvas.setGridVisible(!canvas.isGridVisible());
+        }
+        showDiagram();
+    }
+
+    /** A width chosen in the menu of the grid button gives the diagram that grid, and shows its dots. */
+    private void chooseGridWidth(Integer width) {
+        editing.setGrid(width);
+        canvas.setGridVisible(true);
+        showDiagram();
     }
 
     private void armTool(SketchTool tool) {
@@ -199,6 +212,7 @@ public class SketchDiagramEditorWindow extends JDialog {
 
     private void showDiagram() {
         canvas.setGrid(editing.grid());
+        palette.showGridState(editing.grid(), canvas.isGridVisible());
         canvas.setScene(editing.scene());
         canvas.setSelection(editing.selectionMarks());
         palette.showFormatPainterState(editing.isFormatPainterArmed(), editing.canPickUpFormat());

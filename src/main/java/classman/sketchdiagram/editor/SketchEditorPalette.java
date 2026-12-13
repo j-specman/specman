@@ -6,7 +6,6 @@ import classman.common.editor.EditorTexts;
 import classman.common.editor.PaletteVariant;
 import classman.common.editor.VariantButton;
 
-import javax.swing.JToggleButton;
 import java.awt.Point;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -19,7 +18,7 @@ import java.util.function.Consumer;
 class SketchEditorPalette extends AbstractEditorPalette {
     private final VariantButton<SketchTool> shapeButton;
     private final VariantButton<SketchTool> lineButton;
-    private final JToggleButton gridButton = new JToggleButton();
+    private final GridButton gridButton;
 
     /** @param shapeDropped gets the shape of the current variant of the button for shapes and the point on the screen
      * where the button was released
@@ -33,15 +32,17 @@ class SketchEditorPalette extends AbstractEditorPalette {
      * @param zoomedIn is run when the button for zooming in is pressed
      * @param zoomedOut is run when the button for zooming out is pressed
      * @param gridToggled is run when the button which shows or hides the dots of the grid is pressed
+     * @param gridWidthChosen is run with the width of the grid which the user chose in the menu of that button, null for no grid
      * @param copied is run when the button for copying the diagram to the clipboard is pressed
      * @param exported is run when the button for exporting the diagram to a file is pressed
      * @param changeTracking the buttons of the tracking of changes, which show a text like the others if the palette does */
     SketchEditorPalette(EditorTexts texts, BiConsumer<SketchShapeKind, Point> shapeDropped,
                         Consumer<Point> textFieldDropped, Consumer<SketchTool> toolToggled,
                         Consumer<SketchTool> toolChosen, Runnable dragSourcePressed, Runnable formatPainterToggled, Runnable zoomedIn,
-                        Runnable zoomedOut, Runnable gridToggled, Runnable copied, Runnable exported,
-                        ChangeTrackingControls changeTracking) {
+                        Runnable zoomedOut, Runnable gridToggled, Consumer<Integer> gridWidthChosen, Runnable copied,
+                        Runnable exported, ChangeTrackingControls changeTracking) {
         super(texts, dragSourcePressed, changeTracking);
+        gridButton = new GridButton(texts, gridWidthChosen);
         shapeButton = addVariantDragToolButton("variantSketchShape", List.of(
             new PaletteVariant<>("box", SketchTool.BOX, SketchEditorIcons.BOX),
             new PaletteVariant<>("ellipse", SketchTool.ELLIPSE, SketchEditorIcons.ELLIPSE),
@@ -55,9 +56,10 @@ class SketchEditorPalette extends AbstractEditorPalette {
             () -> addToolButton("grid", SketchEditorIcons.GRID, gridButton, gridToggled), copied, exported);
     }
 
-    /** Shows whether the dots of the grid are shown. */
-    void showGridState(boolean isGridVisible) {
-        gridButton.setSelected(isGridVisible);
+    /** Shows the grid of the diagram and whether its dots are shown.
+     * @param width null if the diagram has no grid */
+    void showGridState(Integer width, boolean areDotsShown) {
+        gridButton.showGrid(width, areDotsShown);
     }
 
     /** Shows whether the format painter is armed, and whether a shape is selected whose look it can pick up. */
