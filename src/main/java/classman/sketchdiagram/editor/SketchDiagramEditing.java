@@ -48,6 +48,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private final SketchMover mover = new SketchMover();
     private final SketchDeletion deletion = new SketchDeletion();
     private final SketchArrangement arrangement = new SketchArrangement();
+    private final SketchAlignment alignment = new SketchAlignment(mover);
     private final SelectionCopier copier = new SelectionCopier();
     private final SelectionPaster paster;
     private SketchDiagramModel_V001 model;
@@ -856,22 +857,50 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** Puts the selected elements on top of all others. Nothing happens if they are on top already. */
     public void selectedToFront() {
-        changeOrder(arrangement.toFront(model, selection));
+        commitIfChanged(arrangement.toFront(model, selection));
     }
 
     /** Puts the selected elements below all others. Nothing happens if they are at the bottom already. */
     public void selectedToBack() {
-        changeOrder(arrangement.toBack(model, selection));
+        commitIfChanged(arrangement.toBack(model, selection));
+    }
+
+    /** @return true if the selection has elements enough which can be aligned with each other */
+    public boolean canAlign() {
+        return alignable().size() >= SketchAlignment.MINIMUM_TO_ALIGN;
+    }
+
+    /** @return true if the selection has elements enough which can be distributed */
+    public boolean canDistribute() {
+        return alignable().size() >= SketchAlignment.MINIMUM_TO_DISTRIBUTE;
+    }
+
+    /** Aligns the selected elements with each other, as one operation if one of them moved. */
+    public void alignSelected(SketchAlign kind) {
+        commitIfChanged(alignment.align(alignable(), hits::boundsOf, kind));
+    }
+
+    /** Gives the selected elements equal gaps between them, horizontally or vertically. */
+    public void distributeSelected(boolean isHorizontal) {
+        commitIfChanged(alignment.distribute(alignable(), hits::boundsOf, isHorizontal));
+    }
+
+    /** @return the selected elements which are moved by aligning: all but the lines with an end glued to a shape, which
+     * follow their shapes */
+    private List<AbstractElementModel_V001> alignable() {
+        return selection.stream()
+            .filter(element -> !(element instanceof LineModel_V001 line && (line.start.isGlued() || line.end.isGlued())))
+            .toList();
     }
 
     /** Puts each selected element one step forward: above the next element above it which overlaps it. */
     public void selectedForward() {
-        changeOrder(arrangement.forward(model, selection, this::isOverlapping));
+        commitIfChanged(arrangement.forward(model, selection, this::isOverlapping));
     }
 
     /** Puts each selected element one step backward: below the next element below it which overlaps it. */
     public void selectedBackward() {
-        changeOrder(arrangement.backward(model, selection, this::isOverlapping));
+        commitIfChanged(arrangement.backward(model, selection, this::isOverlapping));
     }
 
     private boolean isOverlapping(AbstractElementModel_V001 first, AbstractElementModel_V001 second) {
@@ -883,7 +912,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return a.getMaxX() >= b.getX() && b.getMaxX() >= a.getX() && a.getMaxY() >= b.getY() && b.getMaxY() >= a.getY();
     }
 
-    private void changeOrder(boolean changed) {
+    private void commitIfChanged(boolean changed) {
         if (changed) {
             layOut();
             commit();

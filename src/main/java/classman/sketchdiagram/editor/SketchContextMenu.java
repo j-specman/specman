@@ -68,6 +68,7 @@ class SketchContextMenu extends JPopupMenu {
     private void addArrangementItems(SketchDiagramEditing editing) {
         add(action("menu.sketch.group", SketchShortcuts.GROUP, editing.canGroup(), editing::groupSelected));
         add(action("menu.sketch.ungroup", SketchShortcuts.UNGROUP, editing.canUngroup(), editing::ungroupSelected));
+        add(alignMenu(editing));
         addSeparator();
         add(split("menu.sketch.tofront", editing::selectedToFront,
             action("menu.sketch.tofront", SketchShortcuts.TO_FRONT, true, editing::selectedToFront),
@@ -75,6 +76,25 @@ class SketchContextMenu extends JPopupMenu {
         add(split("menu.sketch.toback", editing::selectedToBack,
             action("menu.sketch.toback", SketchShortcuts.TO_BACK, true, editing::selectedToBack),
             action("menu.sketch.backward", SketchShortcuts.BACKWARD, true, editing::selectedBackward)));
+    }
+
+    /** The submenu to align the selected elements with each other (two at least) and to distribute them (three). */
+    private JMenu alignMenu(SketchDiagramEditing editing) {
+        JMenu menu = new JMenu(texts.get("menu.sketch.alignobjects"));
+        menu.setEnabled(editing.canAlign());
+        for (SketchAlign kind : SketchAlign.values()) {
+            if (kind == SketchAlign.TOP) {
+                menu.addSeparator();
+            }
+            menu.add(action("menu.sketch.align." + kind.name().toLowerCase(Locale.ROOT), null, true,
+                () -> editing.alignSelected(kind)));
+        }
+        menu.addSeparator();
+        menu.add(action("menu.sketch.distribute.horizontal", null, editing.canDistribute(),
+            () -> editing.distributeSelected(true)));
+        menu.add(action("menu.sketch.distribute.vertical", null, editing.canDistribute(),
+            () -> editing.distributeSelected(false)));
+        return menu;
     }
 
     /** An entry which does the operation when it is clicked, and has a submenu with the variants and their keys. */
