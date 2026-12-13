@@ -89,7 +89,7 @@ public final class InlineTextField {
     float size = (float) (spec.font.size * canvas.zoom());
     component.setFont(DiagramFonts.of(spec.font.family, spec.bold, spec.font.italic, size));
     component.setBorder(border(BORDER_COLOR));
-    component.setBackground(spec.trackedColor != null ? spec.trackedColor : Color.WHITE);
+    showColors(component);
     component.getDocument().addDocumentListener(new DocumentChangeAdapter(() -> {
       showAsAccepted();
       SwingUtilities.invokeLater(this::resizeToText);
@@ -116,6 +116,20 @@ public final class InlineTextField {
     component.registerKeyboardAction(e -> onEscape.run(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
       JComponent.WHEN_FOCUSED);
     return component;
+  }
+
+  /** Changes which are tracked make the background the pale color of the change set, with the usual text. Else the field
+   * has the colors of the diagram if it has any of its own, and is black on white if it has none. */
+  private void showColors(JTextComponent component) {
+    if (spec.trackedColor != null) {
+      component.setBackground(spec.trackedColor);
+      return;
+    }
+    component.setBackground(spec.fillColor != null ? spec.fillColor : Color.WHITE);
+    if (spec.textColor != null) {
+      component.setForeground(spec.textColor);
+      component.setCaretColor(spec.textColor);
+    }
   }
 
   /** The frame of the field, and inside it the text which the diagram draws around the edited one, if any. */

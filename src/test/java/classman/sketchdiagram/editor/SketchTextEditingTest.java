@@ -5,6 +5,7 @@ import classman.common.editor.InlineTextSpec;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import org.junit.jupiter.api.Test;
 
+import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.util.Random;
 
@@ -70,6 +71,28 @@ class SketchTextEditingTest {
     assertEquals("", spec.content);
     assertEquals(60, spec.textArea.getCenterY(), 5);
     assertFalse(editing.textSpecOf(editing.shapeAt(at(50, 210))).centered);
+  }
+
+  /** A shape with colors of its own is typed into in these colors, one without them in the usual ones. */
+  @Test
+  void fieldHasColorsOfShape() throws Exception {
+    SketchDiagramEditing editing = open("""
+        sketchdiagram {
+            box (b1b1b1b1) at(0, 0) size(100, 50) style(fill="#003366", textcolor="#ffffff") "Dark"
+            box (b2b2b2b2) at(200, 0) size(100, 50) style(textcolor="#cc0000") "Red"
+            box (b3b3b3b3) at(400, 0) size(100, 50) "Plain"
+        }""");
+
+    InlineTextSpec dark = editing.textSpecOf(editing.shapeAt(at(10, 10)));
+    InlineTextSpec red = editing.textSpecOf(editing.shapeAt(at(210, 10)));
+    InlineTextSpec plain = editing.textSpecOf(editing.shapeAt(at(410, 10)));
+
+    assertEquals(new Color(0xFFFFFF), dark.textColor);
+    assertEquals(new Color(0x003366), dark.fillColor);
+    assertEquals(new Color(0xCC0000), red.textColor);
+    assertNull(red.fillColor);
+    assertNull(plain.textColor);
+    assertNull(plain.fillColor);
   }
 
   /** The shape in a group is found for a double click, not the group. */
