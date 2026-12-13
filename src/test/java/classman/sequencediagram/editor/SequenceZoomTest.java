@@ -26,7 +26,7 @@ class SequenceZoomTest {
     editing.rememberZoom(150);
 
     assertEquals(1, host.reportedCount());
-    assertTrue(host.source().contains("{\n    zoom=150\n"), host.source());
+    assertTrue(host.source().contains("{\n    settings {\n        zoom=150\n    }\n"), host.source());
     assertEquals(Integer.valueOf(150), editing.zoomPercent());
   }
 }

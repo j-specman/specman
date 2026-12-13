@@ -128,7 +128,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** @return the distance of the grid points, null for a diagram without a grid */
     public Integer grid() {
-        return model.grid;
+        return model.settings.grid;
     }
 
     /** A selected line shows only handles at its start, its waypoints and its end, no frame; everything else a frame.
@@ -225,7 +225,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (lineHandle >= 0) {
             LineModel_V001 line = selectedLine();
             List<Point2D.Double> path = hits.pathOf(line);
-            drag = new LineHandleDrag(line, lineHandle, path, at, gridSnap(model.grid), handleTolerance,
+            drag = new LineHandleDrag(line, lineHandle, path, at, gridSnap(model.settings.grid), handleTolerance,
                 endGluing(line, lineHandle, path));
             return;
         }
@@ -242,7 +242,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         else if (selection.size() == 1 && hit instanceof GroupModel_V001) {
             memberToGoInto = memberOfGroupAt(hit, at, tolerance);
         }
-        drag = new ElementMoveDrag(mover, selection, boundsOfSelection(), at, gridSnap(model.grid));
+        drag = new ElementMoveDrag(mover, selection, boundsOfSelection(), at, gridSnap(model.settings.grid));
     }
 
     /** A press with Ctrl: an element at the point is added to the selection or taken out of it. Nothing at the point
@@ -395,7 +395,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private SketchDrag dragOf(ShapeHandle handle) {
         LineModel_V001 closedLine = selectedClosedLine();
         if (closedLine != null) {
-            return new LineResizeDrag(closedLine, handle, hits.boundsOf(closedLine), gridSnap(model.grid),
+            return new LineResizeDrag(closedLine, handle, hits.boundsOf(closedLine), gridSnap(model.settings.grid),
                 () -> isScalingFromCenter);
         }
         AbstractShapeModel_V001 shape = selectedShape();
@@ -403,7 +403,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (handle == ShapeHandle.RADIUS) {
             return new RadiusDrag((BoxModel_V001) shape, frame);
         }
-        return new ShapeResizeDrag(shape, handle, frame, gridSnap(model.grid), host.renderer()::minimumHeightOf,
+        return new ShapeResizeDrag(shape, handle, frame, gridSnap(model.settings.grid), host.renderer()::minimumHeightOf,
             () -> isScalingFromCenter);
     }
 
@@ -561,11 +561,11 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     private GridSnap giveEmptyDiagramAGrid() {
-        gridBeforePending = model.grid;
-        if (model.grid == null && model.elements.isEmpty()) {
-            model.grid = DEFAULT_GRID;
+        gridBeforePending = model.settings.grid;
+        if (model.settings.grid == null && model.elements.isEmpty()) {
+            model.settings.grid = DEFAULT_GRID;
         }
-        return gridSnap(model.grid);
+        return gridSnap(model.settings.grid);
     }
 
     private GridSnap gridSnap(Integer grid) {
@@ -575,21 +575,21 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** Gives the diagram a grid of the width, or none. An operation of its own, the elements stay where they are.
      * @param width null for no grid */
     void setGrid(Integer width) {
-        if (!Objects.equals(model.grid, width)) {
-            model.grid = width;
+        if (!Objects.equals(model.settings.grid, width)) {
+            model.settings.grid = width;
             commit();
         }
     }
 
     /** @return the zoom of the editor in percent which the diagram has stored, null if it has none */
     public Integer zoomPercent() {
-        return model.zoom;
+        return model.settings.zoom;
     }
 
     /** Stores the zoom of the editor in the diagram, as an operation of its own, unless it is stored already. */
     void rememberZoom(int percent) {
-        if (!Objects.equals(model.zoom, percent)) {
-            model.zoom = percent;
+        if (!Objects.equals(model.settings.zoom, percent)) {
+            model.settings.zoom = percent;
             commit();
         }
     }
@@ -684,8 +684,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** @return the grid for what a tool puts on the diagram: an empty diagram gets the usual grid with its first element */
     private GridSnap placementSnap() {
-        boolean isGridToBeGiven = model.grid == null && model.elements.isEmpty();
-        return gridSnap(isGridToBeGiven ? DEFAULT_GRID : model.grid);
+        boolean isGridToBeGiven = model.settings.grid == null && model.elements.isEmpty();
+        return gridSnap(isGridToBeGiven ? DEFAULT_GRID : model.settings.grid);
     }
 
     private EndGluing endGluing(LineModel_V001 line, int index, List<Point2D.Double> path) {
@@ -945,7 +945,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     private void dropPending() {
         model.elements.remove(pendingElement);
-        model.grid = gridBeforePending;
+        model.settings.grid = gridBeforePending;
         pendingElement = null;
         selection = new ArrayList<>();
     }
@@ -1133,7 +1133,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     private void moveSelectionTo(Point2D topLeft) {
         Rectangle2D.Double frame = boundsOfSelection();
-        GridSnap snap = gridSnap(model.grid);
+        GridSnap snap = gridSnap(model.settings.grid);
         int dx = snap.snap(topLeft.getX()) - (int) Math.round(frame.getX());
         int dy = snap.snap(topLeft.getY()) - (int) Math.round(frame.getY());
         for (AbstractElementModel_V001 element : selection) {
@@ -1144,10 +1144,10 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** @return how far a copy is moved to stand next to its original: about the same everywhere, a whole number of grid
      * steps if there is a grid */
     private int pasteStep() {
-        if (model.grid == null) {
+        if (model.settings.grid == null) {
             return PASTE_DISTANCE;
         }
-        return model.grid * Math.max(1, Math.round((float) PASTE_DISTANCE / model.grid));
+        return model.settings.grid * Math.max(1, Math.round((float) PASTE_DISTANCE / model.settings.grid));
     }
 
     /** @return true if there is a selection which an arrow key can move */
@@ -1157,12 +1157,12 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** @return the distance of an arrow key: one grid width if the diagram has a grid, else one unit */
     public int plainNudgeStep() {
-        return model.grid != null ? model.grid : EditorKeys.NUDGE_STEP;
+        return model.settings.grid != null ? model.settings.grid : EditorKeys.NUDGE_STEP;
     }
 
     /** @return the distance of an arrow key with Shift: one unit to fine tune if the diagram has a grid, else ten */
     public int shiftNudgeStep() {
-        return model.grid != null ? EditorKeys.NUDGE_STEP : EditorKeys.BIG_NUDGE_STEP;
+        return model.settings.grid != null ? EditorKeys.NUDGE_STEP : EditorKeys.BIG_NUDGE_STEP;
     }
 
     /** Moves the selection by the distance, whatever the grid is, which is an operation of its own. */

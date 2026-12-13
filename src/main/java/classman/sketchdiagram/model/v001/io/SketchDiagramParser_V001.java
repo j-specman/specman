@@ -1,5 +1,10 @@
 package classman.sketchdiagram.model.v001.io;
 
+import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.SettingsSpecContext;
+import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.SettingEntryContext;
+import classman.common.model.v001.io.SettingEntry_V001;
+import classman.common.model.v001.io.DiagramSettingsReader_V001;
+import classman.common.model.v001.DiagramSettingsModel_V001;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
@@ -52,11 +57,16 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
+import java.util.List;
+import java.util.ArrayList;
+
 import static classman.common.model.v001.io.SourceText_V001.idText;
 import static classman.common.model.v001.io.SourceText_V001.unquote;
 
 /** Reads the text of a sketch diagram, see SketchDiagram_V001.g4, into the model. */
 public class SketchDiagramParser_V001 {
+    private final DiagramSettingsReader_V001<SketchDiagramParseException> settingsReader =
+        new DiagramSettingsReader_V001<>(SketchDiagramParseException::new);
     private static final int MAX_PERCENT = 100;
 
     private final SketchStyleReader_V001 boxStyleReader = new SketchStyleReader_V001("box", StyleProperty_V001.ALL);
@@ -88,16 +98,21 @@ public class SketchDiagramParser_V001 {
         SketchDiagramModel_V001 model = new SketchDiagramModel_V001(name == null ? null : text(name));
         model.nameChange = textChange(tree.nameChange);
         model.id = idText(tree.diagramId);
-        if (tree.gridSpec() != null) {
-            model.grid = atLeast(tree.gridSpec().NUMBER().getSymbol(), 1, "The grid");
-        }
-        if (tree.zoomSpec() != null) {
-            model.zoom = atLeast(tree.zoomSpec().NUMBER().getSymbol(), 1, "The zoom");
-        }
+        model.settings = settings(tree.settingsSpec());
         for (ElementContext element : tree.element()) {
             model.elements.add(buildElement(element));
         }
         return model;
+    }
+
+    private DiagramSettingsModel_V001 settings(SettingsSpecContext spec) throws SketchDiagramParseException {
+        List<SettingEntry_V001> entries = new ArrayList<>();
+        if (spec != null) {
+            for (SettingEntryContext entry : spec.settingEntry()) {
+                entries.add(new SettingEntry_V001(entry.getStart(), entry.NUMBER().getSymbol()));
+            }
+        }
+        return settingsReader.read(entries);
     }
 
     private AbstractElementModel_V001 buildElement(ElementContext element) throws SketchDiagramParseException {

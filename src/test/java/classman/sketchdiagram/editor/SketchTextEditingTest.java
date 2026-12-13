@@ -20,7 +20,7 @@ class SketchTextEditingTest {
   private static final String EMPTY = "sketchdiagram (a1b2c3d4) {\n\n}";
   private static final String SHAPES = """
       sketchdiagram {
-          grid=10
+          settings { grid=10 }
           box (b1b1b1b1) at(40, 30) size(120, 60) "Save"
           ellipse (e1e1e1e1) at(240, 30) size(80, 60)
           text (d1d1d1d1) at(40, 200) width=100 "Hint"

@@ -35,7 +35,7 @@ final class SelectionCopier {
         selected.addAll(selection);
 
         SketchDiagramModel_V001 clip = new SketchDiagramModel_V001(null);
-        clip.grid = model.grid;
+        clip.settings.grid = model.settings.grid;
         Set<AbstractElementModel_V001> inSelectedGroups = membersOfSelectedGroups(selected);
         List<AbstractElementModel_V001> originals = model.allElements();
         List<AbstractElementModel_V001> duplicates = duplicate.allElements();

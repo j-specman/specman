@@ -43,9 +43,9 @@ class SequenceDiagramParserTest {
   /** The zoom is optional and at least 1. */
   @Test
   void zoomOfTheDiagram() throws Exception {
-    assertEquals(120, parser.parse("sequencediagram { zoom=120 lifeline A (11111111) }").zoom);
-    assertNull(parser.parse("sequencediagram { }").zoom);
-    assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { zoom=0 }"));
+    assertEquals(120, parser.parse("sequencediagram { settings { zoom=120 } lifeline A (11111111) }").settings.zoom);
+    assertNull(parser.parse("sequencediagram { }").settings.zoom);
+    assertThrows(SequenceDiagramParseException.class, () -> parser.parse("sequencediagram { settings { zoom=0 } }"));
   }
 
   /** The fields of the lifelines: position, type text and the reference of the type, change mark. */

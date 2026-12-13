@@ -16,7 +16,7 @@ class SketchDiagramEditingTest {
   private static final String EMPTY = "sketchdiagram (a1b2c3d4) {\n\n}";
   private static final String TWO_SHAPES = """
       sketchdiagram {
-          grid=10
+          settings { grid=10 }
           box (b1b1b1b1) at(40, 30) size(120, 60)
           ellipse (e1e1e1e1) at(240, 30) size(80, 60)
           line (a0a0a0a1) from b1b1b1b1 to e1e1e1e1
@@ -310,7 +310,7 @@ class SketchDiagramEditingTest {
     editing.rememberZoom(150);
 
     assertEquals(1, host.reportedCount());
-    assertTrue(lastSource().contains("grid=10\n    zoom=150\n"), lastSource());
+    assertTrue(lastSource().contains("{\n    settings {\n        grid=10\n        zoom=150\n    }\n"), lastSource());
     assertEquals(Integer.valueOf(150), editing.zoomPercent());
   }
 

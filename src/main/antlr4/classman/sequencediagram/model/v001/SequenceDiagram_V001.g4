@@ -9,6 +9,9 @@ grammar SequenceDiagram_V001;
 //
 // The diagram may have a name and an ID, both optional and in this order:  sequencediagram "Name" (0a1b2c3d) { ... }
 //
+// The diagram may start with settings { zoom=150 }, what the editor wants to remember about it (zoom in percent when it
+// was closed last). The renderer ignores the settings.
+//
 // Names: unquoted if made of letters, digits, '_' and '-' or '/' between letters, else in double quotes.
 // Keywords can't be unquoted lifeline names. As types they work unquoted.
 //
@@ -170,12 +173,15 @@ grammar SequenceDiagram_V001;
 // ============================================================
 
 sequenceDiagram
-    : SEQUENCEDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE zoomSpec? element* RBRACE EOF
+    : SEQUENCEDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE settingsSpec? element* RBRACE EOF
     ;
 
-// The zoom of the editor in percent when it was left last, optional: a diagram without it opens with the zoom the editor
-// had last. The renderer ignores it.
-zoomSpec
+// Settings of the diagram which belong to the editor and not to the picture: optional, and the renderer ignores them.
+settingsSpec
+    : SETTINGS LBRACE settingEntry* RBRACE
+    ;
+
+settingEntry
     : ZOOM EQUALS NUMBER
     ;
 
@@ -480,7 +486,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SEQUENCEDIAGRAM | ZOOM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
+    | SEQUENCEDIAGRAM | SETTINGS | ZOOM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | ACTIVATION | FROM | TO | EXTEND | Y | LEAVES | ARRIVES | FRAGMENT | OPERAND | COVERS | HEIGHT
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -490,6 +496,7 @@ plainWord
 // ============================================================
 
 SEQUENCEDIAGRAM : 'sequencediagram' ;
+SETTINGS     : 'settings' ;
 ZOOM         : 'zoom' ;
 LIFELINE     : 'lifeline' ;
 ACTOR        : 'actor' ;

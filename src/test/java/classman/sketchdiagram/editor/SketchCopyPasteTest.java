@@ -16,7 +16,7 @@ class SketchCopyPasteTest {
   private static final double HIT = 4;
   private static final String TWO_BOXES_AND_LINE = """
       sketchdiagram {
-          grid=10
+          settings { grid=10 }
           box (b0b0b0b1) at(0, 0) size(100, 60)
           box (b0b0b0b2) at(200, 0) size(100, 60)
           line (a0a0a0a1) from b0b0b0b1 to b0b0b0b2

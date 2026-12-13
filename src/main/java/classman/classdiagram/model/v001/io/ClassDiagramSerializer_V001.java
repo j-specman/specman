@@ -36,6 +36,7 @@ import static classman.common.model.v001.io.SourceText_V001.anchorText;
 import static classman.common.model.v001.io.SourceText_V001.appendAttachRoute;
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendSettings;
 import static classman.common.model.v001.io.SourceText_V001.appendLabelPlace;
 import static classman.common.model.v001.io.SourceText_V001.appendPosition;
 import static classman.common.model.v001.io.SourceText_V001.appendWidth;
@@ -75,9 +76,7 @@ public class ClassDiagramSerializer_V001 {
         }
         appendId(out, model.id);
         out.append(" {\n");
-        if (model.zoom != null) {
-            out.append(INDENT).append("zoom=").append(model.zoom).append('\n');
-        }
+        appendSettings(out, model.settings, INDENT);
         boolean first = true;
         for (AbstractDiagramElementModel_V001 element : model.elements) {
             if (!first) {

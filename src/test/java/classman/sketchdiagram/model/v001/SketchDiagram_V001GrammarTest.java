@@ -32,7 +32,7 @@ class SketchDiagram_V001GrammarTest {
   @Test
   void allKindsOfElements() {
     String source = "sketchdiagram \"Gesture\" (a1b2c3d4) {\n"
-      + "  grid=10\n"
+      + "  settings { grid=10 }\n"
       + "  box (b1b1b1b1) at(40, 30) size(120, 60) radius=12 align(center, middle) bold \"Save\"\n"
       + "  ellipse (e1e1e1e1) at(200, 30) size(80, 60) style(fill=\"#fff2b3\") line(width=2, dashed) \"OK\"\n"
       + "  text at(40, 120) width=160 italic \"Hint\"\n"

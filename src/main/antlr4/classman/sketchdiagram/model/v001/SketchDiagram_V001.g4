@@ -15,7 +15,10 @@ grammar SketchDiagram_V001;
 // A free drawing of boxes, ellipses, text fields and lines, see specifications/classman/sketch-diagram-concept.adoc:
 //
 //   sketchdiagram "Gesture" (a1b2c3d4) {
-//     grid=10
+//     settings {
+//       grid=10
+//       zoom=150
+//     }
 //     box (b1b1b1b1) at(40, 30) size(120, 60) radius=12 align(center, middle) bold "Save"
 //     ellipse (e1e1e1e1) at(200, 30) size(80, 60) style(fill="#fff2b3") line(width=2, dashed) "OK"
 //     text (d1d1d1d1) at(40, 120) width=160 italic "Hint"
@@ -35,9 +38,10 @@ grammar SketchDiagram_V001;
 //     A group has no place of its own, it is the sum of its members.
 //   * size(w, h) is a minimum: the width stays, and if the text needs more height the element grows downwards. width=N
 //     alone has no minimum height. In an ellipse the text lies in the inscribed rectangle.
-//   * grid=N is the grid of the editor in pixels. Without it there is no grid. The renderer ignores it.
-//   * zoom=N, behind the grid, is the zoom of the editor in percent when it was closed last. Without it the editor uses
-//     the zoom it had last. The renderer ignores it.
+//   * settings { grid=N zoom=N } comes first and holds what the editor wants to remember about the diagram, each entry
+//     once and optional. grid is the grid of the editor in pixels; without it there is no grid. zoom is the zoom of the
+//     editor in percent when it was closed last; without it the editor uses the zoom it had last. The renderer ignores
+//     the settings.
 //   * A text is wrapped at blanks at the width of the element, \n in the string is a fixed line break. One style for the
 //     whole text of an element. Without align(...) a box and an ellipse center their text, a text field starts it at the
 //     top left corner. bold and italic apply to the whole text.
@@ -71,7 +75,7 @@ grammar SketchDiagram_V001;
 // ============================================================
 
 sketchDiagram
-    : SKETCHDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE gridSpec? zoomSpec? element* RBRACE EOF
+    : SKETCHDIAGRAM (diagramName nameChange=textChange?)? diagramId=ELEMENT_ID? LBRACE settingsSpec? element* RBRACE EOF
     ;
 
 diagramName
@@ -80,12 +84,15 @@ diagramName
     | QUOTED_STRING
     ;
 
-gridSpec
-    : GRID EQUALS NUMBER
+// Settings of the diagram which belong to the editor and not to the picture: optional, and the renderer ignores them.
+settingsSpec
+    : SETTINGS LBRACE settingEntry* RBRACE
     ;
 
-zoomSpec
+// The settings of a sketch diagram: the settings of the other diagram kinds and the grid of the editor.
+settingEntry
     : ZOOM EQUALS NUMBER
+    | GRID EQUALS NUMBER
     ;
 
 element
@@ -260,7 +267,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SKETCHDIAGRAM | GRID | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
+    | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
     | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | SMALL | MEDIUM | LARGE | DASHED | DOTTED
     | TOP | RIGHT | BOTTOM | LEFT | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
@@ -272,6 +279,7 @@ plainWord
 
 SKETCHDIAGRAM : 'sketchdiagram' ;
 GRID         : 'grid' ;
+SETTINGS     : 'settings' ;
 ZOOM         : 'zoom' ;
 BOX          : 'box' ;
 ELLIPSE      : 'ellipse' ;

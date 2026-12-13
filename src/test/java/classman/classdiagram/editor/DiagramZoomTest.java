@@ -26,14 +26,14 @@ class DiagramZoomTest {
     editing.rememberZoom(150);
 
     assertEquals(1, host.reportedSources.size());
-    assertTrue(host.reportedSources.get(0).contains("{\n    zoom=150\n"), host.reportedSources.get(0));
+    assertTrue(host.reportedSources.get(0).contains("{\n    settings {\n        zoom=150\n    }\n"), host.reportedSources.get(0));
     assertEquals(Integer.valueOf(150), editing.zoomPercent());
   }
 
   /** A diagram which has a zoom keeps it when something else is changed. */
   @Test
   void zoomSurvivesOtherOperations() throws Exception {
-    DiagramEditing editing = new DiagramEditing("classdiagram {\n  zoom=80\n  class Book (04de91aa) at(10, 20)\n}", host);
+    DiagramEditing editing = new DiagramEditing("classdiagram {\n  settings { zoom=80 }\n  class Book (04de91aa) at(10, 20)\n}", host);
 
     editing.rememberZoom(80);
     assertEquals(0, host.reportedSources.size());

@@ -1,6 +1,7 @@
 package classman.sketchdiagram.model.v001;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.DiagramSettingsModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 
 import java.util.ArrayList;
@@ -15,10 +16,8 @@ public class SketchDiagramModel_V001 {
     public TextChangeModel_V001 nameChange;
     /** 8 hex characters without parentheses, null for a diagram without an ID. */
     public String id;
-    /** The grid of the editor in pixels, null for a diagram without a grid. */
-    public Integer grid;
-    /** The zoom of the editor in percent when it was left last, null if the diagram has none. */
-    public Integer zoom;
+    /** What the editor remembers about the diagram, never null; the diagram has no settings if it is empty. */
+    public DiagramSettingsModel_V001 settings = new DiagramSettingsModel_V001();
     /** The top level of the source in its order. A group holds its members itself; {@link #allElements} walks
      * through them. */
     public final List<AbstractElementModel_V001> elements = new ArrayList<>();

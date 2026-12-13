@@ -1,5 +1,10 @@
 package classman.sequencediagram.model.v001.io;
 
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SettingsSpecContext;
+import classman.sequencediagram.model.v001.SequenceDiagram_V001Parser.SettingEntryContext;
+import classman.common.model.v001.io.SettingEntry_V001;
+import classman.common.model.v001.io.DiagramSettingsReader_V001;
+import classman.common.model.v001.DiagramSettingsModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
 import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.PositionModel_V001;
@@ -60,6 +65,8 @@ import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
+import java.util.List;
+import java.util.ArrayList;
 import java.util.Locale;
 
 import static classman.common.model.v001.io.SourceText_V001.idText;
@@ -67,6 +74,8 @@ import static classman.common.model.v001.io.SourceText_V001.unquote;
 
 /** Reads the text of a sequence diagram, see SequenceDiagram_V001.g4, into the model. */
 public class SequenceDiagramParser_V001 {
+    private final DiagramSettingsReader_V001<SequenceDiagramParseException> settingsReader =
+        new DiagramSettingsReader_V001<>(SequenceDiagramParseException::new);
     private final SequenceStyleReader_V001 noteStyleReader = new SequenceStyleReader_V001("note", StyleProperty_V001.ALL);
     private final SequenceStyleReader_V001 lifelineStyleReader =
         new SequenceStyleReader_V001("lifeline", StyleProperty_V001.ALL);
@@ -94,13 +103,21 @@ public class SequenceDiagramParser_V001 {
         SequenceDiagramModel_V001 model = new SequenceDiagramModel_V001(name == null ? null : text(name));
         model.nameChange = textChange(tree.nameChange);
         model.id = idText(tree.diagramId);
-        if (tree.zoomSpec() != null) {
-            model.zoom = zoomPercent(tree.zoomSpec().NUMBER().getSymbol());
-        }
+        model.settings = settings(tree.settingsSpec());
         for (ElementContext element : tree.element()) {
             model.elements.add(buildElement(element));
         }
         return model;
+    }
+
+    private DiagramSettingsModel_V001 settings(SettingsSpecContext spec) throws SequenceDiagramParseException {
+        List<SettingEntry_V001> entries = new ArrayList<>();
+        if (spec != null) {
+            for (SettingEntryContext entry : spec.settingEntry()) {
+                entries.add(new SettingEntry_V001(entry.getStart(), entry.NUMBER().getSymbol()));
+            }
+        }
+        return settingsReader.read(entries);
     }
 
     private AbstractElementModel_V001 buildElement(ElementContext element)
@@ -182,20 +199,6 @@ public class SequenceDiagramParser_V001 {
             model.events.add(buildEvent(event));
         }
         return model;
-    }
-
-    private int zoomPercent(Token number) throws SequenceDiagramParseException {
-        int percent;
-        try {
-            percent = Integer.parseInt(number.getText());
-        }
-        catch (NumberFormatException tooLarge) {
-            throw mistake(number, "The zoom " + number.getText() + " is too large.");
-        }
-        if (percent < 1) {
-            throw mistake(number, "The zoom must be at least 1.");
-        }
-        return percent;
     }
 
     private Integer reach(Token number, String side) throws SequenceDiagramParseException {

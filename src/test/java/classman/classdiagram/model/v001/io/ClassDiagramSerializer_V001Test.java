@@ -57,14 +57,14 @@ class ClassDiagramSerializer_V001Test {
     assertEquals(written, roundTrip(written));
   }
 
-  /** The zoom of the editor is written behind the brace, and a diagram without one gets none. */
+  /** The settings are written behind the brace, and a diagram without any gets none. */
   @Test
   void zoomIsWrittenOnlyIfThereIsOne() throws ClassDiagramParseException {
-    String with = roundTrip("classdiagram { zoom=150 class A (04de91aa) at(0, 0) }");
+    String with = roundTrip("classdiagram { settings { zoom=150 } class A (04de91aa) at(0, 0) }");
     String without = roundTrip("classdiagram { class A (04de91aa) at(0, 0) }");
 
-    assertTrue(with.contains("{\n    zoom=150\n    class A"), with);
-    assertEquals(150, parser.parse(with).zoom);
+    assertTrue(with.contains("{\n    settings {\n        zoom=150\n    }\n    class A"), with);
+    assertEquals(150, parser.parse(with).settings.zoom);
     assertFalse(without.contains("zoom"), without);
   }
 

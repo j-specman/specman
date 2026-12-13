@@ -3,6 +3,7 @@ package classman.common.model.v001.io;
 import classman.common.model.v001.AnchorModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.ChangeModel_V001;
+import classman.common.model.v001.DiagramSettingsModel_V001;
 import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
 import classman.common.model.v001.PositionModel_V001;
@@ -106,6 +107,22 @@ public final class SourceText_V001 {
         if (id != null) {
             out.append(" (").append(id).append(')');
         }
+    }
+
+    /** Writes the settings { ... } of a diagram, one setting on each line, nothing if there are none.
+     * @param indent the indentation of the elements of the diagram */
+    public static void appendSettings(StringBuilder out, DiagramSettingsModel_V001 settings, String indent) {
+        if (settings.isEmpty()) {
+            return;
+        }
+        out.append(indent).append("settings {\n");
+        if (settings.grid != null) {
+            out.append(indent).append(indent).append("grid=").append(settings.grid).append('\n');
+        }
+        if (settings.zoom != null) {
+            out.append(indent).append(indent).append("zoom=").append(settings.zoom).append('\n');
+        }
+        out.append(indent).append("}\n");
     }
 
     /** Writes ` at(x, y)` for a box with a place, nothing for one without. */

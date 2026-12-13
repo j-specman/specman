@@ -46,8 +46,8 @@ final class SelectionPaster {
         for (AbstractElementModel_V001 element : pasted.elements) {
             mover.translate(element, moves * step, moves * step);
         }
-        if (target.grid == null && target.elements.isEmpty()) {
-            target.grid = pasted.grid;
+        if (target.settings.grid == null && target.elements.isEmpty()) {
+            target.settings.grid = pasted.settings.grid;
         }
         target.elements.addAll(pasted.elements);
         return pasted.elements;

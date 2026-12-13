@@ -39,25 +39,36 @@ class SketchDiagramParserTest {
   /** The name, the ID and the grid of the diagram. */
   @Test
   void diagramFields() throws Exception {
-    SketchDiagramModel_V001 diagram = parser.parse("sketchdiagram \"Mouse gesture\" was(yellow, Old) (04de91aa) { grid=10 }");
+    SketchDiagramModel_V001 diagram = parser.parse("sketchdiagram \"Mouse gesture\" was(yellow, Old) (04de91aa) { settings { grid=10 } }");
 
     assertEquals("Mouse gesture", diagram.name);
     assertEquals("yellow", diagram.nameChange.changeSet);
     assertEquals("Old", diagram.nameChange.backup);
     assertEquals("04de91aa", diagram.id);
-    assertEquals(10, diagram.grid);
+    assertEquals(10, diagram.settings.grid);
   }
 
-  /** The zoom of the editor is stored in percent behind the grid. */
+  /** The grid and the zoom of the editor are settings of the diagram. */
   @Test
   void zoomOfTheDiagram() throws Exception {
-    SketchDiagramModel_V001 diagram = parser.parse("sketchdiagram { grid=5 zoom=150 }");
-    SketchDiagramModel_V001 zoomOnly = parser.parse("sketchdiagram { zoom=80 }");
+    SketchDiagramModel_V001 diagram = parser.parse("sketchdiagram { settings { grid=5 zoom=150 } }");
+    SketchDiagramModel_V001 zoomOnly = parser.parse("sketchdiagram { settings { zoom=80 } }");
 
-    assertEquals(150, diagram.zoom);
-    assertEquals(80, zoomOnly.zoom);
-    assertNull(parse("").zoom);
-    assertThrows(SketchDiagramParseException.class, () -> parser.parse("sketchdiagram { zoom=0 }"));
+    assertEquals(150, diagram.settings.zoom);
+    assertEquals(5, diagram.settings.grid);
+    assertEquals(80, zoomOnly.settings.zoom);
+    assertNull(parse("").settings.zoom);
+    assertThrows(SketchDiagramParseException.class, () -> parser.parse("sketchdiagram { settings { zoom=0 } }"));
+  }
+
+  /** A setting stands once, a zoom is a number which fits, and only known settings are allowed. */
+  @Test
+  void settingsAreChecked() {
+    assertTrue(problemOf("settings { grid=5 grid=6 }").contains("grid\" twice"));
+    assertTrue(problemOf("settings { zoom=1 zoom=2 }").contains("zoom\" twice"));
+    assertTrue(problemOf("settings { zoom=99999999999 }").contains("too large"));
+    assertTrue(problemOf("settings { zoom=0 }").contains("at least 1"));
+    assertThrows(SketchDiagramParseException.class, () -> parse("settings { color=1 }"));
   }
 
   /** A diagram without name, ID and grid has none of them. */
@@ -67,7 +78,7 @@ class SketchDiagramParserTest {
 
     assertNull(diagram.name);
     assertNull(diagram.id);
-    assertNull(diagram.grid);
+    assertNull(diagram.settings.grid);
     assertTrue(diagram.elements.isEmpty());
   }
 
@@ -229,7 +240,7 @@ class SketchDiagramParserTest {
     assertTrue(problemOf("box at(0, 0) width=5 line(width=0)").contains("must be at least 1"));
     assertTrue(problemOf("line from b1b1b1b1@101% to (0, 0)").contains("from 0 to 100"));
     assertTrue(problemOf("box at(99999999999, 0) width=5").contains("too large"));
-    assertThrows(SketchDiagramParseException.class, () -> parser.parse("sketchdiagram { grid=0 }"));
+    assertThrows(SketchDiagramParseException.class, () -> parser.parse("sketchdiagram { settings { grid=0 } }"));
   }
 
   /** A line has each of its parts once. */

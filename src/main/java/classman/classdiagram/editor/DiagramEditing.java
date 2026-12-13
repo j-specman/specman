@@ -1752,13 +1752,13 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return the zoom of the editor in percent which the diagram has stored, null if it has none */
   public Integer zoomPercent() {
-    return model.zoom;
+    return model.settings.zoom;
   }
 
   /** Stores the zoom of the editor in the diagram, as an operation of its own, unless it is stored already. */
   public void rememberZoom(int percent) {
-    if (!Objects.equals(model.zoom, percent)) {
-      model.zoom = percent;
+    if (!Objects.equals(model.settings.zoom, percent)) {
+      model.settings.zoom = percent;
       publish();
     }
   }

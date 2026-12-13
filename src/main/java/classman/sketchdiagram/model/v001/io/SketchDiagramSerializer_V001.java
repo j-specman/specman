@@ -23,6 +23,7 @@ import java.util.Set;
 
 import static classman.common.model.v001.io.SourceText_V001.appendChange;
 import static classman.common.model.v001.io.SourceText_V001.appendId;
+import static classman.common.model.v001.io.SourceText_V001.appendSettings;
 import static classman.common.model.v001.io.SourceText_V001.appendStyle;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
 import static classman.common.model.v001.io.SourceText_V001.appendWaypoints;
@@ -56,12 +57,7 @@ public class SketchDiagramSerializer_V001 {
         }
         appendId(out, model.id);
         out.append(" {\n");
-        if (model.grid != null) {
-            out.append(INDENT).append("grid=").append(model.grid).append('\n');
-        }
-        if (model.zoom != null) {
-            out.append(INDENT).append("zoom=").append(model.zoom).append('\n');
-        }
+        appendSettings(out, model.settings, INDENT);
         for (AbstractElementModel_V001 element : model.elements) {
             appendElement(out, element, INDENT);
         }

@@ -11,8 +11,10 @@ class SketchDiagramRoundTripTest {
   /** A diagram in the canonical form with every part there is. */
   private static final String EXAMPLE = "// {\"classmanVersion\":\"0.1\",\"modelType\":\"SketchDiagramModel_V001\"}\n"
     + "sketchdiagram Gesture was(yellow, \"Old name\") (a1b2c3d4) {\n"
-    + "    grid=10\n"
-    + "    zoom=150\n"
+    + "    settings {\n"
+    + "        grid=10\n"
+    + "        zoom=150\n"
+    + "    }\n"
     + "    box (b1b1b1b1) change(added, yellow) at(40, 30) size(120, 60) radius=12 align(center, middle) bold italic"
     + " style(fill=\"#fff2b3\", textcolor=\"#222222\", linecolor=\"#cc0000\", font=ComicNeue, fontsize=14)"
     + " line(width=2, dashed) \"Save\\nnow\" was(yellow, Store)\n"
@@ -54,7 +56,7 @@ class SketchDiagramRoundTripTest {
   /** Whatever the order of blanks and line breaks is, the written text is the canonical form. */
   @Test
   void spacingNormalized() throws Exception {
-    String untidy = "sketchdiagram{grid=10 box at( 1 ,2 )size(3,4)\n\n  \"a\"\n line from(0,0)to(1,1)}";
+    String untidy = "sketchdiagram{settings{grid=10} box at( 1 ,2 )size(3,4)\n\n  \"a\"\n line from(0,0)to(1,1)}";
     String written = serializer.serialize(parser.parse(untidy));
 
     assertTrue(written.contains("    box at(1, 2) size(3, 4) \"a\"\n    line from (0, 0) to (1, 1)\n"), written);
