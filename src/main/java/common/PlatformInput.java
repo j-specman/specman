@@ -91,6 +91,12 @@ public final class PlatformInput {
     return isMac() ? e.isMetaDown() : e.isAltDown();
   }
 
+  /** Whether the key is held which makes a size handle scale around the center, as in PowerPoint: Option on macOS, where
+   * Cmd is the menu shortcut, Ctrl elsewhere. */
+  public static boolean isScalingFromCenterDown(InputEvent e) {
+    return isMac() ? e.isAltDown() : e.isControlDown();
+  }
+
   /** Whether the event is a plain menu-shortcut press for the given key (Cmd+key on macOS,
    * Ctrl+key elsewhere, without Shift or Alt). */
   public static boolean isShortcut(KeyEvent e, int keyCode) {

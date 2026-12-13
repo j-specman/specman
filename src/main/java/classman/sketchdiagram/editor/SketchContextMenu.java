@@ -70,12 +70,12 @@ class SketchContextMenu extends JPopupMenu {
         add(action("menu.sketch.ungroup", SketchShortcuts.UNGROUP, editing.canUngroup(), editing::ungroupSelected));
         add(alignMenu(editing));
         addSeparator();
-        add(split("menu.sketch.tofront", editing::selectedToFront,
-            action("menu.sketch.tofront", SketchShortcuts.TO_FRONT, true, editing::selectedToFront),
-            action("menu.sketch.forward", SketchShortcuts.FORWARD, true, editing::selectedForward)));
-        add(split("menu.sketch.toback", editing::selectedToBack,
-            action("menu.sketch.toback", SketchShortcuts.TO_BACK, true, editing::selectedToBack),
-            action("menu.sketch.backward", SketchShortcuts.BACKWARD, true, editing::selectedBackward)));
+        add(split("menu.sketch.tofront", editing.canOrder(), editing::selectedToFront,
+            action("menu.sketch.tofront", SketchShortcuts.TO_FRONT, editing.canOrder(), editing::selectedToFront),
+            action("menu.sketch.forward", SketchShortcuts.FORWARD, editing.canOrder(), editing::selectedForward)));
+        add(split("menu.sketch.toback", editing.canOrder(), editing::selectedToBack,
+            action("menu.sketch.toback", SketchShortcuts.TO_BACK, editing.canOrder(), editing::selectedToBack),
+            action("menu.sketch.backward", SketchShortcuts.BACKWARD, editing.canOrder(), editing::selectedBackward)));
     }
 
     /** The submenu to align the selected elements with each other (two at least) and to distribute them (three). */
@@ -98,11 +98,12 @@ class SketchContextMenu extends JPopupMenu {
     }
 
     /** An entry which does the operation when it is clicked, and has a submenu with the variants and their keys. */
-    private JMenu split(String textKey, Runnable operation, JMenuItem... variants) {
+    private JMenu split(String textKey, boolean isEnabled, Runnable operation, JMenuItem... variants) {
         SplitMenu menu = new SplitMenu(texts.get(textKey), () -> {
             operation.run();
             showDiagram.run();
         });
+        menu.setEnabled(isEnabled);
         for (JMenuItem variant : variants) {
             menu.add(variant);
         }

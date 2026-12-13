@@ -16,15 +16,39 @@ final class SketchElements {
     private SketchElements() {
     }
 
-    /** @return the element of the top level which is the element or holds it in its groups, null if the diagram doesn't
-     * have it */
-    static AbstractElementModel_V001 outermostOf(SketchDiagramModel_V001 model, AbstractElementModel_V001 element) {
-        for (AbstractElementModel_V001 topLevel : model.elements) {
-            if (withMembers(List.of(topLevel)).contains(element)) {
-                return topLevel;
+    /** @return the elements from the one of the top level down to the element, which is the last; empty if the diagram
+     * doesn't have the element */
+    static List<AbstractElementModel_V001> chainTo(SketchDiagramModel_V001 model, AbstractElementModel_V001 element) {
+        List<AbstractElementModel_V001> chain = new ArrayList<>();
+        return extendChain(model.elements, element, chain) ? chain : List.of();
+    }
+
+    private static boolean extendChain(List<AbstractElementModel_V001> level, AbstractElementModel_V001 element,
+                                       List<AbstractElementModel_V001> chain) {
+        for (AbstractElementModel_V001 candidate : level) {
+            chain.add(candidate);
+            if (candidate == element
+                || candidate instanceof GroupModel_V001 group && extendChain(group.members, element, chain)) {
+                return true;
             }
+            chain.remove(chain.size() - 1);
         }
-        return null;
+        return false;
+    }
+
+    /** @return the list which holds the element: the top level of the model, or the members of a group; null if the
+     * diagram doesn't have the element */
+    static List<AbstractElementModel_V001> levelOf(SketchDiagramModel_V001 model, AbstractElementModel_V001 element) {
+        List<AbstractElementModel_V001> chain = chainTo(model, element);
+        if (chain.size() < 2) {
+            return chain.isEmpty() ? null : model.elements;
+        }
+        return ((GroupModel_V001) chain.get(chain.size() - 2)).members;
+    }
+
+    /** @return true if the list holds the element itself, not just an equal one */
+    static boolean holds(List<AbstractElementModel_V001> level, AbstractElementModel_V001 element) {
+        return level.stream().anyMatch(candidate -> candidate == element);
     }
 
     /** @return the elements and, for each group among them, its members and theirs */

@@ -36,20 +36,6 @@ final class SketchHits {
         }
     }
 
-    /** @return the element of the top level at the point: the topmost element which is hit, or the group which holds it,
-     * null if there is none
-     * @param tolerance how far from the path of a line, in units of the diagram, the point may be to hit it */
-    AbstractElementModel_V001 elementAt(Point2D at, double tolerance) {
-        List<AbstractElementModel_V001> all = model.allElements();
-        for (int index = all.size() - 1; index >= 0; index--) {
-            AbstractElementModel_V001 element = all.get(index);
-            if (isHit(element, at, tolerance)) {
-                return SketchElements.outermostOf(model, element);
-            }
-        }
-        return null;
-    }
-
     /** @return the topmost box, ellipse or text field at the point, also one inside a group, null if there is none */
     AbstractShapeModel_V001 shapeAt(Point2D at) {
         List<AbstractElementModel_V001> all = model.allElements();

@@ -15,20 +15,24 @@ import java.util.function.Consumer;
  * the color back to the standard, which can't be pressed while the color is the standard. The first button shows the
  * standard color then. Choosing the standard color is the same as pressing the second button. */
 class ColorChoice extends JPanel {
+  /** What stands for "no color" as the standard of an element which has none of that kind: fully transparent. */
+  static final String NO_COLOR = "#ffffff00";
+
   private final String title;
   private final String standardColor;
   private final JButton choose = new JButton();
   private final JButton standard;
   private String color;
 
-  /** @param standardColor the color which the box has without one of its own, as #rrggbb or #rrggbbaa
+  /** @param standardColor the color which the box has without one of its own, as #rrggbb or #rrggbbaa, null if it has
+   * none (a background it doesn't have), which is shown as transparent
    * @param start the color of the style, null for the standard one
    * @param changed gets the color the user has chosen as #rrggbb, or #rrggbbaa if the user made it transparent, or
    * null for the standard one */
   ColorChoice(String title, String standardColor, String start, EditorTexts texts, Consumer<String> changed) {
     super(new FormLayout("pref, 4px, pref", "pref"));
     this.title = title;
-    this.standardColor = standardColor;
+    this.standardColor = standardColor != null ? standardColor : NO_COLOR;
     color = start;
     standard = new JButton(texts.get("style.dialog.standard"));
     choose.addActionListener(e -> {

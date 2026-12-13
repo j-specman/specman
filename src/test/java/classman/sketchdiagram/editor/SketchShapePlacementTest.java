@@ -100,6 +100,46 @@ class SketchShapePlacementTest {
     assertTrue(lastSource().contains("from (150, 50) via (250, 150) (50, 150) to (150, 50)"), lastSource());
   }
 
+  /** With Shift held while pulling open, an ellipse becomes a circle: both sides are as long as the longer wish. */
+  @Test
+  void shiftPullsOpenCircle() throws Exception {
+    SketchDiagramEditing editing = open(EMPTY);
+    editing.toggleTool(SketchTool.ELLIPSE);
+
+    editing.press(at(52, 48), HIT, HANDLE);
+    editing.dragTo(at(182, 118), true);
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("at(50, 50) size(130, 130)"), lastSource());
+  }
+
+  /** Letting go of Shift in the middle of the drag gives the free size again. */
+  @Test
+  void releasingShiftFreesTheSize() throws Exception {
+    SketchDiagramEditing editing = open(EMPTY);
+    editing.toggleTool(SketchTool.BOX);
+
+    editing.press(at(52, 48), HIT, HANDLE);
+    editing.dragTo(at(182, 118), true);
+    editing.dragTo(at(182, 118), false);
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("at(50, 50) size(130, 70)"), lastSource());
+  }
+
+  /** Shift gives a triangle whose rectangle is a square. */
+  @Test
+  void shiftPullsOpenSquareTriangle() throws Exception {
+    SketchDiagramEditing editing = open(EMPTY);
+    editing.toggleTool(SketchTool.TRIANGLE);
+
+    editing.press(at(50, 50), HIT, HANDLE);
+    editing.dragTo(at(250, 150), true);
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("from (150, 50) via (250, 250) (50, 250) to (150, 50)"), lastSource());
+  }
+
   /** A click with the triangle tool puts a triangle of the usual size. */
   @Test
   void clickPutsTriangleOfUsualSize() throws Exception {

@@ -8,9 +8,11 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /** The dragging of a size handle of a closed line. The edges of the rectangle around the line which the handle stands on
- * follow the mouse, on the grid, the opposite edges stay, and all points of the line are scaled in proportion. The handles
+ * follow the mouse, on the grid, the opposite edges stay (or go the other way around the center while the key for that is
+ * held), and all points of the line are scaled in proportion. The handles
  * stand {@link #OUTSET} outside the rectangle, so they never lie on a corner of the line. The line doesn't get smaller than
  * {@link #MINIMUM_SIZE} in a direction in which it has an extent. */
 final class LineResizeDrag extends SketchDrag {
@@ -21,15 +23,20 @@ final class LineResizeDrag extends SketchDrag {
     private final ShapeHandle handle;
     private final GridSnap snap;
     private final Rectangle2D bounds;
+    private final BooleanSupplier isFromCenter;
     private final LineEndModel_V001 cornerBefore;
     private final List<PositionModel_V001> waypointsBefore;
 
-    /** @param bounds the rectangle around the line as it is drawn */
-    LineResizeDrag(LineModel_V001 line, ShapeHandle handle, Rectangle2D bounds, GridSnap snap) {
+    /** @param bounds the rectangle around the line as it is drawn
+     * @param isFromCenter tells whether the line is scaled around the center of the rectangle: the opposite edges move
+     * the other way */
+    LineResizeDrag(LineModel_V001 line, ShapeHandle handle, Rectangle2D bounds, GridSnap snap,
+                    BooleanSupplier isFromCenter) {
         this.line = line;
         this.handle = handle;
         this.snap = snap;
         this.bounds = bounds;
+        this.isFromCenter = isFromCenter;
         this.cornerBefore = line.start;
         this.waypointsBefore = new ArrayList<>(line.waypoints);
     }
@@ -55,18 +62,50 @@ final class LineResizeDrag extends SketchDrag {
      * width or the height, whichever the mouse asks more of, is on the grid. */
     @Override
     void to(Point2D at, boolean keepsProportions) {
-        Rectangle2D free = freeRectangleFor(at);
+        boolean isFromCenter = this.isFromCenter.getAsBoolean();
+        Rectangle2D free = isFromCenter ? symmetricRectangleFor(at) : freeRectangleFor(at);
         boolean hasProportions = bounds.getWidth() > 0 && bounds.getHeight() > 0;
-        scaleTo(keepsProportions && handle.isCorner() && hasProportions ? proportional(free) : free);
+        boolean isProportional = keepsProportions && handle.isCorner() && hasProportions;
+        scaleTo(isProportional ? proportional(free, isFromCenter) : free);
     }
 
-    private Rectangle2D proportional(Rectangle2D free) {
+    private Rectangle2D proportional(Rectangle2D free, boolean isFromCenter) {
         double scale = Math.max(free.getWidth() / bounds.getWidth(), free.getHeight() / bounds.getHeight());
         double width = bounds.getWidth() * scale;
         double height = bounds.getHeight() * scale;
-        double left = handle.movesWest ? bounds.getMaxX() - width : bounds.getMinX();
-        double top = handle.movesNorth ? bounds.getMaxY() - height : bounds.getMinY();
+        double left = bounds.getMinX();
+        double top = bounds.getMinY();
+        if (isFromCenter) {
+            left = bounds.getCenterX() - width / 2;
+            top = bounds.getCenterY() - height / 2;
+        }
+        else {
+            left = handle.movesWest ? bounds.getMaxX() - width : left;
+            top = handle.movesNorth ? bounds.getMaxY() - height : top;
+        }
         return new Rectangle2D.Double(left, top, width, height);
+    }
+
+    /** The rectangle whose edges at the handle follow the mouse and whose other edges go the other way around the center
+     * of the rectangle around the line. */
+    private Rectangle2D symmetricRectangleFor(Point2D at) {
+        double halfWidth = bounds.getWidth() / 2;
+        double halfHeight = bounds.getHeight() / 2;
+        double minimumHalf = MINIMUM_SIZE / 2.0;
+        if (handle.movesWest && bounds.getWidth() > 0) {
+            halfWidth = Math.max(bounds.getCenterX() - snap.snap(at.getX() + OUTSET), minimumHalf);
+        }
+        else if (handle.movesEast && bounds.getWidth() > 0) {
+            halfWidth = Math.max(snap.snap(at.getX() - OUTSET) - bounds.getCenterX(), minimumHalf);
+        }
+        if (handle.movesNorth && bounds.getHeight() > 0) {
+            halfHeight = Math.max(bounds.getCenterY() - snap.snap(at.getY() + OUTSET), minimumHalf);
+        }
+        else if (handle.movesSouth && bounds.getHeight() > 0) {
+            halfHeight = Math.max(snap.snap(at.getY() - OUTSET) - bounds.getCenterY(), minimumHalf);
+        }
+        return new Rectangle2D.Double(bounds.getCenterX() - halfWidth, bounds.getCenterY() - halfHeight,
+            2 * halfWidth, 2 * halfHeight);
     }
 
     private Rectangle2D freeRectangleFor(Point2D at) {

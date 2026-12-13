@@ -58,6 +58,12 @@ class SketchPointerControl implements PointerListener {
         editing.suspendGrid(isSuspended);
     }
 
+    /** Scaling from the center is switched on while the user holds the key for that, see {@link common.PlatformInput}. */
+    @Override
+    public void scalesFromCenter(boolean isFromCenter) {
+        editing.scaleFromCenter(isFromCenter);
+    }
+
     /** A press selects what is below it; while the format painter is armed it gives the shape below it the look which
      * was picked up. */
     @Override
@@ -71,9 +77,12 @@ class SketchPointerControl implements PointerListener {
         showDiagram.run();
     }
 
+    /** Ctrl and a press on a handle of the selection takes hold of the handle, to scale around the center; elsewhere
+     * it adds to the selection. */
     @Override
     public void pressedWithCtrl(Point2D at) {
-        if (editing.isFormatPainterArmed() || editing.isToolArmed()) {
+        if (editing.isFormatPainterArmed() || editing.isToolArmed()
+            || editing.isHandleAt(at, toDiagramLength.applyAsDouble(HANDLE_PIXELS))) {
             pressed(at);
             return;
         }

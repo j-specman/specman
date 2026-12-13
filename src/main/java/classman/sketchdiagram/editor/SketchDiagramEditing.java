@@ -56,6 +56,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private SketchHits hits;
     private List<AbstractElementModel_V001> selection = new ArrayList<>();
     private SketchDrag drag;
+    /** The member of the selected group which a click (a press without a move) goes into, null if none. */
+    private AbstractElementModel_V001 memberToGoInto;
     private RubberBand<AbstractElementModel_V001> band;
     private List<AbstractElementModel_V001> selectionBeforeBand = new ArrayList<>();
     private AbstractElementModel_V001 pendingElement;
@@ -66,6 +68,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private Integer gridBeforePending;
     private boolean isFormatPainterArmed;
     private boolean isGridSuspended;
+    private boolean isScalingFromCenter;
     private SketchTextLook pickedLook;
     private SketchLineLook pickedLineLook;
     private String lastPasted;
@@ -127,8 +130,33 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** A selected line shows only handles at its start, its waypoints and its end, no frame; everything else a frame.
      * A single selected shape shows square handles for its size and, for a box, a round one for its radius. A single
-     * closed line shows the square handles on a frame around it, too. */
+     * closed line shows the square handles on a frame around it, too. The groups around a selected member keep a dashed
+     * outline. */
     public SelectionMarks selectionMarks() {
+        return marksOfSelection().withDashedFrames(outlinesOfGroupsAroundSelection());
+    }
+
+    /** @return the frames of the groups which hold selected elements and are not selected themselves, each once */
+    private List<Rectangle2D> outlinesOfGroupsAroundSelection() {
+        List<AbstractElementModel_V001> groups = new ArrayList<>();
+        for (AbstractElementModel_V001 element : selection) {
+            List<AbstractElementModel_V001> chain = SketchElements.chainTo(model, element);
+            for (AbstractElementModel_V001 around : chain.subList(0, Math.max(0, chain.size() - 1))) {
+                if (!SketchElements.holds(selection, around) && !SketchElements.holds(groups, around)) {
+                    groups.add(around);
+                }
+            }
+        }
+        List<Rectangle2D> outlines = new ArrayList<>();
+        for (AbstractElementModel_V001 group : groups) {
+            if (hits.boundsOf(group) != null) {
+                outlines.add(hits.boundsOf(group));
+            }
+        }
+        return outlines;
+    }
+
+    private SelectionMarks marksOfSelection() {
         List<Rectangle2D> frames = new ArrayList<>();
         List<Point2D> handles = new ArrayList<>(handlePoints(handle -> handle == ShapeHandle.RADIUS));
         for (AbstractElementModel_V001 element : selection) {
@@ -171,6 +199,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     public void press(Point2D at, double tolerance, double handleTolerance) {
         drag = null;
         band = null;
+        memberToGoInto = null;
         unplacedElement = null;
         if (armedTool != null) {
             if (armedTool.isPlacement()) {
@@ -194,7 +223,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
                 endGluing(line, lineHandle, path));
             return;
         }
-        AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
+        AbstractElementModel_V001 hit = pick(at, tolerance);
         if (hit == null) {
             selectionBeforeBand = selection;
             selection = new ArrayList<>();
@@ -204,6 +233,9 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (!selection.contains(hit)) {
             selection = new ArrayList<>(List.of(hit));
         }
+        else if (selection.size() == 1 && hit instanceof GroupModel_V001) {
+            memberToGoInto = memberOfGroupAt(hit, at, tolerance);
+        }
         drag = new ElementMoveDrag(mover, selection, boundsOfSelection(), at, gridSnap(model.grid));
     }
 
@@ -212,14 +244,58 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     public void pressWithCtrl(Point2D at, double tolerance) {
         drag = null;
         band = null;
-        AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
+        memberToGoInto = null;
+        AbstractElementModel_V001 hit = pick(at, tolerance);
         if (hit == null) {
             selectionBeforeBand = selection;
             band = new RubberBand<>(at, selection);
         }
         else if (!selection.remove(hit)) {
+            Set<AbstractElementModel_V001> inside = SketchElements.withMembers(List.of(hit));
+            selection.removeIf(inside::contains);
             selection.add(hit);
         }
+    }
+
+    /** @return the element which a click at the point means: the one at the point in the level of the selection (the top
+     * level if nothing is selected), or if there is none, the one of the top level; null if nothing is at the point */
+    private AbstractElementModel_V001 pick(Point2D at, double tolerance) {
+        AbstractElementModel_V001 leaf = hits.leafAt(at, tolerance);
+        if (leaf == null) {
+            return null;
+        }
+        List<AbstractElementModel_V001> chain = SketchElements.chainTo(model, leaf);
+        List<AbstractElementModel_V001> level = levelOfSelection();
+        if (level != null) {
+            for (AbstractElementModel_V001 element : chain) {
+                if (SketchElements.holds(level, element)) {
+                    return element;
+                }
+            }
+        }
+        return chain.get(0);
+    }
+
+    /** @return the member of the group which holds the point, a subgroup as a whole; null if there is none */
+    private AbstractElementModel_V001 memberOfGroupAt(AbstractElementModel_V001 group, Point2D at, double tolerance) {
+        AbstractElementModel_V001 leaf = hits.leafAt(at, tolerance);
+        List<AbstractElementModel_V001> chain = leaf == null ? List.of() : SketchElements.chainTo(model, leaf);
+        int index = chain.indexOf(group);
+        return index >= 0 && index + 1 < chain.size() ? chain.get(index + 1) : null;
+    }
+
+    /** @return the list which holds all selected elements, the top level if nothing is selected; null if the selected
+     * elements are in different lists */
+    private List<AbstractElementModel_V001> levelOfSelection() {
+        List<AbstractElementModel_V001> level = null;
+        for (AbstractElementModel_V001 element : selection) {
+            List<AbstractElementModel_V001> own = SketchElements.levelOf(model, element);
+            if (level != null && own != level) {
+                return null;
+            }
+            level = own;
+        }
+        return level == null ? model.elements : level;
     }
 
     private Rectangle2D.Double boundsOfSelection() {
@@ -313,14 +389,16 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private SketchDrag dragOf(ShapeHandle handle) {
         LineModel_V001 closedLine = selectedClosedLine();
         if (closedLine != null) {
-            return new LineResizeDrag(closedLine, handle, hits.boundsOf(closedLine), gridSnap(model.grid));
+            return new LineResizeDrag(closedLine, handle, hits.boundsOf(closedLine), gridSnap(model.grid),
+                () -> isScalingFromCenter);
         }
         AbstractShapeModel_V001 shape = selectedShape();
         Rectangle2D.Double frame = hits.boundsOf(shape);
         if (handle == ShapeHandle.RADIUS) {
             return new RadiusDrag((BoxModel_V001) shape, frame);
         }
-        return new ShapeResizeDrag(shape, handle, frame, gridSnap(model.grid), host.renderer()::minimumHeightOf);
+        return new ShapeResizeDrag(shape, handle, frame, gridSnap(model.grid), host.renderer()::minimumHeightOf,
+            () -> isScalingFromCenter);
     }
 
     /** Moves what the mouse drags, or pulls open the rubber band, to where the mouse is. */
@@ -352,6 +430,10 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         SketchDrag ended = drag;
         drag = null;
         band = null;
+        if (memberToGoInto != null && ended != null && !ended.hasMoved()) {
+            selection = new ArrayList<>(List.of(memberToGoInto));
+        }
+        memberToGoInto = null;
         if (isPlacing()) {
             finishPlacement();
         }
@@ -473,6 +555,17 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
      * again when the key is let go, also in the middle of a drag. */
     void suspendGrid(boolean isSuspended) {
         isGridSuspended = isSuspended;
+    }
+
+    /** Scales a shape or closed line around its center while the user holds the key for that and drags a size handle, and
+     * with the opposite edges fixed when the key is let go, also in the middle of a drag. */
+    void scaleFromCenter(boolean isFromCenter) {
+        isScalingFromCenter = isFromCenter;
+    }
+
+    /** @return true if the point is on a handle of the selection which a press takes hold of */
+    boolean isHandleAt(Point2D at, double tolerance) {
+        return handleAt(at, tolerance) != null || lineHandleAt(at, tolerance) >= 0;
     }
 
     // ---- lines ----
@@ -643,7 +736,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** The user asks for the menu at the point: the element there is selected unless it is selected already.
      * @return true if elements are selected now, so there is a menu for them */
     boolean selectForMenuAt(Point2D at, double tolerance) {
-        AbstractElementModel_V001 hit = hits.elementAt(at, tolerance);
+        AbstractElementModel_V001 hit = pick(at, tolerance);
         if (hit != null && !selection.contains(hit)) {
             selection = new ArrayList<>(List.of(hit));
         }
@@ -826,43 +919,53 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         commit();
     }
 
-    /** @return true if two elements at least are selected, which a group can be made of */
+    /** @return true if two elements at least are selected which are on one level, which a group can be made of */
     public boolean canGroup() {
-        return arrangement.canGroup(selection);
+        return levelOfSelection() != null && arrangement.canGroup(selection);
     }
 
-    /** @return true if a group is selected */
+    /** @return true if a group is selected, and nothing which is on another level */
     public boolean canUngroup() {
-        return arrangement.canUngroup(selection);
+        return levelOfSelection() != null && arrangement.canUngroup(selection);
     }
 
-    /** Puts the selected elements into a group, which is selected then. */
+    /** @return true if the order of the selected elements can be changed: they are on one level */
+    public boolean canOrder() {
+        return levelOfSelection() != null;
+    }
+
+    /** Puts the selected elements into a group on their level, which is selected then. */
     public void groupSelected() {
-        GroupModel_V001 group = arrangement.group(model, selection, newId());
-        if (group != null) {
-            selection = new ArrayList<>(List.of(group));
-            layOut();
-            commit();
+        if (!canGroup()) {
+            return;
         }
+        GroupModel_V001 group = arrangement.group(levelOfSelection(), selection, newId());
+        selection = new ArrayList<>(List.of(group));
+        layOut();
+        commit();
     }
 
     /** Dissolves the selected groups; their members are selected then. */
     public void ungroupSelected() {
         if (canUngroup()) {
-            selection = arrangement.ungroup(model, selection);
+            selection = arrangement.ungroup(levelOfSelection(), selection);
             layOut();
             commit();
         }
     }
 
-    /** Puts the selected elements on top of all others. Nothing happens if they are on top already. */
+    /** Puts the selected elements on top of all others of their level. Nothing happens if they are on top already. */
     public void selectedToFront() {
-        commitIfChanged(arrangement.toFront(model, selection));
+        if (canOrder()) {
+            commitIfChanged(arrangement.toFront(levelOfSelection(), selection));
+        }
     }
 
-    /** Puts the selected elements below all others. Nothing happens if they are at the bottom already. */
+    /** Puts the selected elements below all others of their level. Nothing happens if they are at the bottom already. */
     public void selectedToBack() {
-        commitIfChanged(arrangement.toBack(model, selection));
+        if (canOrder()) {
+            commitIfChanged(arrangement.toBack(levelOfSelection(), selection));
+        }
     }
 
     /** @return true if the selection has elements enough which can be aligned with each other */
@@ -895,12 +998,16 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** Puts each selected element one step forward: above the next element above it which overlaps it. */
     public void selectedForward() {
-        commitIfChanged(arrangement.forward(model, selection, this::isOverlapping));
+        if (canOrder()) {
+            commitIfChanged(arrangement.forward(levelOfSelection(), selection, this::isOverlapping));
+        }
     }
 
     /** Puts each selected element one step backward: below the next element below it which overlaps it. */
     public void selectedBackward() {
-        commitIfChanged(arrangement.backward(model, selection, this::isOverlapping));
+        if (canOrder()) {
+            commitIfChanged(arrangement.backward(levelOfSelection(), selection, this::isOverlapping));
+        }
     }
 
     private boolean isOverlapping(AbstractElementModel_V001 first, AbstractElementModel_V001 second) {

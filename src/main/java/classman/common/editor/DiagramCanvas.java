@@ -40,6 +40,8 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private static final double HANDLE_DIAMETER = 9;
   private static final double SQUARE_HANDLE_SIDE = 8;
   private static final double PLACEHOLDER_DASH = 3;
+  /** The length of the dashes of the dashed frames, which are as thick as the frames. */
+  private static final double DASHED_FRAME_DASH = 3 * SELECTION_WIDTH;
   private static final int PLACEHOLDER_GAP = 2;
   private static final Color HANDLE_FILL = Color.WHITE;
   private static final Color DEFAULT_SELECTION_COLOR = new Color(0x2D7FF9);
@@ -300,12 +302,18 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   }
 
   /** A translucent frame around each framed box, so what it covers shines through. It is as thick and as far from the
-   * box on the screen at every zoom. */
+   * box on the screen at every zoom. The dashed frames are as far from their area and as thick as the others. */
   private void paintSelection(Graphics2D g) {
     double gap = SELECTION_GAP / zoom;
     g.setColor(selectionColor());
     g.setStroke(new BasicStroke((float) (SELECTION_WIDTH / zoom)));
     for (Rectangle2D frame : marks.frames) {
+      g.draw(new Rectangle2D.Double(frame.getX() - gap, frame.getY() - gap,
+        frame.getWidth() + 2 * gap, frame.getHeight() + 2 * gap));
+    }
+    float[] dashes = {(float) (DASHED_FRAME_DASH / zoom), (float) (DASHED_FRAME_DASH / zoom)};
+    g.setStroke(new BasicStroke((float) (SELECTION_WIDTH / zoom), BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, dashes, 0));
+    for (Rectangle2D frame : marks.dashedFrames) {
       g.draw(new Rectangle2D.Double(frame.getX() - gap, frame.getY() - gap,
         frame.getWidth() + 2 * gap, frame.getHeight() + 2 * gap));
     }

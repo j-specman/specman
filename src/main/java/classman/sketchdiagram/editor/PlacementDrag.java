@@ -29,7 +29,22 @@ abstract class PlacementDrag extends SketchDrag {
 
     @Override
     void to(Point2D at) {
-        place(snap.snap(at.getX()) - x, snap.snap(at.getY()) - y);
+        to(at, false);
+    }
+
+    /** With Shift the shape gets as long a side in both directions as the mouse asks for in the longer one: a square, a
+     * circle. */
+    @Override
+    void to(Point2D at, boolean keepsProportions) {
+        int wantedWidth = snap.snap(at.getX()) - x;
+        int wantedHeight = snap.snap(at.getY()) - y;
+        if (keepsProportions) {
+            int side = Math.max(wantedWidth, wantedHeight);
+            place(side, side);
+        }
+        else {
+            place(wantedWidth, wantedHeight);
+        }
         moved = true;
     }
 

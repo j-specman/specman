@@ -12,6 +12,11 @@ public interface PointerListener {
   default void gridSuspended(boolean isSuspended) {
   }
 
+  /** Called before every press, drag and release, with whether the user holds the key which makes a size handle scale
+   * around the center. A listener which has a use for it overrides this method. */
+  default void scalesFromCenter(boolean isFromCenter) {
+  }
+
   /** Called instead of {@link #pressed} when the user holds Ctrl: the press adds to the selection. */
   void pressedWithCtrl(Point2D at);
 

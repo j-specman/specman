@@ -5,6 +5,7 @@ import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Objects;
+import java.util.function.BooleanSupplier;
 import java.util.function.ToDoubleFunction;
 
 /** The dragging of a handle which changes the size of a shape. The edges the handle stands on follow the mouse, on the
@@ -16,6 +17,7 @@ final class ShapeResizeDrag extends SketchDrag {
     private final ShapeHandle handle;
     private final GridSnap snap;
     private final ToDoubleFunction<AbstractShapeModel_V001> minimumHeight;
+    private final BooleanSupplier isFromCenter;
     private final int xBefore;
     private final int yBefore;
     private final int widthBefore;
@@ -24,15 +26,19 @@ final class ShapeResizeDrag extends SketchDrag {
     private final double bottom;
     private final double startWidth;
     private final double startHeight;
+    private final double centerX;
+    private final double centerY;
 
     /** @param startFrame the shape as it is drawn before the drag, with the height it has grown to
-     * @param minimumHeight tells the height which the text of the shape needs at the width it has now */
+     * @param minimumHeight tells the height which the text of the shape needs at the width it has now
+     * @param isFromCenter tells whether the shape is scaled around its center: the opposite edges move the other way */
     ShapeResizeDrag(AbstractShapeModel_V001 shape, ShapeHandle handle, Rectangle2D startFrame, GridSnap snap,
-                    ToDoubleFunction<AbstractShapeModel_V001> minimumHeight) {
+                    ToDoubleFunction<AbstractShapeModel_V001> minimumHeight, BooleanSupplier isFromCenter) {
         this.shape = shape;
         this.handle = handle;
         this.snap = snap;
         this.minimumHeight = minimumHeight;
+        this.isFromCenter = isFromCenter;
         this.xBefore = shape.x;
         this.yBefore = shape.y;
         this.widthBefore = shape.width;
@@ -41,6 +47,8 @@ final class ShapeResizeDrag extends SketchDrag {
         this.bottom = startFrame.getMaxY();
         this.startWidth = startFrame.getWidth();
         this.startHeight = startFrame.getHeight();
+        this.centerX = startFrame.getCenterX();
+        this.centerY = startFrame.getCenterY();
     }
 
     @Override
@@ -51,22 +59,65 @@ final class ShapeResizeDrag extends SketchDrag {
 
     @Override
     void to(Point2D at) {
-        resizeHorizontally(at.getX());
-        if (handle.changesHeight()) {
-            resizeVertically(at.getY());
-        }
+        to(at, false);
     }
 
     /** A corner handle with Shift keeps the proportions of the shape as it was drawn: the mouse decides how many times
      * larger it gets, the width or the height, whichever the mouse asks more of, is on the grid. At the least size, which
-     * the text decides, the shape stops. Other handles do as without Shift. */
+     * the text decides, the shape stops. Other handles do as without Shift. While the key for it is held, the shape is
+     * scaled around its center instead of keeping the opposite edges. */
     @Override
     void to(Point2D at, boolean keepsProportions) {
-        if (keepsProportions && handle.isCorner()) {
+        boolean isProportional = keepsProportions && handle.isCorner();
+        if (isFromCenter.getAsBoolean()) {
+            resizeAroundCenter(at, isProportional);
+        }
+        else if (isProportional) {
             resizeProportionally(at);
         }
         else {
-            to(at);
+            resizeHorizontally(at.getX());
+            if (handle.changesHeight()) {
+                resizeVertically(at.getY());
+            }
+        }
+    }
+
+    /** The edges of the handle follow the mouse and the opposite edges the other way, so the center stays where it was. */
+    private void resizeAroundCenter(Point2D at, boolean isProportional) {
+        double wantedWidth = startWidth;
+        double wantedHeight = startHeight;
+        if (handle.movesWest) {
+            wantedWidth = 2 * (centerX - snap.snap(at.getX()));
+        }
+        else if (handle.movesEast) {
+            wantedWidth = 2 * (snap.snap(at.getX()) - centerX);
+        }
+        if (handle.movesNorth) {
+            wantedHeight = 2 * (centerY - snap.snap(at.getY()));
+        }
+        else if (handle.movesSouth) {
+            wantedHeight = 2 * (snap.snap(at.getY()) - centerY);
+        }
+        if (isProportional) {
+            double scale = Math.max(wantedWidth / startWidth, wantedHeight / startHeight);
+            wantedWidth = startWidth * scale;
+            wantedHeight = startHeight * scale;
+        }
+        boolean changesWidth = handle.movesWest || handle.movesEast;
+        int width = changesWidth ? (int) Math.max(MINIMUM_WIDTH, Math.round(wantedWidth)) : widthBefore;
+        shape.width = width;
+        int height = (int) Math.ceil(Math.max(wantedHeight, minimumHeight.applyAsDouble(shape)));
+        if (isProportional && height > Math.round(wantedHeight)) {
+            width = (int) Math.max(width, Math.ceil(height * startWidth / startHeight));
+            shape.width = width;
+        }
+        if (changesWidth) {
+            shape.x = (int) Math.round(centerX - width / 2.0);
+        }
+        if (handle.changesHeight()) {
+            shape.height = height;
+            shape.y = (int) Math.round(centerY - height / 2.0);
         }
     }
 
