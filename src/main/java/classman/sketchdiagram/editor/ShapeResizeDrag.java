@@ -22,6 +22,8 @@ final class ShapeResizeDrag extends SketchDrag {
     private final Integer heightBefore;
     private final double right;
     private final double bottom;
+    private final double startWidth;
+    private final double startHeight;
 
     /** @param startFrame the shape as it is drawn before the drag, with the height it has grown to
      * @param minimumHeight tells the height which the text of the shape needs at the width it has now */
@@ -37,6 +39,8 @@ final class ShapeResizeDrag extends SketchDrag {
         this.heightBefore = shape.height;
         this.right = startFrame.getMaxX();
         this.bottom = startFrame.getMaxY();
+        this.startWidth = startFrame.getWidth();
+        this.startHeight = startFrame.getHeight();
     }
 
     @Override
@@ -50,6 +54,41 @@ final class ShapeResizeDrag extends SketchDrag {
         resizeHorizontally(at.getX());
         if (handle.changesHeight()) {
             resizeVertically(at.getY());
+        }
+    }
+
+    /** A corner handle with Shift keeps the proportions of the shape as it was drawn: the mouse decides how many times
+     * larger it gets, the width or the height, whichever the mouse asks more of, is on the grid. At the least size, which
+     * the text decides, the shape stops. Other handles do as without Shift. */
+    @Override
+    void to(Point2D at, boolean keepsProportions) {
+        if (keepsProportions && handle.isCorner()) {
+            resizeProportionally(at);
+        }
+        else {
+            to(at);
+        }
+    }
+
+    private void resizeProportionally(Point2D at) {
+        double wantedWidth = handle.movesWest ? right - snap.snap(at.getX()) : snap.snap(at.getX()) - xBefore;
+        double wantedHeight = handle.movesNorth ? bottom - snap.snap(at.getY()) : snap.snap(at.getY()) - yBefore;
+        double scale = Math.max(wantedWidth / startWidth, wantedHeight / startHeight);
+        int width = (int) Math.max(MINIMUM_WIDTH, Math.round(startWidth * scale));
+        shape.width = width;
+        int height = (int) Math.round(width * startHeight / startWidth);
+        int textHeight = (int) Math.ceil(minimumHeight.applyAsDouble(shape));
+        if (height < textHeight) {
+            height = textHeight;
+            width = (int) Math.max(width, Math.ceil(height * startWidth / startHeight));
+            shape.width = width;
+        }
+        shape.height = height;
+        if (handle.movesWest) {
+            shape.x = (int) Math.round(right - width);
+        }
+        if (handle.movesNorth) {
+            shape.y = (int) Math.round(bottom - height);
         }
     }
 

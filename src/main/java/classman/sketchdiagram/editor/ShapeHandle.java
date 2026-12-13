@@ -41,12 +41,24 @@ enum ShapeHandle {
         return movesNorth || movesSouth;
     }
 
+    /** @return true for the handles at the corners, which change width and height together */
+    boolean isCorner() {
+        return (movesWest || movesEast) && changesHeight();
+    }
+
     /** @return the handles of the shape: the size handles, and for a box the radius handle at the end */
     static List<ShapeHandle> of(AbstractShapeModel_V001 shape) {
-        List<ShapeHandle> handles = new ArrayList<>(List.of(values()));
-        if (!(shape instanceof BoxModel_V001)) {
-            handles.remove(RADIUS);
+        List<ShapeHandle> handles = sizeHandles();
+        if (shape instanceof BoxModel_V001) {
+            handles.add(RADIUS);
         }
+        return handles;
+    }
+
+    /** @return the eight handles which change a size */
+    static List<ShapeHandle> sizeHandles() {
+        List<ShapeHandle> handles = new ArrayList<>(List.of(values()));
+        handles.remove(RADIUS);
         return handles;
     }
 

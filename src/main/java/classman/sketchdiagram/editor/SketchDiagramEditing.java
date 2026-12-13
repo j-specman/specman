@@ -121,7 +121,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     /** A selected line shows only handles at its start, its waypoints and its end, no frame; everything else a frame.
-     * A single selected shape shows square handles for its size and, for a box, a round one for its radius. */
+     * A single selected shape shows square handles for its size and, for a box, a round one for its radius. A single
+     * closed line shows the square handles on a frame around it, too. */
     public SelectionMarks selectionMarks() {
         List<Rectangle2D> frames = new ArrayList<>();
         List<Point2D> handles = new ArrayList<>(handlePoints(handle -> handle == ShapeHandle.RADIUS));
@@ -135,6 +136,9 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         }
         if (band != null) {
             return SelectionMarks.drawingArea(band.rectangle(), frames);
+        }
+        if (selectedClosedLine() != null) {
+            frames.add(handleFrame());
         }
         List<Point2D> squareHandles = handlePoints(handle -> handle != ShapeHandle.RADIUS);
         return handles.isEmpty() && squareHandles.isEmpty()
@@ -224,35 +228,63 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return null;
     }
 
-    /** @return the points of those handles of the selected shape which are wanted, in the order of the handles */
+    /** @return the points of those handles of the selected shape or closed line which are wanted, in the order of the
+     * handles */
     private List<Point2D> handlePoints(Predicate<ShapeHandle> wanted) {
-        AbstractShapeModel_V001 shape = selectedShape();
         List<Point2D> points = new ArrayList<>();
-        if (shape != null) {
-            Rectangle2D.Double frame = hits.boundsOf(shape);
-            for (ShapeHandle handle : ShapeHandle.of(shape)) {
-                if (wanted.test(handle)) {
-                    points.add(handle.pointOn(frame, radiusOf(shape)));
-                }
+        Rectangle2D.Double frame = handleFrame();
+        for (ShapeHandle handle : selectedHandles()) {
+            if (wanted.test(handle)) {
+                points.add(handle.pointOn(frame, radiusOf(selectedShape())));
             }
         }
         return points;
+    }
+
+    /** @return the handles which the selection shows: for a single shape its size handles and, for a box, the radius
+     * handle, for a single closed line its size handles, else none */
+    private List<ShapeHandle> selectedHandles() {
+        AbstractShapeModel_V001 shape = selectedShape();
+        if (shape != null) {
+            return ShapeHandle.of(shape);
+        }
+        return selectedClosedLine() == null ? List.of() : ShapeHandle.sizeHandles();
+    }
+
+    /** @return the rectangle on which the handles stand: the shape as it is drawn, for a closed line the rectangle around
+     * it with some room, so that the handles don't cover its corners; null if no handles are shown */
+    private Rectangle2D.Double handleFrame() {
+        AbstractShapeModel_V001 shape = selectedShape();
+        if (shape != null) {
+            return hits.boundsOf(shape);
+        }
+        LineModel_V001 line = selectedClosedLine();
+        if (line == null) {
+            return null;
+        }
+        Rectangle2D.Double bounds = hits.boundsOf(line);
+        return new Rectangle2D.Double(bounds.x - LineResizeDrag.OUTSET, bounds.y - LineResizeDrag.OUTSET,
+            bounds.width + 2 * LineResizeDrag.OUTSET, bounds.height + 2 * LineResizeDrag.OUTSET);
+    }
+
+    private LineModel_V001 selectedClosedLine() {
+        LineModel_V001 line = selectedLine();
+        return line != null && line.isClosed() ? line : null;
     }
 
     private int radiusOf(AbstractShapeModel_V001 shape) {
         return shape instanceof BoxModel_V001 box ? box.radius : 0;
     }
 
-    /** @return the handle of the selected shape which is at most the tolerance away from the point, null if there is
-     * none or no single shape is selected. Where the radius handle stands on the handle of the top left corner, or close
-     * to it, a point at its right takes the radius handle and one at its left the corner. */
+    /** @return the handle of the selected shape or closed line which is at most the tolerance away from the point, null
+     * if there is none or no single one is selected. Where the radius handle stands on the handle of the top left corner,
+     * or close to it, a point at its right takes the radius handle and one at its left the corner. */
     ShapeHandle handleAt(Point2D at, double tolerance) {
-        AbstractShapeModel_V001 shape = selectedShape();
-        if (shape == null) {
+        List<ShapeHandle> handles = selectedHandles();
+        if (handles.isEmpty()) {
             return null;
         }
         List<Point2D> points = handlePoints(handle -> true);
-        List<ShapeHandle> handles = ShapeHandle.of(shape);
         int index = Handles.indexAt(points, at, tolerance);
         if (index < 0) {
             return null;
@@ -268,6 +300,10 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     private SketchDrag dragOf(ShapeHandle handle) {
+        LineModel_V001 closedLine = selectedClosedLine();
+        if (closedLine != null) {
+            return new LineResizeDrag(closedLine, handle, hits.boundsOf(closedLine), new GridSnap(model.grid));
+        }
         AbstractShapeModel_V001 shape = selectedShape();
         Rectangle2D.Double frame = hits.boundsOf(shape);
         if (handle == ShapeHandle.RADIUS) {
@@ -278,6 +314,12 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** Moves what the mouse drags, or pulls open the rubber band, to where the mouse is. */
     public void dragTo(Point2D at) {
+        dragTo(at, false);
+    }
+
+    /** Moves what the mouse drags, or pulls open the rubber band, to where the mouse is.
+     * @param keepsProportions true while Shift is held: the corner handle of a size keeps the proportions */
+    public void dragTo(Point2D at, boolean keepsProportions) {
         if (band != null) {
             band.to(at);
             selection = new ArrayList<>(band.keptElements());
@@ -288,7 +330,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             }
         }
         else if (drag != null) {
-            drag.to(at);
+            drag.to(at, keepsProportions);
             layOut();
         }
     }
@@ -382,6 +424,12 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (armedTool != null) {
             isFormatPainterArmed = false;
         }
+    }
+
+    /** Switches the tool on, whether it is on or not. A tool and the format painter are never on together. */
+    public void armTool(SketchTool tool) {
+        armedTool = tool;
+        isFormatPainterArmed = false;
     }
 
     public void disarmTool() {

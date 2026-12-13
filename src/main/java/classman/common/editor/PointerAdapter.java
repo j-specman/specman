@@ -95,7 +95,7 @@ class PointerAdapter extends MouseAdapter {
     dragging = true;
     lastAt = e.getPoint();
     scrollTo.accept(e.getPoint());
-    listener.dragged(toDiagram.apply(e.getPoint()));
+    listener.dragged(toDiagram.apply(e.getPoint()), e.isShiftDown());
     showCursorWhileDragged(e.getComponent());
   }
 

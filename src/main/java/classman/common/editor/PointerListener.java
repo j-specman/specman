@@ -13,6 +13,12 @@ public interface PointerListener {
   /** Only called after the mouse has moved a little away from where it was pressed. */
   void dragged(Point2D at);
 
+  /** Called by the canvas instead of {@link #dragged(Point2D)}, with the state of the Shift key. A listener which has a use
+   * for it overrides this method. */
+  default void dragged(Point2D at, boolean isShiftDown) {
+    dragged(at);
+  }
+
   void released(Point2D at);
 
   /** Called instead of {@link #pressed} for the second press of a double click. */

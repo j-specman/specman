@@ -77,7 +77,13 @@ class SketchPointerControl implements PointerListener {
 
     @Override
     public void dragged(Point2D at) {
-        editing.dragTo(at);
+        dragged(at, false);
+    }
+
+    /** Shift keeps the proportions while a corner handle of a size is dragged. */
+    @Override
+    public void dragged(Point2D at, boolean isShiftDown) {
+        editing.dragTo(at, isShiftDown);
         showDiagram.run();
     }
 

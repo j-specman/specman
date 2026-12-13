@@ -207,6 +207,86 @@ class SketchLineEditingTest {
     assertEquals(0, host.reportedCount());
   }
 
+  /** A selected closed line shows eight size handles around it besides its points, an open line none. */
+  @Test
+  void closedLineShowsSizeHandles() throws Exception {
+    SketchDiagramEditing closed = open(TRIANGLE);
+    closed.press(at(100, 50), HIT, HANDLE);
+    closed.endDrag();
+
+    assertEquals(8, closed.selectionMarks().squareHandles.size());
+    assertEquals(4, closed.selectionMarks().handles.size());
+    assertEquals(1, closed.selectionMarks().frames.size());
+
+    SketchDiagramEditing openLine = open(OPEN_LINE);
+    openLine.press(at(50, 25), HIT, HANDLE);
+    openLine.endDrag();
+
+    assertTrue(openLine.selectionMarks().squareHandles.isEmpty());
+  }
+
+  /** The bottom right handle scales the line from the top left corner, in one operation. */
+  @Test
+  void bottomRightHandleScalesClosedLine() throws Exception {
+    SketchDiagramEditing editing = open(TRIANGLE);
+    editing.press(at(100, 50), HIT, HANDLE);
+    editing.endDrag();
+
+    draw(editing, at(108, 108), at(208, 208));
+
+    assertTrue(lastSource().contains("from (0, 0) via (200, 0) (200, 200) to (0, 0)"), lastSource());
+    assertEquals(1, host.reportedCount());
+  }
+
+  /** With Shift a corner handle scales the closed line in proportion: the larger wish of the mouse decides. */
+  @Test
+  void shiftScalesClosedLineInProportion() throws Exception {
+    SketchDiagramEditing editing = open(TRIANGLE);
+    editing.press(at(100, 50), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(108, 108), HIT, HANDLE);
+    editing.dragTo(at(208, 158), true);
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("from (0, 0) via (200, 0) (200, 200) to (0, 0)"), lastSource());
+  }
+
+  /** The top left handle moves the top left corner and keeps the opposite one, the points scale in between. */
+  @Test
+  void topLeftHandleKeepsTheOppositeCornerOfClosedLine() throws Exception {
+    SketchDiagramEditing editing = open(TRIANGLE);
+    editing.press(at(100, 50), HIT, HANDLE);
+    editing.endDrag();
+
+    draw(editing, at(-8, -8), at(42, 42));
+
+    assertTrue(lastSource().contains("from (50, 50) via (100, 50) (100, 100) to (50, 50)"), lastSource());
+  }
+
+  /** A closed line doesn't shrink to nothing or turn over. */
+  @Test
+  void closedLineStopsAtMinimumSize() throws Exception {
+    SketchDiagramEditing editing = open(TRIANGLE);
+    editing.press(at(100, 50), HIT, HANDLE);
+    editing.endDrag();
+
+    draw(editing, at(108, 108), at(-50, -50));
+
+    assertTrue(lastSource().contains("from (0, 0) via (10, 0) (10, 10) to (0, 0)"), lastSource());
+  }
+
+  /** A size handle stands outside the line, so the corner point on the border of the frame can still be dragged. */
+  @Test
+  void cornerPointOfClosedLineStaysDraggable() throws Exception {
+    SketchDiagramEditing editing = open(TRIANGLE);
+    editing.press(at(100, 50), HIT, HANDLE);
+    editing.endDrag();
+
+    assertTrue(editing.isOnLineHandle(at(100, 100), HANDLE));
+    assertNull(editing.handleAt(at(100, 100), HANDLE));
+  }
+
   /** A double click which is not on a line is left to what else it does, like editing a text. */
   @Test
   void doubleClickOnShapeIsNotForLines() throws Exception {

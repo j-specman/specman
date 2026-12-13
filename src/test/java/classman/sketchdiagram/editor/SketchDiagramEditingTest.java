@@ -399,6 +399,66 @@ class SketchDiagramEditingTest {
     assertTrue(lastSource().contains("width=150"), lastSource());
   }
 
+  /** With Shift a corner handle keeps the proportions: the direction in which the mouse asks more decides. */
+  @Test
+  void shiftKeepsProportionsAtCornerHandle() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(160, 90), HIT, HANDLE);
+    editing.dragTo(at(240, 100), true);
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30) size(200, 100)"), lastSource());
+    assertEquals(1, host.reportedCount());
+  }
+
+  /** At a top left handle with Shift the bottom right corner stays, and a mouse which asks more height decides. */
+  @Test
+  void shiftKeepsProportionsAtTopLeftHandle() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(40, 30), HIT, HANDLE);
+    editing.dragTo(at(0, 0), true);
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(-20, 0) size(180, 90)"), lastSource());
+  }
+
+  /** Shift changes nothing at a side handle. */
+  @Test
+  void shiftDoesNotAffectSideHandle() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(160, 60), HIT, HANDLE);
+    editing.dragTo(at(240, 100), true);
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30) size(200, 60)"), lastSource());
+  }
+
+  /** Shrinking with Shift stops at the size the text needs, with the proportions kept. */
+  @Test
+  void proportionalShrinkStopsAtTheText() throws Exception {
+    SketchDiagramEditing editing = open("sketchdiagram { box at(0, 0) size(100, 60) \"one two three four five six\" }");
+    editing.press(at(50, 30), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(100, 60), HIT, HANDLE);
+    editing.dragTo(at(5, 5), true);
+    editing.endDrag();
+
+    int width = Integer.parseInt(lastSource().replaceAll("(?s).*size\\((\\d+), \\d+\\).*", "$1"));
+    int height = Integer.parseInt(lastSource().replaceAll("(?s).*size\\(\\d+, (\\d+)\\).*", "$1"));
+    assertTrue(height > 20, lastSource());
+    assertEquals(100.0 / 60, (double) width / height, 0.05, lastSource());
+  }
+
   /** Esc during a resize puts the size back. */
   @Test
   void cancelPutsTheSizeBack() throws Exception {

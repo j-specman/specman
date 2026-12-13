@@ -56,9 +56,9 @@ public class SketchDiagramEditorWindow extends JDialog {
         scrollPane = new JScrollPane(canvas);
         copyAndExport = new CopyAndExport(this, texts, canvas, "window.title.sketch", ClassDiagramTransferable::of);
         palette = new SketchEditorPalette(texts,
-            screenPoint -> shapeDropped(screenPoint, editing::createBox),
-            screenPoint -> shapeDropped(screenPoint, editing::createEllipse),
+            this::shapeDropped,
             screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField), this::toggleTool,
+            this::armTool,
             this::putToolsAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut,
             () -> copyAndExport.copy(editing.plainScene(), editing.source()),
             () -> copyAndExport.export(editing.plainScene(), editing.source()),
@@ -129,6 +129,11 @@ public class SketchDiagramEditorWindow extends JDialog {
         showDiagram();
     }
 
+    private void armTool(SketchTool tool) {
+        editing.armTool(tool);
+        showDiagram();
+    }
+
     private void toggleTool(SketchTool tool) {
         editing.toggleTool(tool);
         showDiagram();
@@ -196,6 +201,10 @@ public class SketchDiagramEditorWindow extends JDialog {
     }
 
     /** Puts a new shape where its button was dropped, if that is on the diagram. */
+    private void shapeDropped(SketchShapeKind kind, Point screenPoint) {
+        shapeDropped(screenPoint, kind == SketchShapeKind.BOX ? editing::createBox : editing::createEllipse);
+    }
+
     private void shapeDropped(Point screenPoint, BiConsumer<Integer, Integer> create) {
         Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
         if (inDiagram != null) {
