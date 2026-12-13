@@ -4,7 +4,7 @@ import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 
 import java.util.function.ToDoubleFunction;
 
-/** The pulling open of a new box or ellipse. It doesn't get narrower than {@link ShapeResizeDrag#MINIMUM_WIDTH} or lower
+/** The pulling open of a new box or ellipse. It doesn't get narrower than {@link ShapeResizeDrag#minimumWidthOf} or lower
  * than its text needs. */
 final class BoxPlacementDrag extends PlacementDrag {
     private final AbstractShapeModel_V001 shape;
@@ -19,7 +19,7 @@ final class BoxPlacementDrag extends PlacementDrag {
 
     @Override
     void place(int wantedWidth, int wantedHeight) {
-        shape.width = Math.max(wantedWidth, ShapeResizeDrag.MINIMUM_WIDTH);
+        shape.width = Math.max(wantedWidth, ShapeResizeDrag.minimumWidthOf(shape));
         shape.height = (int) Math.ceil(Math.max(wantedHeight, minimumHeight.applyAsDouble(shape)));
     }
 }

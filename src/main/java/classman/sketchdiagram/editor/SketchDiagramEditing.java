@@ -37,7 +37,7 @@ import java.util.function.Predicate;
  * an undo step. */
 public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramParseException> {
     /** The grid which an empty diagram gets with its first element. */
-    static final int DEFAULT_GRID = 10;
+    static final int DEFAULT_GRID = 8;
     /** How far a pasted copy is moved from its original, as near as the grid allows. */
     private static final int PASTE_DISTANCE = 20;
 
@@ -930,7 +930,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         AbstractShapeModel_V001 field = (AbstractShapeModel_V001) pendingElement;
         field.text = text;
         if (widthFollowsText) {
-            field.width = Math.max(ShapeResizeDrag.MINIMUM_WIDTH, (int) Math.ceil(host.renderer().fittingWidthOf(field)));
+            field.width = Math.max(ShapeResizeDrag.minimumWidthOf(field), (int) Math.ceil(host.renderer().fittingWidthOf(field)));
         }
         pendingElement = null;
         layOut();

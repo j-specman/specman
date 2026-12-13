@@ -6,7 +6,7 @@ package classman.sketchdiagram.editor;
 enum SketchShapeKind {
     BOX,
     ELLIPSE,
-    TRIANGLE(50, 0, 100, 80, 0, 80);
+    TRIANGLE(48, 0, 96, 72, 0, 72);
 
     private final int[] corners;
 

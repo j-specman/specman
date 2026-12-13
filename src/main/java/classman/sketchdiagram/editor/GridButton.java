@@ -17,7 +17,7 @@ import java.util.function.Consumer;
  * of the grid, the one of the diagram checked, the widths which the user typed last, a row in which another width is typed,
  * and a choice to have no grid. */
 class GridButton extends DropdownArrowButton {
-    private static final List<Integer> WIDTHS = List.of(5, 10, 20);
+    private static final List<Integer> WIDTHS = List.of(4, 8, 16);
     private static final int REMEMBERED_CUSTOM_WIDTHS = 3;
     /** The widths other than the ones of the menu which the user chose last, the latest first, as long as the application
      * runs. */

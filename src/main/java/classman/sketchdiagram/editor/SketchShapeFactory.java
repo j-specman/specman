@@ -11,8 +11,8 @@ import classman.sketchdiagram.model.v001.TextFieldModel_V001;
 
 /** Makes the shapes which the palette offers. */
 final class SketchShapeFactory {
-    static final int DEFAULT_WIDTH = 100;
-    static final int DEFAULT_HEIGHT = 60;
+    static final int DEFAULT_WIDTH = 96;
+    static final int DEFAULT_HEIGHT = 64;
     static final int TEXT_FIELD_WIDTH = 160;
 
     BoxModel_V001 box(int x, int y, String id) {

@@ -49,8 +49,8 @@ class SketchTextFieldToolTest {
 
     AbstractShapeModel_V001 field = editing.pendingTextField();
     assertNotNull(field);
-    assertEquals(50, field.x);
-    assertEquals(50, field.y);
+    assertEquals(56, field.x);
+    assertEquals(48, field.y);
     assertEquals(160, field.width);
     assertEquals(0, host.reportedCount());
     assertFalse(editing.isToolArmed());
@@ -84,9 +84,9 @@ class SketchTextFieldToolTest {
 
     AbstractShapeModel_V001 field = editing.pendingTextField();
     assertEquals(200, field.width);
-    assertEquals(70, field.height);
+    assertEquals(72, field.height);
     editing.completeTextField("Hi");
-    assertTrue(lastSource().contains("at(50, 50) size(200, 70) \"Hi\""), lastSource());
+    assertTrue(lastSource().contains("at(56, 48) size(200, 72) \"Hi\""), lastSource());
   }
 
   /** It doesn't get narrower than the least width. */
@@ -99,7 +99,8 @@ class SketchTextFieldToolTest {
     editing.dragTo(at(20, 100));
     editing.endDrag();
 
-    assertEquals(ShapeResizeDrag.MINIMUM_WIDTH, editing.pendingTextField().width);
+    assertEquals(ShapeResizeDrag.minimumWidthOf(editing.pendingTextField()), editing.pendingTextField().width);
+    assertTrue(editing.pendingTextField().width < ShapeResizeDrag.MINIMUM_WIDTH);
   }
 
   /** The text which is typed makes the field an operation, with the width which was pulled open. */
@@ -114,7 +115,7 @@ class SketchTextFieldToolTest {
     editing.completeTextField("Hello");
 
     assertEquals(1, host.reportedCount());
-    assertTrue(lastSource().contains("at(50, 50) width=200 \"Hello\""), lastSource());
+    assertTrue(lastSource().contains("at(56, 48) width=200 \"Hello\""), lastSource());
   }
 
   /** A field which was not pulled open gets the width its short text needs instead of the usual width. */
@@ -128,7 +129,21 @@ class SketchTextFieldToolTest {
     editing.completeTextField("Hi");
 
     int width = widthInSource();
-    assertTrue(width >= ShapeResizeDrag.MINIMUM_WIDTH && width < 60, "width " + width);
+    assertTrue(width > 4 && width < 60, "width " + width);
+  }
+
+  /** A very short text gives a field narrower than the least width of a box, so it fits into a narrow bar. */
+  @Test
+  void veryShortTextGivesNarrowField() throws Exception {
+    open();
+    editing.toggleTool(SketchTool.TEXT_FIELD);
+    editing.press(at(52, 48), 4, 6);
+    editing.endDrag();
+
+    editing.completeTextField("b1");
+
+    int width = widthInSource();
+    assertTrue(width < ShapeResizeDrag.MINIMUM_WIDTH, "width " + width);
   }
 
   /** The widest line of a text with line breaks decides the width. */

@@ -28,7 +28,7 @@ class GridButtonTest {
   /** Without anything typed, the menu has the fixed widths. */
   @Test
   void fixedWidthsOnly() {
-    assertEquals(List.of(5, 10, 20), offered());
+    assertEquals(List.of(4, 8, 16), offered());
   }
 
   /** A width which was typed stays in the menu when a fixed width is chosen after it. */
@@ -36,11 +36,11 @@ class GridButtonTest {
   void typedWidthStays() {
     button.choose(37);
     button.showGrid(37, true);
-    button.choose(10);
-    button.showGrid(10, true);
+    button.choose(8);
+    button.showGrid(8, true);
 
-    assertEquals(List.of(5, 10, 20, 37), offered());
-    assertEquals(List.of(37, 10), chosen);
+    assertEquals(List.of(4, 8, 16, 37), offered());
+    assertEquals(List.of(37, 8), chosen);
   }
 
   /** Only the three widths typed last are kept. */
@@ -50,16 +50,16 @@ class GridButtonTest {
       button.choose(width);
     }
 
-    assertEquals(List.of(5, 10, 20, 32, 33, 34), offered());
+    assertEquals(List.of(4, 8, 16, 32, 33, 34), offered());
   }
 
   /** The width of the diagram is offered as long as it is the one of the diagram, without being remembered. */
   @Test
   void widthOfDiagramNotRemembered() {
-    button.showGrid(8, true);
-    assertEquals(List.of(5, 8, 10, 20), offered());
+    button.showGrid(6, true);
+    assertEquals(List.of(4, 6, 8, 16), offered());
 
-    button.showGrid(10, true);
-    assertEquals(List.of(5, 10, 20), offered());
+    button.showGrid(8, true);
+    assertEquals(List.of(4, 8, 16), offered());
   }
 }

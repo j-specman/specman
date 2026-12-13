@@ -48,8 +48,8 @@ class SketchDiagramEditingTest {
 
     editing.createBox(47, 33);
 
-    assertTrue(lastSource().contains("grid=10"), lastSource());
-    assertTrue(lastSource().matches("(?s).*box \\([0-9a-f]{8}\\) at\\(50, 30\\) size\\(100, 60\\).*"), lastSource());
+    assertTrue(lastSource().contains("grid=8"), lastSource());
+    assertTrue(lastSource().matches("(?s).*box \\([0-9a-f]{8}\\) at\\(48, 32\\) size\\(96, 64\\).*"), lastSource());
     assertEquals(1, host.reportedCount());
     assertTrue(editing.hasSelection());
   }
@@ -437,10 +437,38 @@ class SketchDiagramEditingTest {
     assertTrue(lastSource().contains("box (b1b1b1b1) at(20, 10) size(140, 80)"), lastSource());
   }
 
-  /** The width doesn't get below the least width. */
+  /** An empty shape can be made very small by its handles, as small as it gets, which a circle as a dot needs. */
+  @Test
+  void emptyShapeCanBeVerySmall() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(160, 90), HIT, HANDLE);
+    editing.dragTo(at(41, 31));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30) size(4, 4)"), lastSource());
+  }
+
+  /** A text field can be made narrower than the least width of a box, for a short text in a narrow bar. */
+  @Test
+  void textFieldCanBeNarrow() throws Exception {
+    SketchDiagramEditing editing = open("sketchdiagram { text (d1d1d1d1) at(40, 30) width=100 \"b1\" }");
+    editing.press(at(60, 40), HIT, HANDLE);
+    editing.endDrag();
+
+    editing.press(at(140, 40), HIT, HANDLE);
+    editing.dragTo(at(58, 40));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("at(40, 30) width=18"), lastSource());
+  }
+
+  /** The width of a shape with a text doesn't get below the least width. */
   @Test
   void widthStopsAtTheLeastWidth() throws Exception {
-    SketchDiagramEditing editing = open(TWO_SHAPES);
+    SketchDiagramEditing editing = open("sketchdiagram { box (b1b1b1b1) at(40, 30) size(120, 60) \"x\" }");
     editing.press(at(50, 40), HIT, HANDLE);
     editing.endDrag();
 

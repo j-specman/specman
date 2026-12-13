@@ -1,6 +1,8 @@
 package classman.sketchdiagram.editor;
 
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.TextFieldModel_V001;
+import classman.sketchdiagram.render.SketchShapeLayouter;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -9,11 +11,14 @@ import java.util.function.BooleanSupplier;
 import java.util.function.ToDoubleFunction;
 
 /** The dragging of a handle which changes the size of a shape. The edges the handle stands on follow the mouse, on the
- * grid, the opposite edges stay. The shape doesn't get narrower than {@link #MINIMUM_WIDTH} or lower than its text needs. */
+ * grid, the opposite edges stay. The shape doesn't get narrower than {@link #MINIMUM_WIDTH} (a shape without text: smaller) or lower than its text needs. */
 final class ShapeResizeDrag extends SketchDrag {
+    /** The least width of a shape with a text; a shape without text may be as small as {@link
+     * SketchShapeLayouter#LEAST_EMPTY_SIZE}. */
     static final int MINIMUM_WIDTH = 20;
 
     private final AbstractShapeModel_V001 shape;
+    private final int minimumWidth;
     private final ShapeHandle handle;
     private final GridSnap snap;
     private final ToDoubleFunction<AbstractShapeModel_V001> minimumHeight;
@@ -35,6 +40,7 @@ final class ShapeResizeDrag extends SketchDrag {
     ShapeResizeDrag(AbstractShapeModel_V001 shape, ShapeHandle handle, Rectangle2D startFrame, GridSnap snap,
                     ToDoubleFunction<AbstractShapeModel_V001> minimumHeight, BooleanSupplier isFromCenter) {
         this.shape = shape;
+        this.minimumWidth = minimumWidthOf(shape);
         this.handle = handle;
         this.snap = snap;
         this.minimumHeight = minimumHeight;
@@ -55,6 +61,14 @@ final class ShapeResizeDrag extends SketchDrag {
     boolean hasMoved() {
         return shape.x != xBefore || shape.y != yBefore || shape.width != widthBefore
             || !Objects.equals(shape.height, heightBefore);
+    }
+
+    /** @return the least width of the shape: {@link #MINIMUM_WIDTH} for a box or an ellipse with a text, the least size of an
+     * empty one for one without, and the same for a text field, which is only as wide as its text and may stand in a narrow
+     * bar */
+    static int minimumWidthOf(AbstractShapeModel_V001 shape) {
+        boolean isSmallAllowed = SketchShapeLayouter.hasNoText(shape) || shape instanceof TextFieldModel_V001;
+        return isSmallAllowed ? (int) SketchShapeLayouter.LEAST_EMPTY_SIZE : MINIMUM_WIDTH;
     }
 
     @Override
@@ -105,7 +119,7 @@ final class ShapeResizeDrag extends SketchDrag {
             wantedHeight = startHeight * scale;
         }
         boolean changesWidth = handle.movesWest || handle.movesEast;
-        int width = changesWidth ? (int) Math.max(MINIMUM_WIDTH, Math.round(wantedWidth)) : widthBefore;
+        int width = changesWidth ? (int) Math.max(minimumWidth, Math.round(wantedWidth)) : widthBefore;
         shape.width = width;
         int height = (int) Math.ceil(Math.max(wantedHeight, minimumHeight.applyAsDouble(shape)));
         if (isProportional && height > Math.round(wantedHeight)) {
@@ -125,7 +139,7 @@ final class ShapeResizeDrag extends SketchDrag {
         double wantedWidth = handle.movesWest ? right - snap.snap(at.getX()) : snap.snap(at.getX()) - xBefore;
         double wantedHeight = handle.movesNorth ? bottom - snap.snap(at.getY()) : snap.snap(at.getY()) - yBefore;
         double scale = Math.max(wantedWidth / startWidth, wantedHeight / startHeight);
-        int width = (int) Math.max(MINIMUM_WIDTH, Math.round(startWidth * scale));
+        int width = (int) Math.max(minimumWidth, Math.round(startWidth * scale));
         shape.width = width;
         int height = (int) Math.round(width * startHeight / startWidth);
         int textHeight = (int) Math.ceil(minimumHeight.applyAsDouble(shape));
@@ -145,11 +159,11 @@ final class ShapeResizeDrag extends SketchDrag {
 
     private void resizeHorizontally(double mouseX) {
         if (handle.movesWest) {
-            shape.x = (int) Math.min(snap.snap(mouseX), right - MINIMUM_WIDTH);
+            shape.x = (int) Math.min(snap.snap(mouseX), right - minimumWidth);
             shape.width = (int) Math.round(right - shape.x);
         }
         else if (handle.movesEast) {
-            shape.width = Math.max(snap.snap(mouseX) - xBefore, MINIMUM_WIDTH);
+            shape.width = Math.max(snap.snap(mouseX) - xBefore, minimumWidth);
         }
     }
 

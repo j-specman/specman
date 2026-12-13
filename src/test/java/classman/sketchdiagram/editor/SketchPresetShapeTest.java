@@ -32,7 +32,7 @@ class SketchPresetShapeTest {
 
     editing.createClosedLine(SketchShapeKind.TRIANGLE, 52, 48);
 
-    assertTrue(lastSource().contains("from (100, 50) via (150, 130) (50, 130) to (100, 50)"), lastSource());
+    assertTrue(lastSource().contains("from (104, 48) via (152, 120) (56, 120) to (104, 48)"), lastSource());
     assertEquals(1, host.reportedCount());
     assertTrue(editing.hasSelection());
   }

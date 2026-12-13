@@ -103,10 +103,12 @@ class SketchScaleFromCenterTest {
     assertTrue(lastSource().contains("at(50, 70) size(200, 120)"), lastSource());
   }
 
-  /** The least width holds around the center, too. */
+  /** The least width of a shape with a text holds around the center, too; one without may get much smaller. */
   @Test
   void leastWidthHolds() throws Exception {
-    SketchDiagramEditing editing = boxSelected();
+    SketchDiagramEditing editing = open(BOX.replace("size(100, 60)", "size(100, 60) \"x\""));
+    editing.press(at(150, 130), HIT, HANDLE);
+    editing.endDrag();
     editing.scaleFromCenter(true);
 
     editing.press(at(200, 130), HIT, HANDLE);

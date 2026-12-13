@@ -41,6 +41,9 @@ import static classman.sketchdiagram.render.SketchDiagramStyle.TEXT_FIELD_PADDIN
  * veiled and its text struck through, a changed text gets a colored background.
  */
 public class SketchShapeLayouter {
+    /** How small a shape without text can be made: a dot of a circle which stands for a connection point. */
+    public static final double LEAST_EMPTY_SIZE = 4;
+
     private static final TextAlignModel_V001 CENTERED =
         new TextAlignModel_V001(HorizontalAlign_V001.CENTER, VerticalAlign_V001.MIDDLE);
     private static final TextAlignModel_V001 TOP_LEFT =
@@ -113,10 +116,19 @@ public class SketchShapeLayouter {
     // ---- what the text gets: a rectangle inside of the shape ----
 
     /** @return the height which the text of the shape needs at its width, at least one line: the least the shape can be
-     * made, whatever its minimum height says */
+     * made, whatever its minimum height says; for a shape without text {@link #LEAST_EMPTY_SIZE} */
     public double minimumHeight(AbstractShapeModel_V001 shape) {
+        if (hasNoText(shape)) {
+            return LEAST_EMPTY_SIZE;
+        }
         ShapeTextLayouter textLayouter = textLayouterOf(shape);
         return neededHeight(shape, textLayouter, wrap(shape, textLayouter));
+    }
+
+    /** @return true if the shape is a box or an ellipse without text, so that its size says how large it is; a text field
+     * is made for its text and always has the size of it */
+    public static boolean hasNoText(AbstractShapeModel_V001 shape) {
+        return shape instanceof AbstractOutlinedShapeModel_V001 && (shape.text == null || shape.text.isEmpty());
     }
 
     /** @return the width at which the text of a shape fits on its lines as they are broken in the text, without more
@@ -134,7 +146,12 @@ public class SketchShapeLayouter {
         return textLayouter.wrap(shape.text, textWidth(shape), shape.bold);
     }
 
+    /** A shape without text and with a height of its own is as high as it says; without a height it is as high as one with
+     * one line of text, so that it can be seen and picked. */
     private double neededHeight(AbstractShapeModel_V001 shape, ShapeTextLayouter textLayouter, List<String> lines) {
+        if (hasNoText(shape) && shape.height != null) {
+            return 0;
+        }
         return heightFor(shape, textLayouter.blockHeight(lines.size()));
     }
 

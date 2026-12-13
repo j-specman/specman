@@ -161,8 +161,8 @@ class SketchTextEditingTest {
     editing.completeTextField("Hello");
 
     assertEquals(1, host.reportedCount());
-    assertTrue(lastSource().matches("(?s).*text \\([0-9a-f]{8}\\) at\\(50, 30\\) width=[0-9]+ \"Hello\".*"), lastSource());
-    assertTrue(lastSource().contains("grid=10"), lastSource());
+    assertTrue(lastSource().matches("(?s).*text \\([0-9a-f]{8}\\) at\\(48, 32\\) width=[0-9]+ \"Hello\".*"), lastSource());
+    assertTrue(lastSource().contains("grid=8"), lastSource());
   }
 
   /** A new text field which is dropped leaves nothing behind, not even the grid which it brought. */
@@ -177,6 +177,6 @@ class SketchTextEditingTest {
     assertNull(editing.grid());
     assertFalse(editing.hasSelection());
     editing.createBox(10, 10);
-    assertTrue(lastSource().contains("grid=10"), lastSource());
+    assertTrue(lastSource().contains("grid=8"), lastSource());
   }
 }

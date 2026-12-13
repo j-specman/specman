@@ -53,8 +53,8 @@ class SketchLineEditingTest {
 
     draw(editing, at(52, 48), at(152, 40));
 
-    assertTrue(lastSource().contains("from (50, 50) to (150, 40)"), lastSource());
-    assertTrue(lastSource().contains("grid=10"), lastSource());
+    assertTrue(lastSource().contains("from (56, 48) to (160, 40)"), lastSource());
+    assertTrue(lastSource().contains("grid=8"), lastSource());
     assertEquals(1, host.reportedCount());
     assertFalse(editing.isToolArmed());
     assertTrue(editing.hasSelection());
@@ -68,7 +68,7 @@ class SketchLineEditingTest {
 
     draw(editing, at(50, 50), at(150, 53));
 
-    assertTrue(lastSource().contains("from (50, 50) to (150, 50)"), lastSource());
+    assertTrue(lastSource().contains("from (48, 48) to (152, 48)"), lastSource());
   }
 
   /** The arrow tool gives the line an arrowhead at its end. */

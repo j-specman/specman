@@ -58,6 +58,15 @@ class SketchShapeLayoutTest {
     assertEquals(28, layout("box at(0, 0) width=100").shapes.get(0).frame.height);
   }
 
+  /** A shape without text but with a size is as small as the size says, which a small circle needs; with a text it still
+   * holds its text. */
+  @Test
+  void emptyShapeKeepsItsSize() throws Exception {
+    assertEquals(8, layout("ellipse at(0, 0) size(8, 8)").shapes.get(0).frame.height);
+    assertEquals(8, layout("box at(0, 0) size(8, 8)").shapes.get(0).frame.height);
+    assertEquals(28, layout("box at(0, 0) size(8, 8) \"x\"").shapes.get(0).frame.height);
+  }
+
   /** A box centers its text in both directions. */
   @Test
   void boxCentersByDefault() throws Exception {

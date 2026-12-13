@@ -40,7 +40,7 @@ class SketchShapePlacementTest {
     editing.press(at(52, 48), HIT, HANDLE);
     editing.endDrag();
 
-    assertTrue(lastSource().contains("box (") && lastSource().contains("at(50, 50) size(100, 60)"), lastSource());
+    assertTrue(lastSource().contains("box (") && lastSource().contains("at(56, 48) size(96, 64)"), lastSource());
     assertEquals(1, host.reportedCount());
     assertFalse(editing.isToolArmed());
     assertTrue(editing.hasSelection());
@@ -70,8 +70,22 @@ class SketchShapePlacementTest {
     editing.dragTo(at(182, 118));
     editing.endDrag();
 
-    assertTrue(lastSource().contains("ellipse (") && lastSource().contains("at(50, 50) size(130, 70)"), lastSource());
+    assertTrue(lastSource().contains("ellipse (") && lastSource().contains("at(56, 48) size(128, 72)"), lastSource());
     assertEquals(1, host.reportedCount());
+  }
+
+  /** An empty shape is pulled open as small as it gets, which is far below the least width of a shape with text. */
+  @Test
+  void emptyShapeCanBePulledSmall() throws Exception {
+    SketchDiagramEditing editing = open(EMPTY);
+    editing.toggleTool(SketchTool.ELLIPSE);
+    editing.suspendGrid(true);
+
+    editing.press(at(100, 100), HIT, HANDLE);
+    editing.dragTo(at(108, 108));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("at(100, 100) size(8, 8)"), lastSource());
   }
 
   /** The shape doesn't get narrower than the least width when the mouse goes up and left of the corner. */
@@ -84,7 +98,7 @@ class SketchShapePlacementTest {
     editing.dragTo(at(20, 20));
     editing.endDrag();
 
-    assertTrue(lastSource().contains("at(100, 100) size(20,"), lastSource());
+    assertTrue(lastSource().contains("at(104, 104) size(4, 4)"), lastSource());
   }
 
   /** The triangle is stretched to the rectangle which is pulled open. */
@@ -97,7 +111,7 @@ class SketchShapePlacementTest {
     editing.dragTo(at(250, 150));
     editing.endDrag();
 
-    assertTrue(lastSource().contains("from (150, 50) via (250, 150) (50, 150) to (150, 50)"), lastSource());
+    assertTrue(lastSource().contains("from (148, 48) via (248, 152) (48, 152) to (148, 48)"), lastSource());
   }
 
   /** With Shift held while pulling open, an ellipse becomes a circle: both sides are as long as the longer wish. */
@@ -110,7 +124,7 @@ class SketchShapePlacementTest {
     editing.dragTo(at(182, 118), true);
     editing.endDrag();
 
-    assertTrue(lastSource().contains("at(50, 50) size(130, 130)"), lastSource());
+    assertTrue(lastSource().contains("at(56, 48) size(128, 128)"), lastSource());
   }
 
   /** Letting go of Shift in the middle of the drag gives the free size again. */
@@ -124,7 +138,7 @@ class SketchShapePlacementTest {
     editing.dragTo(at(182, 118), false);
     editing.endDrag();
 
-    assertTrue(lastSource().contains("at(50, 50) size(130, 70)"), lastSource());
+    assertTrue(lastSource().contains("at(56, 48) size(128, 72)"), lastSource());
   }
 
   /** Shift gives a triangle whose rectangle is a square. */
@@ -137,7 +151,7 @@ class SketchShapePlacementTest {
     editing.dragTo(at(250, 150), true);
     editing.endDrag();
 
-    assertTrue(lastSource().contains("from (150, 50) via (250, 250) (50, 250) to (150, 50)"), lastSource());
+    assertTrue(lastSource().contains("from (148, 48) via (248, 248) (48, 248) to (148, 48)"), lastSource());
   }
 
   /** A click with the triangle tool puts a triangle of the usual size. */
@@ -149,7 +163,7 @@ class SketchShapePlacementTest {
     editing.press(at(50, 50), HIT, HANDLE);
     editing.endDrag();
 
-    assertTrue(lastSource().contains("from (100, 50) via (150, 130) (50, 130) to (100, 50)"), lastSource());
+    assertTrue(lastSource().contains("from (96, 48) via (144, 120) (48, 120) to (96, 48)"), lastSource());
   }
 
   /** Nothing is on the diagram after the press, the shape shows up only when the mouse moves. */
@@ -167,7 +181,7 @@ class SketchShapePlacementTest {
     editing.dragTo(at(182, 118));
 
     assertTrue(editing.hasSelection());
-    assertEquals(130, editing.selectionMarks().frames.get(0).getWidth(), 0.001);
+    assertEquals(128, editing.selectionMarks().frames.get(0).getWidth(), 0.001);
   }
 
   /** Esc after the press and before any move leaves nothing behind, and the tool stays on. */

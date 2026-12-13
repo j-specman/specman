@@ -21,7 +21,7 @@ final class TextFieldPlacementDrag extends PlacementDrag {
 
     @Override
     void place(int wantedWidth, int wantedHeight) {
-        field.width = Math.max(wantedWidth, ShapeResizeDrag.MINIMUM_WIDTH);
+        field.width = Math.max(wantedWidth, ShapeResizeDrag.minimumWidthOf(field));
         field.height = wantedHeight > minimumHeight.applyAsDouble(field) ? Integer.valueOf(wantedHeight) : null;
     }
 }
