@@ -119,6 +119,34 @@ class SketchDiagramEditingTest {
     assertEquals(1, host.reportedCount());
   }
 
+  /** With the key for it held, dragging moves by the distance of the mouse, off the grid. */
+  @Test
+  void dragWithoutGrid() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.suspendGrid(true);
+    editing.dragTo(at(77, 63));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(67, 53)"), lastSource());
+  }
+
+  /** The grid is back when the key is let go in the middle of the drag. */
+  @Test
+  void gridBackAfterKeyLetGo() throws Exception {
+    SketchDiagramEditing editing = open(TWO_SHAPES);
+
+    editing.press(at(50, 40), HIT, HANDLE);
+    editing.suspendGrid(true);
+    editing.dragTo(at(77, 63));
+    editing.suspendGrid(false);
+    editing.dragTo(at(77, 63));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("box (b1b1b1b1) at(70, 50)"), lastSource());
+  }
+
   /** A glued line follows the shape which is moved. */
   @Test
   void gluedLineFollowsItsShape() throws Exception {

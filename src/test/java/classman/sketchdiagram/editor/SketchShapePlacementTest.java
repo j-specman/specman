@@ -46,6 +46,20 @@ class SketchShapePlacementTest {
     assertTrue(editing.hasSelection());
   }
 
+  /** With the key for it held, the corner and the size come from the mouse as it is, off the grid. */
+  @Test
+  void placementWithoutGrid() throws Exception {
+    SketchDiagramEditing editing = open(EMPTY);
+    editing.toggleTool(SketchTool.BOX);
+
+    editing.suspendGrid(true);
+    editing.press(at(52, 48), HIT, HANDLE);
+    editing.dragTo(at(183, 119));
+    editing.endDrag();
+
+    assertTrue(lastSource().contains("at(52, 48) size(131, 71)"), lastSource());
+  }
+
   /** Pulling open gives the size, on the grid, from the corner where the mouse was pressed. */
   @Test
   void dragPullsOpenEllipse() throws Exception {

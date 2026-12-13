@@ -85,6 +85,12 @@ public final class PlatformInput {
     return isMac() ? e.isMetaDown() : e.isControlDown();
   }
 
+  /** Whether the key is held which switches the grid off while an element is placed or dragged, as in PowerPoint: Cmd on
+   * macOS, where Option is for dragging a copy, Alt elsewhere. */
+  public static boolean isGridSuspendedDown(InputEvent e) {
+    return isMac() ? e.isMetaDown() : e.isAltDown();
+  }
+
   /** Whether the event is a plain menu-shortcut press for the given key (Cmd+key on macOS,
    * Ctrl+key elsewhere, without Shift or Alt). */
   public static boolean isShortcut(KeyEvent e, int keyCode) {

@@ -52,6 +52,12 @@ class SketchPointerControl implements PointerListener {
         return Cursor.getPredefinedCursor(handle == null ? Cursor.DEFAULT_CURSOR : handle.cursor);
     }
 
+    /** The grid is switched off while the user holds the key for that, see {@link common.PlatformInput}. */
+    @Override
+    public void gridSuspended(boolean isSuspended) {
+        editing.suspendGrid(isSuspended);
+    }
+
     /** A press selects what is below it; while the format painter is armed it gives the shape below it the look which
      * was picked up. */
     @Override

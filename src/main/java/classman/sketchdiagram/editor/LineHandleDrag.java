@@ -133,7 +133,7 @@ final class LineHandleDrag extends SketchDrag {
         if (isClosingAt(raw)) {
             return closeOnto;
         }
-        Point2D inclined = PointSnapper.snapped(raw, neighborXs, neighborYs, tolerance);
+        Point2D inclined = snap.isSuspended() ? raw : PointSnapper.snapped(raw, neighborXs, neighborYs, tolerance);
         double x = inclined.getX() != raw.getX() ? inclined.getX() : snap.snap(raw.getX());
         double y = inclined.getY() != raw.getY() ? inclined.getY() : snap.snap(raw.getY());
         return new Point2D.Double(x, y);

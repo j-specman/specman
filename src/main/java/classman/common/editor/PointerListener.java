@@ -7,6 +7,11 @@ import java.awt.geom.Point2D;
 public interface PointerListener {
   void pressed(Point2D at);
 
+  /** Called before every press, drag and release, with whether the user holds the key which switches the grid off for
+   * what is placed or dragged. A listener which has a use for it overrides this method. */
+  default void gridSuspended(boolean isSuspended) {
+  }
+
   /** Called instead of {@link #pressed} when the user holds Ctrl: the press adds to the selection. */
   void pressedWithCtrl(Point2D at);
 

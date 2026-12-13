@@ -1,17 +1,29 @@
 package classman.sketchdiagram.editor;
 
-/** Puts coordinates on the grid of the diagram, if it has one. */
+import java.util.function.BooleanSupplier;
+
+/** Puts coordinates on the grid of the diagram, if it has one, unless the user holds the key which switches the grid
+ * off. Then they are put on the nearest whole number. */
 final class GridSnap {
     private final Integer grid;
+    private final BooleanSupplier isSuspended;
 
-    /** @param grid the distance of the grid points, null for a diagram without a grid */
-    GridSnap(Integer grid) {
+    /** @param grid the distance of the grid points, null for a diagram without a grid
+     * @param isSuspended tells whether the grid is switched off right now, asked at every use */
+    GridSnap(Integer grid, BooleanSupplier isSuspended) {
         this.grid = grid;
+        this.isSuspended = isSuspended;
     }
 
-    /** @return the nearest grid point, or the nearest whole number if there is no grid */
+    /** @return true while the user holds the key which switches the grid off, which switches off the other help of the
+     * drag (inclining to neighbors) as well */
+    boolean isSuspended() {
+        return isSuspended.getAsBoolean();
+    }
+
+    /** @return the nearest grid point, or the nearest whole number if there is no grid or it is switched off */
     int snap(double coordinate) {
-        if (grid == null) {
+        if (grid == null || isSuspended()) {
             return (int) Math.round(coordinate);
         }
         return (int) Math.round(coordinate / grid) * grid;

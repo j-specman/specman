@@ -72,6 +72,7 @@ class PointerAdapter extends MouseAdapter {
       }
       pressedAt = e.getPoint();
       dragging = false;
+      listener.gridSuspended(PlatformInput.isGridSuspendedDown(e));
       if (multiSelect) {
         listener.pressedWithCtrl(toDiagram.apply(pressedAt));
       }
@@ -95,6 +96,7 @@ class PointerAdapter extends MouseAdapter {
     dragging = true;
     lastAt = e.getPoint();
     scrollTo.accept(e.getPoint());
+    listener.gridSuspended(PlatformInput.isGridSuspendedDown(e));
     listener.dragged(toDiagram.apply(e.getPoint()), e.isShiftDown());
     showCursorWhileDragged(e.getComponent());
   }
@@ -128,6 +130,7 @@ class PointerAdapter extends MouseAdapter {
     dragging = false;
     cursorBeforeDrag = null;
     lastAt = e.getPoint();
+    listener.gridSuspended(PlatformInput.isGridSuspendedDown(e));
     listener.released(toDiagram.apply(e.getPoint()));
     updateCursor(e.getComponent());
   }

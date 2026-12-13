@@ -64,6 +64,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private final LineWaypoints waypoints = new LineWaypoints();
     private Integer gridBeforePending;
     private boolean isFormatPainterArmed;
+    private boolean isGridSuspended;
     private SketchTextLook pickedLook;
     private SketchLineLook pickedLineLook;
     private String lastPasted;
@@ -188,7 +189,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (lineHandle >= 0) {
             LineModel_V001 line = selectedLine();
             List<Point2D.Double> path = hits.pathOf(line);
-            drag = new LineHandleDrag(line, lineHandle, path, at, new GridSnap(model.grid), handleTolerance,
+            drag = new LineHandleDrag(line, lineHandle, path, at, gridSnap(model.grid), handleTolerance,
                 endGluing(line, lineHandle, path));
             return;
         }
@@ -202,7 +203,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (!selection.contains(hit)) {
             selection = new ArrayList<>(List.of(hit));
         }
-        drag = new ElementMoveDrag(mover, selection, boundsOfSelection(), at, new GridSnap(model.grid));
+        drag = new ElementMoveDrag(mover, selection, boundsOfSelection(), at, gridSnap(model.grid));
     }
 
     /** A press with Ctrl: an element at the point is added to the selection or taken out of it. Nothing at the point
@@ -311,14 +312,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private SketchDrag dragOf(ShapeHandle handle) {
         LineModel_V001 closedLine = selectedClosedLine();
         if (closedLine != null) {
-            return new LineResizeDrag(closedLine, handle, hits.boundsOf(closedLine), new GridSnap(model.grid));
+            return new LineResizeDrag(closedLine, handle, hits.boundsOf(closedLine), gridSnap(model.grid));
         }
         AbstractShapeModel_V001 shape = selectedShape();
         Rectangle2D.Double frame = hits.boundsOf(shape);
         if (handle == ShapeHandle.RADIUS) {
             return new RadiusDrag((BoxModel_V001) shape, frame);
         }
-        return new ShapeResizeDrag(shape, handle, frame, new GridSnap(model.grid), host.renderer()::minimumHeightOf);
+        return new ShapeResizeDrag(shape, handle, frame, gridSnap(model.grid), host.renderer()::minimumHeightOf);
     }
 
     /** Moves what the mouse drags, or pulls open the rubber band, to where the mouse is. */
@@ -451,7 +452,17 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (model.grid == null && model.elements.isEmpty()) {
             model.grid = DEFAULT_GRID;
         }
-        return new GridSnap(model.grid);
+        return gridSnap(model.grid);
+    }
+
+    private GridSnap gridSnap(Integer grid) {
+        return new GridSnap(grid, () -> isGridSuspended);
+    }
+
+    /** Switches the grid off for what is placed and dragged from now on, while the user holds the key for that, and on
+     * again when the key is let go, also in the middle of a drag. */
+    void suspendGrid(boolean isSuspended) {
+        isGridSuspended = isSuspended;
     }
 
     // ---- lines ----
@@ -499,7 +510,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
      * shape is no operation until the mouse is released. */
     private void startPlacement(Point2D at) {
         boolean isGridToBeGiven = model.grid == null && model.elements.isEmpty();
-        GridSnap snap = new GridSnap(isGridToBeGiven ? DEFAULT_GRID : model.grid);
+        GridSnap snap = gridSnap(isGridToBeGiven ? DEFAULT_GRID : model.grid);
         int x = snap.snap(at.getX());
         int y = snap.snap(at.getY());
         SketchShapeKind kind = armedTool.shape;
