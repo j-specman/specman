@@ -43,6 +43,9 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private static final Color HANDLE_FILL = Color.WHITE;
   private static final Color DEFAULT_SELECTION_COLOR = new Color(0x2D7FF9);
   private static final Color GRID_COLOR = new Color(0xDEDEDE);
+  private static final double GRID_DOT_UP_TO_PIXELS = 20;
+  private static final double GRID_FULL_CROSS_FROM_PIXELS = 50;
+  private static final double GRID_ARM_PIXELS = 6;
   private static final double MIN_GRID_PIXELS = 4;
   private static final double GRID_DOT_PIXELS = 1.5;
   /** The zoom which the user chose last, for the canvases which are made from now on, as long as the application
@@ -248,21 +251,37 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     }
   }
 
-  /** The grid points in the visible part, as dots which are as large on the screen at every zoom. Not drawn where
-   * they would be too close to tell apart. */
+  /** @return how far, on the screen, the arms of the cross which marks a grid point reach beyond the dot in its middle: none
+   * while the points are close, so that they stay dots, growing as they get farther apart, up to a limit */
+  static double gridArmPixels(double spacingPixels) {
+    double growth = (spacingPixels - GRID_DOT_UP_TO_PIXELS) / (GRID_FULL_CROSS_FROM_PIXELS - GRID_DOT_UP_TO_PIXELS);
+    return Math.max(0, Math.min(1, growth)) * GRID_ARM_PIXELS;
+  }
+
+  /** The grid points in the visible part, as dots which are as large on the screen at every zoom, which turn into crosses
+   * the farther apart they are. Not drawn where they would be too close to tell apart. */
   private void paintGrid(Graphics2D g) {
     Rectangle visible = g.getClipBounds();
     if (!isGridVisible || grid <= 0 || visible == null || grid * zoom < MIN_GRID_PIXELS) {
       return;
     }
     double dot = GRID_DOT_PIXELS / zoom;
+    double arm = gridArmPixels(grid * zoom) / zoom;
     g.setColor(GRID_COLOR);
     long firstColumn = (long) Math.floor(visible.getMinX() / grid);
     long firstRow = (long) Math.floor(visible.getMinY() / grid);
     for (long column = firstColumn; column * grid <= visible.getMaxX(); column++) {
       for (long row = firstRow; row * grid <= visible.getMaxY(); row++) {
-        g.fill(new Rectangle2D.Double(column * grid - dot / 2, row * grid - dot / 2, dot, dot));
+        paintGridPoint(g, column * grid, row * grid, dot, arm);
       }
+    }
+  }
+
+  private static void paintGridPoint(Graphics2D g, double x, double y, double dot, double arm) {
+    g.fill(new Rectangle2D.Double(x - dot / 2, y - dot / 2, dot, dot));
+    if (arm > 0) {
+      g.fill(new Rectangle2D.Double(x - dot / 2 - arm, y - dot / 2, dot + 2 * arm, dot));
+      g.fill(new Rectangle2D.Double(x - dot / 2, y - dot / 2 - arm, dot, dot + 2 * arm));
     }
   }
 
