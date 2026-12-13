@@ -6,6 +6,7 @@ import classman.common.editor.EditorTexts;
 import classman.common.editor.PaletteVariant;
 import classman.common.editor.VariantButton;
 
+import javax.swing.JToggleButton;
 import java.awt.Point;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -13,18 +14,20 @@ import java.util.function.Consumer;
 
 /** The tool bar of the sketch diagram editor. A shape (the variants of one button) is dragged from its button onto the
  * diagram, or its tool is switched on by a click on the button or a choice in its menu and then used on the diagram, as
- * the tool of the button for lines, which can draw a line or an arrow. A text field is dragged from its button. Below a
+ * the tool of the button for lines, which can draw a line or an arrow. A text field is dragged from its button, or its tool
+ * is switched on by a click on the button, and a click on the diagram starts the text field. Below a
  * separator come the buttons which work on what is there already, see {@link AbstractEditorPalette}. */
 class SketchEditorPalette extends AbstractEditorPalette {
     private final VariantButton<SketchTool> shapeButton;
     private final VariantButton<SketchTool> lineButton;
+    private final JToggleButton textFieldButton;
     private final GridButton gridButton;
 
     /** @param shapeDropped gets the shape of the current variant of the button for shapes and the point on the screen
      * where the button was released
      * @param textFieldDropped gets the point on the screen where the button of the text field was released
-     * @param toolToggled is run with the tool of the current variant when the button for shapes or the button for lines
-     * is pressed, and its tool is not on
+     * @param toolToggled is run with the tool of the current variant when the button for shapes or the button for lines,
+     * or with the tool of the text field when its button, is pressed, and its tool is not on
      * @param toolChosen is run with the tool which the user chose in the menu of the button for shapes or lines
      * @param dragSourcePressed is run when the mouse is pressed on the button of a shape or a text field, which can be
      * dragged, so that a tool which is armed is put away
@@ -48,7 +51,8 @@ class SketchEditorPalette extends AbstractEditorPalette {
             new PaletteVariant<>("ellipse", SketchTool.ELLIPSE, SketchEditorIcons.ELLIPSE),
             new PaletteVariant<>("triangle", SketchTool.TRIANGLE, SketchEditorIcons.TRIANGLE)),
             (tool, screenPoint) -> shapeDropped.accept(tool.shape, screenPoint), toolToggled, toolChosen);
-        addDragButton("textfield", SketchEditorIcons.TEXT_FIELD, textFieldDropped);
+        textFieldButton = addDragToolButton("textfield", SketchEditorIcons.TEXT_FIELD, textFieldDropped,
+            () -> toolToggled.accept(SketchTool.TEXT_FIELD));
         lineButton = addVariantToolButton("variantSketchLine", List.of(
             new PaletteVariant<>("line", SketchTool.LINE, SketchEditorIcons.LINE),
             new PaletteVariant<>("arrow", SketchTool.ARROW, SketchEditorIcons.ARROW)), toolToggled, toolChosen);
@@ -77,5 +81,6 @@ class SketchEditorPalette extends AbstractEditorPalette {
             }
             button.setSelected(isOnThisButton);
         }
+        textFieldButton.setSelected(armed == SketchTool.TEXT_FIELD);
     }
 }

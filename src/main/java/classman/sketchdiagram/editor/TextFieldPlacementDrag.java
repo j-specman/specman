@@ -1,0 +1,27 @@
+package classman.sketchdiagram.editor;
+
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+
+import java.util.function.ToDoubleFunction;
+
+/** The pulling open of a new text field, which gets the width the mouse asks for, at least {@link
+ * ShapeResizeDrag#MINIMUM_WIDTH}. It gets a height only if the mouse pulls it higher than its text needs: otherwise it is
+ * as high as its text, as one which is not pulled. */
+final class TextFieldPlacementDrag extends PlacementDrag {
+    private final AbstractShapeModel_V001 field;
+    private final ToDoubleFunction<AbstractShapeModel_V001> minimumHeight;
+
+    /** @param minimumHeight tells the height which the text of the field needs at the width it has now */
+    TextFieldPlacementDrag(AbstractShapeModel_V001 field, GridSnap snap,
+                           ToDoubleFunction<AbstractShapeModel_V001> minimumHeight) {
+        super(field.x, field.y, snap);
+        this.field = field;
+        this.minimumHeight = minimumHeight;
+    }
+
+    @Override
+    void place(int wantedWidth, int wantedHeight) {
+        field.width = Math.max(wantedWidth, ShapeResizeDrag.MINIMUM_WIDTH);
+        field.height = wantedHeight > minimumHeight.applyAsDouble(field) ? Integer.valueOf(wantedHeight) : null;
+    }
+}

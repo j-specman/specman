@@ -32,6 +32,17 @@ public class ShapeTextLayouter {
         return text == null ? List.of() : wrapper.wrap(text, width, width, bold);
     }
 
+    /** @return the width of the widest line of the text, with its fixed line breaks only; 0 for no text */
+    public double widestLine(String text, boolean bold) {
+        double widest = 0;
+        if (text != null) {
+            for (String line : text.split("\n", -1)) {
+                widest = Math.max(widest, measurer.width(line, bold));
+            }
+        }
+        return widest;
+    }
+
     /** @return the height which the lines need, at least that of one line: a shape without text is as high as one with
      * a short text */
     public double blockHeight(int lineCount) {

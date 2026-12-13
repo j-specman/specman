@@ -161,7 +161,7 @@ class SketchTextEditingTest {
     editing.completeTextField("Hello");
 
     assertEquals(1, host.reportedCount());
-    assertTrue(lastSource().matches("(?s).*text \\([0-9a-f]{8}\\) at\\(50, 30\\) width=160 \"Hello\".*"), lastSource());
+    assertTrue(lastSource().matches("(?s).*text \\([0-9a-f]{8}\\) at\\(50, 30\\) width=[0-9]+ \"Hello\".*"), lastSource());
     assertTrue(lastSource().contains("grid=10"), lastSource());
   }
 

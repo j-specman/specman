@@ -20,15 +20,19 @@ class SketchPointerControl implements PointerListener {
     private final Runnable showDiagram;
     private final DoubleUnaryOperator toDiagramLength;
     private final Consumer<AbstractShapeModel_V001> editText;
+    private final Consumer<AbstractShapeModel_V001> startTypingIntoTextField;
     private final Consumer<Point2D> showContextMenu;
 
     /** @param showDiagram shows the diagram and the selection as the editing has them now
      * @param editText starts to edit the text of a shape
+     * @param startTypingIntoTextField starts the typing into the new text field which was just put on the diagram
      * @param showContextMenu shows the menu of the selected shapes at the point, after the element there is selected
      * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
     SketchPointerControl(SketchDiagramEditing editing, Runnable showDiagram, Consumer<AbstractShapeModel_V001> editText,
-                         Consumer<Point2D> showContextMenu, DoubleUnaryOperator toDiagramLength) {
+                         Consumer<AbstractShapeModel_V001> startTypingIntoTextField, Consumer<Point2D> showContextMenu,
+                         DoubleUnaryOperator toDiagramLength) {
         this.editText = editText;
+        this.startTypingIntoTextField = startTypingIntoTextField;
         this.showContextMenu = showContextMenu;
         this.editing = editing;
         this.showDiagram = showDiagram;
@@ -102,10 +106,17 @@ class SketchPointerControl implements PointerListener {
         showDiagram.run();
     }
 
+    /** With the tool of the text field on, the release puts the text field, which got the width the mouse was pulled open
+     * to, and starts the typing into it. */
     @Override
     public void released(Point2D at) {
+        boolean wasPlacingTextField = editing.armedTool() == SketchTool.TEXT_FIELD;
         editing.endDrag();
         showDiagram.run();
+        AbstractShapeModel_V001 field = wasPlacingTextField ? editing.pendingTextField() : null;
+        if (field != null) {
+            startTypingIntoTextField.accept(field);
+        }
     }
 
     /** A double click on a line puts a waypoint there, or takes the waypoint there out; on a box, an ellipse or a text

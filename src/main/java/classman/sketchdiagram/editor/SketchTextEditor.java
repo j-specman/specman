@@ -43,7 +43,15 @@ class SketchTextEditor {
         if (field != null) {
             return;
         }
-        AbstractShapeModel_V001 textField = editing.newTextField(x, y);
+        startTypingIntoPendingTextField(editing.newTextField(x, y));
+    }
+
+    /** Starts to type the text of a text field which has just been put on the diagram, which it has to be given or be
+     * dropped when the user is done. Nothing happens while another text is being edited. */
+    void startTypingIntoPendingTextField(AbstractShapeModel_V001 textField) {
+        if (field != null) {
+            return;
+        }
         showDiagram.run();
         open(textField, editing::completeTextField, editing::cancelPendingTextField);
     }

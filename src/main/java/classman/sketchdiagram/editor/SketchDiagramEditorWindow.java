@@ -53,7 +53,7 @@ public class SketchDiagramEditorWindow extends JDialog {
         canvas = new DiagramCanvas(editing.scene());
         textEditor = new SketchTextEditor(canvas, editing, this::showDiagram);
         canvas.setPointerListener(new SketchPointerControl(editing, this::showDiagram, textEditor::start,
-            this::showContextMenu, canvas::toDiagramLength));
+            textEditor::startTypingIntoPendingTextField, this::showContextMenu, canvas::toDiagramLength));
         scrollPane = new JScrollPane(canvas);
         copyAndExport = new CopyAndExport(this, texts, canvas, "window.title.sketch", ClassDiagramTransferable::of);
         clipboard = new SketchClipboardActions(editing, copyAndExport);

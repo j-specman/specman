@@ -69,6 +69,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private boolean isFormatPainterArmed;
     private boolean isGridSuspended;
     private boolean isScalingFromCenter;
+    /** Whether the pending text field has the usual width, which it gives up for the width of its text if that is shorter. */
+    private boolean widthFollowsText;
     private SketchTextLook pickedLook;
     private SketchLineLook pickedLineLook;
     private String lastPasted;
@@ -204,6 +206,9 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (armedTool != null) {
             if (armedTool.isPlacement()) {
                 startPlacement(at);
+            }
+            else if (armedTool.isTextField()) {
+                startTextFieldPlacement(at);
             }
             else {
                 startLine(at, handleTolerance);
@@ -434,7 +439,10 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             selection = new ArrayList<>(List.of(memberToGoInto));
         }
         memberToGoInto = null;
-        if (isPlacing()) {
+        if (isPlacingTextField()) {
+            finishTextFieldPlacement(ended == null || !ended.hasMoved());
+        }
+        else if (isPlacing()) {
             finishPlacement();
         }
         else if (pendingElement instanceof LineModel_V001) {
@@ -456,7 +464,28 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     private boolean isPlacing() {
-        return armedTool != null && armedTool.isPlacement() && (pendingElement != null || unplacedElement != null);
+        return armedTool != null && (armedTool.isPlacement() || armedTool.isTextField())
+            && (pendingElement != null || unplacedElement != null);
+    }
+
+    private boolean isPlacingTextField() {
+        return isPlacing() && armedTool.isTextField();
+    }
+
+    /** The text field which was put with its tool stays on the diagram as a pending element, to be typed into: it is no
+     * operation yet. The tool is put away.
+     * @param isClick true if the mouse was not pulled, so that the field has the usual width, which it gives up for the
+     * width of its text if that is shorter */
+    private void finishTextFieldPlacement(boolean isClick) {
+        putUnplacedElement();
+        widthFollowsText = isClick;
+        armedTool = null;
+        layOut();
+    }
+
+    /** @return the text field which was put and waits for its text, null if there is none */
+    AbstractShapeModel_V001 pendingTextField() {
+        return pendingElement instanceof TextFieldModel_V001 field ? field : null;
     }
 
     /** Puts the shape which a tool is putting onto the diagram, at the first move of the mouse or when it is released. */
@@ -612,8 +641,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
      * the size which a new one has, and lets the mouse pull it open. Nothing is shown before the mouse moves, and the
      * shape is no operation until the mouse is released. */
     private void startPlacement(Point2D at) {
-        boolean isGridToBeGiven = model.grid == null && model.elements.isEmpty();
-        GridSnap snap = gridSnap(isGridToBeGiven ? DEFAULT_GRID : model.grid);
+        GridSnap snap = placementSnap();
         int x = snap.snap(at.getX());
         int y = snap.snap(at.getY());
         SketchShapeKind kind = armedTool.shape;
@@ -628,6 +656,22 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             unplacedElement = shape;
             drag = new BoxPlacementDrag(shape, snap, host.renderer()::minimumHeightOf);
         }
+    }
+
+    /** A press with the tool of the text field prepares a text field with its top left corner at the point, snapped to the
+     * grid, and lets the mouse pull its width, and if the mouse goes higher than the text needs its height, open. Nothing
+     * is shown before the mouse moves. The field is no operation until it has its text, see {@link #completeTextField}. */
+    private void startTextFieldPlacement(Point2D at) {
+        GridSnap snap = placementSnap();
+        AbstractShapeModel_V001 field = factory.textField(snap.snap(at.getX()), snap.snap(at.getY()), newId());
+        unplacedElement = field;
+        drag = new TextFieldPlacementDrag(field, snap, host.renderer()::minimumHeightOf);
+    }
+
+    /** @return the grid for what a tool puts on the diagram: an empty diagram gets the usual grid with its first element */
+    private GridSnap placementSnap() {
+        boolean isGridToBeGiven = model.grid == null && model.elements.isEmpty();
+        return gridSnap(isGridToBeGiven ? DEFAULT_GRID : model.grid);
     }
 
     private EndGluing endGluing(LineModel_V001 line, int index, List<Point2D.Double> path) {
@@ -848,6 +892,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         GridSnap snap = giveEmptyDiagramAGrid();
         AbstractShapeModel_V001 field = factory.textField(snap.snap(x), snap.snap(y), newId());
         putPending(field);
+        widthFollowsText = true;
         layOut();
         return field;
     }
@@ -860,14 +905,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         pendingElement = element;
     }
 
-    /** Gives the text field which was put with {@link #newTextField} its text, which makes it an operation. The empty
+    /** Gives the text field which was put with {@link #newTextField} its text, which makes it an operation; a field which
+     * has the usual width gets the width of the text if that is shorter. The empty
      * text drops it. */
     void completeTextField(String text) {
         if (text.isEmpty()) {
             cancelPendingTextField();
             return;
         }
-        ((AbstractShapeModel_V001) pendingElement).text = text;
+        AbstractShapeModel_V001 field = (AbstractShapeModel_V001) pendingElement;
+        field.text = text;
+        if (widthFollowsText) {
+            field.width = Math.max(ShapeResizeDrag.MINIMUM_WIDTH, (int) Math.ceil(host.renderer().fittingWidthOf(field)));
+        }
         pendingElement = null;
         layOut();
         commit();

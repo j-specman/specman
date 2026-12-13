@@ -119,6 +119,13 @@ public class SketchShapeLayouter {
         return neededHeight(shape, textLayouter, wrap(shape, textLayouter));
     }
 
+    /** @return the width at which the text of a shape fits on its lines as they are broken in the text, without more
+     * wrapping; the width the shape has if the text is wider than that, so that its wrapping doesn't change */
+    public double fittingWidth(AbstractShapeModel_V001 shape) {
+        double widest = textLayouterOf(shape).widestLine(shape.text, shape.bold);
+        return widest > textWidth(shape) ? shape.width : widest + 2 * paddingX(shape);
+    }
+
     private ShapeTextLayouter textLayouterOf(AbstractShapeModel_V001 shape) {
         return textLayouters.of(fontOf(shape));
     }

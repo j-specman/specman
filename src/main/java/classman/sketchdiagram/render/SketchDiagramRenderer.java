@@ -47,6 +47,12 @@ public final class SketchDiagramRenderer {
         return new SketchShapeLayouter(new AwtTextMeasurer(), changeColors).minimumHeight(shape);
     }
 
+    /** @return the width at which the text of the shape fits without more wrapping than it has in its own line breaks, the
+     * width of the shape if the text is wider than that */
+    public double fittingWidthOf(AbstractShapeModel_V001 shape) {
+        return new SketchShapeLayouter(new AwtTextMeasurer(), changeColors).fittingWidth(shape);
+    }
+
     /** @return the scene of the diagram and where its shapes and lines are, for the editor
      * @throws IllegalArgumentException if two elements have the same ID, or a line is glued to an ID which no shape has */
     public SketchDiagramLayout laidOut(SketchDiagramModel_V001 model) {
