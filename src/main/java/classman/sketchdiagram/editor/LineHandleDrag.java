@@ -1,6 +1,7 @@
 package classman.sketchdiagram.editor;
 
 import classman.common.editor.PointSnapper;
+import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
@@ -107,9 +108,14 @@ final class LineHandleDrag extends SketchDrag {
         boolean isGluable = (index == 0 || index == last) && !movesBothEnds && !isClosingAt(raw);
         LineEndModel_V001 glued = isGluable ? gluing.endAt(raw, tolerance) : null;
         if (glued == null) {
-            gluing.takeIdBack();
+            gluing.release();
         }
         return glued;
+    }
+
+    /** @return the shape or closed line the dragged end is glued to now, null if there is none or it is not an end */
+    AbstractElementModel_V001 glueTarget() {
+        return gluing.target();
     }
 
     private boolean isClosingAt(Point2D raw) {
@@ -160,7 +166,7 @@ final class LineHandleDrag extends SketchDrag {
         line.end = endBefore;
         line.waypoints.clear();
         line.waypoints.addAll(waypointsBefore);
-        gluing.takeIdBack();
+        gluing.release();
         moved = false;
     }
 }

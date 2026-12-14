@@ -17,14 +17,20 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Tells what an end of a line which is dragged to a point is glued to. A free end is glued to the middle of the topmost
- * shape (box, ellipse, text field or closed line) it is dragged clearly into, farther from its border than the
- * tolerance; at the border, or outside, it stays free, so a line can point at a shape without being connected. An end
- * which is glued to a shape stays glued as long as the point is in the shape or closer to its border than the tolerance:
- * near the border it is glued at the percent of the circumference which is nearest, which is the sliding, deeper inside
- * to the middle. Dragged farther out, it is free. The line itself, shapes which a change set removed, and, for a line
- * without waypoints, the shape its other end is glued to, are no targets. */
+/** Tells what an end of a line which is dragged to a point is glued to. A free end is glued at the nearest percent of
+ * the circumference of the topmost shape (box, ellipse, text field or closed line) which holds the point, if the point
+ * is in the glue zone of the shape: a narrow band inside its border, beginning at half the tolerance from the border and
+ * as wide as a handle. At the border, or outside, and deeper inside, it stays free, so a line can point at a shape
+ * without being connected and lie on a big background box. An end which is glued to a shape slides along its border as
+ * long as the point is closer to the border than the tolerance, on either side, or in the zone; elsewhere it is
+ * free. The line itself, shapes which a change set removed, and, for a line without waypoints, the shape its other end
+ * is glued to, are no targets. */
 final class GlueFinder {
+    /** The border band in which an end stays free, as a part of the tolerance. */
+    private static final double BORDER_BAND = 0.5;
+    private static final int HANDLE_WIDTH_NUMERATOR = 4;
+    private static final int HANDLE_WIDTH_DENOMINATOR = 3;
+
     private final SketchDiagramModel_V001 model;
     private final LineModel_V001 line;
     private final AbstractElementModel_V001 otherEndsShape;
@@ -59,35 +65,51 @@ final class GlueFinder {
     }
 
     /** @param held the shape the end is glued to now, null if it is free
-     * @param tolerance how close to a border, in units of the diagram, the point has to be to slide along it */
+     * @param tolerance the tolerance of a handle, in units of the diagram, which sets the width of the zones */
     GlueSpot spotAt(Point2D point, double tolerance, AbstractElementModel_V001 held) {
         if (held != null && isTarget(held)) {
-            GlueSpot onHeld = spotOn(held, point, tolerance);
+            GlueSpot onHeld = slidingOn(held, point, tolerance);
             if (onHeld.isGlued()) {
                 return onHeld;
             }
         }
-        List<AbstractElementModel_V001> all = model.allElements();
-        for (int index = all.size() - 1; index >= 0; index--) {
-            AbstractElementModel_V001 element = all.get(index);
-            if (isTarget(element) && areaOf(borders.get(element)).contains(point)
-                && distanceToBorder(borders.get(element), point) > tolerance) {
-                return GlueSpot.middleOf(element);
-            }
-        }
-        return GlueSpot.FREE;
+        return enteringZoneAt(point, tolerance);
     }
 
     private boolean isTarget(AbstractElementModel_V001 element) {
         return borders.containsKey(element) && element != line && element != otherEndsShape && !element.isRemoved();
     }
 
-    private GlueSpot spotOn(AbstractElementModel_V001 target, Point2D point, double tolerance) {
-        List<Point2D.Double> border = borders.get(target);
-        if (distanceToBorder(border, point) <= tolerance) {
-            return GlueSpot.at(target, percentOf(border, point));
+    /** @return the spot on the held shape while the point is near its border on either side, or in its zone */
+    private GlueSpot slidingOn(AbstractElementModel_V001 held, Point2D point, double tolerance) {
+        List<Point2D.Double> border = borders.get(held);
+        double distance = distanceToBorder(border, point);
+        boolean isNear = distance <= tolerance;
+        boolean isInZone = areaOf(border).contains(point) && distance <= zoneEnd(tolerance);
+        return isNear || isInZone ? GlueSpot.at(held, percentOf(border, point)) : GlueSpot.FREE;
+    }
+
+    /** The topmost shape which holds the point decides: the point is either in its zone or the end stays free, a shape
+     * below it is hidden. */
+    private GlueSpot enteringZoneAt(Point2D point, double tolerance) {
+        List<AbstractElementModel_V001> all = model.allElements();
+        for (int index = all.size() - 1; index >= 0; index--) {
+            AbstractElementModel_V001 element = all.get(index);
+            List<Point2D.Double> border = borders.get(element);
+            if (!isTarget(element) || !areaOf(border).contains(point)) {
+                continue;
+            }
+            double distance = distanceToBorder(border, point);
+            boolean isInZone = distance > tolerance * BORDER_BAND && distance <= zoneEnd(tolerance);
+            return isInZone ? GlueSpot.at(element, percentOf(border, point)) : GlueSpot.FREE;
         }
-        return areaOf(border).contains(point) ? GlueSpot.middleOf(target) : GlueSpot.FREE;
+        return GlueSpot.FREE;
+    }
+
+    /** @return how far inside the border the zone reaches: the border band plus the width of a handle, which is 4/3 of
+     * its tolerance */
+    private static double zoneEnd(double tolerance) {
+        return tolerance * BORDER_BAND + tolerance * HANDLE_WIDTH_NUMERATOR / HANDLE_WIDTH_DENOMINATOR;
     }
 
     /** @return the percent of the circumference of the target which is nearest to the point, a whole number */

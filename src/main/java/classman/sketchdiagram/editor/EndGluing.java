@@ -17,6 +17,7 @@ final class EndGluing {
     private final Point2D grabbed;
     private final Supplier<String> newId;
     private AbstractElementModel_V001 held;
+    private AbstractElementModel_V001 target;
     private AbstractElementModel_V001 idGivenTo;
 
     /** @param before the end when the drag starts
@@ -34,6 +35,7 @@ final class EndGluing {
     LineEndModel_V001 endAt(Point2D point, double tolerance) {
         GlueSpot spot = finder.spotAt(point, tolerance, held);
         held = spot.target;
+        target = spot.target;
         if (!spot.isGlued()) {
             takeIdBack();
             return null;
@@ -41,12 +43,17 @@ final class EndGluing {
         if (isStillWhereItWas(spot)) {
             return before;
         }
-        String id = idOf(spot.target);
-        return spot.percent == null ? LineEndModel_V001.glued(id) : LineEndModel_V001.gluedAt(id, spot.percent);
+        return LineEndModel_V001.gluedAt(idOf(spot.target), spot.percent);
+    }
+
+    /** @return the shape the end is glued to since the drag asked for a place, null if it is free there or the drag has
+     * not asked yet */
+    AbstractElementModel_V001 target() {
+        return target;
     }
 
     private boolean isStillWhereItWas(GlueSpot spot) {
-        return before.isGlued() && before.shapeId.equals(spot.target.id) && spot.percent != null
+        return before.isGlued() && before.shapeId.equals(spot.target.id)
             && spot.percent == finder.percentOf(spot.target, grabbed);
     }
 
@@ -61,8 +68,13 @@ final class EndGluing {
         return target.id;
     }
 
-    /** Takes back the ID which was given. */
-    void takeIdBack() {
+    /** Lets the end go: nothing is glued, and the ID which was given is taken back. */
+    void release() {
+        target = null;
+        takeIdBack();
+    }
+
+    private void takeIdBack() {
         if (idGivenTo != null) {
             idGivenTo.id = null;
             idGivenTo = null;

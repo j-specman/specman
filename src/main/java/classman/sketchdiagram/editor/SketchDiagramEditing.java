@@ -173,12 +173,21 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (band != null) {
             return SelectionMarks.drawingArea(band.rectangle(), frames);
         }
+        addFrameOfGlueTarget(frames);
         if (selectedClosedLine() != null) {
             frames.add(handleFrame());
         }
         List<Point2D> squareHandles = handlePoints(handle -> handle != ShapeHandle.RADIUS);
         return handles.isEmpty() && squareHandles.isEmpty()
             ? SelectionMarks.framing(frames) : SelectionMarks.handles(handles, squareHandles, frames);
+    }
+
+    /** The shape which a dragged end of a line would be glued to if the mouse were released now gets the usual frame. */
+    private void addFrameOfGlueTarget(List<Rectangle2D> frames) {
+        if (drag instanceof LineHandleDrag lineDrag && lineDrag.glueTarget() != null
+            && hits.boundsOf(lineDrag.glueTarget()) != null) {
+            frames.add(hits.boundsOf(lineDrag.glueTarget()));
+        }
     }
 
     public boolean hasSelection() {
