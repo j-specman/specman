@@ -49,13 +49,13 @@ public class VariantButton<T> extends DropdownArrowButton {
 
   /** @return true if the button has a kind with the value */
   public boolean offers(T value) {
-    return variants.stream().anyMatch(v -> v.value == value);
+    return variants.stream().anyMatch(v -> java.util.Objects.equals(v.value, value));
   }
 
   /** Shows the kind with the value as the current one, without remembering it. */
   public void showValue(T value) {
     for (PaletteVariant<T> variant : variants) {
-      if (variant.value == value) {
+      if (java.util.Objects.equals(variant.value, value)) {
         show(variant);
       }
     }
@@ -73,12 +73,12 @@ public class VariantButton<T> extends DropdownArrowButton {
 
   private void show(PaletteVariant<T> variant) {
     current = variant;
-    setIcon(variant.iconPath == null ? null : EditorIcons.read(variant.iconPath, EditorIcons.SIZE));
+    setIcon(variant.icon(EditorIcons.SIZE));
     refreshTexts();
   }
 
   private String labelOf(PaletteVariant<T> variant) {
-    return texts.get("palette.label." + variant.key());
+    return variant.label(texts);
   }
 
   /** Shows the text of the current kind, or none. */
@@ -88,9 +88,9 @@ public class VariantButton<T> extends DropdownArrowButton {
   }
 
   private void refreshTexts() {
-    boolean showsText = withText || current.iconPath == null;
+    boolean showsText = withText || current.icon(EditorIcons.SIZE) == null;
     setText(showsText ? labelOf(current) : null);
-    setToolTipText(withText ? null : texts.get("palette.create." + current.key()));
+    setToolTipText(withText ? null : current.creationHint(texts));
   }
 
   /** The button is as wide as it needs to be for the longest text of its kinds. */
@@ -103,7 +103,7 @@ public class VariantButton<T> extends DropdownArrowButton {
   protected void openMenu() {
     JPopupMenu menu = new JPopupMenu();
     for (PaletteVariant<T> variant : variants) {
-      Icon icon = variant.iconPath == null ? null : EditorIcons.read(variant.iconPath, EditorIcons.TOGGLE_SIZE);
+      Icon icon = variant.icon(EditorIcons.TOGGLE_SIZE);
       JMenuItem item = new JMenuItem(labelOf(variant), icon);
       item.addActionListener(e -> choose(variant));
       menu.add(item);
@@ -114,7 +114,7 @@ public class VariantButton<T> extends DropdownArrowButton {
   /** Makes the kind with the value the current one, remembers it, and runs what a choice in the menu runs. */
   public void chooseValue(T value) {
     for (PaletteVariant<T> variant : variants) {
-      if (variant.value == value) {
+      if (java.util.Objects.equals(variant.value, value)) {
         choose(variant);
       }
     }

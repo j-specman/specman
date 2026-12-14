@@ -18,6 +18,7 @@ import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
+import classman.sketchdiagram.model.v001.IconModel_V001;
 import classman.sketchdiagram.model.v001.HorizontalAlign_V001;
 import classman.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
@@ -37,12 +38,14 @@ import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.EllipseContext
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.ElementContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.ExtentSpecContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.GroupContext;
+import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.IconContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.LineElementContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.LineEndContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.OutlineEntryContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.OutlineSpecContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.ShapeHeadContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.ShapeTextContext;
+import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.SizeSpecContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.SketchDiagramContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.TextChangeContext;
 import classman.sketchdiagram.model.v001.SketchDiagram_V001Parser.TextFieldContext;
@@ -125,10 +128,27 @@ public class SketchDiagramParser_V001 {
         if (element.textField() != null) {
             return buildTextField(element.textField());
         }
+        if (element.icon() != null) {
+            return buildIcon(element.icon());
+        }
         if (element.lineElement() != null) {
             return buildLine(element.lineElement());
         }
         return buildGroup(element.group());
+    }
+
+    private IconModel_V001 buildIcon(IconContext ctx) throws SketchDiagramParseException {
+        ShapeHeadContext head = ctx.shapeHead();
+        if (head.extentSpec().sizeSpec() == null) {
+            throw mistake(head.getStart(), "An icon has a size(width, height).");
+        }
+        SizeSpecContext size = head.extentSpec().sizeSpec();
+        IconModel_V001 model = new IconModel_V001(number(head.placeSpec().NUMBER(0)),
+            number(head.placeSpec().NUMBER(1)), atLeast(size.NUMBER(0).getSymbol(), 1, "The width"),
+            atLeast(size.NUMBER(1).getSymbol(), 1, "The height"), unquote(ctx.QUOTED_STRING().getText()));
+        model.id = id(head.ELEMENT_ID());
+        model.change = change(head.changeMark());
+        return model;
     }
 
     // ---- shapes ----

@@ -4,6 +4,7 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.ChangeColors;
 import classman.common.render.FixedTextMeasurer;
 import classman.common.render.Scene;
+import classman.common.render.StereotypeResolver;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 
@@ -18,6 +19,12 @@ final class SketchLayoutTestSupport {
   private static final SketchDiagramLayouter LAYOUTER = new SketchDiagramLayouter(new FixedTextMeasurer(), YELLOW);
 
   private SketchLayoutTestSupport() {
+  }
+
+  /** Lays out the given elements as the content of a diagram whose icons the host can name. */
+  static SketchDiagramLayout layout(String elements, StereotypeResolver icons) throws SketchDiagramParseException {
+    return new SketchDiagramLayouter(new FixedTextMeasurer(), YELLOW, icons)
+      .laidOut(PARSER.parse("sketchdiagram {\n" + elements + "\n}"));
   }
 
   /** Lays out the given elements as the content of a diagram. */

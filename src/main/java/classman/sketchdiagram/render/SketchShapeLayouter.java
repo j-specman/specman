@@ -8,6 +8,10 @@ import classman.common.render.FontLayouters;
 import classman.common.render.SceneEllipse;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
+import classman.common.render.ProblemIcon;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.StereotypeLook;
+import classman.common.render.StereotypeResolver;
 import classman.common.render.StyleColors;
 import classman.common.render.TextFont;
 import classman.common.render.TextHighlighter;
@@ -16,6 +20,7 @@ import classman.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.sketchdiagram.model.v001.IconModel_V001;
 import classman.sketchdiagram.model.v001.HorizontalAlign_V001;
 import classman.sketchdiagram.model.v001.TextAlignModel_V001;
 import classman.sketchdiagram.model.v001.VerticalAlign_V001;
@@ -51,8 +56,15 @@ public class SketchShapeLayouter {
 
     private final FontLayouters<ShapeTextLayouter> textLayouters;
     private final ChangePalette palette;
+    private final StereotypeResolver icons;
 
     public SketchShapeLayouter(TextMeasurer measurer, ChangeColors changeColors) {
+        this(measurer, changeColors, StereotypeResolver.NONE);
+    }
+
+    /** @param icons gives the picture which an icon refers to by the name of a configuration of the host */
+    public SketchShapeLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons) {
+        this.icons = icons;
         this.palette = new ChangePalette(changeColors);
         this.textLayouters = new FontLayouters<>(measurer,
             (fontMeasurer, font) -> new ShapeTextLayouter(fontMeasurer, font, palette));
@@ -128,7 +140,8 @@ public class SketchShapeLayouter {
     /** @return true if the shape is a box or an ellipse without text, so that its size says how large it is; a text field
      * is made for its text and always has the size of it */
     public static boolean hasNoText(AbstractShapeModel_V001 shape) {
-        return shape instanceof AbstractOutlinedShapeModel_V001 && (shape.text == null || shape.text.isEmpty());
+        boolean isOutlinedOrIcon = shape instanceof AbstractOutlinedShapeModel_V001 || shape instanceof IconModel_V001;
+        return isOutlinedOrIcon && (shape.text == null || shape.text.isEmpty());
     }
 
     /** @return the width at which the text of a shape fits on its lines as they are broken in the text, without more
@@ -203,8 +216,19 @@ public class SketchShapeLayouter {
         if (shape instanceof EllipseModel_V001 ellipse) {
             return SketchOutlines.looked(ellipse.id, ellipse.outline, List.of(ellipseOf(ellipse, frame, colors, isRemoved)));
         }
+        if (shape instanceof IconModel_V001 icon) {
+            return List.of(iconOf(icon, frame));
+        }
         String fill = colors.fill(isRemoved);
         return fill == null ? List.of() : List.of(new SceneRectangle(frame.x, frame.y, frame.width, frame.height, fill, null));
+    }
+
+    /** The icon of the configuration of the host which the icon names; a name the host doesn't know, or one without an
+     * icon, gets the icon which says so. */
+    private SceneVectorImage iconOf(IconModel_V001 icon, Rectangle2D.Double frame) {
+        StereotypeLook look = icons.lookOf(icon.iconName);
+        return new SceneVectorImage(frame.x, frame.y, frame.width, frame.height,
+            look == null || look.icon == null ? ProblemIcon.get() : look.icon);
     }
 
     private SceneRectangle boxOf(BoxModel_V001 box, Rectangle2D.Double frame, StyleColors colors, boolean isRemoved) {

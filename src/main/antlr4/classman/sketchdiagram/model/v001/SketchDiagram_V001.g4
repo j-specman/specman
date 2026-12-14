@@ -100,6 +100,7 @@ element
     : box
     | ellipse
     | textField
+    | icon
     | lineElement
     | group
     ;
@@ -119,6 +120,11 @@ ellipse
 // A text field has no outline.
 textField
     : TEXT shapeHead textLook styleSpec? shapeText?
+    ;
+
+// An icon is the picture of a configuration of the host (a meta tag with an icon), named by the string. It has a size.
+icon
+    : ICON shapeHead QUOTED_STRING
     ;
 
 shapeHead
@@ -270,7 +276,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
+    | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | ICON | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
     | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | SMALL | MEDIUM | LARGE | DASHED | DOTTED | SKETCHY
     | TOP | RIGHT | BOTTOM | LEFT | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
@@ -311,6 +317,7 @@ LARGE        : 'large' ;
 DASHED       : 'dashed' ;
 DOTTED       : 'dotted' ;
 SKETCHY      : 'sketchy' ;
+ICON         : 'icon' ;
 TOP          : 'top' ;
 RIGHT        : 'right' ;
 BOTTOM       : 'bottom' ;

@@ -5,10 +5,13 @@ import classman.common.editor.ChangeTrackingControls;
 import classman.common.editor.EditorTexts;
 import classman.common.editor.PaletteVariant;
 import classman.common.editor.VariantButton;
+import classman.common.render.VectorImage;
 
 import javax.swing.JToggleButton;
 import java.awt.Point;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -20,6 +23,8 @@ import java.util.function.Consumer;
 class SketchEditorPalette extends AbstractEditorPalette {
     private final VariantButton<SketchTool> shapeButton;
     private final VariantButton<SketchTool> lineButton;
+    /** Null if the host has no icon to offer. */
+    private final VariantButton<String> iconButton;
     private final JToggleButton textFieldButton;
     private final GridButton gridButton;
 
@@ -38,12 +43,17 @@ class SketchEditorPalette extends AbstractEditorPalette {
      * @param gridWidthChosen is run with the width of the grid which the user chose in the menu of that button, null for no grid
      * @param copied is run when the button for copying the diagram to the clipboard is pressed
      * @param exported is run when the button for exporting the diagram to a file is pressed
+     * @param icons the icons of the configurations of the host, by their names; the button for icons is missing if there
+     * is none
+     * @param iconToggled is run with the name of the current configuration when the button for icons is pressed
+     * @param iconChosen is run with the name of the configuration which the user chose in the menu of that button
      * @param changeTracking the buttons of the tracking of changes, which show a text like the others if the palette does */
     SketchEditorPalette(EditorTexts texts, BiConsumer<SketchShapeKind, Point> shapeDropped,
                         Consumer<Point> textFieldDropped, Consumer<SketchTool> toolToggled,
                         Consumer<SketchTool> toolChosen, Runnable dragSourcePressed, Runnable formatPainterToggled, Runnable zoomedIn,
                         Runnable zoomedOut, Runnable gridToggled, Consumer<Integer> gridWidthChosen, Runnable copied,
-                        Runnable exported, ChangeTrackingControls changeTracking) {
+                        Runnable exported, ChangeTrackingControls changeTracking, Map<String, VectorImage> icons,
+                        Consumer<String> iconToggled, Consumer<String> iconChosen) {
         super(texts, dragSourcePressed, changeTracking);
         gridButton = new GridButton(texts, gridWidthChosen);
         shapeButton = addVariantDragToolButton("variantSketchShape", List.of(
@@ -53,11 +63,21 @@ class SketchEditorPalette extends AbstractEditorPalette {
             (tool, screenPoint) -> shapeDropped.accept(tool.shape, screenPoint), toolToggled, toolChosen);
         textFieldButton = addDragToolButton("textfield", SketchEditorIcons.TEXT_FIELD, textFieldDropped,
             () -> toolToggled.accept(SketchTool.TEXT_FIELD));
+        iconButton = icons.isEmpty() ? null
+            : addVariantToolButton("variantSketchIcon", iconVariants(icons), iconToggled, iconChosen);
         lineButton = addVariantToolButton("variantSketchLine", List.of(
             new PaletteVariant<>("line", SketchTool.LINE, SketchEditorIcons.LINE),
             new PaletteVariant<>("arrow", SketchTool.ARROW, SketchEditorIcons.ARROW)), toolToggled, toolChosen);
         addStandardButtons(formatPainterToggled, zoomedIn, zoomedOut,
             () -> addToolButton("grid", SketchEditorIcons.GRID, gridButton, gridToggled), copied, exported);
+    }
+
+    private static List<PaletteVariant<String>> iconVariants(Map<String, VectorImage> icons) {
+        List<PaletteVariant<String>> variants = new ArrayList<>();
+        for (Map.Entry<String, VectorImage> icon : icons.entrySet()) {
+            variants.add(new IconVariant(icon.getKey(), icon.getValue()));
+        }
+        return variants;
     }
 
     /** Shows the grid of the diagram and whether its dots are shown.
@@ -72,8 +92,9 @@ class SketchEditorPalette extends AbstractEditorPalette {
     }
 
     /** Shows which tool is switched on: the button which has it shows the variant which is armed.
-     * @param armed null if none is */
-    void showToolArmed(SketchTool armed) {
+     * @param armed null if none is
+     * @param armedIcon the configuration whose icon the tool for icons puts, null if that tool is not on */
+    void showToolArmed(SketchTool armed, String armedIcon) {
         for (VariantButton<SketchTool> button : List.of(shapeButton, lineButton)) {
             boolean isOnThisButton = armed != null && button.offers(armed);
             if (isOnThisButton) {
@@ -82,5 +103,11 @@ class SketchEditorPalette extends AbstractEditorPalette {
             button.setSelected(isOnThisButton);
         }
         textFieldButton.setSelected(armed == SketchTool.TEXT_FIELD);
+        if (iconButton != null) {
+            if (armedIcon != null) {
+                iconButton.showValue(armedIcon);
+            }
+            iconButton.setSelected(armedIcon != null);
+        }
     }
 }

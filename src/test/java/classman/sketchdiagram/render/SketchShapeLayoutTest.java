@@ -5,6 +5,10 @@ import classman.common.render.SceneEllipse;
 import classman.common.render.ScenePolyline;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.StereotypeLook;
+import classman.common.render.StereotypeResolver;
+import classman.common.render.VectorImage;
 import classman.common.render.TextAnchor;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +18,9 @@ import static classman.sketchdiagram.render.SketchLayoutTestSupport.all;
 import static classman.sketchdiagram.render.SketchLayoutTestSupport.layout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** With 10 pixels a character and 20 a line, a box pads its text by 6 and 4: one line makes a box 28 high. */
@@ -171,6 +177,31 @@ class SketchShapeLayoutTest {
     assertEquals("#0000ff", text.fill);
     assertEquals(30, text.width, DELTA);
     assertEquals(30 + 8, layout.shapes.get(0).frame.height, DELTA);
+  }
+
+  /** An icon shows the icon of the configuration it names, in its rectangle; a name the host doesn't know, or a
+   * configuration without an icon, shows the icon which says so. */
+  @Test
+  void iconShowsIconOfConfiguration() throws Exception {
+    VectorImage image = VectorImage.of("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\""
+      + " height=\"10\"/></svg>");
+    StereotypeResolver host = name -> "calendar".equals(name) ? new StereotypeLook("", image)
+      : "labelonly".equals(name) ? new StereotypeLook("x", null) : null;
+
+    SceneVectorImage known = all(layout("icon at(10, 20) size(16, 12) \"calendar\"", host).scene,
+      SceneVectorImage.class).get(0);
+    SceneVectorImage unknown = all(layout("icon at(0, 0) size(16, 12) \"nothing\"", host).scene,
+      SceneVectorImage.class).get(0);
+    SceneVectorImage withoutIcon = all(layout("icon at(0, 0) size(16, 12) \"labelonly\"", host).scene,
+      SceneVectorImage.class).get(0);
+
+    assertSame(image, known.image);
+    assertEquals(10, known.x, DELTA);
+    assertEquals(20, known.y, DELTA);
+    assertEquals(16, known.width, DELTA);
+    assertEquals(12, known.height, DELTA);
+    assertNotSame(image, unknown.image);
+    assertNotSame(image, withoutIcon.image);
   }
 
   /** A sketchy box is drawn with lines which are a little crooked instead of a rectangle, and keeps its look when it

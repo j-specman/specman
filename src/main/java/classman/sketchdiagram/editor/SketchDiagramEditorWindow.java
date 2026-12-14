@@ -11,6 +11,7 @@ import classman.common.editor.EditorTexts;
 import classman.common.editor.EditorZoom;
 import classman.common.editor.WindowPlacement;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.IconModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 
 import javax.swing.JDialog;
@@ -68,7 +69,8 @@ public class SketchDiagramEditorWindow extends JDialog {
             () -> copyAndExport.copy(editing.plainScene(), editing.source()),
             () -> copyAndExport.export(editing.plainScene(), editing.source()),
             new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
-                EditorIcons.SIZE));
+                EditorIcons.SIZE),
+            host.icons(), this::toggleIcon, this::armIcon);
         getContentPane().add(palette, BorderLayout.WEST);
         getContentPane().add(scrollPane, BorderLayout.CENTER);
 
@@ -108,7 +110,7 @@ public class SketchDiagramEditorWindow extends JDialog {
     /** Return edits the text of the selected shape, if one shape is selected. */
     private void editTextOfSelectedShape() {
         AbstractShapeModel_V001 shape = editing.selectedShape();
-        if (shape != null) {
+        if (shape != null && !(shape instanceof IconModel_V001)) {
             textEditor.start(shape);
         }
     }
@@ -139,6 +141,16 @@ public class SketchDiagramEditorWindow extends JDialog {
 
     private void armTool(SketchTool tool) {
         editing.armTool(tool);
+        showDiagram();
+    }
+
+    private void armIcon(String configName) {
+        editing.armIcon(configName);
+        showDiagram();
+    }
+
+    private void toggleIcon(String configName) {
+        editing.toggleIcon(configName);
         showDiagram();
     }
 
@@ -207,7 +219,7 @@ public class SketchDiagramEditorWindow extends JDialog {
         canvas.setScene(editing.scene());
         canvas.setSelection(editing.selectionMarks());
         palette.showFormatPainterState(editing.isFormatPainterArmed(), editing.canPickUpFormat());
-        palette.showToolArmed(editing.armedTool());
+        palette.showToolArmed(editing.armedTool(), editing.armedIconName());
         canvas.refreshCursor();
     }
 

@@ -5,6 +5,7 @@ import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.common.render.ProblemScene;
 import classman.common.render.Scene;
+import classman.common.render.StereotypeResolver;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
@@ -15,9 +16,16 @@ import classman.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 public final class SketchDiagramRenderer {
     private final ChangeColors changeColors;
     private final String problemTitle;
+    private final StereotypeResolver icons;
 
     /** @param problemTitle headline of the picture shown instead of a diagram which can't be drawn */
     public SketchDiagramRenderer(ChangeColors changeColors, String problemTitle) {
+        this(changeColors, problemTitle, StereotypeResolver.NONE);
+    }
+
+    /** @param icons gives the pictures which icons of the diagram refer to by the name of a configuration of the host */
+    public SketchDiagramRenderer(ChangeColors changeColors, String problemTitle, StereotypeResolver icons) {
+        this.icons = icons;
         this.changeColors = changeColors;
         this.problemTitle = problemTitle;
     }
@@ -44,18 +52,18 @@ public final class SketchDiagramRenderer {
 
     /** @return the height which the text of the shape needs at its width, the least the editor lets the shape be made */
     public double minimumHeightOf(AbstractShapeModel_V001 shape) {
-        return new SketchShapeLayouter(new AwtTextMeasurer(), changeColors).minimumHeight(shape);
+        return new SketchShapeLayouter(new AwtTextMeasurer(), changeColors, icons).minimumHeight(shape);
     }
 
     /** @return the width at which the text of the shape fits without more wrapping than it has in its own line breaks, the
      * width of the shape if the text is wider than that */
     public double fittingWidthOf(AbstractShapeModel_V001 shape) {
-        return new SketchShapeLayouter(new AwtTextMeasurer(), changeColors).fittingWidth(shape);
+        return new SketchShapeLayouter(new AwtTextMeasurer(), changeColors, icons).fittingWidth(shape);
     }
 
     /** @return the scene of the diagram and where its shapes and lines are, for the editor
      * @throws IllegalArgumentException if two elements have the same ID, or a line is glued to an ID which no shape has */
     public SketchDiagramLayout laidOut(SketchDiagramModel_V001 model) {
-        return new SketchDiagramLayouter(new AwtTextMeasurer(), changeColors).laidOut(model);
+        return new SketchDiagramLayouter(new AwtTextMeasurer(), changeColors, icons).laidOut(model);
     }
 }

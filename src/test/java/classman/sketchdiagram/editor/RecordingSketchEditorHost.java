@@ -1,10 +1,12 @@
 package classman.sketchdiagram.editor;
 
 import classman.common.render.ChangeColors;
+import classman.common.render.VectorImage;
 import classman.sketchdiagram.render.SketchDiagramRenderer;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 /** A host with a simple history of the sources the editor reported, like the history of Specman. */
@@ -12,6 +14,8 @@ class RecordingSketchEditorHost implements SketchEditorHost {
   /** The first one is the source the editor was opened with. */
   final List<String> history = new ArrayList<>();
   private int current;
+  /** The icons which the host offers, none unless a test puts some in. */
+  final Map<String, VectorImage> icons = new java.util.LinkedHashMap<>();
 
   RecordingSketchEditorHost(String openedWith) {
     history.add(openedWith);
@@ -49,6 +53,11 @@ class RecordingSketchEditorHost implements SketchEditorHost {
   @Override
   public SketchDiagramRenderer renderer() {
     return new SketchDiagramRenderer(ChangeColors.NONE, "Can't be drawn");
+  }
+
+  @Override
+  public Map<String, VectorImage> icons() {
+    return icons;
   }
 
   @Override

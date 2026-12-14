@@ -8,6 +8,7 @@ import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
+import classman.sketchdiagram.model.v001.IconModel_V001;
 import classman.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.LinePattern_V001;
@@ -71,6 +72,8 @@ public class SketchDiagramSerializer_V001 {
             appendShape(out, "ellipse", ellipse, indent);
         } else if (element instanceof TextFieldModel_V001 textField) {
             appendShape(out, "text", textField, indent);
+        } else if (element instanceof IconModel_V001 icon) {
+            appendIcon(out, icon, indent);
         } else if (element instanceof LineModel_V001 line) {
             appendLine(out, line, indent);
         } else if (element instanceof GroupModel_V001 group) {
@@ -115,6 +118,14 @@ public class SketchDiagramSerializer_V001 {
             appendTextChange(out, shape.textChange);
         }
         out.append('\n');
+    }
+
+    private void appendIcon(StringBuilder out, IconModel_V001 icon, String indent) {
+        out.append(indent).append("icon");
+        appendId(out, icon.id);
+        appendChange(out, icon.change);
+        out.append(" at(").append(icon.x).append(", ").append(icon.y).append(") size(").append(icon.width).append(", ")
+            .append(icon.height).append(") ").append(quoted(icon.iconName)).append('\n');
     }
 
     private void appendLine(StringBuilder out, LineModel_V001 line, String indent) {

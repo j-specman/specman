@@ -13,6 +13,7 @@ import classman.common.render.Scene;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
+import classman.sketchdiagram.model.v001.IconModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.OutlineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
@@ -66,6 +67,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** The shape which a tool is putting, as long as the mouse has not been dragged: it is not on the diagram yet. */
     private AbstractElementModel_V001 unplacedElement;
     private SketchTool armedTool;
+    /** The configuration of the host whose icon the tool for icons puts, as long as that tool is armed. */
+    private String armedIconName;
     private final LineWaypoints waypoints = new LineWaypoints();
     private Integer gridBeforePending;
     private boolean isFormatPainterArmed;
@@ -217,6 +220,9 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (armedTool != null) {
             if (armedTool.isPlacement()) {
                 startPlacement(at);
+            }
+            else if (armedTool.isIcon()) {
+                startIconPlacement(at);
             }
             else if (armedTool.isTextField()) {
                 startTextFieldPlacement(at);
@@ -475,7 +481,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     private boolean isPlacing() {
-        return armedTool != null && (armedTool.isPlacement() || armedTool.isTextField())
+        return armedTool != null && (armedTool.isPlacement() || armedTool.isTextField() || armedTool.isIcon())
             && (pendingElement != null || unplacedElement != null);
     }
 
@@ -650,6 +656,29 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         armedTool = null;
     }
 
+    /** Switches the tool for icons on for the icon of the configuration, whether it is on or not. A tool and the format
+     * painter are never on together. */
+    public void armIcon(String configName) {
+        armedTool = SketchTool.ICON;
+        armedIconName = configName;
+        isFormatPainterArmed = false;
+    }
+
+    /** Switches the tool for the icon of the configuration on, or off if it is on for that icon. */
+    public void toggleIcon(String configName) {
+        if (armedTool == SketchTool.ICON && configName.equals(armedIconName)) {
+            armedTool = null;
+        }
+        else {
+            armIcon(configName);
+        }
+    }
+
+    /** @return the configuration whose icon the tool for icons puts, null if that tool is not on */
+    public String armedIconName() {
+        return armedTool == SketchTool.ICON ? armedIconName : null;
+    }
+
     /** A press with a tool on starts a line at the point, snapped to the grid, and drags its end. The line is no operation
      * until the mouse has moved it away from its start and is released. */
     private void startLine(Point2D at, double tolerance) {
@@ -680,6 +709,15 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             unplacedElement = shape;
             drag = new BoxPlacementDrag(shape, snap, host.renderer()::minimumHeightOf);
         }
+    }
+
+    /** A press with the tool for icons prepares an icon with its top left corner at the point, snapped to the grid, and
+     * lets the mouse pull it open. Nothing is shown before the mouse moves. */
+    private void startIconPlacement(Point2D at) {
+        GridSnap snap = placementSnap();
+        IconModel_V001 icon = factory.icon(snap.snap(at.getX()), snap.snap(at.getY()), armedIconName, newId());
+        unplacedElement = icon;
+        drag = new IconPlacementDrag(icon, snap);
     }
 
     /** A press with the tool of the text field prepares a text field with its top left corner at the point, snapped to the
@@ -756,8 +794,11 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** @return the boxes, ellipses and text fields among the selection, also those in selected groups, in the order of
      * the source */
+    /** @return the selected boxes, ellipses and text fields: an icon has no style, text or look to take over */
     private List<AbstractShapeModel_V001> selectedShapes() {
-        return selectedOf(AbstractShapeModel_V001.class);
+        List<AbstractShapeModel_V001> shapes = selectedOf(AbstractShapeModel_V001.class);
+        shapes.removeIf(shape -> shape instanceof IconModel_V001);
+        return shapes;
     }
 
     private List<LineModel_V001> selectedLines() {
@@ -864,7 +905,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     public void paintFormatAt(Point2D at, double tolerance) {
         AbstractElementModel_V001 target = hits.leafAt(at, tolerance);
         boolean changed;
-        if (target instanceof AbstractShapeModel_V001 shape && pickedLook != null) {
+        if (target instanceof AbstractShapeModel_V001 shape && !(shape instanceof IconModel_V001) && pickedLook != null) {
             changed = pickedLook.applyTo(shape);
         }
         else if (target instanceof LineModel_V001 line && pickedLineLook != null) {

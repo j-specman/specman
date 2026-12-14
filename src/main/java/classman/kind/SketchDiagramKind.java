@@ -4,6 +4,8 @@ import classman.common.editor.EditorHost;
 import classman.common.model.v001.change.AbstractSourceMarks_V001;
 import classman.common.model.v001.change.AbstractStereotypeReferences_V001;
 import classman.common.render.Scene;
+import classman.common.render.StereotypeLook;
+import classman.common.render.VectorImage;
 import classman.sketchdiagram.editor.SketchDiagramEditorWindow;
 import classman.sketchdiagram.editor.SketchEditorHost;
 import classman.sketchdiagram.editor.SketchEditorHostAdapter;
@@ -15,6 +17,8 @@ import classman.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 import classman.sketchdiagram.render.SketchDiagramRenderer;
 
 import java.awt.Component;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** The sketch diagram, beginning with sketchdiagram. */
 public final class SketchDiagramKind implements DiagramKind {
@@ -99,11 +103,24 @@ public final class SketchDiagramKind implements DiagramKind {
   /** @return the renderer with what the application knows about change sets and language */
   public SketchDiagramRenderer renderer() {
     return new SketchDiagramRenderer(services.changeColors(),
-      services.text(ClassmanServices.SKETCH_RENDER_ERROR_KEY));
+      services.text(ClassmanServices.SKETCH_RENDER_ERROR_KEY), services.stereotypes());
   }
 
   /** @return the host which the sketch diagram editor needs, made from the general one */
   public SketchEditorHost editorHost(EditorHost host) {
-    return new SketchEditorHostAdapter(host, renderer(), services::changeSets);
+    return new SketchEditorHostAdapter(host, renderer(), services::changeSets, this::icons);
+  }
+
+  /** @return the icons of the meta tag configurations which have one, by their names; only these are of use for icons of
+   * a sketch, whatever colors or label they have */
+  private Map<String, VectorImage> icons() {
+    Map<String, VectorImage> icons = new LinkedHashMap<>();
+    for (String name : services.stereotypeConfigs()) {
+      StereotypeLook look = services.stereotypes().lookOf(name);
+      if (look != null && look.icon != null) {
+        icons.put(name, look.icon);
+      }
+    }
+    return icons;
   }
 }

@@ -5,6 +5,7 @@ import classman.common.render.AbstractSceneElement;
 import classman.common.render.BoxGeometry;
 import classman.common.render.ChangeColors;
 import classman.common.render.Scene;
+import classman.common.render.StereotypeResolver;
 import classman.common.render.TextMeasurer;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
@@ -37,7 +38,12 @@ public class SketchDiagramLayouter {
     }
 
     public SketchDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors) {
-        this.shapeLayouter = new SketchShapeLayouter(measurer, changeColors);
+        this(measurer, changeColors, StereotypeResolver.NONE);
+    }
+
+    /** @param icons gives the pictures which icons refer to by the name of a configuration of the host */
+    public SketchDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons) {
+        this.shapeLayouter = new SketchShapeLayouter(measurer, changeColors, icons);
         this.lineLayouter = new SketchLineLayouter(changeColors);
     }
 

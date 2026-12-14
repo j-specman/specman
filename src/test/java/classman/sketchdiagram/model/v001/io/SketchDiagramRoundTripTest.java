@@ -25,6 +25,7 @@ class SketchDiagramRoundTripTest {
     + "    line (a0a0a0a1) from b1b1b1b1@25% via (180, 60) (200, 70) to e1e1e1e1 arrows(start, end)"
     + " style(linecolor=\"#003399\") line(width=3, dotted)\n"
     + "    line from d1d1d1d1 to (5, 5) arrows(end)\n"
+    + "    icon (1c0c0c01) change(added, yellow) at(5, 6) size(24, 24) \"calendar\"\n"
     + "    line from (60, 60) to (90, 60) arrows(start=hollow large, end small)\n"
     + "    line from (60, 70) to (90, 70) arrows(start=filled small, end=filled large)\n"
     + "    line from (10, 200) via (50, 200) (30, 240) to (10, 200) style(fill=\"#ffe0e0\")\n"

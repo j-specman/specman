@@ -5,6 +5,7 @@ import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.sketchdiagram.model.v001.IconModel_V001;
 import classman.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.TextFieldModel_V001;
@@ -14,6 +15,8 @@ final class SketchShapeFactory {
     static final int DEFAULT_WIDTH = 96;
     static final int DEFAULT_HEIGHT = 64;
     static final int TEXT_FIELD_WIDTH = 160;
+    /** The width and height of a new icon. */
+    static final int ICON_SIZE = 24;
 
     BoxModel_V001 box(int x, int y, String id) {
         return sized(new BoxModel_V001(x, y, DEFAULT_WIDTH), id);
@@ -58,6 +61,13 @@ final class SketchShapeFactory {
         line.endArrowhead = endArrowhead;
         line.id = id;
         return line;
+    }
+
+    /** @return an icon of the configuration of the host with the usual size */
+    IconModel_V001 icon(int x, int y, String configName, String id) {
+        IconModel_V001 icon = new IconModel_V001(x, y, ICON_SIZE, ICON_SIZE, configName);
+        icon.id = id;
+        return icon;
     }
 
     /** @return a text field with a width and no height: it is as high as its text */
