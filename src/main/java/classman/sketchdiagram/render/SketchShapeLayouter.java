@@ -198,10 +198,10 @@ public class SketchShapeLayouter {
     private List<AbstractSceneElement> body(AbstractShapeModel_V001 shape, Rectangle2D.Double frame, StyleColors colors,
                                             boolean isRemoved) {
         if (shape instanceof BoxModel_V001 box) {
-            return SketchOutlines.looked(box.outline, List.of(boxOf(box, frame, colors, isRemoved)));
+            return SketchOutlines.looked(box.id, box.outline, List.of(boxOf(box, frame, colors, isRemoved)));
         }
         if (shape instanceof EllipseModel_V001 ellipse) {
-            return SketchOutlines.looked(ellipse.outline, List.of(ellipseOf(ellipse, frame, colors, isRemoved)));
+            return SketchOutlines.looked(ellipse.id, ellipse.outline, List.of(ellipseOf(ellipse, frame, colors, isRemoved)));
         }
         String fill = colors.fill(isRemoved);
         return fill == null ? List.of() : List.of(new SceneRectangle(frame.x, frame.y, frame.width, frame.height, fill, null));

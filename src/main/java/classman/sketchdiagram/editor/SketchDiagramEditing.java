@@ -14,6 +14,7 @@ import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
+import classman.sketchdiagram.model.v001.OutlineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.TextFieldModel_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
@@ -787,6 +788,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** Applies the change to the selected lines and makes it one operation if it changed anything. */
     void changeLineFormat(Predicate<LineFormatting> change) {
         if (change.test(lineFormattingOfSelection())) {
+            giveSketchyElementsAnId();
             layOut();
             commit();
         }
@@ -795,6 +797,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** Applies the change to the selected shapes and makes it one operation if it changed anything. */
     void changeFormat(Predicate<ShapeFormatting> change) {
         if (change.test(formattingOfSelection())) {
+            giveSketchyElementsAnId();
             layOut();
             commit();
         }
@@ -873,8 +876,20 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         selection = new ArrayList<>(List.of(target));
         isFormatPainterArmed = false;
         if (changed) {
+            giveSketchyElementsAnId();
             layOut();
             commit();
+        }
+    }
+
+    /** The hand-drawn look of an element follows from its ID, so a sketchy element gets one if it has none, which makes
+     * equal elements look different. */
+    private void giveSketchyElementsAnId() {
+        for (AbstractElementModel_V001 element : model.allElements()) {
+            OutlineModel_V001 outline = SketchElements.outlineOf(element);
+            if (outline != null && outline.isSketchy && element.id == null) {
+                element.id = newId();
+            }
         }
     }
 

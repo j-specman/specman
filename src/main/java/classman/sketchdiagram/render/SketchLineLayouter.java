@@ -52,7 +52,7 @@ public class SketchLineLayouter {
         if (!line.isClosed()) {
             drawn.addAll(arrowheads(line, path, colors.line(isRemoved)));
         }
-        elements.addAll(SketchOutlines.looked(line.outline, drawn));
+        elements.addAll(SketchOutlines.looked(line.id, line.outline, drawn));
         if (isRemoved) {
             elements.addAll(LineMarks.cross(PathGeometry.quarterPoint(path)));
         }

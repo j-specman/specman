@@ -1,7 +1,10 @@
 package classman.sketchdiagram.editor;
 
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
+import classman.sketchdiagram.model.v001.LineModel_V001;
+import classman.sketchdiagram.model.v001.OutlineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 
 import java.util.ArrayList;
@@ -44,6 +47,14 @@ final class SketchElements {
             return chain.isEmpty() ? null : model.elements;
         }
         return ((GroupModel_V001) chain.get(chain.size() - 2)).members;
+    }
+
+    /** @return the outline of a box, ellipse or line, null for the other elements */
+    static OutlineModel_V001 outlineOf(AbstractElementModel_V001 element) {
+        if (element instanceof AbstractOutlinedShapeModel_V001 shape) {
+            return shape.outline;
+        }
+        return element instanceof LineModel_V001 line ? line.outline : null;
     }
 
     /** @return true if the list holds the element itself, not just an equal one */

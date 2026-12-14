@@ -236,6 +236,25 @@ class SketchFormattingTest {
     assertEquals(2, count(lastSource(), "line(sketchy)"), lastSource());
   }
 
+  /** A shape which becomes sketchy gets an ID if it has none, since its look follows from it: equal shapes look different. */
+  @Test
+  void sketchyShapesGetIds() throws Exception {
+    SketchDiagramEditing editing = open("""
+        sketchdiagram {
+            box at(40, 30) size(120, 60)
+            box at(240, 30) size(120, 60)
+        }""");
+    editing.selectAllElements();
+    OutlineChoice outline = new OutlineChoice();
+    outline.isSketchy = true;
+
+    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
+
+    assertEquals(1, host.reportedCount());
+    assertTrue(lastSource().matches("(?s).*box \\(([0-9a-f]{8})\\)[^\\n]*line\\(sketchy\\).*box \\((?!\\1)[0-9a-f]{8}\\)"
+        + "[^\\n]*line\\(sketchy\\).*"), lastSource());
+  }
+
   private static int count(String text, String part) {
     return text.split(java.util.regex.Pattern.quote(part), -1).length - 1;
   }

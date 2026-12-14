@@ -13,6 +13,7 @@ import java.awt.geom.Rectangle2D;
 import static classman.sketchdiagram.render.SketchLayoutTestSupport.all;
 import static classman.sketchdiagram.render.SketchLayoutTestSupport.layout;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -189,6 +190,27 @@ class SketchShapeLayoutTest {
       assertEquals(outline.xs[index] + 100, outlineMoved.xs[index], DELTA);
       assertEquals(outline.ys[index], outlineMoved.ys[index], DELTA);
     }
+  }
+
+  /** The hand-drawn look follows the ID: equal shapes with different IDs are drawn differently, the same ID gives the same
+   * look every time and wherever the shape stands. */
+  @Test
+  void sketchyLookFollowsId() throws Exception {
+    ScenePolyline first = outlineOf("box (b1b1b1b1) at(0, 0) size(100, 60) line(sketchy)");
+    ScenePolyline other = outlineOf("box (b2b2b2b2) at(0, 0) size(100, 60) line(sketchy)");
+    ScenePolyline again = outlineOf("box (b1b1b1b1) at(0, 0) size(100, 60) line(sketchy)");
+    ScenePolyline moved = outlineOf("box (b1b1b1b1) at(50, 30) size(100, 60) line(sketchy)");
+
+    assertTrue(java.util.Arrays.equals(first.xs, again.xs));
+    assertFalse(java.util.Arrays.equals(first.xs, other.xs) && java.util.Arrays.equals(first.ys, other.ys));
+    for (int index = 0; index < first.xs.length; index++) {
+      assertEquals(first.xs[index] + 50, moved.xs[index], DELTA);
+      assertEquals(first.ys[index] + 30, moved.ys[index], DELTA);
+    }
+  }
+
+  private ScenePolyline outlineOf(String element) throws Exception {
+    return all(layout(element).scene, ScenePolyline.class).get(0);
   }
 
   /** The same shape is drawn the same way every time, and the hand misses its place by a pixel or two only. */
