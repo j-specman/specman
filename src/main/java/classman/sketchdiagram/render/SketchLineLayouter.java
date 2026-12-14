@@ -47,10 +47,12 @@ public class SketchLineLayouter {
         if (line.change != null) {
             elements.add(markBelow(line, path, palette.strong(line.change.changeSet)));
         }
-        elements.add(line.isClosed() ? polygon(line, path, colors, isRemoved) : polyline(line, path, colors, isRemoved));
+        List<AbstractSceneElement> drawn = new ArrayList<>();
+        drawn.add(line.isClosed() ? polygon(line, path, colors, isRemoved) : polyline(line, path, colors, isRemoved));
         if (!line.isClosed()) {
-            elements.addAll(arrowheads(line, path, colors.line(isRemoved)));
+            drawn.addAll(arrowheads(line, path, colors.line(isRemoved)));
         }
+        elements.addAll(SketchOutlines.looked(line.outline, drawn));
         if (isRemoved) {
             elements.addAll(LineMarks.cross(PathGeometry.quarterPoint(path)));
         }

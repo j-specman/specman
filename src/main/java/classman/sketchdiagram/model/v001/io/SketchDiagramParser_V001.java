@@ -208,6 +208,12 @@ public class SketchDiagramParser_V001 {
                 }
                 outline.width = atLeast(entry.NUMBER().getSymbol(), 1, "The width of a line");
             }
+            else if (entry.SKETCHY() != null) {
+                if (outline.isSketchy) {
+                    throw mistake(entry.getStart(), "The line says sketchy twice.");
+                }
+                outline.isSketchy = true;
+            }
             else {
                 setPattern(outline, entry);
             }

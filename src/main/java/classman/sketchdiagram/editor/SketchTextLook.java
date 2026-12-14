@@ -9,7 +9,6 @@ import classman.sketchdiagram.model.v001.TextAlignModel_V001;
 import classman.sketchdiagram.render.SketchShapeLayouter;
 
 import java.util.EnumSet;
-import java.util.Objects;
 import java.util.Set;
 
 /** What the format painter takes from a shape and gives to another: its style (as far as both have the same parts),
@@ -30,7 +29,7 @@ final class SketchTextLook {
         this.bold = source.bold;
         this.italic = source.italic;
         this.align = SketchShapeLayouter.alignOf(source);
-        this.outline = source instanceof AbstractOutlinedShapeModel_V001 outlined ? copyOf(outlined.outline) : null;
+        this.outline = source instanceof AbstractOutlinedShapeModel_V001 outlined ? outlined.outline.copy() : null;
     }
 
     /** Gives the shape the look.
@@ -52,15 +51,8 @@ final class SketchTextLook {
         if (outline == null || !(target instanceof AbstractOutlinedShapeModel_V001 outlined)) {
             return false;
         }
-        boolean changed = !Objects.equals(outlined.outline.width, outline.width) || outlined.outline.pattern != outline.pattern;
-        outlined.outline = copyOf(outline);
+        boolean changed = !outlined.outline.isSameAs(outline);
+        outlined.outline = outline.copy();
         return changed;
-    }
-
-    private static OutlineModel_V001 copyOf(OutlineModel_V001 original) {
-        OutlineModel_V001 copy = new OutlineModel_V001();
-        copy.width = original.width;
-        copy.pattern = original.pattern;
-        return copy;
     }
 }

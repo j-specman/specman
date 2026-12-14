@@ -17,7 +17,7 @@ class SketchDiagramRoundTripTest {
     + "    }\n"
     + "    box (b1b1b1b1) change(added, yellow) at(40, 30) size(120, 60) radius=12 align(center, middle) bold italic"
     + " style(fill=\"#fff2b3\", textcolor=\"#222222\", linecolor=\"#cc0000\", font=ComicNeue, fontsize=14)"
-    + " line(width=2, dashed) \"Save\\nnow\" was(yellow, Store)\n"
+    + " line(width=2, dashed, sketchy) \"Save\\nnow\" was(yellow, Store)\n"
     + "    box at(0, 0) width=10\n"
     + "    ellipse (e1e1e1e1) at(200, -30) size(80, 60) line(dotted) \"OK\"\n"
     + "    text (d1d1d1d1) change(removed, blue) at(40, 120) width=160 italic \"Hint\" was(blue, \"\")\n"

@@ -5,6 +5,7 @@ import classman.sketchdiagram.model.v001.LinePattern_V001;
 import classman.sketchdiagram.model.v001.OutlineModel_V001;
 
 import javax.swing.DefaultListCellRenderer;
+import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ final class OutlineControls {
 
     private final JComboBox<Integer> widthBox;
     private final JComboBox<LinePattern_V001> patternBox = new JComboBox<>(LinePattern_V001.values());
+    private final JCheckBox sketchyBox = new JCheckBox();
 
     /** @param initial the outline the controls start from, which they show
      * @param changed is run after the user has chosen something */
@@ -27,6 +29,11 @@ final class OutlineControls {
         widthBox = new JComboBox<>(widthsWith(initial.width).toArray(new Integer[0]));
         widthBox.setSelectedItem(initial.width == null ? STANDARD_WIDTH : initial.width);
         patternBox.setSelectedItem(initial.pattern);
+        sketchyBox.setSelected(initial.isSketchy);
+        sketchyBox.addActionListener(e -> {
+            choice.isSketchy = sketchyBox.isSelected();
+            changed.run();
+        });
         patternBox.setRenderer((list, value, index, selected, focus) -> {
             JLabel label = (JLabel) new DefaultListCellRenderer().getListCellRendererComponent(list, value, index,
                 selected, focus);
@@ -62,14 +69,19 @@ final class OutlineControls {
         return patternBox;
     }
 
-    /** Shows the standard width and a solid line, which counts as the user's choice. */
+    JCheckBox sketchyBox() {
+        return sketchyBox;
+    }
+
+    /** Shows the standard width, a solid and clean line, which counts as the user's choice. */
     void showStandard() {
         widthBox.setSelectedItem(STANDARD_WIDTH);
         patternBox.setSelectedItem(LinePattern_V001.SOLID);
+        sketchyBox.setSelected(false);
     }
 
     boolean isStandard() {
         return (Integer) widthBox.getSelectedItem() == STANDARD_WIDTH
-            && patternBox.getSelectedItem() == LinePattern_V001.SOLID;
+            && patternBox.getSelectedItem() == LinePattern_V001.SOLID && !sketchyBox.isSelected();
     }
 }

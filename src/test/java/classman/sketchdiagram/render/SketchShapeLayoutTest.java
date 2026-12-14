@@ -2,10 +2,13 @@ package classman.sketchdiagram.render;
 
 import classman.common.render.LinePattern;
 import classman.common.render.SceneEllipse;
+import classman.common.render.ScenePolyline;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
 import classman.common.render.TextAnchor;
 import org.junit.jupiter.api.Test;
+
+import java.awt.geom.Rectangle2D;
 
 import static classman.sketchdiagram.render.SketchLayoutTestSupport.all;
 import static classman.sketchdiagram.render.SketchLayoutTestSupport.layout;
@@ -167,5 +170,36 @@ class SketchShapeLayoutTest {
     assertEquals("#0000ff", text.fill);
     assertEquals(30, text.width, DELTA);
     assertEquals(30 + 8, layout.shapes.get(0).frame.height, DELTA);
+  }
+
+  /** A sketchy box is drawn with lines which are a little crooked instead of a rectangle, and keeps its look when it
+   * is moved. */
+  @Test
+  void sketchyBoxIsDrawnByHand() throws Exception {
+    SketchDiagramLayout clean = layout("box at(10, 20) size(100, 60)");
+    SketchDiagramLayout sketchy = layout("box at(10, 20) size(100, 60) line(sketchy)");
+    SketchDiagramLayout moved = layout("box at(110, 20) size(100, 60) line(sketchy)");
+
+    assertEquals(1, all(clean.scene, SceneRectangle.class).size());
+    assertTrue(all(sketchy.scene, SceneRectangle.class).isEmpty());
+    ScenePolyline outline = all(sketchy.scene, ScenePolyline.class).get(0);
+    ScenePolyline outlineMoved = all(moved.scene, ScenePolyline.class).get(0);
+    assertEquals(outline.xs.length, outlineMoved.xs.length);
+    for (int index = 0; index < outline.xs.length; index++) {
+      assertEquals(outline.xs[index] + 100, outlineMoved.xs[index], DELTA);
+      assertEquals(outline.ys[index], outlineMoved.ys[index], DELTA);
+    }
+  }
+
+  /** The same shape is drawn the same way every time, and the hand misses its place by a pixel or two only. */
+  @Test
+  void sketchyLookIsSteady() throws Exception {
+    ScenePolyline first = all(layout("ellipse at(0, 0) size(80, 40) line(sketchy)").scene, ScenePolyline.class).get(0);
+    ScenePolyline second = all(layout("ellipse at(0, 0) size(80, 40) line(sketchy)").scene, ScenePolyline.class).get(0);
+
+    assertTrue(java.util.Arrays.equals(first.xs, second.xs));
+    assertTrue(java.util.Arrays.equals(first.ys, second.ys));
+    Rectangle2D.Double bounds = first.bounds();
+    assertTrue(bounds.x > -4 && bounds.y > -4 && bounds.x + bounds.width < 84 && bounds.y + bounds.height < 44);
   }
 }

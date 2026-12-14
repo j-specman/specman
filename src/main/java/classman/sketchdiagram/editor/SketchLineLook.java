@@ -4,20 +4,17 @@ import classman.common.model.v001.ElementStyleModel_V001;
 import classman.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
-import classman.sketchdiagram.model.v001.LinePattern_V001;
-
-import java.util.Objects;
+import classman.sketchdiagram.model.v001.OutlineModel_V001;
 
 /** What the format painter takes from a line and gives to another: the color of the line and, if the target is closed,
- * the fill, the arrowheads with their sizes, the width and the pattern. */
+ * the fill, the arrowheads with their sizes, the width, the pattern and the hand-drawn look. */
 final class SketchLineLook {
     private final ElementStyleModel_V001 style;
     private final Arrowhead_V001 startArrowhead;
     private final Arrowhead_V001 endArrowhead;
     private final ArrowSize_V001 startArrowSize;
     private final ArrowSize_V001 endArrowSize;
-    private final Integer width;
-    private final LinePattern_V001 pattern;
+    private final OutlineModel_V001 outline;
 
     SketchLineLook(LineModel_V001 source) {
         this.style = source.style.copy();
@@ -25,8 +22,7 @@ final class SketchLineLook {
         this.endArrowhead = source.endArrowhead;
         this.startArrowSize = source.startArrowSize;
         this.endArrowSize = source.endArrowSize;
-        this.width = source.outline.width;
-        this.pattern = source.outline.pattern;
+        this.outline = source.outline.copy();
     }
 
     /** Gives the line the look.
@@ -35,15 +31,13 @@ final class SketchLineLook {
         ElementStyleModel_V001 nextStyle = target.style.with(style, LineFormatting.stylePropertiesOf(target));
         boolean changed = !nextStyle.equals(target.style) || target.startArrowhead != startArrowhead
             || target.endArrowhead != endArrowhead || target.startArrowSize != startArrowSize
-            || target.endArrowSize != endArrowSize || !Objects.equals(target.outline.width, width)
-            || target.outline.pattern != pattern;
+            || target.endArrowSize != endArrowSize || !target.outline.isSameAs(outline);
         target.style = nextStyle;
         target.startArrowhead = startArrowhead;
         target.endArrowhead = endArrowhead;
         target.startArrowSize = startArrowSize;
         target.endArrowSize = endArrowSize;
-        target.outline.width = width;
-        target.outline.pattern = pattern;
+        target.outline = outline.copy();
         return changed;
     }
 }

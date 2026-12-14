@@ -216,6 +216,26 @@ class SketchFormattingTest {
     assertTrue(lastSource().matches("(?s).*ellipse \\(e1e1e1e1\\)[^\\n]*line\\(width=4, dotted\\).*"), lastSource());
   }
 
+  /** The hand-drawn look which the user chose in the dialog goes to boxes, and the format painter takes it along. */
+  @Test
+  void sketchyLookByDialogAndFormatPainter() throws Exception {
+    SketchDiagramEditing editing = open("""
+        sketchdiagram {
+            box (b1b1b1b1) at(40, 30) size(120, 60)
+            ellipse (e1e1e1e1) at(240, 30) size(80, 60)
+        }""");
+    editing.press(at(50, 40), HIT, 6);
+    editing.endDrag();
+    OutlineChoice outline = new OutlineChoice();
+    outline.isSketchy = true;
+
+    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
+    editing.toggleFormatPainter();
+    editing.paintFormatAt(at(280, 60), HIT);
+
+    assertEquals(2, count(lastSource(), "line(sketchy)"), lastSource());
+  }
+
   private static int count(String text, String part) {
     return text.split(java.util.regex.Pattern.quote(part), -1).length - 1;
   }

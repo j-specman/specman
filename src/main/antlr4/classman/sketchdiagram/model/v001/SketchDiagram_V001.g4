@@ -48,7 +48,8 @@ grammar SketchDiagram_V001;
 //   * radius=N is the corner radius of a box in pixels, a larger radius than half a side is cut to half.
 //   * style(...) is the shared style of the other kinds: fill, textcolor, linecolor, font, fontsize. A text field has no
 //     linecolor, a line has only fill (for a closed line) and linecolor.
-//   * line(width=N, dashed) or dotted is the outline of a box or ellipse and the line itself of a line. Without it the
+//   * line(width=N, dashed, sketchy) is the outline of a box or ellipse and the line itself of a line: dashed or dotted, and
+//     sketchy for a hand-drawn look. Without it the
 //     line is solid and one pixel wide. A text field has no outline.
 //   * A line (the element keyword and the line(...) of an outline are the same word) goes from its start over its
 //     waypoints to its end. An end is a free point (x, y) or glued to a shape by its ID: b1b1b1b1 glues it to the middle
@@ -170,7 +171,8 @@ styleEntry
     | FONTSIZE EQUALS NUMBER
     ;
 
-// line(width=2, dashed): the width in pixels and the pattern. Each may stand once, dashed and dotted exclude each other.
+// line(width=2, dashed, sketchy): the width in pixels, the pattern and the hand-drawn look. Each may stand once, dashed
+// and dotted exclude each other.
 outlineSpec
     : LINE_WORD LPAREN outlineEntry (COMMA outlineEntry)* RPAREN
     ;
@@ -179,6 +181,7 @@ outlineEntry
     : WIDTH EQUALS NUMBER
     | DASHED
     | DOTTED
+    | SKETCHY
     ;
 
 // ------------------------------------------------------------ lines
@@ -268,7 +271,7 @@ plainWord
     : NAME
     | HEX_ID
     | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
-    | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | SMALL | MEDIUM | LARGE | DASHED | DOTTED
+    | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | SMALL | MEDIUM | LARGE | DASHED | DOTTED | SKETCHY
     | TOP | RIGHT | BOTTOM | LEFT | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -307,6 +310,7 @@ MEDIUM       : 'medium' ;
 LARGE        : 'large' ;
 DASHED       : 'dashed' ;
 DOTTED       : 'dotted' ;
+SKETCHY      : 'sketchy' ;
 TOP          : 'top' ;
 RIGHT        : 'right' ;
 BOTTOM       : 'bottom' ;

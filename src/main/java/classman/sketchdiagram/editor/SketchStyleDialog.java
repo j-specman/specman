@@ -66,6 +66,7 @@ final class SketchStyleDialog extends ElementStyleDialog {
         if (outline != null) {
             appendRow("style.dialog.linewidth", outline.widthBox());
             appendRow("style.dialog.pattern", outline.patternBox());
+            appendRow("style.dialog.sketchy", outline.sketchyBox());
         }
         showExtrasState();
     }

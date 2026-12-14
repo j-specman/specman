@@ -61,6 +61,14 @@ class SketchDiagramParserTest {
     assertThrows(SketchDiagramParseException.class, () -> parser.parse("sketchdiagram { settings { zoom=0 } }"));
   }
 
+  /** The hand-drawn look is a word of the outline, which may stand once. */
+  @Test
+  void sketchyOutline() throws Exception {
+    assertTrue(((BoxModel_V001) parse("box at(0, 0) width=10 line(dotted, sketchy)").elements.get(0))
+        .outline.isSketchy);
+    assertTrue(problemOf("box at(0, 0) width=10 line(sketchy, sketchy)").contains("sketchy twice"));
+  }
+
   /** A setting stands once, a zoom is a number which fits, and only known settings are allowed. */
   @Test
   void settingsAreChecked() {

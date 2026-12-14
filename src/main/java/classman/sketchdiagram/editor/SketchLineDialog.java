@@ -49,6 +49,7 @@ final class SketchLineDialog extends ElementStyleDialog {
         appendRow("style.dialog.arrow.end", end.panel());
         appendRow("style.dialog.linewidth", outline.widthBox());
         appendRow("style.dialog.pattern", outline.patternBox());
+        appendRow("style.dialog.sketchy", outline.sketchyBox());
         showLookState();
     }
 

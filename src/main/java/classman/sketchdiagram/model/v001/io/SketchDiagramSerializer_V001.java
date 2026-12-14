@@ -177,6 +177,9 @@ public class SketchDiagramSerializer_V001 {
         if (outline.pattern != LinePattern_V001.SOLID) {
             entries.add(outline.pattern.keyword());
         }
+        if (outline.isSketchy) {
+            entries.add("sketchy");
+        }
         out.append(" line(").append(String.join(", ", entries)).append(')');
     }
 

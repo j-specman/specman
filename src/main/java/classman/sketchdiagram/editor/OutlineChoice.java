@@ -5,19 +5,18 @@ import classman.sketchdiagram.model.v001.OutlineModel_V001;
 
 import java.util.Objects;
 
-/** What the user chose for the width and the pattern of an outline in a style dialog: null, or false for the width,
- * means the user has not touched the control, so outlines which differ keep what they have. A width of null, once
- * chosen, is the standard width. */
+/** What the user chose for the width, the pattern and the hand-drawn look of an outline in a style dialog: null, or
+ * false for the width, means the user has not touched the control, so outlines which differ keep what they have. A
+ * width of null, once chosen, is the standard width. */
 final class OutlineChoice {
     boolean isWidthChosen;
     Integer width;
     LinePattern_V001 pattern;
+    Boolean isSketchy;
 
     /** @return the outline the preview shows: the one of the template, with what the user chose */
     OutlineModel_V001 appliedTo(OutlineModel_V001 template) {
-        OutlineModel_V001 outline = new OutlineModel_V001();
-        outline.width = template.width;
-        outline.pattern = template.pattern;
+        OutlineModel_V001 outline = template.copy();
         applyTo(outline);
         return outline;
     }
@@ -32,6 +31,10 @@ final class OutlineChoice {
         }
         if (pattern != null && outline.pattern != pattern) {
             outline.pattern = pattern;
+            changed = true;
+        }
+        if (isSketchy != null && outline.isSketchy != isSketchy) {
+            outline.isSketchy = isSketchy;
             changed = true;
         }
         return changed;
