@@ -94,6 +94,12 @@ public final class UiInputConventions {
     return current.isShortcut(e, keyCode);
   }
 
+  /** Whether the given {@code KEY_TYPED} event represents a printable character rather than a
+   * control key or shortcut. */
+  public static boolean isPrintableKeyTyped(KeyEvent e) {
+    return current.isPrintableKeyTyped(e);
+  }
+
   /** Whether the event presses either Delete or Backspace (important on MacBooks without a
    * dedicated Delete key). */
   public static boolean isDeleteKey(KeyEvent e) {

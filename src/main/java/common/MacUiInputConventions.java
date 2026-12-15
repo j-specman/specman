@@ -46,6 +46,13 @@ final class MacUiInputConventions implements SystemUiInputConventions {
   }
 
   @Override
+  public boolean isPrintableKeyTyped(KeyEvent e) {
+    char ch = e.getKeyChar();
+    return ch != KeyEvent.CHAR_UNDEFINED && ch >= 0x20 && ch != 0x7F
+      && !e.isControlDown() && !e.isMetaDown();
+  }
+
+  @Override
   public KeyStroke redoKeyStroke() {
     return menuShortcut(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK);
   }

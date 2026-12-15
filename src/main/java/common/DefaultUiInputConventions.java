@@ -44,6 +44,13 @@ final class DefaultUiInputConventions implements SystemUiInputConventions {
   }
 
   @Override
+  public boolean isPrintableKeyTyped(KeyEvent e) {
+    char ch = e.getKeyChar();
+    return ch != KeyEvent.CHAR_UNDEFINED && ch >= 0x20 && ch != 0x7F
+      && !e.isMetaDown() && e.isControlDown() == e.isAltDown();
+  }
+
+  @Override
   public KeyStroke redoKeyStroke() {
     return menuShortcut(KeyEvent.VK_Y);
   }

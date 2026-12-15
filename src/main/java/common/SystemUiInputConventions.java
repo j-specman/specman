@@ -41,6 +41,10 @@ interface SystemUiInputConventions {
     return isMenuShortcutDown(e) && !e.isAltDown() && !e.isShiftDown() && e.getKeyCode() == keyCode;
   }
 
+  /** Whether the given {@code KEY_TYPED} event represents a printable character rather than a
+   * control key or shortcut. Matches Swing's {@code DefaultKeyTypedAction} platform modifier rules. */
+  boolean isPrintableKeyTyped(KeyEvent e);
+
   default boolean isDeleteKey(KeyEvent e) {
     return e.getKeyCode() == KeyEvent.VK_DELETE || e.getKeyCode() == KeyEvent.VK_BACK_SPACE;
   }

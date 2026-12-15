@@ -226,6 +226,47 @@ public class SpecmanFT extends Specman {
     waitForEventsProcessed();
   }
 
+  /** Simulates the user typing each character of {@code characters} into {@code target}, firing the full
+   * Swing key sequence ({@code KEY_PRESSED}, {@code KEY_TYPED} with {@code VK_UNDEFINED}, default keymap action,
+   * and {@code KEY_RELEASED}). */
+  public void type(TextEditArea target, String characters) {
+    for (int i = 0; i < characters.length(); i++) {
+      typeChar(target, characters.charAt(i), 0);
+    }
+  }
+
+  /** Simulates typing a single character with optional modifiers into {@code target}, matching Swing's real
+   * {@code KEY_PRESSED} / {@code KEY_TYPED} / {@code KEY_RELEASED} dispatch on the EDT (including
+   * {@code keyCode == VK_UNDEFINED} on {@code KEY_TYPED}). */
+  public void typeChar(TextEditArea target, char ch, int modifiers) {
+    layoutComponents();
+    onEdt(() -> {
+      long when = System.currentTimeMillis();
+      int keyCode = KeyEvent.getExtendedKeyCodeForChar(ch);
+      KeyEvent pressed = new KeyEvent(target, KeyEvent.KEY_PRESSED, when, modifiers, keyCode, ch);
+      for (KeyListener listener : target.getKeyListeners()) {
+        listener.keyPressed(pressed);
+      }
+      if (!pressed.isConsumed()) {
+        KeyEvent typed = new KeyEvent(target, KeyEvent.KEY_TYPED, when, modifiers, KeyEvent.VK_UNDEFINED, ch);
+        for (KeyListener listener : target.getKeyListeners()) {
+          listener.keyTyped(typed);
+        }
+        if (!typed.isConsumed()) {
+          Action defaultAction = target.getKeymap().getDefaultAction();
+          if (defaultAction != null) {
+            defaultAction.actionPerformed(new ActionEvent(target, ActionEvent.ACTION_PERFORMED, String.valueOf(ch), when, modifiers));
+          }
+        }
+      }
+      KeyEvent released = new KeyEvent(target, KeyEvent.KEY_RELEASED, when, modifiers, keyCode, ch);
+      for (KeyListener listener : target.getKeyListeners()) {
+        listener.keyReleased(released);
+      }
+    });
+    waitForEventsProcessed();
+  }
+
   /** Clicks the first button of the given type, without the default press delay of {@link AbstractButton#doClick()}. */
   public void click(Class<? extends AbstractButton> buttonType) {
     findComponent(buttonType).doClick(0);

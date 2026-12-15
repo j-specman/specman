@@ -10,8 +10,8 @@ import javax.swing.text.html.CSS;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
+import static common.UiInputConventions.isPrintableKeyTyped;
 import static common.UiInputConventions.isShortcut;
-import static specman.ChangeSet.changeset;
 import static specman.graphics.Styles.DELETED_BACKGROUND_COLOR;
 import static specman.graphics.Styles.INDIKATOR_GELOESCHT_MARKIERT;
 import static specman.graphics.Styles.SCHRITTNUMMER_FARBE;
@@ -96,10 +96,7 @@ public class TextEditAreaKeyListener extends AbstractKeyHandler implements KeyLi
     if (e.getKeyChar() == KeyEvent.VK_SPACE) {
       keySpaceTyped(e);
     }
-    if (e.getKeyCode() == 0) {
-      // This is indicator for some control action like copy or paste rather than entering or deleting text.
-      // In this case we skip the following special behaviour logic. Control actions should have already
-      // been handled in keyPressed().
+    if (e.isConsumed() || !isPrintableKeyTyped(e)) {
       return;
     }
     if (shouldPreventActionInsideStepnumberLink()) {
@@ -125,16 +122,7 @@ public class TextEditAreaKeyListener extends AbstractKeyHandler implements KeyLi
   }
 
   public void aenderungsStilSetzenWennNochNichtVorhanden() {
-    // Durch die folgende If-Abfrage verhindert man, dass die als geändert
-    // markierten Buchstaben alle einzelne Elements werden.
-    // Wenn an der aktuellen Position schon gelbe Hintegrundfarbe
-    // eingestellt ist, dann Ändern wir den aktuellen Style gar nicht mehr.
-    if (!aenderungsStilGesetzt() && !stepnumberLinkNormalStyleSetAt(getWrappedCaretPosition())) {
-      StyledEditorKit k = getEditorKit();
-      MutableAttributeSet inputAttributes = k.getInputAttributes();
-      StyleConstants.setStrikeThrough(inputAttributes, false); // Falls noch Gelöscht-Stil herrschte
-      inputAttributes.addAttributes(changeset().textBackground());
-    }
+    textArea.ensureChangeInputAttributes();
   }
 
   public boolean ganzerSchrittGeloeschtStilGesetzt() {
