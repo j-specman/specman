@@ -366,7 +366,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
         if (currentTextDecoration != null && currentTextDecoration.toString().equalsIgnoreCase(INDIKATOR_GELOESCHT_MARKIERT)) {
             return false;
         }
-        if (StyleConstants.isStrikeThrough(inputAttributes)) {
+        if (StyleConstants.isStrikeThrough(inputAttributes) || hasNestedInlineBackground(inputAttributes)) {
             return false;
         }
         Object currentBackgroundColorValue = inputAttributes.getAttribute(CSS.Attribute.BACKGROUND_COLOR);
@@ -378,16 +378,13 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
     }
 
     /** Ensures the editor kit's input attributes carry the active changeset's background and no
-     * strikethrough, clearing any stale CSS attributes copied from surrounding runs on caret moves. */
+     * strikethrough, clearing any stale CSS attributes (including inline {@code <span style="background-color: ...">})
+     * copied from surrounding runs on caret moves. */
     public void ensureChangeInputAttributes() {
         if (!aenderungsStilGesetzt()) {
             StyledEditorKit k = (StyledEditorKit) getEditorKit();
             MutableAttributeSet inputAttributes = k.getInputAttributes();
-            inputAttributes.removeAttribute(CSS.Attribute.BACKGROUND_COLOR);
-            Object currentTextDecoration = inputAttributes.getAttribute(CSS.Attribute.TEXT_DECORATION);
-            if (currentTextDecoration != null && currentTextDecoration.toString().equalsIgnoreCase(INDIKATOR_GELOESCHT_MARKIERT)) {
-                inputAttributes.removeAttribute(CSS.Attribute.TEXT_DECORATION);
-            }
+            stripBackgroundAndDeletionAttributes(inputAttributes);
             StyleConstants.setStrikeThrough(inputAttributes, false);
             inputAttributes.addAttributes(changeset().textBackground());
         }

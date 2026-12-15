@@ -158,6 +158,7 @@ public class HTMLEditorPane extends JPanel
     ActionList paraActions = new ActionList("paraActions");
     ActionList fontSizeActions = new ActionList("fontSizeActions");
     ActionList editActions = HTMLEditorActionFactory.createEditActionList();
+    replaceShefPasteAction(editActions);
     Action objectPropertiesAction = new HTMLElementPropertiesAction();
 
     // create file menu
@@ -285,6 +286,14 @@ public class HTMLEditorPane extends JPanel
     ShefShortcutInstaller.install(actionList);
     // after the icons are set, because the look recolors them
     toolbarButtons.stream().filter(JToggleButton.class::isInstance).forEach(ToolbarToggleButton::applyToolbarToggleLook);
+  }
+
+  private static void replaceShefPasteAction(ActionList editActions) {
+    for (int i = 0; i < editActions.size(); i++) {
+      if (editActions.get(i) instanceof PasteAction) {
+        editActions.set(i, new SpecmanPasteAction());
+      }
+    }
   }
 
   private void createToolbarComponents(ActionList blockActs, ActionList fontSizeActs)

@@ -12,13 +12,16 @@ import specman.undo.manager.UndoRecording;
 import specman.view.AbstractSchrittView;
 
 import javax.swing.text.MutableAttributeSet;
+import javax.swing.text.SimpleAttributeSet;
 
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 import static specman.editarea.document.WrappedDocumentUtil.elementHatAenderungshintergrund;
 import static specman.editarea.document.WrappedDocumentUtil.elementHatDurchgestrichenenText;
+import static specman.editarea.document.WrappedDocumentUtil.hasNestedInlineBackground;
 import static specman.editarea.document.WrappedDocumentUtil.stepnumberLinkChangedStyleSet;
 import static specman.editarea.document.WrappedDocumentUtil.stepnumberLinkStyleSet;
+import static specman.editarea.document.WrappedDocumentUtil.stripBackgroundAndDeletionAttributes;
 
 public class AbstractKeyHandler implements TextEditAreaAccessMixin {
   protected final TextEditArea textArea;
@@ -75,7 +78,26 @@ public class AbstractKeyHandler implements TextEditAreaAccessMixin {
   }
 
   protected void markRangeAsDeleted(WrappedPosition deleteStart, int deleteLength, MutableAttributeSet deleteStyle) {
-    getWrappedDocument().setCharacterAttributes(deleteStart, deleteLength, deleteStyle, false);
+    WrappedDocument doc = getWrappedDocument();
+    WrappedPosition end = deleteStart.inc(deleteLength);
+    for (WrappedPosition pos = deleteStart; pos.less(end); ) {
+      WrappedElement el = doc.getCharacterElement(pos);
+      WrappedPosition chunkEnd = el.getEndOffset().min(end);
+      int chunkLen = chunkEnd.distance(pos);
+      if (chunkLen <= 0) {
+        break;
+      }
+      if (hasNestedInlineBackground(el.getAttributes())) {
+        SimpleAttributeSet cleaned = new SimpleAttributeSet(el.getAttributes());
+        stripBackgroundAndDeletionAttributes(cleaned);
+        cleaned.addAttributes(deleteStyle);
+        doc.setCharacterAttributes(pos, chunkLen, cleaned, true);
+      }
+      else {
+        doc.setCharacterAttributes(pos, chunkLen, deleteStyle, false);
+      }
+      pos = chunkEnd;
+    }
   }
 
   /**

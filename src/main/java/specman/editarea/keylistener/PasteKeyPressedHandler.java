@@ -16,11 +16,10 @@ import specman.model.v002.TextEditAreaModel_V002;
 import specman.view.AbstractSchrittView;
 
 import static specman.Specman.editor;
+import static specman.editarea.document.WrappedDocumentUtil.stripBackgroundAndDeletionAttributes;
 
-import java.awt.*;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
-import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.awt.event.KeyEvent;
 import java.awt.image.BufferedImage;
@@ -29,23 +28,34 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import javax.swing.text.AttributeSet;
+import javax.swing.text.MutableAttributeSet;
 import javax.swing.text.SimpleAttributeSet;
+import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
 
 import static specman.ChangeSet.changeset;
 
-class PasteKeyPressedHandler extends AbstractKeyEventHandler {
+public class PasteKeyPressedHandler extends AbstractKeyEventHandler {
   PasteKeyPressedHandler(TextEditArea textArea, KeyEvent keyEvent) {
     super(textArea, keyEvent);
   }
 
+  /** Performs the same clipboard paste into {@code textArea} as Cmd+V / Ctrl+V (used by the Edit -> Paste menu action). */
+  public static void pasteInto(TextEditArea textArea) {
+    new PasteKeyPressedHandler(textArea, null).handle();
+  }
+
   void handle() {
+    if (!isEditable()) {
+      consumeEvent();
+      return;
+    }
     try (UndoRecording ur = editor().composeUndo()) {
       Clipboard clipboard = editor().clipboard();
       Transferable contents = clipboard.getContents(null);
       if (contents != null) {
         if (contents.isDataFlavorSupported(SpecmanTextTransferable.SPECMAN_TEXT_FLAVOR)) {
-          event.consume();
+          consumeEvent();
           TextEditAreaModel_V002 model = (TextEditAreaModel_V002)
               contents.getTransferData(SpecmanTextTransferable.SPECMAN_TEXT_FLAVOR);
           pasteFormatted(model, contents, clipboard);
@@ -53,7 +63,7 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
         }
         // Checked before the imageFlavor fallback below, which a copied class diagram offers as well
         if (contents.isDataFlavorSupported(ClassDiagramTransferable.CLASS_DIAGRAM_FLAVOR)) {
-          event.consume();
+          consumeEvent();
           editor().pasteClassmanInto(textArea);
           return;
         }
@@ -61,18 +71,20 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
         // copied table as its raw serialized text (SpecmanTableTransferable also supports
         // stringFlavor, for interop with pasting into a plain text editor).
         if (contents.isDataFlavorSupported(SpecmanTableTransferable.SPECMAN_TABLE_FLAVOR)) {
-          event.consume();
+          consumeEvent();
           editor().pasteTableInto(textArea);
           return;
         }
-        // External content (Word etc.): strip to plain text to avoid messy HTML,
-        // then let JEditorPane's default paste action insert it.
+        // External content (Word, browser, etc.): insert as plain text to avoid messy external HTML,
+        // while keeping change tracking intact and leaving the user's clipboard untouched.
         if (contents.isDataFlavorSupported(DataFlavor.stringFlavor)) {
-          String stringOnly = (String)contents.getTransferData(DataFlavor.stringFlavor);
-          contents = new StringSelection(stringOnly);
-          clipboard.setContents(contents, null);
+          consumeEvent();
+          String stringOnly = (String) contents.getTransferData(DataFlavor.stringFlavor);
+          pastePlainText(stringOnly);
+          return;
         }
         if (contents.isDataFlavorSupported(DataFlavor.imageFlavor)) {
+          consumeEvent();
           BufferedImage image = (BufferedImage) contents.getTransferData(DataFlavor.imageFlavor);
           textArea.addImage(image);
         }
@@ -83,20 +95,62 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
     }
   }
 
+  private void consumeEvent() {
+    if (event != null) {
+      event.consume();
+    }
+  }
+
+  private void prepareSelectionForPaste() {
+    if (isTrackingChanges()) {
+      markSelectedTextAsDeletedInModificationMode();
+      textArea.ensureChangeInputAttributes();
+    }
+    else {
+      textArea.replaceSelection("");
+    }
+  }
+
+  private void pastePlainText(String plainText) {
+    prepareSelectionForPaste();
+    textArea.replaceSelection(plainText);
+  }
+
   private void pasteFormatted(TextEditAreaModel_V002 model, Transferable specmanTransferable, Clipboard clipboard) throws Exception {
     List<Markup_V002> steplinkOnlyMarkups = createSteplinkOnlyMarkups(model);
     TextEditAreaModel_V002 formattingOnly = new TextEditAreaModel_V002(
-        model.text, model.plainText, steplinkOnlyMarkups, (specman.ChangeInfo) null);
+        model.text, model.plainText, new ArrayList<>(), (specman.ChangeInfo) null);
     TextEditArea temp = new TextEditArea(formattingOnly, textArea.getFont());
+    stripBackgroundAndDeletionFormatting(temp);
     if (hasMultipleParagraphs(temp)) {
       pasteMultipleParagraphs(temp, steplinkOnlyMarkups, specmanTransferable, clipboard);
     }
     else {
-      pasteSingleParagraph(temp, steplinkOnlyMarkups, clipboard);
+      pasteSingleParagraph(temp, steplinkOnlyMarkups, specmanTransferable);
     }
     AbstractSchrittView step = editor().findeSchritt(textArea);
     if (step != null) {
       step.registerAllExistingStepnumbers();
+    }
+  }
+
+  /** Strips stale background-color styles (including inline {@code <span style="background-color: ...">})
+   * and deletion strikethrough from every leaf in {@code temp}, so neither single-paragraph nor
+   * multi-paragraph pastes carry transparent or foreign background spans that would mask change-mode coloring. */
+  private void stripBackgroundAndDeletionFormatting(TextEditArea temp) {
+    WrappedDocument doc = temp.getWrappedDocument();
+    StyledDocument styledDoc = (StyledDocument) temp.getDocument();
+    List<WrappedElement> leaves = new ArrayList<>();
+    collectLeaves(doc.getRootElements().get(0), leaves);
+    for (WrappedElement leaf : leaves) {
+      int start = leaf.getStartOffset().unwrap();
+      int length = leaf.getEndOffset().distance(leaf.getStartOffset());
+      if (length <= 0) {
+        continue;
+      }
+      SimpleAttributeSet cleaned = new SimpleAttributeSet(leaf.getAttributes());
+      stripBackgroundAndDeletionAttributes(cleaned);
+      styledDoc.setCharacterAttributes(start, length, cleaned, true);
     }
   }
 
@@ -120,16 +174,16 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
    * during paste and must be re-applied explicitly. */
   private void pasteMultipleParagraphs(TextEditArea temp, List<Markup_V002> steplinkOnlyMarkups,
                                        Transferable specmanTransferable, Clipboard clipboard) {
-    int caretUIBefore = textArea.getCaretPosition();
+    prepareSelectionForPaste();
+    int insertStart = textArea.getCaretPosition();
     int caretModelBefore = getWrappedCaretPosition().toModel();
+    int lengthBefore = textArea.getDocument().getLength();
     temp.selectAll();
     temp.copy();
     textArea.paste();
-    if (isTrackingChanges()) {
-      int caretAfter = textArea.getCaretPosition();
-      ((StyledDocument) textArea.getDocument())
-          .setCharacterAttributes(caretUIBefore, caretAfter - caretUIBefore,
-              changeset().textBackground(), false);
+    int insertedLength = textArea.getDocument().getLength() - lengthBefore;
+    if (isTrackingChanges() && insertedLength > 0) {
+      applyChangeTrackingStyle(insertStart, insertedLength);
     }
     if (!steplinkOnlyMarkups.isEmpty()) {
       int offset = caretModelBefore + 1; // +1 for leading structural \n that paste inserts
@@ -139,37 +193,52 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
   }
 
   /** Pastes single-paragraph content as plain text, then restores character formatting
-   * (bold, italic etc.) from the source. Using {@code replaceSelection} automatically
-   * picks up the StyledEditorKit input attributes, which
-   * {@code aenderungsStilSetzenWennNochNichtVorhanden()} already set to the changeset
-   * color in change tracking mode — so the inserted text is colored correctly for free. */
+   * (bold, italic etc.) from the source. In change tracking mode the active changeset
+   * background is explicitly applied over the pasted range after character formatting
+   * so no copied style attributes can drop or override it. */
   private void pasteSingleParagraph(TextEditArea temp, List<Markup_V002> nonChangeMarkups,
-                                    Clipboard clipboard) throws Exception {
-    textArea.replaceSelection("");
+                                    Transferable specmanTransferable) throws Exception {
+    prepareSelectionForPaste();
     int insertModelPos = getWrappedCaretPosition().toModel();
     int insertStart = textArea.getCaretPosition();
-    String plainText = (String) clipboard.getContents(null).getTransferData(DataFlavor.stringFlavor);
+    String plainText = specmanTransferable.isDataFlavorSupported(DataFlavor.stringFlavor)
+        ? (String) specmanTransferable.getTransferData(DataFlavor.stringFlavor)
+        : temp.getPlainText();
     textArea.replaceSelection(plainText);
-    applyCharacterFormatting(temp, insertStart);
+    applyCharacterFormatting(temp, insertStart, plainText.length());
+    if (isTrackingChanges() && !plainText.isEmpty()) {
+      applyChangeTrackingStyle(insertStart, plainText.length());
+    }
     applySteplinkColors(nonChangeMarkups, insertModelPos);
   }
 
-  private void applyCharacterFormatting(TextEditArea source, int insertStart) {
+  private void applyChangeTrackingStyle(int offset, int length) {
+    MutableAttributeSet changedStyle = new SimpleAttributeSet(changeset().textBackground());
+    StyleConstants.setStrikeThrough(changedStyle, false);
+    ((StyledDocument) textArea.getDocument()).setCharacterAttributes(offset, length, changedStyle, false);
+  }
+
+  private void applyCharacterFormatting(TextEditArea source, int insertStart, int insertedLength) {
     WrappedDocument sourceDoc = source.getWrappedDocument();
     StyledDocument targetDoc = (StyledDocument) textArea.getDocument();
     List<WrappedElement> leaves = new ArrayList<>();
     collectLeaves(sourceDoc.getRootElements().get(0), leaves); // skip bidi root
     int targetPos = insertStart;
+    int insertEnd = insertStart + insertedLength;
     for (WrappedElement leaf : leaves) {
       int length = leaf.getEndOffset().distance(leaf.getStartOffset());
       try {
         String text = sourceDoc.getText(leaf.getStartOffset(), length);
         if ("\n".equals(text)) continue;
+        if (text.endsWith("\n")) {
+          text = text.substring(0, text.length() - 1);
+        }
+        int applyLen = Math.min(text.length(), insertEnd - targetPos);
+        if (applyLen <= 0) break;
         SimpleAttributeSet attrsWithoutBg = new SimpleAttributeSet(leaf.getAttributes());
-        attrsWithoutBg.removeAttribute(javax.swing.text.html.CSS.Attribute.BACKGROUND_COLOR);
-        attrsWithoutBg.removeAttribute(javax.swing.text.StyleConstants.Background);
-        targetDoc.setCharacterAttributes(targetPos, text.length(), attrsWithoutBg, false);
-        targetPos += text.length();
+        stripBackgroundAndDeletionAttributes(attrsWithoutBg);
+        targetDoc.setCharacterAttributes(targetPos, applyLen, attrsWithoutBg, false);
+        targetPos += applyLen;
       }
       catch (Exception ignored) {}
     }
