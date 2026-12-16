@@ -4,8 +4,6 @@ import net.sourceforge.plantuml.syntax.SyntaxChecker;
 import specman.editarea.image.SourceValidator;
 import net.sourceforge.plantuml.syntax.SyntaxResult;
 
-import java.util.List;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static specman.i18n.Messages.i18n;
@@ -16,9 +14,7 @@ public class PlantUmlSourceValidator implements SourceValidator {
   public static final String PRAGMA_MESSAGE_KEY = "msg.plantuml.pragma";
   public static final String EMPTY_MESSAGE_KEY = "msg.plantuml.empty";
   public static final String MULTIPLE_DIAGRAMS_MESSAGE_KEY = "msg.plantuml.multiple";
-  public static final String MARKERS_MESSAGE_KEY = "msg.plantuml.markers";
 
-  private static final Pattern START_MARKER = Pattern.compile("@start(\\w+)\\b.*", Pattern.CASE_INSENSITIVE);
   private static final Pattern PRAGMA = Pattern.compile("^\\s*!pragma\\b", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
   private static final Pattern START_MARKER_LINE = Pattern.compile("^\\s*@startuml\\b", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
   private static final Pattern BLOCK_COMMENT = Pattern.compile("/'.*?'/", Pattern.DOTALL);
@@ -65,14 +61,8 @@ public class PlantUmlSourceValidator implements SourceValidator {
 
   /** @return PlantUML's description of the syntax error with its line number, or null if the source is fine */
   public String syntaxProblem(String source) {
-    String markerProblem = markerProblem(source);
-    if (markerProblem != null) {
-      return markerProblem;
-    }
     PlantUmlRenderer.useModelFileDirectory();
-    // The checker's fair variant, because the strict one only knows @startuml and rejects e.g. @startsalt. But the
-    // fair one accepts every line starting with "@end" as the end, even with text following, see markerProblem.
-    SyntaxResult result = SyntaxChecker.checkSyntaxFair(source);
+    SyntaxResult result = SyntaxChecker.checkSyntax(source);
     if (!result.isError()) {
       return null;
     }
@@ -80,20 +70,5 @@ public class PlantUmlSourceValidator implements SourceValidator {
     // PlantUML counts lines from zero, starting with the line containing @startuml
     int line = result.getLineLocation() != null ? result.getLineLocation().getPosition() + 1 : 1;
     return i18n("msg.plantuml.syntax", line, errors);
-  }
-
-  /** The first line must be @start followed by the kind of the diagram, the last line the matching @end, e.g.
-   * {@code @startsalt} and {@code @endsalt}. @return a message if that is not so, or null */
-  private String markerProblem(String source) {
-    List<String> lines = source.lines().map(String::strip).filter(line -> !line.isEmpty()).toList();
-    Matcher start = lines.isEmpty() ? null : START_MARKER.matcher(lines.get(0));
-    if (start == null || !start.matches()) {
-      return i18n(MARKERS_MESSAGE_KEY, "uml");
-    }
-    String kind = start.group(1);
-    if (!lines.get(lines.size() - 1).equalsIgnoreCase("@end" + kind)) {
-      return i18n(MARKERS_MESSAGE_KEY, kind);
-    }
-    return null;
   }
 }
