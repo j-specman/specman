@@ -901,19 +901,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** Gives the shape at the point the look which the format painter has picked up, selects it and puts the tool away:
      * one operation, none if the shape looked like that already. Nothing happens, and the tool stays armed, if there
-     * is nothing at the point which has the kind of look that was picked up. */
+     * is no shape or line at the point. A shape and a line give each other what
+     * the other can show: the parts of the style which both have and the outline. */
     public void paintFormatAt(Point2D at, double tolerance) {
         AbstractElementModel_V001 target = hits.leafAt(at, tolerance);
-        boolean changed;
-        if (target instanceof AbstractShapeModel_V001 shape && !(shape instanceof IconModel_V001) && pickedLook != null) {
-            changed = pickedLook.applyTo(shape);
-        }
-        else if (target instanceof LineModel_V001 line && pickedLineLook != null) {
-            changed = pickedLineLook.applyTo(line);
-        }
-        else {
+        if (!canPaint(target)) {
             return;
         }
+        boolean changed = paint(target);
         selection = new ArrayList<>(List.of(target));
         isFormatPainterArmed = false;
         if (changed) {
@@ -921,6 +916,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             layOut();
             commit();
         }
+    }
+
+    private boolean canPaint(AbstractElementModel_V001 target) {
+        boolean isShape = target instanceof AbstractShapeModel_V001 && !(target instanceof IconModel_V001);
+        return (isShape || target instanceof LineModel_V001) && (pickedLook != null || pickedLineLook != null);
+    }
+
+    private boolean paint(AbstractElementModel_V001 target) {
+        if (target instanceof AbstractShapeModel_V001 shape) {
+            return pickedLook != null ? pickedLook.applyTo(shape) : pickedLineLook.applyTo(shape);
+        }
+        LineModel_V001 line = (LineModel_V001) target;
+        return pickedLineLook != null ? pickedLineLook.applyTo(line) : pickedLook.applyTo(line);
     }
 
     /** The hand-drawn look of an element follows from its ID, so a sketchy element gets one if it has none, which makes

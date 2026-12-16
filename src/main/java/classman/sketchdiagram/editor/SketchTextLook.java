@@ -4,6 +4,7 @@ import classman.common.model.v001.ElementStyleModel_V001;
 import classman.common.model.v001.StyleProperty_V001;
 import classman.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.OutlineModel_V001;
 import classman.sketchdiagram.model.v001.TextAlignModel_V001;
 import classman.sketchdiagram.render.SketchShapeLayouter;
@@ -13,7 +14,7 @@ import java.util.Set;
 
 /** What the format painter takes from a shape and gives to another: its style (as far as both have the same parts),
  * bold, italic, the alignment of its text and, between shapes which have an outline, its width and pattern. Size and
- * radius stay as they are. */
+ * radius stay as they are. A line takes the style and the outline, but no text properties. */
 final class SketchTextLook {
     private final ElementStyleModel_V001 style;
     private final Set<StyleProperty_V001> styleProperties;
@@ -53,6 +54,23 @@ final class SketchTextLook {
         }
         boolean changed = !outlined.outline.isSameAs(outline);
         outlined.outline = outline.copy();
+        return changed;
+    }
+
+    /** Gives the line what it can show of the look: the parts of the style which both have (a closed line has a fill,
+     * an open one has none) and, if the shape has an outline, its width, pattern and hand-drawn look. Arrowheads stay.
+     * @return true if the line looks different now */
+    boolean applyTo(LineModel_V001 target) {
+        Set<StyleProperty_V001> common = EnumSet.noneOf(StyleProperty_V001.class);
+        common.addAll(styleProperties);
+        common.retainAll(LineFormatting.stylePropertiesOf(target));
+        ElementStyleModel_V001 nextStyle = target.style.with(style, common);
+        boolean changed = !nextStyle.equals(target.style);
+        target.style = nextStyle;
+        if (outline != null) {
+            changed |= !target.outline.isSameAs(outline);
+            target.outline = outline.copy();
+        }
         return changed;
     }
 }
