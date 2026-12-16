@@ -1,6 +1,11 @@
 package classman.sketchdiagram.render;
 
+import classman.common.render.AbstractSceneElement;
 import classman.common.render.SceneEllipse;
+import classman.common.render.SceneVectorImage;
+import classman.common.render.StereotypeLook;
+import classman.common.render.StereotypeResolver;
+import classman.common.render.VectorImage;
 import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
 import classman.common.render.ScenePolygon;
@@ -17,6 +22,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The change set yellow has the color #ffff00. */
 class SketchChangeMarkLayoutTest {
   private static final String YELLOW = "#ffff00";
+
+  private static SceneRectangle markFrameOf(SketchDiagramLayout layout) {
+    return all(layout.scene, SceneRectangle.class).stream().filter(rectangle -> YELLOW.equals(rectangle.stroke)).findFirst()
+      .orElseThrow();
+  }
 
   private static List<SceneRectangle> yellowRectangles(SketchDiagramLayout layout) {
     return all(layout.scene, SceneRectangle.class).stream().filter(rectangle -> YELLOW.equals(rectangle.fill)).toList();
@@ -45,6 +55,7 @@ class SketchChangeMarkLayoutTest {
       SceneRectangle.class);
 
     assertEquals(YELLOW, ellipses.get(0).stroke);
+    assertTrue(ellipses.get(0).keepsVisible);
     assertEquals(2, ellipses.size());
     assertEquals(1, frames.size());
     assertEquals(YELLOW, frames.get(0).stroke);
@@ -60,7 +71,70 @@ class SketchChangeMarkLayoutTest {
 
     assertEquals("#ff8080", body.fill);
     assertEquals(1, yellowRectangles(layout).size());
-    assertEquals(1, all(layout.scene, SceneLine.class).size());
+    assertEquals(3, all(layout.scene, SceneLine.class).size());
+  }
+
+  /** A removed box or ellipse has a cross on its border, also without text, an added one has none. */
+  @Test
+  void removedShapesHaveCross() throws Exception {
+    assertEquals(2, all(layout("box change(removed, yellow) at(0, 0) width=100").scene, SceneLine.class).size());
+    assertEquals(2, all(layout("ellipse change(removed, yellow) at(0, 0) width=100").scene, SceneLine.class).size());
+    assertEquals(0, all(layout("box change(added, yellow) at(0, 0) width=100").scene, SceneLine.class).size());
+  }
+
+  /** The mark of a shape lies below the lines, so that the tip of an arrow which ends at the shape is not covered. */
+  @Test
+  void shapeMarkLiesBelowEarlierLine() throws Exception {
+    SketchDiagramLayout layout = layout("line from (0, 50) to (90, 50) arrows(end)\nbox change(removed, yellow) at(100, 20) width=100");
+    List<AbstractSceneElement> elements = layout.scene.elements;
+    int mark = elements.indexOf(markFrameOf(layout));
+    int line = elements.indexOf(all(layout.scene, ScenePolyline.class).get(0));
+
+    assertTrue(mark < line, "mark " + mark + " line " + line);
+  }
+
+  /** The mark of a shape lies above a shape below it, which could be a background that hides it otherwise. */
+  @Test
+  void shapeMarkLiesAboveBackground() throws Exception {
+    SketchDiagramLayout layout = layout("box at(0, 0) size(300, 200) style(fill=\"#eeeeee\")\nbox change(added, yellow) at(50, 50) size(100, 50)");
+    List<AbstractSceneElement> elements = layout.scene.elements;
+    int background = elements.indexOf(all(layout.scene, SceneRectangle.class).stream()
+      .filter(rectangle -> "#eeeeee".equals(rectangle.fill)).findFirst().orElseThrow());
+    int mark = elements.indexOf(markFrameOf(layout));
+
+    assertTrue(background < mark);
+  }
+
+  /** The band of a line lies below the lines which stand above shapes, too. */
+  @Test
+  void lineMarkLiesBelowEarlierLine() throws Exception {
+    SketchDiagramLayout layout = layout("line from (0, 0) to (100, 0)\nline change(added, yellow) from (50, -20) to (50, 20)");
+    List<ScenePolyline> polylines = all(layout.scene, ScenePolyline.class);
+
+    assertEquals(YELLOW, polylines.get(0).stroke);
+  }
+
+  /** A removed icon is faded and has a horizontal stroke through its middle, black with the opacity of the faded icon, as thick as its size says: fine for a small icon, thicker for a large one. An added icon has neither. */
+  @Test
+  void removedIconFadedWithStroke() throws Exception {
+    VectorImage image = VectorImage.of("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>");
+    StereotypeResolver host = name -> new StereotypeLook("", image);
+    SketchDiagramLayout small = layout("icon change(removed, yellow) at(0, 0) size(24, 24) \"c\"", host);
+    SketchDiagramLayout large = layout("icon change(removed, yellow) at(0, 0) size(96, 96) \"c\"", host);
+    SketchDiagramLayout added = layout("icon change(added, yellow) at(0, 0) size(24, 24) \"c\"", host);
+
+    assertTrue(all(small.scene, SceneVectorImage.class).get(0).opacity < 1);
+    assertEquals(1, all(small.scene, SceneLine.class).size());
+    SceneLine strike = all(small.scene, SceneLine.class).get(0);
+    assertEquals(12, strike.y1, 1e-9);
+    assertEquals(12, strike.y2, 1e-9);
+    assertEquals(0, strike.x1, 1e-9);
+    assertEquals(24, strike.x2, 1e-9);
+    assertEquals("#00000066", strike.stroke);
+    assertEquals(4 * all(small.scene, SceneLine.class).get(0).strokeWidth,
+      all(large.scene, SceneLine.class).get(0).strokeWidth, 1e-9);
+    assertEquals(1.0, all(added.scene, SceneVectorImage.class).get(0).opacity);
+    assertEquals(0, all(added.scene, SceneLine.class).size());
   }
 
   /** A changed text has a colored background behind it, the box itself has no mark. */

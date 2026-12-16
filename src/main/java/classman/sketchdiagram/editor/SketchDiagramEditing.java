@@ -8,6 +8,7 @@ import classman.common.editor.InlineTextSpec;
 import classman.common.editor.RubberBand;
 import classman.common.editor.SelectionMarks;
 import classman.common.model.v001.AbstractElementModel_V001;
+import classman.common.model.v001.change.TextTracking_V001;
 import classman.common.render.BoxGeometry;
 import classman.common.render.Scene;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
@@ -18,6 +19,8 @@ import classman.sketchdiagram.model.v001.LineModel_V001;
 import classman.sketchdiagram.model.v001.OutlineModel_V001;
 import classman.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.sketchdiagram.model.v001.TextFieldModel_V001;
+import classman.sketchdiagram.model.v001.change.SketchElementDeleter_V001;
+import classman.sketchdiagram.model.v001.change.SketchTextSlots_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 import classman.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001;
@@ -49,7 +52,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private final SketchDiagramSerializer_V001 serializer = new SketchDiagramSerializer_V001();
     private final SketchShapeFactory factory = new SketchShapeFactory();
     private final SketchMover mover = new SketchMover();
-    private final SketchDeletion deletion = new SketchDeletion();
+    private final SketchElementDeleter_V001 deleter = new SketchElementDeleter_V001();
+    private final NewElementMarker newElements = new NewElementMarker();
     private final SketchArrangement arrangement = new SketchArrangement();
     private final SketchAlignment alignment = new SketchAlignment(mover);
     private final SelectionCopier copier = new SelectionCopier();
@@ -98,6 +102,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     @Override
     protected void load(String newSource) throws SketchDiagramParseException {
         model = parser.parse(newSource);
+        newElements.remember(model);
         selection = new ArrayList<>();
         isFormatPainterArmed = false;
         drag = null;
@@ -111,8 +116,15 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         hits = new SketchHits(model, layout);
     }
 
+    /** Reports the diagram as one operation. While changes are tracked, what has come into the diagram since the last
+     * report is marked as added first. */
     private void commit() {
+        String changeSet = host.trackedChangeSet();
+        if (changeSet != null && newElements.markNew(model, changeSet)) {
+            layOut();
+        }
         report(serializer.serialize(model));
+        newElements.remember(model);
     }
 
     /** @return the name of the diagram, null if it has none */
@@ -955,7 +967,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     /** Gives the shape the text, which is an operation. The empty text takes the text away; a text field without text
-     * is nothing, so it is deleted then. */
+     * is nothing, so it is deleted then. While changes are tracked, the old text becomes the backup of the change set,
+     * unless the shape itself is added or removed, which is a change as a whole. */
     void setText(AbstractShapeModel_V001 shape, String text) {
         String newText = text.isEmpty() ? null : text;
         if (Objects.equals(shape.text, newText)) {
@@ -966,7 +979,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             deleteSelected();
             return;
         }
-        shape.text = newText;
+        TextTracking_V001.set(SketchTextSlots_V001.textOf(shape), text, host.trackedChangeSet(), shape.change == null);
         layOut();
         commit();
     }
@@ -1045,12 +1058,21 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return taken;
     }
 
-    /** Removes the selected elements, with the lines which are glued to them. */
+    /** Removes the selected elements, with the lines which are glued to them. While changes are tracked, what the change
+     * set has added is removed and the rest is marked as removed, so that the deletion can be rejected. */
     public void deleteSelected() {
         if (selection.isEmpty()) {
             return;
         }
-        deletion.delete(model, selection);
+        String changeSet = host.trackedChangeSet();
+        for (AbstractElementModel_V001 element : new ArrayList<>(selection)) {
+            if (changeSet == null) {
+                deleter.delete(model, element);
+            }
+            else {
+                deleter.delete(model, element, changeSet);
+            }
+        }
         selection = new ArrayList<>();
         layOut();
         commit();

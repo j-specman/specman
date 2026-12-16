@@ -5,7 +5,10 @@ import classman.common.render.ChangeFrame;
 import classman.common.render.ChangeColors;
 import classman.common.render.ChangePalette;
 import classman.common.render.FontLayouters;
+import classman.common.render.LineMarks;
+import classman.common.render.PathGeometry;
 import classman.common.render.SceneEllipse;
+import classman.common.render.SceneLine;
 import classman.common.render.SceneRectangle;
 import classman.common.render.SceneText;
 import classman.common.render.ProblemIcon;
@@ -37,6 +40,9 @@ import static classman.common.render.DiagramStyle.VEILED_MARKED_TEXT;
 import static classman.common.render.DiagramStyle.VEILED_STROKE;
 import static classman.sketchdiagram.render.SketchDiagramStyle.ELLIPSE_TEXT_PADDING;
 import static classman.sketchdiagram.render.SketchDiagramStyle.ELLIPSE_TEXT_SHARE;
+import static classman.sketchdiagram.render.SketchDiagramStyle.REMOVED_ICON_OPACITY;
+import static classman.sketchdiagram.render.SketchDiagramStyle.REMOVED_ICON_STRIKE_COLOR;
+import static classman.sketchdiagram.render.SketchDiagramStyle.REMOVED_ICON_STRIKE_SHARE;
 import static classman.sketchdiagram.render.SketchDiagramStyle.SHAPE_FILL;
 import static classman.sketchdiagram.render.SketchDiagramStyle.TEXT_FIELD_PADDING;
 
@@ -80,11 +86,11 @@ public class SketchShapeLayouter {
 
         boolean isRemoved = shape.isRemoved();
         StyleColors colors = colorsOf(shape);
-        List<AbstractSceneElement> elements = new ArrayList<>();
+        List<AbstractSceneElement> below = new ArrayList<>();
         if (shape.change != null) {
-            elements.add(frameOf(shape, frame, palette.strong(shape.change.changeSet)));
+            below.add(frameOf(shape, frame, palette.strong(shape.change.changeSet)));
         }
-        elements.addAll(body(shape, frame, colors, isRemoved));
+        List<AbstractSceneElement> elements = new ArrayList<>(body(shape, frame, colors, isRemoved));
         List<SceneText> placed = textLayouter.place(lines, textArea, alignOf(shape), shape.bold,
             colors.markedText(isRemoved, VEILED_MARKED_TEXT));
         elements.addAll(textMarks(shape, textLayouter.highlighter(), placed));
@@ -93,7 +99,10 @@ public class SketchShapeLayouter {
             elements.addAll(textLayouter.highlighter().strikes(placed));
         }
         Rectangle2D.Double textBlock = textLayouter.block(lines.size(), textArea, alignOf(shape));
-        return new ShapeLayout(shape, frame, textArea, textBlock, elements);
+        if (isRemoved && shape instanceof AbstractOutlinedShapeModel_V001) {
+            elements.addAll(LineMarks.cross(PathGeometry.quarterPoint(ShapePaths.of(shape, frame))));
+        }
+        return new ShapeLayout(shape, frame, textArea, textBlock, below, elements);
     }
 
     /** @return the font of the text of the shape, without bold, which is a flag of its own */
@@ -217,7 +226,7 @@ public class SketchShapeLayouter {
             return SketchOutlines.looked(ellipse.id, ellipse.outline, List.of(ellipseOf(ellipse, frame, colors, isRemoved)));
         }
         if (shape instanceof IconModel_V001 icon) {
-            return List.of(iconOf(icon, frame));
+            return iconOf(icon, frame, isRemoved);
         }
         String fill = colors.fill(isRemoved);
         return fill == null ? List.of() : List.of(new SceneRectangle(frame.x, frame.y, frame.width, frame.height, fill, null));
@@ -225,10 +234,16 @@ public class SketchShapeLayouter {
 
     /** The icon of the configuration of the host which the icon names; a name the host doesn't know, or one without an
      * icon, gets the icon which says so. */
-    private SceneVectorImage iconOf(IconModel_V001 icon, Rectangle2D.Double frame) {
+    private List<AbstractSceneElement> iconOf(IconModel_V001 icon, Rectangle2D.Double frame, boolean isRemoved) {
         StereotypeLook look = icons.lookOf(icon.iconName);
-        return new SceneVectorImage(frame.x, frame.y, frame.width, frame.height,
+        SceneVectorImage image = new SceneVectorImage(frame.x, frame.y, frame.width, frame.height,
             look == null || look.icon == null ? ProblemIcon.get() : look.icon);
+        if (!isRemoved) {
+            return List.of(image);
+        }
+        double strikeWidth = REMOVED_ICON_STRIKE_SHARE * Math.min(frame.width, frame.height);
+        return List.of(image.faded(REMOVED_ICON_OPACITY), new SceneLine(frame.x, frame.getCenterY(), frame.getMaxX(),
+            frame.getCenterY(), false, REMOVED_ICON_STRIKE_COLOR, strikeWidth));
     }
 
     private SceneRectangle boxOf(BoxModel_V001 box, Rectangle2D.Double frame, StyleColors colors, boolean isRemoved) {
@@ -250,7 +265,8 @@ public class SketchShapeLayouter {
                 .translated(frame.x, frame.y);
         }
         if (shape instanceof EllipseModel_V001) {
-            return new SceneEllipse(frame.x, frame.y, frame.width, frame.height, null, strongColor, FRAME_STROKE_WIDTH);
+            return new SceneEllipse(frame.x, frame.y, frame.width, frame.height, null, strongColor, FRAME_STROKE_WIDTH)
+                .keepingVisible();
         }
         return ChangeFrame.around(frame.width, frame.height, strongColor).translated(frame.x, frame.y);
     }

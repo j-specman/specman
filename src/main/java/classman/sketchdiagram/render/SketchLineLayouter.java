@@ -43,20 +43,20 @@ public class SketchLineLayouter {
         List<Point2D.Double> path = pathOf(line, targets);
         boolean isRemoved = line.isRemoved();
         StyleColors colors = new StyleColors(line.style.fill, line.style.lineColor, null, null, STROKE, VEILED_LINE);
-        List<AbstractSceneElement> elements = new ArrayList<>();
+        List<AbstractSceneElement> below = new ArrayList<>();
         if (line.change != null) {
-            elements.add(markBelow(line, path, palette.strong(line.change.changeSet)));
+            below.add(markBelow(line, path, palette.strong(line.change.changeSet)));
         }
         List<AbstractSceneElement> drawn = new ArrayList<>();
         drawn.add(line.isClosed() ? polygon(line, path, colors, isRemoved) : polyline(line, path, colors, isRemoved));
         if (!line.isClosed()) {
             drawn.addAll(arrowheads(line, path, colors.line(isRemoved)));
         }
-        elements.addAll(SketchOutlines.looked(line.id, line.outline, drawn));
+        List<AbstractSceneElement> elements = new ArrayList<>(SketchOutlines.looked(line.id, line.outline, drawn));
         if (isRemoved) {
             elements.addAll(LineMarks.cross(PathGeometry.quarterPoint(path)));
         }
-        return new LineLayout(line, path, elements);
+        return new LineLayout(line, path, below, elements);
     }
 
     private AbstractSceneElement markBelow(LineModel_V001 line, List<Point2D.Double> path, String strongColor) {

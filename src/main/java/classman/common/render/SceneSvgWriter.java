@@ -103,7 +103,12 @@ public class SceneSvgWriter {
         int pixelHeight = (int) Math.ceil(vector.height * IMAGE_OVERSAMPLING);
         return "<image x=\"" + number(vector.x) + "\" y=\"" + number(vector.y)
             + "\" width=\"" + number(vector.width) + "\" height=\"" + number(vector.height)
-            + "\" href=\"" + vector.image.pngDataUri(pixelWidth, pixelHeight) + "\"/>";
+            + "\"" + opacity(vector.opacity) + " href=\"" + vector.image.pngDataUri(pixelWidth, pixelHeight) + "\"/>";
+    }
+
+    /** The attribute for a faded graphic, nothing for one which is painted as it is. */
+    private String opacity(double opacity) {
+        return opacity >= 1 ? "" : " opacity=\"" + number(opacity) + "\"";
     }
 
     /** The text is anchored at its start, at the x where the layout puts its left end, whatever its anchor is. */

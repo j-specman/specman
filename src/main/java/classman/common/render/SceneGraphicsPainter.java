@@ -10,6 +10,7 @@ import classman.common.render.ScenePolygon;
 import classman.common.render.SceneColor;
 import classman.common.render.SceneVectorImage;
 import classman.common.render.DiagramStyle;
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Font;
@@ -63,7 +64,7 @@ public class SceneGraphicsPainter {
                 strokeWidthOf(g, rectangle.strokeWidth, rectangle.keepsVisible), rectangle.pattern, false);
         } else if (element instanceof SceneEllipse ellipse) {
             fillAndStroke(g, new Ellipse2D.Double(ellipse.x, ellipse.y, ellipse.width, ellipse.height), ellipse.fill,
-                ellipse.stroke, ellipse.strokeWidth, ellipse.pattern, false);
+                ellipse.stroke, strokeWidthOf(g, ellipse.strokeWidth, ellipse.keepsVisible), ellipse.pattern, false);
         } else if (element instanceof SceneLine line) {
             stroke(g, new Line2D.Double(line.x1, line.y1, line.x2, line.y2), line.stroke, line.strokeWidth, line.pattern, false);
         } else if (element instanceof ScenePolyline polyline) {
@@ -75,9 +76,20 @@ public class SceneGraphicsPainter {
         } else if (element instanceof SceneText text) {
             paintText(g, text);
         } else if (element instanceof SceneVectorImage vector) {
-            vector.image.paint(g, vector.x, vector.y, vector.width, vector.height);
+            paintVector(g, vector);
         } else {
             throw new IllegalArgumentException("Unknown scene element: " + element.getClass().getName());
+        }
+    }
+
+    private void paintVector(Graphics2D g, SceneVectorImage vector) {
+        Graphics2D faded = (Graphics2D) g.create();
+        try {
+            faded.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) vector.opacity));
+            vector.image.paint(faded, vector.x, vector.y, vector.width, vector.height);
+        }
+        finally {
+            faded.dispose();
         }
     }
 

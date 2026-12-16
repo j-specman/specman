@@ -3,6 +3,7 @@ package classman.classdiagram.render;
 import classman.common.render.SceneGraphicsPainter;
 import classman.common.render.Scene;
 import classman.common.render.AbstractSceneElement;
+import classman.common.render.SceneEllipse;
 import classman.common.render.SceneRectangle;
 import classman.common.render.ScenePolyline;
 import classman.common.render.ScenePolygon;
@@ -65,6 +66,26 @@ class VisibleMarksTest {
 
     assertEquals(WHITE, plain.getRGB(20, 22), "the plain band is 0.9 pixels wide, so 2 pixels off the middle is empty");
     assertNotEquals(WHITE, marked.getRGB(20, 22), "the marked band is 6 pixels wide");
+  }
+
+  /** Ellipse in the box above. */
+  private static SceneEllipse ellipse() {
+    return new SceneEllipse(100, 100, 200, 200, null, "#ff0000", STROKE_WIDTH);
+  }
+
+  @Test
+  void testMarkFrameOfEllipseStaysVisibleWhenSmall() {
+    BufferedImage marked = paint(ellipse().keepingVisible(), SMALL);
+    BufferedImage plain = paint(ellipse(), SMALL);
+
+    assertNotEquals(WHITE, marked.getRGB(8, 20), "two pixels outside the leftmost point belong to the frame");
+    assertEquals(WHITE, plain.getRGB(8, 20), "the plain outline reaches only 0.6 pixels out at this size");
+  }
+
+  @Test
+  void testEllipseKeepsFlagWhenCopied() {
+    assertEquals(true, ellipse().keepingVisible().translated(5, 5).keepsVisible);
+    assertEquals(true, ellipse().keepingVisible().withPattern(classman.common.render.LinePattern.DASHED).keepsVisible);
   }
 
   /** A highlight of 40x14 at (100,100) spans 4x1.4 pixels at SMALL, from pixel 10 to 14 and 10 to 11.4. */

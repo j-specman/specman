@@ -1,5 +1,6 @@
 package classman.sketchdiagram.render;
 
+import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
 
@@ -22,10 +23,15 @@ public final class ShapePaths {
 
     /** @return the border of a laid out box, ellipse or text field */
     public static List<Point2D.Double> of(ShapeLayout layout) {
-        if (layout.shape instanceof EllipseModel_V001) {
-            return ellipse(layout.frame);
+        return of(layout.shape, layout.frame);
+    }
+
+    /** @return the border of the shape, which is drawn in the frame */
+    public static List<Point2D.Double> of(AbstractShapeModel_V001 shape, Rectangle2D frame) {
+        if (shape instanceof EllipseModel_V001) {
+            return ellipse(frame);
         }
-        return rectangle(layout.frame, layout.shape instanceof BoxModel_V001 box ? box.radius : 0);
+        return rectangle(frame, shape instanceof BoxModel_V001 box ? box.radius : 0);
     }
 
     /** @param radius the radius of the corners, 0 for sharp ones; a radius larger than half a side is cut to half */

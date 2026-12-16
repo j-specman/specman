@@ -12,14 +12,16 @@ public class SceneEllipse extends AbstractSceneElement {
     public final String stroke;
     public final double strokeWidth;
     public final LinePattern pattern;
+    /** See {@link #keepingVisible()}. */
+    public final boolean keepsVisible;
 
     public SceneEllipse(double x, double y, double width, double height, String fill, String stroke,
                         double strokeWidth) {
-        this(x, y, width, height, fill, stroke, strokeWidth, LinePattern.SOLID);
+        this(x, y, width, height, fill, stroke, strokeWidth, LinePattern.SOLID, false);
     }
 
     private SceneEllipse(double x, double y, double width, double height, String fill, String stroke,
-                         double strokeWidth, LinePattern pattern) {
+                         double strokeWidth, LinePattern pattern, boolean keepsVisible) {
         this.x = x;
         this.y = y;
         this.width = width;
@@ -28,15 +30,22 @@ public class SceneEllipse extends AbstractSceneElement {
         this.stroke = stroke;
         this.strokeWidth = strokeWidth;
         this.pattern = pattern;
+        this.keepsVisible = keepsVisible;
+    }
+
+    /** @return the same ellipse which painters keep recognizable on the screen, however small the diagram is painted:
+     * the outline isn't thinner than {@link DiagramStyle#MIN_VISIBLE_STROKE} */
+    public SceneEllipse keepingVisible() {
+        return new SceneEllipse(x, y, width, height, fill, stroke, strokeWidth, pattern, true);
     }
 
     /** @return the same ellipse with an outline drawn in another pattern */
     public SceneEllipse withPattern(LinePattern newPattern) {
-        return new SceneEllipse(x, y, width, height, fill, stroke, strokeWidth, newPattern);
+        return new SceneEllipse(x, y, width, height, fill, stroke, strokeWidth, newPattern, keepsVisible);
     }
 
     @Override
     public SceneEllipse translated(double dx, double dy) {
-        return new SceneEllipse(x + dx, y + dy, width, height, fill, stroke, strokeWidth, pattern);
+        return new SceneEllipse(x + dx, y + dy, width, height, fill, stroke, strokeWidth, pattern, keepsVisible);
     }
 }

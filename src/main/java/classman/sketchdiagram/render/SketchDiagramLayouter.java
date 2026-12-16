@@ -61,7 +61,7 @@ public class SketchDiagramLayouter {
         Map<AbstractElementModel_V001, LineLayout> lines = new IdentityHashMap<>();
         Map<String, PerimeterAttachTarget> targets = layOutShapes(model, shapes, lines);
 
-        List<AbstractSceneElement> elements = new ArrayList<>();
+        SceneStack stack = new SceneStack();
         List<ShapeLayout> shapeLayouts = new ArrayList<>();
         List<LineLayout> lineLayouts = new ArrayList<>();
         Rectangle2D.Double covered = null;
@@ -69,16 +69,22 @@ public class SketchDiagramLayouter {
             if (shapes.containsKey(element)) {
                 ShapeLayout shape = shapes.get(element);
                 shapeLayouts.add(shape);
-                elements.addAll(shape.elements);
+                stack.putShape(shape.below, shape.elements);
                 covered = BoxGeometry.union(covered, shape.frame);
             }
             else if (element instanceof LineModel_V001 line) {
                 LineLayout laidOut = lines.computeIfAbsent(line, key -> lineLayouter.layout(line, targets));
                 lineLayouts.add(laidOut);
-                elements.addAll(laidOut.elements);
+                if (line.isClosed()) {
+                    stack.putShape(laidOut.below, laidOut.elements);
+                }
+                else {
+                    stack.putLine(laidOut.below, laidOut.elements);
+                }
                 covered = BoxGeometry.union(covered, boundsOf(laidOut));
             }
         }
+        List<AbstractSceneElement> elements = stack.elements();
         Scene scene = covered == null ? new Scene(elements, 0, 0, 0, 0)
             : new Scene(elements, covered.x, covered.y, covered.width, covered.height);
         return new SketchDiagramLayout(scene, shapeLayouts, lineLayouts);

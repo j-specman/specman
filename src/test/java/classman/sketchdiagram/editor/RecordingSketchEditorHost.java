@@ -16,6 +16,8 @@ class RecordingSketchEditorHost implements SketchEditorHost {
   private int current;
   /** The icons which the host offers, none unless a test puts some in. */
   final Map<String, VectorImage> icons = new java.util.LinkedHashMap<>();
+  /** The change set whose marks the editor writes, null if the host does not track changes. */
+  String trackedChangeSet;
 
   RecordingSketchEditorHost(String openedWith) {
     history.add(openedWith);
@@ -67,7 +69,7 @@ class RecordingSketchEditorHost implements SketchEditorHost {
 
   @Override
   public String trackedChangeSet() {
-    return null;
+    return trackedChangeSet;
   }
 
   @Override
@@ -77,6 +79,7 @@ class RecordingSketchEditorHost implements SketchEditorHost {
 
   @Override
   public void trackChanges(boolean enabled) {
+    trackedChangeSet = enabled ? currentChangeSet() : null;
   }
 
   @Override

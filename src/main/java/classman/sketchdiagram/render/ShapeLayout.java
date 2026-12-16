@@ -16,14 +16,18 @@ public class ShapeLayout {
     /** Where the lines of the text stand inside the text area, as the alignment says: as wide as the text area, as high
      * as the lines (one line for a shape without text). */
     public final Rectangle2D.Double textBlock;
+    /** The mark of the change set, which lies below the lines and above the shapes which are below this one. */
+    public final List<AbstractSceneElement> below;
+    /** What is drawn for the shape itself. */
     public final List<AbstractSceneElement> elements;
 
     public ShapeLayout(AbstractShapeModel_V001 shape, Rectangle2D.Double frame, Rectangle2D.Double textArea,
-                       Rectangle2D.Double textBlock, List<AbstractSceneElement> elements) {
+                       Rectangle2D.Double textBlock, List<AbstractSceneElement> below, List<AbstractSceneElement> elements) {
         this.shape = shape;
         this.frame = frame;
         this.textArea = textArea;
         this.textBlock = textBlock;
+        this.below = List.copyOf(below);
         this.elements = List.copyOf(elements);
     }
 }
