@@ -9,8 +9,8 @@ import static specman.i18n.Messages.i18n;
 
 /** Shows the whole diagram scaled down in a window of its own, which can be resized. The picture always fits the window. */
 public class BirdsViewSpecmanOpButton extends AbstractSpecmanOpButton {
-  /** Share of the owner window which the bird's view may take up when it opens. */
-  private static final double INITIAL_SHARE_OF_OWNER = 0.8;
+  /** The window opens with the diagram at a quarter of its size. */
+  private static final int INITIAL_SCALE_DIVISOR = 4;
   private static final Dimension MIN_SIZE = new Dimension(200, 150);
 
   public BirdsViewSpecmanOpButton(Specman specman) {
@@ -27,22 +27,18 @@ public class BirdsViewSpecmanOpButton extends AbstractSpecmanOpButton {
     JDialog dialog = new JDialog(owner, i18n(DiagramToolBar.BIRDSVIEW_BUTTON));
     dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
     dialog.getContentPane().add(new ScaledImagePanel(image));
-    dialog.getContentPane().setPreferredSize(initialSize(image, owner));
+    dialog.getContentPane().setPreferredSize(initialSize(image));
     dialog.setMinimumSize(MIN_SIZE);
     dialog.pack();
     dialog.setLocationRelativeTo(owner);
     dialog.setVisible(true);
   }
 
-  /** The picture size at which it fits into {@link #INITIAL_SHARE_OF_OWNER} of the owner, but not larger than 100%. */
-  private static Dimension initialSize(Image image, Window owner) {
-    Dimension available = owner != null ? owner.getSize() : Toolkit.getDefaultToolkit().getScreenSize();
-    double maxWidth = available.width * INITIAL_SHARE_OF_OWNER;
-    double maxHeight = available.height * INITIAL_SHARE_OF_OWNER;
-    int width = image.getWidth(null);
-    int height = image.getHeight(null);
-    double factor = Math.min(1.0, Math.min(maxWidth / width, maxHeight / height));
-    return new Dimension(Math.max(1, (int) (width * factor)), Math.max(1, (int) (height * factor)));
+  /** The picture size at which the window opens: a quarter of the diagram. */
+  private static Dimension initialSize(Image image) {
+    return new Dimension(
+      Math.max(1, image.getWidth(null) / INITIAL_SCALE_DIVISOR),
+      Math.max(1, image.getHeight(null) / INITIAL_SCALE_DIVISOR));
   }
 
   private Image getBirdsViewImage() {
