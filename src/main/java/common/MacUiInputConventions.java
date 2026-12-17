@@ -46,6 +46,16 @@ final class MacUiInputConventions implements SystemUiInputConventions {
   }
 
   @Override
+  public boolean isGridSuspendedDown(InputEvent e) {
+    return e.isMetaDown();
+  }
+
+  @Override
+  public boolean isScalingFromCenterDown(InputEvent e) {
+    return e.isAltDown();
+  }
+
+  @Override
   public KeyStroke redoKeyStroke() {
     return menuShortcut(KeyEvent.VK_Z, InputEvent.SHIFT_DOWN_MASK);
   }

@@ -88,6 +88,18 @@ public final class UiInputConventions {
     return current.isMenuShortcutDown(e);
   }
 
+  /** Whether the key is held which switches the grid off while an element is placed or dragged, as in PowerPoint: Cmd on
+   * macOS, where Option is for dragging a copy, Alt elsewhere. */
+  public static boolean isGridSuspendedDown(InputEvent e) {
+    return current.isGridSuspendedDown(e);
+  }
+
+  /** Whether the key is held which makes a size handle scale around the center, as in PowerPoint: Option on macOS, where
+   * Cmd is the menu shortcut, Ctrl elsewhere. */
+  public static boolean isScalingFromCenterDown(InputEvent e) {
+    return current.isScalingFromCenterDown(e);
+  }
+
   /** Whether the event is a plain menu-shortcut press for the given key (Cmd+key on macOS,
    * Ctrl+key elsewhere, without Shift or Alt). */
   public static boolean isShortcut(KeyEvent e, int keyCode) {

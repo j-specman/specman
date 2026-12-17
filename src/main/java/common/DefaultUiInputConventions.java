@@ -44,6 +44,16 @@ final class DefaultUiInputConventions implements SystemUiInputConventions {
   }
 
   @Override
+  public boolean isGridSuspendedDown(InputEvent e) {
+    return e.isAltDown();
+  }
+
+  @Override
+  public boolean isScalingFromCenterDown(InputEvent e) {
+    return e.isControlDown();
+  }
+
+  @Override
   public KeyStroke redoKeyStroke() {
     return menuShortcut(KeyEvent.VK_Y);
   }

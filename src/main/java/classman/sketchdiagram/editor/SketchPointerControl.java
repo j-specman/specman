@@ -56,13 +56,13 @@ class SketchPointerControl implements PointerListener {
         return Cursor.getPredefinedCursor(handle == null ? Cursor.DEFAULT_CURSOR : handle.cursor);
     }
 
-    /** The grid is switched off while the user holds the key for that, see {@link common.PlatformInput}. */
+    /** The grid is switched off while the user holds the key for that, see {@link common.UiInputConventions}. */
     @Override
     public void gridSuspended(boolean isSuspended) {
         editing.suspendGrid(isSuspended);
     }
 
-    /** Scaling from the center is switched on while the user holds the key for that, see {@link common.PlatformInput}. */
+    /** Scaling from the center is switched on while the user holds the key for that, see {@link common.UiInputConventions}. */
     @Override
     public void scalesFromCenter(boolean isFromCenter) {
         editing.scaleFromCenter(isFromCenter);

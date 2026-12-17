@@ -37,6 +37,10 @@ interface SystemUiInputConventions {
 
   boolean isMenuShortcutDown(InputEvent e);
 
+  boolean isGridSuspendedDown(InputEvent e);
+
+  boolean isScalingFromCenterDown(InputEvent e);
+
   default boolean isShortcut(KeyEvent e, int keyCode) {
     return isMenuShortcutDown(e) && !e.isAltDown() && !e.isShiftDown() && e.getKeyCode() == keyCode;
   }
