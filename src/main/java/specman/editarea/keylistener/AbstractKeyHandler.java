@@ -8,6 +8,7 @@ import specman.view.AbstractSchrittView;
 import javax.swing.text.MutableAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledEditorKit;
+import java.awt.event.KeyEvent;
 
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
@@ -68,6 +69,36 @@ public class AbstractKeyHandler implements TextEditAreaAccessMixin {
 
   protected void markRangeAsDeleted(WrappedPosition deleteStart, int deleteLength, MutableAttributeSet deleteStyle) {
     getWrappedDocument().setCharacterAttributes(deleteStart, deleteLength, deleteStyle, false);
+  }
+
+  /**
+   * To be called before text is inserted over a possibly selected text. In change mode the selection is replaced
+   * like on the Delete key: Original text is marked as deleted, added text is removed for real. This must happen
+   * before the insertion: Swing removes a selection by itself too, but then the caret moves and resets the input
+   * attributes, so the inserted text would lose its change style.
+   * The inserted text is supposed to get the change style afterwards.
+   */
+  protected void prepareInsertionOverSelection(KeyEvent event) {
+    if (!isTrackingChanges()) {
+      return;
+    }
+    if (getSelectionStart() != getSelectionEnd()) {
+      new DeleteKeyPressedHandler(textArea, event).handleTextDeletion();
+    }
+    aenderungsStilSetzenWennNochNichtVorhanden();
+  }
+
+  public void aenderungsStilSetzenWennNochNichtVorhanden() {
+    // Durch die folgende If-Abfrage verhindert man, dass die als geändert
+    // markierten Buchstaben alle einzelne Elements werden.
+    // Wenn an der aktuellen Position schon gelbe Hintegrundfarbe
+    // eingestellt ist, dann Ändern wir den aktuellen Style gar nicht mehr.
+    if (!aenderungsStilGesetzt() && !stepnumberLinkNormalStyleSetAt(getWrappedCaretPosition())) {
+      StyledEditorKit k = getEditorKit();
+      MutableAttributeSet inputAttributes = k.getInputAttributes();
+      StyleConstants.setStrikeThrough(inputAttributes, false); // Falls noch Gelöscht-Stil herrschte
+      inputAttributes.addAttributes(changeset().textBackground());
+    }
   }
 
   public void markSelectedTextAsDeletedInModificationMode() {

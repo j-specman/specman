@@ -46,6 +46,7 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
       if (contents != null) {
         if (contents.isDataFlavorSupported(SpecmanTextTransferable.SPECMAN_TEXT_FLAVOR)) {
           event.consume();
+          prepareInsertionOverSelection(event);
           TextEditAreaModel_V002 model = (TextEditAreaModel_V002)
               contents.getTransferData(SpecmanTextTransferable.SPECMAN_TEXT_FLAVOR);
           pasteFormatted(model, contents, clipboard);
@@ -68,6 +69,7 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
         // External content (Word etc.): strip to plain text to avoid messy HTML,
         // then let JEditorPane's default paste action insert it.
         if (contents.isDataFlavorSupported(DataFlavor.stringFlavor)) {
+          prepareInsertionOverSelection(event);
           String stringOnly = (String)contents.getTransferData(DataFlavor.stringFlavor);
           contents = new StringSelection(stringOnly);
           clipboard.setContents(contents, null);
@@ -141,7 +143,7 @@ class PasteKeyPressedHandler extends AbstractKeyEventHandler {
   /** Pastes single-paragraph content as plain text, then restores character formatting
    * (bold, italic etc.) from the source. Using {@code replaceSelection} automatically
    * picks up the StyledEditorKit input attributes, which
-   * {@code aenderungsStilSetzenWennNochNichtVorhanden()} already set to the changeset
+   * {@code prepareInsertionOverSelection()} already set to the changeset
    * color in change tracking mode — so the inserted text is colored correctly for free. */
   private void pasteSingleParagraph(TextEditArea temp, List<Markup_V002> nonChangeMarkups,
                                     Clipboard clipboard) throws Exception {
