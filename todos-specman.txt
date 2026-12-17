@@ -2,6 +2,11 @@ Release notes Specman 1.7.0
 - Sequenzdiagramm-Editor: Notizen lassen sich an Aktivierungen (Balken) hängen. Der Anknüpfungspunkt ist frei wählbar
   Upgrade-Hinweis: Dateien mit einer solchen Linie lassen sich in 1.6.0 nicht darstellen (unbekanntes Ziel).
   Die Grammatik-Regel anchor hat dafür ein optionales Prozentzeichen (ClassDiagram_V001.g4 und SequenceDiagram_V001.g4).
+- Änderungsmodus: Schritte lassen sich nachträglich als hinzugefügt markieren (Kontextmenü der Schrittnummer, "Als hinzugefügt markieren").
+  Betrifft nur den Schritt selbst (Texte, Zweig-Überschriften, Bilder, Tabellen, Listenpunkte), nicht die enthaltenen Schritte.
+  Gelöschtes im Schritt wird dabei wirklich entfernt. War der Schritt schon von einem anderen Changeset hinzugefügt, wechselt er zum aktuellen.
+- Änderungsmodus: Tippen oder Einfügen über eine Auswahl im Änderungsmodus markiert den Originaltext jetzt als gelöscht
+  (vorher ging er ohne Markierung verloren), und der erste getippte oder eingefügte Text hat die Farbe des Changesets.
 
 Aus aktueller Anwendung
 - Hat man 5 Sekunden Autosave-Intervall eingestellt, dann wird es auffällig, dass ein abhängendes Leerzeichen wegbereinigt wird.

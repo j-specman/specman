@@ -2,7 +2,7 @@
 :sectnums:
 
 # Specman 1.6 Manual
-:revdate: 2026-12-10
+:revdate: 2026-12-17
 
 _Last updated: {revdate}_
 
@@ -283,6 +283,8 @@ Added text has a background in the changeset color, added steps a pale panel in 
 Moving a step leaves a placeholder behind at its old position: a black-tabbed step with empty content, and a step number label like [line-through]#2# > 5 ("moved from 2 to 5"). At the new position, the step carries the changeset color and the label 5 < [line-through]#2# ("came from 2"). It's all one move, so accepting or rejecting it always takes care of both places.
 
 If a folded step contains changes, its unfold button is displayed in the color of the changeset to which the first hidden change belongs. So even a folded step shows that there is something to look at, and by which changeset.
+
+If you forgot to switch change mode on before creating a step, it can be marked as being added later on. In change mode, right-click the step number and choose _Mark as added_. The step then looks like any step which was created in change mode, and accepting or rejecting the changes treats it that way too.
 
 ### Changesets
 Sometimes more than one set of changes is in the air: several change requests being considered in parallel within one iteration, or changes of changes in a multi-loop coordination, where each round of feedback should be recognizable on its own. For this, Specman provides _changesets_. Each changeset has its own color, and all of them are displayed at the same time.

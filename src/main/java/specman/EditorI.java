@@ -92,6 +92,9 @@ public interface EditorI extends FocusListener {
   void resyncStepnumberStyleADBL();
   int showConfirmDialog(String message, String title, int optionType);
   void deleteStepADBL(AbstractSchrittView step, InteractiveStepFragment initiatingFragment);
+
+  /** Marks the step as added by the current change set, after the fact. See {@link AbstractSchrittView#markAsAddedUDBL}. */
+  void markStepAsAddedADBL(AbstractSchrittView step);
   void newStepPostInit(AbstractSchrittView newStep);
   /** The clipboard the step operations copy to and paste from. Tests substitute an in-memory clipboard. */
   Clipboard clipboard();

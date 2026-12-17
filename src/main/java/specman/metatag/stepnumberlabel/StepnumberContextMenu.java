@@ -33,6 +33,7 @@ public class StepnumberContextMenu implements MouseListener {
   public static final String MOVE_UP_ITEM = "menu.context.move.up";
   public static final String MOVE_DOWN_ITEM = "menu.context.move.down";
   public static final String FLAT_NUMBERING_ITEM = "menu.context.flat.numbering";
+  public static final String MARK_ADDED_ITEM = "menu.context.mark.added";
   public static final String TAGS_MENU = "menu.context.tags";
   public static final String CONFIGURE_TAGS_ITEM = "menu.context.configure";
 
@@ -49,6 +50,7 @@ public class StepnumberContextMenu implements MouseListener {
   private final JMenuItem up;
   private final JMenuItem down;
   private final JCheckBoxMenuItem toggleFlatNumbering;
+  private final JMenuItem markAdded;
   private final JPopupMenu.Separator metaTagSeparator = new JPopupMenu.Separator();
   private final JMenu metaTagMenu = new IMenu(TAGS_MENU);
   private AbstractSchrittView currentStep;
@@ -68,6 +70,7 @@ public class StepnumberContextMenu implements MouseListener {
     up = createUpItem();
     down = createDownItem();
     toggleFlatNumbering = createSubnumberingItem();
+    markAdded = createMarkAddedItem();
     popup.add(metaTagSeparator);
     popup.add(metaTagMenu);
   }
@@ -99,6 +102,13 @@ public class StepnumberContextMenu implements MouseListener {
         }
       }
     });
+    popup.add(item);
+    return item;
+  }
+
+  private JMenuItem createMarkAddedItem() {
+    JMenuItem item = new IMenuItem(MARK_ADDED_ITEM);
+    item.addActionListener(e -> editor().markStepAsAddedADBL(currentStep));
     popup.add(item);
     return item;
   }
@@ -189,6 +199,7 @@ public class StepnumberContextMenu implements MouseListener {
     }
     initLeftRightMenuItems();
     initUpDownMenuItems();
+    this.markAdded.setEnabled(currentStep.allowsMarkAsAdded(initiatingLabel));
     initMetaTagMenu();
   }
 

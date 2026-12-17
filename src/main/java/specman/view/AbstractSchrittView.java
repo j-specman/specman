@@ -742,6 +742,15 @@ abstract public class AbstractSchrittView implements KlappbarerBereichI, Compone
 
   public boolean allowsClipboardOperations() { return !changeInfo.isDeleted(); }
 
+  /** A step can be marked as added in change mode, via its own step number, if it is untracked or has been added by
+   * another change set, which it changes over to the current one then. Not if it is added by the current change
+   * set already, and not if it is deleted, moved or part of a move. */
+  public boolean allowsMarkAsAdded(StepnumberLabel initiatingLabel) {
+    return editor().aenderungenVerfolgen()
+      && editContainer.isStepNumber(initiatingLabel)
+      && (changeInfo.isUntracked() || (changeInfo.isAdded() && !changeInfo.changedBy(changeset())));
+  }
+
   /** Tags can only be assigned via the step's own step number, not e.g. via the one of a catch
    * heading, and not to a step marked as deleted. */
   public boolean allowsTags(StepnumberLabel initiatingLabel) {

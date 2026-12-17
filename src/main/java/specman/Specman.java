@@ -1073,6 +1073,11 @@ public class Specman extends JRootPane implements EditorI, SpaltenContainerI, Sp
     new DeleteStepADBLOp(this, step, initiatingFragment).run();
   }
 
+  @Override
+  public void markStepAsAddedADBL(AbstractSchrittView step) {
+    new MarkStepAsAddedADBLOp(this, step).run();
+  }
+
   @Override public Clipboard clipboard() { return Toolkit.getDefaultToolkit().getSystemClipboard(); }
 
   @Override public void copyStepToClipboard(AbstractSchrittView step) { new CopyStepOp(step).run(); }
