@@ -59,6 +59,29 @@ public class ChangemarkDecolorer {
     return changesMade;
   }
 
+  /** Collects the ranges of all text marked as deleted, no matter by which change set. */
+  public List<DeletionRange> findDeletions() {
+    List<DeletionRange> deletions = new ArrayList<>();
+    for (WrappedElement e : doc.getRootElements()) {
+      collectDeletions(e, deletions);
+    }
+    return deletions;
+  }
+
+  private void collectDeletions(WrappedElement e, List<DeletionRange> deletions) {
+    if (e.getElementCount() == 0) {
+      int start = e.getStartOffset().toModel();
+      int end = e.getEndOffset().toModel();
+      if (end > start && elementHatAenderungshintergrund(e) && elementHatDurchgestrichenenText(e)) {
+        deletions.add(new DeletionRange(start, end));
+      }
+      return;
+    }
+    for (int i = 0; i < e.getElementCount(); i++) {
+      collectDeletions(e.getElement(i), deletions);
+    }
+  }
+
   public List<Markup_V002> findMarkups(MarkupSearchPurpose searchPurpose) {
     List<Markup_V002> result = new ArrayList<>();
     for (WrappedElement e : doc.getRootElements()) {

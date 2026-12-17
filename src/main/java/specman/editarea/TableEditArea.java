@@ -325,6 +325,44 @@ public class TableEditArea extends JPanel implements EditArea<TableEditAreaModel
     }
   }
 
+  /** Removes what is marked as deleted, no matter by which change set: the whole table or its deleted rows and
+   * columns. For the caller to compose the undo. */
+  public void removeDeletedPartsUDBL() {
+    if (changeInfo.isDeleted() || cellstream().allMatch(EditContainer::isMarkedAsDeleted)) {
+      getParent().removeEditAreaUDBL(this);
+      return;
+    }
+    removeDeletedRowsUDBL();
+    removeDeletedColumnsUDBL();
+  }
+
+  private void removeDeletedRowsUDBL() {
+    for (int r = numRows() - 1; r >= 0; r--) {
+      if (cells.get(r).stream().allMatch(EditContainer::isMarkedAsDeleted)) {
+        List<EditContainer> row = cells.get(r);
+        removeRow(r);
+        editor().addEdit(new UndoableTableRowRemoved(this, r, row));
+      }
+    }
+  }
+
+  private void removeDeletedColumnsUDBL() {
+    for (int c = numColumns() - 1; c >= 0; c--) {
+      if (toColumn(c).stream().allMatch(EditContainer::isMarkedAsDeleted)) {
+        List<Integer> originalColumnsWidthPercent = copyOf(columnsWidthPercent);
+        List<EditContainer> column = removeColumn(c);
+        editor().addEdit(new UndoableTableColumnRemoved(this, c, column, originalColumnsWidthPercent));
+      }
+    }
+  }
+
+  /** Makes the table an addition of the given change set. Deleted parts are expected to be removed before, see
+   * {@link #removeDeletedPartsUDBL()}. The areas in the cells are no business of the table. */
+  public void markAsAddedUDBL(@NotNull ChangeSet target) {
+    setChangeInfoUDBL(new ChangeInfo(Hinzugefuegt, target));
+    setEditBackgroundUDBL(null);
+  }
+
   @Override
   public boolean enthaelt(InteractiveStepFragment fragment) {
     return cellstream().anyMatch(cell -> cell.enthaelt(fragment));

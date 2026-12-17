@@ -4,6 +4,7 @@ import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.ColumnSpec;
 import com.jgoodies.forms.layout.FormLayout;
 import org.jetbrains.annotations.NotNull;
+import specman.Aenderungsart;
 import specman.ChangeInfo;
 import specman.ChangeSet;
 import specman.EditorI;
@@ -225,6 +226,21 @@ abstract public class AbstractListItemEditArea extends JPanel implements EditAre
       UDBL.setChangeInfo(this, changeInfo.reassign(target));
       setEditBackgroundUDBL(null);
     }
+  }
+
+  /** Removes the list item with everything in it if it is marked as deleted, no matter by which change set.
+   * For the caller to compose the undo. */
+  public void removeDeletedPartsUDBL() {
+    if (changeInfo.isDeleted()) {
+      getParent().removeEditAreaUDBL(this);
+    }
+  }
+
+  /** Makes the list item an addition of the given change set. A deleted list item is expected to be removed before,
+   * see {@link #removeDeletedPartsUDBL()}. The areas inside are no business of the list item. */
+  public void markAsAddedUDBL(@NotNull ChangeSet target) {
+    UDBL.setChangeInfo(this, new ChangeInfo(Aenderungsart.Hinzugefuegt, target));
+    setEditBackgroundUDBL(null);
   }
 
   //**************** canonical EditArea method implementations ************************

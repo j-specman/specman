@@ -706,6 +706,11 @@ public class EditContainer extends JPanel {
 		});
 	}
 
+	/** Whether all areas are marked as deleted, no matter by which change set. */
+	public boolean isMarkedAsDeleted() {
+		return editAreas.stream().allMatch(ea -> ea.getChangeInfo().isDeleted());
+	}
+
 	public void traverse(DiagramVisitor visitor) {
 		DiagramVisitor.traverse(() -> accept(visitor));
 	}

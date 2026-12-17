@@ -3,6 +3,7 @@ package specman.editarea.image;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 import org.jetbrains.annotations.NotNull;
+import specman.Aenderungsart;
 import specman.ChangeInfo;
 import specman.ChangeSet;
 import specman.EditorI;
@@ -286,6 +287,19 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
       setChangeInfoUDBL(changeInfo.reassign(target));
       setEditBackgroundUDBL(null);
     }
+  }
+
+  /** Removes the picture if it is marked as deleted, no matter by which change set. For the caller to compose the undo. */
+  public void removeDeletedPartsUDBL() {
+    if (changeInfo.isDeleted()) {
+      getParent().removeEditAreaUDBL(this);
+    }
+  }
+
+  /** Makes the picture an addition of the given change set. A deleted picture is expected to be removed before,
+   * see {@link #removeDeletedPartsUDBL()}. */
+  public void markAsAddedUDBL(@NotNull ChangeSet target) {
+    updateChangetypeAndDependentStylingUDBL(new ChangeInfo(Aenderungsart.Hinzugefuegt, target));
   }
 
   @Override

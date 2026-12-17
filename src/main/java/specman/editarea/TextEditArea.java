@@ -4,6 +4,7 @@ import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
 import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
+import specman.Aenderungsart;
 import specman.editarea.image.AbstractImageEditArea;
 import specman.visitor.DiagramVisitor;
 import specman.visitor.StopTraversalException;
@@ -216,6 +217,20 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
                 mergeChangeSetMarkups(element, target, source, doc);
             }
         }
+    }
+
+    /**
+     * Makes the whole text an addition of the given change set, whatever its changes have been before: Text marked
+     * as deleted is removed for real, as an added text knows no deletion marks, and all remaining text is marked as
+     * changed by the target change set. For the caller to compose the undo.
+     */
+    public void markAsAddedUDBL(@NotNull ChangeSet target) {
+        WrappedDocument doc = getWrappedDocument();
+        removeTextAndUnregisterStepnumberLinks(new ChangemarkDecolorer(doc).findDeletions(), doc);
+        List<Markup_V002> addedMarkups = AddedTextMarkups.of(findMarkups(All), getPlainText().length(), target);
+        new MarkupBackgroundStyleInitializer(doc, addedMarkups).styleChangedTextSections();
+        setChangeInfoUDBL(new ChangeInfo(Aenderungsart.Hinzugefuegt, target));
+        setBackgroundUDBL(changeInfo.panelColor());
     }
 
     private void mergeChangeSetMarkups(WrappedElement element, ChangeSet target, ChangeSet source, WrappedDocument doc) {
