@@ -66,6 +66,16 @@ public interface EditArea<MODEL extends AbstractEditAreaModel_V002> extends Inte
 
   void setChangeInfo(ChangeInfo changeInfo);
 
+  /** Removes what is marked as deleted in this area, no matter by which change set: The whole area or a part of it
+   * which can't be an addition. The text area has nothing to do here, it handles its deleted text itself when being
+   * marked as added. Has to be done for all areas of a step before any of them is marked as added, because that
+   * hides what has been deleted. For the caller to compose the undo. */
+  default void removeDeletedPartsUDBL() {}
+
+  /** Makes the area an addition of the given change set, whatever has been changed in it before. Does not touch the
+   * areas inside a table or list item. For the caller to compose the undo. */
+  void markAsAddedUDBL(ChangeSet target);
+
   ChangeInfo getChangeInfo();
 
   EditContainer getParent();

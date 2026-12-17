@@ -224,6 +224,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
      * as deleted is removed for real, as an added text knows no deletion marks, and all remaining text is marked as
      * changed by the target change set. For the caller to compose the undo.
      */
+    @Override
     public void markAsAddedUDBL(@NotNull ChangeSet target) {
         WrappedDocument doc = getWrappedDocument();
         removeTextAndUnregisterStepnumberLinks(new ChangemarkDecolorer(doc).findDeletions(), doc);

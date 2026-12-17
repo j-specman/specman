@@ -50,6 +50,7 @@ import specman.undo.props.UDBL;
 import specman.visitor.DiagramVisitor;
 import specman.visitor.FirstChangeSetFinder;
 import specman.visitor.LinkedBreakStepCollector;
+import specman.visitor.OwnAreasCollector;
 import specman.visitor.StopTraversalException;
 
 import javax.swing.JComponent;
@@ -66,6 +67,7 @@ import java.util.stream.Collectors;
 
 
 import static specman.Aenderungsart.Geloescht;
+import static specman.Aenderungsart.Hinzugefuegt;
 import static specman.Aenderungsart.Zielschritt;
 import static specman.view.RelativeStepPosition.After;
 import static specman.view.RoundedBorderDecorationStyle.Co;
@@ -542,6 +544,25 @@ abstract public class AbstractSchrittView implements KlappbarerBereichI, Compone
 			UDBL.setChangeInfo(this, changeInfo.reassign(target));
 			applyEffectiveBackgroundUDBL();
 		}
+	}
+
+	/**
+	 * Makes the step an addition of the given change set, whatever it has been before: untracked or already added by
+	 * another change set. Only the step itself is concerned, i.e. its areas and branch headings, not the steps inside
+	 * it. Whatever is marked as deleted in the step's areas is removed for real, as added content knows no deletions.
+	 * For the caller to compose the undo.
+	 */
+	public void markAsAddedUDBL(@NotNull ChangeSet target) {
+		ownAreas().reversed().forEach(EditArea::removeDeletedPartsUDBL);
+		ownAreas().forEach(area -> area.markAsAddedUDBL(target));
+		UDBL.setChangeInfo(this, new ChangeInfo(Hinzugefuegt, target));
+		applyEffectiveBackgroundUDBL();
+	}
+
+	private List<EditArea<?>> ownAreas() {
+		OwnAreasCollector collector = new OwnAreasCollector(this);
+		traverse(collector);
+		return collector.areas();
 	}
 
 	public int aenderungenUebernehmen() throws EditException {

@@ -290,6 +290,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   /** Removes the picture if it is marked as deleted, no matter by which change set. For the caller to compose the undo. */
+  @Override
   public void removeDeletedPartsUDBL() {
     if (changeInfo.isDeleted()) {
       getParent().removeEditAreaUDBL(this);
@@ -298,6 +299,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
 
   /** Makes the picture an addition of the given change set. A deleted picture is expected to be removed before,
    * see {@link #removeDeletedPartsUDBL()}. */
+  @Override
   public void markAsAddedUDBL(@NotNull ChangeSet target) {
     updateChangetypeAndDependentStylingUDBL(new ChangeInfo(Aenderungsart.Hinzugefuegt, target));
   }

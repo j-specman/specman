@@ -230,6 +230,7 @@ abstract public class AbstractListItemEditArea extends JPanel implements EditAre
 
   /** Removes the list item with everything in it if it is marked as deleted, no matter by which change set.
    * For the caller to compose the undo. */
+  @Override
   public void removeDeletedPartsUDBL() {
     if (changeInfo.isDeleted()) {
       getParent().removeEditAreaUDBL(this);
@@ -238,6 +239,7 @@ abstract public class AbstractListItemEditArea extends JPanel implements EditAre
 
   /** Makes the list item an addition of the given change set. A deleted list item is expected to be removed before,
    * see {@link #removeDeletedPartsUDBL()}. The areas inside are no business of the list item. */
+  @Override
   public void markAsAddedUDBL(@NotNull ChangeSet target) {
     UDBL.setChangeInfo(this, new ChangeInfo(Aenderungsart.Hinzugefuegt, target));
     setEditBackgroundUDBL(null);

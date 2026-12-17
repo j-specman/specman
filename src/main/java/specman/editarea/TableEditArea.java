@@ -327,6 +327,7 @@ public class TableEditArea extends JPanel implements EditArea<TableEditAreaModel
 
   /** Removes what is marked as deleted, no matter by which change set: the whole table or its deleted rows and
    * columns. For the caller to compose the undo. */
+  @Override
   public void removeDeletedPartsUDBL() {
     if (changeInfo.isDeleted() || cellstream().allMatch(EditContainer::isMarkedAsDeleted)) {
       getParent().removeEditAreaUDBL(this);
@@ -358,6 +359,7 @@ public class TableEditArea extends JPanel implements EditArea<TableEditAreaModel
 
   /** Makes the table an addition of the given change set. Deleted parts are expected to be removed before, see
    * {@link #removeDeletedPartsUDBL()}. The areas in the cells are no business of the table. */
+  @Override
   public void markAsAddedUDBL(@NotNull ChangeSet target) {
     setChangeInfoUDBL(new ChangeInfo(Hinzugefuegt, target));
     setEditBackgroundUDBL(null);
