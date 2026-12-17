@@ -23,9 +23,13 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.GraphicsConfiguration;
+import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
+import java.awt.MouseInfo;
+import java.awt.PointerInfo;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
@@ -106,8 +110,13 @@ public class NoteEditorPopup extends JPopupMenu {
       public void popupMenuWillBecomeInvisible(PopupMenuEvent e) {
         altKeyShield.uninstall();
         if (!cancelled && !canCommit()) {
-          SwingUtilities.invokeLater(NoteEditorPopup.this::reappear);
-          return;
+          if (!leftTheApplication()) {
+            SwingUtilities.invokeLater(NoteEditorPopup.this::reappear);
+            return;
+          }
+          // The popup grabs the mouse of the whole desktop while it is open. Holding the user here would block every
+          // other program, so a text which can't be committed is discarded then, like on Escape.
+          cancelled = true;
         }
         if (!cancelled) {
           onCommit.accept(textArea.getText());
@@ -203,6 +212,20 @@ public class NoteEditorPopup extends JPopupMenu {
       textArea.requestFocusInWindow();
       scrollSelectionToVisible();
     });
+  }
+
+  /** Whether the editor was left by a click outside of the application's window, or by switching to another program.
+   * In a headless environment, as in tests, there is no pointer and no other program. */
+  private boolean leftTheApplication() {
+    if (GraphicsEnvironment.isHeadless() || shownAtInvoker == null) {
+      return false;
+    }
+    Window window = SwingUtilities.getWindowAncestor(shownAtInvoker);
+    PointerInfo pointer = MouseInfo.getPointerInfo();
+    if (window == null || pointer == null) {
+      return false;
+    }
+    return !window.isActive() || !window.getBounds().contains(pointer.getLocation());
   }
 
   /** Swing closed the editor although the text can't be committed, e.g. by a click elsewhere. The editor comes

@@ -4,10 +4,14 @@ import specman.*;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 
+import static specman.i18n.Messages.i18n;
+
+/** Shows the whole diagram scaled down in a window of its own, which can be resized. The picture always fits the window. */
 public class BirdsViewSpecmanOpButton extends AbstractSpecmanOpButton {
+  /** The window opens with the diagram at a quarter of its size. */
+  private static final int INITIAL_SCALE_DIVISOR = 4;
+  private static final Dimension MIN_SIZE = new Dimension(200, 150);
 
   public BirdsViewSpecmanOpButton(Specman specman) {
     super(specman);
@@ -15,49 +19,75 @@ public class BirdsViewSpecmanOpButton extends AbstractSpecmanOpButton {
 
   @Override
   void execute() throws EditException {
-    Image i = getBirdsViewImage();
-    if (i == null) {
+    Image image = getBirdsViewImage();
+    if (image == null) {
       return;
     }
-    final int breite = i.getWidth(null);
-    final int hoehe = i.getHeight(null);
-    final JLabel l = new JLabel(new ImageIcon(i.getScaledInstance(breite / 5, hoehe / 5, Image.SCALE_SMOOTH)));
-    final JPanel p = new JPanel(new BorderLayout());
-    p.add(l, BorderLayout.CENTER);
-    final JDialog d = new JDialog();
-    d.addComponentListener(new ComponentAdapter() {
-      @Override
-      public void componentResized(ComponentEvent e) {
-        float breitenFaktor = (float) p.getSize().width / breite;
-        float hoehenFaktor = (float) p.getSize().height / hoehe;
-        int skalierteBreite;
-        int skalierteHoehe;
-        if (breitenFaktor > hoehenFaktor) {
-          skalierteHoehe = p.getSize().height;
-          skalierteBreite = (int) (breite * hoehenFaktor);
-        } else {
-          skalierteBreite = p.getSize().width;
-          skalierteHoehe = (int) (hoehe * breitenFaktor);
-        }
-        if (skalierteBreite > 0 && skalierteHoehe > 0) {
-          l.setIcon(new ImageIcon(i.getScaledInstance(skalierteBreite, skalierteHoehe, Image.SCALE_SMOOTH)));
-        }
-      }
-    });
-    d.getContentPane().add(p);
-    d.pack();
-    d.setVisible(true);
+    Window owner = SwingUtilities.getWindowAncestor(this);
+    JDialog dialog = new JDialog(owner, i18n(DiagramToolBar.BIRDSVIEW_BUTTON));
+    dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+    dialog.getContentPane().add(new ScaledImagePanel(image));
+    dialog.getContentPane().setPreferredSize(initialSize(image));
+    dialog.setMinimumSize(MIN_SIZE);
+    dialog.pack();
+    dialog.setLocationRelativeTo(owner);
+    dialog.setVisible(true);
+  }
+
+  /** The picture size at which the window opens: a quarter of the diagram. */
+  private static Dimension initialSize(Image image) {
+    return new Dimension(
+      Math.max(1, image.getWidth(null) / INITIAL_SCALE_DIVISOR),
+      Math.max(1, image.getHeight(null) / INITIAL_SCALE_DIVISOR));
   }
 
   private Image getBirdsViewImage() {
-    if (getHauptSequenzContainer() == null) {
+    JPanel container = getHauptSequenzContainer();
+    if (container == null || container.getWidth() <= 0 || container.getHeight() <= 0) {
       return null;
     }
-    Image image = createDiagramImage(
-      getHauptSequenzContainer().getBounds().width,
-      getHauptSequenzContainer().getBounds().height);
-    getHauptSequenzContainer().paint(image.getGraphics());
+    Image image = createDiagramImage(container.getWidth(), container.getHeight());
+    Graphics g = image.getGraphics();
+    try {
+      // printAll instead of paint: it doesn't paint through the RepaintManager's shared buffer, which the live window needs
+      container.printAll(g);
+    }
+    finally {
+      g.dispose();
+    }
     return image;
+  }
+
+  /** Draws the image as large as the panel allows, keeping the aspect ratio, centered. */
+  private static class ScaledImagePanel extends JPanel {
+    private final Image image;
+
+    ScaledImagePanel(Image image) {
+      this.image = image;
+      setBackground(Color.WHITE);
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+      super.paintComponent(g);
+      int width = image.getWidth(null);
+      int height = image.getHeight(null);
+      double factor = Math.min((double) getWidth() / width, (double) getHeight() / height);
+      int scaledWidth = (int) (width * factor);
+      int scaledHeight = (int) (height * factor);
+      if (scaledWidth <= 0 || scaledHeight <= 0) {
+        return;
+      }
+      Graphics2D g2 = (Graphics2D) g.create();
+      try {
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g2.drawImage(image, (getWidth() - scaledWidth) / 2, (getHeight() - scaledHeight) / 2, scaledWidth, scaledHeight, null);
+      }
+      finally {
+        g2.dispose();
+      }
+    }
   }
 
 }

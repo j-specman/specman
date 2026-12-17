@@ -7,11 +7,14 @@ import specman.i18n.Messages;
 import specman.util.NoteEditorPopup;
 
 import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
+import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import javax.swing.Timer;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Font;
 import java.awt.Insets;
 import java.util.function.Consumer;
@@ -34,7 +37,8 @@ public class SourceEditorPopup extends NoteEditorPopup {
   private static final Color HINT_COLOR = Color.GRAY;
   private static final Color SEPARATOR_COLOR = Color.GRAY;
 
-  private final JLabel statusLabel = new JLabel();
+  private final JLabel problemLabel = new JLabel();
+  private final JLabel hintLabel = new JLabel();
   private final Timer problemCheckTimer = new Timer(PROBLEM_CHECK_DELAY_MS, e -> updateStatus());
   private final SourceValidator validator;
   private final String hintMessageKey;
@@ -54,13 +58,7 @@ public class SourceEditorPopup extends NoteEditorPopup {
     this.onPreview = onPreview;
     this.validator = validator;
     this.hintMessageKey = hintMessageKey;
-    statusLabel.setFont(font.deriveFont(Font.PLAIN));
-    statusLabel.setBackground(NOTE_BACKGROUND);
-    statusLabel.setOpaque(true);
-    statusLabel.setBorder(BorderFactory.createCompoundBorder(
-      BorderFactory.createMatteBorder(1, 0, 0, 0, SEPARATOR_COLOR),
-      BorderFactory.createEmptyBorder(2, 4, 2, 4)));
-    setBelowText(statusLabel);
+    setUpStatusArea(font);
     problemCheckTimer.setRepeats(false);
     for (KeyStroke refreshKey : PlatformInput.refreshKeyStrokes()) {
       bindKey(refreshKey, "preview", this::preview);
@@ -106,17 +104,40 @@ public class SourceEditorPopup extends NoteEditorPopup {
     showStatus(validator.problemOf(text()));
   }
 
+  /** Below the text: the problem of the source, if there is one, and always the keys of the editor. */
+  private void setUpStatusArea(Font font) {
+    JPanel statusArea = new JPanel();
+    statusArea.setLayout(new BoxLayout(statusArea, BoxLayout.Y_AXIS));
+    statusArea.setBackground(NOTE_BACKGROUND);
+    statusArea.setOpaque(true);
+    statusArea.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, SEPARATOR_COLOR));
+    for (JLabel label : new JLabel[] {problemLabel, hintLabel}) {
+      label.setFont(font.deriveFont(Font.PLAIN));
+      label.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
+      label.setAlignmentX(Component.LEFT_ALIGNMENT);
+      statusArea.add(label);
+    }
+    problemLabel.setForeground(Styles.PROBLEM_COLOR);
+    hintLabel.setForeground(HINT_COLOR);
+    problemLabel.setVisible(false);
+    setBelowText(statusArea);
+  }
+
   private void showStatus(String problem) {
-    statusLabel.setForeground(problem != null ? Styles.PROBLEM_COLOR : HINT_COLOR);
-    String effectiveHintKey = PlatformInput.platformKey(hintMessageKey, Messages::hasKey);
-    statusLabel.setText(wrappedToTextWidth(problem != null ? problem : i18n(effectiveHintKey)));
+    problemLabel.setVisible(problem != null);
+    if (problem != null) {
+      problemLabel.setText(wrappedToTextWidth(problemLabel, problem));
+    }
+    hintLabel.setText(wrappedToTextWidth(hintLabel, i18n(PlatformInput.platformKey(hintMessageKey, Messages::hasKey))));
     pack();
   }
 
-  /** A long message wraps within the width of the text instead of making the editor wider. */
-  private String wrappedToTextWidth(String message) {
-    Insets insets = statusLabel.getInsets();
+  /** A long message wraps within the width of the text instead of making the editor wider. A line break in the
+   * message stays one. */
+  private String wrappedToTextWidth(JLabel label, String message) {
+    Insets insets = label.getInsets();
     int labelTextWidth = textWidth() - insets.left - insets.right;
-    return "<html><body style='width:" + labelTextWidth + "px'>" + StringEscapeUtils.escapeHtml(message) + "</body></html>";
+    return "<html><body style='width:" + labelTextWidth + "px'>"
+      + StringEscapeUtils.escapeHtml(message).replace("\n", "<br>") + "</body></html>";
   }
 }
