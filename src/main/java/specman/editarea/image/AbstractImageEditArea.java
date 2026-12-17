@@ -21,7 +21,6 @@ import specman.pdf.ShapeBitmapImage;
 import specman.pdf.ShapeImage;
 import specman.undo.manager.UndoRecording;
 import specman.undo.props.UDBL;
-import common.PlatformInput;
 import specman.visitor.DiagramVisitor;
 import specman.visitor.StopTraversalException;
 
@@ -46,6 +45,8 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Set;
 
+import static common.UiInputConventions.isDeleteKey;
+import static common.UiInputConventions.isShortcut;
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 import static specman.view.AbstractSchrittView.FORMLAYOUT_GAP;
@@ -120,17 +121,17 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   @Override public void keyTyped(KeyEvent e) {}
   @Override public void keyReleased(KeyEvent e) {}
   @Override public void keyPressed(KeyEvent e) {
+    if (isDeleteKey(e)) {
+      deleteUDBL();
+      e.consume();
+      return;
+    }
     switch (e.getKeyCode()) {
       case 'C':
         keyCopyPressed(e);
         break;
       case 'X':
         keyCutPressed(e);
-        break;
-      case KeyEvent.VK_BACK_SPACE:
-      case KeyEvent.VK_DELETE:
-        deleteUDBL();
-        e.consume();
         break;
       case KeyEvent.VK_ENTER:
         appendTextEditAreaByKeypressUDBL();
@@ -162,7 +163,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   private void keyCopyPressed(KeyEvent e) {
-    if (PlatformInput.isShortcut(e, KeyEvent.VK_C)) {
+    if (isShortcut(e, KeyEvent.VK_C)) {
       copyToClipboard(e);
     }
   }
@@ -179,7 +180,7 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   }
 
   private void keyCutPressed(KeyEvent e) {
-    if (PlatformInput.isShortcut(e, KeyEvent.VK_X)) {
+    if (isShortcut(e, KeyEvent.VK_X)) {
       copyToClipboard(e);
       deleteUDBL();
     }
@@ -320,7 +321,6 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
   public void removeMetaTagConfigUseUDBL(String configName) {}
 
   public ChangeInfo getChangeInfo() { return changeInfo; }
-
 
   public void setChangeInfo(ChangeInfo changeInfo) {
     this.changeInfo = changeInfo;

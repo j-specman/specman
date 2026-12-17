@@ -3,10 +3,11 @@ package specman.editarea.image;
 import specman.ChangeInfo;
 import specman.undo.manager.UndoRecording;
 import specman.undo.props.UDBL;
-import common.PlatformInput;
 
 import java.awt.event.MouseEvent;
 
+import static common.UiInputConventions.isPopupTrigger;
+import static common.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 
 /** An edit area which shows a vector diagram rendered from its source. A double click opens the editor of the diagram,
@@ -87,7 +88,7 @@ public abstract class AbstractSourceImageEditArea extends AbstractVectorImageEdi
   @Override
   public void mousePressed(MouseEvent e) {
     super.mousePressed(e);
-    if (PlatformInput.isPopupTrigger(e)) {
+    if (isPopupTrigger(e)) {
       requestFocus();
       SourceImageContextMenu.open(this, e);
     }
@@ -96,7 +97,7 @@ public abstract class AbstractSourceImageEditArea extends AbstractVectorImageEdi
   @Override
   public void mouseReleased(MouseEvent e) {
     super.mouseReleased(e);
-    if (PlatformInput.isPopupTrigger(e)) {
+    if (isPopupTrigger(e)) {
       requestFocus();
       SourceImageContextMenu.open(this, e);
     }
@@ -105,7 +106,7 @@ public abstract class AbstractSourceImageEditArea extends AbstractVectorImageEdi
   @Override
   public void mouseClicked(MouseEvent e) {
     super.mouseClicked(e);
-    if (PlatformInput.isPrimaryButton(e) && e.getClickCount() == 2 && !getChangeInfo().isDeleted()) {
+    if (isPrimaryButton(e) && e.getClickCount() == 2 && !getChangeInfo().isDeleted()) {
       doubleClicked();
     }
   }

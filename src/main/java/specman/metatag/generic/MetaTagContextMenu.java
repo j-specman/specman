@@ -5,7 +5,6 @@ import specman.graphics.SpecmanIcons;
 import specman.i18n.IMenuItem;
 import specman.metatag.TagMoveDirection;
 import specman.undo.UndoableMetaTagRemoved;
-import common.PlatformInput;
 import specman.view.AbstractSchrittView;
 
 import javax.swing.Icon;
@@ -14,6 +13,7 @@ import javax.swing.JPopupMenu;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
+import static common.UiInputConventions.isPopupTrigger;
 import static specman.Specman.editor;
 
 /** Context menu of a {@link GenericMetaTag} at a step, same pattern as the one of the step
@@ -69,7 +69,7 @@ public class MetaTagContextMenu implements MouseListener {
   }
 
   private void maybeShowPopup(MouseEvent e) {
-    if (PlatformInput.isPopupTrigger(e)) {
+    if (isPopupTrigger(e)) {
       GenericMetaTag tag = (GenericMetaTag) e.getComponent();
       AbstractSchrittView step = editor().findStep(tag);
       // A tag outside of a step, like the one in the preview of the configuration dialog, has no menu,

@@ -1,6 +1,5 @@
 package specman.editarea.keylistener;
 
-import common.PlatformInput;
 import specman.editarea.TextEditArea;
 import specman.editarea.focusmover.CrossEditAreaFocusMoverFromText;
 
@@ -11,6 +10,7 @@ import javax.swing.text.html.CSS;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
+import static common.UiInputConventions.isShortcut;
 import static specman.ChangeSet.changeset;
 import static specman.graphics.Styles.DELETED_BACKGROUND_COLOR;
 import static specman.graphics.Styles.INDIKATOR_GELOESCHT_MARKIERT;
@@ -23,13 +23,13 @@ public class TextEditAreaKeyListener extends AbstractKeyHandler implements KeyLi
 
   @Override
   public void keyPressed(KeyEvent e) {
-    if (PlatformInput.isShortcut(e, KeyEvent.VK_C)) {
+    if (isShortcut(e, KeyEvent.VK_C)) {
       keyCopyPressed(e);
     }
-    if (PlatformInput.isShortcut(e, KeyEvent.VK_V)) {
+    if (isShortcut(e, KeyEvent.VK_V)) {
       keyPastePressed(e);
     }
-    if (PlatformInput.isShortcut(e, KeyEvent.VK_X)) {
+    if (isShortcut(e, KeyEvent.VK_X)) {
       keyCutPressed(e);
     }
     switch (e.getKeyCode()) {

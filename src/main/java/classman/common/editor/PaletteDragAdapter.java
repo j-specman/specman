@@ -1,7 +1,5 @@
 package classman.common.editor;
 
-import common.PlatformInput;
-
 import javax.swing.AbstractButton;
 import javax.swing.Icon;
 import javax.swing.JLabel;
@@ -15,6 +13,8 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
+
+import static common.UiInputConventions.isPrimaryButton;
 
 /** Makes a palette button a drag source: while the mouse is dragged, a small window with the icon and label of the
  * button follows it, and where the mouse is released, the screen point is reported. A click without a drag creates
@@ -43,7 +43,7 @@ public class PaletteDragAdapter extends MouseAdapter {
   @Override
   public void mousePressed(MouseEvent e) {
     pressedAt = null;
-    if (!PlatformInput.isPrimaryButton(e)) {
+    if (!isPrimaryButton(e)) {
       return;
     }
     pressedAt = e.getLocationOnScreen();

@@ -1,7 +1,5 @@
 package classman.common.editor;
 
-import common.PlatformInput;
-
 import javax.swing.JToggleButton;
 import javax.swing.UIManager;
 import java.awt.Color;
@@ -14,6 +12,8 @@ import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
 import java.util.List;
+
+import static common.UiInputConventions.isPrimaryButton;
 
 /** A button of the palette with a small arrow at its corner, which opens a menu. The arrow has room of its own at the
  * right of the button, a press there opens the menu and is nothing else, see {@link #openMenu()}. */
@@ -51,7 +51,7 @@ public abstract class DropdownArrowButton extends JToggleButton {
   protected void processMouseEvent(MouseEvent e) {
     boolean isPress = e.getID() == MouseEvent.MOUSE_PRESSED || e.getID() == MouseEvent.MOUSE_RELEASED
       || e.getID() == MouseEvent.MOUSE_CLICKED;
-    if (isPress && PlatformInput.isPrimaryButton(e) && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
+    if (isPress && isPrimaryButton(e) && isInArrowZone(e.getPoint()) && !getModel().isPressed()) {
       if (e.getID() == MouseEvent.MOUSE_PRESSED && isEnabled()) {
         openMenu();
       }

@@ -1,11 +1,14 @@
 package net.atlanticbb.tantlinger.ui;
 
-import common.PlatformInput;
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
 
 import javax.swing.Action;
 import javax.swing.KeyStroke;
 import java.awt.event.KeyEvent;
+
+import static common.UiInputConventions.adaptForPlatform;
+import static common.UiInputConventions.menuShortcut;
+import static common.UiInputConventions.redoKeyStroke;
 
 /**
  * Adapts the hardcoded Ctrl/Alt accelerators of SHEF actions to the current platform (Cmd on macOS).
@@ -26,16 +29,16 @@ public final class ShefShortcutInstaller {
 
   private static void installOn(Action action) {
     if (action == CompoundUndoManager.UNDO) {
-      action.putValue(Action.ACCELERATOR_KEY, PlatformInput.menuShortcut(KeyEvent.VK_Z));
+      action.putValue(Action.ACCELERATOR_KEY, menuShortcut(KeyEvent.VK_Z));
       return;
     }
     if (action == CompoundUndoManager.REDO) {
-      action.putValue(Action.ACCELERATOR_KEY, PlatformInput.redoKeyStroke());
+      action.putValue(Action.ACCELERATOR_KEY, redoKeyStroke());
       return;
     }
     Object value = action.getValue(Action.ACCELERATOR_KEY);
     if (value instanceof KeyStroke keyStroke) {
-      KeyStroke adapted = PlatformInput.adaptForPlatform(keyStroke);
+      KeyStroke adapted = adaptForPlatform(keyStroke);
       if (adapted != keyStroke) {
         action.putValue(Action.ACCELERATOR_KEY, adapted);
       }

@@ -12,8 +12,8 @@ import specman.link.CopyStepLinkMenuItem;
 import specman.undo.UndoableFlatNumberingToggled;
 import specman.undo.UndoableMetaTagAssigned;
 import specman.undo.manager.UndoRecording;
-import common.PlatformInput;
 import specman.view.AbstractSchrittView;
+import static common.UiInputConventions.isPopupTrigger;
 import static specman.Specman.editor;
 
 import javax.swing.*;
@@ -159,7 +159,7 @@ public class StepnumberContextMenu implements MouseListener {
   }
 
   private void maybeShowPopup(MouseEvent e) {
-    if (PlatformInput.isPopupTrigger(e)) {
+    if (isPopupTrigger(e)) {
       AbstractSchrittView step = editor().findStep(label(e));
       initMenuForStep(step, label(e));
       // Not showing means headless in unit tests: The initialized menu stays operable via popupMenu()

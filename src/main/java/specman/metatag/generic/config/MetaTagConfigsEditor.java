@@ -6,7 +6,6 @@ import specman.i18n.IButton;
 import specman.undo.UndoableMetaTagConfigAdded;
 import specman.undo.UndoableMetaTagConfigEdited;
 import specman.undo.UndoableMetaTagConfigRemoved;
-import common.PlatformInput;
 import specman.undo.manager.UndoRecording;
 import specman.view.AbstractSchrittView;
 import specman.visitor.MetaTagConfigUseLister;
@@ -30,6 +29,7 @@ import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 
+import static common.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 import static specman.i18n.Messages.i18n;
 
@@ -89,7 +89,7 @@ public class MetaTagConfigsEditor extends JPanel {
     list.addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (PlatformInput.isPrimaryButton(e) && e.getClickCount() == 2 && list.getSelectedValue() != null) {
+        if (isPrimaryButton(e) && e.getClickCount() == 2 && list.getSelectedValue() != null) {
           editSelected();
         }
       }

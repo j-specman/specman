@@ -12,7 +12,6 @@ import specman.pdf.LabelShapeText;
 import specman.pdf.Shape;
 import specman.pdf.ShapeNote;
 import specman.undo.UndoableMetaTagFreetextChanged;
-import common.PlatformInput;
 import specman.util.WrappedHtml;
 
 import javax.swing.BorderFactory;
@@ -30,6 +29,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Objects;
 
+import static common.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 import static specman.graphics.Styles.SCHRITTNR_FONTSIZE;
 import static specman.graphics.Styles.Schriftfarbe_Geloescht;
@@ -76,7 +76,7 @@ public class GenericMetaTag extends AbstractMetaTag implements InteractiveStepFr
     addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (freetextEditable && !dragReorder.hasReordered() && PlatformInput.isPrimaryButton(e)) {
+        if (freetextEditable && !dragReorder.hasReordered() && isPrimaryButton(e)) {
           editFreetext();
         }
       }

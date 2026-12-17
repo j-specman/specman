@@ -1,5 +1,6 @@
 package headless;
 
+import common.UiInputConventions;
 import net.atlanticbb.tantlinger.ui.text.actions.PlantUmlAction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -50,6 +51,7 @@ class MacShortcutsTest {
     } else {
       System.setProperty("os.name", originalOsName);
     }
+    UiInputConventions.reinitialize();
   }
 
   @Test
@@ -64,6 +66,7 @@ class MacShortcutsTest {
     int y = (int) firstChar.getCenterY();
 
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     text.dispatchEvent(new MouseEvent(text, MouseEvent.MOUSE_MOVED, 0L, 0, x, y, 0, false));
     assertEquals(i18n("tooltip.stepnumber.scroll.mac"), text.getToolTipText());
 
@@ -78,12 +81,14 @@ class MacShortcutsTest {
     assertEquals(List.of("https://example.org"), specman.addressesOpenedInBrowser());
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     assertEquals(i18n("tooltip.stepnumber.scroll"), text.getToolTipText());
   }
 
   @Test
   void testPlantUmlRefreshesOnCmdRForMac(@TempDir Path directory) throws IOException {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     Path included = directory.resolve("included.puml");
     Files.writeString(included, "class Included\n");
     EinfacherSchrittView step = specman.clickNewSimpleStep();
@@ -108,6 +113,7 @@ class MacShortcutsTest {
     PlantUmlSourceValidator validator = new PlantUmlSourceValidator();
 
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     NoteEditorPopup macNote = new NoteEditorPopup(new Font("Dialog", Font.PLAIN, 12), "", s -> {}, () -> {});
     JTextArea macNoteArea = findFirst(macNote, JTextArea.class);
     assertEquals("commit", macNoteArea.getInputMap().get(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.META_DOWN_MASK)));
@@ -120,6 +126,7 @@ class MacShortcutsTest {
     assertEquals("preview", macPlantUmlArea.getInputMap().get(KeyStroke.getKeyStroke(KeyEvent.VK_F5, 0)));
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     NoteEditorPopup winNote = new NoteEditorPopup(new Font("Dialog", Font.PLAIN, 12), "", s -> {}, () -> {});
     JTextArea winNoteArea = findFirst(winNote, JTextArea.class);
     assertEquals("commit", winNoteArea.getInputMap().get(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK)));
@@ -134,12 +141,14 @@ class MacShortcutsTest {
     specman.focus(step2);
 
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     specman.press(KeyEvent.VK_LEFT, InputEvent.META_DOWN_MASK | InputEvent.ALT_DOWN_MASK);
     assertSame(step1.getFirstEditArea(), specman.focusedArea());
     specman.press(KeyEvent.VK_RIGHT, InputEvent.META_DOWN_MASK | InputEvent.ALT_DOWN_MASK);
     assertSame(step2.getFirstEditArea(), specman.focusedArea());
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     specman.press(KeyEvent.VK_LEFT, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK);
     assertSame(step1.getFirstEditArea(), specman.focusedArea());
     specman.press(KeyEvent.VK_RIGHT, InputEvent.CTRL_DOWN_MASK | InputEvent.ALT_DOWN_MASK);
@@ -167,6 +176,7 @@ class MacShortcutsTest {
   @Test
   void testClassmanDiagramCopyCutPasteUsesCmdOnMac() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     String source = "classdiagram {\n  class Alpha (11111111)\n}\n";
     EinfacherSchrittView step1 = specman.clickNewSimpleStep();
     specman.focus(step1);

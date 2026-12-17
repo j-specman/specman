@@ -4,7 +4,6 @@ import classman.common.render.DiagramStyle;
 import classman.common.render.Scene;
 import classman.common.render.SceneGraphicsPainter;
 import classman.common.render.SvgFrame;
-import common.PlatformInput;
 
 import javax.swing.JPanel;
 import javax.swing.JViewport;
@@ -23,6 +22,8 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+
+import static common.UiInputConventions.isMenuShortcutDown;
 
 /** Paints the scene of the diagram with Graphics2D. Mouse wheel with Cmd (macOS) or Ctrl zooms. If the diagram is smaller than the
  * window, the canvas fills the window, so there is room to drop things where the diagram has none yet. */
@@ -90,7 +91,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
     addMouseListener(pointer);
     addMouseMotionListener(pointer);
     addMouseWheelListener(e -> {
-      if (PlatformInput.isMenuShortcutDown(e)) {
+      if (isMenuShortcutDown(e)) {
         zoomBy(e.getWheelRotation() < 0 ? ZOOM_STEP : 1 / ZOOM_STEP);
       }
       else {

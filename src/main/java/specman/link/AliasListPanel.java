@@ -8,7 +8,6 @@ import specman.i18n.IButton;
 import specman.i18n.IFileNameExtensionFilter;
 import specman.i18n.IHeaderPanel;
 import specman.link.LinkAliases.Entry;
-import common.PlatformInput;
 
 import javax.swing.AbstractAction;
 import javax.swing.DefaultCellEditor;
@@ -38,6 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
+import static common.UiInputConventions.isPrimaryButton;
 import static specman.i18n.Messages.i18n;
 
 /** The content of the {@link AliasListDialog}, in which the user maintains all aliases assigned to files so far:
@@ -135,7 +135,7 @@ public class AliasListPanel extends JPanel {
     table.addMouseListener(new MouseAdapter() {
       @Override
       public void mouseClicked(MouseEvent e) {
-        if (PlatformInput.isPrimaryButton(e) && e.getClickCount() == 2) {
+        if (isPrimaryButton(e) && e.getClickCount() == 2) {
           chooseFileOfClickedRow(e.getPoint());
         }
       }

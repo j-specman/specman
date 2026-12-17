@@ -1,6 +1,7 @@
 package classman.common.editor;
 
 import classman.common.render.Scene;
+import common.UiInputConventions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -39,11 +40,13 @@ class MacEditorInputTest {
     } else {
       System.setProperty("os.name", originalOsName);
     }
+    UiInputConventions.reinitialize();
   }
 
   @Test
   void pointerAdapterUsesCtrlClickForContextMenuAndCmdClickForMultiSelectOnMac() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     List<String> calls = new ArrayList<>();
     DiagramCanvas canvas = new DiagramCanvas(emptyScene());
     canvas.setPointerListener(recordingListener(calls));
@@ -75,6 +78,7 @@ class MacEditorInputTest {
   @Test
   void pointerAdapterUsesRightClickReleaseForContextMenuAndCtrlClickForMultiSelectOnWindows() {
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     List<String> calls = new ArrayList<>();
     DiagramCanvas canvas = new DiagramCanvas(emptyScene());
     canvas.setPointerListener(recordingListener(calls));
@@ -103,6 +107,7 @@ class MacEditorInputTest {
     parent.add(canvas);
 
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     double initialZoom = canvas.zoom();
     canvas.dispatchEvent(wheelEvent(canvas, InputEvent.CTRL_DOWN_MASK, -1));
     assertEquals(initialZoom, canvas.zoom(), 1e-6, "Ctrl+wheel must not zoom on macOS");
@@ -110,6 +115,7 @@ class MacEditorInputTest {
     assertTrue(canvas.zoom() > initialZoom, "Cmd+wheel must zoom in on macOS");
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     double afterMacZoom = canvas.zoom();
     canvas.dispatchEvent(wheelEvent(canvas, InputEvent.META_DOWN_MASK, -1));
     assertEquals(afterMacZoom, canvas.zoom(), 1e-6, "Meta+wheel must not zoom on Windows");
@@ -126,6 +132,7 @@ class MacEditorInputTest {
     AtomicInteger redos = new AtomicInteger();
 
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     JRootPane macRoot = new JRootPane();
     EditorKeys macKeys = new EditorKeys(macRoot, typing::get, () -> { });
     macKeys.bindUndoRedo(stubEditing(undos, redos));
@@ -152,6 +159,7 @@ class MacEditorInputTest {
     assertEquals(2, deletes.get());
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     JRootPane winRoot = new JRootPane();
     EditorKeys winKeys = new EditorKeys(winRoot, () -> false, () -> { });
     winKeys.bindUndoRedo(stubEditing(undos, redos));

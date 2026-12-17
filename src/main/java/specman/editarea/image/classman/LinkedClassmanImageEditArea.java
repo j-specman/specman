@@ -9,7 +9,6 @@ import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;
 import specman.model.v002.AbstractImageEditAreaModel_V002;
 import specman.model.v002.LinkedClassmanImageEditAreaModel_V002;
-import common.PlatformInput;
 import specman.util.TextFiles;
 import specman.visitor.LinkedClassmanAreaCollector;
 
@@ -21,6 +20,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+import static common.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 
 /** A Classman diagram whose source is in a file of its own, which the model only links to. The user edits the diagram
@@ -123,7 +123,7 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   @Override
   public void mouseClicked(MouseEvent e) {
     super.mouseClicked(e);
-    if (isPlaceholder() && PlatformInput.isPrimaryButton(e) && e.getClickCount() == 1) {
+    if (isPlaceholder() && isPrimaryButton(e) && e.getClickCount() == 1) {
       editor().relinkClassman(this);
     }
   }

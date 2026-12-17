@@ -20,8 +20,9 @@ import java.awt.FontMetrics;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.event.InputEvent;
-import common.PlatformInput;
 import java.awt.event.KeyEvent;
+
+import static common.UiInputConventions.menuShortcut;
 
 /** The text field which the user types a text of a diagram into, whatever the form of the diagram: it lies over the
  * text in the diagram, in its font, aligned like it. White if changes are not tracked, otherwise in the pale color of
@@ -109,7 +110,7 @@ public final class InlineTextField {
         ((AbstractDocument) component.getDocument()).setDocumentFilter(new AfterChangeFilter(this::alignToText));
       }
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
-        PlatformInput.menuShortcut(KeyEvent.VK_ENTER), JComponent.WHEN_FOCUSED);
+        menuShortcut(KeyEvent.VK_ENTER), JComponent.WHEN_FOCUSED);
       component.registerKeyboardAction(e -> component.replaceSelection("\n"),
         KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK), JComponent.WHEN_FOCUSED);
     }

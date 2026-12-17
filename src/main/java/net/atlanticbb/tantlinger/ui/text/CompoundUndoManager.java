@@ -1,6 +1,5 @@
 package net.atlanticbb.tantlinger.ui.text;
 
-import common.PlatformInput;
 import specman.graphics.IconReader;
 import specman.graphics.SpecmanIcons;
 
@@ -22,6 +21,9 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.io.Serial;
 import java.util.Vector;
+
+import static common.UiInputConventions.menuShortcut;
+import static common.UiInputConventions.redoKeyStroke;
 
 public class CompoundUndoManager implements UndoableEditListener {
   private static final I18n i18n = I18n.getInstance("net.atlanticbb.tantlinger.ui.text");
@@ -151,7 +153,7 @@ public class CompoundUndoManager implements UndoableEditListener {
       this.putValue("LARGE_ICON", IconReader.readSvgIcon(SpecmanIcons.REDO, SpecmanIcons.SIZE_TOOLBAR));
       this.putValue("MnemonicKey", (int) CompoundUndoManager.i18n.mnem("redo"));
       this.setEnabled(false);
-      this.putValue(Action.ACCELERATOR_KEY, PlatformInput.redoKeyStroke());
+      this.putValue(Action.ACCELERATOR_KEY, redoKeyStroke());
       this.putValue("ShortDescription", this.getValue("Name"));
     }
 
@@ -185,7 +187,7 @@ public class CompoundUndoManager implements UndoableEditListener {
       this.putValue("LARGE_ICON", IconReader.readSvgIcon(SpecmanIcons.UNDO, SpecmanIcons.SIZE_TOOLBAR));
       this.putValue("MnemonicKey", (int) CompoundUndoManager.i18n.mnem("undo"));
       this.setEnabled(false);
-      this.putValue(Action.ACCELERATOR_KEY, PlatformInput.menuShortcut(KeyEvent.VK_Z));
+      this.putValue(Action.ACCELERATOR_KEY, menuShortcut(KeyEvent.VK_Z));
       this.putValue("ShortDescription", this.getValue("Name"));
     }
 

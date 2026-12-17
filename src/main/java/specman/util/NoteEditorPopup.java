@@ -1,7 +1,5 @@
 package specman.util;
 
-import common.PlatformInput;
-
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
@@ -36,6 +34,8 @@ import java.awt.event.FocusEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
+
+import static common.UiInputConventions.menuShortcut;
 
 /**
  * Borderless note-like editor (think of an Excel cell note) for short texts, e.g. the free text of a meta tag.
@@ -85,7 +85,7 @@ public class NoteEditorPopup extends JPopupMenu {
     add(contentPanel);
 
     bindKey(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "cancel", this::cancel);
-    bindKey(PlatformInput.menuShortcut(KeyEvent.VK_ENTER), "commit", () -> setVisible(false));
+    bindKey(menuShortcut(KeyEvent.VK_ENTER), "commit", () -> setVisible(false));
 
     textArea.addFocusListener(new FocusAdapter() {
       @Override

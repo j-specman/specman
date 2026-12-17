@@ -4,6 +4,7 @@ import classman.classdiagram.render.SceneTextArea;
 import classman.classdiagram.render.TextKind;
 import classman.common.editor.DiagramCanvas;
 import classman.common.editor.PaletteDragAdapter;
+import common.UiInputConventions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -38,11 +39,13 @@ class MacClassmanEditorTest {
     } else {
       System.setProperty("os.name", originalOsName);
     }
+    UiInputConventions.reinitialize();
   }
 
   @Test
   void textEditorNewlineUsesCmdEnterOnMacAndCtrlEnterOnWindows() throws Exception {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     JTextComponent macField = openClassNameField();
     assertNotNull(macField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.META_DOWN_MASK)));
     assertNotNull(macField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK)));
@@ -57,6 +60,7 @@ class MacClassmanEditorTest {
     assertEquals("Line1\n", macField.getText());
 
     System.setProperty("os.name", "Windows 11");
+    UiInputConventions.reinitialize();
     JTextComponent winField = openClassNameField();
     assertNotNull(winField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.CTRL_DOWN_MASK)));
     assertNotNull(winField.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, InputEvent.SHIFT_DOWN_MASK)));
@@ -66,6 +70,7 @@ class MacClassmanEditorTest {
   @Test
   void paletteDragAdapterIgnoresMacCtrlClickAndRightClick() {
     System.setProperty("os.name", "Mac OS X");
+    UiInputConventions.reinitialize();
     AtomicInteger pressedCount = new AtomicInteger();
     JButton button = new JButton("Class");
     PaletteDragAdapter adapter = new PaletteDragAdapter(() -> "Class", () -> null, p -> { }, pressedCount::incrementAndGet);
