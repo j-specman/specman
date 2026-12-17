@@ -50,6 +50,7 @@ class SketchContextMenu extends JPopupMenu {
                                Supplier<SketchLineChoice> lineStylePicker) {
         boolean hasShapes = !editing.formattingOfSelection().isEmpty();
         boolean hasLines = !editing.lineFormattingOfSelection().isEmpty();
+        boolean hasIcons = !editing.iconFormattingOfSelection().isEmpty();
         if (hasShapes) {
             addShapeItems(editing, shapeStylePicker);
         }
@@ -60,9 +61,32 @@ class SketchContextMenu extends JPopupMenu {
             add(styleItem(hasShapes ? "menu.sketch.linestyle" : "menu.style", lineStylePicker,
                 chosen -> editing.changeLineFormat(lines -> lines.apply(chosen))));
         }
-        if (hasShapes || hasLines) {
+        if (hasIcons) {
+            if (hasShapes || hasLines) {
+                addSeparator();
+            }
+            add(opacityMenu(editing));
+        }
+        if (hasShapes || hasLines || hasIcons) {
             addSeparator();
         }
+    }
+
+    /** The submenu with the opacities for the selected icons, the one which all of them have marked. */
+    private JMenu opacityMenu(SketchDiagramEditing editing) {
+        JMenu menu = new JMenu(texts.get("menu.sketch.opacity"));
+        Integer current = editing.iconFormattingOfSelection().commonOpacity();
+        ButtonGroup group = new ButtonGroup();
+        for (int opacity : IconFormatting.OPACITY_STEPS) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(opacity + " %", current != null && current == opacity);
+            item.addActionListener(e -> {
+                editing.changeIconFormat(icons -> icons.setOpacity(opacity));
+                showDiagram.run();
+            });
+            group.add(item);
+            menu.add(item);
+        }
+        return menu;
     }
 
     private void addArrangementItems(SketchDiagramEditing editing) {

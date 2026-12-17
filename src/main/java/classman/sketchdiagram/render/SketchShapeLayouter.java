@@ -238,11 +238,12 @@ public class SketchShapeLayouter {
         StereotypeLook look = icons.lookOf(icon.iconName);
         SceneVectorImage image = new SceneVectorImage(frame.x, frame.y, frame.width, frame.height,
             look == null || look.icon == null ? ProblemIcon.get() : look.icon);
+        double opacity = (double) icon.opacity / IconModel_V001.FULL_OPACITY;
         if (!isRemoved) {
-            return List.of(image);
+            return List.of(opacity < 1 ? image.faded(opacity) : image);
         }
         double strikeWidth = REMOVED_ICON_STRIKE_SHARE * Math.min(frame.width, frame.height);
-        return List.of(image.faded(REMOVED_ICON_OPACITY), new SceneLine(frame.x, frame.getCenterY(), frame.getMaxX(),
+        return List.of(image.faded(opacity * REMOVED_ICON_OPACITY), new SceneLine(frame.x, frame.getCenterY(), frame.getMaxX(),
             frame.getCenterY(), false, REMOVED_ICON_STRIKE_COLOR, strikeWidth));
     }
 

@@ -146,6 +146,9 @@ public class SketchDiagramParser_V001 {
         IconModel_V001 model = new IconModel_V001(number(head.placeSpec().NUMBER(0)),
             number(head.placeSpec().NUMBER(1)), atLeast(size.NUMBER(0).getSymbol(), 1, "The width"),
             atLeast(size.NUMBER(1).getSymbol(), 1, "The height"), unquote(ctx.QUOTED_STRING().getText()));
+        if (ctx.opacitySpec() != null) {
+            model.opacity = opacity(ctx.opacitySpec().NUMBER().getSymbol());
+        }
         model.id = id(head.ELEMENT_ID());
         model.change = change(head.changeMark());
         return model;
@@ -328,6 +331,14 @@ public class SketchDiagramParser_V001 {
         catch (NumberFormatException tooLarge) {
             throw mistake(number.getSymbol(), "The number " + number.getText() + " is too large.");
         }
+    }
+
+    private int opacity(Token number) throws SketchDiagramParseException {
+        int value = atLeast(number, 1, "The opacity");
+        if (value > IconModel_V001.FULL_OPACITY) {
+            throw mistake(number, "The opacity is at most " + IconModel_V001.FULL_OPACITY + " percent.");
+        }
+        return value;
     }
 
     private int atLeast(Token number, int minimum, String what) throws SketchDiagramParseException {

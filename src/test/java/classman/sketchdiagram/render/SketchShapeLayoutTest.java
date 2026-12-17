@@ -179,6 +179,20 @@ class SketchShapeLayoutTest {
     assertEquals(30 + 8, layout.shapes.get(0).frame.height, DELTA);
   }
 
+  /** An icon which keeps part of its colors is painted that pale; a removed one is paler by the share which removing takes. */
+  @Test
+  void iconOpacity() throws Exception {
+    VectorImage image = VectorImage.of("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\"/></svg>");
+    StereotypeResolver host = name -> new StereotypeLook("", image);
+
+    assertEquals(1.0, all(layout("icon at(0, 0) size(16, 16) \"a\"", host).scene, SceneVectorImage.class).get(0).opacity);
+    assertEquals(0.4, all(layout("icon at(0, 0) size(16, 16) opacity=40 \"a\"", host).scene, SceneVectorImage.class)
+      .get(0).opacity, 1e-9);
+    assertEquals(0.5 * SketchDiagramStyle.REMOVED_ICON_OPACITY, all(layout(
+      "icon change(removed, yellow) at(0, 0) size(16, 16) opacity=50 \"a\"", host).scene, SceneVectorImage.class)
+      .get(0).opacity, 1e-9);
+  }
+
   /** An icon shows the icon of the configuration it names, in its rectangle; a name the host doesn't know, or a
    * configuration without an icon, shows the icon which says so. */
   @Test

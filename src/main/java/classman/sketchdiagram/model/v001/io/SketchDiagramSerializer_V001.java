@@ -125,7 +125,11 @@ public class SketchDiagramSerializer_V001 {
         appendId(out, icon.id);
         appendChange(out, icon.change);
         out.append(" at(").append(icon.x).append(", ").append(icon.y).append(") size(").append(icon.width).append(", ")
-            .append(icon.height).append(") ").append(quoted(icon.iconName)).append('\n');
+            .append(icon.height).append(") ");
+        if (icon.opacity != IconModel_V001.FULL_OPACITY) {
+            out.append("opacity=").append(icon.opacity).append(' ');
+        }
+        out.append(quoted(icon.iconName)).append('\n');
     }
 
     private void appendLine(StringBuilder out, LineModel_V001 line, String indent) {

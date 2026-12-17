@@ -29,7 +29,7 @@ public class MetaTagConfigRegistry {
     add(configsByName.size(), config);
   }
 
-  /** Inserts the configuration at the given position of the list.
+  /** Inserts the configuration at the given position of the list and notifies the listeners.
    * @throws IllegalArgumentException if a configuration of that name already exists */
   public void add(int index, MetaTagConfig config) {
     if (contains(config.getName())) {
@@ -41,6 +41,7 @@ public class MetaTagConfigRegistry {
     for (MetaTagConfig orderedConfig : ordered) {
       configsByName.put(orderedConfig.getName(), orderedConfig);
     }
+    new ArrayList<>(listeners).forEach(listener -> listener.configAdded(config));
   }
 
   /** Replaces the configuration named oldName by the given one, which may carry a different
@@ -69,12 +70,15 @@ public class MetaTagConfigRegistry {
     new ArrayList<>(listeners).forEach(listener -> listener.configReplaced(oldConfig, newConfig));
   }
 
-  /** Removes the configuration without telling the listeners: the caller is in charge of removing
-   * the tags which refer to it first.
+  /** Removes the configuration and notifies the listeners afterwards, so that what shows it can show that it is gone.
+   * The tags and stereotypes which refer to it are the business of the caller, who removes them first.
    * @return the index the configuration had in the list */
   public int remove(String name) {
     int index = new ArrayList<>(configsByName.keySet()).indexOf(name);
-    configsByName.remove(name);
+    MetaTagConfig removed = configsByName.remove(name);
+    if (removed != null) {
+      new ArrayList<>(listeners).forEach(listener -> listener.configRemoved(removed));
+    }
     return index;
   }
 

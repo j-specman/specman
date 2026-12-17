@@ -82,6 +82,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private boolean widthFollowsText;
     private SketchTextLook pickedLook;
     private SketchLineLook pickedLineLook;
+    /** The opacity of the icon whose look the format painter has picked up, null if it has picked up another look. */
+    private Integer pickedIconOpacity;
     private String lastPasted;
     private int pastesInARow;
 
@@ -833,6 +835,11 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return new ShapeFormatting(selectedShapes());
     }
 
+    /** @return the look of the selected icons, which can tell what they have in common */
+    IconFormatting iconFormattingOfSelection() {
+        return new IconFormatting(selectedOf(IconModel_V001.class));
+    }
+
     /** @return the look of the selected lines, which can tell what they have in common */
     LineFormatting lineFormattingOfSelection() {
         return new LineFormatting(selectedLines());
@@ -842,6 +849,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     void changeLineFormat(Predicate<LineFormatting> change) {
         if (change.test(lineFormattingOfSelection())) {
             giveSketchyElementsAnId();
+            layOut();
+            commit();
+        }
+    }
+
+    /** Applies the change to the selected icons and makes it one operation if it changed anything. */
+    void changeIconFormat(Predicate<IconFormatting> change) {
+        if (change.test(iconFormattingOfSelection())) {
             layOut();
             commit();
         }
@@ -872,7 +887,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     /** @return true if a shape or a line is selected, whose look the format painter can pick up */
     public boolean canPickUpFormat() {
-        return !selectedShapes().isEmpty() || !selectedLines().isEmpty();
+        return !selectedShapes().isEmpty() || !selectedLines().isEmpty() || !iconFormattingOfSelection().isEmpty();
     }
 
     /** Arms the format painter with the look of the first selected shape, or puts it away if it is armed. */
@@ -892,9 +907,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         Set<AbstractElementModel_V001> selected = SketchElements.withMembers(selection);
         pickedLook = null;
         pickedLineLook = null;
+        pickedIconOpacity = null;
         for (AbstractElementModel_V001 element : model.allElements()) {
             if (!selected.contains(element)) {
                 continue;
+            }
+            if (element instanceof IconModel_V001 icon) {
+                pickedIconOpacity = icon.opacity;
+                return;
             }
             if (element instanceof AbstractShapeModel_V001 shape) {
                 pickedLook = new SketchTextLook(shape);
@@ -914,7 +934,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** Gives the shape at the point the look which the format painter has picked up, selects it and puts the tool away:
      * one operation, none if the shape looked like that already. Nothing happens, and the tool stays armed, if there
      * is no shape or line at the point. A shape and a line give each other what
-     * the other can show: the parts of the style which both have and the outline. */
+     * the other can show: the parts of the style which both have and the outline. An icon only takes the
+     * opacity of another icon, and gives it to nothing else. */
     public void paintFormatAt(Point2D at, double tolerance) {
         AbstractElementModel_V001 target = hits.leafAt(at, tolerance);
         if (!canPaint(target)) {
@@ -931,11 +952,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     private boolean canPaint(AbstractElementModel_V001 target) {
-        boolean isShape = target instanceof AbstractShapeModel_V001 && !(target instanceof IconModel_V001);
+        if (target instanceof IconModel_V001) {
+            return pickedIconOpacity != null;
+        }
+        boolean isShape = target instanceof AbstractShapeModel_V001;
         return (isShape || target instanceof LineModel_V001) && (pickedLook != null || pickedLineLook != null);
     }
 
     private boolean paint(AbstractElementModel_V001 target) {
+        if (target instanceof IconModel_V001 icon) {
+            boolean changed = icon.opacity != pickedIconOpacity;
+            icon.opacity = pickedIconOpacity;
+            return changed;
+        }
         if (target instanceof AbstractShapeModel_V001 shape) {
             return pickedLook != null ? pickedLook.applyTo(shape) : pickedLineLook.applyTo(shape);
         }

@@ -331,6 +331,19 @@ public class SanitizeTest {
     assertERROR(result, "Invalid meta tags", "Step 1", "class 'Customer'", "'" + UNKNOWN_TAG + "' which has no configuration");
   }
 
+  /** The icon of a sketch which names a configuration that doesn't exist is reported, with its place. */
+  @Test
+  void testIconWithoutConfiguration() {
+    String diagram = "sketchdiagram {\n    icon (1c0c0c01) at(5, 6) size(24, 24) \"" + UNKNOWN_TAG + "\"\n}\n";
+    File nsdFile = diagramm()
+      .withMainSequence(sequence().withStep(simple("first").withClassmanDiagram(diagram)))
+      .persist();
+
+    CLIResult result = sanitize(nsdFile);
+
+    assertERROR(result, "Invalid meta tags", "Step 1", "icon at (5, 6)", "'" + UNKNOWN_TAG + "' which has no configuration");
+  }
+
   /** An agent writes only the messages of a sequence diagram, the sanitizer adds the activations and names the ends. */
   @Test
   void testSequenceDiagramGetsItsActivations() throws IOException {

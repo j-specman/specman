@@ -112,7 +112,7 @@ public class MetaTagValidator extends AbstractModelValidator {
       if (!configNames.contains(configName)) {
         for (String user : kinds.describedUsersOf(source, configName)) {
           errors.add(describe(site) + ": " + user
-            + " has a stereotype of the tag '" + configName + "' which has no configuration");
+            + " refers to the tag '" + configName + "' which has no configuration");
         }
       }
     }

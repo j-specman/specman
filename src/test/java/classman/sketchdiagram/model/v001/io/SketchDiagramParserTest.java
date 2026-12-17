@@ -7,6 +7,7 @@ import classman.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.sketchdiagram.model.v001.BoxModel_V001;
 import classman.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.sketchdiagram.model.v001.IconModel_V001;
 import classman.sketchdiagram.model.v001.GroupModel_V001;
 import classman.sketchdiagram.model.v001.HorizontalAlign_V001;
 import classman.sketchdiagram.model.v001.LineModel_V001;
@@ -148,6 +149,17 @@ class SketchDiagramParserTest {
     assertEquals(70, textField.width);
     assertEquals("#ffffff", textField.style.fill);
     assertEquals("Hint", textField.text);
+  }
+
+  /** An icon is opaque unless it says how many percent of its colors it keeps. */
+  @Test
+  void iconOpacity() throws Exception {
+    List<AbstractElementModel_V001> elements = parse("icon at(0, 0) size(16, 16) \"a\" icon at(0, 0) size(16, 16) opacity=40 \"b\"").elements;
+
+    assertEquals(100, ((IconModel_V001) elements.get(0)).opacity);
+    assertEquals(40, ((IconModel_V001) elements.get(1)).opacity);
+    assertTrue(problemOf("icon at(0, 0) size(16, 16) opacity=0 \"a\"").contains("opacity"));
+    assertTrue(problemOf("icon at(0, 0) size(16, 16) opacity=101 \"a\"").contains("opacity"));
   }
 
   /** The ends of a line: free points, a shape glued at its middle and one glued at a percent of its circumference. */

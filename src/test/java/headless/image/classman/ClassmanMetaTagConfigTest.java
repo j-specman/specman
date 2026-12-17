@@ -17,10 +17,13 @@ import javax.swing.JButton;
 import javax.swing.JList;
 import javax.swing.JOptionPane;
 import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.util.Arrays;
 import java.util.List;
 
 import static headless.HeadlessExtension.specman;
 import static headless.SpecmanFT.findByName;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -42,6 +45,10 @@ class ClassmanMetaTagConfigTest extends AbstractClassmanTest {
   private static final MetaTagConfig LONGER_DOMAIN = new MetaTagConfig("Domain", "A very much longer label than before",
     null, null, null, null, true);
   private static final String USING_DOMAIN = "classdiagram {\n    class A (aaaaaaaa) <<:Domain>>\n    class B (bbbbbbbb)\n}\n";
+
+  private static final String BLUE_ICON = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">"
+    + "<rect width=\"10\" height=\"10\" fill=\"#0000ff\"/></svg>";
+  private static final String ICON_USING_DOMAIN = "sketchdiagram {\n    icon (1c0c0c01) at(5, 6) size(24, 24) \"Domain\"\n}\n";
 
   private static ClassmanImageEditArea diagramUsingDomain() {
     specman.setMetaTagConfigs(List.of(DOMAIN, OTHER));
@@ -218,6 +225,64 @@ class ClassmanMetaTagConfigTest extends AbstractClassmanTest {
     select(editor, OTHER);
     click(editor, EDIT_BUTTON);
     assertTrue(specman.metaTagConfigNameWasEditable(), "Other is not used");
+  }
+
+  /** Scenario: The icon of a sketch names a configuration, which counts as used: the user can't rename it. */
+  @Test
+  void testConfigOfIconIsInUseAndLocked() {
+    specman.setMetaTagConfigs(List.of(DOMAIN, OTHER));
+    diagramWithSource(containerOfNewStep(), ICON_USING_DOMAIN);
+    MetaTagConfigsEditor editor = specman.openMetaTagConfigs();
+
+    assertTrue(specman.queryMetaTagConfigsInUse().contains("Domain"));
+    assertFalse(specman.queryMetaTagConfigsInUse().contains("Other"));
+    select(editor, DOMAIN);
+    click(editor, EDIT_BUTTON);
+    assertFalse(specman.metaTagConfigNameWasEditable(), "Domain is used by the icon");
+  }
+
+  /** Scenario: The user deletes the configuration of an icon and confirms. The warning names the icon, and the icon
+   * stays in the sketch, which shows the picture for a missing configuration. A single undo brings back the
+   * configuration. */
+  @Test
+  void testDeletingConfigOfIconKeepsIcon() {
+    specman.setMetaTagConfigs(List.of(DOMAIN, OTHER));
+    ClassmanImageEditArea diagram = diagramWithSource(containerOfNewStep(), ICON_USING_DOMAIN);
+
+    deleteInEditor(DOMAIN);
+
+    assertTrue(specman.shownMessages().stream().anyMatch(message -> message.contains("icon at (5, 6)")),
+      "the warning must name the icon: " + specman.shownMessages());
+    assertEquals(ICON_USING_DOMAIN, diagram.getSource());
+    assertNull(specman.findMetaTagConfig("Domain"));
+
+    specman.undo();
+
+    assertNotNull(specman.findMetaTagConfig("Domain"));
+  }
+
+  /** Scenario: The user deletes the configuration of an icon. The sketch in the document shows the problem icon at once,
+   * without anybody touching it, and shows the icon again when the user undoes the deletion. */
+  @Test
+  void testDeletingConfigOfIconRedrawsSketch() {
+    MetaTagConfig calendar = new MetaTagConfig("Calendar", "Calendar", BLUE_ICON, null, null, null, true);
+    specman.setMetaTagConfigs(List.of(calendar));
+    ClassmanImageEditArea diagram = diagramWithSource(containerOfNewStep(),
+      "sketchdiagram {\n    icon at(5, 6) size(24, 24) \"Calendar\"\n}\n");
+    diagram.addNotify();
+    int[] withIcon = pixelsOf(diagram.getFullSizeImage());
+
+    deleteInEditor(calendar);
+
+    assertFalse(Arrays.equals(withIcon, pixelsOf(diagram.getFullSizeImage())), "the problem icon must show at once");
+
+    specman.undo();
+
+    assertArrayEquals(withIcon, pixelsOf(diagram.getFullSizeImage()), "the icon must show again at once");
+  }
+
+  private static int[] pixelsOf(BufferedImage image) {
+    return image.getRGB(0, 0, image.getWidth(), image.getHeight(), null, 0, image.getWidth());
   }
 
   /** Scenario: The user edits the label of the configuration. The diagram shows it, and is made wider by the longer

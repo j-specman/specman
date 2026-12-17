@@ -46,7 +46,7 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
 
   /** Shows the diagram anew when a configuration which its stereotypes may refer to was edited. It is registered as
    * long as the diagram is part of the window, see {@link #addNotify()}. */
-  private final MetaTagConfigListener configListener = (oldConfig, newConfig) -> show(getSource());
+  private final MetaTagConfigListener configListener = new ConfigChangeRedraw(() -> show(getSource()));
 
   public ClassmanImageEditArea(String source, ChangeInfo changeInfo) {
     this(source, 1, changeInfo);

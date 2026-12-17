@@ -122,9 +122,15 @@ textField
     : TEXT shapeHead textLook styleSpec? shapeText?
     ;
 
-// An icon is the picture of a configuration of the host (a meta tag with an icon), named by the string. It has a size.
+// An icon is the picture of a configuration of the host (a meta tag with an icon), named by the string. It has a size. It can be
+// paler than its picture: opacity=40 keeps 40 percent of its colors.
 icon
-    : ICON shapeHead QUOTED_STRING
+    : ICON shapeHead opacitySpec? QUOTED_STRING
+    ;
+
+// How many percent of its colors an icon keeps, 100 if it says nothing.
+opacitySpec
+    : OPACITY EQUALS NUMBER
     ;
 
 shapeHead
@@ -276,7 +282,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | ICON | GROUP | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
+    | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | ICON | GROUP | SIZE | RADIUS | OPACITY | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
     | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | SMALL | MEDIUM | LARGE | DASHED | DOTTED | SKETCHY
     | TOP | RIGHT | BOTTOM | LEFT | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
@@ -297,6 +303,7 @@ LINE_WORD    : 'line' ;
 GROUP        : 'group' ;
 SIZE         : 'size' ;
 RADIUS       : 'radius' ;
+OPACITY      : 'opacity' ;
 ALIGN        : 'align' ;
 CENTER       : 'center' ;
 MIDDLE       : 'middle' ;

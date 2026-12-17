@@ -5,6 +5,10 @@ package classman.sketchdiagram.model.v001;
 public class IconModel_V001 extends AbstractShapeModel_V001 {
     /** The name of the configuration whose icon is shown. */
     public String iconName;
+    /** How many percent of its colors the icon keeps, 100 for the picture as it is. */
+    public int opacity = FULL_OPACITY;
+
+    public static final int FULL_OPACITY = 100;
 
     public IconModel_V001(int x, int y, int width, int height, String iconName) {
         super(x, y, width);
