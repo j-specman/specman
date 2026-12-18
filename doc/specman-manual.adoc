@@ -286,6 +286,8 @@ If a folded step contains changes, its unfold button is displayed in the color o
 
 If you forgot to switch change mode on before creating a step, it can be marked as being added later on. In change mode, right-click the step number and choose _Mark as added_. The step then looks like any step which was created in change mode, and accepting or rejecting the changes treats it that way too.
 
+The same works for a passage of a text. In change mode, select the passage, right-click it and choose _Mark as added_. The passage gets the color of the current changeset like typed text, and text in it which was marked as deleted is removed for real. A step link which the selection only touches is taken completely. The menu item is grayed out if the current changeset has added the whole passage already.
+
 ### Changesets
 Sometimes more than one set of changes is in the air: several change requests being considered in parallel within one iteration, or changes of changes in a multi-loop coordination, where each round of feedback should be recognizable on its own. For this, Specman provides _changesets_. Each changeset has its own color, and all of them are displayed at the same time.
 
