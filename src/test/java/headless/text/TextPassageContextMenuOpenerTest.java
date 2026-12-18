@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Right-clicking a text opens a context menu, which works on the text selection. */
 @ExtendWith(HeadlessExtension.class)
-class SelectedTextContextMenuOpenerTest {
+class TextPassageContextMenuOpenerTest {
 
   @Test
   void testBoldFromContextMenuAppliesToSelection() {
@@ -66,7 +66,7 @@ class SelectedTextContextMenuOpenerTest {
   }
 
   private static JMenuItem largestSizeItem() {
-    for (Component component : specman.textPopupMenu().getComponents()) {
+    for (Component component : specman.textPassagePopupMenu().getComponents()) {
       if (component instanceof JMenu sizeMenu) {
         return (JMenuItem) sizeMenu.getMenuComponent(sizeMenu.getMenuComponentCount() - 1);
       }
@@ -75,7 +75,7 @@ class SelectedTextContextMenuOpenerTest {
   }
 
   private static JMenuItem boldItem() {
-    for (Component component : specman.textPopupMenu().getComponents()) {
+    for (Component component : specman.textPassagePopupMenu().getComponents()) {
       if (component instanceof JMenuItem item
         && item.getAction() instanceof HTMLInlineAction action
         && action.getTag() == javax.swing.text.html.HTML.Tag.B) {

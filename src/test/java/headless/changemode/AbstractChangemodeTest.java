@@ -20,12 +20,14 @@ import specman.ops.buttons.CreateSubsequenceStepOpButton;
 import specman.ops.buttons.CreateWhileStepOpButton;
 import specman.ops.buttons.CreateWhileWhileStepOpButton;
 import specman.view.AbstractSchrittView;
+import specman.view.EinfacherSchrittView;
 
 import javax.swing.JPanel;
 import javax.swing.text.html.CSS;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -257,5 +259,24 @@ abstract public class AbstractChangemodeTest {
 
   private static String describe(Component component) {
     return describe(null, component);
+  }
+
+  /** Selects the characters between the two document offsets and presses Delete, which marks them as deleted. */
+  protected static void deleteSelected(EinfacherSchrittView step, TextEditArea text, int from, int to) {
+    text.select(from, to);
+    specman.press(step, KeyEvent.VK_DELETE);
+  }
+
+  protected static void addAtEnd(EinfacherSchrittView step, TextEditArea text, String added) {
+    text.setCaretPosition(text.getDocument().getLength());
+    specman.press(step, KeyEvent.VK_A);
+    text.replaceSelection(added);
+  }
+
+  protected static boolean isStruckThrough(TextEditArea text, int index) {
+    WrappedDocument document = text.getWrappedDocument();
+    WrappedPosition position = document.start().inc(index);
+    WrappedElement character = document.getCharacterElement(position);
+    return elementHatDurchgestrichenenText(character);
   }
 }

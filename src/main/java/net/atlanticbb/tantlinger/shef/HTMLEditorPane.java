@@ -1,7 +1,7 @@
 package net.atlanticbb.tantlinger.shef;
 
 import specman.ToolbarToggleButton;
-import specman.editarea.SelectedTextContextMenu;
+import specman.editarea.TextPassageContextMenu;
 import specman.graphics.IconReader;
 import specman.graphics.SpecmanIcons;
 
@@ -95,7 +95,7 @@ public class HTMLEditorPane extends JPanel
   private JMenu editMenu;
   private JMenu formatMenu;
   private JMenu insertMenu;
-  private SelectedTextContextMenu textPopupMenu;
+  private TextPassageContextMenu textPassagePopupMenu;
 
   private ActionList actionList;
   /** Insert buttons that need a focused text area. The state lives on the buttons, because the SHEF actions
@@ -152,10 +152,10 @@ public class HTMLEditorPane extends JPanel
     return insertMenu;
   }
 
-  /** The context menu for the selected text. Its actions work on the selection of the focused text like the toolbar's. */
-  public SelectedTextContextMenu getTextPopupMenu()
+  /** The context menu for a selected text passage. Its actions work on the selection of the focused text like the toolbar's. */
+  public TextPassageContextMenu getTextPassagePopupMenu()
   {
-    return textPopupMenu;
+    return textPassagePopupMenu;
   }
 
 
@@ -280,8 +280,8 @@ public class HTMLEditorPane extends JPanel
     actionList.add(act);
     insertMenu.add(act);
 
-    textPopupMenu = new SelectedTextContextMenu();
-    actionList.addAll(textPopupMenu.actions());
+    textPassagePopupMenu = new TextPassageContextMenu();
+    actionList.addAll(textPassagePopupMenu.actions());
 
     createToolbarComponents(paraActions, fontSizeActions);
     List<AbstractButton> toolbarButtons = textGroupComponents.stream()

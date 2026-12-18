@@ -5,21 +5,16 @@ import org.junit.jupiter.api.Test;
 import specman.Aenderungsart;
 import specman.ChangeSet;
 import specman.editarea.TextEditArea;
-import specman.editarea.document.WrappedDocument;
-import specman.editarea.document.WrappedElement;
-import specman.editarea.document.WrappedPosition;
 import specman.editarea.markups.MarkupType;
 import specman.model.v002.Markup_V002;
 import specman.undo.manager.UndoRecording;
 import specman.view.EinfacherSchrittView;
 
-import java.awt.event.KeyEvent;
 import java.util.List;
 
 import static headless.HeadlessExtension.specman;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static specman.editarea.document.WrappedDocumentUtil.elementHatDurchgestrichenenText;
 import static specman.editarea.markups.MarkupSearchPurpose.All;
 
 /**
@@ -126,24 +121,5 @@ class MarkTextAsAddedTest extends AbstractChangemodeTest {
     try (UndoRecording ur = specman.composeUndo()) {
       text.markAsAddedUDBL(TARGET);
     }
-  }
-
-  /** Selects the characters between the two document offsets and presses Delete, which marks them as deleted. */
-  private static void deleteSelected(EinfacherSchrittView step, TextEditArea text, int from, int to) {
-    text.select(from, to);
-    specman.press(step, KeyEvent.VK_DELETE);
-  }
-
-  private static void addAtEnd(EinfacherSchrittView step, TextEditArea text, String added) {
-    text.setCaretPosition(text.getDocument().getLength());
-    specman.press(step, KeyEvent.VK_A);
-    text.replaceSelection(added);
-  }
-
-  private static boolean isStruckThrough(TextEditArea text, int index) {
-    WrappedDocument document = text.getWrappedDocument();
-    WrappedPosition position = document.start().inc(index);
-    WrappedElement character = document.getCharacterElement(position);
-    return elementHatDurchgestrichenenText(character);
   }
 }

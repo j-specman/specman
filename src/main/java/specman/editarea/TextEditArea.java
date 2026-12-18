@@ -51,7 +51,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static specman.editarea.SelectedTextContextMenuOpener.openTextMenu;
+import static specman.editarea.TextPassageContextMenuOpener.openTextMenu;
 import static specman.editarea.document.WrappedDocumentUtil.*;
 import specman.editarea.document.ChangemarkDecolorer;
 import specman.editarea.document.WrappedDocumentUtil.DeletionRange;
@@ -238,12 +238,54 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
      */
     @Override
     public void markAsAddedUDBL(@NotNull ChangeSet target) {
-        WrappedDocument doc = getWrappedDocument();
-        removeTextAndUnregisterStepnumberLinks(new ChangemarkDecolorer(doc).findDeletions(), doc);
-        List<Markup_V002> addedMarkups = AddedTextMarkups.of(findMarkups(All), getPlainText().length(), target);
-        new MarkupBackgroundStyleInitializer(doc, addedMarkups).styleChangedTextSections();
+        markAsAddedUDBL(new TextPassage(0, getPlainText().length()), target);
         setChangeInfoUDBL(new ChangeInfo(Aenderungsart.Hinzugefuegt, target));
         setBackgroundUDBL(changeInfo.panelColor());
+    }
+
+    /**
+     * Like {@link #markAsAddedUDBL(ChangeSet)}, but only for the passage. A step number link which the passage covers
+     * only partly is added completely. As the text is not added as a whole, its change info stays as it is.
+     */
+    public void markAsAddedUDBL(TextPassage selectedPassage, @NotNull ChangeSet target) {
+        WrappedDocument doc = getWrappedDocument();
+        TextPassage passage = selectedPassage.widenedToWholeLinks(findMarkups(All));
+        int removedLength = removeDeletionsIn(passage, doc);
+        List<Markup_V002> addedMarkups = AddedTextMarkups.of(findMarkups(All), passage.shortenedBy(removedLength), target);
+        new MarkupBackgroundStyleInitializer(doc, addedMarkups).styleChangedTextSections();
+    }
+
+    /** The passage the user has selected in the text. */
+    public TextPassage selectedPassage() {
+        return new TextPassage(getWrappedSelectionStart().toModel(), getWrappedSelectionEnd().toModel());
+    }
+
+    /**
+     * A passage can be marked as added in change mode, unless the text is deleted or can't be edited because it
+     * belongs to a move, or the current change set has added the whole passage already. Text marked as deleted
+     * doesn't count as added, as marking the passage would remove it.
+     */
+    public boolean allowsMarkAsAdded(TextPassage passage) {
+        return editor().aenderungenVerfolgen()
+            && isEditable()
+            && !changeInfo.isDeleted()
+            && !isCompletelyAddedBy(changeset(), passage);
+    }
+
+    private boolean isCompletelyAddedBy(ChangeSet changeSet, TextPassage passage) {
+        boolean hasDeletions = !passage.clip(new ChangemarkDecolorer(getWrappedDocument()).findDeletions()).isEmpty();
+        return !hasDeletions && AddedTextMarkups.isChangedBy(findMarkups(All), passage, changeSet);
+    }
+
+    /** Removes the text marked as deleted within the passage for real, and returns how much text that was. */
+    private int removeDeletionsIn(TextPassage passage, WrappedDocument doc) {
+        List<DeletionRange> deletions = passage.clip(new ChangemarkDecolorer(doc).findDeletions());
+        removeTextAndUnregisterStepnumberLinks(deletions, doc);
+        int removedLength = 0;
+        for (DeletionRange deletion : deletions) {
+            removedLength += deletion.end() - deletion.start();
+        }
+        return removedLength;
     }
 
     private void mergeChangeSetMarkups(WrappedElement element, ChangeSet target, ChangeSet source, WrappedDocument doc) {
