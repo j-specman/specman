@@ -585,6 +585,11 @@ public class Specman extends JRootPane implements EditorI, SpaltenContainerI, Sp
 		shefEditorPane.instrumentWysEditor(ed, initialText, orientation);
 	}
 
+	@Override
+	public JPopupMenu textPopupMenu() {
+		return shefEditorPane.getTextPopupMenu();
+	}
+
   private void initShefController() {
 		shefEditorPane = new HTMLEditorPane(undoManager);
 		specmanMenuBar = new SpecmanMenuBar(this, shefEditorPane);

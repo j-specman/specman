@@ -19,6 +19,7 @@ import specman.view.AbstractSchrittView;
 import specman.visitor.DiagramVisitor;
 
 import javax.swing.JEditorPane;
+import javax.swing.JPopupMenu;
 import javax.swing.text.JTextComponent;
 import javax.swing.undo.UndoableEdit;
 import java.awt.*;
@@ -41,6 +42,8 @@ public interface EditorI extends FocusListener {
 	int getZoomFactor();
 	String instanceId();
 	void instrumentWysEditor(JEditorPane ed, String initialText, Integer orientation);
+	/** The context menu for the selected text, which a right click into a text opens. */
+	JPopupMenu textPopupMenu();
 	void diagrammAktualisieren(EditArea editArea);
 	TextEditArea getLastFocusedTextArea();
 	void setLastFocusedTextArea(TextEditArea area);

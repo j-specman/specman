@@ -12,6 +12,7 @@ import specman.visitor.StopTraversalException;
 import specman.EditorI;
 import specman.Specman;
 import static common.UiInputConventions.isMenuShortcutDown;
+import static common.UiInputConventions.isPopupTrigger;
 import static common.UiInputConventions.menuShortcutKeyCode;
 import static specman.ChangeSet.changeset;
 
@@ -50,6 +51,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static specman.editarea.SelectedTextContextMenuOpener.openTextMenu;
 import static specman.editarea.document.WrappedDocumentUtil.*;
 import specman.editarea.document.ChangemarkDecolorer;
 import specman.editarea.document.WrappedDocumentUtil.DeletionRange;
@@ -114,14 +116,24 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
         addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-            if (isMenuShortcutDown(e)) {
-                if (stepnumberLinkStyleSetAt(getWrappedCaretPosition())) {
-                    scrollToStepnumber();
+                if (isPopupTrigger(e)) {
+                    openTextMenu(TextEditArea.this, e);
                 }
-                else {
-                    followHyperlinkAt(e.getPoint());
+                else if (isMenuShortcutDown(e)) {
+                    if (stepnumberLinkStyleSetAt(getWrappedCaretPosition())) {
+                        scrollToStepnumber();
+                    }
+                    else {
+                        followHyperlinkAt(e.getPoint());
+                    }
                 }
             }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                if (isPopupTrigger(e)) {
+                    openTextMenu(TextEditArea.this, e);
+                }
             }
         });
     }

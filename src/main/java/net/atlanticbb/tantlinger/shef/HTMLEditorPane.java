@@ -94,6 +94,7 @@ public class HTMLEditorPane extends JPanel
   private JMenu editMenu;
   private JMenu formatMenu;
   private JMenu insertMenu;
+  private JPopupMenu textPopupMenu;
 
   private ActionList actionList;
   /** Insert buttons that need a focused text area. The state lives on the buttons, because the SHEF actions
@@ -148,6 +149,12 @@ public class HTMLEditorPane extends JPanel
   public JMenu getInsertMenu()
   {
     return insertMenu;
+  }
+
+  /** The context menu for the selected text. Its actions work on the selection of the focused text like the toolbar's. */
+  public JPopupMenu getTextPopupMenu()
+  {
+    return textPopupMenu;
   }
 
 
@@ -272,6 +279,8 @@ public class HTMLEditorPane extends JPanel
     actionList.add(act);
     insertMenu.add(act);
 
+    createTextPopupMenu();
+
     createToolbarComponents(paraActions, fontSizeActions);
     List<AbstractButton> toolbarButtons = textGroupComponents.stream()
             .filter(AbstractButton.class::isInstance)
@@ -285,6 +294,14 @@ public class HTMLEditorPane extends JPanel
     ShefShortcutInstaller.install(actionList);
     // after the icons are set, because the look recolors them
     toolbarButtons.stream().filter(JToggleButton.class::isInstance).forEach(ToolbarToggleButton::applyToolbarToggleLook);
+  }
+
+  private void createTextPopupMenu()
+  {
+    ActionList popupActions = new ActionList("textPopupActions");
+    popupActions.add(new HTMLInlineAction(HTMLInlineAction.BOLD));
+    actionList.addAll(popupActions);
+    textPopupMenu = ActionUIFactory.getInstance().createPopupMenu(popupActions);
   }
 
   private void createToolbarComponents(ActionList blockActs, ActionList fontSizeActs)
