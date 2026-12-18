@@ -8,11 +8,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import specman.editarea.TextEditArea;
 import specman.view.EinfacherSchrittView;
 
+import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import java.awt.Component;
 
 import static headless.HeadlessExtension.specman;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Right-clicking a text opens a context menu, which works on the text selection. */
@@ -27,6 +29,18 @@ class SelectedTextContextMenuOpenerTest {
     boldItem().doClick(0);
 
     assertTrue(text.getText().contains("<b>abc</b>"), "html: " + text.getText());
+    assertEquals("abc def", text.getPlainText());
+  }
+
+  @Test
+  void testTextSizeFromSubmenuAppliesToSelection() {
+    TextEditArea text = textWithSelection("abc def", 1, 4);
+    String htmlBefore = text.getText();
+
+    SpecmanFT.rightClick(text);
+    largestSizeItem().doClick(0);
+
+    assertNotEquals(htmlBefore, text.getText());
     assertEquals("abc def", text.getPlainText());
   }
 
@@ -49,6 +63,15 @@ class SelectedTextContextMenuOpenerTest {
     specman.layoutComponents();
     text.select(from, to);
     return text;
+  }
+
+  private static JMenuItem largestSizeItem() {
+    for (Component component : specman.textPopupMenu().getComponents()) {
+      if (component instanceof JMenu sizeMenu) {
+        return (JMenuItem) sizeMenu.getMenuComponent(sizeMenu.getMenuComponentCount() - 1);
+      }
+    }
+    throw new IllegalStateException("No size submenu in the text context menu");
   }
 
   private static JMenuItem boldItem() {

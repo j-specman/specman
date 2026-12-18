@@ -1,6 +1,7 @@
 package net.atlanticbb.tantlinger.shef;
 
 import specman.ToolbarToggleButton;
+import specman.editarea.SelectedTextContextMenu;
 import specman.graphics.IconReader;
 import specman.graphics.SpecmanIcons;
 
@@ -94,7 +95,7 @@ public class HTMLEditorPane extends JPanel
   private JMenu editMenu;
   private JMenu formatMenu;
   private JMenu insertMenu;
-  private JPopupMenu textPopupMenu;
+  private SelectedTextContextMenu textPopupMenu;
 
   private ActionList actionList;
   /** Insert buttons that need a focused text area. The state lives on the buttons, because the SHEF actions
@@ -152,7 +153,7 @@ public class HTMLEditorPane extends JPanel
   }
 
   /** The context menu for the selected text. Its actions work on the selection of the focused text like the toolbar's. */
-  public JPopupMenu getTextPopupMenu()
+  public SelectedTextContextMenu getTextPopupMenu()
   {
     return textPopupMenu;
   }
@@ -279,7 +280,8 @@ public class HTMLEditorPane extends JPanel
     actionList.add(act);
     insertMenu.add(act);
 
-    createTextPopupMenu();
+    textPopupMenu = new SelectedTextContextMenu();
+    actionList.addAll(textPopupMenu.actions());
 
     createToolbarComponents(paraActions, fontSizeActions);
     List<AbstractButton> toolbarButtons = textGroupComponents.stream()
@@ -294,14 +296,6 @@ public class HTMLEditorPane extends JPanel
     ShefShortcutInstaller.install(actionList);
     // after the icons are set, because the look recolors them
     toolbarButtons.stream().filter(JToggleButton.class::isInstance).forEach(ToolbarToggleButton::applyToolbarToggleLook);
-  }
-
-  private void createTextPopupMenu()
-  {
-    ActionList popupActions = new ActionList("textPopupActions");
-    popupActions.add(new HTMLInlineAction(HTMLInlineAction.BOLD));
-    actionList.addAll(popupActions);
-    textPopupMenu = ActionUIFactory.getInstance().createPopupMenu(popupActions);
   }
 
   private void createToolbarComponents(ActionList blockActs, ActionList fontSizeActs)
