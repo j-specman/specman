@@ -3,6 +3,9 @@ package specman.editarea.keylistener;
 import specman.clipboard.SpecmanTextTransferable;
 import specman.editarea.TextEditArea;
 import specman.model.v002.TextEditAreaModel_V002;
+import specman.undo.manager.UndoRecording;
+
+import static specman.Specman.editor;
 
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
@@ -39,7 +42,9 @@ class CopyKeyPressedHandler extends AbstractKeyEventHandler {
    * end because {@link TextEditArea#copySection} treats toPosition as inclusive, whereas
    * JTextComponent's {@code getSelectionEnd()} is exclusive. */
   private TextEditAreaModel_V002 buildSelectionModel() {
-    return textArea.copySection(
-        getWrappedSelectionStart(), getWrappedSelectionEnd().dec()).getTextWithMarkups(true);
+    try (UndoRecording ur = editor().pauseUndo()) {
+      return textArea.copySection(
+          getWrappedSelectionStart(), getWrappedSelectionEnd().dec()).getTextWithMarkups(true);
+    }
   }
 }

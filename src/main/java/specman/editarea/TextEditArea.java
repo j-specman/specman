@@ -1,6 +1,7 @@
 package specman.editarea;
 
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
+import net.atlanticbb.tantlinger.ui.text.WysiwygHTMLEditorKit;
 import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
@@ -320,17 +321,29 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
     }
 
     public TextEditAreaModel_V002 getTextWithMarkups(boolean formatierterText) {
-        String text;
-        java.util.List<Markup_V002> markups = null;
         if (formatierterText) {
-            cleanupText();
-            markups = findMarkups(All);
-            text = getText();
+            return cleanedTextWithMarkups();
         }
-        else {
-            text = getPlainText().replace("\n", " ").trim();
-        }
-        return new TextEditAreaModel_V002(text, getPlainText(), markups, changeInfo);
+        String text = getPlainText().replace("\n", " ").trim();
+        return new TextEditAreaModel_V002(text, getPlainText(), null, changeInfo);
+    }
+
+    /**
+     * Builds the formatted text and its markups on a detached editor pane so that re-parsing the HTML
+     * and recovering the markups leaves the live document, caret and undo history untouched.
+     */
+    private TextEditAreaModel_V002 cleanedTextWithMarkups() {
+        JEditorPane cleanEditor = new JEditorPane();
+        cleanEditor.setEditorKit(new WysiwygHTMLEditorKit());
+        cleanEditor.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
+        cleanEditor.setFont(getFont());
+        String currentHtml = getText();
+        cleanEditor.setText(currentHtml == null || currentHtml.isEmpty() ? LeadingNewlineProtection.EMPTY_HTML : currentHtml);
+        WrappedDocument cleanDoc = new WrappedDocument((StyledDocument) cleanEditor.getDocument());
+        List<Markup_V002> recoveredChangemarks = new MarkupRecovery(cleanDoc, findMarkups()).recover();
+        new MarkupBackgroundStyleInitializer(cleanDoc, recoveredChangemarks).styleChangedTextSections();
+        List<Markup_V002> markups = new ChangemarkDecolorer(cleanDoc).findMarkups(All);
+        return new TextEditAreaModel_V002(cleanEditor.getText(), cleanDoc.getVisibleText(), markups, changeInfo);
     }
 
     /** Resets the complete text content to clean up the UI and recovers the markups.

@@ -85,8 +85,6 @@ public class SaveDiagrammSpecmanOp extends AbstractSpecmanOp {
     }
   }
 
-  // Generating the model includes cleaning up text edit areas which in turn runs setText which
-  // in turn causes the scroll position to be changed — callers must hold a ScrollPause.
   void saveToFile(File targetFile) throws IOException {
     writeToFile(targetFile, generateBytes());
   }
