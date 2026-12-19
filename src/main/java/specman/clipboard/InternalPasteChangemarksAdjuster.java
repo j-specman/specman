@@ -22,7 +22,9 @@ import java.util.List;
  *       sub-sequences (if-condition, case-label, while-condition, etc.).</li>
  *   <li>Sub-steps and their content keep their original markings unchanged — the
  *       internal change history of pasted sub-steps is preserved as-is.</li>
- *   <li>No content is deleted or modified; HTML text and markup lists are not touched.</li>
+ *   <li>Text areas directly owned by the top-level step (and standalone pasted tables)
+ *       also have their text marked as added in the current changeset, with any deleted
+ *       text runs removed and step number links marked as {@code ChangedSteplink}.</li>
  * </ul>
  */
 public class InternalPasteChangemarksAdjuster implements PasteChangemarksAdjusterI {
@@ -65,7 +67,10 @@ public class InternalPasteChangemarksAdjuster implements PasteChangemarksAdjuste
     if (content == null) return;
     for (AbstractEditAreaModel_V002 area : content.areas) {
       area.changeInfo = target;
-      if (area instanceof ListItemEditAreaModel_V002) {
+      if (area instanceof TextEditAreaModel_V002 textArea) {
+        PasteTextChangemarks.markTextAsAdded(textArea);
+      }
+      else if (area instanceof ListItemEditAreaModel_V002) {
         adjustContentAreas(((ListItemEditAreaModel_V002) area).content, target);
       }
       else if (area instanceof TableEditAreaModel_V002) {

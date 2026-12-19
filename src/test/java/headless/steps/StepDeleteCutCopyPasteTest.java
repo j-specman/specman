@@ -1,11 +1,13 @@
 package headless.steps;
 
 import headless.HeadlessExtension;
+import net.atlanticbb.tantlinger.ui.text.actions.PasteAction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import specman.editarea.TextEditArea;
 import specman.ops.buttons.AbstractCreateStepOpButton;
 import specman.ops.buttons.CreateBreakStepOpButton;
 import specman.ops.buttons.CreateCaseStepOpButton;
@@ -25,11 +27,18 @@ import specman.view.SubsequenzSchrittView;
 import specman.view.WhileSchrittView;
 import specman.view.WhileWhileSchrittView;
 
+import javax.swing.Action;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
+import java.awt.Component;
+import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
+import static common.UiInputConventions.menuShortcutMask;
 import static headless.HeadlessExtension.specman;
 import static java.util.stream.Collectors.toSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -230,6 +239,135 @@ class StepDeleteCutCopyPasteTest {
 
     assertEquals(List.of(i18n("msg.cut.external.catches.message", 1)), specman.shownMessages());
     specman.assertStepNumbers(List.of("1", "1.1"));
+  }
+
+  /** Scenario: Two simple steps; step 1 is copied, text in step 2 is selected, and the user presses paste shortcut.
+   * The copied step is pasted after step 2 with a new ID, step 2's text and selection are untouched, and undo/redo work. */
+  @Test
+  void testPasteCopiedStepByShortcutWithSelectionAndUndoRedo() {
+    EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    String step1Text = step1.getFirstEditArea().asTextArea().getPlainText();
+    EinfacherSchrittView step2 = specman.clickNewSimpleStep();
+    TextEditArea step2TextArea = step2.getFirstEditArea().asTextArea();
+    String step2Text = step2TextArea.getPlainText();
+
+    specman.clickContextMenuItem(step1, COPY_ITEM);
+    step2TextArea.select(1, Math.min(4, step2TextArea.getDocument().getLength()));
+    specman.focus(step2);
+    specman.press(KeyEvent.VK_V, menuShortcutMask());
+
+    assertEquals(List.of(), specman.shownMessages());
+    specman.assertStepNumbers(List.of("1", "2", "3"));
+    assertEquals(step2Text, step2TextArea.getPlainText());
+    EinfacherSchrittView pasted = specman.findStepByStepID("3", EinfacherSchrittView.class);
+    assertEquals(step1Text, pasted.getFirstEditArea().asTextArea().getPlainText());
+    assertNotEquals(step1.getId(), pasted.getId());
+    assertNotEquals(step2.getId(), pasted.getId());
+
+    specman.undo();
+    specman.assertStepNumbers(List.of("1", "2"));
+
+    specman.redo();
+    specman.assertStepNumbers(List.of("1", "2", "3"));
+    assertEquals(step1Text, specman.findStepByStepID("3", EinfacherSchrittView.class)
+      .getFirstEditArea().asTextArea().getPlainText());
+  }
+
+  /** Scenario: Step 1 is cut and pasted by shortcut while focused inside the remaining step.
+   * The cut step is pasted after it keeping its original ID and text, and the target step's text is unchanged. */
+  @Test
+  void testPasteCutStepByShortcut() {
+    EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    String step1Id = step1.getId();
+    String step1Text = step1.getFirstEditArea().asTextArea().getPlainText();
+    EinfacherSchrittView step2 = specman.clickNewSimpleStep();
+    String step2Text = step2.getFirstEditArea().asTextArea().getPlainText();
+
+    specman.clickContextMenuItem(step1, CUT_ITEM);
+    specman.focus(step2);
+    specman.press(KeyEvent.VK_V, menuShortcutMask());
+
+    assertEquals(List.of(), specman.shownMessages());
+    specman.assertStepNumbers(List.of("1", "2"));
+    assertEquals(step2Text, step2.getFirstEditArea().asTextArea().getPlainText());
+    EinfacherSchrittView pasted = specman.findStepByStepID("2", EinfacherSchrittView.class);
+    assertEquals(step1Id, pasted.getId());
+    assertEquals(step1Text, pasted.getFirstEditArea().asTextArea().getPlainText());
+  }
+
+  /** Scenario: Step 1 is copied and pasted via the Edit menu Paste action while focused inside step 2.
+   * The copied step is pasted after step 2 and step 2's text is unchanged. */
+  @Test
+  void testPasteCopiedStepViaEditMenu() {
+    EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    String step1Text = step1.getFirstEditArea().asTextArea().getPlainText();
+    EinfacherSchrittView step2 = specman.clickNewSimpleStep();
+    String step2Text = step2.getFirstEditArea().asTextArea().getPlainText();
+
+    specman.clickContextMenuItem(step1, COPY_ITEM);
+    specman.focus(step2);
+    triggerEditMenuAction(PasteAction.class);
+
+    assertEquals(List.of(), specman.shownMessages());
+    specman.assertStepNumbers(List.of("1", "2", "3"));
+    assertEquals(step2Text, step2.getFirstEditArea().asTextArea().getPlainText());
+    EinfacherSchrittView pasted = specman.findStepByStepID("3", EinfacherSchrittView.class);
+    assertEquals(step1Text, pasted.getFirstEditArea().asTextArea().getPlainText());
+    assertNotEquals(step1.getId(), pasted.getId());
+  }
+
+  /** Scenario: Step 1 is copied and paste is pressed while focused in the Intro area.
+   * No step is pasted and the Intro text does not receive raw serialized step code. */
+  @Test
+  void testPasteCopiedStepInIntroDoesNothing() {
+    EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    TextEditArea introText = specman.getIntro().getFirstEditArea().asTextArea();
+    String introTextBefore = introText.getPlainText();
+
+    specman.clickContextMenuItem(step1, COPY_ITEM);
+    specman.focus(introText);
+    specman.press(KeyEvent.VK_V, menuShortcutMask());
+
+    assertEquals(List.of(), specman.shownMessages());
+    specman.assertStepNumbers(List.of("1"));
+    assertEquals(introTextBefore, introText.getPlainText());
+  }
+
+  /** Scenario: In change mode, step 2 is marked as deleted so clipboard operations are disallowed on it.
+   * Pressing paste while focused in step 2 neither pastes a step nor inserts raw serialized step code. */
+  @Test
+  void testPasteCopiedStepInDeletedStepDoesNothing() {
+    EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    EinfacherSchrittView step2 = specman.clickNewSimpleStep();
+    specman.toggleChangeMode();
+    specman.clickContextMenuItem(step2, DELETE_ITEM);
+    assertFalse(step2.allowsClipboardOperations(), "deleted step must disallow clipboard operations");
+    String step2TextBefore = step2.getFirstEditArea().asTextArea().getPlainText();
+
+    specman.clickContextMenuItem(step1, COPY_ITEM);
+    specman.focus(step2);
+    specman.press(KeyEvent.VK_V, menuShortcutMask());
+
+    assertEquals(List.of(), specman.shownMessages());
+    specman.assertStepNumbers(List.of("1", "2"));
+    assertEquals(step2TextBefore, step2.getFirstEditArea().asTextArea().getPlainText());
+  }
+
+  private static void triggerEditMenuAction(Class<? extends Action> actionType) {
+    JMenuBar menuBar = specman.getJMenuBar();
+    for (int i = 0; i < menuBar.getMenuCount(); i++) {
+      JMenu menu = menuBar.getMenu(i);
+      if (menu == null) {
+        continue;
+      }
+      for (Component c : menu.getMenuComponents()) {
+        if (c instanceof JMenuItem item && actionType.isInstance(item.getAction())) {
+          item.doClick(0);
+          return;
+        }
+      }
+    }
+    throw new AssertionError("No menu item found for action " + actionType.getSimpleName());
   }
 
   /** Creates the diagram 1 (while) containing 1.1 (simple) and 1.2 (break) with the catch sequence 1.2.1 in the while step. */

@@ -2,6 +2,7 @@ package specman.editarea.keylistener;
 
 import classman.classdiagram.clipboard.ClassDiagramTransferable;
 import specman.ChangeSet;
+import specman.clipboard.SpecmanStepsTransferable;
 import specman.clipboard.SpecmanTextTransferable;
 import specman.clipboard.SpecmanTableTransferable;
 import specman.editarea.TextEditArea;
@@ -71,6 +72,17 @@ public class PasteKeyPressedHandler extends AbstractKeyEventHandler {
         if (contents.isDataFlavorSupported(SpecmanTableTransferable.SPECMAN_TABLE_FLAVOR)) {
           consumeEvent();
           editor().pasteTableInto(textArea);
+          return;
+        }
+        // Checked before the stringFlavor fallback below, which would otherwise swallow
+        // copied steps as their raw serialized text (SpecmanStepsTransferable also supports
+        // stringFlavor, for interop with pasting into a plain text editor).
+        if (contents.isDataFlavorSupported(SpecmanStepsTransferable.SPECMAN_STEPS_FLAVOR)) {
+          consumeEvent();
+          AbstractSchrittView step = editor().findeSchritt(textArea);
+          if (step != null && step.allowsClipboardOperations()) {
+            editor().pasteStepsAfter(step);
+          }
           return;
         }
         // External content (Word etc.): strip to plain text to avoid messy HTML and insert directly.
