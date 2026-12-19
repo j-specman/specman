@@ -643,7 +643,7 @@ The modeling tool Classman, which is planned for release in 2027, will combine p
 
 [#sequence-diagrams]
 ## Sequence diagrams with Classman
-Beside class diagrams, the Classman integration also supports sequence diagrams. They are added and edited in the same way as class diagrams, see <<classman,Class diagrams with Classman>>. The _Empty diagram_ button of the file chooser offers both kinds. Embedded or linked storage, copy and export, _Style..._ and the format painter, stereotypes from meta tag configurations (for lifelines and fragments) and change mode work as described there. This chapter only covers what is specific to the sequence editor.
+Beside class diagrams, the Classman integration also supports sequence diagrams. They are added and edited in the same way as class diagrams, see <<classman,Class diagrams with Classman>>. The _Empty diagram_ button of the file chooser offers all kinds. Embedded or linked storage, copy and export, _Style..._ and the format painter, stereotypes from meta tag configurations (for lifelines and fragments) and change mode work as described there. This chapter only covers what is specific to the sequence editor.
 
 image::sequence-diagram-editor.png[Classman Editor for sequence diagrams]
 
@@ -687,6 +687,43 @@ Deleting an element never closes the gap which it leaves. Everything else stays 
 * *Notes:* a note may also stand above the heads of the lifelines, for example as a title. The _Anchor_ tool connects a note with a lifeline, a message, an activation or a fragment. The end of the line can be dragged along the border of its target. On an activation it keeps its place relative to the bar when the bar gets longer or shorter.
 
 * *Sanitizing:* while the editor causes messages and activation bars to be placed at explicitly defined positions, they are not actually required to define the structure of the sequence. Positions are therefore optional in the file format and do not have to be added by collaborating tools like AI agents. Specman's sanitizer can be used to add them, see <<_the_sanitizer,The sanitizer>>.
+
+[#sketch-diagrams]
+## Sketch diagrams with Classman
+For all illustrative graphics which cannot be drawn as regular UML modeling diagrams, Classman offers sketch diagrams for free drawing: boxes, ellipses, text fields, icons and lines, which you can place anywhere on the canvas. Unlike screenshots from other drawing tools, sketches are a structured part of the specification. As with class and sequence diagrams, changes are tracked in change mode, and AI agents can read and edit the source, see <<aiassisted,AI-assisted specification>>.
+
+Sketch diagrams are added, edited, copied and exported like class diagrams, see <<classman,Class diagrams with Classman>>. The _Empty diagram_ button of the file chooser offers them as _Sketch diagram_. This chapter only covers what you might not find out on your own.
+
+image::sketch-diagram-editor.png[Classman Editor for sketch diagrams]
+
+### Drawing
+The palette offers basic shapes, lines and icons. Every drawing element can be dragged from its button onto the canvas, or its tool can be switched on by clicking the button. A click on the canvas then puts the element in its usual size, while pressing and pulling opens it to the size you want. A double click on a box, an ellipse or a text field lets you type its text. Everything else is in the context menu of the element: the _Style..._ dialog for colors, font, outline and the hand-drawn look, plus alignment, the stacking order, grouping, and cut, copy and paste.
+
+By default, the editor snaps to a grid of dots, whose width you set with the arrow of the grid button in the palette. Holding Alt while you drag switches the snapping off for this gesture (Cmd on a Mac). The arrow keys move the selection by one grid width, or a single unit if you press Shift as well.
+
+### Icons
+The icon button of the palette puts small pictures into the diagram. The icons you can choose from the palette are the icons of the _meta tag configurations_ of the specification which have an icon attached, see <<_configuring_meta_tags,Configuring meta tags>>. The icon button is only available as long as the specification has at least one meta tag configuration with an icon.
+
+The _Opacity_ entry of the context menu makes an icon paler. This is useful to show that something is optional or not available yet.
+
+### Shapes of your own: closed lines
+Boxes and ellipses are not always enough, e.g. for a comment balloon. A line which ends where it started is a _closed line_, and it behaves like a shape: it can be filled and resized, and other lines can be glued to it. The triangle of the palette is such a line, and it is there to show you the principle. Any other shape can be made this way:
+
+. Draw a line with the line tool.
+. Add corners to it: a double click on the line puts a waypoint there, which you can drag. A double click on a waypoint of the selected line takes it out again.
+. Drag the start or the end of the line onto the other end. It snaps and the line closes. This needs at least two waypoints, which makes the triangle the smallest closed line.
+. Choose _Style..._ from its context menu to give it a background color and the outline you like.
+
+The comment balloon in the screenshot above is a closed line with seven corners, one of them being the tip. A closed line has no text of its own. Put a text field on top of it, select both and choose _Group_, so that the balloon and its text are moved, copied and deleted together. A group can be dissolved again with _Ungroup_, and a click into a selected group selects a single member.
+
+A closed line can be scaled with the handles of its frame. Holding Shift on a corner handle keeps its proportions, as it does for boxes and ellipses.
+
+### Good to know
+* *Gluing lines:* the end of a line is glued to a box, an ellipse, a text field or a closed line if you release it in a narrow band just inside the border. The shape gets a blue frame while the end is within this band. An end which is released on the border, or deeper inside, stays free, so you can lead a line up to a shape without connecting it, and lay lines onto a large background box. A glued end follows its shape when it is moved or resized, and is released by dragging it away. This is different from class and sequence diagrams, where the ends of a line are always connected to what they mean.
+
+* *Change mode:* added and removed elements and changed texts are marked. Moving, resizing, styles, grouping and gluing are not.
+
+* *Stacking order:* the order of the elements is the order in which they are drawn, the last one lies on top. New elements are placed on top. _Bring to front_, _Send to back_ and the one-step variants are in the context menu; Ctrl+Up and Ctrl+Down move an element by a single step.
 
 [#aiassisted]
 ## AI-assisted specification
