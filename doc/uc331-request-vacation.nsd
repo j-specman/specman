@@ -10,8 +10,8 @@
 // backup=(changeset, `...`) in a plantuml image: source from before that change set changed it, maintained by Specman, leave it alone (a classman image carries its change marks in its source)
 
 settings {
-    width=810
-    zoom=120
+    width=675
+    zoom=100
     changeModeEnabled=false
     changeSetName=yellow
     pdfOptions {
@@ -120,9 +120,9 @@ The flow starts here again with every change of one of the days.`)
     subsequence(3, 4f6d2e91, `<h2>
       <b>Calculate leave days</b>
     </h2>`, plain=`Calculate leave days`, deco=Co) {
-        while(3.1, a8e03c57, `For every day from the first to the last day, the system checks...`, plain=`For every day from the first to the last day, the system checks...`, barWidth=26) {
+        while(3.1, a8e03c57, `For every day from the first to the last day, the system checks...`, plain=`For every day from the first to the last day, the system checks...`, barWidth=21) {
             ifElse(3.1.1, 1d94b6f0, `Is the day a work day, i.e. neither a Saturday, nor a Sunday nor a public 
-    holiday in the federal state of the employee's working location?`, plain=`Is the day a work day, i.e. neither a Saturday, nor a Sunday nor a public holiday in the federal state of the employee's working location?`, ifRatio=26.38%) {
+    holiday in the federal state of the employee's working location?`, plain=`Is the day a work day, i.e. neither a Saturday, nor a Sunday nor a public holiday in the federal state of the employee's working location?`, ifRatio=24.56%) {
                 text(`<div>
       <i><font size="3">Note:</font></i>
     </div>
@@ -157,7 +157,7 @@ The federal state matters: Corpus Christi is a public holiday in Bavaria, but no
         simple(4.4, b80d2e95, `The system confirms to the employee that the request was submitted.`, plain=`The system confirms to the employee that the request was submitted.`);
     }
     catchArea {
-        catch(2.4, `<b>Exception: Period incomplete or reversed</b>`, plain=`Exception: Period incomplete or reversed`, headingWidth=14) {
+        catch(2.4, `<b>Exception: Period incomplete or reversed</b>`, plain=`Exception: Period incomplete or reversed`, headingWidth=11) {
             coCatch(2.6, `<b>Exception: Period not within the current year</b>`, plain=`Exception: Period not within the current year`);
             coCatch(2.8, `<b>Exception: Period overlaps with another request</b>`, plain=`Exception: Period overlaps with another request`);
             coCatch(3.3, `<b>Exception: Period contains no work day</b>`, plain=`Exception: Period contains no work day`);
@@ -185,7 +185,7 @@ sketchdiagram "Request vacation" (c1c1c1c1) {
         grid=4
         zoom=150
     }
-    box (c0000001) at(0, 0) size(356, 328) style(fill="#ffffff", linecolor="#444444") line(width=1, sketchy)
+    box (c0000001) at(0, 0) size(356, 324) style(fill="#ffffff", linecolor="#444444") line(width=1, sketchy)
     box (c0000002) at(0, 0) size(356, 28) align(left, middle) bold style(fill="#e6e6e6", linecolor="#444444", font=ComicNeue, fontsize=12) line(width=1, sketchy) "  Request vacation - Jan Lessner / Paderborn"
     text (c0000003) at(8, 56) size(124, 24) align(right, middle) style(textcolor="#444444", font=ComicNeue, fontsize=12) "Annual leave days"
     box (c0000004) at(140, 56) size(188, 24) align(left, middle) style(fill="#e6e6e6", textcolor="#888888", linecolor="#999999", font=ComicNeue, fontsize=12) line(width=1, sketchy) " 32 Days"
@@ -204,9 +204,9 @@ sketchdiagram "Request vacation" (c1c1c1c1) {
     icon (c0001001) at(206, 160) size(16, 16) "calendar"
     icon (c0001002) at(306, 160) size(16, 16) "calendar"
     icon (c0001003) at(32, 228) size(28, 28) "warning"
-    icon (c0001004) at(201, 290) size(16, 16) "check"
     icon (c0001005) at(286, 290) size(16, 16) "trash"
     box (c0000013) at(196, 284) size(72, 28) radius=4 align(right, middle) style(fill="#d4d4d4db", textcolor="#888888", linecolor="#888888", font=ComicNeue, fontsize=12) line(width=1, sketchy) "Request"
+    icon (c0001004) at(202, 290) size(16, 16) opacity=20 "check"
 }
 ` }
     text(`<h2>
