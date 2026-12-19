@@ -1,6 +1,8 @@
 package specman.link;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import specman.link.SpecmanLink.Reference;
 
 import java.io.File;
@@ -61,7 +63,10 @@ class SpecmanLinkTest {
     assertEquals(SpecmanLink.parse("specman://uc720#2d34f85e"), SpecmanLink.parse("specman://uc720,2d34f85e"));
   }
 
+  /** The path contains a drive letter, which is a path of its own only on Windows. Elsewhere "/C:/project" is an
+   * ordinary absolute path, so the leading slash is kept. */
   @Test
+  @EnabledOnOs(OS.WINDOWS)
   void linkOfOldFormWithPathIsRead() {
     Reference reference = SpecmanLink.parse("specman:///C:/project/UC-720.nsd,2d34f85e,1.3");
 
