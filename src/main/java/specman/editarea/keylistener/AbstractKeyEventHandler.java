@@ -26,6 +26,12 @@ abstract class AbstractKeyEventHandler extends AbstractKeyHandler {
 
   abstract void handle();
 
+  protected void consumeEvent() {
+    if (event != null) {
+      event.consume();
+    }
+  }
+
   protected MarkedCharSequence findMarkups() {
     MarkedCharSequence seq = new MarkedCharSequence();
     WrappedDocument doc = getWrappedDocument();
