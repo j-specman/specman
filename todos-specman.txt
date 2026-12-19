@@ -10,6 +10,9 @@ Release notes Specman 1.7.0
   Das ist auch das erste Kontextmenü für Text: Rechtsklick auf eine Auswahl bietet außerdem Fett, Kursiv, Unterstrichen, Größe, Farbe und Schriftart.
 - Änderungsmodus: Tippen oder Einfügen über eine Auswahl im Änderungsmodus markiert den Originaltext jetzt als gelöscht
   (vorher ging er ohne Markierung verloren), und der erste getippte oder eingefügte Text hat die Farbe des Changesets.
+- Fix (PR #14, burger73): Der Test SpecmanLinkTest für Pfade mit Laufwerksbuchstaben läuft nur noch unter Windows, unter Linux brach er den Maven-Build ab.
+- Fix (PR #15, Christian Vögtle): Exception beim Undo nach Autosave oder Schrittkopie. Das Erzeugen des formatierten Textmodells ersetzte den Inhalt des
+  Live-Dokuments, sodass der Undo-Manager auf veraltete Elemente zugriff. Das Modell wird jetzt auf einem losgelösten Pane erzeugt.
 
 Aus aktueller Anwendung
 - Hat man 5 Sekunden Autosave-Intervall eingestellt, dann wird es auffällig, dass ein abhängendes Leerzeichen wegbereinigt wird.

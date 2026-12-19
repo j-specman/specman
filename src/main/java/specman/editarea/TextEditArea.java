@@ -346,16 +346,15 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
         return new TextEditAreaModel_V002(cleanEditor.getText(), cleanDoc.getVisibleText(), markups, changeInfo);
     }
 
-    /** Resets the complete text content to clean up the UI and recovers the markups.
-     * The reset moves the caret to the end of the text, so the selection (and thus
+    /** Resets the complete text content to the cleaned text from {@link #cleanedTextWithMarkups()} to clean
+     * up the UI. The reset moves the caret to the end of the text, so the selection (and thus
      * the caret position) is restored afterwards. */
     public void cleanupText() {
-        MarkedCharSequence marksBackup = findMarkups();
+        TextEditAreaModel_V002 cleaned = cleanedTextWithMarkups();
         int selectionStart = getSelectionStart();
         int selectionEnd = getSelectionEnd();
-        setText(getText());
-        List<Markup_V002> recoveredChangemarks = new MarkupRecovery(getWrappedDocument(), marksBackup).recover();
-        new MarkupBackgroundStyleInitializer(this, recoveredChangemarks).styleChangedTextSections();
+        setText(cleaned.text);
+        new MarkupBackgroundStyleInitializer(this, cleaned.markups).styleChangedTextSections();
         select(selectionStart, selectionEnd);
     }
 
