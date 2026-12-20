@@ -1,21 +1,5 @@
-Release notes Specman 1.7.0
-- Sequenzdiagramm-Editor: Notizen lassen sich an Aktivierungen (Balken) hängen. Der Anknüpfungspunkt ist frei wählbar
-  Upgrade-Hinweis: Dateien mit einer solchen Linie lassen sich in 1.6.0 nicht darstellen (unbekanntes Ziel).
-  Die Grammatik-Regel anchor hat dafür ein optionales Prozentzeichen (ClassDiagram_V001.g4 und SequenceDiagram_V001.g4).
-- Änderungsmodus: Schritte lassen sich nachträglich als hinzugefügt markieren (Kontextmenü der Schrittnummer, "Als hinzugefügt markieren").
-  Betrifft nur den Schritt selbst (Texte, Zweig-Überschriften, Bilder, Tabellen, Listenpunkte), nicht die enthaltenen Schritte.
-  Gelöschtes im Schritt wird dabei wirklich entfernt. War der Schritt schon von einem anderen Changeset hinzugefügt, wechselt er zum aktuellen.
-- Änderungsmodus: Auch Textpassagen lassen sich nachträglich als hinzugefügt markieren (Passage auswählen, Rechtsklick, "Als hinzugefügt markieren").
-  Gelöschter Text in der Passage wird dabei wirklich entfernt, ein nur angeschnittener Schrittverweis wird ganz übernommen.
-  Das ist auch das erste Kontextmenü für Text: Rechtsklick auf eine Auswahl bietet außerdem Fett, Kursiv, Unterstrichen, Größe, Farbe und Schriftart.
-- Änderungsmodus: Tippen oder Einfügen über eine Auswahl im Änderungsmodus markiert den Originaltext jetzt als gelöscht
-  (vorher ging er ohne Markierung verloren), und der erste getippte oder eingefügte Text hat die Farbe des Changesets.
-- PlantUML: Salt-Wireframes (@startsalt ... @endsalt) werden akzeptiert, jede Diagrammart mit passendem @start/@end ist erlaubt.
-  Die erste Zeile muss @start<art> sein, die letzte das passende @end<art>, danach darf nichts mehr folgen.
-  Leere Quellen und mehrere Diagramme in einer Quelle werden für alle Arten erkannt, nicht mehr nur für @startuml.
-- Fix (PR #14, burger73): Der Test SpecmanLinkTest für Pfade mit Laufwerksbuchstaben läuft nur noch unter Windows, unter Linux brach er den Maven-Build ab.
-- Fix (PR #15, Christian Vögtle): Exception beim Undo nach Autosave oder Schrittkopie. Das Erzeugen des formatierten Textmodells ersetzte den Inhalt des
-  Live-Dokuments, sodass der Undo-Manager auf veraltete Elemente zugriff. Das Modell wird jetzt auf einem losgelösten Pane erzeugt.
+Release notes Specman 1.8.0
+- Bisher noch nichts
 
 Aus aktueller Anwendung
 - Hat man 5 Sekunden Autosave-Intervall eingestellt, dann wird es auffällig, dass ein abhängendes Leerzeichen wegbereinigt wird.
