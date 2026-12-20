@@ -692,6 +692,8 @@ Deleting an element never closes the gap which it leaves. Everything else stays 
 ## Sketch diagrams with Classman
 For all illustrative graphics which cannot be drawn as regular UML modeling diagrams, Classman offers sketch diagrams for free drawing: boxes, ellipses, text fields, icons and lines, which you can place anywhere on the canvas. Unlike screenshots from other drawing tools, sketches are a structured part of the specification. As with class and sequence diagrams, changes are tracked in change mode, and AI agents can read and edit the source, see <<aiassisted,AI-assisted specification>>.
 
+For example, the wire frame of the <<_hello_specman,introduction example>> was created as a sketch diagram. Dedicated wire frame tools like link:https://pencil.evolus.vn/[Pencil Project] are of course much more powerful for this job. But a relatively simple built-in editor with integrated, direct AI assistance may be quite convenient.
+
 Sketch diagrams are added, edited, copied and exported like class diagrams, see <<classman,Class diagrams with Classman>>. The _Empty diagram_ button of the file chooser offers them as _Sketch diagram_. This chapter only covers what you might not find out on your own.
 
 image::sketch-diagram-editor.png[Classman Editor for sketch diagrams]
@@ -721,9 +723,9 @@ A closed line can be scaled with the handles of its frame. Holding Shift on a co
 ### Good to know
 * *Gluing lines:* the end of a line is glued to a box, an ellipse, a text field or a closed line if you release it in a narrow band just inside the border. The shape gets a blue frame while the end is within this band. An end which is released on the border, or deeper inside, stays free, so you can lead a line up to a shape without connecting it, and lay lines onto a large background box. A glued end follows its shape when it is moved or resized, and is released by dragging it away. This is different from class and sequence diagrams, where the ends of a line are always connected to what they mean.
 
-* *Change mode:* added and removed elements and changed texts are marked. Moving, resizing, styles, grouping and gluing are not.
+* *Change mode:* added and removed elements and changed texts are marked. Moving, resizing, styling, grouping and gluing are not.
 
-* *Stacking order:* the order of the elements is the order in which they are drawn, the last one lies on top. New elements are placed on top. _Bring to front_, _Send to back_ and the one-step variants are in the context menu; Ctrl+Up and Ctrl+Down move an element by a single step.
+* *Stacking order:* the order of the elements is the order in which they are drawn; the last one lies on top. New elements are placed on top. _Bring to front_, _Send to back_ and the one-step variants are in the context menu; Ctrl+Up and Ctrl+Down move an element by a single step.
 
 [#aiassisted]
 ## AI-assisted specification
