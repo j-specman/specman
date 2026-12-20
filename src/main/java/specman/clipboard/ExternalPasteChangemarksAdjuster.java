@@ -15,6 +15,7 @@ import specman.model.v002.io.HtmlToPlainText;
 import javax.swing.JEditorPane;
 import javax.swing.text.StyledDocument;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 
@@ -27,9 +28,8 @@ import java.util.List;
  * <ul>
  *   <li>Change tracking <b>ON</b>: every changemark at every level is set to
  *       <em>added in the current changeset</em>. The changeset background color
- *       appears on the step and area panels (driven by {@code changeInfo}), and
- *       all pasted text areas receive {@code Changed} (and {@code ChangedSteplink}
- *       for step number links) markups in the current changeset.</li>
+ *       appears on the step and area panels (driven by {@code changeInfo}), not as
+ *       inline HTML coloring inside text areas.</li>
  *   <li>Change tracking <b>OFF</b>: every changemark is set to <em>untracked</em>.</li>
  *   <li>In both cases, any existing changeset coloring embedded in HTML text is
  *       removed: deleted text runs are physically removed, added/changed text runs
@@ -149,20 +149,24 @@ public class ExternalPasteChangemarksAdjuster implements PasteChangemarksAdjuste
   private void adjustTextArea(TextEditAreaModel_V002 area, ChangeInfoModel_V002 originalChangeInfo) {
     boolean hasChangeMarkups = area.markups != null && area.markups.stream().anyMatch(m -> m.type.marksChange());
     boolean hasChangeInfo = originalChangeInfo != null && originalChangeInfo.changetype != Aenderungsart.Untracked;
-    if (hasChangeMarkups || hasChangeInfo) {
-      JEditorPane ed = HtmlToPlainText.fromHtml(area.text);
-      WrappedDocument doc = new WrappedDocument((StyledDocument) ed.getDocument());
-      new MarkupBackgroundStyleInitializer(doc, area.markups).styleChangedTextSections();
-      ChangemarkDecolorer decolorer = new ChangemarkDecolorer(doc);
-      List<DeletionRange> deletions = new ArrayList<>();
-      decolorer.decolor(deletions, null);
-      PasteTextChangemarks.removeDeletions(deletions, doc);
-      area.text = ed.getText();
-      area.plainText = doc.getVisibleText();
-      area.markups = decolorer.findMarkups(MarkupSearchPurpose.All);
+    if (!hasChangeMarkups && !hasChangeInfo) {
+      return;
     }
-    if (target.changetype == Aenderungsart.Hinzugefuegt) {
-      PasteTextChangemarks.applyAddedMarkups(area);
+    JEditorPane ed = HtmlToPlainText.fromHtml(area.text);
+    WrappedDocument doc = new WrappedDocument((StyledDocument) ed.getDocument());
+    new MarkupBackgroundStyleInitializer(doc, area.markups).styleChangedTextSections();
+    ChangemarkDecolorer decolorer = new ChangemarkDecolorer(doc);
+    List<DeletionRange> deletions = new ArrayList<>();
+    decolorer.decolor(deletions, null);
+    removeDeletions(deletions, doc);
+    area.text = ed.getText();
+    area.markups = decolorer.findMarkups(MarkupSearchPurpose.All);
+  }
+
+  private void removeDeletions(List<DeletionRange> deletions, WrappedDocument doc) {
+    deletions.sort(Comparator.comparingInt(DeletionRange::start).reversed());
+    for (DeletionRange range : deletions) {
+      doc.remove(doc.fromModel(range.start()), range.end() - range.start());
     }
   }
 }
