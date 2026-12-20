@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 
 import javax.swing.TransferHandler;
 import javax.swing.text.AttributeSet;
+import javax.swing.text.Element;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
@@ -198,7 +199,7 @@ public class PasteKeyPressedHandler extends AbstractKeyEventHandler {
     String plainText = (String) specmanTransferable.getTransferData(DataFlavor.stringFlavor);
     textArea.replaceSelection(plainText);
     int insertedLength = textArea.getDocument().getLength() - docLenBefore;
-    applyCharacterFormatting(temp, insertStart);
+    applyCharacterFormatting(temp, insertStart, insertedLength);
     applyChangesetBackgroundIfTracking(insertStart, insertedLength);
     applySteplinkColors(nonChangeMarkups, insertModelPos);
   }
@@ -210,22 +211,170 @@ public class PasteKeyPressedHandler extends AbstractKeyEventHandler {
     }
   }
 
-  private void applyCharacterFormatting(TextEditArea source, int insertStart) {
-    WrappedDocument sourceDoc = source.getWrappedDocument();
+  private record StyledRun(String text, AttributeSet attributes) {}
+
+  private void applyCharacterFormatting(TextEditArea source, int insertStart, int insertedLength) {
+    if (insertedLength <= 0) {
+      return;
+    }
     StyledDocument targetDoc = (StyledDocument) textArea.getDocument();
+    boolean targetInPre = hasAncestorTag(targetDoc.getCharacterElement(insertStart), HTML.Tag.PRE);
+    List<StyledRun> runs = collectStyledRuns(source, targetInPre);
+    String insertedText = readTextOrNull(targetDoc, insertStart, insertedLength);
+    if (runs.isEmpty() || insertedText == null) {
+      return;
+    }
+    if (insertedText.equals(combinedText(runs))) {
+      applyRunsSequentially(targetDoc, insertStart, runs);
+    }
+    else {
+      applyRunsWithWhitespaceAlignment(targetDoc, insertStart, insertedText, runs);
+    }
+  }
+
+  private List<StyledRun> collectStyledRuns(TextEditArea source, boolean targetInPre) {
+    WrappedDocument sourceDoc = source.getWrappedDocument();
+    StyledDocument sourceStyledDoc = (StyledDocument) source.getDocument();
     List<WrappedElement> leaves = new ArrayList<>();
     collectLeaves(sourceDoc.getRootElements().get(0), leaves); // skip bidi root
-    int targetPos = insertStart;
+    List<StyledRun> runs = new ArrayList<>();
     for (WrappedElement leaf : leaves) {
-      int length = leaf.getEndOffset().distance(leaf.getStartOffset());
-      try {
-        String text = sourceDoc.getText(leaf.getStartOffset(), length);
-        if ("\n".equals(text)) continue;
-        targetDoc.setCharacterAttributes(targetPos, text.length(), withoutBackground(leaf.getAttributes()), false);
-        targetPos += text.length();
+      String text = readLeafText(sourceDoc, leaf);
+      if (text == null || text.isEmpty() || "\n".equals(text)) {
+        continue;
       }
-      catch (Exception ignored) {}
+      runs.add(new StyledRun(text, effectiveAttributes(leaf, sourceStyledDoc, targetInPre)));
     }
+    return runs;
+  }
+
+  /** Strips background attributes and preserves {@code Monospaced} inherited from a source
+   * {@code <pre>} block when pasting into a non-{@code <pre>} target without an explicit font. */
+  private static AttributeSet effectiveAttributes(WrappedElement leaf, StyledDocument sourceDoc,
+                                                  boolean targetInPre) {
+    SimpleAttributeSet attrs = withoutBackground(leaf.getAttributes());
+    if (!targetInPre
+        && !hasExplicitFontFamily(attrs)
+        && hasAncestorTag(sourceDoc.getCharacterElement(leaf.getStartOffset().unwrap()), HTML.Tag.PRE)) {
+      StyleConstants.setFontFamily(attrs, "Monospaced");
+    }
+    return attrs;
+  }
+
+  private static void applyRunsSequentially(StyledDocument targetDoc, int insertStart, List<StyledRun> runs) {
+    int targetPos = insertStart;
+    for (StyledRun run : runs) {
+      targetDoc.setCharacterAttributes(targetPos, run.text.length(), run.attributes, false);
+      targetPos += run.text.length();
+    }
+  }
+
+  /** HTML round-tripping can strip leading whitespace or collapse consecutive spaces in
+   * non-{@code <pre>} text, making {@code runs} shorter than {@code insertedText}. Walk both
+   * in lockstep so formatting stays aligned with the inserted characters. */
+  private static void applyRunsWithWhitespaceAlignment(StyledDocument targetDoc, int insertStart,
+                                                       String insertedText, List<StyledRun> runs) {
+    int cursor = 0;
+    for (int runIndex = 0; runIndex < runs.size() && cursor < insertedText.length(); runIndex++) {
+      StyledRun run = runs.get(runIndex);
+      if (!isHorizontalWhitespace(run.text.charAt(0))) {
+        cursor = skipHorizontalWhitespace(insertedText, cursor);
+      }
+      int spanStart = cursor;
+      cursor = advancePastRun(insertedText, cursor, runs, runIndex);
+      if (cursor > spanStart) {
+        targetDoc.setCharacterAttributes(insertStart + spanStart, cursor - spanStart, run.attributes, false);
+      }
+    }
+  }
+
+  private static int advancePastRun(String insertedText, int cursor, List<StyledRun> runs, int runIndex) {
+    String runText = runs.get(runIndex).text;
+    for (int i = 0; i < runText.length() && cursor < insertedText.length(); i++) {
+      char expected = runText.charAt(i);
+      if (insertedText.charAt(cursor) == expected) {
+        cursor++;
+        // A single space in HTML can correspond to multiple collapsed spaces in the plain text.
+        if (expected == ' ' && nextCharAcrossRuns(runs, runIndex, i) != ' ') {
+          cursor = skipHorizontalWhitespace(insertedText, cursor);
+        }
+      }
+      else if (isHorizontalWhitespace(insertedText.charAt(cursor)) && !isHorizontalWhitespace(expected)) {
+        cursor = skipHorizontalWhitespace(insertedText, cursor);
+        if (cursor < insertedText.length() && insertedText.charAt(cursor) == expected) {
+          cursor++;
+        }
+      }
+      else {
+        cursor++;
+      }
+    }
+    return cursor;
+  }
+
+  private static String readLeafText(WrappedDocument doc, WrappedElement leaf) {
+    try {
+      int length = leaf.getEndOffset().distance(leaf.getStartOffset());
+      return doc.getText(leaf.getStartOffset(), length);
+    }
+    catch (Exception ignored) {
+      return null;
+    }
+  }
+
+  private static String readTextOrNull(StyledDocument doc, int start, int length) {
+    try {
+      return doc.getText(start, length);
+    }
+    catch (Exception ignored) {
+      return null;
+    }
+  }
+
+  private static String combinedText(List<StyledRun> runs) {
+    StringBuilder combined = new StringBuilder();
+    for (StyledRun run : runs) {
+      combined.append(run.text);
+    }
+    return combined.toString();
+  }
+
+  private static int skipHorizontalWhitespace(String text, int cursor) {
+    while (cursor < text.length() && isHorizontalWhitespace(text.charAt(cursor))) {
+      cursor++;
+    }
+    return cursor;
+  }
+
+  private static boolean hasAncestorTag(Element element, HTML.Tag tag) {
+    for (Element cur = element; cur != null; cur = cur.getParentElement()) {
+      if (tag.equals(cur.getAttributes().getAttribute(StyleConstants.NameAttribute))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static boolean hasExplicitFontFamily(AttributeSet attrs) {
+    return attrs.isDefined(StyleConstants.FontFamily)
+        || attrs.isDefined(CSS.Attribute.FONT_FAMILY)
+        || (attrs.getAttribute(HTML.Tag.FONT) instanceof AttributeSet fontAttrs
+            && fontAttrs.isDefined(HTML.Attribute.FACE));
+  }
+
+  private static boolean isHorizontalWhitespace(char c) {
+    return c == ' ' || c == '\t';
+  }
+
+  private static char nextCharAcrossRuns(List<StyledRun> runs, int runIndex, int charIndex) {
+    StyledRun current = runs.get(runIndex);
+    if (charIndex + 1 < current.text.length()) {
+      return current.text.charAt(charIndex + 1);
+    }
+    if (runIndex + 1 < runs.size()) {
+      return runs.get(runIndex + 1).text.charAt(0);
+    }
+    return '\0';
   }
 
   private void stripBackgroundAttributes(TextEditArea area) {

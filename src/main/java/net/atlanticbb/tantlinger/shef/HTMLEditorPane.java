@@ -11,7 +11,7 @@ import net.atlanticbb.tantlinger.ui.ShefIconInstaller;
 import net.atlanticbb.tantlinger.ui.ShefShortcutInstaller;
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
 import net.atlanticbb.tantlinger.ui.text.HTMLUtils;
-import net.atlanticbb.tantlinger.ui.text.WysiwygHTMLEditorKit;
+import specman.editarea.document.SpecmanHTMLEditorKit;
 import net.atlanticbb.tantlinger.ui.text.actions.*;
 import net.atlanticbb.tantlinger.ui.text.dialogs.SpecmanHTMLFontDialog.FontFamily;
 import org.bushe.swing.action.ActionList;
@@ -454,7 +454,7 @@ public class HTMLEditorPane extends JPanel
   }
 
   public void instrumentWysEditor(JEditorPane ed, String initialText, Integer orientation) {
-    ed.setEditorKit(new WysiwygHTMLEditorKit());
+    ed.setEditorKit(new SpecmanHTMLEditorKit());
     //styleSheet.addRule("body { background-color: #ccc; font-family: Times, serif; }");
     //styleSheet.addRule("html { background-color: #ccc; font-family: Times, serif; }");
     //styleSheet.addRule("@font-face { font-family: \"Default\"; src: local(\"Times New Roman\"); }");
