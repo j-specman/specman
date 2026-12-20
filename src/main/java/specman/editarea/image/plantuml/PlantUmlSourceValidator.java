@@ -20,9 +20,9 @@ public class PlantUmlSourceValidator implements SourceValidator {
 
   private static final Pattern START_MARKER = Pattern.compile("@start(\\w+)\\b.*", Pattern.CASE_INSENSITIVE);
   private static final Pattern PRAGMA = Pattern.compile("^\\s*!pragma\\b", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
-  private static final Pattern START_MARKER_LINE = Pattern.compile("^\\s*@startuml\\b", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
+  private static final Pattern START_MARKER_LINE = Pattern.compile("^\\s*@start\\w+\\b", Pattern.CASE_INSENSITIVE | Pattern.MULTILINE);
   private static final Pattern BLOCK_COMMENT = Pattern.compile("/'.*?'/", Pattern.DOTALL);
-  private static final Pattern START_OR_END_MARKER = Pattern.compile("@(startuml|enduml)\\b.*", Pattern.CASE_INSENSITIVE);
+  private static final Pattern START_OR_END_MARKER = Pattern.compile("@(start|end)\\w+\\b.*", Pattern.CASE_INSENSITIVE);
 
   /** @return a message telling the user what is wrong with the source, or null if it is fine */
   @Override
