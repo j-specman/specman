@@ -32,7 +32,7 @@ Der Release wird auf einem Windows-Rechner gebaut, weil der Installer Inno Setup
 
 . `<version>` in der `pom.xml` auf die Release-Version setzen, zum Beispiel `1.4.0`. Die Version muss rein numerisch sein, `-SNAPSHOT` lehnt `jpackage` ab.
 
-. Prüfen, dass im Projekt-Root ein Referenzmodell `specman-reference-v<major.minor>-*.nsd` für die neue `major.minor` existiert (zum Beispiel `specman-reference-v1.4-model-v2.nsd` für 1.4.0). Ohne dieses Modell schlagen beide Release-Builds fehl. Es muss zur Grammatik `SpecmanModel_V002.g4` dieser Version passen.
+. Prüfen, dass im Projekt-Root ein Referenzmodell `specman-reference-v<major.minor>-*.nsd` für die neue `major.minor` existiert (zum Beispiel `specman-reference-v1.4-model-v2.nsd` für 1.4.0). Ohne dieses Modell schlagen beide Release-Builds fehl. Es muss zur Grammatik `SpecmanModel_V002.g4` dieser Version passen: Der Sanitizer (`--sanitize`, auf einer Kopie des Modells) muss "OK" liefern.
 
 . Das Manual `doc/specman-manual.adoc` prüfen: Der Titel enthält die Version (`# Specman 1.4 Manual`), und die neuen Features des Releases sind dokumentiert. Außerdem die Screenshots prüfen, ob sie noch aktuell genug sind in Hinblick auf Gestaltung in Inhalt der Menüs. Sie müssen nicht top aktuell sein, sollten aber auch nicht irreführend alt sein.
 
