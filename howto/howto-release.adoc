@@ -32,9 +32,13 @@ Der Release wird auf einem Windows-Rechner gebaut, weil der Installer Inno Setup
 
 . `<version>` in der `pom.xml` auf die Release-Version setzen, zum Beispiel `1.4.0`. Die Version muss rein numerisch sein, `-SNAPSHOT` lehnt `jpackage` ab.
 
-. Prüfen, dass im Projekt-Root ein Referenzmodell `specman-reference-v<major.minor>-*.nsd` für die neue `major.minor` existiert (zum Beispiel `specman-reference-v1.4-model-v2.nsd` für 1.4.0). Ohne dieses Modell schlagen beide Release-Builds fehl. Es muss zur Grammatik `SpecmanModel_V002.g4` dieser Version passen.
+. Prüfen, dass im Projekt-Root ein Referenzmodell `specman-reference-v<major.minor>-*.nsd` für die neue `major.minor` existiert (zum Beispiel `specman-reference-v1.4-model-v2.nsd` für 1.4.0). Ohne dieses Modell schlagen beide Release-Builds fehl. Es muss zur Grammatik `SpecmanModel_V002.g4` dieser Version passen: Der Sanitizer (`--sanitize`, auf einer Kopie des Modells) muss "OK" liefern.
 
 . Das Manual `doc/specman-manual.adoc` prüfen: Der Titel enthält die Version (`# Specman 1.4 Manual`), und die neuen Features des Releases sind dokumentiert. Außerdem die Screenshots prüfen, ob sie noch aktuell genug sind in Hinblick auf Gestaltung in Inhalt der Menüs. Sie müssen nicht top aktuell sein, sollten aber auch nicht irreführend alt sein.
+
+. Im Manual-Kapitel "Hello Specman" prüfen, dass es keine Referenzen auf andere Kapitel des Manuals enthält (Querverweise der Form `<<...>>` oder `xref:`). Aus diesem Kapitel wird `readme.adoc` generiert, und Referenzen auf andere Manual-Kapitel würden dort ins Leere laufen.
+
+. Vollständigkeit und Konsistenz prüfen: Widersprüche zwischen Manual und Code, unvollständig umgesetzte Features, lose Enden (`TODO`, deaktivierte Tests, fehlende Meldungstexte) und Upgrade-Risiken (kann die Vorgängerversion neu gespeicherte Dateien noch öffnen? Grammatiken gegen den letzten Release-Tag vergleichen). Das ist von Hand sehr aufwendig und lässt sich sinnvollerweise KI-gestützt erledigen.
 
 . Bei Releases, die mehr als ein Patch sind, bitte auch `howto/template-specman-readme.html` prüfen, ob die dort angegebenen Liefer-Artefakte noch aktuell sind.
 
@@ -101,7 +105,7 @@ Die Ergebnisse liegen in `target/`:
 
 == Artefakte prüfen
 
-. *ZIP-Inhalt:* Im Root des ZIP liegen `specman.bat`, `specman-cli.bat`, `specman.sh`, das Jar mit Abhängigkeiten, `SpecmanModel_V002.g4`, `ClassDiagram_V001.g4`, `SequenceDiagram_V001.g4`, `specman-reference-v<major.minor>-*.nsd`, `specman-manual.pdf`, `specman-readme.html` und `specman.png`.
+. *ZIP-Inhalt:* Im Root des ZIP liegen `specman.bat`, `specman-cli.bat`, `specman.sh`, das Jar mit Abhängigkeiten, `SpecmanModel_V002.g4`, `ClassDiagram_V001.g4`, `SequenceDiagram_V001.g4`, `SketchDiagram_V001.g4`, `specman-reference-v<major.minor>-*.nsd`, `specman-manual.pdf`, `specman-readme.html` und `specman.png`.
 . *Manual:* `specman-manual.pdf` öffnen und Titel, Version, Bilder und die Icons in den Überschriften prüfen.
 . *Portables Bundle:* In ein neues Verzeichnis entpacken, `specman.bat` starten und das Referenzmodell öffnen. Auf einer Kopie davon `specman-cli.bat --sanitize <Datei>` ausführen - dabei muss "OK" herauskommen.
 . *Installer:* Die Checkliste im Abschnitt "Testing the installer" aus link:howto-windows-installer.adoc[How-to: Specman Windows Installer] durchgehen, mindestens Installation für alle Benutzer, Dateizuordnung, Kommandozeile und Upgrade über die Vorversion. Im Installationsverzeichnis muss `specman-manual.pdf` neben Grammatik und Referenzmodell liegen.
