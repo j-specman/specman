@@ -61,12 +61,23 @@ public class PasteStepsOp extends AbstractADBLSpecmanOp {
   }
 
   private void addSteps(List<AbstractStepModel_V002> stepModels) {
-    SchrittSequenzView parent = referenceStep.getParent();
-    AbstractSchrittView reference = referenceStep;
+    if (stepModels.isEmpty()) {
+      return;
+    }
+    dropWelcomeMessage();
+    SchrittSequenzView parent = (referenceStep != null) ? referenceStep.getParent() : getHauptSequenz();
+    AbstractSchrittView reference = (referenceStep != null) ? referenceStep
+        : (parent.getSchritte().isEmpty() ? null : parent.getLastStep());
     for (AbstractStepModel_V002 stepModel : stepModels) {
       AbstractSchrittView newStep = AbstractSchrittView.baueSchrittViewFrom(parent, stepModel);
-      parent.insertStep(newStep, After, reference);
-      parent.renumberFollowingSteps(reference);
+      if (reference != null) {
+        parent.insertStep(newStep, After, reference);
+        parent.renumberFollowingSteps(reference);
+      }
+      else {
+        parent.appendStep(newStep);
+        parent.renummerieren();
+      }
       DiagramPostInitializer.initialize(newStep::traverse);
       markDuplicateLinks(newStep);
       newStepPostInit(newStep);

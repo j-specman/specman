@@ -47,6 +47,19 @@ public class PasteKeyPressedHandler extends AbstractKeyEventHandler {
     super(textArea, keyEvent);
   }
 
+  public static void pasteStepsIfInClipboard() {
+    Transferable contents;
+    try {
+      contents = editor().clipboard().getContents(null);
+    }
+    catch (IllegalStateException ignored) {
+      return;
+    }
+    if (contents != null && contents.isDataFlavorSupported(SpecmanStepsTransferable.SPECMAN_STEPS_FLAVOR)) {
+      editor().pasteStepsAfter(null);
+    }
+  }
+
   public void handle() {
     try (UndoRecording ur = editor().composeUndo()) {
       Clipboard clipboard = editor().clipboard();
@@ -80,7 +93,7 @@ public class PasteKeyPressedHandler extends AbstractKeyEventHandler {
         if (contents.isDataFlavorSupported(SpecmanStepsTransferable.SPECMAN_STEPS_FLAVOR)) {
           consumeEvent();
           AbstractSchrittView step = editor().findeSchritt(textArea);
-          if (step != null && step.allowsClipboardOperations()) {
+          if (step == null || step.allowsClipboardOperations()) {
             editor().pasteStepsAfter(step);
           }
           return;

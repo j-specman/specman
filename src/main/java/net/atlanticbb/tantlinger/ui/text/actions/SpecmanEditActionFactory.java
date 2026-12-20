@@ -9,6 +9,8 @@ import specman.editarea.keylistener.PasteKeyPressedHandler;
 import javax.swing.JEditorPane;
 import java.awt.event.ActionEvent;
 
+import static specman.Specman.editor;
+
 /**
  * Replaces SHEF's default {@link CutAction}, {@link CopyAction}, and {@link PasteAction}
  * in the Edit menu with subclasses that delegate to Specman's clipboard and change-tracking
@@ -64,6 +66,22 @@ public final class SpecmanEditActionFactory {
   }
 
   private static final class SpecmanPasteAction extends PasteAction {
+    @Override
+    public boolean shouldBeEnabled() {
+      return true;
+    }
+
+    @Override
+    public void execute(ActionEvent e) throws Exception {
+      JEditorPane currentEditor = getCurrentEditor();
+      if (currentEditor == null
+          || (currentEditor instanceof TextEditArea && editor().getLastFocusedTextArea() == null)) {
+        PasteKeyPressedHandler.pasteStepsIfInClipboard();
+        return;
+      }
+      super.execute(e);
+    }
+
     @Override
     protected void wysiwygEditPerformed(ActionEvent e, JEditorPane editor) {
       if (editor instanceof TextEditArea textArea) {

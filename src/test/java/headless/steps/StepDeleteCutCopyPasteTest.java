@@ -1,13 +1,23 @@
 package headless.steps;
 
 import headless.HeadlessExtension;
+import headless.SpecmanFT;
 import net.atlanticbb.tantlinger.ui.text.actions.PasteAction;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import specman.ChangeInfo;
+import specman.clipboard.SpecmanClipboardContent;
+import specman.clipboard.SpecmanStepsTransferable;
 import specman.editarea.TextEditArea;
+import specman.model.v002.AbstractStepModel_V002;
+import specman.model.v002.EditorContentModel_V002;
+import specman.model.v002.SimpleStepModel_V002;
+import specman.model.v002.StepSequenceModel_V002;
+import specman.model.v002.WhileStepModel_V002;
+import specman.model.v002.io.ModelSerializer_V002;
 import specman.ops.buttons.AbstractCreateStepOpButton;
 import specman.ops.buttons.CreateBreakStepOpButton;
 import specman.ops.buttons.CreateCaseStepOpButton;
@@ -23,6 +33,7 @@ import specman.view.CaseSchrittView;
 import specman.view.EinfacherSchrittView;
 import specman.view.IfElseSchrittView;
 import specman.view.IfSchrittView;
+import specman.view.RoundedBorderDecorationStyle;
 import specman.view.SubsequenzSchrittView;
 import specman.view.WhileSchrittView;
 import specman.view.WhileWhileSchrittView;
@@ -33,6 +44,7 @@ import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import java.awt.Component;
+import java.awt.datatransfer.StringSelection;
 import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.Set;
@@ -44,7 +56,9 @@ import static java.util.stream.Collectors.toSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static specman.i18n.Messages.i18n;
 import static specman.metatag.stepnumberlabel.StepnumberContextMenu.COPY_ITEM;
 import static specman.metatag.stepnumberlabel.StepnumberContextMenu.CUT_ITEM;
@@ -317,10 +331,12 @@ class StepDeleteCutCopyPasteTest {
   }
 
   /** Scenario: Step 1 is copied and paste is pressed while focused in the Intro area.
-   * No step is pasted and the Intro text does not receive raw serialized step code. */
+   * The copied step is appended to the main sequence with a new ID, Intro text stays unchanged, and undo/redo work. */
   @Test
-  void testPasteCopiedStepInIntroDoesNothing() {
+  void testPasteCopiedStepInIntroAppendsToMainSequence() {
     EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    String step1Text = step1.getFirstEditArea().asTextArea().getPlainText();
+    specman.clickNewSimpleStep();
     TextEditArea introText = specman.getIntro().getFirstEditArea().asTextArea();
     String introTextBefore = introText.getPlainText();
 
@@ -329,8 +345,135 @@ class StepDeleteCutCopyPasteTest {
     specman.press(KeyEvent.VK_V, menuShortcutMask());
 
     assertEquals(List.of(), specman.shownMessages());
-    specman.assertStepNumbers(List.of("1"));
+    specman.assertStepNumbers(List.of("1", "2", "3"));
     assertEquals(introTextBefore, introText.getPlainText());
+    EinfacherSchrittView pasted = specman.findStepByStepID("3", EinfacherSchrittView.class);
+    assertEquals(step1Text, pasted.getFirstEditArea().asTextArea().getPlainText());
+    assertNotEquals(step1.getId(), pasted.getId());
+
+    specman.undo();
+    specman.assertStepNumbers(List.of("1", "2"));
+
+    specman.redo();
+    specman.assertStepNumbers(List.of("1", "2", "3"));
+    assertEquals(step1Text, specman.findStepByStepID("3", EinfacherSchrittView.class)
+      .getFirstEditArea().asTextArea().getPlainText());
+  }
+
+  /** Scenario: Step 1 is copied and pasted via the Edit menu while focused in the Outro area.
+   * The copied step is appended to the main sequence with a new ID and Outro text stays unchanged. */
+  @Test
+  void testPasteCopiedStepInOutroAppendsToMainSequence() {
+    EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    String step1Text = step1.getFirstEditArea().asTextArea().getPlainText();
+    specman.clickNewSimpleStep();
+    TextEditArea outroText = specman.getOutro().getFirstEditArea().asTextArea();
+    String outroTextBefore = outroText.getPlainText();
+
+    specman.clickContextMenuItem(step1, COPY_ITEM);
+    specman.focus(outroText);
+    triggerEditMenuAction(PasteAction.class);
+
+    assertEquals(List.of(), specman.shownMessages());
+    specman.assertStepNumbers(List.of("1", "2", "3"));
+    assertEquals(outroTextBefore, outroText.getPlainText());
+    EinfacherSchrittView pasted = specman.findStepByStepID("3", EinfacherSchrittView.class);
+    assertEquals(step1Text, pasted.getFirstEditArea().asTextArea().getPlainText());
+    assertNotEquals(step1.getId(), pasted.getId());
+  }
+
+  /** Scenario: On a fresh empty diagram with the welcome message, a copied step is on the clipboard and the user
+   * pastes while focused in Intro. The welcome message is dropped, the step is added as step 1, and Intro is unchanged. */
+  @Test
+  void testPasteCopiedStepInIntroOnEmptyDiagramDropsWelcomeMessage() {
+    assertNull(specman.getHauptSequenzContainer());
+    TextEditArea introText = specman.getIntro().getFirstEditArea().asTextArea();
+    String introTextBefore = introText.getPlainText();
+    putStepOnClipboard(simpleStepModel("Pasted simple step"));
+
+    specman.focus(introText);
+    specman.press(KeyEvent.VK_V, menuShortcutMask());
+
+    assertEquals(List.of(), specman.shownMessages());
+    assertNotNull(specman.getHauptSequenzContainer());
+    specman.assertStepNumbers(List.of("1"));
+    assertEquals("Pasted simple step", specman.findStepByStepID("1", EinfacherSchrittView.class)
+      .getFirstEditArea().asTextArea().getPlainText());
+    assertEquals(introTextBefore, introText.getPlainText());
+  }
+
+  /** Scenario: On a fresh empty diagram where no text area has ever been focused, a copied structured step is on the
+   * clipboard and the user triggers Paste via the Edit menu. The welcome message is dropped and the step and its
+   * substep are numbered 1 and 1.1. */
+  @Test
+  void testPasteCopiedStepWithoutFocusOnEmptyDiagramViaEditMenu() {
+    assertNull(specman.getHauptSequenzContainer());
+    assertNull(specman.getLastFocusedTextArea());
+    StepSequenceModel_V002 loopSequence = new StepSequenceModel_V002(
+      AbstractStepModel_V002.generateId(), ChangeInfo.UNTRACKED, null);
+    loopSequence.steps.add(simpleStepModel("Loop body"));
+    WhileStepModel_V002 whileStep = new WhileStepModel_V002(
+      AbstractStepModel_V002.generateId(), "1",
+      new EditorContentModel_V002("Loop condition", ChangeInfo.UNTRACKED),
+      null, ChangeInfo.UNTRACKED, false, loopSequence, 18, null, RoundedBorderDecorationStyle.None, List.of());
+    putStepOnClipboard(whileStep);
+
+    triggerEditMenuAction(PasteAction.class);
+
+    assertEquals(List.of(), specman.shownMessages());
+    assertNotNull(specman.getHauptSequenzContainer());
+    specman.assertStepNumbers(List.of("1", "1.1"));
+    assertEquals("Loop condition", specman.findStepByStepID("1", WhileSchrittView.class)
+      .getFirstEditArea().asTextArea().getPlainText());
+    assertEquals("Loop body", specman.findStepByStepID("1.1", EinfacherSchrittView.class)
+      .getFirstEditArea().asTextArea().getPlainText());
+  }
+
+  /** Scenario: Step 1 is copied, a new empty diagram is created, and the user triggers Paste via the Edit menu.
+   * The welcome message is dropped and the copied step is added as step 1 without touching the orphaned editor. */
+  @Test
+  void testPasteCopiedStepAfterNewDiagramViaEditMenu() {
+    EinfacherSchrittView step1 = specman.clickNewSimpleStep();
+    String step1Text = step1.getFirstEditArea().asTextArea().getPlainText();
+    specman.clickContextMenuItem(step1, COPY_ITEM);
+    specman.getUndoManager().discardAllEdits();
+    SpecmanFT.onEdt(specman::diagrammNeu);
+    assertNull(specman.getHauptSequenzContainer());
+
+    triggerEditMenuAction(PasteAction.class);
+
+    assertEquals(List.of(), specman.shownMessages());
+    assertNotNull(specman.getHauptSequenzContainer());
+    specman.assertStepNumbers(List.of("1"));
+    assertEquals(step1Text, specman.findStepByStepID("1", EinfacherSchrittView.class)
+      .getFirstEditArea().asTextArea().getPlainText());
+  }
+
+  /** Scenario: On a fresh empty diagram with only plain text on the clipboard, triggering Paste via the Edit menu
+   * does nothing and leaves the welcome message in place. */
+  @Test
+  void testPastePlainTextWithoutFocusOnEmptyDiagramDoesNothing() {
+    assertNull(specman.getHauptSequenzContainer());
+    specman.clipboard().setContents(new StringSelection("plain text"), null);
+
+    triggerEditMenuAction(PasteAction.class);
+
+    assertEquals(List.of(), specman.shownMessages());
+    assertNull(specman.getHauptSequenzContainer());
+    assertEquals(List.of(), specman.listAllSteps());
+  }
+
+  private static SimpleStepModel_V002 simpleStepModel(String text) {
+    return new SimpleStepModel_V002(
+      AbstractStepModel_V002.generateId(), "1",
+      new EditorContentModel_V002(text, ChangeInfo.UNTRACKED),
+      null, ChangeInfo.UNTRACKED, null, RoundedBorderDecorationStyle.None, List.of());
+  }
+
+  private static void putStepOnClipboard(AbstractStepModel_V002 model) {
+    String serialized = new ModelSerializer_V002().serializeStep(model);
+    SpecmanClipboardContent content = new SpecmanClipboardContent(specman.instanceId(), serialized);
+    specman.clipboard().setContents(new SpecmanStepsTransferable(content), null);
   }
 
   /** Scenario: In change mode, step 2 is marked as deleted so clipboard operations are disallowed on it.
