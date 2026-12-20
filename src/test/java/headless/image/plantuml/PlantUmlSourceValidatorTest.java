@@ -69,6 +69,26 @@ class PlantUmlSourceValidatorTest {
   }
 
   @Test
+  void testSaltSourceWithoutContentIsRejected() {
+    assertEquals(PlantUmlSourceValidator.EMPTY_MESSAGE_KEY,
+      validator.violationMessageKey("@startsalt\n@endsalt\n"));
+    assertEquals(PlantUmlSourceValidator.EMPTY_MESSAGE_KEY,
+      validator.violationMessageKey("@startsalt\n' just a note\n\n@endsalt\n"));
+  }
+
+  @Test
+  void testSeveralSaltDiagramsAreRejected() {
+    assertEquals(PlantUmlSourceValidator.MULTIPLE_DIAGRAMS_MESSAGE_KEY,
+      validator.violationMessageKey("@startsalt\n{+\n[ a ]\n}\n@endsalt\n@startsalt\n{+\n[ b ]\n}\n@endsalt\n"));
+  }
+
+  @Test
+  void testDiagramsOfDifferentKindsAreRejected() {
+    assertEquals(PlantUmlSourceValidator.MULTIPLE_DIAGRAMS_MESSAGE_KEY,
+      validator.violationMessageKey("@startuml\nclass A\n@enduml\n@startsalt\n{+\n[ b ]\n}\n@endsalt\n"));
+  }
+
+  @Test
   void testSyntaxErrorIsReportedWithLine() {
     String problem = validator.syntaxProblem("@startuml\nclass A\nA --> \n@enduml\n");
 

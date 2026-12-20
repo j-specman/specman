@@ -10,6 +10,9 @@ Release notes Specman 1.7.0
   Das ist auch das erste Kontextmenü für Text: Rechtsklick auf eine Auswahl bietet außerdem Fett, Kursiv, Unterstrichen, Größe, Farbe und Schriftart.
 - Änderungsmodus: Tippen oder Einfügen über eine Auswahl im Änderungsmodus markiert den Originaltext jetzt als gelöscht
   (vorher ging er ohne Markierung verloren), und der erste getippte oder eingefügte Text hat die Farbe des Changesets.
+- PlantUML: Salt-Wireframes (@startsalt ... @endsalt) werden akzeptiert, jede Diagrammart mit passendem @start/@end ist erlaubt.
+  Die erste Zeile muss @start<art> sein, die letzte das passende @end<art>, danach darf nichts mehr folgen.
+  Leere Quellen und mehrere Diagramme in einer Quelle werden für alle Arten erkannt, nicht mehr nur für @startuml.
 - Fix (PR #14, burger73): Der Test SpecmanLinkTest für Pfade mit Laufwerksbuchstaben läuft nur noch unter Windows, unter Linux brach er den Maven-Build ab.
 - Fix (PR #15, Christian Vögtle): Exception beim Undo nach Autosave oder Schrittkopie. Das Erzeugen des formatierten Textmodells ersetzte den Inhalt des
   Live-Dokuments, sodass der Undo-Manager auf veraltete Elemente zugriff. Das Modell wird jetzt auf einem losgelösten Pane erzeugt.
