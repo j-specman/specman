@@ -1,6 +1,11 @@
 Release notes Specman 1.8.0
 - Bisher noch nichts
 
+Ideen für Videos:
+- Grundeinstieg mit ersten Schritten: wie komme ich von meinen Ideen zu einer Spec mit Verzweigungen, Schleifen, Exceptions... (Julia)
+- Reverse Engineering (Julia)
+- Dunkelverarbeitung, also *ohne* .wrk (Stefan)
+
 Aus aktueller Anwendung
 - Durchgestrichen kann der User als Schriftformatierung auswählen. Da beißt sich aber mit Durchstreichungen durch den Änderungmodus
   - Führt z.B. zu Fehlern, wenn man Text durchstreicht, den entsprechenden Schritt dann löscht und dann die Änderungen zurücknimmt

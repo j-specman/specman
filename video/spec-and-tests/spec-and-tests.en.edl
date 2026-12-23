@@ -1,0 +1,62 @@
+# Subtitles go directly into the picture: the recording leaves desktop background at the bottom
+bar 0
+# start end speed | narration   (*phrase* = spoken slower and louder for emphasis)
+# title Heading / Subheading | narration   (title card, no source video)
+
+# 1 Claim
+title Tests *from* specifications / vs. / Tests *as* specifications | There is a claim you have probably heard more than once: Good tests are the single source of truth. They are the specification. Let's see whether that holds.
+
+# 2 Introduce the specification (Specman only)
+0     8     0.8  | On the left is a specification in Specman. It describes an online form for requesting vacation in a time tracking portal: description, wire frame, domain model and the flow.
+8     16    1    | The employee enters the requested time period, and the system submits the request to the supervisor.
+highlight 134 266 138 26 0.2 3.2
+16    25    0.6  | In step three the system calculates the leave days needed: for every day of the period, it decides whether the day counts. Don't try to read it yet. It only shows that there is a business rule in here.
+
+# 3 Only examples (IntelliJ only)
+32    42    0.45 | Now let's have a look at a few tests for that particular aspect of the use case. Here in {IntelliJ|Intelli J}, they are written in Gherkin, a plain-text language for tests. As the leading keyword of every test says, these are examples. Three examples that follow from the business rules of the use case. So here is my question: can you see the business rule?
+highlight 506 83  98  18 13.4 19.4
+highlight 506 151 98  18 13.4 19.4
+highlight 506 219 142 18 13.4 19.4
+35    37    1    | You can probably guess it. But only because everyone knows holidays. Now think of something more complicated and project-specific, like: // registered customers get a discount of 20 percent on the order value, limited to the sum of their orders of the last twelve months. Could you derive that rule from a few examples?
+
+# 4 Rescue attempt: Rule typed in the small feature file (typing and indenting end before Specman returns)
+43.6  62    5    | To make the business rule behind the examples visible, Gherkin has a keyword: Rule.
+62.5  69    3    | Now the rule shows up in the tests, but is that a good place?
+
+# 5 Compare with the specification (both windows)
+85    95    1    | Let's compare it with the specification, where the same rule is one sentence in the flow. You can clearly see where it applies and how it is embedded in the application logic around it:
+highlight 168 146 220 50 5.8 10.4
+102.2 104.4 1    | the loop over all days,
+highlight 60  126 262 20  0.4 2.4
+tail 0.1
+106.95 108.6 1   | the exceptions,
+highlight 50  306 340 42  0.4 1.9
+tail 0.1
+112.95 115.8 1   | and where the flow continues after them.
+highlight 40  527 356 124 0.4 2.7
+tail 0.1
+118   119.3 1    | This is the flow that the fragments in a feature file cannot express.
+
+# 6 What the rule aims at: fast scroll to the domain model, then stay there
+119.5 127.5 2.7  | Now back to what the rule aims at.
+127.5 128.5 1    | It is the federal state of the working location that matters. Not the employee's home, and not a holiday that applies only in some other state.
+highlight 50  568 76 34 0.8 3.5
+highlight 52  642 62 36 0.8 3.5
+highlight 48  438 76 52 3.8 5.5
+highlight 172 639 66 44 5.6 8.5
+
+# 7 Tests derived from the specification (complete file)
+128.5 135.5 1    | So it is much easier and more sensible to derive the tests from the specification than the other way round.
+137   146   1    | Let's take a look at what full test coverage for the rules of the leave days calculation looks like. An AI agent can derive it from the specification in no time.
+highlight 528 302 485 142 2.2 4.4
+highlight 508 452 500 212 4.4 6.6
+
+# 8 From the test back to the rule
+150   156   1    | Instead of duplicating the rules at length in the tests, links point to the specification. This is a Specman link.
+highlight 498 71 172 18 6.5 9
+164.3 168.3 0.6  | In Specman, I open the link from the clipboard, and I land right at the step.
+highlight 56 82 138 30 4.4 6.5
+
+# 9 Closing
+168   168.4 1    | The specification defines what is right. The tests prove that we got it.
+title Tests *from* specifications / You need both | You need both. How to produce the tests from a specification is explained in another video.

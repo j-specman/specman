@@ -1,0 +1,30 @@
+# Subtitles go directly into the picture: the recording leaves desktop background at the bottom
+bar 0
+# start end speed | narration
+# title Heading / Subheading | narration   (title card, no source video)
+title Specman + Claude Code / Live collaboration on a specification | A short look at working on a specification together with an AI agent, {live|lyve}.
+0     9    0.55 | On the left is the specification in Specman. It describes an online form for requesting vacation in a time tracking portal: description, wire frame, domain model and the flow. On the right is Claude Code, working on the same file.
+9     15   1 | My instructions go into the chat. Claude's changes appear in Specman as proposals, and I can edit myself at any time.
+15    19   1 | Let's try it. I ask Claude to read the specification.
+19    24.5 1 | Claude reads the file and summarizes the four sub sequences.
+24.5  32.5 8
+32.5  38   1 | Now I say that a final step is missing at the end of the first primary step, and ask for a proposal in change mode on a working copy.
+38    54   3 | Claude checks how changes are stored, edits the model and validates it. We skip the waiting time.
+54    57.5 1 | The new step shows up in Specman, marked as an addition.
+57.5  72   10
+72    78   1 | The proposal is a bit long, so I shorten it myself, right in Specman.
+78    83   8
+83    88   2 | Then I tell Claude about it.
+88    100  15
+100   120  2 | Claude is fine with my shortened version, but points out a gap: no step says that the form shows the leave days. It asks whether it should propose that as a change.
+120   129  3 | I like the idea and ask Claude to give it a try.
+129   159  8 | Claude extends the step that describes the form, again in change mode.
+159   171  2.5 | The new sentence is marked as changed, and the rest of the step stays untouched.
+171   173  8
+173   177  4
+177   181  1 | And here is the result: a new step and an extended step, both still marked as proposals, which Claude and I are now satisfied with.
+# highlight x y w h from to   (pixels in the source frame, seconds from the start of the segment above)
+highlight 68  372 442 46 1.7 2.7
+highlight 141 337 354 20 3.8 5.0
+highlight 73  353 36  18 3.8 5.0
+188.5 188.6 1 | The next step is to ask the product owner for a review, to see whether she agrees. The yellow change marks guide her straight to the steps that deserve her attention.

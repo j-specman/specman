@@ -1,0 +1,160 @@
+1
+00:00:00,000 --> 00:00:06,400
+Diese Behauptung hören wir immer wieder: Gute Tests sind die einzige Quelle der Wahrheit.
+
+2
+00:00:06,400 --> 00:00:08,341
+Sie sind die Spezifikation.
+
+3
+00:00:08,341 --> 00:00:11,146
+Schauen wir, ob das eine gute Idee ist.
+
+4
+00:00:11,546 --> 00:00:14,636
+Links sehen wir eine Spezifikation in Specman.
+
+5
+00:00:14,636 --> 00:00:24,781
+Sie beschreibt ein Online-Formular, mit dem wir in einem Zeiterfassungsportal Urlaub beantragen: Beschreibung, Wireframe, Domänenmodell und den Ablauf.
+
+6
+00:00:25,181 --> 00:00:30,940
+Der gewünschte Zeitraum wird eingegeben, und das System reicht den Antrag beim Vorgesetzten ein.
+
+7
+00:00:33,181 --> 00:00:40,528
+In Schritt drei berechnet das System die benötigten Urlaubstage: Für jeden Tag des Zeitraums entscheidet es, ob der Tag zählt.
+
+8
+00:00:40,528 --> 00:00:42,744
+Das müssen wir jetzt noch nicht lesen.
+
+9
+00:00:42,744 --> 00:00:45,718
+Es zeigt nur, dass hier eine Geschäftsregel steckt.
+
+10
+00:00:48,181 --> 00:00:53,653
+Schauen wir uns nun ein paar Tests zu genau diesem Aspekt des Anwendungsfalls an.
+
+11
+00:00:53,653 --> 00:00:59,261
+Hier in IntelliJ sind sie in Gherkin geschrieben, einer Klartext-Sprache für Tests.
+
+12
+00:00:59,261 --> 00:01:04,125
+Das führende Schlüsselwort der Tests macht deutlich: Das sind Beispiele.
+
+13
+00:01:04,125 --> 00:01:09,327
+Drei Beispiele, die sich aus den Geschäftsregeln des Anwendungsfalls ergeben.
+
+14
+00:01:09,327 --> 00:01:12,841
+Meine Frage lautet: Erkennen wir die Geschäftsregel?
+
+15
+00:01:13,241 --> 00:01:15,614
+Wir können sie wahrscheinlich erraten.
+
+16
+00:01:15,614 --> 00:01:17,924
+Aber nur, weil jeder Feiertage kennt.
+
+17
+00:01:17,924 --> 00:01:23,170
+Wie sieht es jedoch mit komplizierten, projektspezifischen Regeln aus, zum Beispiel:
+
+18
+00:01:23,170 --> 00:01:31,601
+Registrierte Kunden bekommen 20 Prozent Rabatt auf den Bestellwert, begrenzt auf die Summe ihrer Bestellungen der letzten zwölf Monate.
+
+19
+00:01:31,601 --> 00:01:35,160
+Könnten wir diese Regel aus ein paar Beispielen ableiten?
+
+20
+00:01:36,060 --> 00:01:42,004
+Damit die Geschäftsregel hinter den Beispielen sichtbar wird, gibt es in Gherkin ein Schlüsselwort: Rule.
+
+21
+00:01:42,404 --> 00:01:45,748
+Jetzt steht die Regel in den Tests, aber ist das ein guter Ort?
+
+22
+00:01:46,148 --> 00:01:51,230
+Vergleichen wir das mit der Spezifikation, in der dieselbe Regel ein Satz im Ablauf ist.
+
+23
+00:01:51,230 --> 00:01:56,484
+Wir sehen klar, wo sie greift und wie sie in die Anwendungslogik drumherum eingebettet ist:
+
+24
+00:01:56,884 --> 00:01:58,742
+die Schleife über alle Tage,
+
+25
+00:01:59,084 --> 00:02:00,385
+die Ausnahmen,
+
+26
+00:02:00,734 --> 00:02:02,778
+und wo der Ablauf danach weitergeht.
+
+27
+00:02:03,584 --> 00:02:07,399
+Diesen Ablauf können die Fragmente in einer Gherkin-Datei nicht ausdrücken.
+
+28
+00:02:07,799 --> 00:02:09,804
+Nun zurück zu dem, worauf die Regel zielt.
+
+29
+00:02:10,762 --> 00:02:13,667
+Entscheidend ist das Bundesland des Arbeitsorts.
+
+30
+00:02:13,667 --> 00:02:18,750
+Nicht der Wohnort, und auch kein Feiertag, der nur in einem anderen Bundesland gilt.
+
+31
+00:02:19,150 --> 00:02:25,234
+Es ist also viel einfacher und sinnvoller, die Tests aus der Spezifikation abzuleiten als umgekehrt.
+
+32
+00:02:26,150 --> 00:02:32,713
+Schauen wir uns an, wie eine vollständige Testabdeckung für die Regeln der Urlaubstage-Berechnung aussieht.
+
+33
+00:02:32,713 --> 00:02:37,621
+Ein KI-Agent kann sie im Handumdrehen aus einer präzisen Spezifikation ableiten.
+
+34
+00:02:38,021 --> 00:02:43,826
+Statt die Regeln ausführlich in den Tests zu duplizieren, verweisen Links auf die Spezifikation.
+
+35
+00:02:44,526 --> 00:02:46,383
+Das hier ist ein Specman-Link.
+
+36
+00:02:46,783 --> 00:02:52,077
+In Specman öffne ich den Link aus der Zwischenablage und lande direkt an der entsprechenden Stelle.
+
+37
+00:02:53,450 --> 00:02:55,649
+Die Spezifikation sagt, was richtig ist.
+
+38
+00:02:55,649 --> 00:02:58,563
+Die Tests belegen, dass wir es richtig gemacht haben.
+
+39
+00:02:58,963 --> 00:03:00,337
+Wir brauchen also beides.
+
+40
+00:03:01,537 --> 00:03:06,274
+Wie wir die Tests aus einer Spezifikation erzeugen, zeigt ein weiteres Video.
+

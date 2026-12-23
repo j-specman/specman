@@ -1,0 +1,96 @@
+1
+00:00:00,000 --> 00:00:06,312
+Ein kurzer Blick darauf, wie man gemeinsam mit einem KI-Agenten an einer Spezifikation arbeitet.
+
+2
+00:00:06,312 --> 00:00:06,641
+Live.
+
+3
+00:00:07,041 --> 00:00:10,167
+Links sieht man die Spezifikation in Specman.
+
+4
+00:00:10,167 --> 00:00:20,587
+Sie beschreibt ein Online-Formular, mit dem man in einem Zeiterfassungsportal Urlaub beantragt: Beschreibung, Wireframe, Domänenmodell und den Ablauf.
+
+5
+00:00:20,587 --> 00:00:23,852
+Rechts arbeitet Claude Code an derselben Datei.
+
+6
+00:00:24,252 --> 00:00:26,801
+Meine Anweisungen schreibe ich in den Chat.
+
+7
+00:00:26,801 --> 00:00:32,611
+Claudes Änderungen erscheinen in Specman als Vorschläge, und ich kann jederzeit selbst eingreifen.
+
+8
+00:00:33,011 --> 00:00:34,238
+Probieren wir es aus.
+
+9
+00:00:34,238 --> 00:00:36,866
+Ich bitte Claude, die Spezifikation zu lesen.
+
+10
+00:00:37,266 --> 00:00:40,517
+Claude liest die Datei und fasst die vier Teilabläufe zusammen.
+
+11
+00:00:43,766 --> 00:00:53,658
+Jetzt sage ich, dass am Ende des ersten Hauptschritts ein letzter Schritt fehlt, und bitte um einen Vorschlag im Änderungsmodus, auf einer Arbeitskopie.
+
+12
+00:00:54,058 --> 00:00:59,518
+Claude prüft, wie Änderungen gespeichert werden, bearbeitet das Modell und validiert es.
+
+13
+00:00:59,518 --> 00:01:01,441
+Die Wartezeit überspringen wir.
+
+14
+00:01:01,841 --> 00:01:05,464
+Der neue Schritt erscheint in Specman, als Ergänzung markiert.
+
+15
+00:01:07,314 --> 00:01:11,726
+Der Vorschlag ist etwas lang, also kürze ich ihn selbst, direkt in Specman.
+
+16
+00:01:13,939 --> 00:01:15,471
+Dann sage ich Claude Bescheid.
+
+17
+00:01:17,239 --> 00:01:25,937
+Claude ist mit meiner gekürzten Version einverstanden, weist aber auf eine Lücke hin: Kein Schritt sagt, dass das Formular die Urlaubstage anzeigt.
+
+18
+00:01:25,937 --> 00:01:28,895
+Es fragt, ob es das als Änderung vorschlagen soll.
+
+19
+00:01:29,295 --> 00:01:32,825
+Die Idee gefällt mir, und ich bitte Claude, es auszuprobieren.
+
+20
+00:01:33,225 --> 00:01:37,683
+Claude erweitert den Schritt, der das Formular beschreibt, wieder im Änderungsmodus.
+
+21
+00:01:38,083 --> 00:01:43,191
+Der neue Satz ist als geändert markiert, und der Rest des Schritts bleibt unberührt.
+
+22
+00:01:44,841 --> 00:01:53,526
+Und hier das Ergebnis: ein neuer und ein erweiterter Schritt, beide noch als Vorschläge markiert, mit denen Claude und ich jetzt zufrieden sind.
+
+23
+00:01:53,926 --> 00:01:58,886
+Als Nächstes bitten wir den Product Owner um ein Review, ob sie einverstanden ist.
+
+24
+00:01:58,886 --> 00:02:05,118
+Die gelben Änderungsmarkierungen führen sie direkt zu den Schritten, die ihrer Aufmerksamkeit bedürfen.
+
