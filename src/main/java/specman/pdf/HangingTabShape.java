@@ -125,4 +125,9 @@ public class HangingTabShape extends Shape {
     pdfCanvas.stroke();
     pdfCanvas.restoreState();
   }
+
+  @Override
+  VerticalRange decorationRange() {
+    return borderColor == null ? VerticalRange.NONE : new VerticalRange(0, bounds.height);
+  }
 }

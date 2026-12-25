@@ -42,6 +42,13 @@ public class LabelShapeText extends AbstractShapeText {
 
   public String getContent() { return content; }
 
+  /** The baseline is a font size below the top inset, the glyphs reach up to a font size above and a bit below it. */
+  @Override
+  VerticalRange verticalRange() {
+    int fontsize = getFontsize();
+    return new VerticalRange(insets.top - fontsize, insets.top + 2 * fontsize);
+  }
+
   @Override
   protected PdfFont getPDFFont() {
     return FormattedShapeText.resolvePdfFont(font);

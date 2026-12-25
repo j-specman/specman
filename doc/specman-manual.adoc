@@ -778,7 +778,7 @@ There are three possible results:
 
 * `OK`: the file is fine and untouched.
 * `SANITIZED` and a list of what has been done: the sanitizer changed the file in place. It renumbers the steps, adjusts step links in the texts accordingly, and regenerates the plain text renditions. The list names the old and the new number of every renumbered step, with its type and the beginning of its text, e.g. `1.2 -> 1.3 (simple) "The system checks whether ..."`. An agent may therefore insert a step with any temporary number such as 3.2.4.2b, and does not have to renumber anything. The list tells the agent which number the new step got.
-* `ERROR`, the line and column of the problem, and exit code 1: the file cannot be read or is inconsistent, e.g. because of a syntax error, duplicate step IDs, an invalid meta tag or a step link to a step which doesn't exist. Specman prints this to the error stream, so an agent must read stderr as well.
+* `ERROR`, the line and column of the problem, and exit code 1: the file cannot be read or is inconsistent, e.g. because of a syntax error, duplicate step IDs, an invalid meta tag, HTML list tags (`<ul>`, `<ol>`, `<li>`) in a text or a step link to a step which doesn't exist. Specman prints this to the error stream, so an agent must read stderr as well.
 
 If the sanitizer changed the file, Specman loads it a second time, and the diagram may update twice.
 
@@ -804,7 +804,7 @@ Tell the agent where the grammar and the reference model are, and that it has to
 * Every step has a unique ID of 8 lower-case hexadecimal characters. New steps get a new one.
 * Step numbers may be made up, the sanitizer fixes them. Existing numbers should not be "corrected" by the agent.
 * Step IDs are stable, step numbers are not: they change whenever steps are inserted or moved. An agent should therefore identify a step by its ID when editing the file, even though your prompts refer to step _numbers_.
-* The text of a step is HTML in backticks and must not contain backticks itself.
+* The text of a step is HTML in backticks and must not contain backticks itself. It must not contain lists (`<ul>`, `<ol>`, `<li>`) either: lists are areas of their own, written as `list(ordered=false) { ... }`, and the sanitizer reports HTML lists as `ERROR`.
 * Every text of a specification is also stored as plain text in the file (`plain=`). The agent can read this rendition to understand the content, because formatting rarely matters for that and the HTML contains a lot of noise. The plain text is also the reference for change marks: their offsets count characters in the plain text, so the agent does not have to count them in the HTML.
 * The agent only writes the HTML. It does not have to provide the plain text along with its changes: Specman generates it from the HTML when it writes the file, and the sanitizer regenerates it.
 * Bitmap blocks (`type=png`) consist of Base64 data. The agent leaves them alone and skips them when reading the file, because they are large and of no use to it. Blocks of type `plantuml` hold the source of a PlantUML diagram in backticks, which the agent reads and edits like the text of a step, see <<plantuml,Class diagrams with PlantUML>>. Blocks of type `svg` hold the source of an SVG graphic in backticks. The agent can read it, but it is rarely of use.

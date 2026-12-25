@@ -20,6 +20,8 @@ public class ShapeSvgImage extends ShapeImage {
   /** The size of the picture at 100%, in Swing pixels. */
   private final int width;
   private final int height;
+  /** Converted when first drawn, then shared by all pages the picture reaches into. */
+  private PdfFormXObject picture;
 
   public ShapeSvgImage(AbstractImageEditArea content, byte[] svg, int width, int height) {
     this.content = content;
@@ -31,9 +33,11 @@ public class ShapeSvgImage extends ShapeImage {
   @Override
   public void drawToPDF(Point renderOffset, float swing2pdfScaleFactor, PdfCanvas pdfCanvas, Document document) {
     try {
-      SvgConverterProperties properties = new SvgConverterProperties();
-      properties.setFontProvider(FormattedShapeText.fontProvider);
-      PdfFormXObject picture = SvgConverter.convertToXObject(new ByteArrayInputStream(svg), document.getPdfDocument(), properties);
+      if (picture == null) {
+        SvgConverterProperties properties = new SvgConverterProperties();
+        properties.setFontProvider(FormattedShapeText.fontProvider);
+        picture = SvgConverter.convertToXObject(new ByteArrayInputStream(svg), document.getPdfDocument(), properties);
+      }
       float scale = content.getTotalScalePercent();
       pdfCanvas.addXObjectFittedIntoRectangle(picture, new Rectangle(
         renderOffset.x * swing2pdfScaleFactor,
@@ -44,5 +48,10 @@ public class ShapeSvgImage extends ShapeImage {
     catch (IOException iox) {
       throw new RuntimeException(iox);
     }
+  }
+
+  @Override
+  VerticalRange verticalRange() {
+    return new VerticalRange(0, height * content.getTotalScalePercent());
   }
 }
