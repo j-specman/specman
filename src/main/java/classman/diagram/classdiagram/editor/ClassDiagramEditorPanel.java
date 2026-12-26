@@ -1,0 +1,244 @@
+package classman.diagram.classdiagram.editor;
+
+import classman.diagram.classdiagram.clipboard.ClassDiagramTransferable;
+import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.diagram.classdiagram.render.SceneTextArea;
+import classman.diagram.common.editor.ChangeTrackingControls;
+import classman.diagram.common.editor.CopyAndExport;
+import classman.diagram.common.editor.DiagramCanvas;
+import classman.diagram.common.editor.DropPoint;
+import classman.diagram.common.editor.EditorIcons;
+import classman.diagram.common.editor.EditorKeys;
+import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.EditorZoom;
+import classman.diagram.common.editor.TextPlaceContextMenu;
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.RelationEnd_V001;
+import classman.model.v001.shared.RelationType_V001;
+
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import java.awt.BorderLayout;
+import java.awt.Point;
+import java.awt.Rectangle;
+import java.awt.Window;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.util.function.BiConsumer;
+import java.util.function.UnaryOperator;
+
+/** The editor of a class diagram: palette and canvas with everything which belongs to them. It knows nothing about the
+ * window around it, which decides about Esc, undo and redo, the title and the size. Every operation has already been
+ * reported to the host when it was completed. */
+public class ClassDiagramEditorPanel extends JPanel {
+  private final ClassEditorHost host;
+  private final DiagramEditing editing;
+  private final EditorTexts texts;
+  private final DiagramCanvas canvas;
+  private final EditorZoom zoom;
+  private final JScrollPane scrollPane;
+  private final TextEditor textEditor;
+  private final EditorPalette palette;
+  private final CopyAndExport copyAndExport;
+
+  /** @param keyCondition when the keys of the diagram work, one of the conditions of
+   * {@link javax.swing.JComponent#registerKeyboardAction}: in a window of its own for the whole window, embedded
+   * only while the focus is inside the panel
+   * @throws ClassDiagramParseException if the source has a syntax error
+   * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
+  public ClassDiagramEditorPanel(String source, ClassEditorHost host, int keyCondition)
+      throws ClassDiagramParseException {
+    super(new BorderLayout());
+    this.host = host;
+    texts = new EditorTexts(host.locale());
+    editing = new DiagramEditing(source, host);
+    canvas = new DiagramCanvas(editing.scene());
+    zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
+    textEditor = new TextEditor(canvas, editing, this::showDiagram);
+    canvas.setPointerListener(new PointerControl(editing, this::showDiagram, textEditor::start, this::showContextMenu,
+      canvas::toDiagramLength));
+    scrollPane = new JScrollPane(canvas);
+    copyAndExport = new CopyAndExport(this, texts, canvas, "window.title", ClassDiagramTransferable::of);
+
+    palette = new EditorPalette(texts, this::classDropped,
+      screenPoint -> boxDropped(screenPoint, textEditor::startNewNote), this::relationToolToggled,
+      this::relationTypeChosen, this::anchorToolToggled, this::assocClassToolToggled, this::dependencyToolToggled,
+      this::formatPainterToggled,
+      this::dragSourcePressed, canvas::zoomIn, canvas::zoomOut, this::copyToClipboard,
+      this::exportToFile,
+      new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(), EditorIcons.SIZE));
+    add(palette, BorderLayout.WEST);
+    add(scrollPane, BorderLayout.CENTER);
+    bindKeys(keyCondition);
+  }
+
+  private void bindKeys(int keyCondition) {
+    EditorKeys keys = new EditorKeys(this, keyCondition, textEditor::isEditing, this::showDiagram);
+    keys.bindDelete(editing::deleteSelected);
+    keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllBoxes);
+    keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
+    keys.bind(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
+    keys.bindNudging(canvas, (dx, dy) -> editing.canNudge(), editing::nudgeSelected);
+  }
+
+  /** @return the title of the diagram's editor: its name if the source has one, as an imported diagram may */
+  public String title() {
+    return editing.diagramName() == null
+      ? texts.get("window.title")
+      : texts.get("window.title") + " - " + editing.diagramName();
+  }
+
+  /** @return whether a text is being typed, which then gets the keys */
+  public boolean isTextTyped() {
+    return textEditor.isEditing();
+  }
+
+  /** Esc puts a box which is being dragged back first, or stops a connection which is being drawn, then puts the tool
+   * away, then takes the selection away.
+   * @return whether it did one of them, false if there was nothing left to do */
+  public boolean escape() {
+    if (editing.cancelDrag()) {
+      showDiagram();
+    }
+    else if (editing.isToolArmed()) {
+      editing.disarmTool();
+      showDiagram();
+    }
+    else if (editing.deselectMember()) {
+      showDiagram();
+    }
+    else if (editing.hasSelection()) {
+      editing.deselect();
+      showDiagram();
+    }
+    else {
+      return false;
+    }
+    return true;
+  }
+
+  public void undo() {
+    editing.undo();
+    showDiagram();
+  }
+
+  public void redo() {
+    editing.redo();
+    showDiagram();
+  }
+
+  /** Has the host store the zoom. */
+  public void remember() {
+    zoom.remember();
+  }
+
+  /** Has the zoom stored when the user closes the window with its close button. */
+  public void rememberWhenClosing(Window window) {
+    zoom.rememberWhenClosing(window);
+  }
+
+  JScrollPane scrollPane() {
+    return scrollPane;
+  }
+
+  private void showDiagram() {
+    canvas.setScene(editing.scene());
+    canvas.setSelection(editing.selectionMarks());
+    palette.showToolsArmed(editing.isRelationToolArmed() ? editing.armedRelationType() : null,
+      editing.isAnchorToolArmed(), editing.isAssocClassToolArmed(), editing.isDependencyToolArmed(),
+      editing.isFormatPainterArmed(), editing.canPickUpFormat());
+    canvas.refreshCursor();
+  }
+
+  private void showContextMenu(Point2D at) {
+    Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
+    RelationEnd_V001 end = editing.endHandleAt(at, canvas.toDiagramLength(PointerControl.HIT_PIXELS));
+    JPopupMenu menu;
+    SceneTextArea text = editing.movableTextAt(at);
+    if (end != null) {
+      menu = new LineEndContextMenu(editing, end, texts, stylePickerFor(editing.selectedRelation()),
+        this::showDiagram);
+    }
+    else if (text != null) {
+      menu = new TextPlaceContextMenu(editing.hasFixedPlace(text), () -> editing.resetPlace(text), texts,
+        this::showDiagram);
+    }
+    else if (editing.selectedClass() != null) {
+      menu = new ClassContextMenu(editing, editing.selectedClass(), textEditor, texts,
+        stylePickerFor(editing.selectedClass()), this::showDiagram);
+    }
+    else {
+      menu = new NoteContextMenu(editing, editing.selectedNote(), texts, stylePickerFor(editing.selectedNote()),
+        this::showDiagram);
+    }
+    if (canvas.isShowing()) {
+      menu.show(canvas, where.x, where.y);
+    }
+  }
+
+  /** @return what asks the user for the style of the element, with the dialog for its kind */
+  private UnaryOperator<ElementStyleModel_V001> stylePickerFor(AbstractDiagramElementModel_V001 element) {
+    return start -> ClassStyleDialogs.forElement(this, element, start, host.renderer(), host.changeSets(), texts)
+      .choose();
+  }
+
+  private void relationToolToggled(RelationType_V001 type) {
+    editing.toggleRelationTool(type);
+    showDiagram();
+  }
+
+  private void relationTypeChosen(RelationType_V001 type) {
+    editing.armRelationTool(type);
+    showDiagram();
+  }
+
+  private void formatPainterToggled() {
+    editing.toggleFormatPainter();
+    showDiagram();
+  }
+
+  private void dragSourcePressed() {
+    editing.disarmTool();
+    showDiagram();
+  }
+
+  private void exportToFile() {
+    copyAndExport.export(editing.plainScene(), editing.source());
+  }
+
+  private void copyToClipboard() {
+    copyAndExport.copy(editing.plainScene(), editing.source());
+  }
+
+  private void anchorToolToggled() {
+    editing.toggleAnchorTool();
+    showDiagram();
+  }
+
+  private void assocClassToolToggled() {
+    editing.toggleAssocClassTool();
+    showDiagram();
+  }
+
+  private void dependencyToolToggled() {
+    editing.toggleDependencyTool();
+    showDiagram();
+  }
+
+  private void classDropped(ClassKind_V001 kind, Point screenPoint) {
+    boxDropped(screenPoint, (x, y) -> textEditor.startNewClass(x, y, kind));
+  }
+
+  /** @param startBox puts the new box at the point of the diagram, in whole units, and starts to type its text */
+  private void boxDropped(Point screenPoint, BiConsumer<Integer, Integer> startBox) {
+    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+    if (inDiagram != null) {
+      startBox.accept(inDiagram.x, inDiagram.y);
+    }
+  }
+}

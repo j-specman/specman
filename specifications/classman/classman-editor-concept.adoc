@@ -96,6 +96,14 @@ There is one window, and it is modal: While it is open, the rest of Specman can'
 * *Esc:* does the first of these which applies: puts a box, a row or a point of a relation back which is being dragged; takes the selection of a row away; takes the selection away; closes the window. While a text is typed, Esc belongs to the text field.
 * *Keys:* Delete deletes the selected box or boxes, or the selected row, Alt+Up and Alt+Down move the selected row, Ctrl+A selects all boxes, Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo. Ctrl+C is deliberately unbound. While a text is typed, these keys belong to the text field.
 
+### Panel and Window (decided 2026-12-26)
+The editor itself is a panel (`ClassDiagramEditorPanel`): palette, canvas, zoom, text editing, pointer control, copy and export, change tracking controls. The panel knows no window. The modal window above is a thin shell around it (title, size, position, icons) which Specman keeps using unchanged; the standalone Classman embeds the same panel in its main window and in detached diagram windows.
+
+* *Keys:* The panel binds the keys of the diagram itself: Delete, Ctrl+A, Alt+Up/Down and the arrow keys. The window binds Esc, Ctrl+Z and Ctrl+Y on its root pane. In the window the keys work while the focus is anywhere in the window, as before. Embedded in the standalone, they apply only while the focus is inside the panel, else Delete in the ribbon or the tree would delete diagram elements.
+* *Esc:* The panel does the stages of Esc above, as far as they apply, and tells whether it did anything. The window closes when it didn't, the standalone does nothing.
+* *Undo:* Remains the step counting of Specman. How the standalone undoes is decided with its host (step 3 of the standalone plan).
+* *Dialogs:* The dialogs of the panel (export, clipboard problem, style dialogs) are shown over the window which contains the panel, found when the dialog opens.
+
 ### Palette
 The palette is a vertical tool bar at the left edge of the window, built like the step palette of Specman: buttons with an icon and a text, or with an icon only, which the user switches with the button at the bottom. The editor remembers the switch while the application runs, like the variants of the buttons, and not between sessions (a static field in `EditorPalette`, no user preference, decided 2026-11-23); it starts with the text. The most important element comes first, at the top: the class.
 

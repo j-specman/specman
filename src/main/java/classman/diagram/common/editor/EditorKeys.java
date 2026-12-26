@@ -1,7 +1,6 @@
 package classman.diagram.common.editor;
 
 import javax.swing.JComponent;
-import javax.swing.JRootPane;
 import javax.swing.KeyStroke;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
@@ -22,29 +21,42 @@ public class EditorKeys {
   /** How far an arrow key moves it with Shift. */
   public static final int BIG_NUDGE_STEP = 10;
 
-  private final JRootPane rootPane;
+  private final JComponent keyHolder;
+  private final int condition;
   private final BooleanSupplier isTextTyped;
   private final Runnable showDiagram;
 
-  /** @param isTextTyped tells whether a text is being typed, so that the keys are left to the text field
+  /** The keys work while the focus is anywhere in the window of the holder.
+   * @param isTextTyped tells whether a text is being typed, so that the keys are left to the text field
    * @param showDiagram shows the diagram and the selection as the editing has them now */
-  public EditorKeys(JRootPane rootPane, BooleanSupplier isTextTyped, Runnable showDiagram) {
-    this.rootPane = rootPane;
+  public EditorKeys(JComponent keyHolder, BooleanSupplier isTextTyped, Runnable showDiagram) {
+    this(keyHolder, JComponent.WHEN_IN_FOCUSED_WINDOW, isTextTyped, showDiagram);
+  }
+
+  /** @param condition when the keys work, as in {@link JComponent#registerKeyboardAction}: for the whole window of the
+   * holder, or only while the focus is inside the holder (WHEN_ANCESTOR_OF_FOCUSED_COMPONENT) */
+  public EditorKeys(JComponent keyHolder, int condition, BooleanSupplier isTextTyped, Runnable showDiagram) {
+    this.keyHolder = keyHolder;
+    this.condition = condition;
     this.isTextTyped = isTextTyped;
     this.showDiagram = showDiagram;
   }
 
   /** Binds Esc to the operation, which shows the diagram itself where it has to. It also works while a text is typed. */
   public void bindEscape(Runnable escape) {
-    rootPane.registerKeyboardAction(e -> escape.run(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
-      JComponent.WHEN_IN_FOCUSED_WINDOW);
+    keyHolder.registerKeyboardAction(e -> escape.run(), KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), condition);
   }
 
   /** Binds undo (Cmd+Z on macOS, Ctrl+Z elsewhere) and redo (Cmd+Shift+Z on macOS, Ctrl+Y and Ctrl+Shift+Z elsewhere). */
   public void bindUndoRedo(AbstractDiagramEditing<?> editing) {
-    bindMenuShortcut(KeyEvent.VK_Z, editing::undo);
-    for (KeyStroke redo : redoKeyStrokes()) {
-      bind(redo, editing::redo);
+    bindUndoRedo(editing::undo, editing::redo);
+  }
+
+  /** As {@link #bindUndoRedo(AbstractDiagramEditing)}, for operations which are not those of an editing. */
+  public void bindUndoRedo(Runnable undo, Runnable redo) {
+    bindMenuShortcut(KeyEvent.VK_Z, undo);
+    for (KeyStroke redoKey : redoKeyStrokes()) {
+      bind(redoKey, redo);
     }
   }
 
@@ -72,12 +84,12 @@ public class EditorKeys {
 
   /** Runs the operation on the key and shows the diagram as it is afterwards. */
   public void bind(KeyStroke keyStroke, Runnable operation) {
-    rootPane.registerKeyboardAction(e -> {
+    keyHolder.registerKeyboardAction(e -> {
       if (!isTextTyped.getAsBoolean()) {
         operation.run();
         showDiagram.run();
       }
-    }, keyStroke, JComponent.WHEN_IN_FOCUSED_WINDOW);
+    }, keyStroke, condition);
   }
 
   /** Binds the arrow keys to moving the selection, by {@link #NUDGE_STEP} with the key alone and by
