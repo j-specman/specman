@@ -1,7 +1,9 @@
 package classman.app;
 
 import classman.diagram.common.editor.EditorHost;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
+import classman.model.live.AssocLink_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -10,19 +12,25 @@ import classman.model.live.Stereotype_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelListener;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** What a class diagram editor in the stand-alone application gets from the model: the source of the diagram with what
  * the model says about its classes (see {@link ClassDiagramProjection}) and its stereotypes translated, and the one
  * history of the whole model. Each source which the editor reports is one step of that history. The editor is told when
  * the source, a class or the profile changes, so that it shows what undo, redo or an edit in the tree has done. What
  * the editor changes of a class or its members, and the classes it creates, go to the model, in the same step as the
- * source. A class which the editor takes out of the diagram stays in the model for now. */
+ * source. What the editor deletes with Delete is deleted in the model too, after the user was told what else goes with
+ * it, see {@link ModelDeletion}. A class which the editor takes out of the diagram in another way, by hiding it, stays
+ * in the model. */
 class StandaloneEditorHost implements EditorHost, ModelListener {
   private final ClassDiagramStereotypeTranslation translation;
   private ClassmanModel_LIMO model;
   private Diagram_LIMO diagram;
+  private DeletionConfirmer deletionConfirmer = warning -> true;
+  private Set<String> confirmedDeletions = Set.of();
   private Runnable whenSourceChanged = () -> { };
   private Runnable whenLookChanged = () -> { };
 
@@ -78,10 +86,58 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
   public void sourceChanged(String source) {
     ClassDiagramProjection projection = projection();
     String fileSource = translation.fromEditor(source);
+    Set<String> placedNow = PlacedElements.idsIn(fileSource);
+    List<AbstractElement_LIMO> deleted = deletedTargets(placedNow);
+    confirmedDeletions = Set.of();
     model.compose(() -> {
       projection.giveToModel(fileSource, diagram.source.get(), diagram.parent());
+      if (!deleted.isEmpty()) {
+        new ModelDeletion(model, deleted, diagram).perform();
+      }
       diagram.source.set(projection.stored(fileSource));
     });
+  }
+
+  /** @return the elements which the user confirmed to delete and which the editor took out of the diagram */
+  private List<AbstractElement_LIMO> deletedTargets(Set<String> placedNow) {
+    List<AbstractElement_LIMO> deleted = new ArrayList<>();
+    for (String id : confirmedDeletions) {
+      AbstractElement_LIMO element = model.find(id);
+      if (!placedNow.contains(id) && isDeletableFromEditor(element)) {
+        deleted.add(element);
+      }
+    }
+    return deleted;
+  }
+
+  private static boolean isDeletableFromEditor(AbstractElement_LIMO element) {
+    return element instanceof Classifier_LIMO || element instanceof Relation_LIMO || element instanceof AssocLink_LIMO;
+  }
+
+  /** @param confirmer asks the user before elements are deleted in the model which take other things with them */
+  void askBeforeDeleting(DeletionConfirmer confirmer) {
+    deletionConfirmer = confirmer;
+  }
+
+  @Override
+  public boolean confirmDelete(Set<String> ids) {
+    confirmedDeletions = Set.of();
+    List<AbstractElement_LIMO> targets = ids.stream().map(model::find).filter(StandaloneEditorHost::isDeletableFromEditor)
+      .toList();
+    if (targets.isEmpty()) {
+      return true;
+    }
+    DeletionWarning warning = new ModelDeletion(model, targets, diagram).warning();
+    if (warning != null && !deletionConfirmer.confirm(warning)) {
+      return false;
+    }
+    confirmedDeletions = ids;
+    return true;
+  }
+
+  @Override
+  public boolean canHide() {
+    return true;
   }
 
   @Override

@@ -62,6 +62,10 @@ final class AppTexts {
     return "Delete " + kind + " \"" + name + "\"?";
   }
 
+  static String deletionQuestionMany(int count) {
+    return "Delete " + count + " elements?";
+  }
+
   /** @return the heading of a group of what a deletion takes along, like Relations (2) */
   static String deletionHeading(String title, int count) {
     return title + " (" + count + ")";

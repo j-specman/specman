@@ -17,11 +17,15 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The editor of a diagram in the stand-alone application works on the model: its stereotypes are those of the profile,
@@ -337,6 +341,108 @@ class StandaloneEditorHostTest {
     assertEquals("Domain Entity", new ProfileStereotypes(model).lookOf("Entity").label);
     assertFalse(new ProfileStereotypes(model).names().isEmpty());
     assertEquals(null, new ProfileStereotypes(model).lookOf("Ghost"));
+  }
+
+  /** Delete in the editor deletes the class in the model, with its relations and its places in the other diagrams. */
+  @Test
+  void deletedClassLeavesModelWithWhatDependsOnIt() throws Exception {
+    Diagram_LIMO other = placedClasses();
+    DiagramEditing editing = editingOf(host.source());
+
+    editing.deleteSelected();
+
+    assertNull(model.find("11111111"));
+    assertTrue(model.relations().isEmpty());
+    assertNotNull(model.find("22222222"));
+    assertFalse(diagram.source.get().contains("11111111"), diagram.source.get());
+    assertFalse(other.source.get().contains("11111111"), other.source.get());
+    assertFalse(other.source.get().contains("33333333"), other.source.get());
+    assertTrue(other.source.get().contains("22222222"), other.source.get());
+    model.undo();
+    assertNotNull(model.find("11111111"));
+    assertEquals(1, model.relations().size());
+    assertTrue(diagram.source.get().contains("11111111"), diagram.source.get());
+    assertTrue(other.source.get().contains("11111111"), other.source.get());
+  }
+
+  /** The user is told about the relations and the other diagrams, but not about the diagram of the editor. */
+  @Test
+  void warningNamesOtherDiagramsOnly() throws Exception {
+    placedClasses();
+    List<DeletionWarning> asked = new ArrayList<>();
+    host.askBeforeDeleting(warning -> {
+      asked.add(warning);
+      return true;
+    });
+
+    editingOf(host.source()).deleteSelected();
+
+    assertEquals(1, asked.size());
+    assertEquals("Placements in diagrams (1)", asked.get(0).groups().get(1).heading());
+    assertEquals(List.of("Billing"), asked.get(0).groups().get(1).shownLines());
+  }
+
+  /** If the user gives up, the editor deletes nothing and nothing changes in the model. */
+  @Test
+  void refusedDeletionChangesNothing() throws Exception {
+    placedClasses();
+    host.askBeforeDeleting(warning -> false);
+    String before = diagram.source.get();
+    DiagramEditing editing = editingOf(before);
+
+    editing.deleteSelected();
+
+    assertNotNull(model.find("11111111"));
+    assertEquals(1, model.relations().size());
+    assertEquals(before, diagram.source.get());
+    assertTrue(editing.source().contains("11111111"));
+    assertFalse(model.canUndo() && diagram.source.get().isEmpty());
+  }
+
+  /** Hide takes the class and its relation out of this diagram only: the model and the other diagrams keep them. */
+  @Test
+  void hiddenClassStaysInModelAndOtherDiagrams() throws Exception {
+    Diagram_LIMO other = placedClasses();
+    String otherBefore = other.source.get();
+    DiagramEditing editing = editingOf(host.source());
+
+    editing.hide(editing.selectedClass());
+
+    assertNotNull(model.find("11111111"));
+    assertEquals(1, model.relations().size());
+    assertFalse(diagram.source.get().contains("11111111"), diagram.source.get());
+    assertFalse(diagram.source.get().contains("33333333"), diagram.source.get());
+    assertTrue(diagram.source.get().contains("22222222"), diagram.source.get());
+    assertEquals(otherBefore, other.source.get());
+  }
+
+  /** A relation which is deleted in the editor is deleted in the model. */
+  @Test
+  void deletedRelationLeavesModel() throws Exception {
+    placedClasses();
+    DiagramEditing editing = editingOf(host.source());
+    List<Point2D> line = editing.scene().relationLines.get(0).points();
+    editing.selectAt(new Point2D.Double((line.get(0).getX() + line.get(1).getX()) / 2,
+      (line.get(0).getY() + line.get(1).getY()) / 2));
+
+    editing.deleteSelected();
+
+    assertTrue(model.relations().isEmpty());
+    assertNotNull(model.find("11111111"));
+    assertNotNull(model.find("22222222"));
+  }
+
+  /** Two classes A and B with a relation, placed in the diagram of the editor, and a second diagram with A alone.
+   * @return the second diagram */
+  private Diagram_LIMO placedClasses() {
+    model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    model.createClassifier(model.root(), "22222222", ClassKind_V001.CLASS, "B");
+    model.createRelation("33333333", RelationType_V001.ASSOCIATION, "11111111", "22222222");
+    diagram.source.set("classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n"
+      + "  association (33333333) 11111111 -- 22222222\n}");
+    return model.createDiagram(model.root(), "classdiagram", "Billing",
+      "classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n"
+        + "  association (33333333) 11111111 -- 22222222\n}");
   }
 
   private DiagramEditing editingOf(String source) throws Exception {

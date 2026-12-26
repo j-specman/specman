@@ -154,6 +154,34 @@ class ModelDeletionTest {
     assertNotNull(model.find(placed.id()));
   }
 
+  /** A relation asked for is not listed among what goes along, but the diagrams which place it are. */
+  @Test
+  void relationAskedForIsNotListedAsExtra() {
+    DeletionWarning warning = new ModelDeletion(model, List.of(placed), null).warning();
+
+    assertEquals("Delete relation \"Customer 1 -- * Order (association)\"?", warning.question());
+    assertEquals(1, warning.groups().size());
+    assertEquals(List.of("Overview"), warning.groups().get(0).shownLines());
+  }
+
+  /** The diagram of the editor which asks isn't listed, and isn't rewritten: the host stores what the editor reports. */
+  @Test
+  void askingDiagramIsLeftAlone() {
+    ModelDeletion deletion = new ModelDeletion(model, List.of(customer), billing);
+
+    assertEquals(List.of("Overview"), deletion.warning().groups().get(1).shownLines());
+    deletion.perform();
+    assertEquals(BILLING, billing.source.get());
+  }
+
+  /** Several classes at once are asked about in one question. */
+  @Test
+  void severalTargetsAreOneQuestion() {
+    DeletionWarning warning = new ModelDeletion(model, List.of(customer, order), null).warning();
+
+    assertEquals("Delete 2 elements?", warning.question());
+  }
+
   /** The diagrams which are deleted with the package aren't rewritten and aren't listed as placing the class. */
   @Test
   void diagramsInsideDeletedPackageAreNotListed() {

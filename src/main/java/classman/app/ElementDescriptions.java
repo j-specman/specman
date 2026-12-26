@@ -14,6 +14,17 @@ final class ElementDescriptions {
   private ElementDescriptions() {
   }
 
+  /** @return the question whether to delete the element, like Delete class "Customer"? */
+  static String question(AbstractElement_LIMO element) {
+    if (element instanceof AbstractNode_LIMO node) {
+      return AppTexts.deletionQuestion(kindOf(node), node.name.get());
+    }
+    if (element instanceof Relation_LIMO relation) {
+      return AppTexts.deletionQuestion("relation", of(relation));
+    }
+    return AppTexts.deletionQuestion("association class link", of((AssocLink_LIMO) element));
+  }
+
   /** @return the kind of a node of the tree as a word, like class */
   static String kindOf(AbstractNode_LIMO node) {
     if (node instanceof Classifier_LIMO classifier) {

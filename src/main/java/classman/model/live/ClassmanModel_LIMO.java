@@ -118,27 +118,32 @@ public class ClassmanModel_LIMO {
   }
 
   /** Takes the node and everything below it out of the model. Relations and links which end at it are not touched, see
-   * {@link #scopeOfDeleting(AbstractNode_LIMO)} for what a deletion has to take along. */
+   * {@link #scopeOfDeleting(List)} for what a deletion has to take along. */
   public void remove(AbstractNode_LIMO node) {
     Package_LIMO parent = checkRemovable(node);
     removeRecorded(parent.childList(), node);
   }
 
-  /** @return what goes if the node is deleted: what lies below it, and the relations and links which end at any of it */
-  public DeletionScope scopeOfDeleting(AbstractNode_LIMO node) {
-    checkRemovable(node);
-    return new DeletionScope(this, node);
+  /** @return what goes if the elements are deleted: nodes with what lies below them, relations and association class
+   * links, and the relations and links which depend on any of it */
+  public DeletionScope scopeOfDeleting(List<? extends AbstractElement_LIMO> targets) {
+    for (AbstractElement_LIMO target : targets) {
+      if (target instanceof AbstractNode_LIMO node) {
+        checkRemovable(node);
+      }
+    }
+    return new DeletionScope(this, targets);
   }
 
-  /** Deletes the node as a whole, with the relations and association class links of the scope, as one undo step. Whoever
-   * keeps something else which depends on the node does that in the work.
-   * @param alsoDo is run in the same step, before anything is taken out of the model */
+  /** Deletes everything of the scope as one undo step.
+   * @param alsoDo is run in the same step, before anything is taken out of the model, for whoever keeps something else
+   * which depends on what goes */
   public void delete(DeletionScope scope, Runnable alsoDo) {
     compose(() -> {
       alsoDo.run();
       scope.assocLinks().forEach(this::removeAssocLink);
       scope.relations().forEach(this::removeRelation);
-      remove(scope.node());
+      scope.rootNodes().forEach(this::remove);
     });
   }
 

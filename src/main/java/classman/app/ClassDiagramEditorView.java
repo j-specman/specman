@@ -5,7 +5,6 @@ import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.kind.DiagramKinds;
 import classman.model.live.ClassmanModel_LIMO;
-import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
@@ -33,6 +32,7 @@ class ClassDiagramEditorView extends DiagramView {
       host.close();
       throw problem;
     }
+    host.askBeforeDeleting(new DeletionDialog(this));
     host.whenSourceChanged(editor::reloadFromHost);
     host.whenLookChanged(editor::redrawFromHost);
     add(editor, CC.xy(1, 1));

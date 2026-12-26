@@ -1,6 +1,7 @@
 package classman.diagram.common.editor;
 
 import java.util.Locale;
+import java.util.Set;
 
 /** The base of the hosts a kind of diagram makes from the general host: it passes on everything which every diagram
  * editor gets, so that the subclass adds only what its kind needs. */
@@ -69,5 +70,15 @@ public abstract class DelegatingEditorHost implements EditorHost {
   @Override
   public Locale locale() {
     return base.locale();
+  }
+
+  @Override
+  public boolean confirmDelete(Set<String> ids) {
+    return base.confirmDelete(ids);
+  }
+
+  @Override
+  public boolean canHide() {
+    return base.canHide();
   }
 }

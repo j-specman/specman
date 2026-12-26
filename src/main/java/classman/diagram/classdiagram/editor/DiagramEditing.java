@@ -50,6 +50,7 @@ import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.classdiagram.model.v001.change.ElementTextChanger_V001;
 import classman.diagram.classdiagram.model.v001.change.RelationEndTypeChanger_V001;
 import classman.diagram.classdiagram.model.v001.change.ElementDeleter_V001;
+import classman.diagram.classdiagram.model.v001.change.PlacementRemover_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
@@ -92,6 +93,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private final EditorTexts texts;
   private final ClassDiagramSerializer_V001 serializer = new ClassDiagramSerializer_V001();
   private final ElementDeleter_V001 deleter = new ElementDeleter_V001();
+  private final PlacementRemover_V001 placementRemover = new PlacementRemover_V001();
   private final ElementTextChanger_V001 textChanger = new ElementTextChanger_V001();
   private final RelationEndTypeChanger_V001 endTypeChanger = new RelationEndTypeChanger_V001();
   private final RouteEditing routeEditing = new RouteEditing();
@@ -1632,13 +1634,16 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** Deletes the selected box, or all selected boxes, and what hangs on them, and selects nothing afterwards. It is one
    * operation. While changes are tracked, what the change set has added is removed and the rest is marked as removed,
-   * so that the deletion can be rejected. */
+   * so that the deletion can be rejected. The host is asked first, and if it says no, nothing is deleted. */
   public void deleteSelected() {
     if (selectedMember != null) {
       deleteSelectedMember();
       return;
     }
     if (selected == null && group.isEmpty()) {
+      return;
+    }
+    if (!host.confirmDelete(selectedIds())) {
       return;
     }
     if (selected != null) {
@@ -1651,6 +1656,34 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
     publish();
     select(null);
+  }
+
+  private Set<String> selectedIds() {
+    Set<String> selectedIds = new HashSet<>();
+    if (selected != null && selected.id != null) {
+      selectedIds.add(selected.id);
+    }
+    for (AbstractBoxModel_V001 box : group.members()) {
+      if (box.id != null) {
+        selectedIds.add(box.id);
+      }
+    }
+    return selectedIds;
+  }
+
+  /** @return whether the host lets the user take a class out of the diagram without deleting it */
+  public boolean canHide() {
+    return host.canHide();
+  }
+
+  /** Takes the class out of the diagram, with the relations and lines which hang on it, but not the notes. The host
+   * keeps the class: it is hidden, not deleted. It is one operation. */
+  public void hide(ClassModel_V001 box) {
+    if (!canHide() || box.id == null || !model.classes().contains(box)) {
+      return;
+    }
+    placementRemover.remove(model, Set.of(box.id));
+    publish();
   }
 
   private void delete(AbstractDiagramElementModel_V001 element) {

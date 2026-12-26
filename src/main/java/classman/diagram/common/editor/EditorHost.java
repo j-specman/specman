@@ -1,6 +1,7 @@
 package classman.diagram.common.editor;
 
 import java.util.Locale;
+import java.util.Set;
 
 /** What every diagram editor needs from the application it runs in, whatever the form of the diagram, and the way it
  * reports its work. The editor is modal, so nothing else changes the source while it is open. */
@@ -50,4 +51,18 @@ public interface EditorHost {
 
   /** @return the language of the editor's texts */
   Locale locale();
+
+  /** Asked before the editor deletes elements with Delete: a host which keeps the elements somewhere else, like a
+   * model, may tell the user what else goes with them. What the editor takes out of the diagram without asking, like
+   * {@link #canHide() hiding}, is not deleted anywhere else.
+   * @param ids the IDs of the selected elements, among them some which the host doesn't know
+   * @return false if the user doesn't want it, then the editor deletes nothing */
+  default boolean confirmDelete(Set<String> ids) {
+    return true;
+  }
+
+  /** @return whether the editor offers to take a class out of the diagram only, while it stays where the host keeps it */
+  default boolean canHide() {
+    return false;
+  }
 }

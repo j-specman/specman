@@ -42,6 +42,15 @@ class ClassContextMenu extends JPopupMenu {
     add(ClassStyleMenuEntry.of(editing, box, texts, stylePicker, showDiagram));
     addSeparator();
     add(new AutomaticWidthMenuItem(editing, box, texts, showDiagram));
+    if (editing.canHide()) {
+      addSeparator();
+      JMenuItem hide = new JMenuItem(texts.get("menu.class.hide"));
+      hide.addActionListener(e -> {
+        editing.hide(box);
+        showDiagram.run();
+      });
+      add(hide);
+    }
   }
 
   /** What the members of the compartment are called for the user: attributes, the values of an enum, methods. */

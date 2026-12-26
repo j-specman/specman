@@ -11,9 +11,9 @@ import java.util.Set;
 
 /**
  * Takes the places of elements of the model out of a class diagram, without any change marks: the classes among them,
- * the relations which end at them or which are among them, and the lines which attach to any of these, the association
- * class links and the anchor lines. Notes stay, they belong to the diagram alone; only their anchor lines go. The model
- * is changed in place.
+ * the relations which end at them or which are among them, and the lines which attach to any of these or which are
+ * among them, the association class links and the anchor lines. Notes stay, they belong to the diagram alone; only
+ * their anchor lines go. The model is changed in place.
  */
 public class PlacementRemover_V001 {
 
@@ -23,7 +23,8 @@ public class PlacementRemover_V001 {
     Set<String> gone = new HashSet<>(ids);
     removeClasses(diagram, gone);
     removeRelations(diagram, gone);
-    diagram.elements.removeIf(element -> element instanceof AttachLineModel_V001 line && line.refersToOneOf(gone));
+    diagram.elements.removeIf(element -> element instanceof AttachLineModel_V001 line
+      && (line.refersToOneOf(gone) || gone.contains(line.id)));
   }
 
   private void removeClasses(ClassDiagramModel_V001 diagram, Set<String> gone) {
