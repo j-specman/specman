@@ -37,13 +37,19 @@ class RecordingListener implements ModelListener {
   }
 
   private static String parentName(ModelChange change) {
-    return change.parent() == null ? "profile" : change.parent().name.get();
+    return change.parent() == null ? "model" : nameOf(change.parent());
   }
 
   private static String nameOf(Element_LIMO element) {
     if (element instanceof Node_LIMO node) {
       return node.name.get();
     }
-    return ((Stereotype_LIMO) element).name.get();
+    if (element instanceof Member_LIMO member) {
+      return member.name.get();
+    }
+    if (element instanceof Stereotype_LIMO stereotype) {
+      return stereotype.name.get();
+    }
+    return element.getClass().getSimpleName();
   }
 }

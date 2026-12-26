@@ -1,14 +1,24 @@
 package classman.model.live;
 
+import classman.model.v001.shared.ElementStyleModel_V001;
+
+import java.util.List;
+
 /** A stereotype of the profile, which classes can get assigned. */
 public class Stereotype_LIMO extends Element_LIMO {
   public final ModelProperty<String> name;
   /** Null if the stereotype has no label of its own. */
   public final ModelProperty<String> label;
+  /** The look of the stereotype. The style is not changed, a new one is set instead. */
+  public final ModelProperty<ElementStyleModel_V001> style;
+  /** The keys of the tagged values which a class with this stereotype can have. The list is not changed, a new one is set. */
+  public final ModelProperty<List<String>> tagKeys;
 
   Stereotype_LIMO(ClassmanModel_LIMO model, String id, String name) {
     super(model, id);
     this.name = new ModelProperty<>(this, "name", name);
     this.label = new ModelProperty<>(this, "label", null);
+    this.style = new ModelProperty<>(this, "style", new ElementStyleModel_V001());
+    this.tagKeys = new ModelProperty<>(this, "tagKeys", List.of());
   }
 }

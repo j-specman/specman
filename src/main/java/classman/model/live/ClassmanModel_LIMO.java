@@ -7,9 +7,9 @@ import classman.model.live.undo.Edit;
 import classman.model.live.undo.UndoStack;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.ElementId_V001;
+import classman.model.v001.shared.RelationType_V001;
+import classman.model.v001.shared.Visibility_V001;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +17,8 @@ import java.util.Random;
 
 /**
  * The model in the memory: the single truth which the trees and the editors show. It is a tree of packages, classes and
- * diagrams below a root package whose name is the name of the model, and the profile with its stereotypes.
+ * diagrams below a root package whose name is the name of the model, with the attributes and methods of the classes, and
+ * beside it the profile with its stereotypes, the relations and the association class links.
  * <p>
  * The model is changed only through its methods and the properties of its elements. Each change is recorded for undo and
  * told to the listeners. {@link #compose(Runnable)} makes several changes one undo step and one bundle for the listeners,
@@ -30,8 +31,11 @@ public class ClassmanModel_LIMO {
 
   private final Random random;
   private final Map<String, Element_LIMO> elementsById = new HashMap<>();
-  private final List<Stereotype_LIMO> stereotypes = new ArrayList<>();
+  private final ElementList<Stereotype_LIMO> stereotypes = new ElementList<>(this, null);
+  private final ElementList<Relation_LIMO> relations = new ElementList<>(this, null);
+  private final ElementList<AssocLink_LIMO> assocLinks = new ElementList<>(this, null);
   private final Package_LIMO root;
+  private final Settings_LIMO settings;
   private final UndoStack undoStack = new UndoStack();
   private final ChangeBus bus = new ChangeBus();
 
@@ -44,11 +48,17 @@ public class ClassmanModel_LIMO {
   public ClassmanModel_LIMO(String name, Random random) {
     this.random = random;
     this.root = new Package_LIMO(this, ROOT_ID, name);
+    this.settings = new Settings_LIMO(this);
     elementsById.put(ROOT_ID, root);
+    elementsById.put(Settings_LIMO.ID, settings);
   }
 
   public Package_LIMO root() {
     return root;
+  }
+
+  public Settings_LIMO settings() {
+    return settings;
   }
 
   /** @return the element with the ID, null if there is none */
@@ -57,10 +67,18 @@ public class ClassmanModel_LIMO {
   }
 
   public List<Stereotype_LIMO> stereotypes() {
-    return Collections.unmodifiableList(stereotypes);
+    return stereotypes.items();
   }
 
-  // ---- creating, removing and moving ----
+  public List<Relation_LIMO> relations() {
+    return relations.items();
+  }
+
+  public List<AssocLink_LIMO> assocLinks() {
+    return assocLinks.items();
+  }
+
+  // ---- the tree ----
 
   public Package_LIMO createPackage(Package_LIMO parent, String name) {
     return createPackage(parent, newId(), name);
@@ -68,7 +86,7 @@ public class ClassmanModel_LIMO {
 
   /** @param id the ID which the element has in the file */
   public Package_LIMO createPackage(Package_LIMO parent, String id, String name) {
-    return insertNew(parent, new Package_LIMO(this, id, name));
+    return appendNew(parent.childList(), new Package_LIMO(this, id, name));
   }
 
   public Classifier_LIMO createClassifier(Package_LIMO parent, ClassKind_V001 kind, String name) {
@@ -76,7 +94,7 @@ public class ClassmanModel_LIMO {
   }
 
   public Classifier_LIMO createClassifier(Package_LIMO parent, String id, ClassKind_V001 kind, String name) {
-    return insertNew(parent, new Classifier_LIMO(this, id, kind, name));
+    return appendNew(parent.childList(), new Classifier_LIMO(this, id, kind, name));
   }
 
   public Diagram_LIMO createDiagram(Package_LIMO parent, String kind, String name, String source) {
@@ -84,16 +102,13 @@ public class ClassmanModel_LIMO {
   }
 
   public Diagram_LIMO createDiagram(Package_LIMO parent, String id, String kind, String name, String source) {
-    return insertNew(parent, new Diagram_LIMO(this, id, kind, name, source));
+    return appendNew(parent.childList(), new Diagram_LIMO(this, id, kind, name, source));
   }
 
   /** Takes the node and everything below it out of the model. */
   public void remove(Node_LIMO node) {
-    assertNotDelivering();
     Package_LIMO parent = checkRemovable(node);
-    int index = parent.children().indexOf(node);
-    parent.removeInternal(node);
-    record(new NodeRemovedEdit(parent, index, node));
+    removeRecorded(parent.childList(), node);
   }
 
   /**
@@ -102,35 +117,76 @@ public class ClassmanModel_LIMO {
    * @param index the place among the children of the new parent after the node has been taken out of its old place
    */
   public void move(Node_LIMO node, Package_LIMO newParent, int index) {
-    checkRemovable(node);
+    Package_LIMO parent = checkRemovable(node);
     if (newParent.isInsideOrSame(node)) {
       throw new IllegalArgumentException("A package can't be moved into itself or into one of its packages.");
     }
     compose(() -> {
-      remove(node);
-      insert(newParent, index, node);
+      removeRecorded(parent.childList(), node);
+      insertRecorded(newParent.childList(), index, node);
     });
   }
+
+  // ---- members of a class ----
+
+  public Attribute_LIMO createAttribute(Classifier_LIMO classifier, Visibility_V001 visibility, String name, String type) {
+    return createAttribute(classifier, newId(), visibility, name, type);
+  }
+
+  public Attribute_LIMO createAttribute(Classifier_LIMO classifier, String id, Visibility_V001 visibility, String name,
+                                        String type) {
+    return appendNew(classifier.memberList(), new Attribute_LIMO(this, id, visibility, name, type));
+  }
+
+  public Method_LIMO createMethod(Classifier_LIMO classifier, Visibility_V001 visibility, String name, String returnType) {
+    return createMethod(classifier, newId(), visibility, name, returnType);
+  }
+
+  public Method_LIMO createMethod(Classifier_LIMO classifier, String id, Visibility_V001 visibility, String name,
+                                  String returnType) {
+    return appendNew(classifier.memberList(), new Method_LIMO(this, id, visibility, name, returnType));
+  }
+
+  public void removeMember(Member_LIMO member) {
+    removeRecorded(member.classifier().memberList(), member);
+  }
+
+  // ---- the profile, relations and links ----
 
   public Stereotype_LIMO createStereotype(String name) {
     return createStereotype(newId(), name);
   }
 
   public Stereotype_LIMO createStereotype(String id, String name) {
-    assertNotDelivering();
-    checkIdFree(id);
-    Stereotype_LIMO stereotype = new Stereotype_LIMO(this, id, name);
-    int index = stereotypes.size();
-    insertStereotypeInternal(index, stereotype);
-    record(new StereotypeInsertedEdit(this, index, stereotype));
-    return stereotype;
+    return appendNew(stereotypes, new Stereotype_LIMO(this, id, name));
   }
 
   public void removeStereotype(Stereotype_LIMO stereotype) {
-    assertNotDelivering();
-    int index = stereotypes.indexOf(stereotype);
-    removeStereotypeInternal(stereotype);
-    record(new StereotypeRemovedEdit(this, index, stereotype));
+    removeRecorded(stereotypes, stereotype);
+  }
+
+  public Relation_LIMO createRelation(RelationType_V001 type, String fromId, String toId) {
+    return createRelation(newId(), type, fromId, toId);
+  }
+
+  public Relation_LIMO createRelation(String id, RelationType_V001 type, String fromId, String toId) {
+    return appendNew(relations, new Relation_LIMO(this, id, type, fromId, toId));
+  }
+
+  public void removeRelation(Relation_LIMO relation) {
+    removeRecorded(relations, relation);
+  }
+
+  public AssocLink_LIMO createAssocLink(String classId, String relationId) {
+    return createAssocLink(newId(), classId, relationId);
+  }
+
+  public AssocLink_LIMO createAssocLink(String id, String classId, String relationId) {
+    return appendNew(assocLinks, new AssocLink_LIMO(this, id, classId, relationId));
+  }
+
+  public void removeAssocLink(AssocLink_LIMO link) {
+    removeRecorded(assocLinks, link);
   }
 
   // ---- steps, undo and the listeners ----
@@ -196,44 +252,40 @@ public class ClassmanModel_LIMO {
     bus.assertNotDelivering();
   }
 
-  void register(Node_LIMO node) {
-    for (Node_LIMO each : node.selfAndDescendants()) {
+  void register(Element_LIMO element) {
+    for (Element_LIMO each : element.selfAndDescendants()) {
       elementsById.put(each.id(), each);
     }
   }
 
-  void unregister(Node_LIMO node) {
-    for (Node_LIMO each : node.selfAndDescendants()) {
+  void unregister(Element_LIMO element) {
+    for (Element_LIMO each : element.selfAndDescendants()) {
       elementsById.remove(each.id());
     }
   }
 
-  void insertStereotypeInternal(int index, Stereotype_LIMO stereotype) {
-    stereotypes.add(index, stereotype);
-    elementsById.put(stereotype.id(), stereotype);
-    fire(ModelChange.added(stereotype, null, index));
-  }
-
-  void removeStereotypeInternal(Stereotype_LIMO stereotype) {
-    int index = stereotypes.indexOf(stereotype);
-    stereotypes.remove(index);
-    elementsById.remove(stereotype.id());
-    fire(ModelChange.removed(stereotype, null, index));
-  }
-
   // ---- details ----
 
-  private <N extends Node_LIMO> N insertNew(Package_LIMO parent, N node) {
+  private <E extends Element_LIMO, N extends E> N appendNew(ElementList<E> list, N element) {
     assertNotDelivering();
-    checkIdFree(node.id());
-    insert(parent, parent.children().size(), node);
-    return node;
+    if (elementsById.containsKey(element.id())) {
+      throw new IllegalArgumentException("The ID " + element.id() + " is taken.");
+    }
+    insertRecorded(list, list.size(), element);
+    return element;
   }
 
-  private void insert(Package_LIMO parent, int index, Node_LIMO node) {
+  private <E extends Element_LIMO> void insertRecorded(ElementList<E> list, int index, E element) {
     assertNotDelivering();
-    parent.insertInternal(index, node);
-    record(new NodeInsertedEdit(parent, index, node));
+    list.insert(index, element);
+    record(new InsertedEdit<>(list, index, element));
+  }
+
+  private <E extends Element_LIMO> void removeRecorded(ElementList<E> list, E element) {
+    assertNotDelivering();
+    int index = list.indexOf(element);
+    list.remove(element);
+    record(new RemovedEdit<>(list, index, element));
   }
 
   private Package_LIMO checkRemovable(Node_LIMO node) {
@@ -241,12 +293,6 @@ public class ClassmanModel_LIMO {
       throw new IllegalArgumentException("The root, and a node which is not in the model, can't be taken out of it.");
     }
     return node.parent();
-  }
-
-  private void checkIdFree(String id) {
-    if (elementsById.containsKey(id)) {
-      throw new IllegalArgumentException("The ID " + id + " is taken.");
-    }
   }
 
   private String newId() {

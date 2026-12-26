@@ -164,7 +164,7 @@ class ClassmanModelLimoTest {
     Stereotype_LIMO entity = model.createStereotype("Entity");
     model.removeStereotype(entity);
 
-    assertEquals(List.of(List.of("ADDED Entity in profile at 0"), List.of("REMOVED Entity in profile at 0")),
+    assertEquals(List.of(List.of("ADDED Entity in model at 0"), List.of("REMOVED Entity in model at 0")),
       listener.bundles);
     model.undo();
     assertEquals(List.of(entity), model.stereotypes());
