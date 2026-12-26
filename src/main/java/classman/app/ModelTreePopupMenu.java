@@ -1,0 +1,44 @@
+package classman.app;
+
+import classman.model.v001.shared.ClassKind_V001;
+
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.JTree;
+import javax.swing.tree.TreePath;
+import java.awt.Component;
+
+/** The context menu of the model tree. A right click selects the node under the mouse first, so the menu works on it. */
+class ModelTreePopupMenu extends JPopupMenu {
+  private final JTree tree;
+  private final ModelTreeActions actions;
+  private final JMenuItem deleteItem = new JMenuItem(AppTexts.DELETE);
+
+  ModelTreePopupMenu(JTree tree, ModelTreeActions actions) {
+    this.tree = tree;
+    this.actions = actions;
+    addItem(AppTexts.NEW_PACKAGE, actions::createPackage);
+    addItem(AppTexts.NEW_CLASS, () -> actions.createClassifier(ClassKind_V001.CLASS));
+    addItem(AppTexts.NEW_INTERFACE, () -> actions.createClassifier(ClassKind_V001.INTERFACE));
+    addItem(AppTexts.NEW_ENUM, () -> actions.createClassifier(ClassKind_V001.ENUM));
+    addSeparator();
+    deleteItem.addActionListener(e -> actions.deleteSelected());
+    add(deleteItem);
+  }
+
+  @Override
+  public void show(Component invoker, int x, int y) {
+    TreePath path = tree.getPathForLocation(x, y);
+    if (path != null) {
+      tree.setSelectionPath(path);
+    }
+    deleteItem.setEnabled(actions.canDelete());
+    super.show(invoker, x, y);
+  }
+
+  private void addItem(String text, Runnable work) {
+    JMenuItem item = new JMenuItem(text);
+    item.addActionListener(e -> work.run());
+    add(item);
+  }
+}

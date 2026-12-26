@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreePath;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -61,6 +62,20 @@ class ModelTreeModelTest {
     model.root().name.set("Credit");
 
     assertEquals(List.of("CHANGED Credit"), listener.events);
+  }
+
+  /** A name typed into the tree goes to the model, is one undo step there, and an empty name is refused. */
+  @Test
+  void renamedInPlace() {
+    TreePath path = new TreePath(tree.treeNodeOf(kunde).getPath());
+
+    tree.valueForPathChanged(path, "  Customer ");
+    tree.valueForPathChanged(path, "   ");
+
+    assertEquals("Customer", kunde.name.get());
+    assertEquals(List.of("CHANGED Customer"), listener.events);
+    model.undo();
+    assertEquals("Kunde", kunde.name.get());
   }
 
   /** A new node is inserted where the model has put it. */

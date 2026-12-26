@@ -9,6 +9,7 @@ import classman.model.live.event.ModelListener;
 
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreePath;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
@@ -40,6 +41,17 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   /** @return the tree node of the element, null if the tree doesn't show it */
   public DefaultMutableTreeNode treeNodeOf(AbstractElement_LIMO element) {
     return treeNodesById.get(element.id());
+  }
+
+  /** The user has edited the text of a node in place: the model gets the new name, and the tree learns about it like
+   * every other listener, from the model. An empty name is refused. */
+  @Override
+  public void valueForPathChanged(TreePath path, Object newValue) {
+    Object userObject = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+    String newName = String.valueOf(newValue).trim();
+    if (userObject instanceof AbstractNode_LIMO node && !newName.isEmpty()) {
+      node.name.set(newName);
+    }
   }
 
   @Override

@@ -111,6 +111,23 @@ public class ClassmanModel_LIMO {
     removeRecorded(parent.childList(), node);
   }
 
+  /** @return true if a relation or an association class link ends at the node or at something which lies below it */
+  public boolean isReferenced(AbstractNode_LIMO node) {
+    for (AbstractElement_LIMO each : node.selfAndDescendants()) {
+      for (Relation_LIMO relation : relations.items()) {
+        if (each.id().equals(relation.fromId.get()) || each.id().equals(relation.toId.get())) {
+          return true;
+        }
+      }
+      for (AssocLink_LIMO link : assocLinks.items()) {
+        if (each.id().equals(link.classId())) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   /**
    * Moves the node, with everything below it, into another package or to another place in the same one. A move is one
    * step for undo.
