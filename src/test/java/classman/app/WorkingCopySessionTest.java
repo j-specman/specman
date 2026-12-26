@@ -63,6 +63,22 @@ class WorkingCopySessionTest {
     assertEquals(savedFile, Files.readString(file));
   }
 
+  /** After stop the session leaves the files alone: a model which has no file now isn't written to the working copy of the
+   * one before, and what happens to that working copy doesn't replace the model. */
+  @Test
+  void stoppedSessionLeavesFilesAlone() throws Exception {
+    session.stop();
+    String before = Files.readString(workingCopy);
+    ClassmanModel_LIMO model = shown.get();
+
+    model.createPackage(model.root(), "Billing");
+    AtomicTextFile.write(workingCopy, before + "\n");
+    Thread.sleep(4L * SHORT_INTERVAL_MS);
+
+    assertEquals(before + "\n", Files.readString(workingCopy));
+    assertEquals(model, shown.get());
+  }
+
   /** What is written to the working copy from outside replaces the model, which then has no undo steps. */
   @Test
   void outsideChangeReplacesModel() throws Exception {

@@ -20,6 +20,22 @@ final class AppTexts {
   static final String NEW_CLASS_DIAGRAM = "New class diagram";
   static final String DELETE = "Delete";
 
+  static final String NEW_MODEL = "New";
+  static final String SAVE_AS = "Save as...";
+  static final String SAVE_AS_TITLE = "Save the model as";
+  static final String UNSAVED_TITLE = "Unsaved changes";
+  static final String DONT_SAVE = "Don't save";
+  static final String OVERWRITE_TITLE = "File exists";
+
+  /** @param name the name of the model file, or of the model if it has none yet */
+  static String unsavedQuestion(String name) {
+    return "Save the changes to " + name + "?";
+  }
+
+  static String overwriteQuestion(String file) {
+    return file + " exists already. Replace it?";
+  }
+
   static final String OPEN = "Open...";
   static final String SAVE = "Save";
   static final String CHANGE_MODE = "Change mode";

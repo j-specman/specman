@@ -81,6 +81,13 @@ class WorkingCopySession {
     autosaveTimer.start();
   }
 
+  /** Stops working with the working copy of the file, for a model which has no file now. */
+  void stop() {
+    autosaveTimer.stop();
+    loadTimer.stop();
+    modelFile = null;
+  }
+
   /** The model has been written to its file: the working copy is what the file says again. */
   void saved() {
     if (modelFile != null) {
@@ -91,6 +98,9 @@ class WorkingCopySession {
   }
 
   private void autosave() {
+    if (modelFile == null) {
+      return;
+    }
     ClassmanModel_LIMO model = currentModel.get();
     File workingCopy = WorkingCopyFiles.workingCopyFor(modelFile);
     if (model == null || hashOf(model) == lastWrittenHash || workingCopy.lastModified() > lastSeenTimestamp) {
@@ -107,6 +117,9 @@ class WorkingCopySession {
   }
 
   private void loadIfChanged() {
+    if (modelFile == null) {
+      return;
+    }
     File workingCopy = WorkingCopyFiles.workingCopyFor(modelFile);
     long timestamp = workingCopy.lastModified();
     if (!workingCopy.exists() || timestamp <= lastSeenTimestamp) {

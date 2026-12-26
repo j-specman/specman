@@ -10,6 +10,7 @@ import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 import common.input.RunnableAction;
 import common.input.UiInputConventions;
+import common.input.WindowClosingListener;
 
 import javax.swing.InputMap;
 import javax.swing.JComponent;
@@ -24,7 +25,6 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
-import java.awt.event.WindowEvent;
 import java.nio.file.Path;
 import java.util.prefs.Preferences;
 
@@ -43,18 +43,21 @@ public class ClassmanFrame extends JFrame {
   private final ElementTree modelTree = new ElementTree(true);
   private final JTree profileTree = new ElementTree(false);
   private final DiagramViews diagramViews = new DiagramViews();
-  private final ClassmanRibbon ribbon = new ClassmanRibbon(this::openFile, this::saveFile, this::undo, this::redo);
+  private final FileActions fileActions = new FileActions(this::newModel, this::openFile, this::open, this::saveFile,
+    this::saveFileAs, this::exit);
+  private final ClassmanRibbon ribbon = new ClassmanRibbon(fileActions, this::undo, this::redo);
   private final RecentModelFiles recentFiles = new RecentModelFiles(Preferences.userNodeForPackage(ClassmanFrame.class));
-  private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, this::openFile, this::open, this::saveFile,
-    this::exit);
+  private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, fileActions);
   private ClassmanModel_LIMO model;
   private Path modelFile;
+  private boolean hasUnsavedChanges;
   private final WorkingCopySession workingCopy = new WorkingCopySession(this, () -> model, this::showReloadedModel);
   private ModelTreeModel modelTreeModel;
   private ProfileTreeModel profileTreeModel;
 
   public ClassmanFrame() {
-    setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+    setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+    addWindowListener(new WindowClosingListener(this::exit));
     JPanel content = new JPanel(new FormLayout("fill:default:grow", "pref, fill:default:grow"));
     content.add(ribbon.inScrollPane(null), CC.xy(1, 1));
     content.add(buildMainArea(), CC.xy(1, 2));
@@ -70,6 +73,8 @@ public class ClassmanFrame extends JFrame {
    * @param file where the model comes from, null for a model which has no file yet */
   public void showModel(ClassmanModel_LIMO newModel, Path file) {
     installModel(newModel, file);
+    hasUnsavedChanges = false;
+    showTitle();
     expandAll(modelTree);
     expandAll(profileTree);
     diagramViews.showModel(model);
@@ -79,17 +84,26 @@ public class ClassmanFrame extends JFrame {
     disposeTreeModels();
     model = newModel;
     modelFile = file;
-    ribbon.showCanSave(file != null);
-    menuBar.showCanSave(file != null);
     model.addUndoStateListener(this::showUndoState);
+    model.addListener(changes -> markChanged());
     modelTreeModel = new ModelTreeModel(model);
     profileTreeModel = new ProfileTreeModel(model, AppTexts.PROFILE);
     modelTree.setModel(modelTreeModel);
     profileTree.setModel(profileTreeModel);
     installTreeActions(new ModelTreeActions(modelTree, modelTreeModel, model, new DeletionDialog(this)));
     showUndoState();
-    String fileName = file == null ? AppTexts.UNTITLED : file.getFileName().toString();
-    setTitle(fileName + " - " + AppTexts.PRODUCT);
+    showTitle();
+  }
+
+  private void showTitle() {
+    setTitle(WindowTitle.of(modelFile == null ? null : modelFile.getFileName().toString(), hasUnsavedChanges));
+  }
+
+  private void markChanged() {
+    if (!hasUnsavedChanges) {
+      hasUnsavedChanges = true;
+      showTitle();
+    }
   }
 
   /** Shows an empty model which has no file yet. */
@@ -106,10 +120,65 @@ public class ClassmanFrame extends JFrame {
     modelTree.getActionMap().put(DELETE_KEY, new RunnableAction(actions::deleteSelected));
   }
 
-  private void saveFile() {
-    if (canChangeModel() && modelFile != null && ModelFileSaver.save(this, model, modelFile)) {
-      workingCopy.saved();
+  /** Writes the model to its file, or asks where to write it if it has none yet.
+   * @return true if the model has been written */
+  private boolean saveFile() {
+    if (!canChangeModel()) {
+      return false;
     }
+    if (modelFile == null) {
+      return saveFileAs();
+    }
+    if (!ModelFileSaver.save(this, model, modelFile)) {
+      return false;
+    }
+    workingCopy.saved();
+    markSaved();
+    return true;
+  }
+
+  /** Asks where to write the model, and writes it there. The model has that file from then on.
+   * @return true if the model has been written */
+  private boolean saveFileAs() {
+    if (!canChangeModel()) {
+      return false;
+    }
+    Path file = ModelFileSaver.chooseFile(this, modelFile);
+    if (file == null || !ModelFileSaver.save(this, model, file)) {
+      return false;
+    }
+    modelFile = file;
+    workingCopy.start(file, model, false);
+    recentFiles.add(file);
+    markSaved();
+    return true;
+  }
+
+  private void markSaved() {
+    hasUnsavedChanges = false;
+    showTitle();
+  }
+
+  /** Starts an empty model, after the user has decided what to do with the changes of the one which is open. */
+  private void newModel() {
+    if (canLeaveModel()) {
+      workingCopy.stop();
+      showNewModel();
+    }
+  }
+
+  /** @return true if the model which is open can be left: it has no changes which are not saved, or the user has saved
+   * them or doesn't want them. False if the user gave up or the model couldn't be saved. */
+  private boolean canLeaveModel() {
+    if (model == null || !hasUnsavedChanges) {
+      return true;
+    }
+    String name = modelFile == null ? AppTexts.UNTITLED : modelFile.getFileName().toString();
+    return switch (SaveChangesPrompt.ask(this, name)) {
+      case SAVE -> saveFile();
+      case DISCARD -> true;
+      case CANCEL -> false;
+    };
   }
 
   private void undo() {
@@ -144,7 +213,9 @@ public class ClassmanFrame extends JFrame {
   }
 
   private void exit() {
-    dispatchEvent(new WindowEvent(this, WindowEvent.WINDOW_CLOSING));
+    if (canLeaveModel()) {
+      System.exit(0);
+    }
   }
 
   private void openFile() {
@@ -158,6 +229,9 @@ public class ClassmanFrame extends JFrame {
    * now on. The user has been told if it can't be done.
    * @return true if the model is shown */
   public boolean open(Path file) {
+    if (!canLeaveModel()) {
+      return false;
+    }
     Path source = ModelFileOpener.chooseSource(this, file);
     if (source == null) {
       return false;
@@ -167,7 +241,11 @@ public class ClassmanFrame extends JFrame {
       return false;
     }
     showModel(loaded, file);
-    workingCopy.start(file, loaded, !source.equals(file));
+    boolean isWorkingCopyUsed = !source.equals(file);
+    workingCopy.start(file, loaded, isWorkingCopyUsed);
+    if (isWorkingCopyUsed) {
+      markChanged();
+    }
     recentFiles.add(file);
     return true;
   }
@@ -176,6 +254,7 @@ public class ClassmanFrame extends JFrame {
   private void showReloadedModel(ClassmanModel_LIMO reloaded) {
     TreeViewState modelTreeState = TreeViewState.of(modelTree);
     TreeViewState profileTreeState = TreeViewState.of(profileTree);
+    hasUnsavedChanges = true;
     installModel(reloaded, modelFile);
     modelTreeState.applyTo(modelTree);
     profileTreeState.applyTo(profileTree);

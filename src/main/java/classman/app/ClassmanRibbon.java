@@ -13,18 +13,19 @@ class ClassmanRibbon extends RibbonToolBar {
   private final JButton redoButton = new JButton(AppTexts.REDO);
 
   /**
-   * @param openAction is run when the user wants to open a model file
-   * @param saveAction is run when the user wants to write the model to its file
+   * @param files what the user can do with the file of the model
    * @param undoAction is run when the user wants to take back the last step
    * @param redoAction is run when the user wants to do the step again which was taken back
    */
-  ClassmanRibbon(Runnable openAction, Runnable saveAction, Runnable undoAction, Runnable redoAction) {
+  ClassmanRibbon(FileActions files, Runnable undoAction, Runnable redoAction) {
+    JButton newButton = new JButton(AppTexts.NEW_MODEL);
+    newButton.addActionListener(e -> files.newModel.run());
     JButton openButton = new JButton(AppTexts.OPEN);
-    openButton.addActionListener(e -> openAction.run());
+    openButton.addActionListener(e -> files.open.run());
     ToolbarGroup file = new ToolbarGroup(AppTexts.GROUP_FILE);
+    file.addControl(newButton);
     file.addControl(openButton);
-    saveButton.setEnabled(false);
-    saveButton.addActionListener(e -> saveAction.run());
+    saveButton.addActionListener(e -> files.save.run());
     file.addControl(saveButton);
     addGroup(file);
 
@@ -41,10 +42,6 @@ class ClassmanRibbon extends RibbonToolBar {
     ToolbarGroup changes = new ToolbarGroup(AppTexts.GROUP_CHANGES);
     changes.addControl(changeMode);
     addGroup(changes);
-  }
-
-  void showCanSave(boolean canSave) {
-    saveButton.setEnabled(canSave);
   }
 
   void showUndoState(boolean canUndo, boolean canRedo) {
