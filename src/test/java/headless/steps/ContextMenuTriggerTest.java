@@ -1,6 +1,6 @@
 package headless.steps;
 
-import common.UiInputConventions;
+import common.input.UiInputConventions;
 import headless.HeadlessExtension;
 import headless.SpecmanFT;
 import net.atlanticbb.tantlinger.ui.text.actions.PlantUmlAction;

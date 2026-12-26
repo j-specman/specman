@@ -1,6 +1,6 @@
 package specman.editarea.image;
 
-import classman.kind.SequenceDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
 import org.junit.jupiter.api.Test;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 import specman.editarea.image.plantuml.PlantUmlImageEditArea;

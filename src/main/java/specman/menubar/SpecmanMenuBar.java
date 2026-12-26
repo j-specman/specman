@@ -12,9 +12,9 @@ import javax.swing.*;
 import java.awt.event.KeyEvent;
 import java.io.File;
 
-import static common.UiInputConventions.exitKeyStroke;
-import static common.UiInputConventions.menuShortcut;
-import static common.UiInputConventions.settingsKeyStroke;
+import static common.input.UiInputConventions.exitKeyStroke;
+import static common.input.UiInputConventions.menuShortcut;
+import static common.input.UiInputConventions.settingsKeyStroke;
 
 public class SpecmanMenuBar extends JMenuBar {
 

@@ -29,7 +29,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.Objects;
 
-import static common.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 import static specman.graphics.Styles.SCHRITTNR_FONTSIZE;
 import static specman.graphics.Styles.Schriftfarbe_Geloescht;

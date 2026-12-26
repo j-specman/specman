@@ -14,7 +14,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 
-import static common.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.isPrimaryButton;
 import static specman.i18n.Messages.i18n;
 
 public class DragMouseAdapter extends MouseAdapter {

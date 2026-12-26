@@ -1,6 +1,6 @@
 package specman.editarea.image.classman;
 
-import classman.common.editor.EditorHost;
+import classman.diagram.common.editor.EditorHost;
 import specman.ChangeSet;
 
 import java.util.Locale;

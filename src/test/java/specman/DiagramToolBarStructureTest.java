@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import specman.graphics.SpecmanIcons;
 import specman.toolbar.ChangeSetButton;
-import specman.toolbar.ToolbarGroup;
+import common.toolbar.ToolbarGroup;
 import specman.ops.buttons.AcceptChangesADBLOpButton;
 import specman.ops.buttons.BirdsViewSpecmanOpButton;
 import specman.ops.buttons.CollapseAllOpButton;
@@ -30,6 +30,7 @@ import java.util.List;
 
 import static headless.HeadlessExtension.specman;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -61,6 +62,16 @@ class DiagramToolBarStructureTest {
     DiagramToolBar toolBar = specman.findComponent(DiagramToolBar.class);
     assertEquals(7, toolBar.getComponentCount());
     assertTrue(List.of(toolBar.getComponents()).stream().allMatch(ToolbarGroup.class::isInstance));
+  }
+
+  /** Each group title is translated: a missing key would show as "?key?" or as the key itself. */
+  @Test
+  void groupTitlesAreLocalized() {
+    DiagramToolBar toolBar = specman.findComponent(DiagramToolBar.class);
+    for (Component group : toolBar.getComponents()) {
+      String title = ((javax.swing.JLabel) ((ToolbarGroup) group).getComponent(1)).getText();
+      assertFalse(title.startsWith("?") || title.startsWith("toolbar.group"), title);
+    }
   }
 
   @Test

@@ -20,7 +20,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import static common.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 
 /** A Classman diagram whose source is in a file of its own, which the model only links to. The user edits the diagram

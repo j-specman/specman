@@ -17,7 +17,7 @@ import java.awt.Color;
 import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 
-import static common.UiInputConventions.isRefreshKey;
+import static common.input.UiInputConventions.isRefreshKey;
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 import static specman.util.ObjectUtils.nvl;

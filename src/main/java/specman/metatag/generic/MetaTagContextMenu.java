@@ -13,7 +13,7 @@ import javax.swing.JPopupMenu;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 
-import static common.UiInputConventions.isPopupTrigger;
+import static common.input.UiInputConventions.isPopupTrigger;
 import static specman.Specman.editor;
 
 /** Context menu of a {@link GenericMetaTag} at a step, same pattern as the one of the step

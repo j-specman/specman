@@ -1,6 +1,6 @@
 package headless;
 
-import common.UiInputConventions;
+import common.input.UiInputConventions;
 import net.atlanticbb.tantlinger.ui.text.actions.PlantUmlAction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

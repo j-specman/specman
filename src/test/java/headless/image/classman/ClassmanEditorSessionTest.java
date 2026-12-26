@@ -1,7 +1,7 @@
 package headless.image.classman;
 
-import classman.classdiagram.editor.DiagramEditing;
-import classman.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.diagram.classdiagram.editor.DiagramEditing;
+import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import org.junit.jupiter.api.Test;
 import specman.ChangeSet;
 import specman.editarea.image.classman.ClassmanAreaHost;

@@ -13,7 +13,7 @@ import specman.undo.UndoableFlatNumberingToggled;
 import specman.undo.UndoableMetaTagAssigned;
 import specman.undo.manager.UndoRecording;
 import specman.view.AbstractSchrittView;
-import static common.UiInputConventions.isPopupTrigger;
+import static common.input.UiInputConventions.isPopupTrigger;
 import static specman.Specman.editor;
 
 import javax.swing.*;

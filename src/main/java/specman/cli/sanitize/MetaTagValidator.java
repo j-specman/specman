@@ -1,6 +1,6 @@
 package specman.cli.sanitize;
 
-import classman.kind.DiagramKinds;
+import classman.diagram.kind.DiagramKinds;
 import specman.editarea.image.classman.ClassmanKinds;
 import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;

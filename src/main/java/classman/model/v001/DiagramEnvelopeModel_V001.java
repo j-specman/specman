@@ -1,7 +1,5 @@
 package classman.model.v001;
 
-import classman.common.model.v001.TextChangeModel_V001;
-
 /** A diagram of the model: the envelope around its source. The source is read by the parser of its kind, which this
  * model does not know. */
 public class DiagramEnvelopeModel_V001 extends AbstractNodeModel_V001 {

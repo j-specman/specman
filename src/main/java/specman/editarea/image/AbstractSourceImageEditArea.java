@@ -6,8 +6,8 @@ import specman.undo.props.UDBL;
 
 import java.awt.event.MouseEvent;
 
-import static common.UiInputConventions.isPopupTrigger;
-import static common.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.isPopupTrigger;
+import static common.input.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 
 /** An edit area which shows a vector diagram rendered from its source. A double click opens the editor of the diagram,

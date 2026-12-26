@@ -1,7 +1,7 @@
 package headless.image.classman;
 
-import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
-import classman.classdiagram.clipboard.ClassDiagramTransferable;
+import classman.diagram.classdiagram.clipboard.ClassDiagramClipboardContent;
+import classman.diagram.classdiagram.clipboard.ClassDiagramTransferable;
 import org.junit.jupiter.api.Test;
 import specman.editarea.EditContainer;
 import specman.editarea.image.classman.ClassmanImageEditArea;
@@ -12,7 +12,7 @@ import java.awt.datatransfer.Transferable;
 import java.awt.image.BufferedImage;
 import java.util.List;
 
-import static common.UiInputConventions.menuShortcutMask;
+import static common.input.UiInputConventions.menuShortcutMask;
 import static headless.HeadlessExtension.specman;
 import static java.awt.event.KeyEvent.VK_C;
 import static java.awt.event.KeyEvent.VK_V;

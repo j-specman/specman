@@ -3,7 +3,6 @@ package net.atlanticbb.tantlinger.ui.text.actions;
 import specman.graphics.IconReader;
 import specman.graphics.SpecmanIcons;
 
-import net.atlanticbb.tantlinger.ui.text.actions.BasicEditAction;
 import specman.Specman;
 import static specman.Specman.editor;
 

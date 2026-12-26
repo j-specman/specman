@@ -17,7 +17,7 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
-import static common.UiInputConventions.menuShortcutMask;
+import static common.input.UiInputConventions.menuShortcutMask;
 import static headless.HeadlessExtension.specman;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static specman.editarea.document.WrappedDocumentUtil.elementHatDurchgestrichenenText;

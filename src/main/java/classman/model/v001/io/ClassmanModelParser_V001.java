@@ -1,9 +1,7 @@
 package classman.model.v001.io;
 
-import classman.classdiagram.model.v001.RelationType_V001;
-import classman.common.model.v001.StyleProperty_V001;
-import classman.common.model.v001.io.StyleSpecReader_V001;
-import classman.common.model.v001.io.SyntaxErrorCollector;
+import classman.model.v001.RelationType_V001;
+import classman.model.v001.StyleProperty_V001;
 import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassmanModel_V001;
 import classman.model.v001.ClassmanModel_V001Lexer;
@@ -30,7 +28,7 @@ import classman.model.v001.PackageModel_V001;
 import classman.model.v001.RelationModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 import classman.model.v001.ClassmanSettingsModel_V001;
-import classman.common.model.v001.AbstractElementModel_V001;
+import classman.model.v001.AbstractElementModel_V001;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
@@ -40,7 +38,7 @@ import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
 
-import static classman.common.model.v001.io.SourceText_V001.unquote;
+import static classman.model.v001.io.SourceText_V001.unquote;
 import static classman.model.v001.io.ModelTexts_V001.change;
 import static classman.model.v001.io.ModelTexts_V001.id;
 import static classman.model.v001.io.ModelTexts_V001.problem;

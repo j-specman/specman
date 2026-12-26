@@ -37,7 +37,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.UnaryOperator;
 
-import static common.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.isPrimaryButton;
 import static specman.i18n.Messages.i18n;
 
 /** The content of the {@link AliasListDialog}, in which the user maintains all aliases assigned to files so far:

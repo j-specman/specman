@@ -35,7 +35,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.util.function.Consumer;
 
-import static common.UiInputConventions.menuShortcut;
+import static common.input.UiInputConventions.menuShortcut;
 
 /**
  * Borderless note-like editor (think of an Excel cell note) for short texts, e.g. the free text of a meta tag.

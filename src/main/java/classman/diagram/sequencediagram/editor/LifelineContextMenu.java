@@ -1,0 +1,54 @@
+package classman.diagram.sequencediagram.editor;
+
+import classman.diagram.common.editor.Can;
+import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.StyleMenuEntry;
+import classman.model.v001.ElementStyleModel_V001;
+import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
+
+import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import java.util.function.UnaryOperator;
+
+/** The menu of a lifeline: the submenu for its stereotype, typing its type, adding a tagged value, which is typed into its place in the
+ * head right away, ending the lifeline with a destroy, which the entry switches, and its style. An entry which doesn't
+ * fit the lifeline right now is there but can't be chosen, and its tooltip says why. */
+class LifelineContextMenu extends JPopupMenu {
+
+  /** @param stylePicker asks the user for a style, given a copy of the one to start from, and gives null if the user
+   * doesn't choose one
+   * @param showDiagram shows the diagram as the editing has it now */
+  LifelineContextMenu(SequenceDiagramEditing editing, LifelineModel_V001 lifeline, SequenceTextEditor textEditor,
+                      EditorTexts texts, UnaryOperator<ElementStyleModel_V001> stylePicker, Runnable showDiagram) {
+    add(StereotypeMenu.of(editing, lifeline, textEditor, texts, showDiagram));
+    add(entry(texts.get("menu.lifeline.type"), editing.canChangeTypeOf(lifeline),
+      () -> textEditor.startLifelineType(lifeline)));
+    add(entry(texts.get("menu.class.add.taggedvalue"), editing.canAddTaggedValueTo(lifeline),
+      () -> textEditor.startNewTaggedValue(lifeline)));
+    add(endEntry(editing, lifeline, texts, showDiagram));
+    add(new StyleMenuEntry(texts, lifeline.style, editing.canChangeStyle(lifeline), stylePicker,
+      chosen -> editing.setStyle(lifeline, chosen), showDiagram));
+  }
+
+  /** The entry which ends the lifeline with a destroy and takes it away again: checked while the lifeline is ended by
+   * its destroy, and it can't be chosen for a lifeline which a delete message has ended. */
+  private static JMenuItem endEntry(SequenceDiagramEditing editing, LifelineModel_V001 lifeline,
+                                    EditorTexts texts, Runnable showDiagram) {
+    JCheckBoxMenuItem item = new JCheckBoxMenuItem(texts.get("menu.lifeline.end"));
+    item.setSelected(editing.hasDestroy(lifeline));
+    editing.canEndLifeline(lifeline).applyTo(item);
+    item.addActionListener(e -> {
+      editing.endLifeline(lifeline);
+      showDiagram.run();
+    });
+    return item;
+  }
+
+  private static JMenuItem entry(String label, Can can, Runnable action) {
+    JMenuItem item = new JMenuItem(label);
+    can.applyTo(item);
+    item.addActionListener(e -> action.run());
+    return item;
+  }
+}

@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 
-import static common.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.isPrimaryButton;
 import static specman.Specman.editor;
 import static specman.i18n.Messages.i18n;
 

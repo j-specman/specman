@@ -22,8 +22,8 @@ import java.awt.event.KeyEvent;
 import java.io.Serial;
 import java.util.Vector;
 
-import static common.UiInputConventions.menuShortcut;
-import static common.UiInputConventions.redoKeyStroke;
+import static common.input.UiInputConventions.menuShortcut;
+import static common.input.UiInputConventions.redoKeyStroke;
 
 public class CompoundUndoManager implements UndoableEditListener {
   private static final I18n i18n = I18n.getInstance("net.atlanticbb.tantlinger.ui.text");

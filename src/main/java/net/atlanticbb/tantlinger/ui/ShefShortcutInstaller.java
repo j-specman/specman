@@ -6,9 +6,9 @@ import javax.swing.Action;
 import javax.swing.KeyStroke;
 import java.awt.event.KeyEvent;
 
-import static common.UiInputConventions.adaptForPlatform;
-import static common.UiInputConventions.menuShortcut;
-import static common.UiInputConventions.redoKeyStroke;
+import static common.input.UiInputConventions.adaptForPlatform;
+import static common.input.UiInputConventions.menuShortcut;
+import static common.input.UiInputConventions.redoKeyStroke;
 
 /**
  * Adapts the hardcoded Ctrl/Alt accelerators of SHEF actions to the current platform (Cmd on macOS).

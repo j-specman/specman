@@ -1,6 +1,6 @@
 package net.atlanticbb.tantlinger.ui;
 
-import common.UiInputConventions;
+import common.input.UiInputConventions;
 import headless.HeadlessExtension;
 import net.atlanticbb.tantlinger.shef.HTMLEditorPane;
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;

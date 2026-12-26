@@ -1,0 +1,39 @@
+package classman.diagram.sequencediagram.editor;
+
+import classman.diagram.common.editor.DelegatingEditorHost;
+import classman.diagram.common.editor.EditorHost;
+import classman.diagram.sequencediagram.render.SequenceDiagramRenderer;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+/** The host of the sequence diagram editor: what every editor gets from the general host, plus the renderer and what
+ * only the sequence diagram editor asks the application for. */
+public final class SequenceEditorHostAdapter extends DelegatingEditorHost implements SequenceEditorHost {
+  private final SequenceDiagramRenderer renderer;
+  private final Supplier<List<String>> changeSets;
+  private final Supplier<List<String>> stereotypeConfigs;
+
+  public SequenceEditorHostAdapter(EditorHost base, SequenceDiagramRenderer renderer, Supplier<List<String>> changeSets,
+      Supplier<List<String>> stereotypeConfigs) {
+    super(base);
+    this.renderer = renderer;
+    this.changeSets = changeSets;
+    this.stereotypeConfigs = stereotypeConfigs;
+  }
+
+  @Override
+  public SequenceDiagramRenderer renderer() {
+    return renderer;
+  }
+
+  @Override
+  public List<String> changeSets() {
+    return changeSets.get();
+  }
+
+  @Override
+  public List<String> stereotypeConfigs() {
+    return stereotypeConfigs.get();
+  }
+}

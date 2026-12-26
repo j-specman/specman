@@ -1,9 +1,9 @@
 package specman.cli.sanitize;
 
-import classman.common.render.ChangeColors;
-import classman.common.render.StereotypeResolver;
-import classman.kind.ClassmanServices;
-import classman.kind.DiagramKinds;
+import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.StereotypeResolver;
+import classman.diagram.kind.ClassmanServices;
+import classman.diagram.kind.DiagramKinds;
 import specman.ChangeSet;
 import specman.i18n.Messages;
 

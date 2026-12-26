@@ -1,6 +1,6 @@
 package specman.editarea.image.classman;
 
-import classman.kind.DiagramKinds;
+import classman.diagram.kind.DiagramKinds;
 
 /** The kinds of Classman diagram, with what Specman tells them. */
 public final class ClassmanKinds {

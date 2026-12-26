@@ -1,7 +1,7 @@
 package headless.image.classman;
 
-import classman.kind.SequenceDiagramKind;
-import classman.kind.SketchDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.SketchDiagramKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import specman.editarea.EditContainer;

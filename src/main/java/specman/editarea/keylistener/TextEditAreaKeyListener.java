@@ -10,7 +10,7 @@ import javax.swing.text.html.CSS;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
-import static common.UiInputConventions.isShortcut;
+import static common.input.UiInputConventions.isShortcut;
 import static specman.graphics.Styles.DELETED_BACKGROUND_COLOR;
 import static specman.graphics.Styles.INDIKATOR_GELOESCHT_MARKIERT;
 import static specman.graphics.Styles.SCHRITTNUMMER_FARBE;

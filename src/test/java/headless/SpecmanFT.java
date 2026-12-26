@@ -65,8 +65,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
-import static common.UiInputConventions.isPopupTrigger;
-import static common.UiInputConventions.menuShortcutMask;
+import static common.input.UiInputConventions.isPopupTrigger;
+import static common.input.UiInputConventions.menuShortcutMask;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;

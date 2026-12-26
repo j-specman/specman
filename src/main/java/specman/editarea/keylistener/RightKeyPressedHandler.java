@@ -2,7 +2,7 @@ package specman.editarea.keylistener;
 
 import specman.Specman;
 import specman.editarea.TextEditArea;
-import static common.UiInputConventions.isMenuShortcutDown;
+import static common.input.UiInputConventions.isMenuShortcutDown;
 import static specman.Specman.editor;
 
 import java.awt.event.KeyEvent;

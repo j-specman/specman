@@ -1,6 +1,6 @@
 package specman.link.classman;
 
-import classman.kind.DiagramHeader;
+import classman.diagram.kind.DiagramHeader;
 import specman.link.LinkLocation;
 import specman.util.TextFiles;
 

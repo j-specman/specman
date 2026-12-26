@@ -1,6 +1,5 @@
 package specman.settings;
 
-
 import specman.graphics.IconReader;
 import specman.graphics.SpecmanIcons;
 

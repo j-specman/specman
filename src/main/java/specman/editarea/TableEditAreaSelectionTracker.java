@@ -11,9 +11,9 @@ import java.awt.event.MouseMotionListener;
 import java.util.List;
 import java.util.Objects;
 
-import static common.UiInputConventions.isDeleteKey;
-import static common.UiInputConventions.isPrimaryButton;
-import static common.UiInputConventions.isShortcut;
+import static common.input.UiInputConventions.isDeleteKey;
+import static common.input.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.isShortcut;
 import static specman.Aenderungsart.Geloescht;
 import static specman.CursorFactory.HotspotPlacement.Bottom;
 import static specman.CursorFactory.HotspotPlacement.BottomRight;

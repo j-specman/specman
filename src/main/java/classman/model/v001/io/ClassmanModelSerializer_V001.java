@@ -1,11 +1,10 @@
 package classman.model.v001.io;
 
-import classman.classdiagram.model.v001.AttributeModel_V001;
-import classman.classdiagram.model.v001.MethodModel_V001;
-import classman.classdiagram.model.v001.io.ClassMemberWriter_V001;
-import classman.common.model.v001.AbstractElementModel_V001;
-import classman.common.model.v001.Multiplicity_V001;
-import classman.common.model.v001.TextChangeModel_V001;
+import classman.model.v001.AttributeModel_V001;
+import classman.model.v001.MethodModel_V001;
+import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.Multiplicity_V001;
+import classman.model.v001.TextChangeModel_V001;
 import classman.model.v001.AbstractNodeModel_V001;
 import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassifierModel_V001;
@@ -21,14 +20,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-import static classman.common.model.v001.io.SourceText_V001.appendChange;
-import static classman.common.model.v001.io.SourceText_V001.appendId;
-import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
-import static classman.common.model.v001.io.SourceText_V001.appendStyle;
-import static classman.common.model.v001.io.SourceText_V001.appendTaggedValues;
-import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
-import static classman.common.model.v001.io.SourceText_V001.quoted;
-import static classman.common.model.v001.io.SourceText_V001.word;
+import static classman.model.v001.io.SourceText_V001.appendChange;
+import static classman.model.v001.io.SourceText_V001.appendId;
+import static classman.model.v001.io.SourceText_V001.appendStereotype;
+import static classman.model.v001.io.SourceText_V001.appendStyle;
+import static classman.model.v001.io.SourceText_V001.appendTaggedValues;
+import static classman.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.model.v001.io.SourceText_V001.quoted;
+import static classman.model.v001.io.SourceText_V001.word;
 
 /** Writes a .clm model as text in the canonical form: reading it again gives the same model. The markers and the heads of
  * the diagrams stand in column 0, which the agents rely on when they cut out a part of the file with grep and sed. */

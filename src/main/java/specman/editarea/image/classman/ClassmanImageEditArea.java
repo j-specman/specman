@@ -1,10 +1,10 @@
 package specman.editarea.image.classman;
 
-import classman.classdiagram.clipboard.ClassDiagramClipboardContent;
-import classman.classdiagram.clipboard.ClassDiagramTransferable;
-import classman.kind.ClassDiagramKind;
-import classman.kind.SequenceDiagramKind;
-import classman.kind.SketchDiagramKind;
+import classman.diagram.classdiagram.clipboard.ClassDiagramClipboardContent;
+import classman.diagram.classdiagram.clipboard.ClassDiagramTransferable;
+import classman.diagram.kind.ClassDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.SketchDiagramKind;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
 import specman.ChangeSet;

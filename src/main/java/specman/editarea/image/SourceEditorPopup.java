@@ -1,6 +1,6 @@
 package specman.editarea.image;
 
-import common.UiInputConventions;
+import common.input.UiInputConventions;
 import org.apache.commons.lang.StringEscapeUtils;
 import specman.graphics.Styles;
 import specman.i18n.Messages;
@@ -19,8 +19,8 @@ import java.awt.Font;
 import java.awt.Insets;
 import java.util.function.Consumer;
 
-import static common.UiInputConventions.platformKey;
-import static common.UiInputConventions.refreshKeyStrokes;
+import static common.input.UiInputConventions.platformKey;
+import static common.input.UiInputConventions.refreshKeyStrokes;
 import static specman.Specman.editor;
 import static specman.i18n.Messages.i18n;
 

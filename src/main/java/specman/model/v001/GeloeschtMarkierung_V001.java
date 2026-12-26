@@ -1,6 +1,5 @@
 package specman.model.v001;
 
-
 public class GeloeschtMarkierung_V001 {
     final int von, bis;
 

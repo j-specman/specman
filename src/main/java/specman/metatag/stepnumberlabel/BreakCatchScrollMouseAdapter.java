@@ -4,9 +4,9 @@ import specman.i18n.Messages;
 import specman.view.AbstractSchrittView;
 import specman.view.BreakSchrittView;
 import specman.view.CatchBereich;
-import static common.UiInputConventions.isMenuShortcutDown;
-import static common.UiInputConventions.isPrimaryButton;
-import static common.UiInputConventions.platformKey;
+import static common.input.UiInputConventions.isMenuShortcutDown;
+import static common.input.UiInputConventions.isPrimaryButton;
+import static common.input.UiInputConventions.platformKey;
 import static specman.Specman.editor;
 import static specman.i18n.Messages.i18n;
 

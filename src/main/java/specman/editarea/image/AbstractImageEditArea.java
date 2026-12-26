@@ -46,8 +46,8 @@ import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Set;
 
-import static common.UiInputConventions.isDeleteKey;
-import static common.UiInputConventions.isShortcut;
+import static common.input.UiInputConventions.isDeleteKey;
+import static common.input.UiInputConventions.isShortcut;
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 import static specman.view.AbstractSchrittView.FORMLAYOUT_GAP;

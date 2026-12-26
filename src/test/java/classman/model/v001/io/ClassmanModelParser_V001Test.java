@@ -1,7 +1,7 @@
 package classman.model.v001.io;
 
-import classman.classdiagram.model.v001.ClassKind_V001;
-import classman.classdiagram.model.v001.RelationType_V001;
+import classman.model.v001.ClassKind_V001;
+import classman.model.v001.RelationType_V001;
 import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassifierModel_V001;
 import classman.model.v001.ClassmanModel_V001;

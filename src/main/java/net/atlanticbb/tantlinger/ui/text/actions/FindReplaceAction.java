@@ -12,7 +12,7 @@ import javax.swing.text.BadLocationException;
 
 import net.atlanticbb.tantlinger.ui.text.dialogs.TextFinderDialog;
 
-import static common.UiInputConventions.menuShortcut;
+import static common.input.UiInputConventions.menuShortcut;
 
 public class FindReplaceAction extends BasicEditAction {
   private static final long serialVersionUID = 1L;

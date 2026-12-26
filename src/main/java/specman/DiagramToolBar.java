@@ -18,8 +18,8 @@ import specman.ops.buttons.ToneOpButton;
 import specman.settings.SettingAutoLoad;
 import specman.settings.SettingAutoSave;
 import specman.toolbar.ChangeSetButton;
-import specman.toolbar.RibbonToolBar;
-import specman.toolbar.ToolbarGroup;
+import common.toolbar.RibbonToolBar;
+import common.toolbar.ToolbarGroup;
 
 import javax.swing.*;
 import java.awt.*;
@@ -79,7 +79,7 @@ public class DiagramToolBar extends RibbonToolBar {
 
     stepButtons = List.of(einfaerben, loeschen, toggleBorderType);
 
-    ToolbarGroup file = new ToolbarGroup("toolbar.group.file");
+    ToolbarGroup file = new ToolbarGroup(i18n("toolbar.group.file"));
     JButton save = new JButton();
     save.addActionListener(e -> specman.diagrammSpeichern(false));
     addButton(file, save, SpecmanIcons.FILE_SAVE, "toolbar.save");
@@ -96,14 +96,14 @@ public class DiagramToolBar extends RibbonToolBar {
     file.addControl(autoSave.toolbarComponent());
     addGroup(file);
 
-    ToolbarGroup step = new ToolbarGroup("toolbar.group.step");
+    ToolbarGroup step = new ToolbarGroup(i18n("toolbar.group.step"));
     addButton(step, einfaerben, SpecmanIcons.TONE, SHADE_BUTTON);
     addButton(step, loeschen, SpecmanIcons.DELETE, DELETE_STEP_BUTTON);
     step.nextRow();
     addButton(step, toggleBorderType, SpecmanIcons.TOGGLE_BORDER, TOGGLE_BORDER_BUTTON);
     addGroup(step);
 
-    ToolbarGroup changes = new ToolbarGroup("toolbar.group.changes");
+    ToolbarGroup changes = new ToolbarGroup(i18n("toolbar.group.changes"));
     changes.addControl(changeSetButton);
     // like the combo boxes next to it, with a border, unlike the flat icon buttons
     changeSetButton.putClientProperty("JButton.buttonType", null);
@@ -115,17 +115,17 @@ public class DiagramToolBar extends RibbonToolBar {
     addButton(changes, review, SpecmanIcons.REVIEW, REVIEW_BUTTON);
     addGroup(changes);
 
-    ToolbarGroup text = new ToolbarGroup("toolbar.group.text");
+    ToolbarGroup text = new ToolbarGroup(i18n("toolbar.group.text"));
     // paragraph and font on top, size, color, inline styles and alignment below
     text.addControlsInTwoRows(shefEditorPane.getTextGroupComponents(), TEXT_FIRST_ROW_SIZE);
     addGroup(text);
 
-    ToolbarGroup insert = new ToolbarGroup("toolbar.group.insert");
+    ToolbarGroup insert = new ToolbarGroup(i18n("toolbar.group.insert"));
     // lists and link on top, image, table and step number link below
     insert.addControlsInTwoRows(shefEditorPane.getInsertGroupComponents(), INSERT_FIRST_ROW_SIZE);
     addGroup(insert);
 
-    ToolbarGroup view = new ToolbarGroup("toolbar.group.view");
+    ToolbarGroup view = new ToolbarGroup(i18n("toolbar.group.view"));
     view.addControl(zoom);
     view.nextRow();
     addButton(view, collapseAll, SpecmanIcons.COLLAPSE_ALL, "toolbar.collapse.all");
@@ -133,7 +133,7 @@ public class DiagramToolBar extends RibbonToolBar {
     addButton(view, birdsview, SpecmanIcons.BIRDS_VIEW, BIRDSVIEW_BUTTON);
     addGroup(view);
 
-    ToolbarGroup export = new ToolbarGroup("toolbar.group.export");
+    ToolbarGroup export = new ToolbarGroup(i18n("toolbar.group.export"));
     addButton(export, exportPDF, SpecmanIcons.PDF, EXPORT_PDF_BUTTON);
     addGroup(export);
   }

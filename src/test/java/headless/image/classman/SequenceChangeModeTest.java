@@ -1,8 +1,8 @@
 package headless.image.classman;
 
-import classman.sequencediagram.model.v001.SequenceDiagramModel_V001;
-import classman.sequencediagram.model.v001.io.SequenceDiagramParseException;
-import classman.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
+import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import org.junit.jupiter.api.Test;
 import specman.ChangeSet;
 import specman.editarea.image.classman.ClassmanImageEditArea;

@@ -12,9 +12,9 @@ import specman.visitor.StopTraversalException;
 
 import specman.EditorI;
 import specman.Specman;
-import static common.UiInputConventions.isMenuShortcutDown;
-import static common.UiInputConventions.isPopupTrigger;
-import static common.UiInputConventions.menuShortcutKeyCode;
+import static common.input.UiInputConventions.isMenuShortcutDown;
+import static common.input.UiInputConventions.isPopupTrigger;
+import static common.input.UiInputConventions.menuShortcutKeyCode;
 import static specman.ChangeSet.changeset;
 
 import specman.editarea.keylistener.TextEditAreaKeyListener;

@@ -1,9 +1,5 @@
 package classman.model.v001;
 
-import classman.classdiagram.model.v001.RelationType_V001;
-import classman.common.model.v001.AbstractElementModel_V001;
-import classman.common.model.v001.TextChangeModel_V001;
-
 /** An association, aggregation, composition, inheritance, implementation or dependency between elements of the model,
  * named by their IDs. It has no look and no route, those belong to the diagrams. */
 public class RelationModel_V001 extends AbstractElementModel_V001 {

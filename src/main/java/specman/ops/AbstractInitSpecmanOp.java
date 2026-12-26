@@ -1,6 +1,5 @@
 package specman.ops;
 
-
 import javax.swing.*;
 import java.io.File;
 

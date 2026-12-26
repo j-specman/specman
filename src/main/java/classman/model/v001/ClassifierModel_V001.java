@@ -1,13 +1,5 @@
 package classman.model.v001;
 
-import classman.classdiagram.model.v001.AttributeModel_V001;
-import classman.classdiagram.model.v001.ClassKind_V001;
-import classman.classdiagram.model.v001.MethodModel_V001;
-import classman.common.model.v001.ChangeModel_V001;
-import classman.common.model.v001.ElementStyleModel_V001;
-import classman.common.model.v001.TaggedValueModel_V001;
-import classman.common.model.v001.TextChangeModel_V001;
-
 import java.util.ArrayList;
 import java.util.List;
 

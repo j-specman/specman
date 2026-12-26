@@ -1,8 +1,8 @@
 package specman.editarea.image.classman;
 
-import classman.common.render.StereotypeResolver;
-import classman.common.render.ChangeColors;
-import classman.kind.ClassmanServices;
+import classman.diagram.common.render.StereotypeResolver;
+import classman.diagram.common.render.ChangeColors;
+import classman.diagram.kind.ClassmanServices;
 import specman.ChangeSet;
 import specman.metatag.generic.config.MetaTagConfig;
 
