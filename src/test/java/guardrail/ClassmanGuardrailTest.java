@@ -56,6 +56,14 @@ class ClassmanGuardrailTest {
       .check(classes);
   }
 
+  /** The files and the shared part describe what is stored, the live model is built from them and not the other way round. */
+  @Test
+  void fileModelKnowsNoLiveModel() {
+    noClasses().that().resideInAPackage("classman.model.v001..")
+      .should().dependOnClassesThat().resideInAPackage("classman.model.live..")
+      .check(classes);
+  }
+
   /** The application sits on top: the diagrams are used by it and know nothing about it. */
   @Test
   void diagramKnowsNoApp() {
