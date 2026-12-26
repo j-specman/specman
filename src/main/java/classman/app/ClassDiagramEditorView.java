@@ -2,7 +2,9 @@ package classman.app;
 
 import classman.diagram.classdiagram.editor.ClassDiagramEditorPanel;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.kind.DiagramKinds;
+import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import com.jgoodies.forms.factories.CC;
@@ -15,6 +17,7 @@ import javax.swing.JComponent;
  * changes it. */
 class ClassDiagramEditorView extends DiagramView {
   private final StandaloneEditorHost host;
+  private final ClassDiagramEditorPanel editor;
 
   /** @throws ClassDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
@@ -22,7 +25,6 @@ class ClassDiagramEditorView extends DiagramView {
       ProfileStereotypes profile) throws ClassDiagramParseException {
     super(diagram, new FormLayout("fill:0px:grow", "fill:0px:grow"));
     host = new StandaloneEditorHost(model, diagram, new ClassDiagramStereotypeTranslation(profile));
-    ClassDiagramEditorPanel editor;
     try {
       editor = new ClassDiagramEditorPanel(host.source(), kinds.classDiagram.editorHost(host),
         JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
@@ -31,8 +33,31 @@ class ClassDiagramEditorView extends DiagramView {
       host.close();
       throw problem;
     }
-    host.whenChangedOutside(editor::reloadFromHost);
+    host.whenSourceChanged(editor::reloadFromHost);
+    host.whenLookChanged(editor::redrawFromHost);
     add(editor, CC.xy(1, 1));
+  }
+
+  @Override
+  EditorViewPort viewPort() {
+    return editor.viewPort();
+  }
+
+  @Override
+  void showViewPort(EditorViewPort viewPort) {
+    editor.showViewPort(viewPort);
+  }
+
+  @Override
+  boolean adopt(ClassmanModel_LIMO model) {
+    host.rebindTo(model, diagram());
+    try {
+      editor.redrawFromHost();
+      return true;
+    }
+    catch (RuntimeException refused) {
+      return false;
+    }
   }
 
   /** The editor shows changes of the source itself, see {@link StandaloneEditorHost}. */

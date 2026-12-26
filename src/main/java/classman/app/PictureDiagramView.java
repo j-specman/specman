@@ -2,6 +2,7 @@ package classman.app;
 
 import classman.diagram.common.editor.DiagramCanvas;
 import classman.diagram.kind.DiagramKinds;
+import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
@@ -19,6 +20,12 @@ class PictureDiagramView extends DiagramView {
     this.kinds = kinds;
     canvas = new DiagramCanvas(kinds.render(diagram.source.get()));
     add(new JScrollPane(canvas), CC.xy(1, 1));
+  }
+
+  @Override
+  boolean adopt(ClassmanModel_LIMO model) {
+    refresh();
+    return true;
   }
 
   @Override

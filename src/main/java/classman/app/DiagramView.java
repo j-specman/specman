@@ -1,5 +1,7 @@
 package classman.app;
 
+import classman.diagram.common.editor.EditorViewPort;
+import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
 import javax.swing.JPanel;
@@ -7,7 +9,7 @@ import java.awt.LayoutManager;
 
 /** One diagram of the model, as it is shown in a tab or in a window of its own. */
 abstract class DiagramView extends JPanel {
-  private final Diagram_LIMO diagram;
+  private Diagram_LIMO diagram;
 
   DiagramView(Diagram_LIMO diagram, LayoutManager layout) {
     super(layout);
@@ -21,6 +23,28 @@ abstract class DiagramView extends JPanel {
   String title() {
     return diagram.name.get();
   }
+
+  /** @return the zoom and the part in view, null for a view which has none to keep */
+  EditorViewPort viewPort() {
+    return null;
+  }
+
+  /** Zooms and scrolls as it was saved from a view of the same diagram. Does nothing for a view without view port. */
+  void showViewPort(EditorViewPort viewPort) {
+  }
+
+  /** Shows the same diagram, which the model that has replaced the one before has. Nothing is closed or opened for
+   * that, so that the user sees no more than what has changed.
+   * @return false if this view can't show the diagram any more, because of what its source says now: it needs
+   * another view then */
+  final boolean rebind(ClassmanModel_LIMO model, Diagram_LIMO newDiagram) {
+    diagram = newDiagram;
+    return adopt(model);
+  }
+
+  /** Shows the diagram in {@link #diagram()}, which has been replaced by one of the same ID.
+   * @return false if this view can't show it */
+  abstract boolean adopt(ClassmanModel_LIMO model);
 
   /** Shows the diagram anew, after its source has changed. */
   abstract void refresh();

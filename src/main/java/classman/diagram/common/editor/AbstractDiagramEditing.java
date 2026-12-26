@@ -75,12 +75,21 @@ public abstract class AbstractDiagramEditing<E extends Exception> {
   }
 
   /** Shows what the host holds now, after something outside of this editing has changed it. Nothing happens if it is
-   * the source which the editing has already, so that what the editing reported itself doesn't reset the selection. */
-  public final void refreshFromHost() {
+   * the source which the editing has already, so that what the editing reported itself doesn't reset the selection.
+   * @return whether the source was another one, and the diagram was read again */
+  public final boolean refreshFromHost() {
     String hostSource = host.source();
-    if (!hostSource.equals(source)) {
-      reload(hostSource);
+    if (hostSource.equals(source)) {
+      return false;
     }
+    reload(hostSource);
+    return true;
+  }
+
+  /** Reads the source of the host and draws the diagram anew, even if the source is the one which the editing has. The
+   * host calls this when something changes how the same source looks, like the colors of a stereotype. */
+  public final void redrawFromHost() {
+    reload(host.source());
   }
 
   private void reload(String hostSource) {

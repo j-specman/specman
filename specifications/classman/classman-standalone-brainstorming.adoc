@@ -236,6 +236,15 @@ Das `ClassDiagramEditorPanel` sitzt im Hauptfenster und im abgekoppelten Fenster
 * *Stereotypen:* Der Editor kennt nur `<<:Name>>`. Die Datei hält `<<Entity>> (7b2f90c1)`. Der Host übersetzt an der Grenze über die V001-Objekte. Zum Editor: bekannte ID wird zu `<<:aktueller Profilname>>`, unbekannte ID bleibt Freitext. Vom Editor: `<<:Name>>` wird zu Text und ID des Profil-Stereotyps, ein dem Profil unbekannter Name bleibt `<<:Name>>` und wird nie verworfen. `stereotypeConfigs()` liefert die Profilnamen, der `StereotypeResolver` Label und Füllfarbe aus dem Profil (noch kein Icon). Bei doppelten Profilnamen gilt die ID, das Menü zeigt den ersten, der Sanitizer meldet es später.
 * *Change-Modus:* aus (`trackedChangeSet()` ist `null`), der Umschalter kommt in Runde 6.
 
+### Runde 4: Neuladen aus der .wrk behält den Arbeitsplatz (beschlossen 2026-12-26)
+Echo-Schutz und die Regel "Listener ändern nichts" sind seit Runde 3 erledigt. Element-Events vom Baum ins Diagramm gibt es erst mit der Kopplung in Runde 5. Bleibt das Neuladen aus der `.wrk`:
+
+* `showModel` (andere Datei öffnen) schließt wie bisher alles. `reloadModel` (dieselbe Datei, von der `.wrk`) behält den Arbeitsplatz.
+* Arbeitsplatz: die offenen Diagramme nach ID in Tab-Reihenfolge, der gewählte Tab, die abgekoppelten Fenster mit Position und Größe, pro Editor Zoom und Scrollposition. Nach dem Tausch wird neu geöffnet, was es im neuen Modell noch gibt. Diagramme, die nur als Bild gezeigt werden, öffnen wieder oben links.
+* Verschwundene Diagramme werden geschlossen, mit ihrem Fenster. Eine vom Agenten kaputt gemachte Quelle wird als Bild mit Fehlermeldung gezeigt, beim nächsten Neuladen mit gültiger Quelle wieder als Editor.
+* Verworfen wird alles Angefangene (getippter Text, Drag, Werkzeug, Auswahl) und der Undo-Verlauf. Es gibt keinen Hinweis, wie in Specman.
+* Die Bäume behalten aufgeklappte Knoten und Auswahl nach Element-ID.
+
 ### Hide und Delete
 Die Kontextmenüs für Klassen, Beziehungen und Notizen bekommen im Standalone-Classman einen zusätzlichen Eintrag "Hide". Er entfernt nur die Platzierung im Diagramm und löscht nichts im Modell. Er ist keine Modelländerung und bekommt keine Änderungsmarkierung, wie auch das Verschieben nie markiert wird. Löschen löscht im Modell. Ist das Artefakt noch auf anderen Diagrammen als dem aktuellen zu sehen, gibt es eine Warnung, die der User bestätigen muss. Nur über den Explorer löschen zu können wäre zu unkomfortabel.
 

@@ -10,6 +10,7 @@ import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.EditorIcons;
 import classman.diagram.common.editor.EditorKeys;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.TextPlaceContextMenu;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
@@ -21,6 +22,7 @@ import classman.model.v001.shared.RelationType_V001;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -121,7 +123,17 @@ public class ClassDiagramEditorPanel extends JPanel {
   /** Shows what the host holds now, after something outside of the editor has changed it. Nothing happens if the
    * editor has that already. */
   public void reloadFromHost() {
-    editing.refreshFromHost();
+    if (editing.refreshFromHost()) {
+      textEditor.abandon();
+    }
+    showDiagram();
+  }
+
+  /** Draws the diagram anew from what the host holds, though its source is the same, because what the host knows about
+   * the look of its stereotypes has changed. What is being typed is dropped. */
+  public void redrawFromHost() {
+    editing.redrawFromHost();
+    textEditor.abandon();
     showDiagram();
   }
 
@@ -133,6 +145,17 @@ public class ClassDiagramEditorPanel extends JPanel {
   /** Has the zoom stored when the user closes the window with its close button. */
   public void rememberWhenClosing(Window window) {
     zoom.rememberWhenClosing(window);
+  }
+
+  /** @return the zoom and the part of the diagram which is in view */
+  public EditorViewPort viewPort() {
+    return new EditorViewPort(canvas.zoomPercent(), scrollPane.getViewport().getViewPosition());
+  }
+
+  /** Zooms and scrolls as the view port says. The scrolling waits until the canvas has its new size. */
+  public void showViewPort(EditorViewPort viewPort) {
+    canvas.setZoomPercent(viewPort.zoomPercent);
+    SwingUtilities.invokeLater(() -> scrollPane.getViewport().setViewPosition(viewPort.scrollPosition));
   }
 
   JScrollPane scrollPane() {

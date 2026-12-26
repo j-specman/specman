@@ -15,10 +15,11 @@ import java.util.Locale;
  * that history. The editor is told when the source or the profile changes, so that it shows what undo, redo or an edit
  * in the tree has done. Until the diagrams are tied to the model elements, the diagram is a source text of its own. */
 class StandaloneEditorHost implements EditorHost, ModelListener {
-  private final ClassmanModel_LIMO model;
-  private final Diagram_LIMO diagram;
   private final ClassDiagramStereotypeTranslation translation;
-  private Runnable whenChangedOutside = () -> { };
+  private ClassmanModel_LIMO model;
+  private Diagram_LIMO diagram;
+  private Runnable whenSourceChanged = () -> { };
+  private Runnable whenLookChanged = () -> { };
 
   StandaloneEditorHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, ClassDiagramStereotypeTranslation translation) {
     this.model = model;
@@ -29,8 +30,22 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
 
   /** @param refresh is run when the source which the editor gets from {@link #source()} may be another one, whoever
    * changed it, the editor itself included. It must not change the model. */
-  void whenChangedOutside(Runnable refresh) {
-    whenChangedOutside = refresh;
+  void whenSourceChanged(Runnable refresh) {
+    whenSourceChanged = refresh;
+  }
+
+  /** @param redraw is run when the profile has changed, which may change how the same source looks. It must not change
+   * the model. */
+  void whenLookChanged(Runnable redraw) {
+    whenLookChanged = redraw;
+  }
+
+  /** Works with the same diagram in the model which has replaced the one before, which was read from the same file. */
+  void rebindTo(ClassmanModel_LIMO newModel, Diagram_LIMO newDiagram) {
+    model.removeListener(this);
+    model = newModel;
+    diagram = newDiagram;
+    model.addListener(this);
   }
 
   /** Stops telling the editor what happens to the model. */
@@ -40,13 +55,12 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
 
   @Override
   public void modelChanged(List<ModelChange> changes) {
-    if (changes.stream().anyMatch(this::concernsEditor)) {
-      whenChangedOutside.run();
+    if (changes.stream().anyMatch(change -> change.element() instanceof Stereotype_LIMO)) {
+      whenLookChanged.run();
     }
-  }
-
-  private boolean concernsEditor(ModelChange change) {
-    return change.property() == diagram.source || change.element() instanceof Stereotype_LIMO;
+    else if (changes.stream().anyMatch(change -> change.property() == diagram.source)) {
+      whenSourceChanged.run();
+    }
   }
 
   @Override

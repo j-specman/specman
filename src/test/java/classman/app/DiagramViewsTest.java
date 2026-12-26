@@ -1,14 +1,19 @@
 package classman.app;
 
 import classman.model.live.ClassmanModel_LIMO;
+import classman.diagram.common.editor.EditorViewPort;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.io.LiveModelLoader;
+import classman.model.live.io.LiveModelSaver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.awt.Point;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The area of the open diagrams stays quiet while one diagram is open and gets tabs with the second one. */
@@ -96,5 +101,71 @@ class DiagramViewsTest {
     views.open(broken);
 
     assertTrue(views.viewOf(broken) instanceof PictureDiagramView);
+  }
+
+  /** A model which is read again keeps the views, the tab which was shown and the zoom, and moves them to the diagrams
+   * of the new model. */
+  @Test
+  void reloadKeepsViews() throws Exception {
+    views.open(overview);
+    views.open(details);
+    DiagramView overviewView = views.viewOf(overview);
+    overviewView.showViewPort(new EditorViewPort(150, new Point(0, 0)));
+
+    ClassmanModel_LIMO reloaded = reloadedCopy();
+    views.reloadModel(reloaded);
+
+    Diagram_LIMO newOverview = (Diagram_LIMO) reloaded.find(overview.id());
+    assertSame(overviewView, views.viewOf(newOverview));
+    assertEquals(2, views.openCount());
+    assertTrue(views.isShowingTabs());
+    assertEquals(details.id(), views.shownDiagramId());
+    assertEquals(150, overviewView.viewPort().zoomPercent);
+  }
+
+  /** A diagram which the reloaded model doesn't have any more is closed. */
+  @Test
+  void reloadClosesVanishedDiagram() throws Exception {
+    views.open(overview);
+    views.open(details);
+
+    ClassmanModel_LIMO reloaded = reloadedCopy();
+    reloaded.remove((Diagram_LIMO) reloaded.find(details.id()));
+    views.reloadModel(reloaded);
+
+    assertEquals(1, views.openCount());
+    assertFalse(views.isShowingTabs());
+  }
+
+  /** A picture of a source which the editor refused gets the editor when the new model has a source it can edit. */
+  @Test
+  void reloadGivesEditorToRepairedSource() throws Exception {
+    Diagram_LIMO broken = model.createDiagram(model.root(), "classdiagram", "Broken", "classdiagram {");
+    views.open(broken);
+    assertTrue(views.viewOf(broken) instanceof PictureDiagramView);
+
+    ClassmanModel_LIMO reloaded = reloadedCopy();
+    Diagram_LIMO repaired = (Diagram_LIMO) reloaded.find(broken.id());
+    repaired.source.set(SOURCE.formatted("Broken", "dddddddd"));
+    views.reloadModel(reloaded);
+
+    assertTrue(views.viewOf(repaired) instanceof ClassDiagramEditorView);
+  }
+
+  /** An editor whose diagram has become unreadable becomes a picture. */
+  @Test
+  void reloadGivesPictureToBrokenSource() throws Exception {
+    views.open(overview);
+
+    ClassmanModel_LIMO reloaded = reloadedCopy();
+    Diagram_LIMO broken = (Diagram_LIMO) reloaded.find(overview.id());
+    broken.source.set("classdiagram {");
+    views.reloadModel(reloaded);
+
+    assertTrue(views.viewOf(broken) instanceof PictureDiagramView);
+  }
+
+  private ClassmanModel_LIMO reloadedCopy() throws Exception {
+    return LiveModelLoader.loadText(LiveModelSaver.saveText(model));
   }
 }

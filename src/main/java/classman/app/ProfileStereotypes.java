@@ -10,10 +10,15 @@ import java.util.List;
 /** The stereotypes of the profile of a model, as the diagram editors see them: by name, while the model knows them by
  * ID. If two have the same name, the first one counts. */
 class ProfileStereotypes implements StereotypeResolver {
-  private final ClassmanModel_LIMO model;
+  private ClassmanModel_LIMO model;
 
   ProfileStereotypes(ClassmanModel_LIMO model) {
     this.model = model;
+  }
+
+  /** Looks at the profile of another model from now on, which has replaced the one before in the window. */
+  void useModel(ClassmanModel_LIMO newModel) {
+    model = newModel;
   }
 
   List<String> names() {

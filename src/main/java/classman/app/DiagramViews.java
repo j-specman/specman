@@ -1,6 +1,8 @@
 package classman.app;
 
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
+import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.kind.DiagramKinds;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -15,6 +17,7 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
 import java.awt.Component;
+import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -43,20 +46,104 @@ class DiagramViews extends JPanel implements ModelListener {
 
   /** Shows the diagrams of the model instead of those of the one which was shown before: no diagram is open. */
   void showModel(ClassmanModel_LIMO newModel) {
-    if (model != null) {
-      model.removeListener(this);
-    }
     for (DetachedDiagramWindow window : windows.values()) {
       window.dispose();
     }
     windows.clear();
     views.forEach(DiagramView::dispose);
     views.clear();
-    model = newModel;
-    profile = new ProfileStereotypes(newModel);
-    kinds = new DiagramKinds(new StandaloneClassmanServices(profile));
-    model.addListener(this);
+    useModel(newModel);
     arrange(null);
+  }
+
+  /**
+   * Shows the model which has been read from the same file again instead of the one before, which is what an agent
+   * does when it changes the working copy. The open diagrams stay open where they are, with their zoom and scroll
+   * position, and show what the new model says. One which the new model doesn't have any more is closed. What was being
+   * done in an editor is dropped.
+   */
+  void reloadModel(ClassmanModel_LIMO newModel) {
+    String shownId = idOf(shownView());
+    List<String> titlesBefore = views.stream().map(DiagramView::title).toList();
+    useModel(newModel);
+    boolean isArrangementOutdated = false;
+    for (DiagramView view : List.copyOf(views)) {
+      Diagram_LIMO diagram = diagramWithId(view.diagram().id());
+      if (diagram == null) {
+        close(view);
+      }
+      else if (!canKeep(view, diagram)) {
+        replace(view, diagram);
+        isArrangementOutdated = true;
+      }
+    }
+    if (isArrangementOutdated || !titlesBefore.equals(views.stream().map(DiagramView::title).toList())) {
+      showNames();
+      arrange(shownId == null ? null : viewOf(diagramWithId(shownId)));
+    }
+  }
+
+  /** @return the diagram of the model with the ID, null if there is none */
+  private Diagram_LIMO diagramWithId(String id) {
+    return model.find(id) instanceof Diagram_LIMO diagram ? diagram : null;
+  }
+
+  private void useModel(ClassmanModel_LIMO newModel) {
+    if (model != null) {
+      model.removeListener(this);
+    }
+    model = newModel;
+    if (profile == null) {
+      profile = new ProfileStereotypes(newModel);
+      kinds = new DiagramKinds(new StandaloneClassmanServices(profile));
+    }
+    else {
+      profile.useModel(newModel);
+    }
+    model.addListener(this);
+  }
+
+  /** @return whether the view shows the diagram of the new model, after it has been told to: a picture of a class
+   * diagram needs an editor as soon as the source can be edited, and an editor which refuses the source needs to be
+   * a picture */
+  private boolean canKeep(DiagramView view, Diagram_LIMO diagram) {
+    boolean isSameKind = diagram.kind().equals(view.diagram().kind());
+    boolean isPictureStaying = view instanceof ClassDiagramEditorView || !isEditable(diagram);
+    return isSameKind && isPictureStaying && view.rebind(model, diagram);
+  }
+
+  private boolean isEditable(Diagram_LIMO diagram) {
+    if (!diagram.kind().equals(kinds.classDiagram.keyword())) {
+      return false;
+    }
+    try {
+      new ClassDiagramParser_V001().parse(diagram.source.get());
+      return true;
+    }
+    catch (ClassDiagramParseException refused) {
+      return false;
+    }
+  }
+
+  /** Puts a new view of the diagram where the view was, in the same window and with the same zoom if it had one. */
+  private void replace(DiagramView view, Diagram_LIMO diagram) {
+    DiagramView fresh = createView(diagram);
+    EditorViewPort viewPort = view.viewPort();
+    if (viewPort != null) {
+      fresh.showViewPort(viewPort);
+    }
+    DetachedDiagramWindow window = windows.remove(view);
+    Rectangle bounds = window == null ? null : window.getBounds();
+    views.set(views.indexOf(view), fresh);
+    view.dispose();
+    if (window != null) {
+      window.dispose();
+      detach(fresh, bounds);
+    }
+  }
+
+  private static String idOf(DiagramView view) {
+    return view == null ? null : view.diagram().id();
   }
 
   /** Shows the diagram, in the tab or the window it is in already if it is open. */
@@ -72,6 +159,17 @@ class DiagramViews extends JPanel implements ModelListener {
     else {
       arrange(view);
     }
+  }
+
+  /** @return the ID of the diagram which the main window shows, null if it shows none */
+  String shownDiagramId() {
+    return idOf(shownView());
+  }
+
+  /** @return the view which the main window shows: the only one, or the one of the selected tab, null if it shows none */
+  private DiagramView shownView() {
+    List<DiagramView> docked = dockedViews();
+    return docked.size() == 1 ? docked.get(0) : selectedView();
   }
 
   /** A class diagram gets its editor. A source which the editor refuses, and the other forms of diagram, are shown as a
@@ -113,8 +211,16 @@ class DiagramViews extends JPanel implements ModelListener {
 
   /** Puts the diagram into a window of its own and shows the other diagrams of the tabs. */
   void detach(DiagramView view) {
+    detach(view, null);
+  }
+
+  /** @param bounds where the window is put, null for the place which a new window gets */
+  private void detach(DiagramView view, Rectangle bounds) {
     DiagramView neighbor = dockedNeighborOf(view);
     DetachedDiagramWindow window = new DetachedDiagramWindow(view, this, () -> dock(view), () -> close(view));
+    if (bounds != null) {
+      window.setBounds(bounds);
+    }
     windows.put(view, window);
     arrange(neighbor);
     window.setVisible(true);

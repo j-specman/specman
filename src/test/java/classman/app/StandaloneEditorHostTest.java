@@ -34,6 +34,7 @@ class StandaloneEditorHostTest {
   private Diagram_LIMO diagram;
   private StandaloneEditorHost host;
   private final AtomicInteger refreshes = new AtomicInteger();
+  private final AtomicInteger redraws = new AtomicInteger();
 
   @BeforeEach
   void setUp() {
@@ -42,7 +43,8 @@ class StandaloneEditorHostTest {
     diagram = model.createDiagram(model.root(), "classdiagram", "Overview", BARE);
     ProfileStereotypes profile = new ProfileStereotypes(model);
     host = new StandaloneEditorHost(model, diagram, new ClassDiagramStereotypeTranslation(profile));
-    host.whenChangedOutside(refreshes::incrementAndGet);
+    host.whenSourceChanged(refreshes::incrementAndGet);
+    host.whenLookChanged(redraws::incrementAndGet);
   }
 
   /** The editor chooses the stereotype by name, the file keeps its ID, and the editor doesn't reload what it wrote. */
@@ -62,13 +64,13 @@ class StandaloneEditorHostTest {
   @Test
   void renamedStereotypeShowsInDiagram() {
     diagram.source.set(FILE_WITH_ENTITY);
-    refreshes.set(0);
+    redraws.set(0);
 
     entity.name.set("Table");
 
     assertTrue(host.source().contains("<<:Table>>"));
     assertEquals(FILE_WITH_ENTITY, diagram.source.get());
-    assertEquals(1, refreshes.get());
+    assertEquals(1, redraws.get());
   }
 
   /** A reference which the profile doesn't know, and a stereotype ID which it doesn't know, are kept as they are. */

@@ -3,6 +3,7 @@ package classman.app;
 import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
 import classman.app.tree.ProfileTreeModel;
+import classman.app.tree.TreeViewState;
 import classman.model.live.ClassmanModel_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
@@ -61,6 +62,13 @@ public class ClassmanFrame extends JFrame {
   /** Shows the model in the trees instead of the one which was shown before.
    * @param file where the model comes from, null for a model which has no file yet */
   public void showModel(ClassmanModel_LIMO newModel, Path file) {
+    installModel(newModel, file);
+    expandAll(modelTree);
+    expandAll(profileTree);
+    diagramViews.showModel(model);
+  }
+
+  private void installModel(ClassmanModel_LIMO newModel, Path file) {
     disposeTreeModels();
     model = newModel;
     modelFile = file;
@@ -70,10 +78,7 @@ public class ClassmanFrame extends JFrame {
     profileTreeModel = new ProfileTreeModel(model, AppTexts.PROFILE);
     modelTree.setModel(modelTreeModel);
     profileTree.setModel(profileTreeModel);
-    diagramViews.showModel(model);
     installTreeActions(new ModelTreeActions(modelTree, modelTreeModel, model));
-    expandAll(modelTree);
-    expandAll(profileTree);
     showUndoState();
     String fileName = file == null ? AppTexts.UNTITLED : file.getFileName().toString();
     setTitle(fileName + " - " + AppTexts.PRODUCT);
@@ -158,7 +163,12 @@ public class ClassmanFrame extends JFrame {
 
   /** The working copy was changed from outside: its model replaces the one in the window, and the old history is gone. */
   private void showReloadedModel(ClassmanModel_LIMO reloaded) {
-    showModel(reloaded, modelFile);
+    TreeViewState modelTreeState = TreeViewState.of(modelTree);
+    TreeViewState profileTreeState = TreeViewState.of(profileTree);
+    installModel(reloaded, modelFile);
+    modelTreeState.applyTo(modelTree);
+    profileTreeState.applyTo(profileTree);
+    diagramViews.reloadModel(model);
   }
 
   private JSplitPane buildMainArea() {
