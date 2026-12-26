@@ -1,6 +1,7 @@
 package classman.app;
 
 import classman.app.tree.ModelTreeModel;
+import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Package_LIMO;
@@ -47,21 +48,27 @@ class ModelTreeActions {
     tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(parent).getPath()));
   }
 
-  /** The package which gets the new element: the selected one, or the one which the selected class lies in. */
+  /** The package which gets the new element: the selected one, or the one which the selected class or the class of the
+   * selected member lies in. */
   private Package_LIMO targetPackage() {
-    AbstractNode_LIMO selected = selectedNode();
-    if (selected == null) {
-      return model.root();
+    Object selected = selectedElement();
+    if (selected instanceof AbstractMember_LIMO member) {
+      return member.classifier().parent();
     }
-    return selected instanceof Package_LIMO selectedPackage ? selectedPackage : selected.parent();
+    if (selected instanceof Package_LIMO selectedPackage) {
+      return selectedPackage;
+    }
+    return selected instanceof AbstractNode_LIMO node ? node.parent() : model.root();
   }
 
+  /** @return the selected node of the tree of the model, null if nothing is selected or a member is */
   private AbstractNode_LIMO selectedNode() {
+    return selectedElement() instanceof AbstractNode_LIMO node ? node : null;
+  }
+
+  private Object selectedElement() {
     TreePath path = tree.getSelectionPath();
-    if (path == null) {
-      return null;
-    }
-    return (AbstractNode_LIMO) ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+    return path == null ? null : ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
   }
 
   private void startRenaming(AbstractNode_LIMO created) {

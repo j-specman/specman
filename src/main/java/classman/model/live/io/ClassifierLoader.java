@@ -3,19 +3,14 @@ package classman.model.live.io;
 import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
-import classman.model.live.Info_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Method_LIMO;
 import classman.model.live.Stereotype_LIMO;
-import classman.model.live.TaggedValue_LIMO;
 import classman.model.v001.ClassifierModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.AttributeModel_V001;
-import classman.model.v001.shared.InfoModel_V001;
 import classman.model.v001.shared.MethodModel_V001;
-import classman.model.v001.shared.TaggedValueModel_V001;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** Fills a live class with what the file says about it: look, stereotype, tagged values and members. */
@@ -33,11 +28,7 @@ class ClassifierLoader {
     classifier.change.set(file.change);
     classifier.style.set(file.style.copy());
     loadStereotype(classifier, file);
-    List<TaggedValue_LIMO> tags = new ArrayList<>();
-    for (TaggedValueModel_V001 tag : file.taggedValues) {
-      tags.add(new TaggedValue_LIMO(tag.key, tag.value, tag.change, tag.keyChange, tag.valueChange));
-    }
-    classifier.taggedValues.set(tags);
+    classifier.taggedValues.set(LiveValues.tags(file.taggedValues));
     for (AttributeModel_V001 attribute : file.attributes) {
       loadAttribute(classifier, attribute);
     }
@@ -64,25 +55,29 @@ class ClassifierLoader {
     classifier.stereotypeMark.set(file.stereotypeElementChange);
   }
 
-  private void loadAttribute(Classifier_LIMO classifier, AttributeModel_V001 file) {
+  /** @return the attribute, null if it is one which only a diagram can have */
+  Attribute_LIMO loadAttribute(Classifier_LIMO classifier, AttributeModel_V001 file) {
     if (isDiagramOnly(classifier, file)) {
-      return;
+      return null;
     }
     Attribute_LIMO attribute = file.id == null
       ? model.createAttribute(classifier, file.visibility, file.name, file.type)
       : model.createAttribute(classifier, file.id, file.visibility, file.name, file.type);
     fillMember(attribute, file);
+    return attribute;
   }
 
-  private void loadMethod(Classifier_LIMO classifier, MethodModel_V001 file) {
+  /** @return the method, null if it is one which only a diagram can have */
+  Method_LIMO loadMethod(Classifier_LIMO classifier, MethodModel_V001 file) {
     if (isDiagramOnly(classifier, file)) {
-      return;
+      return null;
     }
     Method_LIMO method = file.id == null
       ? model.createMethod(classifier, file.visibility, file.name, file.type)
       : model.createMethod(classifier, file.id, file.visibility, file.name, file.type);
-    method.parameters.set(infos(file.parameters));
+    method.parameters.set(LiveValues.infos(file.parameters));
     fillMember(method, file);
+    return method;
   }
 
   /** The marker for hidden members and the hidden flag say what a diagram shows, which a model doesn't know. */
@@ -99,14 +94,6 @@ class ClassifierLoader {
     member.visibilityChange.set(file.visibilityChange);
     member.nameChange.set(file.nameChange);
     member.typeChange.set(file.typeChange);
-    member.infos.set(infos(file.infos));
-  }
-
-  private List<Info_LIMO> infos(List<InfoModel_V001> file) {
-    List<Info_LIMO> infos = new ArrayList<>();
-    for (InfoModel_V001 info : file) {
-      infos.add(new Info_LIMO(info.text, info.change, info.textChange));
-    }
-    return infos;
+    member.infos.set(LiveValues.infos(file.infos));
   }
 }

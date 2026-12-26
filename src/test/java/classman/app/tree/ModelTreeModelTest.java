@@ -1,11 +1,14 @@
 package classman.app.tree;
 
-import classman.model.live.AbstractNode_LIMO;
+import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Info_LIMO;
+import classman.model.live.Method_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -121,6 +124,43 @@ class ModelTreeModelTest {
     assertEquals(List.of("Bank", "Billing", "Core"), textsInTreeOrder());
   }
 
+  /** The members of a class stand below it as the box of the class writes them, and follow the model. */
+  @Test
+  void members() {
+    Attribute_LIMO name = model.createAttribute(kunde, Visibility_V001.PRIVATE, "name", "String");
+    Method_LIMO open = model.createMethod(kunde, Visibility_V001.PUBLIC, "open", "Konto");
+    open.parameters.set(List.of(new Info_LIMO("title: String"), new Info_LIMO("limit: int")));
+    treeOfCurrentModel();
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "-name : String", "+open(title: String, limit: int) : Konto",
+      "Konto"), textsInTreeOrder());
+
+    Attribute_LIMO age = model.createAttribute(kunde, Visibility_V001.PUBLIC, "age", "int");
+    name.name.set("fullName");
+    model.moveMember(age, 0);
+    model.removeMember(open);
+
+    assertEquals(List.of("INSERTED +age : int in Kunde at [2]", "CHANGED -fullName : String",
+      "REMOVED +age : int in Kunde at [2]", "INSERTED +age : int in Kunde at [0]", "REMOVED +open(title: String, limit: int) : Konto in Kunde at [2]"),
+      listener.events);
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "+age : int", "-fullName : String", "Konto"),
+      textsInTreeOrder());
+  }
+
+  /** A class which is taken out and put back has its members again. */
+  @Test
+  void membersComeBackWithTheirClass() {
+    Attribute_LIMO name = model.createAttribute(kunde, Visibility_V001.PRIVATE, "name", "String");
+    treeOfCurrentModel();
+    model.discardHistory();
+
+    model.remove(kunde);
+    assertNull(tree.treeNodeOf(name));
+    model.undo();
+
+    assertSame(name, tree.treeNodeOf(name).getUserObject());
+  }
+
   /** A tree which has been disposed doesn't follow the model any more. */
   @Test
   void disposed() {
@@ -148,6 +188,14 @@ class ModelTreeModelTest {
     assertEquals(1, profile.getChildCount(profile.getRoot()));
   }
 
+  /** Replaces the tree of the set up by one which is made from the model as it is now. */
+  private void treeOfCurrentModel() {
+    tree.dispose();
+    tree = new ModelTreeModel(model);
+    tree.addTreeModelListener(listener);
+    listener.events.clear();
+  }
+
   private List<String> textsInTreeOrder() {
     List<String> texts = new ArrayList<>();
     collect((DefaultMutableTreeNode) tree.getRoot(), texts);
@@ -156,7 +204,7 @@ class ModelTreeModelTest {
 
   private void collect(DefaultMutableTreeNode treeNode, List<String> texts) {
     Object userObject = treeNode.getUserObject();
-    texts.add(((AbstractNode_LIMO) userObject).name.get());
+    texts.add(ElementTreeCellRenderer.textOf(userObject));
     for (int i = 0; i < treeNode.getChildCount(); i++) {
       collect((DefaultMutableTreeNode) treeNode.getChildAt(i), texts);
     }

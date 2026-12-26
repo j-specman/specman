@@ -168,6 +168,16 @@ public class ClassmanModel_LIMO {
     removeRecorded(member.classifier().memberList(), member);
   }
 
+  /** Puts the member at another place among the members of its class. A move is one step for undo.
+   * @param index the place after the member has been taken out of its old place */
+  public void moveMember(AbstractMember_LIMO member, int index) {
+    ElementList<AbstractMember_LIMO> members = member.classifier().memberList();
+    compose(() -> {
+      removeRecorded(members, member);
+      insertRecorded(members, index, member);
+    });
+  }
+
   // ---- the profile, relations and links ----
 
   public Stereotype_LIMO createStereotype(String name) {

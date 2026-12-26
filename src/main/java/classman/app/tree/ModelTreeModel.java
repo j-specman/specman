@@ -1,7 +1,9 @@
 package classman.app.tree;
 
 import classman.model.live.AbstractElement_LIMO;
+import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
+import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.event.ModelChange;
@@ -16,9 +18,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The tree of the model for a JTree: the root package with the packages, classes and diagrams below it, each tree node
- * carrying its element of the live model. It is the first listener of the model and applies each change of a bundle to its
- * own nodes one after the other, so the tree always gets events which fit what it shows.
+ * The tree of the model for a JTree: the root package with the packages, classes and diagrams below it, and the members
+ * below their classes, each tree node carrying its element of the live model. It is the first listener of the model and
+ * applies each change of a bundle to its own nodes one after the other, so the tree always gets events which fit what it
+ * shows.
  */
 public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   private final ClassmanModel_LIMO model;
@@ -73,12 +76,14 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   }
 
   private void applyAdded(ModelChange change) {
-    if (!(change.parent() instanceof Package_LIMO) || !(change.element() instanceof AbstractNode_LIMO node)
-        || treeNodesById.containsKey(node.id())) {
+    AbstractElement_LIMO element = change.element();
+    boolean isShown = change.parent() instanceof Package_LIMO && element instanceof AbstractNode_LIMO
+      || change.parent() instanceof Classifier_LIMO && element instanceof AbstractMember_LIMO;
+    if (!isShown || treeNodesById.containsKey(element.id())) {
       return;
     }
     DefaultMutableTreeNode parentNode = treeNodesById.get(change.parent().id());
-    DefaultMutableTreeNode treeNode = createSubtree(node);
+    DefaultMutableTreeNode treeNode = createSubtree(element);
     insertNodeInto(treeNode, parentNode, Math.min(change.index(), parentNode.getChildCount()));
   }
 
@@ -91,11 +96,16 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
     removeNodeFromParent(treeNode);
   }
 
-  private DefaultMutableTreeNode createSubtree(AbstractNode_LIMO node) {
-    DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(node);
-    treeNodesById.put(node.id(), treeNode);
-    if (node instanceof Package_LIMO packageNode) {
+  private DefaultMutableTreeNode createSubtree(AbstractElement_LIMO element) {
+    DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(element);
+    treeNodesById.put(element.id(), treeNode);
+    if (element instanceof Package_LIMO packageNode) {
       addChildren(treeNode, packageNode);
+    }
+    else if (element instanceof Classifier_LIMO classifier) {
+      for (AbstractMember_LIMO member : classifier.members()) {
+        treeNode.add(createSubtree(member));
+      }
     }
     return treeNode;
   }

@@ -8,6 +8,7 @@ import classman.model.live.Classifier_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -126,6 +127,102 @@ class StandaloneEditorHostTest {
 
     assertEquals(1, refreshes.get());
     assertTrue(host.source().contains("+x"));
+  }
+
+  /** A class which the editor creates is a class of the model in the package of the diagram, with its members, and the
+   * whole is one step for undo. */
+  @Test
+  void createdClassGoesToModel() {
+    model.discardHistory();
+    String withFresh = "classdiagram {\n  class A (11111111) at(10, 60)\n  class Fresh (22222222) at(200, 60) {\n"
+      + "    +x : int\n  }\n}";
+
+    host.sourceChanged(withFresh);
+
+    Classifier_LIMO fresh = (Classifier_LIMO) model.find("22222222");
+    assertEquals("Fresh", fresh.name.get());
+    assertEquals(model.root(), fresh.parent());
+    assertEquals("x", fresh.attributes().get(0).name.get());
+    assertFalse(diagram.source.get().contains("+x"));
+    assertTrue(host.source().contains("+x"));
+    model.undo();
+    assertEquals(null, model.find("22222222"));
+    assertEquals(BARE, diagram.source.get());
+    assertFalse(model.canUndo());
+  }
+
+  /** A class is renamed in the editor, and the model has the new name. */
+  @Test
+  void renameInEditorGoesToModel() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+
+    host.sourceChanged(host.source().replace("class A (", "class B ("));
+
+    assertEquals("B", a.name.get());
+    assertTrue(host.source().contains("class B ("));
+  }
+
+  /** A member which the editor hides is still a member of the model, and the diagram stores that it is hidden. */
+  @Test
+  void hiddenMemberStaysInModel() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    model.createAttribute(a, "0a0a0a01", Visibility_V001.PUBLIC, "x", "int");
+
+    host.sourceChanged(host.source().replace("+x (0a0a0a01) : int", "+x (0a0a0a01) : int (hidden)"));
+
+    assertEquals(1, a.attributes().size());
+    assertTrue(diagram.source.get().contains("(hidden)"));
+    assertTrue(host.source().contains("(hidden)"));
+  }
+
+  /** A member which the editor takes out of the class is taken out of the model. */
+  @Test
+  void deletedMemberLeavesModel() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    model.createAttribute(a, "0a0a0a01", Visibility_V001.PUBLIC, "x", "int");
+
+    host.sourceChanged(host.source().replace("    +x (0a0a0a01) : int\n", ""));
+
+    assertTrue(a.attributes().isEmpty());
+  }
+
+  /** The color which the user gives a class in the editor is the color of the class in the model, in every diagram. */
+  @Test
+  void colorFromEditorIsModelColor() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+
+    host.sourceChanged(host.source().replace("at(10, 60)", "at(10, 60) style(fill=\"#ff0000\")"));
+
+    assertEquals("#ff0000", a.style.get().fill);
+    assertFalse(diagram.source.get().contains("#ff0000"));
+  }
+
+  /** A color which this diagram gave the class stays this diagram's own when the editor reports something else. */
+  @Test
+  void ownColorStaysWithDiagram() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    ElementStyleModel_V001 green = new ElementStyleModel_V001();
+    green.fill = "#00ff00";
+    a.style.set(green);
+    diagram.source.set("classdiagram {\n  class A (11111111) at(10, 60) style(fill=\"#ff0000\")\n}");
+
+    host.sourceChanged(host.source().replace("at(10, 60)", "at(30, 60)"));
+
+    assertEquals("#00ff00", a.style.get().fill);
+    assertTrue(diagram.source.get().contains("#ff0000"));
+    assertTrue(diagram.source.get().contains("at(30, 60)"));
+  }
+
+  /** What the editor reports and gets back is the same, so that it doesn't reload and lose its selection. */
+  @Test
+  void editorGetsBackWhatItReported() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    model.createAttribute(a, "0a0a0a01", Visibility_V001.PUBLIC, "x", "int");
+    String moved = host.source().replace("at(10, 60)", "at(30, 60)");
+
+    host.sourceChanged(moved);
+
+    assertEquals(moved, host.source());
   }
 
   /** A change of something else in the model doesn't concern the editor. */

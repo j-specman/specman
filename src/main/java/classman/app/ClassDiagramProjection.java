@@ -1,11 +1,14 @@
 package classman.app;
 
+import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Package_LIMO;
 import classman.model.live.io.ClassifierSaver;
+import classman.model.live.io.ClassifierUpdater;
 import classman.model.v001.ClassifierModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.ElementStyleModel_V001;
@@ -27,11 +30,13 @@ import java.util.Set;
 class ClassDiagramProjection {
   private final ClassmanModel_LIMO model;
   private final ClassifierSaver saver;
+  private final ClassifierUpdater updater;
   private final SourceRewriter_V001 rewriter = new SourceRewriter_V001();
 
   ClassDiagramProjection(ClassmanModel_LIMO model) {
     this.model = model;
     this.saver = new ClassifierSaver(model);
+    this.updater = new ClassifierUpdater(model);
   }
 
   /** @return the source as the editor gets it, the stored source itself if the model changes nothing in it or if it
@@ -44,6 +49,64 @@ class ClassDiagramProjection {
    * doesn't say already. A class which the model doesn't have stays as it is. */
   String stored(String editorSource) {
     return rewriter.rewritten(editorSource, diagram -> diagram.classes().forEach(this::takeModelOutOf));
+  }
+
+  /**
+   * Gives the model what the editor has made of the classes of the diagram: a class it has created, and what it has
+   * changed of the classes which the model has. A class which the editor has taken out is left to the model for now. A
+   * look which differs from the one the diagram showed is the new look of the class in the model, a look which the diagram
+   * gave the class itself stays what it is.
+   * @param editorSource the source which the editor reports, with the stereotypes of the file
+   * @param storedSource the source which the diagram has stored until now
+   * @param home the package where the classes which the editor has created are put
+   */
+  void giveToModel(String editorSource, String storedSource, Package_LIMO home) {
+    ClassDiagramModel_V001 edited = rewriter.read(editorSource);
+    if (edited == null) {
+      return;
+    }
+    ClassDiagramModel_V001 stored = rewriter.read(storedSource);
+    for (ClassModel_V001 box : edited.classes()) {
+      if (box.id == null) {
+        continue;
+      }
+      Classifier_LIMO live = classifierOf(box);
+      if (live != null) {
+        updater.update(live, wantedBy(box, lookOf(box, live, placementOf(stored, box))));
+      }
+      else if (model.find(box.id) == null) {
+        updater.create(home, wantedBy(box, box.style));
+      }
+    }
+  }
+
+  private static ClassModel_V001 placementOf(ClassDiagramModel_V001 stored, ClassModel_V001 box) {
+    if (stored == null) {
+      return null;
+    }
+    return stored.boxWithId(box.id) instanceof ClassModel_V001 placement ? placement : null;
+  }
+
+  /** @return the look the class gets: the one of the box if the editor changed it, else the one the model has */
+  private static ElementStyleModel_V001 lookOf(ClassModel_V001 box, Classifier_LIMO live, ClassModel_V001 placement) {
+    ElementStyleModel_V001 own = placement == null ? new ElementStyleModel_V001() : placement.style;
+    ElementStyleModel_V001 shownBefore = live.style.get().overriddenBy(own);
+    return box.style.equals(shownBefore) ? live.style.get() : box.style;
+  }
+
+  private static ClassifierModel_V001 wantedBy(ClassModel_V001 box, ElementStyleModel_V001 style) {
+    ClassifierModel_V001 wanted = new ClassifierModel_V001(box.name, box.kind);
+    wanted.id = box.id;
+    wanted.nameChange = box.nameChange;
+    wanted.style = style;
+    wanted.stereotype = box.stereotype;
+    wanted.stereotypeChange = box.stereotypeChange;
+    wanted.stereotypeId = box.stereotypeId;
+    wanted.stereotypeElementChange = box.stereotypeElementChange;
+    wanted.taggedValues.addAll(box.taggedValues);
+    wanted.attributes.addAll(box.attributes);
+    wanted.methods.addAll(box.methods);
+    return wanted;
   }
 
   private void showModelIn(ClassModel_V001 box) {

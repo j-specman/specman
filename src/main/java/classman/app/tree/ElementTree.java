@@ -1,14 +1,25 @@
 package classman.app.tree;
 
-import javax.swing.JTree;
+import classman.model.live.AbstractMember_LIMO;
 
-/** A tree of elements of the live model, whose nodes are shown, and edited if the tree is editable, by their names. */
+import javax.swing.JTree;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreePath;
+
+/** A tree of elements of the live model, whose nodes are shown, and edited if the tree is editable, by their names. The
+ * members of a class can't be edited in the tree yet. */
 public class ElementTree extends JTree {
   /** @param editable true if the user can rename the nodes in place, which is what F2 starts */
   public ElementTree(boolean editable) {
     setCellRenderer(new ElementTreeCellRenderer());
     setShowsRootHandles(true);
     setEditable(editable);
+  }
+
+  @Override
+  public boolean isPathEditable(TreePath path) {
+    Object element = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+    return super.isPathEditable(path) && !(element instanceof AbstractMember_LIMO);
   }
 
   @Override

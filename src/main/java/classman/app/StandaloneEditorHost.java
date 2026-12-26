@@ -16,7 +16,8 @@ import java.util.Locale;
  * the model says about its classes (see {@link ClassDiagramProjection}) and its stereotypes translated, and the one
  * history of the whole model. Each source which the editor reports is one step of that history. The editor is told when
  * the source, a class or the profile changes, so that it shows what undo, redo or an edit in the tree has done. What
- * the editor changes of a class is not yet given to the model. */
+ * the editor changes of a class or its members, and the classes it creates, go to the model, in the same step as the
+ * source. A class which the editor takes out of the diagram stays in the model for now. */
 class StandaloneEditorHost implements EditorHost, ModelListener {
   private final ClassDiagramStereotypeTranslation translation;
   private ClassmanModel_LIMO model;
@@ -74,7 +75,12 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
 
   @Override
   public void sourceChanged(String source) {
-    model.compose(() -> diagram.source.set(projection().stored(translation.fromEditor(source))));
+    ClassDiagramProjection projection = projection();
+    String fileSource = translation.fromEditor(source);
+    model.compose(() -> {
+      projection.giveToModel(fileSource, diagram.source.get(), diagram.parent());
+      diagram.source.set(projection.stored(fileSource));
+    });
   }
 
   @Override

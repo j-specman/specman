@@ -4,6 +4,7 @@ import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
 import classman.app.tree.ProfileTreeModel;
 import classman.app.tree.TreeViewState;
+import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
@@ -19,6 +20,7 @@ import javax.swing.JSplitPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
 import javax.swing.WindowConstants;
+import javax.swing.tree.DefaultMutableTreeNode;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
@@ -180,9 +182,13 @@ public class ClassmanFrame extends JFrame {
     return mainArea;
   }
 
+  /** Opens every node but the classes, which stay closed so that their members don't fill the tree. */
   private static void expandAll(JTree tree) {
     for (int row = 0; row < tree.getRowCount(); row++) {
-      tree.expandRow(row);
+      Object node = ((DefaultMutableTreeNode) tree.getPathForRow(row).getLastPathComponent()).getUserObject();
+      if (!(node instanceof Classifier_LIMO)) {
+        tree.expandRow(row);
+      }
     }
   }
 
