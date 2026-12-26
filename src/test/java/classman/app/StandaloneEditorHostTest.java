@@ -6,9 +6,11 @@ import classman.diagram.kind.DiagramKinds;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,8 @@ class StandaloneEditorHostTest {
   }
 
   private static final String BARE = "classdiagram {\n  class A (11111111) at(10, 60)\n}";
+  private static final String TWO_CLASSES =
+    "classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n}";
   private static final String FILE_WITH_ENTITY =
     "classdiagram {\n  class A (11111111) at(10, 60) <<Entity>> (7b2f90c1)\n}";
 
@@ -223,6 +227,98 @@ class StandaloneEditorHostTest {
     host.sourceChanged(moved);
 
     assertEquals(moved, host.source());
+  }
+
+  /** A relation which the editor draws between two classes of the model is a relation of the model. */
+  @Test
+  void drawnRelationGoesToModel() {
+    model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    model.createClassifier(model.root(), "22222222", ClassKind_V001.CLASS, "B");
+    diagram.source.set(TWO_CLASSES);
+    model.discardHistory();
+
+    host.sourceChanged(host.source().replace("\n}", "\n  association (e0000009) 11111111 1 -> * 22222222 \"owns\"\n}"));
+
+    Relation_LIMO relation = (Relation_LIMO) model.find("e0000009");
+    assertEquals("owns", relation.label.get());
+    assertEquals("1", relation.fromMultiplicity.get());
+    assertEquals("*", relation.toMultiplicity.get());
+    assertTrue(relation.toArrow.get());
+    assertEquals("11111111", relation.fromId.get());
+    model.undo();
+    assertEquals(null, model.find("e0000009"));
+    assertFalse(model.canUndo());
+  }
+
+  /** The editor changes an association into a composition and gives it a label: the model follows. */
+  @Test
+  void changedRelationGoesToModel() {
+    Relation_LIMO relation = modelWithRelationInDiagram();
+
+    host.sourceChanged(host.source().replace("association (e0000009) 11111111 ->", "composition (e0000009) 11111111 ->")
+      .replace("22222222\n}", "22222222 \"holds\"\n}"));
+
+    assertEquals(RelationType_V001.COMPOSITION, relation.type.get());
+    assertEquals("holds", relation.label.get());
+    assertEquals(1, model.relations().size());
+  }
+
+  /** A relation is changed in the model, and the diagram which shows it shows the new text. */
+  @Test
+  void changedRelationShowsInDiagram() {
+    Relation_LIMO relation = modelWithRelationInDiagram();
+    refreshes.set(0);
+
+    relation.label.set("owns");
+
+    assertEquals(1, refreshes.get());
+    assertTrue(host.source().contains("\"owns\""));
+  }
+
+  /** The editor makes a class the association class of a relation, which is a link in the model. */
+  @Test
+  void associationClassLinkGoesToModel() {
+    modelWithRelationInDiagram();
+    model.createClassifier(model.root(), "33333333", ClassKind_V001.CLASS, "C");
+    diagram.source.set(diagram.source.get().replace("\n}", "\n  class C (33333333) at(100, 160)\n}"));
+
+    host.sourceChanged(host.source().replace("\n}", "\n  assocclass (e000000a) 33333333 -- e0000009\n}"));
+
+    assertEquals(1, model.assocLinks().size());
+    assertEquals("33333333", model.assocLinks().get(0).classId());
+    assertEquals("e000000a", model.assocLinks().get(0).id());
+  }
+
+  /** A class and a relation to it, both drawn by the editor, are both created in the model. */
+  @Test
+  void relationToCreatedClassGoesToModel() {
+    model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+
+    host.sourceChanged("classdiagram {\n  class A (11111111) at(10, 60)\n  class New (99999999) at(200, 60)\n"
+      + "  association (e0000009) 11111111 -> 99999999\n}");
+
+    assertTrue(model.find("99999999") instanceof Classifier_LIMO);
+    assertTrue(model.find("e0000009") instanceof Relation_LIMO);
+  }
+
+  /** A relation to something which is not in the model can't be a relation of the model, and does no harm. */
+  @Test
+  void relationToUnknownEndStaysInDiagramOnly() {
+    model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+
+    host.sourceChanged("classdiagram {\n  class A (11111111) at(10, 60)\n  association (e0000009) 11111111 -> 88888888\n}");
+
+    assertEquals(null, model.find("e0000009"));
+    assertTrue(diagram.source.get().contains("e0000009"));
+  }
+
+  private Relation_LIMO modelWithRelationInDiagram() {
+    model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    model.createClassifier(model.root(), "22222222", ClassKind_V001.CLASS, "B");
+    Relation_LIMO relation = model.createRelation("e0000009", RelationType_V001.ASSOCIATION, "11111111", "22222222");
+    relation.toArrow.set(true);
+    diagram.source.set(TWO_CLASSES.replace("\n}", "\n  association (e0000009) 11111111 -> 22222222\n}"));
+    return relation;
   }
 
   /** A change of something else in the model doesn't concern the editor. */

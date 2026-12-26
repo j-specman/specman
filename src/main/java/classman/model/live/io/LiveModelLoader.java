@@ -191,14 +191,10 @@ public class LiveModelLoader {
       return;
     }
     Relation_LIMO relation = model.createRelation(file.id, file.type, file.fromId, file.toId);
+    RelationUpdater.fillContent(relation, file);
     relation.change.set(file.change);
-    relation.fromMultiplicity.set(file.fromMultiplicity);
-    relation.toMultiplicity.set(file.toMultiplicity);
     relation.fromMultiplicityChange.set(file.fromMultiplicityChange);
     relation.toMultiplicityChange.set(file.toMultiplicityChange);
-    relation.fromArrow.set(file.fromArrow);
-    relation.toArrow.set(file.toArrow);
-    relation.label.set(file.label);
     relation.labelChange.set(file.labelChange);
   }
 

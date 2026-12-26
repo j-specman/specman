@@ -1,5 +1,8 @@
 package classman.app;
 
+import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
+import classman.diagram.classdiagram.model.v001.AssocClassLinkModel_V001;
+import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
@@ -7,9 +10,13 @@ import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Package_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.io.ClassifierSaver;
 import classman.model.live.io.ClassifierUpdater;
+import classman.model.live.io.RelationUpdater;
+import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassifierModel_V001;
+import classman.model.v001.RelationModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.ElementStyleModel_V001;
 
@@ -21,8 +28,8 @@ import java.util.Set;
  * What the editor shows of a class diagram of the model. The stored text of the diagram counts only for what belongs to
  * the diagram: place, width, route, texts of the relations, the look which a class has of its own and the members which
  * it hides. What belongs to the model is taken from the model by the ID of the class: name, stereotype, tagged values,
- * look and members. So a change in the model, in the tree or in another diagram, shows in every diagram without any of
- * them being changed.
+ * look and members, and by the ID of a relation: type, ends, multiplicities, arrowheads and label. So a change in the
+ * model, in the tree or in another diagram, shows in every diagram without any of them being changed.
  * <p>
  * A class shows all members of the model, except those which the stored text lists as hidden. A look which the stored
  * text gives a class overrides the one of the model, part by part.
@@ -31,18 +38,23 @@ class ClassDiagramProjection {
   private final ClassmanModel_LIMO model;
   private final ClassifierSaver saver;
   private final ClassifierUpdater updater;
+  private final RelationUpdater relationUpdater;
   private final SourceRewriter_V001 rewriter = new SourceRewriter_V001();
 
   ClassDiagramProjection(ClassmanModel_LIMO model) {
     this.model = model;
     this.saver = new ClassifierSaver(model);
     this.updater = new ClassifierUpdater(model);
+    this.relationUpdater = new RelationUpdater(model);
   }
 
   /** @return the source as the editor gets it, the stored source itself if the model changes nothing in it or if it
    * can't be read. A class which the model doesn't have stays as it is stored. */
   String project(String storedSource) {
-    return rewriter.rewritten(storedSource, diagram -> diagram.classes().forEach(this::showModelIn));
+    return rewriter.rewritten(storedSource, diagram -> {
+      diagram.classes().forEach(this::showModelIn);
+      diagram.relations().forEach(this::showModelIn);
+    });
   }
 
   /** @return the source as it is stored when the editor has reported it: of the look and the members only what the model
@@ -52,8 +64,9 @@ class ClassDiagramProjection {
   }
 
   /**
-   * Gives the model what the editor has made of the classes of the diagram: a class it has created, and what it has
-   * changed of the classes which the model has. A class which the editor has taken out is left to the model for now. A
+   * Gives the model what the editor has made of the classes and relations of the diagram: those it has created, and
+   * what it has changed of those which the model has. A class or relation which the editor has taken out is left to the
+   * model for now. A
    * look which differs from the one the diagram showed is the new look of the class in the model, a look which the diagram
    * gave the class itself stays what it is.
    * @param editorSource the source which the editor reports, with the stereotypes of the file
@@ -77,6 +90,27 @@ class ClassDiagramProjection {
       else if (model.find(box.id) == null) {
         updater.create(home, wantedBy(box, box.style));
       }
+    }
+    giveRelationsToModel(edited);
+  }
+
+  private void giveRelationsToModel(ClassDiagramModel_V001 edited) {
+    for (AbstractRelationModel_V001 box : edited.relations()) {
+      if (box.id == null) {
+        continue;
+      }
+      Relation_LIMO live = relationOf(box);
+      if (live != null) {
+        relationUpdater.update(live, wantedBy(box));
+      }
+      else if (model.find(box.id) == null) {
+        relationUpdater.create(wantedBy(box));
+      }
+    }
+    for (AssocClassLinkModel_V001 link : edited.assocClassLinks()) {
+      AssocLinkModel_V001 wanted = new AssocLinkModel_V001(link.startId, link.targetId);
+      wanted.id = link.id;
+      relationUpdater.createLink(wanted);
     }
   }
 
@@ -107,6 +141,51 @@ class ClassDiagramProjection {
     wanted.attributes.addAll(box.attributes);
     wanted.methods.addAll(box.methods);
     return wanted;
+  }
+
+  private static RelationModel_V001 wantedBy(AbstractRelationModel_V001 box) {
+    RelationModel_V001 wanted = new RelationModel_V001(box.type, box.fromId, box.toId);
+    wanted.id = box.id;
+    wanted.label = box.label;
+    if (box instanceof AssociationRelationModel_V001 association) {
+      wanted.fromMultiplicity = association.fromMultiplicity;
+      wanted.toMultiplicity = association.toMultiplicity;
+      wanted.fromArrow = association.fromArrow;
+      wanted.toArrow = association.toArrow;
+    }
+    return wanted;
+  }
+
+  private void showModelIn(AbstractRelationModel_V001 box) {
+    Relation_LIMO live = relationOf(box);
+    if (live == null) {
+      return;
+    }
+    box.type = live.type.get();
+    box.fromId = live.fromId.get();
+    box.toId = live.toId.get();
+    box.label = live.label.get();
+    box.labelChange = live.labelChange.get();
+    if (box instanceof AssociationRelationModel_V001 association) {
+      association.fromMultiplicity = live.fromMultiplicity.get();
+      association.toMultiplicity = live.toMultiplicity.get();
+      association.fromMultiplicityChange = live.fromMultiplicityChange.get();
+      association.toMultiplicityChange = live.toMultiplicityChange.get();
+      association.fromArrow = live.fromArrow.get();
+      association.toArrow = live.toArrow.get();
+    }
+  }
+
+  /** @return the relation of the model which the box stands for, null if there is none, or if it is of another kind
+   * there: only an association, aggregation and composition can be changed into each other */
+  private Relation_LIMO relationOf(AbstractRelationModel_V001 box) {
+    AbstractElement_LIMO element = box.id == null ? null : model.find(box.id);
+    if (!(element instanceof Relation_LIMO live)) {
+      return null;
+    }
+    boolean isSameKind = box instanceof AssociationRelationModel_V001 ? live.type.get().isAssociationLike()
+      : live.type.get() == box.type;
+    return isSameKind ? live : null;
   }
 
   private void showModelIn(ClassModel_V001 box) {

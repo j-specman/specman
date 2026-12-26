@@ -5,6 +5,7 @@ import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelListener;
@@ -70,7 +71,7 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
   /** @return whether the change is one of the source of the diagram, or of a class, which the diagram shows */
   private boolean changesWhatDiagramShows(ModelChange change) {
     return change.property() == diagram.source || change.element() instanceof Classifier_LIMO
-      || change.element() instanceof AbstractMember_LIMO;
+      || change.element() instanceof AbstractMember_LIMO || change.element() instanceof Relation_LIMO;
   }
 
   @Override

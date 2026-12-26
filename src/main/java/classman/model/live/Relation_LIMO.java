@@ -8,7 +8,8 @@ import classman.model.v001.shared.TextChangeModel_V001;
  * inheritance, implementation or dependency. It has no look and no route, those belong to the diagrams.
  */
 public class Relation_LIMO extends AbstractElement_LIMO {
-  private final RelationType_V001 type;
+  /** Association, aggregation and composition may be changed into each other, the other types stay what they are. */
+  public final ModelProperty<RelationType_V001> type;
   /** The ID of the source: the one with the diamond or the subclass. */
   public final ModelProperty<String> fromId;
   /** The ID of the target: the one with the arrowhead, or the superclass or interface. */
@@ -28,7 +29,7 @@ public class Relation_LIMO extends AbstractElement_LIMO {
 
   Relation_LIMO(ClassmanModel_LIMO model, String id, RelationType_V001 type, String fromId, String toId) {
     super(model, id);
-    this.type = type;
+    this.type = new ModelProperty<>(this, "type", type);
     this.fromId = new ModelProperty<>(this, "fromId", fromId);
     this.toId = new ModelProperty<>(this, "toId", toId);
     this.fromMultiplicity = new ModelProperty<>(this, "fromMultiplicity", null);
@@ -39,10 +40,5 @@ public class Relation_LIMO extends AbstractElement_LIMO {
     this.toArrow = new ModelProperty<>(this, "toArrow", false);
     this.label = new ModelProperty<>(this, "label", null);
     this.labelChange = new ModelProperty<>(this, "labelChange", null);
-  }
-
-  /** @return what kind of relation it is, which never changes */
-  public RelationType_V001 type() {
-    return type;
   }
 }

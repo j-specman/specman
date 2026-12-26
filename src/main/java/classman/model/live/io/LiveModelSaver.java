@@ -120,7 +120,7 @@ public class LiveModelSaver {
   }
 
   private RelationModel_V001 saveRelation(Relation_LIMO relation) {
-    RelationModel_V001 saved = new RelationModel_V001(relation.type(), relation.fromId.get(), relation.toId.get());
+    RelationModel_V001 saved = new RelationModel_V001(relation.type.get(), relation.fromId.get(), relation.toId.get());
     saved.id = relation.id();
     saved.change = relation.change.get();
     saved.fromMultiplicity = relation.fromMultiplicity.get();
