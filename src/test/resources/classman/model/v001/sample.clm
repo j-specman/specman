@@ -17,7 +17,7 @@ class Konto (c3d4e5f6) in 22220000 style(fill="#e0ffe0") {
 nummer (0a0a0a03) : String [Pflicht, 10]
 }
 interface Zahlbar (d4e5f6a7) in 11110000 {
-+zahle(betrag: "Map<A, B>") : boolean
++zahle(betrag: "Map<A, B>") (0a0a0a06) : boolean
 }
 enum Status (e5f6a7b8) {
 OFFEN (0a0a0a04)

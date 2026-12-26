@@ -6,18 +6,29 @@ import classman.model.v001.builder.ClassBuilder;
 import classman.model.v001.builder.ClassmanModelBuilder;
 import classman.model.v001.builder.DiagramBuilder;
 import classman.model.v001.builder.PackageBuilder;
-import classman.model.v001.builder.RelationBuilder;
 import classman.model.v001.builder.StereotypeBuilder;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import static classman.classdiagram.model.v001.Visibility_V001.PRIVATE;
+import static classman.classdiagram.model.v001.Visibility_V001.PUBLIC;
+import static classman.model.v001.builder.ClassBuilder.enumNamed;
+import static classman.model.v001.builder.ClassBuilder.interfaceNamed;
+import static classman.model.v001.builder.RelationBuilder.association;
+import static classman.model.v001.builder.RelationBuilder.dependency;
+import static classman.model.v001.builder.RelationBuilder.implementsRelation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The serializer writes the canonical form of the file, which the hand-written sample is in. */
 class ClassmanModelSerializer_V001Test {
+  private static final Pattern ID = Pattern.compile("[0-9a-f]{8}");
   private static final Path SAMPLE = Path.of("src/test/resources/classman/model/v001/sample.clm");
 
   private static final String CLASS_DIAGRAM = """
@@ -49,31 +60,46 @@ class ClassmanModelSerializer_V001Test {
     ClassmanModel_V001 model = new ClassmanModelBuilder()
       .name("Bank")
       .changeModeEnabled(false)
-      .stereotype(new StereotypeBuilder("Entity", "7b2f90c1").label("Entity").fill("#fff2b3").tagKeys("TABLENAME", "OWNER"))
-      .stereotype(new StereotypeBuilder("Service", "7b2f90c2").label("Service").fill("#d6e8ff"))
-      .add(new PackageBuilder("Billing", "11110000"))
-      .add(new PackageBuilder("Core", "22220000").in("11110000"))
-      .add(new ClassBuilder("Kunde", "04de91aa").in("22220000").stereotype("Entity", "7b2f90c1").tag("TABLENAME", "kunde")
-        .attribute(Visibility_V001.PRIVATE, "name", "0a0a0a01", "String")
-        .method(Visibility_V001.PUBLIC, "eroeffneKonto", "0a0a0a02", "Konto", "titel: String"))
-      .add(new ClassBuilder("Konto", "c3d4e5f6").in("22220000").fill("#e0ffe0")
-        .attribute(null, "nummer", "0a0a0a03", "String", "Pflicht", "10"))
-      .add(ClassBuilder.interfaceNamed("Zahlbar", "d4e5f6a7").in("11110000")
-        .method(Visibility_V001.PUBLIC, "zahle", null, "boolean", "betrag: \"Map<A, B>\""))
-      .add(ClassBuilder.enumNamed("Status", "e5f6a7b8")
-        .attribute(null, "OFFEN", "0a0a0a04", null)
-        .attribute(null, "GESCHLOSSEN", "0a0a0a05", null))
-      .add(RelationBuilder.association("e0000001", "04de91aa", "c3d4e5f6").from("1").to("*").arrowToTarget().label("besitzt"))
-      .add(RelationBuilder.implementsRelation("e0000002", "c3d4e5f6", "d4e5f6a7"))
-      .add(RelationBuilder.dependency("e0000003", "04de91aa", "0a0a0a04").label("nutzt"))
-      .diagram(new DiagramBuilder("aaaaaaaa", "classdiagram", "Kundenübersicht", CLASS_DIAGRAM).in("22220000"))
-      .diagram(new DiagramBuilder("bbbbbbbb", "sequencediagram", "Konto eröffnen", SEQUENCE_DIAGRAM).in("22220000"))
-      .diagram(new DiagramBuilder("cccccccc", "sketchdiagram", "Anmeldemaske", SKETCH_DIAGRAM))
+      .stereotype(new StereotypeBuilder("Entity").label("Entity").fill("#fff2b3").tagKeys("TABLENAME", "OWNER"))
+      .stereotype(new StereotypeBuilder("Service").label("Service").fill("#d6e8ff"))
+      .add(new PackageBuilder("Billing")
+        .add(new PackageBuilder("Core")
+          .add(new ClassBuilder("Kunde").stereotype("Entity").tag("TABLENAME", "kunde")
+            .attribute(PRIVATE, "name", "String")
+            .method(PUBLIC, "eroeffneKonto", "Konto", "titel: String"))
+          .add(new ClassBuilder("Konto").fill("#e0ffe0")
+            .attribute(null, "nummer", "String", "Pflicht", "10"))
+          .add(new DiagramBuilder("classdiagram", "Kundenübersicht", CLASS_DIAGRAM))
+          .add(new DiagramBuilder("sequencediagram", "Konto eröffnen", SEQUENCE_DIAGRAM)))
+        .add(interfaceNamed("Zahlbar")
+          .method(PUBLIC, "zahle", "boolean", "betrag: \"Map<A, B>\"")))
+      .add(enumNamed("Status").value("OFFEN").value("GESCHLOSSEN"))
+      .add(association("Kunde", "Konto").from("1").to("*").arrowToTarget().label("besitzt"))
+      .add(implementsRelation("Konto", "Zahlbar"))
+      .add(dependency("Kunde", "OFFEN").label("nutzt"))
+      .diagram(new DiagramBuilder("sketchdiagram", "Anmeldemaske", SKETCH_DIAGRAM))
       .build();
 
     String text = new ClassmanModelSerializer_V001().serialize(model);
 
-    assertEquals(sample(), text);
+    assertEquals(withNumberedIds(sample()), withNumberedIds(text));
+  }
+
+  /** Numbers the IDs outside of the diagram sources in the order they first appear, so that the generated IDs of the
+   * builders and the IDs of the hand-written sample compare equal if the elements refer to each other the same way. */
+  private static String withNumberedIds(String text) {
+    String[] parts = text.split("`", -1);
+    Map<String, String> numbers = new HashMap<>();
+    for (int i = 0; i < parts.length; i += 2) {
+      Matcher ids = ID.matcher(parts[i]);
+      StringBuilder numbered = new StringBuilder();
+      while (ids.find()) {
+        String number = numbers.computeIfAbsent(ids.group(), id -> "id" + (numbers.size() + 1));
+        ids.appendReplacement(numbered, number);
+      }
+      parts[i] = ids.appendTail(numbered).toString();
+    }
+    return String.join("`", parts);
   }
 
   /** The sample is read and written again without a change. */

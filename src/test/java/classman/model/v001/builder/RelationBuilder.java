@@ -3,25 +3,26 @@ package classman.model.v001.builder;
 import classman.classdiagram.model.v001.RelationType_V001;
 import classman.model.v001.RelationModel_V001;
 
-/** Builds a relation: {@code RelationBuilder.association("e0000001", "04de91aa", "c3d4e5f6").from("1").to("*").arrowToTarget()}. */
+/** Builds a relation between two elements, with a generated ID of its own. The ends are named by the IDs of the
+ * elements or by their names, which the model builder looks up: {@code association("Kunde", "Konto").from("1").to("*")}. */
 public class RelationBuilder implements ModelElementBuilder {
   private final RelationModel_V001 model;
 
-  private RelationBuilder(RelationType_V001 type, String id, String fromId, String toId) {
+  private RelationBuilder(RelationType_V001 type, String fromId, String toId) {
     model = new RelationModel_V001(type, fromId, toId);
-    model.id = id;
+    model.id = GeneratedIds.next();
   }
 
-  public static RelationBuilder association(String id, String fromId, String toId) {
-    return new RelationBuilder(RelationType_V001.ASSOCIATION, id, fromId, toId);
+  public static RelationBuilder association(String fromId, String toId) {
+    return new RelationBuilder(RelationType_V001.ASSOCIATION, fromId, toId);
   }
 
-  public static RelationBuilder implementsRelation(String id, String fromId, String toId) {
-    return new RelationBuilder(RelationType_V001.IMPLEMENTS, id, fromId, toId);
+  public static RelationBuilder implementsRelation(String fromId, String toId) {
+    return new RelationBuilder(RelationType_V001.IMPLEMENTS, fromId, toId);
   }
 
-  public static RelationBuilder dependency(String id, String fromId, String toId) {
-    return new RelationBuilder(RelationType_V001.DEPENDENCY, id, fromId, toId);
+  public static RelationBuilder dependency(String fromId, String toId) {
+    return new RelationBuilder(RelationType_V001.DEPENDENCY, fromId, toId);
   }
 
   /** The multiplicity at the source. */

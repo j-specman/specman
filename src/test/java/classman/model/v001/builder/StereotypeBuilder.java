@@ -8,6 +8,11 @@ import java.util.List;
 public class StereotypeBuilder {
   private final StereotypeModel_V001 model;
 
+  public StereotypeBuilder(String name) {
+    this(name, GeneratedIds.next());
+  }
+
+  /** A stereotype which classes refer to gets its ID. */
   public StereotypeBuilder(String name, String id) {
     model = new StereotypeModel_V001(name, id);
   }
