@@ -1,0 +1,232 @@
+:toc:
+
+# Stand-alone Classman: Konzept für die erste Version
+
+*Status: Brainstorming, noch kein Code. Beschreibt Entscheidungen und offene Punkte für das Stand-alone Classman. Der Inhalt ist deutsch und aus dem früheren Textdokument `classman-standalone-brainstorming.txt` übernommen.*
+
+## Überblick
+
+### Dateityp und Hauptfenster
+Der Dateityp für Classman-Modelle ist `.clm`. Klassendiagramme liegen darin eingebettet mit ID vor, so dass sie über Classman-URLs referenziert werden können. Allen voran von Specman.
+
+Das Hauptfenster hat eine Ribbon Bar wie Specman und darin genau analog die Gruppen "File" und "Changes". Siehe `classman.epgz`.
+
+### Modell und Profil
+Links befinden sich untereinander zwei Bäume: das Modell (Name änderbar) und das Profil im Sinne von UML-Profilen.
+
+In beiden Bäumen kann man geschachtelt Packages anlegen, muss man aber nicht. Alle Modellelemente sind auch direkt unterhalb der Root anlegbar.
+
+Unter Modell liegen die Klassen und die Klassendiagramme. Hier ist Change Tracking wirksam und die Elemente sind entsprechend farbig dargestellt und ggf. als gelöscht markiert. Der Modellbaum garantiert, dass Zuklappen von Teilbäumen immer einen Indikator hinterlässt, falls sich darin geändert markierte Elemente befinden. Genau wie in Specman ist also sichergestellt, dass vorliegende Änderungsmarkierung nie vollständig optisch unbemerkt bleiben.
+
+Unter Profil werden Stereotypen und zugehörige Tagged Values angelegt. Die Stereotypen unterstützen die gleichen Eigenschaften wie Meta Tag Configs in Specman. Im Profil ist das Change Tracking nicht wirksam. Die Zuweisung von Stereotypen zu Klassen speist sich in Classman aus den im Profil definierten Stereotypen. Sie erfüllen hier die gleiche Aufgabe wie die Meta Tags in Specman.
+
+Der Name des Modellknotens ist änderbar, der des Profils nicht.
+
+### Diagramme und Classman-URLs
+Klassendiagramme in Classman bekommen IDs. In Specman kann man Referenzen auf Diagramme eines Classman-Modells über eine Classman-URL verlinken, in der Form
+
+----
+classman://mymodel.clm#aaaaaaaa,mydiagram
+----
+
+`mymodel.clm` wird - wie in Specman bereits üblich - i.R. durch einen Alias ersetzt. "mydiagram" ist der Name des Diagramms, der aber nur informativ ist, genau wie die Schrittnummern in Specman-URLs. Die ID ist der relevante Punkt.
+
+Diagramme liegen entsprechend der Grammatik `ClassDiagram_V001.g4`, `SequenceDiagram_V001.g4` usw. in der clm-Datei eingebettet vor. Specman kann also, einem Classman-Link folgend, ein einzelnes Diagramm im Modell identifizieren, um es anzuzeigen. In Classman-Modellen enthaltene Diagramme sind in Specman *nicht* editierbar. Das erfolgt in dem Fall ausschließlich in Classman. Immer erst, wenn man die `.clm` speichert, aktualisiert sich die Anzeige in einem gleichzeitig geöffneten Specman-UI.
+
+Klassendiagramme, die in einer clm-Datei vorliegen, referenzieren in ihren Stereotypen die Stereotypen des Profils der clm-Datei, und *nicht* die Metatag-Configs des Specman-Dokuments. Das Host-Interface kapselt das.
+
+### Diagramme und Modell
+Die Elemente eines Klassendiagramms beziehen sich per ID auf die Elemente des Modells. D.h. die Bestandteile von Klassendiagrammen in einer clm haben grundsätzlich alle IDs als Referenz auf das Modell-Element. Bestandteile ohne IDs gibt es nur in Diagrammen, die aus dem Editor in Specman kommen.
+
+Die Diagramme behalten ihre Redundanz, um trotzdem in sich weitgehend selbsterklärend zu bleiben. Platziert man auf einem Diagramm die Klasse "Kunde" mit ID `aaaaaaaa`, dann steht im Diagramm sowohl der Name als auch die ID. Namensänderungen verteilen sich über die ID in alle redundanten Stellen. Ändert der User "Kunde" in "Customer" in einem Diagramm, führt das zur Umbenennung der Klasse im Modell und von dort wiederum zur Umbenennung in allen anderen Diagrammen, die die Klasse darstellen.
+
+Bezeichnungen können auch direkt im Modell-Explorer geändert werden. Auch Anlage und Löschung kann dort erfolgen. Der User wird jeweils darauf hingewiesen, in welchen Diagrammen die jeweilige Klasse / das Attribut / die Relation enthalten ist, und ob er sie wirklich löschen will. Der Bestandteil verschwindet dann natürlich auch in allen Diagrammen (bzw. wird im Modell und in den Diagrammen als gelöscht markiert). Modell und Diagramme sind immer in sync.
+
+Legt man ein neues Diagramm an, ist dieses initial leer. Der User kann bestehende Klassen darin platzieren, indem er sie aus dem Modellexplorer per Drag&Drop hinüberzieht. Gleiches gilt für Relationen und Notizen.
+
+Neue Elemente legt der User üblicherweise über den Diagrammeditor an. Im Gegensatz zum Editor in Specman bewirkt dies in Classman auch immer eine Anlage im Modell (immer mit automatisch generierter ID). Die Platzierungsinformation von Klassen / Notizen und die Wegepunkte von Relationen sind allerdings reine Diagramminformation. Sie gelangen *nicht* ins Modell. Farben jedoch schon.
+
+Die Diagramme liegen in der Packagestruktur des Modells. Wenn man über den Diagrammeditor eine Klasse anlegt, dann landet diese in dem Package, in dem sich auch das Diagramm befindet. Der User kann die Klasse später jederzeit per Drag&Drop oder Pfeiltasten im Modellexplorer in andere Packages verschieben. Dabei bleibt ihre ID unverändert und am Diagramm ändert sich nichts.
+
+### Größenordnung
+Angenommene Größenordnung für ein "echtes" Projekt: 200 Systemusecases, und dafür im Klassenmodell
+
+* 200 Klassen
+* 200 Diagramme
+* Größenordnung der Dateigröße (Schätzung auf Basis der vorhandenen `.cld`-Beispiele, 2,5 bis 5 KB bzw. 57 bis 110 Zeilen pro Diagramm): 200 Diagramme ergeben 0,5 bis 1 MB, 200 Klassen mit Attributen, Methoden und Relationen 200 bis 300 KB. Insgesamt rund 1 MB, ca. 20.000 Zeilen, grob 300 bis 400k Token. Als Ganzes lesbar ist das nicht, gezielt lesen und editieren geht problemlos.
+
+## Praktikabilität und Dateiformat (2026-11-27)
+
+### Entscheidung: eine einzelne Datei
+Die clm bleibt eine einzelne, self-contained Textdatei mit eingebetteten Diagrammen. Die Größenordnung ist kein Problem, solange der Agent die Datei nie als Ganzes lesen muss.
+
+Alternativ könnte man die enthaltenen Diagramme auch als *separate* Dateien ablegen, was aber mehrere Probleme aufwirft:
+
+* Die Klassenmodelle sind nicht mehr self-contained. Es ist sehr praktisch, wenn man einfach die einzelne Datei mailen oder auf einen Stick ziehen kann usw., ohne dass man sich die Frage stellen muss, was noch alles dazu gehört.
+* Bei Referenzierung einer `.cld` (also einer separaten Diagrammdatei) aus Specman heraus, kommen die Meta-Informationen für Stereotypen aus den Metatag-Configs der Spec selbst. Aber woher kriegt man die, wenn die Diagrammdatei eigentlich Teil eines Klassenmodells ist?
+
+### Der Agent arbeitet gestaltend, nicht lesend
+Beispielauftrag: "Schau Dir die Spezifikation `xyz.nsd` an, prüfe, ob alle darin verwendeten Begriffe im Modell vorhanden sind, und füge ein Diagramm hinzu, das alle diese Begriffe enthält." Der Agent muss dafür Layout *schreiben* können, aber kaum *lesen*. Das Layout bereinigt anschließend der Mensch.
+
+### Dateiaufbau
+Das Format ist für Programme (Agent, Editor, Sanitizer) optimiert, nicht für Menschen. Menschen arbeiten mit den grafischen Editoren, bei Bedarf kann ein Pretty-Printer Einrückungen herstellen. Deshalb gibt es keine Verschachtelung und keine Einrückung.
+
+* Reihenfolge nach Relevanz für den Agenten: Profil, Modell (Klassen und Relationen), Diagramme, Appendix. Das Modell ist die ganze Wahrheit, die Diagramme sind illustrierende, reduzierte Sichten darauf und für den Agenten meist nur sekundär. Wer nur das Modell braucht, liest bis zu einem Marker (wie bei `.strip.nsd`, wo der Marker aber nur eine Konvention ist und nicht in der Grammatik verankert).
+* Abschnittsmarker in Spalte 0: `=== PROFILE ===`, `=== MODEL ===`, `=== DIAGRAMS ===`, `=== APPENDIX ===`.
+* Jedes Modellelement beginnt mit genau einer Kopfzeile in Spalte 0, die Elementart, Namen und ID enthält, und jeder Block endet mit `}` in Spalte 0. Ein Klassenblock enthält keine weiteren Blöcke. Relationen sind je eine Zeile. Elemente stehen flach hintereinander.
+* Die Zugehörigkeit zu Packages wird nicht durch Verschachtelung, sondern per ID ausgedrückt: Ein Package ist ein eigenes Element, und `in <id>` an der Kopfzeile verweist auf das übergeordnete Package. Ein Element ohne `in` liegt direkt unter der Wurzel. Beispiel:
++
+----
+package Billing (11110000)
+package Core (22220000) in 11110000
+class Kunde (04de91aa) in 22220000 {
+name : String
+}
+class Konto (c3d4e5f6) {
+nummer : String
+}
+----
++
+Der Baum im Editor wird beim Laden aus den `in`-Verweisen aufgebaut. Ein Element verschieben heißt, ein `in` ändern. Ein Package umbenennen berührt kein anderes Element. Der Inhalt eines Packages ergibt sich per `grep "in 22220000"`. Ein neues Element legt der Agent mit einem einzigen Edit am Ende des Modellabschnitts an, ohne eine Verschachtelungsstelle zu suchen. Der Sanitizer prüft, dass jede `in`-ID ein vorhandenes Package ist und dass es keine Zyklen gibt.
+* Lesen ohne CLI: Gliederung mit `+grep -nE "^(package|class|interface|enum)"+`, ein Element mit `+sed -n '/(04de91aa)/,/^}/p'+` oder per Zeilennummer aus dem Grep-Treffer, Verwendungen einer ID per grep nach der ID (Relationen und Diagramme). Ein Diagramm ist ein Umschlag mit Backtick-Inhalt und endet am schließenden Backtick (siehe <<Grammatik-Architektur>>), nicht an einer Klammer in Spalte 0.
+* Der Sanitizer pflegt am Zeilenende von Relationen (und ggf. Packages) einen Kommentar mit den Namen, z. B. `+// Kunde -> Rechnung+` oder `+// Billing/Core+`. Die Relationszeilen bestehen sonst nur aus IDs, und der Grep-Treffer ist so ohne Nachschlagen verständlich. Der Lexer überspringt Kommentare schon, die Grammatik ändert sich nicht.
+* Klassennamen bleiben in den Diagrammen stehen, obwohl sie redundant zum Modell sind. Das kostet etwa 30 KB von 1 MB und macht die Diagramme selbsterklärend (für Agent und Diff). Nur falls es doch ein nennenswerter Faktor würde, könnte man sie in eingebetteten Diagrammen weglassen und erst beim Export ergänzen.
+
+### Redundanz und Sanitizer
+Analog zu Schrittreferenzen in Specman: Die ID ist maßgeblich und konstant, der Name im Diagramm ist nur informativ, genau wie die Schrittnummer in einer Specman-URL. Ein Klassenname kann sich ändern, die ID nicht.
+
+* Der Agent muss die ID der Modellklasse angeben. Er findet sie per Grep im Modellabschnitt. Den Namen schreibt er dazu, so gut er ihn kennt.
+* Weicht der Name im Diagramm vom Modell ab, ersetzt der Sanitizer ihn durch den echten Namen aus dem Modell. Das betrifft eine Umbenennung im Modell genauso wie einen Phantasienamen, den der Agent eingetragen hat. Alle Diagramme ziehen so beim nächsten Sanitize nach.
+* Fehlt die ID oder gibt es sie im Modell nicht, meldet der Sanitizer einen Fehler mit Adresspfad. Er rät keine ID aus dem Namen, denn Klassennamen sind Freitext und nicht eindeutig.
+* Fehlt ein Begriff im Modell ganz, legt der Agent ihn zuerst im Modell an und vergibt dabei die ID (8 Hex-Zeichen, wie bei Specman-Schritt-IDs). Danach referenziert er ihn im Diagramm. Das deckt den Teil "prüfe, ob alle Begriffe im Modell vorhanden sind" des Beispielauftrags ab.
+* Eine Klasse braucht im Diagramm ohnehin eine ID, sobald sie an einer Relation teilnimmt, und Relationen referenzieren nur per ID. Die ID-Pflicht für Klassen im Diagramm macht das Verfahren also einheitlich.
+
+### Layout
+`at(x,y)` und `width=` sind in der Grammatik (`ClassDiagram_V001.g4`, `SequenceDiagram_V001.g4` usw.) bereits optional, bei Klassen wie bei Notizen. Eine Klasse ohne `at()` kommt in einen vertikalen Stapel (Quellreihenfolge, von oben nach unten, gemeinsame Mittelachse, Standardabstand), ohne `width` bestimmt der Inhalt die Breite. Eine Relation ohne `route` ist eine gerade Linie von Mitte zu Mitte. Ein minimaler Diagrammeintrag ist also `class Kunde (11223344)`. Das Layout ist sehr lieblos, aber ausreichend als Ausgangspunkt für das manuelle Aufräumen. Später kann für nicht explizit platzierte Klassen etwas Schlaueres eingebaut werden, ohne dass sich das Dateiformat ändert.
+
+### Relationen in Diagrammen
+Ein Diagramm enthält *nicht* automatisch alle Modellrelationen zwischen seinen Klassen. Jede Relation steht explizit im Diagramm, wie im `.cld`-Format. Der Agent oder der Sanitizer muss gewünschte Relationen also ergänzen.
+
+### Abschnittsmarker in der Grammatik
+Die Marker sind echte Tokens und Pflichtbestandteile der Grammatik in fester Reihenfolge, keine Kommentare. Sie sind essentiell für die KI-Eignung, und ein Marker, der wie ein Kommentar aussähe, würde von jemandem, der im Quelltext arbeitet, gelöscht. Skizze:
+
+----
+clm             : envelope profileSection modelSection diagramsSection appendixSection? EOF ;
+profileSection  : PROFILE_MARK stereotypeDecl* ;
+modelSection    : MODEL_MARK modelElement* ;
+diagramsSection : DIAGRAMS_MARK diagramEnvelope* ;
+appendixSection : APPENDIX_MARK appendixBlock* ;
+PROFILE_MARK    : '=== PROFILE ===' ;
+MODEL_MARK      : '=== MODEL ===' ;
+DIAGRAMS_MARK   : '=== DIAGRAMS ===' ;
+APPENDIX_MARK   : '=== APPENDIX ===' ;
+----
+
+* Ein gelöschter Marker ist ein Parse-Fehler (`expected === MODEL ===`) und wird von `--sanitize` gemeldet, er geht nicht still verloren.
+* Die Marker haben eine Funktion für das Programm: Das Laden eines Diagramms für einen `classman://`-Link nutzt sie, um den Diagrammabschnitt zu finden.
+* Die Grammatik-Kopfdokumentation erklärt, wozu es sie gibt (Anker für Grep und sed bei Agenten).
+
+### Grenze der Grammatik
+Whitespace wird übersprungen (`WS -> skip`). "Kopfzeile steht in Spalte 0", "`}` steht in Spalte 0" und "der Marker steht auf einer eigenen Zeile" lassen sich in ANTLR nicht ausdrücken, ohne Zeilenumbrüche im Lexer bedeutsam zu machen (zu großer Eingriff). Ein Anwender könnte also im Quelltext aus
+
+----
+}
+=== APPENDIX ===
+----
+
+wo Abschnittsende und Anfang des nächsten Abschnitts auf getrennten Zeilen liegen, beides auf *eine* Zeile legen, also
+
+----
+} === APPENDIX ===
+----
+
+Das wäre syntaktisch korrekt, würde Agenten aber die Arbeit erschweren. Das ist akzeptiert, weil die Absicherung gut genug ist:
+
+* Der Serializer schreibt das Format immer kanonisch. Der Editor speichert also bei jedem Speichern kanonisch, und eine von Hand verschobene Zeile hält sich nur bis zum nächsten Speichern.
+* `--sanitize` serialisiert ebenfalls neu und stellt das kanonische Layout wieder her (Ergebnis SANITIZED statt OK, wenn sich dadurch etwas ändert).
+* Ein Format-Vertragstest serialisiert ein Beispielmodell und prüft: Marker in Spalte 0 und in fester Reihenfolge, jede Elementkopfzeile in Spalte 0, jedes Blockende `}` in Spalte 0. Das ist ein echter Grund für einen Test, denn die KI-Eignung hängt daran und bricht still, wenn jemand den Serializer "hübscher" macht.
+
+### CLI
+Es gibt bewusst nur eine Operation, `--sanitize` (analog zu Specman): Namen im Diagramm an das Modell angleichen, ungültige oder fehlende ID-Referenzen und `in`-Verweise melden. Lesende Hilfsoperationen wie `--outline` oder `--show` gibt es nicht. Jede solche Operation träfe eine Annahme darüber, was Agenten können und wo sie Hilfe brauchen, und das ändert sich ständig. Der Dateiaufbau ersetzt sie, sodass Standardwerkzeuge (Grep, sed, Lesen mit Offset) genügen. `--sanitize` bleibt, weil es Invarianten der Datei erzwingt, die ein Agent nicht billig selbst absichern kann. Die Grep-Rezepte gehören in das Kapitel "Teaching the agent" im Manual und optional als kurzer Kommentar in den Dateikopf.
+
+### Classman-Link
+`classman://...#id` muss den Diagrammblock billig finden. Dazu genügt der Kopf des Umschlags (`diagram (<id>) <art> "<name>"`), der Inhalt wird erst danach und nur für dieses eine Diagramm geparst. Zur Reihenfolge im Kopf siehe <<Grammatik-Architektur>>.
+
+### Grammatik-Architektur
+Eine Master-Grammatik plus je eine Grammatik pro Diagrammart. Aktuell gibt es bereits Klassendiagramme, Sequenzdiagramme und Sketch-Diagramme, weitere Arten sollen später möglich sein, ohne die Master-Grammatik anzufassen.
+
+* Die Master-Grammatik (`ClassmanModel_V001.g4`) kennt Dateikopf, Abschnittsmarker, Profil und Modell (Packages, Klassen, Relationen). Ein Diagramm ist für sie nur ein Umschlag:
++
+----
+diagram (aaaaaaaa) classdiagram "Kundenübersicht" `
+... Quelltext nach ClassDiagram_V001.g4 ...
+`
+----
++
+Der Inhalt in Backticks ist für den Master ein einziges Token. Das ist dasselbe Muster, das `SpecmanModel_V002.g4` für `image type=classman` schon verwendet, und die Regel "kein Backtick im Quelltext, stattdessen `+`+`" gilt dafür bereits.
+* Der Inhalt wird in einem zweiten Durchgang mit dem Parser der Diagrammart geparst, die der Typ im Kopf nennt (Tabelle Art -> Parser). Eine neue Diagrammart braucht eine neue Grammatik und einen Eintrag in dieser Tabelle, die Master-Grammatik bleibt unverändert.
+* `ClassDiagram_V001.g4` gilt dadurch unverändert für drei Einsatzorte: `.cld`-Dateien, Diagramme eingebettet in `.nsd` und Diagramme in der `.clm`.
+* Der Kopf nennt nur die Art des Diagramms (`classdiagram`), nicht die Version. Die Version steht - wie bei `.cld`-Dateien und Einbettungen in `.nsd` - in der JSON-Kommentarzeile am Anfang des Inhalts, und die Parser-Familie der Art liest sie von dort. So gibt es genau ein Verfahren zur Versionserkennung, und der Kopf kann nicht von ihr abweichen. Diagramme verschiedener Versionen können in derselben Datei stehen und werden einzeln migriert.
+* Das Diagrammende ist eindeutig: Das schließende Backtick beendet es, auch wenn im Inhalt `}` in Spalte 0 steht. Das löst die frühere offene Frage nach dem Blockende von Diagrammen. Grep nach IDs und Kopfzeilen im Inhalt funktioniert weiter, weil der Inhalt Text bleibt.
+* Der Abgleich zwischen Modell und Diagramm ist keine Grammatikfrage. Ob eine Diagramm-ID im Modell existiert und ob der Name stimmt, prüft der Sanitizer nach beiden Parsern. Jede Diagrammart implementiert dafür eine kleine Schnittstelle: Welche Elemente mit welcher ID und welchem Namen kommen bei ihr vor, und wie wird ein Name ersetzt.
+* Gemeinsame Grundregeln: Klassenkopf, Attribute, Methoden, Stereotypen, Tagged Values und Multiplizitäten gibt es im Modell und im Diagramm in derselben Syntax. Es gibt dafür *kein* gemeinsames Grammatikfragment und keinen ANTLR-`import`. Stattdessen steht jede gemeinsame Regel in jeder Grammatik als bewusste Kopie, so dass jede Grammatik in sich geschlossen bleibt. `SharedGrammarCoreTest` vergleicht die Kopien Regel für Regel und führt die gemeinsamen Tokens, damit sie nicht auseinanderlaufen. Details und Begründung: `sequence-diagram-architecture.nsd`, Abschnitt "Gemeinsamer Kern". Für die Master-Grammatik gilt dasselbe Prinzip.
+* Redundanz im Diagrammkopf (bewusst, nicht versehentlich): Name und ID des Diagramms stehen im Kopf des Umschlags und zusätzlich im Inhalt, denn `ClassDiagram_V001.g4` verlangt sie dort für sich allein stehende Diagramme (`.cld`, Einbettung in `.nsd`). Warum wir das so lassen:
+** Der Kopf macht das Finden eines Diagramms über die ID billig, ohne den Inhalt zu parsen.
+** Der Inhalt bleibt eine vollständige, gültige `ClassDiagram_V001`-Quelle, die ohne Umschlag gelesen werden kann, so dass Parser, Serializer und Renderer an allen drei Einsatzorten dieselben sind.
++
+Maßgeblich ist die ID im Kopf, und der Sanitizer gleicht Name und ID im Inhalt daran an. Das muss in der Kopfdokumentation der Master-Grammatik stehen, damit niemand die Dopplung für ein Versehen hält und eine Seite entfernt.
+* Aufbau des Kopfes (bewusst gewählt): `diagram (<id>) <art> "<name>"`. Das feste Wort `diagram` hält die Art als Wert aus der Master-Grammatik heraus und unterscheidet den Kopf von der ersten Zeile des Inhalts (`classdiagram ...`). Die ID steht direkt dahinter wie in der URL, damit ein Agent das Diagramm mit `+grep -n '^diagram (aaaaaaaa)'+` findet, ohne die Art zu kennen. Dass die ID hier vor dem Namen steht und bei Modellelementen dahinter, nehmen wir in Kauf. Ob Agenten wirklich so suchen, ist eine Annahme.
+
+### Offen: Klasseninhalt im Diagramm
+Wie viel Klasseninhalt steht im Diagramm? Laut Grammatik zeigt ein Diagramm eine per ID referenzierte Teilmenge der Attribute der Modellklasse (`+...+` = das Modell hat weitere Attribute). Die Größenabschätzung oben bleibt dadurch in derselben Größenordnung, aber die Synchronisation von Attributen zwischen Modell und Diagramm braucht eigene Sanitizer-Regeln.
+
+## Weitere Entscheidungen (2026-11-27)
+
+* *Gleichzeitiger Zugriff von Agent und Editor:* wie in Specman. Der Agent arbeitet auf einer Arbeitsdatei (`.clm.wrk`, analog `.nsd.wrk`), und Classman lädt Änderungen automatisch nach (Autoload). Der Agent schreibt also nie in die Datei, die der Editor beim Speichern überschreibt.
+* *Change Tracking im Modell* (Change Sets, Accept und Reject): wie in Specman. Details beim Ausarbeiten.
+* *Undo:* Eine Änderung in einem Diagramm wirkt auf das Modell und auf andere Diagramme und ist ein atomarer Vorgang. Dafür braucht Classman einen gemeinsamen Undo-Manager für das ganze Modell, so komfortabel wie der von Specman, mit compose und pause.
+* *Neue Elemente* hängt der Agent am Ende des Modellabschnitts an. Bekannter Nachteil: Zwei Branches, die gleichzeitig etwas anhängen, erzeugen einen Merge-Konflikt an derselben Stelle. Das ist akzeptiert, die Alternative (Sortierung nach ID, damit parallele Einfügungen selten kollidieren) wird nicht verfolgt. Die Backtick-Diagramme sind gut getrennt, eine Layoutänderung betrifft nur ein Diagramm.
+* *Klassennamen:* Doppelte Namen sind erlaubt, wenn die Klassen in unterschiedlichen Packages liegen (die Wurzel zählt dabei wie ein Package). Im selben Package meldet der Sanitizer sie. Auch der erlaubte Fall ist selten und eher ein Bad Smell. Wer ihn braucht, weiß warum und muss das im Auftrag an den Agenten erwähnen, damit dieser weiß, was zu tun ist. Der Sanitizer rät deshalb auch hier keine ID aus dem Namen.
+
+## Architektur Stand-alone (2026-11-28)
+
+Ausgangslage: Der Undo des Diagrammeditors in Specman ist ein Quelltext-Snapshot (`UDBL.setSourceUDBL` speichert die ganze Quelle). Das lässt sich nicht übertragen: Eine Klassenumbenennung, die in 50 Diagrammen vorkommt, darf nicht als 50 Quelltext-Snapshots im Undo-Puffer landen.
+
+### Live-Modell statt synchroner Diagramm-Objekte
+
+* Das Live-Modell (Klassen, Attribute, Relationen, Notizen, Farben) ist die einzige Wahrheit und feuert Property-Events. Die V001-Objekte bleiben dumme Datei-POJOs, das Live-Modell ist davon getrennt, und die Abbildung findet beim Laden und Speichern statt.
+* Ein Diagramm hält nur, was wirklich Diagramminformation ist: Verweise per ID, Platzierung, Breite, Wegepunkte, Textpositionen. Die redundanten Namen entstehen erst beim Serialisieren. Beim Laden werden die Namen aus der Datei verworfen, denn die ID ist maßgeblich. Das spart Speicher und lässt keine Synchronisationsfehler zu, auch nicht in den vielen Diagrammen, die gerade nicht angezeigt werden.
+* Undo besteht aus kleinteiligen Property-Edits nach dem Muster von UDBL (nur bei echter Änderung aufgezeichnet). Aufgezeichnet werden nur primäre Änderungen, also Modell und Layout, nie Abgeleitetes (Scene, V001-Repräsentation, redundante Namen). Es gibt einen gemeinsamen Undo-Manager für das ganze Modell, so komfortabel wie der von Specman mit compose und pause. Eine Änderung in einem Diagramm, die auf Modell und andere Diagramme wirkt, ist ein atomarer Vorgang.
+* Events werden gebündelt und erst nach Ende der Compose-Gruppe zugestellt, auch bei Undo und Redo, damit pro sichtbarem Diagramm nur ein Re-Layout entsteht.
+* Löschen ist die Stelle, an der der Aufwand mit der Zahl der Diagramme wächst: Platzierungen, Relationen und Anker in allen Diagrammen gehören in dieselbe Compose-Gruppe, ein Eintrag pro betroffenem Element. Mit Change Tracking wird nur markiert.
+* Modell, Layout und Undo kommen ohne Swing aus und sind deshalb headless testbar. Nur die Scene braucht ein Display.
+
+### Ein einziger Weg zur Scene
+V001 -> `DiagramRenderer.layout` -> Scene. So arbeitet der bestehende Editor (`DiagramEditing`) schon heute: `load` parst und legt aus, `publish` serialisiert, legt neu aus und meldet `host.sourceChanged`, `undo` ruft `host.undo` und lädt neu über `host.source()`. Für Classman stand-alone kommt ein zweiter `EditorHost` dazu, der in beide Richtungen übersetzt:
+
+* `source()`: Das Live-Modell erzeugt die V001-Repräsentation des Diagramms aus Modell und Layoutdaten. Dieser Pfad wird zum Speichern ohnehin gebraucht.
+* `sourceChanged(source)`: Der Host parst das Ergebnis und vergleicht es per Element-ID mit dem Stand davor. Daraus entstehen kleinteilige Modell- und Layout-Edits in einer Compose-Gruppe. Der Vergleich betrifft nur ein Diagramm, nicht alle.
+* `undo()` und `redo()`: Der Host ruft den gemeinsamen Undo-Manager, der Editor lädt danach über `source()` neu.
+
+Der Editor selbst (`DiagramEditing`) bleibt unverändert. Der Specman-Host bleibt es auch, wenn die Erweiterungen unten Default-Methoden von `EditorHost` sind.
+
+### Hauptfenster
+Der Editor ist im Standalone-Classman *nicht* modal. Er sitzt im rechten Teil des Hauptfensters, links daneben der Modellbaum, und beides ist gleichzeitig editierbar. Später soll man das gerade geöffnete Diagramm vom Hauptfenster entkoppeln können, so dass mehrere Diagramme gleichzeitig offen sind. Ein Edit im Modellbaum oder in einem Editor kann sich dann auf mehrere andere offene Editorfenster auswirken. Jedes offene Fenster ist ein weiterer Host, der die Events bekommt.
+
+### Änderungen am Vertrag EditorHost
+Der Editor ist nicht modal, deshalb ändert sich der Vertrag:
+
+. *Undo wird global.* Der Editor zählt heute selbst (`undoableSteps`, `redoableSteps`) und fragt den Host nur so oft nach `undo()`, wie er Quellen gemeldet hat. Mit einem gemeinsamen Undo-Stack stimmt das nicht mehr, ein Strg+Z im Diagramm kann eine Umbenennung rückgängig machen, die im Modellbaum passiert ist. Der Host sagt selbst, ob Undo und Redo möglich sind (`canUndo`, `canRedo`), und der Editor lädt nach jedem Undo und Redo neu.
+. *Öffentlicher Refresh mit Echo-Schutz.* Ein Edit im Baum oder in einem anderen Editor löst ein Modell-Event aus, nach dem ein offener Editor sich neu aufbaut. Der Host prüft zuerst, ob das Diagramm das geänderte Element überhaupt enthält. Der Editor, der die Änderung selbst ausgelöst hat, bekommt das Event ebenfalls: Ist die frisch erzeugte V001-Quelle gleich der, die er schon hat, passiert nichts. Die Auswahl wird über die Element-ID wiederhergestellt, soweit das Element noch existiert. Konflikte während einer laufenden Interaktion sind unwahrscheinlich, weil nur ein Fenster den Fokus hat.
+. *Absicht Löschen oder Ausblenden.* Der Vergleich der Quelltexte kann beides nicht unterscheiden. Der Editor meldet deshalb vor dem Löschen die IDs an den Host, etwa `confirmDelete(ids)`. Der Host prüft, auf welchen anderen Diagrammen die Elemente stehen, zeigt die Warnung und antwortet mit ja oder nein. Er merkt sich die bestätigten IDs für den folgenden Vergleich: Fehlt eine ID in der neuen Quelle und war sie bestätigt, wird sie im Modell gelöscht, sonst entfällt nur die Platzierung.
+
+### Hide und Delete
+Die Kontextmenüs für Klassen, Beziehungen und Notizen bekommen im Standalone-Classman einen zusätzlichen Eintrag "Hide". Er entfernt nur die Platzierung im Diagramm und löscht nichts im Modell. Er ist keine Modelländerung und bekommt keine Änderungsmarkierung, wie auch das Verschieben nie markiert wird. Löschen löscht im Modell. Ist das Artefakt noch auf anderen Diagrammen als dem aktuellen zu sehen, gibt es eine Warnung, die der User bestätigen muss. Nur über den Explorer löschen zu können wäre zu unkomfortabel.
+
+## Offene Punkte
+
+* *Identität eines Elements im Diagramm:* Diagramm-Elemente tragen die ID des Modellelements. Darf eine Klasse in einem Diagramm zweimal vorkommen? Wenn nein, ist das eine Regel, die der Sanitizer prüft. Wenn ja, braucht die Platzierung eine eigene ID. Dasselbe gilt für Relationen.
+* *Übernahme vorhandener Diagramme* (`.cld`-Dateien und in Specman eingebettete Diagramme ohne Modell) in ein Modell: Wie geht man mit importierten Diagrammen um, auch bei doppelten Klassen? Muss später sehr genau überlegt werden.
+* *Zusammenspiel mit Specman* über den Link auf ein Diagramm hinaus: Sollen Specman-Texte auf Modellklassen verweisen können (Begriffe, Rückverfolgbarkeit)? Gehören ein Specman-Change-Set und ein clm-Change-Set zusammen? Noch nicht besprochen.
+* *Details zu Hide und Delete:* Wortlaut und Aufbau der Warnung, und was mit den Relationen und Ankern einer ausgeblendeten Klasse im Diagramm passiert (sie können dort ohne ihre Enden nicht stehen bleiben).
+* *Was enthält das Modell außer Klassen* (Akteure, Anwendungsfälle)? Diagrammarten wie das Sequenzdiagramm referenzieren Modellelemente, deshalb betrifft das die Basis des Standalone. Eigene Designentscheidung.
