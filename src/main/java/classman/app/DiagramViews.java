@@ -26,7 +26,7 @@ import java.util.Map;
  * there. A diagram which is removed from the model is closed, one which is renamed or changed is shown anew.
  */
 class DiagramViews extends JPanel implements ModelListener {
-  private final DiagramKinds kinds = new DiagramKinds(new StandaloneClassmanServices());
+  private DiagramKinds kinds;
   /** All open diagrams, in the order in which they were opened, the ones in own windows among them. */
   private final List<DiagramView> views = new ArrayList<>();
   private final Map<DiagramView, DetachedDiagramWindow> windows = new HashMap<>();
@@ -50,6 +50,7 @@ class DiagramViews extends JPanel implements ModelListener {
     windows.clear();
     views.clear();
     model = newModel;
+    kinds = new DiagramKinds(new StandaloneClassmanServices(new ProfileStereotypes(newModel)));
     model.addListener(this);
     arrange(null);
   }

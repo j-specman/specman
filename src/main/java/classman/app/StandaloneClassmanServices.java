@@ -6,9 +6,14 @@ import classman.diagram.kind.ClassmanServices;
 
 import java.util.List;
 
-/** What the diagram kinds need from the stand-alone application. There are no change set colors and no stereotypes
- * of configurations yet, and the texts are the English ones of {@link AppTexts}. */
+/** What the diagram kinds need from the stand-alone application. There are no change set colors yet, the stereotype
+ * configurations are those of the profile, and the texts are the English ones of {@link AppTexts}. */
 final class StandaloneClassmanServices implements ClassmanServices {
+  private final ProfileStereotypes profile;
+
+  StandaloneClassmanServices(ProfileStereotypes profile) {
+    this.profile = profile;
+  }
 
   @Override
   public ChangeColors changeColors() {
@@ -17,7 +22,7 @@ final class StandaloneClassmanServices implements ClassmanServices {
 
   @Override
   public StereotypeResolver stereotypes() {
-    return StereotypeResolver.NONE;
+    return profile;
   }
 
   @Override
@@ -27,7 +32,7 @@ final class StandaloneClassmanServices implements ClassmanServices {
 
   @Override
   public List<String> stereotypeConfigs() {
-    return List.of();
+    return profile.names();
   }
 
   @Override
