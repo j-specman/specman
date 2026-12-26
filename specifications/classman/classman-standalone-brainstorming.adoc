@@ -270,6 +270,14 @@ Beschlossen 2026-12-26 (Runde 5d):
 * *Warnung:* Ein Dialog "Delete class "X"?" mit "This also deletes:", gruppiert nach Relationen, Links und Platzierungen in anderen Diagrammen (bei Paketen zusätzlich die enthaltenen Klassen und Diagramme), je höchstens 8 Zeilen, dann "and N more". Buttons Delete und Cancel. Sie erscheint nur, wenn mehr als das Element selbst verschwindet. Eine frische Klasse ohne Relationen und ohne weitere Platzierung wird ohne Rückfrage gelöscht.
 * *Baum:* Delete im Baum ist nicht mehr gesperrt, wenn Relationen an dem Element hängen (`isReferenced`); die Warnung ersetzt die Sperre.
 * *Schritte:* 5d-1 Kaskade im Modell und in den gespeicherten Diagrammtexten, Warnung, Baum-Delete. 5d-2 Entf im Editor mit `confirmDelete`, Hide im Kontextmenü.
+* *Hide einer Relation* steht im Endpunkt-Menü der gewählten Relation (dem einzigen Menü einer Relation) und nimmt sie samt Assoziationsklassen-Link und Ankern nur aus diesem Diagramm.
+* *Relationen im Modellbaum (2026-12-27):* Eine Relation steht im Baum unter der Klasse an ihrem Ausgangspunkt (`fromId`, bei einer Dependency an einem Attribut unter der Klasse des Attributs), hinter den Membern, mit einem Knoten pro Relation. Entf auf eine Relation löscht sie wie im Editor, F2 gibt es dort nicht.
+
+#### 5e: Klasse aus dem Baum ins Diagramm ziehen (2026-12-27)
+* *Ziehen* läuft mausgesteuert wie bei der Palette (Ghost-Fenster mit dem Namen, kein Swing-DnD). Gezogen werden nur Klassen, eine Mehrfachauswahl nur, wenn man ohne Shift oder Ctrl auf eine der ausgewählten drückt. Ein Klick ohne Ziehen wählt diese eine aus.
+* *Ablegen* auf dem Diagramm, das den Punkt zeigt (angedockt oder im eigenen Fenster). Die linke obere Ecke der ersten Klasse liegt am Punkt, weitere stehen rechts daneben auf derselben Höhe, im Abstand ihrer gezeichneten Breite plus 40 Pixel.
+* *Relationen und Links* zu bereits platzierten Klassen kommen mit, wenn mindestens ein Ende neu platziert wird. Eine ausgeblendete Relation zwischen zwei schon platzierten Klassen bleibt ausgeblendet.
+* Eine Klasse, die das Diagramm schon hat, wird ignoriert. Das Platzieren ist ein Undo-Schritt.
 
 ## Offene Punkte
 
