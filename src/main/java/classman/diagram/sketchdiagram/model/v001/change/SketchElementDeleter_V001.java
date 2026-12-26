@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.model.v001.change;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.change.AbstractElementDeleter_V001;
 import classman.diagram.sketchdiagram.model.v001.GroupModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;

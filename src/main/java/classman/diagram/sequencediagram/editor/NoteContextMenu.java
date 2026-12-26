@@ -2,7 +2,7 @@ package classman.diagram.sequencediagram.editor;
 
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.StyleMenuEntry;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceNoteModel_V001;
 
 import javax.swing.JPopupMenu;

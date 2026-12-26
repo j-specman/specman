@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.model.v001.io;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
@@ -22,15 +22,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static classman.model.v001.io.SourceText_V001.appendChange;
-import static classman.model.v001.io.SourceText_V001.appendId;
+import static classman.model.v001.shared.io.SourceText_V001.appendChange;
+import static classman.model.v001.shared.io.SourceText_V001.appendId;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendSettings;
-import static classman.model.v001.io.SourceText_V001.appendStyle;
-import static classman.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.model.v001.shared.io.SourceText_V001.appendStyle;
+import static classman.model.v001.shared.io.SourceText_V001.appendTextChange;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendWaypoints;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendWidth;
-import static classman.model.v001.io.SourceText_V001.isPlainName;
-import static classman.model.v001.io.SourceText_V001.quoted;
+import static classman.model.v001.shared.io.SourceText_V001.isPlainName;
+import static classman.model.v001.shared.io.SourceText_V001.quoted;
 
 /** Writes a sketch diagram model as text in the canonical form: reading it again gives the same model. */
 public class SketchDiagramSerializer_V001 {

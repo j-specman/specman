@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.model.v001.io;
 
-import classman.model.v001.io.ClassMemberWriter_V001;
-import classman.model.v001.io.SourceText_V001;
+import classman.model.v001.shared.io.ClassMemberWriter_V001;
+import classman.model.v001.shared.io.SourceText_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
@@ -9,17 +9,17 @@ import classman.diagram.classdiagram.model.v001.AssocClassLinkModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 import classman.diagram.common.model.v001.AnchorModel_V001;
 import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.model.v001.AttributeModel_V001;
+import classman.model.v001.shared.AttributeModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Lexer;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.CompartmentVisibility_V001;
-import classman.model.v001.MethodModel_V001;
-import classman.model.v001.Multiplicity_V001;
+import classman.model.v001.shared.MethodModel_V001;
+import classman.model.v001.shared.Multiplicity_V001;
 import classman.diagram.classdiagram.model.v001.NoteModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.classdiagram.model.v001.RouteModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.model.v001.TextPlaceModel_V001;
 
 import java.util.List;
@@ -27,17 +27,17 @@ import java.util.Locale;
 
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.anchorText;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendAttachRoute;
-import static classman.model.v001.io.SourceText_V001.appendChange;
-import static classman.model.v001.io.SourceText_V001.appendId;
+import static classman.model.v001.shared.io.SourceText_V001.appendChange;
+import static classman.model.v001.shared.io.SourceText_V001.appendId;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendSettings;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendLabelPlace;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendPosition;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendWidth;
-import static classman.model.v001.io.SourceText_V001.appendStereotype;
-import static classman.model.v001.io.SourceText_V001.appendStyle;
-import static classman.model.v001.io.SourceText_V001.appendTextChange;
+import static classman.model.v001.shared.io.SourceText_V001.appendStereotype;
+import static classman.model.v001.shared.io.SourceText_V001.appendStyle;
+import static classman.model.v001.shared.io.SourceText_V001.appendTextChange;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendWaypoints;
-import static classman.model.v001.io.SourceText_V001.quoted;
+import static classman.model.v001.shared.io.SourceText_V001.quoted;
 
 /** Writes a class diagram model as text in the canonical form: reading it again gives the same model. */
 public class ClassDiagramSerializer_V001 {

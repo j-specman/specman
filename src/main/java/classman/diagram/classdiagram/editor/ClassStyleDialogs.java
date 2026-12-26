@@ -9,8 +9,8 @@ import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ElementStyleDialog;
 import classman.diagram.common.editor.StandardColors;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.StyleProperty_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.StyleProperty_V001;
 
 import javax.swing.SwingUtilities;
 import java.awt.Component;

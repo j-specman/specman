@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.model.v001;
 
-import classman.model.v001.StyleProperty_V001;
+import classman.model.v001.shared.StyleProperty_V001;
 
 import java.util.EnumSet;
 import java.util.Set;

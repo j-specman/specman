@@ -1,7 +1,7 @@
 package classman.diagram.sequencediagram.editor;
 
 import classman.diagram.common.editor.SelectionMarks;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;

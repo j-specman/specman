@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 
 /** Where the end of a line which is dragged to a point would be glued: to a place on the border of a shape, or to
  * nothing. */

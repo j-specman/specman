@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.model.v001.change;
 
-import classman.model.v001.AttributeModel_V001;
+import classman.model.v001.shared.AttributeModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;

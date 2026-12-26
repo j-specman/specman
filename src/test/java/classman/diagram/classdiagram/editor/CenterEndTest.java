@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.model.v001.RelationEnd_V001;
+import classman.model.v001.shared.RelationEnd_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import org.junit.jupiter.api.Test;

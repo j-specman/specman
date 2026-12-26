@@ -2,12 +2,12 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.EditorTexts;
-import classman.model.v001.AbstractMemberModel_V001;
-import classman.model.v001.ClassKind_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
+import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.MethodModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.MethodModel_V001;
 import classman.diagram.classdiagram.model.v001.change.MethodLineFormat_V001;
 
 import javax.swing.JCheckBoxMenuItem;

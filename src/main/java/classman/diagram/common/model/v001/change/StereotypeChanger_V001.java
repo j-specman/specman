@@ -1,7 +1,7 @@
 package classman.diagram.common.model.v001.change;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 
 /**
  * Gives an element a stereotype, changes it or removes it. An element has at most one, which is a list entry like an

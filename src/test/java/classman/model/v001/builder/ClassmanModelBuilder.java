@@ -1,6 +1,6 @@
 package classman.model.v001.builder;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassifierModel_V001;
 import classman.model.v001.ClassmanModel_V001;

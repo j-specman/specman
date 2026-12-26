@@ -3,7 +3,7 @@ package classman.diagram.classdiagram.editor;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.model.v001.ClassKind_V001;
+import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 
 /** What an association class link may connect, so that the tool for it only starts and ends where it makes sense.

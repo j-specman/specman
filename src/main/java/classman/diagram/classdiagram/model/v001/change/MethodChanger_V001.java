@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.model.v001.change;
 
-import classman.model.v001.MethodModel_V001;
+import classman.model.v001.shared.MethodModel_V001;
 
 /**
  * Gives a method the line which the user has typed, or makes a new method of it, see {@link AbstractMemberChanger_V001}.

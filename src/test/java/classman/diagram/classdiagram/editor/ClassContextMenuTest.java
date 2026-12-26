@@ -2,7 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.DiagramCanvas;
 import classman.diagram.common.editor.EditorTexts;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.render.TextKind;
 import org.junit.jupiter.api.Test;

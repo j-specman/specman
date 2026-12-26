@@ -1,11 +1,11 @@
 package classman.diagram.sequencediagram.model.v001.io;
 
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.FontFamily_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.FontFamily_V001;
 import classman.diagram.common.model.v001.Side_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;

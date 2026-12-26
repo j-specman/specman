@@ -1,12 +1,13 @@
 package classman.model.v001.io;
 
-import classman.model.v001.AttributeModel_V001;
-import classman.model.v001.ClassKind_V001;
-import classman.model.v001.InfoModel_V001;
-import classman.model.v001.MethodModel_V001;
-import classman.model.v001.Visibility_V001;
-import classman.model.v001.StyleProperty_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.io.StyleSpecReader_V001;
+import classman.model.v001.shared.AttributeModel_V001;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.InfoModel_V001;
+import classman.model.v001.shared.MethodModel_V001;
+import classman.model.v001.shared.Visibility_V001;
+import classman.model.v001.shared.StyleProperty_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.model.v001.ClassifierModel_V001;
 import classman.model.v001.ClassmanModel_V001Lexer;
 import classman.model.v001.ClassmanModel_V001Parser.AttributeContext;
@@ -32,7 +33,7 @@ import org.antlr.v4.runtime.tree.TerminalNode;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.model.v001.io.SourceText_V001.unquote;
+import static classman.model.v001.shared.io.SourceText_V001.unquote;
 import static classman.model.v001.io.ModelTexts_V001.change;
 import static classman.model.v001.io.ModelTexts_V001.id;
 import static classman.model.v001.io.ModelTexts_V001.problem;

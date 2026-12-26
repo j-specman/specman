@@ -1,8 +1,8 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.FontFamily_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.FontFamily_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import org.junit.jupiter.api.Test;

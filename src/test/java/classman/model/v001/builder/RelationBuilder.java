@@ -1,6 +1,6 @@
 package classman.model.v001.builder;
 
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.RelationModel_V001;
 
 /** Builds a relation between two elements, with a generated ID of its own. The ends are named by the IDs of the

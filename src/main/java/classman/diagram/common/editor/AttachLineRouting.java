@@ -2,7 +2,7 @@ package classman.diagram.common.editor;
 
 import classman.diagram.common.model.v001.AnchorModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
-import classman.model.v001.RelationEnd_V001;
+import classman.model.v001.shared.RelationEnd_V001;
 import classman.diagram.common.render.AnchorGeometry;
 
 import java.awt.geom.Point2D;

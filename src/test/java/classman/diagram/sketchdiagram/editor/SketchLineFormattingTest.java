@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.diagram.sketchdiagram.model.v001.LinePattern_V001;
@@ -161,7 +161,7 @@ class SketchLineFormattingTest {
     style.fill = "#ffe0e0";
 
     assertTrue(editing.lineFormattingOfSelection().styleProperties().contains(
-        classman.model.v001.StyleProperty_V001.FILL));
+        classman.model.v001.shared.StyleProperty_V001.FILL));
     editing.changeLineFormat(lines -> lines.apply(new SketchLineChoice(style, new LineLookChoice())));
 
     assertTrue(lastSource().matches("(?s).*line \\(a0a0a0a3\\)[^\\n]*fill=\"#ffe0e0\".*"), lastSource());

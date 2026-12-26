@@ -1,10 +1,10 @@
 package classman.diagram.classdiagram.model.v001;
 
-import classman.model.v001.RelationType_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.RelationType_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.model.v001.TextPlaceModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
-import classman.model.v001.StyleProperty_V001;
+import classman.model.v001.shared.StyleProperty_V001;
 
 import java.util.Set;
 

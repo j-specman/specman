@@ -1,12 +1,12 @@
 package classman.diagram.classdiagram.model.v001;
 
-import classman.model.v001.AbstractMemberModel_V001;
-import classman.model.v001.AttributeModel_V001;
-import classman.model.v001.ClassKind_V001;
-import classman.model.v001.MethodModel_V001;
-import classman.model.v001.TaggedValueModel_V001;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
+import classman.model.v001.shared.AttributeModel_V001;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.MethodModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;

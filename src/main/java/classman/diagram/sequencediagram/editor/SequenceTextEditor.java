@@ -5,7 +5,7 @@ import classman.diagram.common.editor.InlineTextField;
 import classman.diagram.common.editor.InlineTextSpec;
 import classman.diagram.common.render.StereotypeRow;
 import classman.diagram.common.render.TextFont;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineKind_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;

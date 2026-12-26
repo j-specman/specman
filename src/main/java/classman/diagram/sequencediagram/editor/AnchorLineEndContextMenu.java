@@ -2,7 +2,7 @@ package classman.diagram.sequencediagram.editor;
 
 import classman.diagram.common.editor.CenterEndMenuItem;
 import classman.diagram.common.editor.EditorTexts;
-import classman.model.v001.RelationEnd_V001;
+import classman.model.v001.shared.RelationEnd_V001;
 
 import javax.swing.JPopupMenu;
 

@@ -1,9 +1,9 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.StylePreview;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.common.render.Scene;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;

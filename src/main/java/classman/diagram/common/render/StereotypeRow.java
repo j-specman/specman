@@ -1,9 +1,9 @@
 package classman.diagram.common.render;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.StereotypeReference_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.StereotypeReference_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
 import java.util.List;
 

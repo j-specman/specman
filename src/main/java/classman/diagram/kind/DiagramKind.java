@@ -1,7 +1,7 @@
 package classman.diagram.kind;
 
 import classman.diagram.common.editor.EditorHost;
-import classman.model.v001.ElementId_V001;
+import classman.model.v001.shared.ElementId_V001;
 import classman.diagram.common.model.v001.change.AbstractSourceMarks_V001;
 import classman.diagram.common.model.v001.change.AbstractStereotypeReferences_V001;
 import classman.diagram.common.render.Scene;

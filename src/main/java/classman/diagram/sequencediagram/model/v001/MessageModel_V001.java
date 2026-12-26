@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.model.v001;
 
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.model.v001.TextPlaceModel_V001;
 
 /** Model of a message or a return: an arrow from one lifeline to another. The order of the messages is the time. */

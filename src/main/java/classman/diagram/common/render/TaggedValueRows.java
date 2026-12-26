@@ -1,7 +1,7 @@
 package classman.diagram.common.render;
 
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;

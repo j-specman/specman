@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.model.v001;
 
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;

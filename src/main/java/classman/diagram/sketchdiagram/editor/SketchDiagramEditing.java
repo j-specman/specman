@@ -7,7 +7,7 @@ import classman.diagram.common.editor.Handles;
 import classman.diagram.common.editor.InlineTextSpec;
 import classman.diagram.common.editor.RubberBand;
 import classman.diagram.common.editor.SelectionMarks;
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.change.TextTracking_V001;
 import classman.diagram.common.render.BoxGeometry;
 import classman.diagram.common.render.Scene;

@@ -1,7 +1,7 @@
 package classman.diagram.sequencediagram.model.v001.change;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
 import classman.diagram.sequencediagram.model.v001.MessageModel_V001;
 import classman.diagram.sequencediagram.model.v001.OperandModel_V001;

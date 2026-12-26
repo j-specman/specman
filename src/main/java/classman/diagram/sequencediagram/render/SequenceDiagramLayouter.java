@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.render;
 
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.BoxGeometry;
 import classman.diagram.common.render.ChangeColors;

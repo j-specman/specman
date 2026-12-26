@@ -1,6 +1,6 @@
 package classman.diagram.common.model.v001.change;
 
-import classman.model.v001.StereotypeReference_V001;
+import classman.model.v001.shared.StereotypeReference_V001;
 
 import java.util.ArrayList;
 import java.util.Collection;

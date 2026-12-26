@@ -1,7 +1,7 @@
 package classman.diagram.sequencediagram.model.v001.change;
 
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;

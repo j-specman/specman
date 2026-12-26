@@ -3,7 +3,7 @@ package classman.diagram.sequencediagram.editor;
 import classman.diagram.common.editor.PointerListener;
 import classman.diagram.common.editor.ProhibitionCursor;
 import classman.diagram.common.editor.ResizeSide;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import classman.diagram.sequencediagram.render.MessageArea;
 import classman.diagram.sequencediagram.render.NoteArea;

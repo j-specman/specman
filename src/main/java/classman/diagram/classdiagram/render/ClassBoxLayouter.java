@@ -20,13 +20,13 @@ import classman.diagram.common.render.DiagramStyle;
 import classman.diagram.common.render.TextFont;
 import classman.diagram.common.render.TaggedValueRows;
 import classman.diagram.common.render.TextWrapper;
-import classman.model.v001.AbstractMemberModel_V001;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;

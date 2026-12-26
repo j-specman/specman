@@ -7,7 +7,7 @@ import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 import classman.diagram.common.model.v001.AnchorModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
-import classman.model.v001.RelationEnd_V001;
+import classman.model.v001.shared.RelationEnd_V001;
 import classman.diagram.classdiagram.model.v001.RouteModel_V001;
 
 import java.awt.geom.Point2D;

@@ -3,9 +3,9 @@ package classman.diagram.classdiagram.editor;
 import classman.diagram.common.editor.CenterEndMenuItem;
 import classman.diagram.common.editor.EditorIcons;
 import classman.diagram.common.editor.EditorTexts;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.classdiagram.model.v001.EndType_V001;
-import classman.model.v001.RelationEnd_V001;
+import classman.model.v001.shared.RelationEnd_V001;
 
 import javax.swing.Icon;
 import javax.swing.JMenu;

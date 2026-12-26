@@ -8,7 +8,7 @@ import classman.diagram.common.render.AwtTextMeasurer;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.ChangePalette;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.model.v001.StereotypeReference_V001;
+import classman.model.v001.shared.StereotypeReference_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 

@@ -1,9 +1,9 @@
 package classman.diagram.sequencediagram.model.v001;
 
-import classman.model.v001.AbstractElementModel_V001;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
 import java.util.ArrayList;
 import java.util.Collection;

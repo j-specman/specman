@@ -11,7 +11,7 @@ import classman.diagram.common.render.TextHighlighter;
 import classman.diagram.common.render.DiagramStyle;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.model.v001.ChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;

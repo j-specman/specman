@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.sequencediagram.model.v001.MessageModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;

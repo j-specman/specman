@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.model.v001;
 
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 
 /**
  * Model of a dependency: the source depends on the target. Both ends are classes, interfaces, enums or attributes

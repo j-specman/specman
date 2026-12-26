@@ -6,7 +6,7 @@ import classman.diagram.common.render.ScenePolyline;
 import classman.diagram.common.render.ScenePolygon;
 import classman.diagram.common.render.DiagramStyle;
 import classman.diagram.common.render.TextFont;
-import classman.model.v001.FontFamily_V001;
+import classman.model.v001.shared.FontFamily_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramSerializer_V001;

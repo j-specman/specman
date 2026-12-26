@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.model.v001;
 
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 
 /** Model of an extends relation: the source class is a subclass of the target class. No multiplicities. */
 public class ExtendsRelationModel_V001 extends AbstractRelationModel_V001 {

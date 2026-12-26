@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.EditorTexts;
-import classman.model.v001.RelationEnd_V001;
+import classman.model.v001.shared.RelationEnd_V001;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.JMenu;

@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.model.v001.change;
 
-import classman.model.v001.InfoModel_V001;
+import classman.model.v001.shared.InfoModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;

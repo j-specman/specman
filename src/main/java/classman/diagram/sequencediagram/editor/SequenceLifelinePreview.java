@@ -1,9 +1,9 @@
 package classman.diagram.sequencediagram.editor;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.render.Scene;
 import classman.diagram.sequencediagram.model.v001.LifelineKind_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;

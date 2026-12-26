@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.model.v001.change;
 
-import classman.model.v001.MethodModel_V001;
-import classman.model.v001.Visibility_V001;
+import classman.model.v001.shared.MethodModel_V001;
+import classman.model.v001.shared.Visibility_V001;
 
 import java.util.ArrayList;
 import java.util.List;

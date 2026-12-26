@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.render;
 
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;

@@ -1,8 +1,8 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.model.v001.AbstractElementModel_V001;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.sketchdiagram.model.v001.GroupModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 

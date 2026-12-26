@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.render;
 
-import classman.model.v001.AbstractMemberModel_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 
 import java.awt.geom.Rectangle2D;

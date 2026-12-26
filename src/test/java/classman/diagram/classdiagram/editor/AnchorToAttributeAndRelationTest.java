@@ -1,9 +1,9 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
-import classman.model.v001.AttributeModel_V001;
+import classman.model.v001.shared.AttributeModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.MethodModel_V001;
+import classman.model.v001.shared.MethodModel_V001;
 import classman.diagram.classdiagram.model.v001.NoteModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;

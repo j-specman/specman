@@ -1,10 +1,10 @@
 package classman.diagram.classdiagram.render;
 
 import classman.diagram.common.render.MarkedText;
-import classman.model.v001.AbstractMemberModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.InfoModel_V001;
-import classman.model.v001.MethodModel_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.InfoModel_V001;
+import classman.model.v001.shared.MethodModel_V001;
 
 import java.util.List;
 

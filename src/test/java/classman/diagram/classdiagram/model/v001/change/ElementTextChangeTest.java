@@ -1,12 +1,12 @@
 package classman.diagram.classdiagram.model.v001.change;
 
 import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.NoteModel_V001;
-import classman.model.v001.RelationEnd_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationEnd_V001;
+import classman.model.v001.shared.RelationType_V001;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

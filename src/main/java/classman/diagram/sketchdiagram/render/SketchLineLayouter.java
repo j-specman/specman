@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.render;
 
-import classman.model.v001.ChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.Arrowheads;

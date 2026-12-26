@@ -2,10 +2,10 @@ package classman.diagram.classdiagram.model.v001.change;
 
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
-import classman.model.v001.AbstractMemberModel_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.InfoModel_V001;
+import classman.model.v001.shared.InfoModel_V001;
 import classman.diagram.classdiagram.model.v001.NoteModel_V001;
 
 import java.util.List;

@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;

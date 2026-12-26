@@ -1,9 +1,9 @@
 package classman.diagram.classdiagram.model.v001;
 
-import classman.model.v001.AbstractMemberModel_V001;
-import classman.model.v001.AttributeModel_V001;
-import classman.model.v001.ClassKind_V001;
-import classman.model.v001.MethodModel_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
+import classman.model.v001.shared.AttributeModel_V001;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.MethodModel_V001;
 
 /** The two parts of a class box which hold lines: the attributes (the values of an enum) and the methods. */
 public enum Compartment_V001 {

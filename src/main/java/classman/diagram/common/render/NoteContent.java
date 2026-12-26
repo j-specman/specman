@@ -1,7 +1,7 @@
 package classman.diagram.common.render;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
 /** What the layout of a note needs to know about it, whichever kind of diagram it belongs to. */
 public class NoteContent {

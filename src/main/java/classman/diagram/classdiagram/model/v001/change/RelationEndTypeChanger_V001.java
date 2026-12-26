@@ -3,8 +3,8 @@ package classman.diagram.classdiagram.model.v001.change;
 import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.EndType_V001;
-import classman.model.v001.RelationEnd_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationEnd_V001;
+import classman.model.v001.shared.RelationType_V001;
 
 /**
  * Tells and changes what there is at an end of an association, aggregation or composition. The model has the diamond

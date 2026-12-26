@@ -1,6 +1,6 @@
 package classman.diagram.common.editor;
 
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 
 import javax.swing.JMenuItem;
 import java.util.function.Consumer;

@@ -1,6 +1,6 @@
 package classman.diagram.common.render;
 
-import classman.model.v001.FontFamily_V001;
+import classman.model.v001.shared.FontFamily_V001;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

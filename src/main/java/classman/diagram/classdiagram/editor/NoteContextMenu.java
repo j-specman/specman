@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.EditorTexts;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.classdiagram.model.v001.NoteModel_V001;
 
 import javax.swing.JPopupMenu;

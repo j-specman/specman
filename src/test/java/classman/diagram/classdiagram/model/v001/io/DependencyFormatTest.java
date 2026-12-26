@@ -1,9 +1,9 @@
 package classman.diagram.classdiagram.model.v001.io;
 
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.classdiagram.model.v001.DependencyRelationModel_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

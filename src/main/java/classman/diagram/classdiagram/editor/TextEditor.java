@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.model.v001.ClassKind_V001;
+import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
 import classman.diagram.classdiagram.render.SceneTextArea;

@@ -1,7 +1,7 @@
 package classman.diagram.common.model.v001.change;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
 /** Gives a single mark the change set name of another one, if it belongs to the change set to be renamed. */
 public class ChangeMarkRenamer_V001 {

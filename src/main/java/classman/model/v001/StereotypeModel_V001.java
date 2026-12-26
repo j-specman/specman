@@ -1,5 +1,6 @@
 package classman.model.v001;
 
+import classman.model.v001.shared.ElementStyleModel_V001;
 import java.util.ArrayList;
 import java.util.List;
 

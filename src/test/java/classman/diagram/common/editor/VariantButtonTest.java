@@ -1,6 +1,6 @@
 package classman.diagram.common.editor;
 
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

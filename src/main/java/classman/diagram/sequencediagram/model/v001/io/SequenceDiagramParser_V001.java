@@ -5,20 +5,20 @@ import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.Se
 import classman.diagram.common.model.v001.io.SettingEntry_V001;
 import classman.diagram.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.model.v001.TextPlaceModel_V001;
-import classman.model.v001.io.StyleSpecReader_V001;
-import classman.model.v001.io.SyntaxErrorCollector;
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.io.StyleSpecReader_V001;
+import classman.model.v001.shared.io.SyntaxErrorCollector;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.model.v001.AnchorModel_V001;
-import classman.model.v001.StereotypeReference_V001;
+import classman.model.v001.shared.StereotypeReference_V001;
 import classman.diagram.common.model.v001.Side_V001;
-import classman.model.v001.StyleProperty_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.StyleProperty_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.EventModel_V001;
@@ -70,8 +70,8 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Locale;
 
-import static classman.model.v001.io.SourceText_V001.idText;
-import static classman.model.v001.io.SourceText_V001.unquote;
+import static classman.model.v001.shared.io.SourceText_V001.idText;
+import static classman.model.v001.shared.io.SourceText_V001.unquote;
 
 /** Reads the text of a sequence diagram, see SequenceDiagram_V001.g4, into the model. */
 public class SequenceDiagramParser_V001 {

@@ -2,12 +2,12 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.DependencyRelationModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.classdiagram.render.SceneRelationLine;

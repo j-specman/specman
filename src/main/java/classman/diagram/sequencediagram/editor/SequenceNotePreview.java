@@ -2,8 +2,8 @@ package classman.diagram.sequencediagram.editor;
 
 import classman.diagram.common.editor.FramedScene;
 import classman.diagram.common.editor.StylePreview;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.render.NoteLayouter;
 import classman.diagram.common.render.Scene;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;

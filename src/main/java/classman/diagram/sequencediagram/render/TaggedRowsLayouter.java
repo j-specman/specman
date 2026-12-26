@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.render;
 
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.MarkedText;
 import classman.diagram.common.render.SceneText;

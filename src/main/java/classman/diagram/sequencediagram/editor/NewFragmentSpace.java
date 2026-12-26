@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.sequencediagram.model.v001.EventModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;

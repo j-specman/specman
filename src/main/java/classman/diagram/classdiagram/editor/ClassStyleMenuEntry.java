@@ -3,7 +3,7 @@ package classman.diagram.classdiagram.editor;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.StyleMenuEntry;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 
 import java.util.function.UnaryOperator;
 

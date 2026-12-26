@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.model.v001.AbstractMemberModel_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
 
 import java.util.List;
 

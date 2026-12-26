@@ -1,8 +1,8 @@
 package classman.diagram.classdiagram.model.v001.change;
 
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.common.model.v001.change.TaggedValueChanger_V001;
 import classman.diagram.common.model.v001.change.TaggedValueFormat_V001;
 import classman.diagram.common.model.v001.change.TaggedValueLine_V001;

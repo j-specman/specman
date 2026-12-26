@@ -1,10 +1,10 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.model.v001.ClassKind_V001;
+import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
 import classman.diagram.classdiagram.model.v001.CompartmentVisibility_V001;
-import classman.model.v001.MethodModel_V001;
+import classman.model.v001.shared.MethodModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.classdiagram.render.SceneTextArea;

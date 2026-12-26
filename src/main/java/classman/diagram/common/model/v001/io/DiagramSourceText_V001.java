@@ -1,6 +1,6 @@
 package classman.diagram.common.model.v001.io;
 
-import classman.model.v001.io.SourceText_V001;
+import classman.model.v001.shared.io.SourceText_V001;
 import classman.diagram.common.model.v001.AnchorModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;

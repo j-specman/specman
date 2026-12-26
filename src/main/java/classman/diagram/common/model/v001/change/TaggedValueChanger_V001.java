@@ -1,8 +1,8 @@
 package classman.diagram.common.model.v001.change;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 
 import java.util.List;
 

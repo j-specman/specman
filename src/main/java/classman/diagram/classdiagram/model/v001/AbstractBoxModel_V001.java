@@ -2,7 +2,7 @@ package classman.diagram.classdiagram.model.v001;
 
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
-import classman.model.v001.StyleProperty_V001;
+import classman.model.v001.shared.StyleProperty_V001;
 
 import java.util.Set;
 

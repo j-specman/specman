@@ -1,8 +1,8 @@
 package classman.diagram.common.editor;
 
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.FontFamily_V001;
-import classman.model.v001.StyleProperty_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.FontFamily_V001;
+import classman.model.v001.shared.StyleProperty_V001;
 import classman.diagram.common.render.ChangePalette;
 import classman.diagram.common.render.DiagramFonts;
 import classman.diagram.common.render.Scene;

@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.render;
 
-import classman.model.v001.FontFamily_V001;
+import classman.model.v001.shared.FontFamily_V001;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.FixedTextMeasurer;
 import classman.diagram.common.render.ScenePolygon;

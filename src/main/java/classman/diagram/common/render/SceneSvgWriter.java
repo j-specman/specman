@@ -1,6 +1,6 @@
 package classman.diagram.common.render;
 
-import classman.model.v001.FontFamily_V001;
+import classman.model.v001.shared.FontFamily_V001;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

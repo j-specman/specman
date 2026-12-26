@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.model.v001;
 
-import classman.model.v001.ClassKind_V001;
+import classman.model.v001.shared.ClassKind_V001;
 
 /**
  * Whether a compartment of a class box is shown. {@link #AUTOMATIC} shows it if it has anything to show and is the

@@ -1,7 +1,7 @@
 package classman.diagram.common.render;
 
 import classman.diagram.common.model.v001.AttachLineModel_V001;
-import classman.model.v001.ChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;

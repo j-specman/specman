@@ -1,8 +1,8 @@
 package classman.model.v001.io;
 
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.model.v001.ClassmanModel_V001Parser.BackupTextContext;
 import classman.model.v001.ClassmanModel_V001Parser.ChangeMarkContext;
 import classman.model.v001.ClassmanModel_V001Parser.NameContext;
@@ -11,8 +11,8 @@ import classman.model.v001.ClassmanModel_V001Parser.WordOrStringContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.TerminalNode;
 
-import static classman.model.v001.io.SourceText_V001.idText;
-import static classman.model.v001.io.SourceText_V001.unquote;
+import static classman.model.v001.shared.io.SourceText_V001.idText;
+import static classman.model.v001.shared.io.SourceText_V001.unquote;
 
 /** The small parts of the model file which the readers of its sections have in common: names, IDs and change marks. */
 final class ModelTexts_V001 {

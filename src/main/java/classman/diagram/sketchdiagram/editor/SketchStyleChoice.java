@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 
 /** What the user chose in the style dialog of shapes: the style, bold and italic, where null means that the user left
  * it alone, so shapes which differ in it keep what they have, and the width and the pattern of the outline. */

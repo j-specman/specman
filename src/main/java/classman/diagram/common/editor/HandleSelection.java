@@ -1,6 +1,6 @@
 package classman.diagram.common.editor;
 
-import classman.model.v001.RelationEnd_V001;
+import classman.model.v001.shared.RelationEnd_V001;
 
 import java.awt.geom.Point2D;
 import java.util.List;

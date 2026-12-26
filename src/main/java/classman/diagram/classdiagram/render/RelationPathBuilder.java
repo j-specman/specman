@@ -2,7 +2,7 @@ package classman.diagram.classdiagram.render;
 
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.diagram.classdiagram.model.v001.RouteModel_V001;
 import classman.diagram.common.render.AttachTarget;
 

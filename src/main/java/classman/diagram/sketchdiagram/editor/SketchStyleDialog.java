@@ -3,7 +3,7 @@ package classman.diagram.sketchdiagram.editor;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ElementStyleDialog;
 import classman.diagram.common.editor.StandardColors;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.render.SketchDiagramRenderer;

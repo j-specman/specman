@@ -2,7 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.MethodModel_V001;
+import classman.model.v001.shared.MethodModel_V001;
 import classman.diagram.classdiagram.model.v001.change.MethodChanger_V001;
 import classman.diagram.classdiagram.model.v001.change.MethodLineFormat_V001;
 import classman.diagram.classdiagram.model.v001.change.MethodLine_V001;

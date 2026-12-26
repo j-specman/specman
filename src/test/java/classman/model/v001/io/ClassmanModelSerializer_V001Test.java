@@ -1,6 +1,6 @@
 package classman.model.v001.io;
 
-import classman.model.v001.Visibility_V001;
+import classman.model.v001.shared.Visibility_V001;
 import classman.model.v001.ClassmanModel_V001;
 import classman.model.v001.builder.ClassBuilder;
 import classman.model.v001.builder.ClassmanModelBuilder;
@@ -17,8 +17,8 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static classman.model.v001.Visibility_V001.PRIVATE;
-import static classman.model.v001.Visibility_V001.PUBLIC;
+import static classman.model.v001.shared.Visibility_V001.PRIVATE;
+import static classman.model.v001.shared.Visibility_V001.PUBLIC;
 import static classman.model.v001.builder.ClassBuilder.enumNamed;
 import static classman.model.v001.builder.ClassBuilder.interfaceNamed;
 import static classman.model.v001.builder.RelationBuilder.association;

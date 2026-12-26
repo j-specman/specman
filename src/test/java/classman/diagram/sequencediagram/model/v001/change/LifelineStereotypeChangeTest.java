@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.model.v001.change;
 
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.common.model.v001.change.StereotypeChanger_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import org.junit.jupiter.api.Test;

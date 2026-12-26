@@ -1,13 +1,13 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.diagram.classdiagram.render.DiagramRenderer;
 import classman.diagram.common.render.Scene;
 

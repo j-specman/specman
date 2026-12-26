@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.model.v001.ClassKind_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.diagram.common.editor.AbstractEditorPalette;
 import classman.diagram.common.editor.ChangeTrackingControls;
 import classman.diagram.common.editor.EditorTexts;

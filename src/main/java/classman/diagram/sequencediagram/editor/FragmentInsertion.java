@@ -1,8 +1,8 @@
 package classman.diagram.sequencediagram.editor;
 
 import classman.diagram.common.editor.ElementIds;
-import classman.model.v001.ChangeModel_V001;
-import classman.model.v001.ChangeType_V001;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.sequencediagram.editor.push.PushSolver;
 import classman.diagram.sequencediagram.editor.push.SequenceModelEdits;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;

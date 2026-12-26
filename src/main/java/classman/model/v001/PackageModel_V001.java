@@ -1,5 +1,7 @@
 package classman.model.v001;
 
+import classman.model.v001.shared.TextChangeModel_V001;
+
 /** A package of the model tree. */
 public class PackageModel_V001 extends AbstractNodeModel_V001 {
     public String name;

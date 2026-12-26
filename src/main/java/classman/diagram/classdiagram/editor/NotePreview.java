@@ -5,9 +5,9 @@ import classman.diagram.common.editor.StylePreview;
 import classman.diagram.classdiagram.render.ClassDiagramScene;
 import classman.diagram.common.render.Scene;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.classdiagram.model.v001.NoteModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.classdiagram.render.DiagramRenderer;
 import classman.diagram.common.render.NoteLayouter;
 

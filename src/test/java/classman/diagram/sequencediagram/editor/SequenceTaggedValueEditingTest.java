@@ -1,7 +1,7 @@
 package classman.diagram.sequencediagram.editor;
 
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;

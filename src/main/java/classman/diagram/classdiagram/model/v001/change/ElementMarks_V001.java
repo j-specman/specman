@@ -1,12 +1,12 @@
 package classman.diagram.classdiagram.model.v001.change;
 
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
-import classman.model.v001.AbstractMemberModel_V001;
-import classman.model.v001.ChangeModel_V001;
+import classman.model.v001.shared.AbstractMemberModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.InfoModel_V001;
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.InfoModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 
 import java.util.List;
 import java.util.function.UnaryOperator;

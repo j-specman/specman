@@ -1,8 +1,8 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.model.v001.ClassKind_V001;
+import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
-import classman.model.v001.RelationType_V001;
+import classman.model.v001.shared.RelationType_V001;
 
 /** Which boxes a relation may connect, so that the tool for it only starts and ends where the relation makes sense.
  * <ul>

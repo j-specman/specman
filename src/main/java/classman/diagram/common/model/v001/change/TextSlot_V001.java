@@ -1,6 +1,6 @@
 package classman.diagram.common.model.v001.change;
 
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;

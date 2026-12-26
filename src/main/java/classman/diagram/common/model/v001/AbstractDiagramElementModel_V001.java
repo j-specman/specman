@@ -1,8 +1,8 @@
 package classman.diagram.common.model.v001;
 
-import classman.model.v001.AbstractElementModel_V001;
-import classman.model.v001.ElementStyleModel_V001;
-import classman.model.v001.StyleProperty_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.StyleProperty_V001;
 import java.util.Set;
 
 /** Base of everything which is drawn in a diagram on its own: classes, relations and notes. */

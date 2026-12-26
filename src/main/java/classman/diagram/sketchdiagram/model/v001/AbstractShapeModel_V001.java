@@ -1,7 +1,7 @@
 package classman.diagram.sketchdiagram.model.v001;
 
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
-import classman.model.v001.TextChangeModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
 /** What boxes, ellipses and text fields have in common: a place, a size which is a minimum, and a text with its look. */
 public abstract class AbstractShapeModel_V001 extends AbstractDiagramElementModel_V001 {

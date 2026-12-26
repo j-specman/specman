@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.render.Scene;
 import classman.diagram.sketchdiagram.model.v001.GroupModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;

@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.model.v001.io;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
@@ -17,19 +17,19 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendAttachRoute;
-import static classman.model.v001.io.SourceText_V001.appendChange;
-import static classman.model.v001.io.SourceText_V001.appendId;
+import static classman.model.v001.shared.io.SourceText_V001.appendChange;
+import static classman.model.v001.shared.io.SourceText_V001.appendId;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendSettings;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendLabelPlace;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendPosition;
-import static classman.model.v001.io.SourceText_V001.appendStereotype;
-import static classman.model.v001.io.SourceText_V001.appendTaggedValues;
-import static classman.model.v001.io.SourceText_V001.appendTextChange;
-import static classman.model.v001.io.SourceText_V001.appendStyle;
+import static classman.model.v001.shared.io.SourceText_V001.appendStereotype;
+import static classman.model.v001.shared.io.SourceText_V001.appendTaggedValues;
+import static classman.model.v001.shared.io.SourceText_V001.appendTextChange;
+import static classman.model.v001.shared.io.SourceText_V001.appendStyle;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendWidth;
-import static classman.model.v001.io.SourceText_V001.isPlainName;
-import static classman.model.v001.io.SourceText_V001.quoted;
-import static classman.model.v001.io.SourceText_V001.word;
+import static classman.model.v001.shared.io.SourceText_V001.isPlainName;
+import static classman.model.v001.shared.io.SourceText_V001.quoted;
+import static classman.model.v001.shared.io.SourceText_V001.word;
 
 /** Writes a sequence diagram model as text in the canonical form: reading it again gives the same model. */
 public class SequenceDiagramSerializer_V001 {
@@ -251,7 +251,7 @@ public class SequenceDiagramSerializer_V001 {
     }
 
     /** A lifeline or diagram name: quoted if it has special characters or is a keyword. A type is written with
-     * {@link classman.model.v001.io.SourceText_V001#word}: keywords are fine there. */
+     * {@link classman.model.v001.shared.io.SourceText_V001#word}: keywords are fine there. */
     private String name(String name) {
         return isPlainName(name) && !keywords.contains(name) ? name : quoted(name);
     }

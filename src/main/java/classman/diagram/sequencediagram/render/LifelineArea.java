@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.render;
 
-import classman.model.v001.TaggedValueModel_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.common.render.SceneLine;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 

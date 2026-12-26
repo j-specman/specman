@@ -1,8 +1,8 @@
 package classman.diagram.classdiagram.model.v001.change;
 
-import classman.model.v001.AttributeModel_V001;
-import classman.model.v001.InfoModel_V001;
-import classman.model.v001.Visibility_V001;
+import classman.model.v001.shared.AttributeModel_V001;
+import classman.model.v001.shared.InfoModel_V001;
+import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

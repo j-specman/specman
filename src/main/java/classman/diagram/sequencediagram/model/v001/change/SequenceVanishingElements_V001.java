@@ -1,6 +1,6 @@
 package classman.diagram.sequencediagram.model.v001.change;
 
-import classman.model.v001.AbstractElementModel_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.change.ChangeResolution_V001;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;

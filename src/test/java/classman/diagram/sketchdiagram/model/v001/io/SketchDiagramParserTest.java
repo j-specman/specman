@@ -1,8 +1,8 @@
 package classman.diagram.sketchdiagram.model.v001.io;
 
-import classman.model.v001.AbstractElementModel_V001;
-import classman.model.v001.ChangeType_V001;
-import classman.model.v001.FontFamily_V001;
+import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.FontFamily_V001;
 import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.diagram.sketchdiagram.model.v001.BoxModel_V001;

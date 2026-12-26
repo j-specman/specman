@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.model.v001.ElementStyleModel_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.classdiagram.render.DiagramRenderer;
 import classman.diagram.common.render.DiagramStyle;
 import classman.diagram.common.render.Scene;
