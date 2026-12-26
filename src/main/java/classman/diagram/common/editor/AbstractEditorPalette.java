@@ -31,7 +31,8 @@ import java.util.function.Consumer;
  * can have variants, see {@link VariantButton}.
  */
 public abstract class AbstractEditorPalette extends JToolBar {
-  private static final float TEXT_SCALE = 1.2f;
+  /** How much larger than a standard button the text of the buttons is, which the trees of the application match. */
+  public static final float TEXT_SCALE = 1.2f;
   private static final int ICON_TEXT_GAP = 8;
   /** Whether the buttons show a text, for the palettes which are made from now on: what the user switched to last, as
    * long as the application runs. Text at first. */

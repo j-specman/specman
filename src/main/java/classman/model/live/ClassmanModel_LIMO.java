@@ -10,6 +10,7 @@ import classman.model.v001.shared.ElementId_V001;
 import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.Visibility_V001;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +79,17 @@ public class ClassmanModel_LIMO {
     return assocLinks.items();
   }
 
+  /** @return all diagrams of the model in the order of the tree */
+  public List<Diagram_LIMO> diagrams() {
+    List<Diagram_LIMO> diagrams = new ArrayList<>();
+    for (AbstractElement_LIMO each : root.selfAndDescendants()) {
+      if (each instanceof Diagram_LIMO diagram) {
+        diagrams.add(diagram);
+      }
+    }
+    return diagrams;
+  }
+
   // ---- the tree ----
 
   public Package_LIMO createPackage(Package_LIMO parent, String name) {
@@ -105,27 +117,29 @@ public class ClassmanModel_LIMO {
     return appendNew(parent.childList(), new Diagram_LIMO(this, id, kind, name, source));
   }
 
-  /** Takes the node and everything below it out of the model. */
+  /** Takes the node and everything below it out of the model. Relations and links which end at it are not touched, see
+   * {@link #scopeOfDeleting(AbstractNode_LIMO)} for what a deletion has to take along. */
   public void remove(AbstractNode_LIMO node) {
     Package_LIMO parent = checkRemovable(node);
     removeRecorded(parent.childList(), node);
   }
 
-  /** @return true if a relation or an association class link ends at the node or at something which lies below it */
-  public boolean isReferenced(AbstractNode_LIMO node) {
-    for (AbstractElement_LIMO each : node.selfAndDescendants()) {
-      for (Relation_LIMO relation : relations.items()) {
-        if (each.id().equals(relation.fromId.get()) || each.id().equals(relation.toId.get())) {
-          return true;
-        }
-      }
-      for (AssocLink_LIMO link : assocLinks.items()) {
-        if (each.id().equals(link.classId())) {
-          return true;
-        }
-      }
-    }
-    return false;
+  /** @return what goes if the node is deleted: what lies below it, and the relations and links which end at any of it */
+  public DeletionScope scopeOfDeleting(AbstractNode_LIMO node) {
+    checkRemovable(node);
+    return new DeletionScope(this, node);
+  }
+
+  /** Deletes the node as a whole, with the relations and association class links of the scope, as one undo step. Whoever
+   * keeps something else which depends on the node does that in the work.
+   * @param alsoDo is run in the same step, before anything is taken out of the model */
+  public void delete(DeletionScope scope, Runnable alsoDo) {
+    compose(() -> {
+      alsoDo.run();
+      scope.assocLinks().forEach(this::removeAssocLink);
+      scope.relations().forEach(this::removeRelation);
+      remove(scope.node());
+    });
   }
 
   /**

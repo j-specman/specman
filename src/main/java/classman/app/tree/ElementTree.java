@@ -1,5 +1,6 @@
 package classman.app.tree;
 
+import classman.diagram.common.editor.AbstractEditorPalette;
 import classman.model.live.AbstractMember_LIMO;
 
 import javax.swing.JTree;
@@ -14,6 +15,8 @@ public class ElementTree extends JTree {
     setCellRenderer(new ElementTreeCellRenderer());
     setShowsRootHandles(true);
     setEditable(editable);
+    setFont(getFont().deriveFont(getFont().getSize2D() * AbstractEditorPalette.TEXT_SCALE));
+    setRowHeight(0);
   }
 
   @Override

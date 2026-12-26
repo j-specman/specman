@@ -18,10 +18,11 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Creating and deleting through the tree: where new elements go, and what can't be deleted. */
+/** Creating and deleting through the tree: where new elements go, and what a deletion takes along. */
 class ModelTreeActionsTest {
   private ClassmanModel_LIMO model;
   private JTree tree;
@@ -30,6 +31,8 @@ class ModelTreeActionsTest {
   private Package_LIMO core;
   private Classifier_LIMO kunde;
   private Classifier_LIMO konto;
+  private DeletionWarning asked;
+  private boolean answer = true;
 
   @BeforeEach
   void setUp() {
@@ -40,7 +43,10 @@ class ModelTreeActionsTest {
     treeModel = new ModelTreeModel(model);
     tree = new ElementTree(true);
     tree.setModel(treeModel);
-    actions = new ModelTreeActions(tree, treeModel, model);
+    actions = new ModelTreeActions(tree, treeModel, model, warning -> {
+      asked = warning;
+      return answer;
+    });
   }
 
   /** With a package selected, the new class lies in it. */
@@ -72,17 +78,51 @@ class ModelTreeActionsTest {
     assertEquals("NewEnum", model.root().children().get(1).name.get());
   }
 
-  /** A class which a relation ends at, and the package around it, can't be deleted, the root never. */
+  /** The root can't be deleted. */
   @Test
-  void deleteGuard() {
-    model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
-
-    select(core);
-    assertFalse(actions.canDelete());
-    select(kunde);
-    assertFalse(actions.canDelete());
+  void rootCantBeDeleted() {
     select(model.root());
+
     assertFalse(actions.canDelete());
+  }
+
+  /** A class with a relation is deleted after the user was told, together with the relation, in one undo step. */
+  @Test
+  void referencedClassIsDeletedAfterConfirmation() {
+    model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    select(kunde);
+
+    actions.deleteSelected();
+
+    assertEquals("Delete class \"Kunde\"?", asked.question());
+    assertNull(model.find(kunde.id()));
+    assertTrue(model.relations().isEmpty());
+    model.undo();
+    assertEquals(1, model.relations().size());
+    assertEquals(2, core.children().size());
+  }
+
+  /** If the user gives up, nothing is deleted. */
+  @Test
+  void cancelledDeletionChangesNothing() {
+    model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    answer = false;
+    select(kunde);
+
+    actions.deleteSelected();
+
+    assertNotNull(model.find(kunde.id()));
+    assertEquals(1, model.relations().size());
+  }
+
+  /** A class which nothing depends on is deleted without a question. */
+  @Test
+  void freshClassIsDeletedWithoutQuestion() {
+    select(konto);
+
+    actions.deleteSelected();
+
+    assertNull(asked);
   }
 
   /** Deleting takes the node out of the model, selects its package, and is one undo step. */

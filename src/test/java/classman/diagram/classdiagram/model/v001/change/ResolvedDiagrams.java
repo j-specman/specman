@@ -6,6 +6,8 @@ import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 
+import java.util.Set;
+
 /** Resolves the change marks of a diagram source and returns the canonical text, so tests compare readable sources. */
 final class ResolvedDiagrams {
   private static final ClassDiagramParser_V001 PARSER = new ClassDiagramParser_V001();
@@ -48,6 +50,13 @@ final class ResolvedDiagrams {
   static String deleted(String elements, String id, String changeSet) throws ClassDiagramParseException {
     ClassDiagramModel_V001 model = parse(elements);
     new ElementDeleter_V001().delete(model, elementWithId(model, id), changeSet);
+    return SERIALIZER.serialize(model);
+  }
+
+  /** The diagram after the places of the elements with the IDs were taken out of it. */
+  static String placementsRemoved(String elements, String... ids) throws ClassDiagramParseException {
+    ClassDiagramModel_V001 model = parse(elements);
+    new PlacementRemover_V001().remove(model, Set.of(ids));
     return SERIALIZER.serialize(model);
   }
 

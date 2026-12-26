@@ -16,11 +16,13 @@ class ModelTreeActions {
   private final JTree tree;
   private final ModelTreeModel treeModel;
   private final ClassmanModel_LIMO model;
+  private final DeletionConfirmer confirmer;
 
-  ModelTreeActions(JTree tree, ModelTreeModel treeModel, ClassmanModel_LIMO model) {
+  ModelTreeActions(JTree tree, ModelTreeModel treeModel, ClassmanModel_LIMO model, DeletionConfirmer confirmer) {
     this.tree = tree;
     this.treeModel = treeModel;
     this.model = model;
+    this.confirmer = confirmer;
   }
 
   void createPackage() {
@@ -35,16 +37,23 @@ class ModelTreeActions {
 
   boolean canDelete() {
     AbstractNode_LIMO selected = selectedNode();
-    return selected != null && selected != model.root() && !model.isReferenced(selected);
+    return selected != null && selected != model.root();
   }
 
+  /** Deletes the selected node with what depends on it. If more than the node goes, the user is told first and may give
+   * up. */
   void deleteSelected() {
     if (!canDelete()) {
       return;
     }
     AbstractNode_LIMO selected = selectedNode();
     Package_LIMO parent = selected.parent();
-    model.remove(selected);
+    ModelDeletion deletion = new ModelDeletion(model, selected);
+    DeletionWarning warning = deletion.warning();
+    if (warning != null && !confirmer.confirm(warning)) {
+      return;
+    }
+    deletion.perform();
     tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(parent).getPath()));
   }
 

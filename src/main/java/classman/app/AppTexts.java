@@ -48,6 +48,28 @@ final class AppTexts {
   /** Arguments: the name of the model file, the time of the file, the time of the working copy. */
   static final String WORKING_COPY_FOUND = "There is a working copy of %s with changes which were not saved.\n\n"
     + "Model file: %s\nWorking copy: %s\n\nContinue with the working copy? No discards it.";
+  static final String CANCEL = "Cancel";
+  static final String OPEN_RECENT = "Open recent";
+  static final String EXIT = "Exit";
+  static final String DELETION_ALSO = "This also deletes:";
+  static final String DELETION_INSIDE = "Inside";
+  static final String DELETION_RELATIONS = "Relations";
+  static final String DELETION_LINKS = "Association class links";
+  static final String DELETION_PLACEMENTS = "Placements in diagrams";
+
+  /** @param kind the word for what is deleted, like class */
+  static String deletionQuestion(String kind, String name) {
+    return "Delete " + kind + " \"" + name + "\"?";
+  }
+
+  /** @return the heading of a group of what a deletion takes along, like Relations (2) */
+  static String deletionHeading(String title, int count) {
+    return title + " (" + count + ")";
+  }
+
+  static String deletionMore(int count) {
+    return "and " + count + " more";
+  }
 
   private AppTexts() {
   }

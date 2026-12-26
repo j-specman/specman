@@ -262,10 +262,18 @@ Der gespeicherte Text eines Klassendiagramms gilt nur noch als Layout (Position,
 ### Hide und Delete
 Die Kontextmenüs für Klassen, Beziehungen und Notizen bekommen im Standalone-Classman einen zusätzlichen Eintrag "Hide". Er entfernt nur die Platzierung im Diagramm und löscht nichts im Modell. Er ist keine Modelländerung und bekommt keine Änderungsmarkierung, wie auch das Verschieben nie markiert wird. Löschen löscht im Modell. Ist das Artefakt noch auf anderen Diagrammen als dem aktuellen zu sehen, gibt es eine Warnung, die der User bestätigen muss. Nur über den Explorer löschen zu können wäre zu unkomfortabel.
 
+Beschlossen 2026-12-26 (Runde 5d):
+
+* *Entf* im Diagramm löscht im Modell, Hide steht im Kontextmenü der Klasse. Der EditorHost bekommt `confirmDelete(ids)` (Standard: true, Specman bleibt unverändert). Der Editor fragt vor dem Entfernen. Nur bestätigte IDs löscht der Host im Modell, jede andere Entfernung im Editor-Diff gilt als Hide. Der Eintrag "Hide" erscheint nur, wenn der Host ihn anbietet. Eine einzelne Relation löscht Entf ebenfalls im Modell. Notizen und Anker sind reine Diagramminformation: Entf löscht sie, ein Hide gibt es dort nicht.
+* *Hide einer Klasse* nimmt auch die Relationen, Assoziationsklassen-Links und Anker, die an ihr enden, aus dem gespeicherten Text dieses Diagramms (mit Route und Textposition). Im Modell bleibt alles. Notizen bleiben stehen, nur der Anker geht. Wird die Klasse später wieder platziert (5e), erscheinen die Relationen zu bereits platzierten Klassen mit automatischer Route neu.
+* *Löschen im Modell* (Baum und Editor, dieselbe Regel) nimmt die Relationen und Links der Klasse mit und entfernt ihre Platzierungen samt angehängten Relationen und Ankern aus allen Diagrammen. Bei einem Paket gilt das für alles darin. Das Ganze ist ein `compose` und damit ein Undo-Schritt.
+* *Warnung:* Ein Dialog "Delete class "X"?" mit "This also deletes:", gruppiert nach Relationen, Links und Platzierungen in anderen Diagrammen (bei Paketen zusätzlich die enthaltenen Klassen und Diagramme), je höchstens 8 Zeilen, dann "and N more". Buttons Delete und Cancel. Sie erscheint nur, wenn mehr als das Element selbst verschwindet. Eine frische Klasse ohne Relationen und ohne weitere Platzierung wird ohne Rückfrage gelöscht.
+* *Baum:* Delete im Baum ist nicht mehr gesperrt, wenn Relationen an dem Element hängen (`isReferenced`); die Warnung ersetzt die Sperre.
+* *Schritte:* 5d-1 Kaskade im Modell und in den gespeicherten Diagrammtexten, Warnung, Baum-Delete. 5d-2 Entf im Editor mit `confirmDelete`, Hide im Kontextmenü.
+
 ## Offene Punkte
 
 * *Identität eines Elements im Diagramm:* Diagramm-Elemente tragen die ID des Modellelements. Darf eine Klasse in einem Diagramm zweimal vorkommen? Wenn nein, ist das eine Regel, die der Sanitizer prüft. Wenn ja, braucht die Platzierung eine eigene ID. Dasselbe gilt für Relationen.
 * *Übernahme vorhandener Diagramme* (`.cld`-Dateien und in Specman eingebettete Diagramme ohne Modell) in ein Modell: Wie geht man mit importierten Diagrammen um, auch bei doppelten Klassen? Muss später sehr genau überlegt werden.
 * *Zusammenspiel mit Specman* über den Link auf ein Diagramm hinaus: Sollen Specman-Texte auf Modellklassen verweisen können (Begriffe, Rückverfolgbarkeit)? Gehören ein Specman-Change-Set und ein clm-Change-Set zusammen? Noch nicht besprochen.
-* *Details zu Hide und Delete:* Wortlaut und Aufbau der Warnung, und was mit den Relationen und Ankern einer ausgeblendeten Klasse im Diagramm passiert (sie können dort ohne ihre Enden nicht stehen bleiben).
 * *Was enthält das Modell außer Klassen* (Akteure, Anwendungsfälle)? Diagrammarten wie das Sequenzdiagramm referenzieren Modellelemente, deshalb betrifft das die Basis des Standalone. Eigene Designentscheidung.
