@@ -1,0 +1,104 @@
+package classman.app.tree;
+
+import classman.model.live.AbstractElement_LIMO;
+import classman.model.live.AbstractNode_LIMO;
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Package_LIMO;
+import classman.model.live.event.ModelChange;
+import classman.model.live.event.ModelListener;
+
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeModel;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * The tree of the model for a JTree: the root package with the packages, classes and diagrams below it, each tree node
+ * carrying its element of the live model. It is the first listener of the model and applies each change of a bundle to its
+ * own nodes one after the other, so the tree always gets events which fit what it shows.
+ */
+public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
+  private final ClassmanModel_LIMO model;
+  private final Map<String, DefaultMutableTreeNode> treeNodesById = new HashMap<>();
+
+  public ModelTreeModel(ClassmanModel_LIMO model) {
+    super(new DefaultMutableTreeNode(model.root()));
+    this.model = model;
+    DefaultMutableTreeNode rootNode = (DefaultMutableTreeNode) getRoot();
+    treeNodesById.put(model.root().id(), rootNode);
+    addChildren(rootNode, model.root());
+    model.addListener(this);
+  }
+
+  /** Stops listening to the model, for a tree which isn't shown any more. */
+  public void dispose() {
+    model.removeListener(this);
+  }
+
+  /** @return the tree node of the element, null if the tree doesn't show it */
+  public DefaultMutableTreeNode treeNodeOf(AbstractElement_LIMO element) {
+    return treeNodesById.get(element.id());
+  }
+
+  @Override
+  public void modelChanged(List<ModelChange> changes) {
+    for (ModelChange change : changes) {
+      switch (change.type()) {
+        case CHANGED -> applyChanged(change);
+        case ADDED -> applyAdded(change);
+        case REMOVED -> applyRemoved(change);
+      }
+    }
+  }
+
+  private void applyChanged(ModelChange change) {
+    DefaultMutableTreeNode treeNode = treeNodeOf(change.element());
+    if (treeNode != null) {
+      nodeChanged(treeNode);
+    }
+  }
+
+  private void applyAdded(ModelChange change) {
+    if (!(change.parent() instanceof Package_LIMO) || !(change.element() instanceof AbstractNode_LIMO node)
+        || treeNodesById.containsKey(node.id())) {
+      return;
+    }
+    DefaultMutableTreeNode parentNode = treeNodesById.get(change.parent().id());
+    DefaultMutableTreeNode treeNode = createSubtree(node);
+    insertNodeInto(treeNode, parentNode, Math.min(change.index(), parentNode.getChildCount()));
+  }
+
+  private void applyRemoved(ModelChange change) {
+    DefaultMutableTreeNode treeNode = treeNodeOf(change.element());
+    if (treeNode == null || treeNode.getParent() == null) {
+      return;
+    }
+    unregisterSubtree(treeNode);
+    removeNodeFromParent(treeNode);
+  }
+
+  private DefaultMutableTreeNode createSubtree(AbstractNode_LIMO node) {
+    DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(node);
+    treeNodesById.put(node.id(), treeNode);
+    if (node instanceof Package_LIMO packageNode) {
+      addChildren(treeNode, packageNode);
+    }
+    return treeNode;
+  }
+
+  private void addChildren(DefaultMutableTreeNode treeNode, Package_LIMO packageNode) {
+    for (AbstractNode_LIMO child : packageNode.children()) {
+      treeNode.add(createSubtree(child));
+    }
+  }
+
+  private void unregisterSubtree(DefaultMutableTreeNode treeNode) {
+    Enumeration<?> nodes = treeNode.depthFirstEnumeration();
+    while (nodes.hasMoreElements()) {
+      DefaultMutableTreeNode each = (DefaultMutableTreeNode) nodes.nextElement();
+      treeNodesById.remove(((AbstractElement_LIMO) each.getUserObject()).id());
+    }
+  }
+}

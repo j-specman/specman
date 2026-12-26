@@ -1,0 +1,149 @@
+package classman.app.tree;
+
+import classman.model.live.AbstractNode_LIMO;
+import classman.model.live.Classifier_LIMO;
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Package_LIMO;
+import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.ClassKind_V001;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.swing.tree.DefaultMutableTreeNode;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+
+/** The trees follow the live model: what the model tells is what the trees tell their views, in the right places. */
+class ModelTreeModelTest {
+  private final RecordingTreeListener listener = new RecordingTreeListener();
+  private ClassmanModel_LIMO model;
+  private ModelTreeModel tree;
+  private Package_LIMO billing;
+  private Package_LIMO core;
+  private Classifier_LIMO kunde;
+  private Classifier_LIMO konto;
+
+  /** Bank / Billing, Core / Kunde, Konto: the tree is made from a model which is complete already. */
+  @BeforeEach
+  void setUp() {
+    model = new ClassmanModel_LIMO("Bank", new Random(3));
+    billing = model.createPackage(model.root(), "Billing");
+    core = model.createPackage(model.root(), "Core");
+    kunde = model.createClassifier(core, ClassKind_V001.CLASS, "Kunde");
+    konto = model.createClassifier(core, ClassKind_V001.CLASS, "Konto");
+    tree = new ModelTreeModel(model);
+    tree.addTreeModelListener(listener);
+  }
+
+  /** The tree has the packages and classes of the model, below the root. */
+  @Test
+  void initialStructure() {
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "Konto"), textsInTreeOrder());
+    assertSame(kunde, tree.treeNodeOf(kunde).getUserObject());
+  }
+
+  /** A new name is told for exactly the node of the element. */
+  @Test
+  void renamed() {
+    kunde.name.set("Customer");
+
+    assertEquals(List.of("CHANGED Customer"), listener.events);
+  }
+
+  /** The name of the model is the name of the root, which is told without a child. */
+  @Test
+  void renamedModel() {
+    model.root().name.set("Credit");
+
+    assertEquals(List.of("CHANGED Credit"), listener.events);
+  }
+
+  /** A new node is inserted where the model has put it. */
+  @Test
+  void created() {
+    model.createClassifier(billing, ClassKind_V001.INTERFACE, "Zahlbar");
+
+    assertEquals(List.of("INSERTED Zahlbar in Billing at [0]"), listener.events);
+    assertEquals(List.of("Bank", "Billing", "Zahlbar", "Core", "Kunde", "Konto"), textsInTreeOrder());
+  }
+
+  /** A removed package takes its subtree out, and undo puts it back in the same place with its content. */
+  @Test
+  void removedAndRestored() {
+    model.remove(core);
+
+    assertEquals(List.of("REMOVED Core in Bank at [1]"), listener.events);
+    assertEquals(List.of("Bank", "Billing"), textsInTreeOrder());
+    assertNull(tree.treeNodeOf(kunde));
+    model.undo();
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "Konto"), textsInTreeOrder());
+    assertSame(kunde, tree.treeNodeOf(kunde).getUserObject());
+  }
+
+  /** A move is told as a removal and an insertion, which the tree applies one after the other. */
+  @Test
+  void moved() {
+    model.move(kunde, billing, 0);
+
+    assertEquals(List.of("REMOVED Kunde in Core at [0]", "INSERTED Kunde in Billing at [0]"), listener.events);
+    assertEquals(List.of("Bank", "Billing", "Kunde", "Core", "Konto"), textsInTreeOrder());
+  }
+
+  /** Composed removals are applied in the order they happened. */
+  @Test
+  void composedRemoval() {
+    model.compose(() -> {
+      model.remove(kunde);
+      model.remove(konto);
+    });
+
+    assertEquals(List.of("REMOVED Kunde in Core at [0]", "REMOVED Konto in Core at [0]"), listener.events);
+    assertEquals(List.of("Bank", "Billing", "Core"), textsInTreeOrder());
+  }
+
+  /** A tree which has been disposed doesn't follow the model any more. */
+  @Test
+  void disposed() {
+    tree.dispose();
+
+    model.createPackage(billing, "Archive");
+
+    assertEquals(List.of(), listener.events);
+  }
+
+  /** The profile tree shows the stereotypes below its title, and follows additions, renames and removals. */
+  @Test
+  void profile() {
+    Stereotype_LIMO entity = model.createStereotype("Entity");
+    ProfileTreeModel profile = new ProfileTreeModel(model, "Profile");
+    profile.addTreeModelListener(listener);
+    listener.events.clear();
+
+    Stereotype_LIMO service = model.createStereotype("Service");
+    entity.name.set("Aggregate");
+    model.removeStereotype(service);
+
+    assertEquals(List.of("INSERTED Service in Profile at [1]", "CHANGED Aggregate", "REMOVED Service in Profile at [1]"),
+      listener.events);
+    assertEquals(1, profile.getChildCount(profile.getRoot()));
+  }
+
+  private List<String> textsInTreeOrder() {
+    List<String> texts = new ArrayList<>();
+    collect((DefaultMutableTreeNode) tree.getRoot(), texts);
+    return texts;
+  }
+
+  private void collect(DefaultMutableTreeNode treeNode, List<String> texts) {
+    Object userObject = treeNode.getUserObject();
+    texts.add(((AbstractNode_LIMO) userObject).name.get());
+    for (int i = 0; i < treeNode.getChildCount(); i++) {
+      collect((DefaultMutableTreeNode) treeNode.getChildAt(i), texts);
+    }
+  }
+}
