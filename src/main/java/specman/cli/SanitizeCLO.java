@@ -4,6 +4,7 @@ import specman.cli.sanitize.ChangeTrackingValidator;
 import specman.cli.sanitize.DiagramSourceSanitizer;
 import specman.cli.sanitize.DiagramSourceValidator;
 import specman.cli.sanitize.DuplicateIdValidator;
+import specman.cli.sanitize.HtmlListValidator;
 import specman.cli.sanitize.LinkedDiagramValidator;
 import specman.cli.sanitize.MetaTagValidator;
 import specman.link.classman.ClassmanLinkResolver;
@@ -70,6 +71,7 @@ public class SanitizeCLO extends AbstractCLO {
     ParseOutcome outcome = readModel(file);
     DiagramModel_V002 model = outcome.model();
     new DuplicateIdValidator(model).validate();
+    new HtmlListValidator(model, outcome.positions()).validate();
     ClassmanLinkResolver resolver = new ClassmanLinkResolver(file);
     new LinkedDiagramValidator(model, resolver).validate();
     new MetaTagValidator(model, resolver).validate();

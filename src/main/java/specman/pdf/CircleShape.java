@@ -22,4 +22,10 @@ public class CircleShape extends Shape {
     pdfCanvas.circle(pdfCenter.getX(), pdfCenter.getY(), radius * swing2pdfScaleFactor);
   }
 
+  @Override
+  VerticalRange pathRange() {
+    int centerY = path.get(0).y;
+    return new VerticalRange(centerY - radius, centerY + radius);
+  }
+
 }

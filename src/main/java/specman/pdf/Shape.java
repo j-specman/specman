@@ -224,5 +224,28 @@ public class Shape {
   public void applyDecoration(Point renderOffset, float swing2pdfScaleFactor, PdfCanvas pdfCanvas) {
   }
 
+  /** @return where {@link #runPath} paints, in Swing pixels downwards from the offset it is run with */
+  VerticalRange pathRange() {
+    if (!hasForm()) {
+      return VerticalRange.NONE;
+    }
+    int top = path.stream().mapToInt(p -> p.y).min().orElse(0);
+    int bottom = path.stream().mapToInt(p -> p.y).max().orElse(0);
+    return new VerticalRange(top, bottom);
+  }
+
+  /** @return where {@link #applyDecoration} paints, in Swing pixels downwards from the shape's translated offset */
+  VerticalRange decorationRange() {
+    return VerticalRange.NONE;
+  }
+
+  /** @return the stroke the shape sets before it outlines its path, null for a shape which doesn't outline */
+  StrokeState outlineStroke(float swing2pdfScaleFactor) {
+    if (!hasForm() || !withOutline()) {
+      return null;
+    }
+    return new StrokeState(lineWidth() * swing2pdfScaleFactor, toPDFColor(backgroundColor, DEFAULT_LINE_COLOR));
+  }
+
   public float lineWidth() { return lineWidth; }
 }

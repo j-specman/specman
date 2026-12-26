@@ -37,6 +37,11 @@ public class ShapeNote {
       area.height * swing2pdfScaleFactor);
   }
 
+  /** @return where the note's area is, in Swing pixels downwards from the shape's translated offset */
+  VerticalRange verticalRange() {
+    return new VerticalRange(area.y, area.y + area.height);
+  }
+
   PdfAnnotation toAnnotation(Rectangle areaOnPage) {
     float left = areaOnPage.getLeft();
     float right = areaOnPage.getRight();

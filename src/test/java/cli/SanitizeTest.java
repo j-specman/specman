@@ -107,6 +107,42 @@ public class SanitizeTest {
     assertERROR(result, "Duplicate step IDs", DUBLICATE_ID);
   }
 
+  /** HTML lists in a text can't be repaired automatically, so they are reported as ERROR naming the step and the tags,
+   * and the file stays as it is. */
+  @Test
+  void testHtmlListInText() throws IOException {
+    File nsdFile = diagramm()
+      .withMainSequence(sequence()
+        .withStep(simple("<div>Goals:</div><ul><li>first</li><li>second</li></ul>").withId(SOURCE_ID)))
+      .persist();
+
+    assertERRORAndFileUnchanged(nsdFile, "HTML lists in texts", SOURCE_ID, "<ul>, <li>", "list(ordered=false|true)");
+  }
+
+  /** Ordered lists are not allowed either, also not in the uppercase spelling. */
+  @Test
+  void testHtmlOrderedListInText() throws IOException {
+    File nsdFile = diagramm()
+      .withMainSequence(sequence()
+        .withStep(simple("<OL><LI>first</LI></OL>").withId(SOURCE_ID)))
+      .persist();
+
+    assertERRORAndFileUnchanged(nsdFile, "HTML lists in texts", SOURCE_ID, "<ol>, <li>");
+  }
+
+  /** Other HTML, and the text of list tags which is just written down, is no list. */
+  @Test
+  void testHtmlWithoutListTags() {
+    File nsdFile = diagramm()
+      .withMainSequence(sequence()
+        .withStep(simple("<div>Write &lt;ul&gt; for a <b>list</b>, see <a href=\"https://specman.org\">here</a>.</div>")))
+      .persist();
+
+    CLIResult result = sanitize(nsdFile);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+  }
+
   /** Artificial step numbers are replaced by the consecutive ones, the changes are reported and the file is repaired. */
   @Test
   void testWrongStepNumbersAreRepaired() {

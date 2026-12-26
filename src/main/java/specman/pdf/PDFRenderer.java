@@ -4,25 +4,19 @@ import com.itextpdf.kernel.geom.PageSize;
 import com.itextpdf.kernel.geom.Rectangle;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfPage;
-import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvas;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvasConstants.LineCapStyle;
 import com.itextpdf.kernel.pdf.canvas.PdfCanvasConstants.LineJoinStyle;
 import com.itextpdf.kernel.pdf.extgstate.PdfExtGState;
-import com.itextpdf.kernel.pdf.xobject.PdfFormXObject;
 import com.itextpdf.layout.Document;
 
 import java.awt.*;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import static specman.pdf.Shape.DEFAULT_LINE_COLOR;
-import static specman.pdf.Shape.toPDFColor;
 
 public class PDFRenderer {
   // This factor turned out to be the one, which causes the PDF-rendered
@@ -35,6 +29,10 @@ public class PDFRenderer {
   public static float SWING2PDF_SCALEFACTOR_100PERCENT = 0.77f;
 
   public static final int LEFT_RIGHT_PAGE_MARGIN = 10;
+  /** Absorbs what the shapes' vertical ranges don't cover: line widths, and glyphs reaching beyond their line.
+   * In PDF units. */
+  private static final float CULLING_MARGIN = 20f;
+
   String pdfFilename;
   PdfWriter writer;
   PdfDocument pdfDoc;
@@ -45,8 +43,14 @@ public class PDFRenderer {
   boolean withPageTiling;
   int uizoomfactor;
   float swing2pdfScaleFactor;
-  // Collected while drawing, added to the pages afterwards, see addNotes()
+  // Collected while drawing a page, added to it afterwards, see addNotes()
   private final List<PlacedNote> notes = new ArrayList<>();
+  // Where on the overlength canvas a shape has to reach into to be drawn on the current page
+  private VerticalRange visibleRange;
+  // The stroke the canvas would have if all shapes of the current page had been drawn...
+  private StrokeState pendingStroke;
+  // ...and the one it actually has
+  private StrokeState canvasStroke;
 
   public PDFRenderer(String pdfFilename, PageSize pageSize, boolean portrait, boolean withPageTiling, int uizoomfactor) {
     try {
@@ -69,15 +73,37 @@ public class PDFRenderer {
 
   public void render(Shape rootShape) throws IOException {
     initWriterAndDocument();
-    PageSize overlengthPagesize = initPdfCanvasAndScaleFactor(rootShape);
-    int yTop = hasOverlength(overlengthPagesize)
+    initScaleFactor(rootShape);
+    FormattedShapeText.initFont(uizoomfactor, swing2pdfScaleFactor);
+
+    // We lay the shape out on a canvas which is high enough to contain the whole shape but therefore potentially
+    // exceeds the maximum height of the selected page size. This happens on purpose. Either the user
+    // has decided to allow over-length pages or we split the over-length canvas into multiple tiles,
+    // each drawn on a page of its own. There is currently no intelligent way to find reasonable splitting
+    // points in a multipage rendering
+    float overlengthHeight = Math.max(pageSize.getHeight(), rootShape.getHeight() * swing2pdfScaleFactor);
+    boolean hasOverlength = overlengthHeight > pageSize.getHeight();
+    int yTop = hasOverlength
       ? rootShape.getHeight()
       : (int)(pageSize.getHeight() / swing2pdfScaleFactor);
     Point topLeftCorner = new Point(0, yTop);
-    render(rootShape, topLeftCorner, overlengthPagesize);
+    ShapeExtent extent = ShapeExtent.of(rootShape, topLeftCorner, swing2pdfScaleFactor);
+
+    if (hasOverlength && withPageTiling) {
+      renderTiles(extent, topLeftCorner, overlengthHeight);
+    }
+    else {
+      renderOverlengthPage(extent, topLeftCorner, overlengthHeight);
+    }
+    document.close();
+    pdfOutputStream.close();
+
+    FileOutputStream fos = new FileOutputStream(pdfFilename);
+    fos.write(pdfOutputStream.toByteArray());
+    fos.close();
   }
 
-  private PageSize initPdfCanvasAndScaleFactor(Shape rootShape) {
+  private void initScaleFactor(Shape rootShape) {
     swing2pdfScaleFactor = SWING2PDF_SCALEFACTOR_100PERCENT;
     int shapeWidth = rootShape.getWidth();
     float availableWidth100Percent = pageSize.getWidth() / SWING2PDF_SCALEFACTOR_100PERCENT;
@@ -85,52 +111,49 @@ public class PDFRenderer {
     if (requiredWidth > availableWidth100Percent) {
       swing2pdfScaleFactor *= availableWidth100Percent / requiredWidth;
     }
+  }
 
-    // We create a canvas which is high enough to contain the whole shape but therefore potentially
-    // exceeds the maximum height of the selected page size. This happens on purpose. Either the user
-    // has decided to allow over-length pages or we split the over-length page into multiple tiles
-    // later on. There is currently no intelligent way to find reasonable splitting points in a
-    // multipage rendering
-    PageSize overlengthPagesize = new PageSize(pageSize.getWidth(),
-      Math.max(pageSize.getHeight(), rootShape.getHeight() * swing2pdfScaleFactor));
-    pdfCanvas = new PdfCanvas(pdfDoc.addNewPage(overlengthPagesize));
+  private void renderOverlengthPage(ShapeExtent extent, Point topLeftCorner, float pageHeight) {
+    PdfPage page = pdfDoc.addNewPage(new PageSize(pageSize.getWidth(), pageHeight));
+    drawPage(page, extent, topLeftCorner, 0, VerticalRange.EVERYTHING);
+    addNotes(page, Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, 0);
+  }
 
+  /** Each tile is a page of its own which gets just the shapes reaching into the tile. The tiles
+   * are numbered from the top of the overlength canvas downwards. */
+  private void renderTiles(ShapeExtent extent, Point topLeftCorner, float overlengthHeight) {
+    float tileHeight = pageSize.getHeight();
+    for (int tileNo = 1; (tileNo-1) * tileHeight < overlengthHeight; tileNo++) {
+      float tileTop = overlengthHeight - tileHeight * (tileNo - 1);
+      float tileBottom = overlengthHeight - tileHeight * tileNo;
+      PdfPage tilePage = pdfDoc.addNewPage(pageSize);
+      VerticalRange tileRange = new VerticalRange(tileBottom, tileTop).inflated(CULLING_MARGIN);
+      drawPage(tilePage, extent, topLeftCorner, -tileBottom, tileRange);
+      addNotes(tilePage, tileBottom, tileTop, -tileBottom);
+    }
+  }
+
+  /** @param shiftY how far the overlength canvas is moved up, so the part to draw ends up on the page
+   * @param visibleRange where on the overlength canvas a shape has to reach into to be drawn at all */
+  private void drawPage(PdfPage page, ShapeExtent extent, Point topLeftCorner, float shiftY, VerticalRange visibleRange) {
+    pdfCanvas = new PdfCanvas(page);
+    if (shiftY != 0) {
+      pdfCanvas.concatMatrix(1, 0, 0, 1, 0, shiftY);
+    }
     pdfCanvas.setFillColor(Shape.DEFAULT_FILL_COLOR);
     pdfCanvas.setStrokeColor(Shape.DEFAULT_LINE_COLOR);
     pdfCanvas.setLineJoinStyle(LineJoinStyle.ROUND);
     pdfCanvas.setLineCapStyle(LineCapStyle.PROJECTING_SQUARE);
-
-    FormattedShapeText.initFont(uizoomfactor, swing2pdfScaleFactor);
-
-    return overlengthPagesize;
-  }
-
-  private void render(Shape rootShape, Point renderOffset, PageSize overlengthPagesize) throws IOException {
-    drawShape(rootShape, renderOffset);
-    if (!isTiled(overlengthPagesize)) {
-      addNotes(pdfDoc.getFirstPage(), Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY, 0);
-    }
-    document.close();
-    pdfOutputStream.close();
-
-    tileOverlengthPage(overlengthPagesize);
-
-    FileOutputStream fos = new FileOutputStream(pdfFilename);
-    fos.write(pdfOutputStream.toByteArray());
-    fos.close();
-  }
-
-  private boolean hasOverlength(PageSize overlengthPagesize) {
-    return overlengthPagesize.getHeight() > pageSize.getHeight();
-  }
-
-  private boolean isTiled(PageSize overlengthPagesize) {
-    return hasOverlength(overlengthPagesize) && withPageTiling;
+    this.visibleRange = visibleRange;
+    pendingStroke = StrokeState.INITIAL;
+    canvasStroke = StrokeState.INITIAL;
+    notes.clear();
+    drawShape(extent, topLeftCorner);
   }
 
   /** Adds the notes whose vertical center lies within the given range of the page they were drawn
-   * on, moved by the given distance. Tiling copies only the content of that page, no annotations,
-   * so the notes are added to the tiles on their own. */
+   * on, moved by the given distance. Annotations are not part of the page content, so the notes
+   * are added to the pages on their own. */
   private void addNotes(PdfPage page, float minY, float maxY, float shiftY) {
     for (PlacedNote placed : notes) {
       float centerY = placed.area.getY() + placed.area.getHeight() / 2;
@@ -142,82 +165,76 @@ public class PDFRenderer {
     }
   }
 
-  private void tileOverlengthPage(PageSize overlengthPagesize) throws IOException {
-    if (!isTiled(overlengthPagesize)) {
+  /** Shapes which don't reach into the visible range are left out together with their subshapes. */
+  private void drawShape(ShapeExtent extent, Point renderOffset) {
+    Shape shape = extent.getShape();
+    if (!extent.getSubtreeRange().intersects(visibleRange)) {
+      if (extent.getLastStroke() != null) {
+        pendingStroke = extent.getLastStroke();
+      }
       return;
     }
-    ByteArrayInputStream is = new ByteArrayInputStream(pdfOutputStream.toByteArray());
-    PdfReader overlengthReader = new PdfReader(is);
-    PdfDocument overlengthPdf = new PdfDocument(overlengthReader);
-    PdfPage overlengthPage = overlengthPdf.getPage(1); // Overlength PDF has only one page
-    com.itextpdf.kernel.geom.Rectangle overlengthRect = overlengthPage.getPageSizeWithRotation();
-
-    pdfOutputStream = new ByteArrayOutputStream();
-    PdfDocument tilePdf = new PdfDocument(new PdfWriter(pdfOutputStream));
-    PdfFormXObject overlengthForm = overlengthPage.copyAsFormXObject(tilePdf);
-
-    float tileHeight = pageSize.getHeight();
-//    PdfFont pageNumberingFont = AbstractShapeText.createFont("Helvetica");
-
-    for (int tileNo = 1; (tileNo-1) * tileHeight < overlengthRect.getHeight(); tileNo++) {
-      PdfPage tilePage = tilePdf.addNewPage(pageSize);
-      PdfCanvas canvas = new PdfCanvas(tilePage);
-      canvas.addXObjectAt(overlengthForm, 0, -overlengthRect.getHeight() + tileHeight * tileNo);
-      addNotes(tilePage,
-        overlengthRect.getHeight() - tileHeight * tileNo,
-        overlengthRect.getHeight() - tileHeight * (tileNo - 1),
-        -overlengthRect.getHeight() + tileHeight * tileNo);
-//      canvas
-//        .beginText()
-//        .setFontAndSize(pageNumberingFont, 10)
-//        .setStrokeColor(ColorConstants.RED)
-//        .moveText(3, 3)
-//        .showText(Integer.toString(tileNo))
-//        .endText();
+    drawPath(extent, renderOffset);
+    renderOffset = shape.translate(renderOffset);
+    if (extent.getContentRange().intersects(visibleRange)) {
+      ShapeNote note = shape.getNote();
+      if (note != null) {
+        notes.add(new PlacedNote(note, note.placeOnPage(renderOffset, swing2pdfScaleFactor)));
+      }
+      writeShapeText(shape, renderOffset);
+      drawShapeImage(shape, renderOffset);
     }
-    tilePdf.close();
-    pdfOutputStream.close();
+    for (ShapeExtent child : extent.getChildren()) {
+      drawShape(child, renderOffset);
+    }
+    if (extent.getDecorationRange().intersects(visibleRange)) {
+      applyPendingStroke();
+      shape.applyDecoration(renderOffset, swing2pdfScaleFactor, pdfCanvas);
+    }
   }
 
-  private void drawShape(Shape shape, Point renderOffset) {
-    if (shape.hasForm()) {
-        if (!shape.isLine()) {
-          float fillOpacity = shape.getFillOpacity();
-          if (fillOpacity < 1f) {
-            pdfCanvas.saveState();
-            pdfCanvas.setExtGState(new PdfExtGState().setFillOpacity(fillOpacity));
-          }
-          pdfCanvas.setFillColor(shape.getPDFBackgroundColor());
-          shape.runPath(renderOffset, swing2pdfScaleFactor, pdfCanvas);
-          // This looks wrong and is probably caused by a lack of knowledge of the iText API:
-          // If we run the shape's path *twice*, the gap between the shapes shows up with a
-          // reasonable width. If we run the path only *once*, the gaps appear thinner than
-          // expected when displaying the PDF in Acrobat Reader in 100% resolution. The
-          // solution with the double-run was an accidential finding.
-          shape.runPath(renderOffset, swing2pdfScaleFactor, pdfCanvas);
-          pdfCanvas.fill();
-          if (fillOpacity < 1f) {
-            pdfCanvas.restoreState();
-          }
-        }
-        if (shape.withOutline()) {
-          pdfCanvas.setLineWidth(shape.lineWidth() * swing2pdfScaleFactor);
-          pdfCanvas.setStrokeColor(toPDFColor(shape.backgroundColor, DEFAULT_LINE_COLOR));
-          shape.runPath(renderOffset, swing2pdfScaleFactor, pdfCanvas);
-          pdfCanvas.stroke();
-        }
+  private void drawPath(ShapeExtent extent, Point renderOffset) {
+    Shape shape = extent.getShape();
+    StrokeState outlineStroke = extent.getOutlineStroke();
+    if (outlineStroke != null) {
+      pendingStroke = outlineStroke;
     }
-    renderOffset = shape.translate(renderOffset);
-    ShapeNote note = shape.getNote();
-    if (note != null) {
-      notes.add(new PlacedNote(note, note.placeOnPage(renderOffset, swing2pdfScaleFactor)));
+    if (!shape.hasForm() || !extent.getPathRange().intersects(visibleRange)) {
+      return;
     }
-    writeShapeText(shape, renderOffset);
-    drawShapeImage(shape, renderOffset);
-    for (Shape subshape: shape.getSubshapes()) {
-      drawShape(subshape, renderOffset);
+    if (!shape.isLine()) {
+      float fillOpacity = shape.getFillOpacity();
+      if (fillOpacity < 1f) {
+        pdfCanvas.saveState();
+        pdfCanvas.setExtGState(new PdfExtGState().setFillOpacity(fillOpacity));
+      }
+      pdfCanvas.setFillColor(shape.getPDFBackgroundColor());
+      shape.runPath(renderOffset, swing2pdfScaleFactor, pdfCanvas);
+      // This looks wrong and is probably caused by a lack of knowledge of the iText API:
+      // If we run the shape's path *twice*, the gap between the shapes shows up with a
+      // reasonable width. If we run the path only *once*, the gaps appear thinner than
+      // expected when displaying the PDF in Acrobat Reader in 100% resolution. The
+      // solution with the double-run was an accidential finding.
+      shape.runPath(renderOffset, swing2pdfScaleFactor, pdfCanvas);
+      pdfCanvas.fill();
+      if (fillOpacity < 1f) {
+        pdfCanvas.restoreState();
+      }
     }
-    shape.applyDecoration(renderOffset, swing2pdfScaleFactor, pdfCanvas);
+    if (outlineStroke != null) {
+      applyPendingStroke();
+      shape.runPath(renderOffset, swing2pdfScaleFactor, pdfCanvas);
+      pdfCanvas.stroke();
+    }
+  }
+
+  /** Shapes which don't set a stroke of their own, e.g. rounded borders, are drawn with the one the last
+   * outlined shape has set. This also holds if that shape was left out because it is not visible. */
+  private void applyPendingStroke() {
+    if (!pendingStroke.equals(canvasStroke)) {
+      pendingStroke.applyTo(pdfCanvas);
+      canvasStroke = pendingStroke;
+    }
   }
 
   private void drawShapeImage(Shape shape, Point renderOffset) {
