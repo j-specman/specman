@@ -10,6 +10,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.TextPlaceModel_V001;
+import classman.common.model.v001.io.StyleSpecReader_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractElementModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
@@ -76,11 +77,12 @@ import static classman.common.model.v001.io.SourceText_V001.unquote;
 public class SequenceDiagramParser_V001 {
     private final DiagramSettingsReader_V001<SequenceDiagramParseException> settingsReader =
         new DiagramSettingsReader_V001<>(SequenceDiagramParseException::new);
-    private final SequenceStyleReader_V001 noteStyleReader = new SequenceStyleReader_V001("note", StyleProperty_V001.ALL);
-    private final SequenceStyleReader_V001 lifelineStyleReader =
-        new SequenceStyleReader_V001("lifeline", StyleProperty_V001.ALL);
-    private final SequenceStyleReader_V001 fragmentStyleReader =
-        new SequenceStyleReader_V001("fragment", StyleProperty_V001.ALL);
+    private final StyleSpecReader_V001<SequenceDiagramParseException> noteStyleReader =
+        new StyleSpecReader_V001<>("note", StyleProperty_V001.ALL, SequenceDiagramParseException::new);
+    private final StyleSpecReader_V001<SequenceDiagramParseException> lifelineStyleReader =
+        new StyleSpecReader_V001<>("lifeline", StyleProperty_V001.ALL, SequenceDiagramParseException::new);
+    private final StyleSpecReader_V001<SequenceDiagramParseException> fragmentStyleReader =
+        new StyleSpecReader_V001<>("fragment", StyleProperty_V001.ALL, SequenceDiagramParseException::new);
 
     /** @throws SequenceDiagramParseException if the content has a syntax error. */
     public SequenceDiagramModel_V001 parse(String content) throws SequenceDiagramParseException {

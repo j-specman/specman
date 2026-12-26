@@ -1,7 +1,6 @@
 package classman.classdiagram.model.v001.io;
 
 import classman.common.model.v001.io.SourceText_V001;
-import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.common.model.v001.AnchorLineModel_V001;
@@ -9,13 +8,11 @@ import classman.classdiagram.model.v001.AssocClassLinkModel_V001;
 import classman.common.model.v001.AttachLineModel_V001;
 import classman.common.model.v001.AnchorModel_V001;
 import classman.classdiagram.model.v001.AssociationRelationModel_V001;
-import classman.classdiagram.model.v001.AbstractMemberModel_V001;
 import classman.classdiagram.model.v001.AttributeModel_V001;
 import classman.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.classdiagram.model.v001.ClassDiagram_V001Lexer;
 import classman.classdiagram.model.v001.ClassModel_V001;
 import classman.classdiagram.model.v001.CompartmentVisibility_V001;
-import classman.classdiagram.model.v001.InfoModel_V001;
 import classman.classdiagram.model.v001.MethodModel_V001;
 import classman.common.model.v001.Multiplicity_V001;
 import classman.classdiagram.model.v001.NoteModel_V001;
@@ -23,14 +20,9 @@ import classman.common.model.v001.PositionModel_V001;
 import classman.classdiagram.model.v001.RouteModel_V001;
 import classman.common.model.v001.TextChangeModel_V001;
 import classman.common.model.v001.TextPlaceModel_V001;
-import org.antlr.v4.runtime.CharStreams;
-import org.antlr.v4.runtime.Token;
 
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 import static classman.common.model.v001.io.SourceText_V001.anchorText;
 import static classman.common.model.v001.io.SourceText_V001.appendAttachRoute;
@@ -44,9 +36,7 @@ import static classman.common.model.v001.io.SourceText_V001.appendStereotype;
 import static classman.common.model.v001.io.SourceText_V001.appendStyle;
 import static classman.common.model.v001.io.SourceText_V001.appendTextChange;
 import static classman.common.model.v001.io.SourceText_V001.appendWaypoints;
-import static classman.common.model.v001.io.SourceText_V001.isPlainName;
 import static classman.common.model.v001.io.SourceText_V001.quoted;
-import static classman.common.model.v001.io.SourceText_V001.word;
 
 /** Writes a class diagram model as text in the canonical form: reading it again gives the same model. */
 public class ClassDiagramSerializer_V001 {
@@ -54,24 +44,13 @@ public class ClassDiagramSerializer_V001 {
     private static final String ENVELOPE =
         "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassDiagramModel_V001\"}";
 
-    private final Set<Integer> keywordTypes = new HashSet<>();
-    private final Set<String> keywords = new HashSet<>();
-
-    public ClassDiagramSerializer_V001() {
-        for (int type = 1; type <= ClassDiagram_V001Lexer.VOCABULARY.getMaxTokenType(); type++) {
-            String literal = ClassDiagram_V001Lexer.VOCABULARY.getLiteralName(type);
-            if (literal != null && literal.matches("'[a-z]+'")) {
-                keywordTypes.add(type);
-                keywords.add(literal.substring(1, literal.length() - 1));
-            }
-        }
-    }
+    private final ClassMemberWriter_V001 members = new ClassMemberWriter_V001(ClassDiagram_V001Lexer::new);
 
     public String serialize(ClassDiagramModel_V001 model) {
         StringBuilder out = new StringBuilder(ENVELOPE).append('\n');
         out.append("classdiagram");
         if (model.name != null) {
-            out.append(' ').append(name(model.name));
+            out.append(' ').append(members.name(model.name));
             appendTextChange(out, model.nameChange);
         }
         appendId(out, model.id);
@@ -107,7 +86,7 @@ public class ClassDiagramSerializer_V001 {
     // ---- classes ----
 
     private void appendClass(StringBuilder out, String indent, String keyword, ClassModel_V001 classModel) {
-        out.append(indent).append(keyword).append(' ').append(name(classModel.name));
+        out.append(indent).append(keyword).append(' ').append(members.name(classModel.name));
         appendTextChange(out, classModel.nameChange);
         appendId(out, classModel.id);
         appendChange(out, classModel.change);
@@ -129,84 +108,14 @@ public class ClassDiagramSerializer_V001 {
         if (!classModel.attributes.isEmpty() || !classModel.methods.isEmpty()) {
             out.append(" {\n");
             for (AttributeModel_V001 attribute : classModel.attributes) {
-                out.append(indent).append(INDENT).append(attribute(attribute)).append('\n');
+                out.append(indent).append(INDENT).append(members.attribute(attribute)).append('\n');
             }
             for (MethodModel_V001 method : classModel.methods) {
-                out.append(indent).append(INDENT).append(method(method)).append('\n');
+                out.append(indent).append(INDENT).append(members.method(method)).append('\n');
             }
             out.append(indent).append('}');
         }
         out.append('\n');
-    }
-
-    private String attribute(AttributeModel_V001 attribute) {
-        if (attribute.hiddenMarker) {
-            return "...";
-        }
-        return memberLine(attribute, name(attribute.name, false), "");
-    }
-
-    private String method(MethodModel_V001 method) {
-        return memberLine(method, name(method.name, true), parameters(method.parameters));
-    }
-
-    /** A name which the grammar takes for the start of a mark if parentheses follow it is quoted for a method. */
-    private String name(String name, boolean isMethod) {
-        boolean isMarkWord = isMethod && (name.equals("change") || name.equals("was"));
-        return isMarkWord ? quoted(name) : word(name);
-    }
-
-    /** @param parameters the parentheses with the parameters, empty for an attribute */
-    private String memberLine(AbstractMemberModel_V001 member, String nameText, String parameters) {
-        StringBuilder line = new StringBuilder();
-        if (member.visibility != null) {
-            line.append(member.visibility.sign);
-            if (member.visibilityChange != null) {
-                appendTextChange(line, member.visibilityChange);
-                line.append(' ');
-            }
-        }
-        line.append(nameText).append(parameters);
-        appendTextChange(line, member.nameChange);
-        appendId(line, member.id);
-        appendChange(line, member.change);
-        if (member.type != null) {
-            line.append(" : ").append(word(member.type));
-            appendTextChange(line, member.typeChange);
-        }
-        if (!member.infos.isEmpty()) {
-            line.append(" [").append(String.join(", ", entries(member.infos, false))).append(']');
-        }
-        if (member.hidden) {
-            line.append(" (hidden)");
-        }
-        return line.toString();
-    }
-
-    /** The parameters in parentheses. A single one which would read as the ID of an element or as (hidden) is quoted. */
-    private String parameters(List<InfoModel_V001> parameters) {
-        String text = "(" + String.join(", ", entries(parameters, true)) + ")";
-        if (text.matches("[(][0-9a-f]{8}[)]") || text.equals("(hidden)")) {
-            return "(" + quoted(parameters.get(0).text) + ")";
-        }
-        return text;
-    }
-
-    /** The texts of the list entries, each bare if it reads back as itself, else in quotes, with its mark.
-     * @param colonAllowed true for the parameters of a method, which have a colon between name and type */
-    private List<String> entries(List<InfoModel_V001> entries, boolean colonAllowed) {
-        List<String> items = new ArrayList<>();
-        for (InfoModel_V001 entry : entries) {
-            StringBuilder item = new StringBuilder(isBareEntry(entry.text, colonAllowed) ? entry.text : quoted(entry.text));
-            if (entry.change != null) {
-                appendChange(item, entry.change);
-            }
-            else {
-                appendTextChange(item, entry.textChange);
-            }
-            items.add(item.toString());
-        }
-        return items;
     }
 
     // ---- relations ----
@@ -286,46 +195,5 @@ public class ClassDiagramSerializer_V001 {
         out.append(' ').append(line.startId).append(" -- ").append(line.targetId);
         appendAttachRoute(out, line);
         out.append('\n');
-    }
-
-    // ---- small parts ----
-
-    /** A class or diagram name: quoted if it has special characters or is a keyword. An attribute name or type,
-     * tagged value key or value is written with {@link SourceText_V001#word}: keywords are fine there. */
-    private String name(String name) {
-        return isPlainName(name) && !keywords.contains(name) ? name : quoted(name);
-    }
-
-    /** True if the info or parameter reads back as itself when written without quotes. */
-    private boolean isBareEntry(String info, boolean colonAllowed) {
-        if (info.isBlank() || !info.equals(info.strip())) {
-            return false;
-        }
-        SyntaxErrorCollector errors = new SyntaxErrorCollector();
-        ClassDiagram_V001Lexer lexer = new ClassDiagram_V001Lexer(CharStreams.fromString(info));
-        lexer.removeErrorListeners();
-        lexer.addErrorListener(errors);
-        StringBuilder tokenTexts = new StringBuilder();
-        for (Token token = lexer.nextToken(); token.getType() != Token.EOF; token = lexer.nextToken()) {
-            if (!isEntryToken(token.getType(), colonAllowed)) {
-                return false;
-            }
-            tokenTexts.append(token.getText());
-        }
-        return !errors.hasError() && withoutSpaces(tokenTexts.toString()).equals(withoutSpaces(info));
-    }
-
-    private boolean isEntryToken(int type, boolean colonAllowed) {
-        if (type == ClassDiagram_V001Lexer.COLON) {
-            return colonAllowed;
-        }
-        return type == ClassDiagram_V001Lexer.NAME || type == ClassDiagram_V001Lexer.HEX_ID || type == ClassDiagram_V001Lexer.NUMBER
-            || type == ClassDiagram_V001Lexer.DOTDOT || type == ClassDiagram_V001Lexer.STAR
-            || type == ClassDiagram_V001Lexer.EQUALS || type == ClassDiagram_V001Lexer.QUOTED_STRING
-            || keywordTypes.contains(type);
-    }
-
-    private String withoutSpaces(String text) {
-        return text.replaceAll("\\s", "");
     }
 }

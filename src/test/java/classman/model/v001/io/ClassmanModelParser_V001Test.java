@@ -1,0 +1,175 @@
+package classman.model.v001.io;
+
+import classman.classdiagram.model.v001.ClassKind_V001;
+import classman.classdiagram.model.v001.RelationType_V001;
+import classman.model.v001.AssocLinkModel_V001;
+import classman.model.v001.ClassifierModel_V001;
+import classman.model.v001.ClassmanModel_V001;
+import classman.model.v001.DiagramEnvelopeModel_V001;
+import classman.model.v001.PackageModel_V001;
+import classman.model.v001.RelationModel_V001;
+import classman.model.v001.StereotypeModel_V001;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The parser turns the sample into the model, and rejects what the grammar can't say is wrong. */
+class ClassmanModelParser_V001Test {
+  private static final Path SAMPLE = Path.of("src/test/resources/classman/model/v001/sample.clm");
+  private static final String EMPTY_SECTIONS = "=== PROFILE ===\n=== MODEL ===\n=== DIAGRAMS ===\n";
+
+  /** Settings, profile and the kinds of the model elements as the sample has them. */
+  @Test
+  void sampleSections() throws Exception {
+    ClassmanModel_V001 model = parseSample();
+
+    assertEquals("Bank", model.settings.name);
+    assertFalse(model.settings.isChangeModeEnabled());
+    assertEquals(2, model.stereotypes.size());
+    StereotypeModel_V001 entity = model.stereotypes.get(0);
+    assertEquals("Entity", entity.name);
+    assertEquals("7b2f90c1", entity.id);
+    assertEquals("#fff2b3", entity.style.fill);
+    assertEquals(List.of("TABLENAME", "OWNER"), entity.tagKeys);
+    assertEquals(9, model.elements.size());
+    assertEquals(3, model.diagrams.size());
+  }
+
+  /** A class names its package and its stereotype by ID and has its members. */
+  @Test
+  void classWithMembers() throws Exception {
+    ClassifierModel_V001 kunde = (ClassifierModel_V001) parseSample().elements.get(2);
+
+    assertEquals("Kunde", kunde.name);
+    assertEquals("04de91aa", kunde.id);
+    assertEquals("22220000", kunde.parentId);
+    assertEquals("Entity", kunde.stereotype);
+    assertEquals("7b2f90c1", kunde.stereotypeId);
+    assertEquals("kunde", kunde.taggedValues.get(0).value);
+    assertEquals("name", kunde.attributes.get(0).name);
+    assertEquals("String", kunde.attributes.get(0).type);
+    assertEquals("titel: String", kunde.methods.get(0).parameters.get(0).text);
+  }
+
+  /** Packages lie in their parent by reference, and the kinds of the classes are told apart. */
+  @Test
+  void treeNodes() throws Exception {
+    ClassmanModel_V001 model = parseSample();
+
+    PackageModel_V001 core = (PackageModel_V001) model.elements.get(1);
+    assertEquals("11110000", core.parentId);
+    assertEquals(ClassKind_V001.INTERFACE, ((ClassifierModel_V001) model.elements.get(4)).kind);
+    assertEquals(ClassKind_V001.ENUM, ((ClassifierModel_V001) model.elements.get(5)).kind);
+    assertNull(((ClassifierModel_V001) model.elements.get(5)).parentId);
+  }
+
+  /** A relation names its ends by ID and keeps multiplicities, arrowhead and label. */
+  @Test
+  void relationEnds() throws Exception {
+    RelationModel_V001 association = (RelationModel_V001) parseSample().elements.get(6);
+
+    assertEquals(RelationType_V001.ASSOCIATION, association.type);
+    assertEquals("04de91aa", association.fromId);
+    assertEquals("c3d4e5f6", association.toId);
+    assertEquals("1", association.fromMultiplicity);
+    assertEquals("*", association.toMultiplicity);
+    assertTrue(association.toArrow);
+    assertFalse(association.fromArrow);
+    assertEquals("besitzt", association.label);
+  }
+
+  /** The source of a diagram is the text between the backticks, without the line break after the first one. */
+  @Test
+  void diagramSource() throws Exception {
+    DiagramEnvelopeModel_V001 diagram = parseSample().diagrams.get(1);
+
+    assertEquals("sequencediagram", diagram.kind);
+    assertEquals("Konto eröffnen", diagram.name);
+    assertEquals("22220000", diagram.parentId);
+    assertTrue(diagram.source.startsWith("// {\"classmanVersion\""), diagram.source);
+    assertTrue(diagram.source.endsWith("}\n"), diagram.source);
+  }
+
+  /** A link of an association class names the class and the relation. */
+  @Test
+  void assocLink() throws Exception {
+    ClassmanModel_V001 model = new ClassmanModelParser_V001()
+      .parse("=== PROFILE ===\n=== MODEL ===\nassocclass c3d4e5f6 -- e0000001\n=== DIAGRAMS ===\n");
+
+    AssocLinkModel_V001 link = (AssocLinkModel_V001) model.elements.get(0);
+    assertEquals("c3d4e5f6", link.classId);
+    assertEquals("e0000001", link.relationId);
+    assertNull(link.id);
+  }
+
+  /** A setting which the model doesn't know is reported. */
+  @Test
+  void unknownSetting() {
+    assertProblem("settings {\ncolor=red\n}\n" + EMPTY_SECTIONS, "Unknown setting color");
+  }
+
+  /** A setting stands once. */
+  @Test
+  void duplicateSetting() {
+    assertProblem("settings {\nname=\"A\"\nname=\"B\"\n}\n" + EMPTY_SECTIONS, "stands twice");
+  }
+
+  /** The switch of the change mode is true or false. */
+  @Test
+  void booleanSetting() {
+    assertProblem("settings {\nchangeModeEnabled=maybe\n}\n" + EMPTY_SECTIONS, "true or false");
+  }
+
+  /** An interface has methods only. */
+  @Test
+  void interfaceWithAttribute() {
+    assertProblem("=== PROFILE ===\n=== MODEL ===\ninterface Z (d4e5f6a7) {\nx : String\n}\n=== DIAGRAMS ===\n",
+      "An interface has no attributes");
+  }
+
+  /** The value of an enum has no type. */
+  @Test
+  void typedEnumValue() {
+    assertProblem("=== PROFILE ===\n=== MODEL ===\nenum S (e5f6a7b8) {\nOFFEN : String\n}\n=== DIAGRAMS ===\n",
+      "The value of an enum has no type");
+  }
+
+  /** A mark has the change type added or removed. */
+  @Test
+  void unknownChangeType() {
+    assertProblem("=== PROFILE ===\n=== MODEL ===\npackage P (11110000) change(moved, yellow)\n=== DIAGRAMS ===\n",
+      "Unknown change type moved");
+  }
+
+  /** The source of an aggregation has the diamond, so no arrowhead. */
+  @Test
+  void aggregationArrowAtSource() {
+    assertProblem("=== PROFILE ===\n=== MODEL ===\naggregation (e0000001) 04de91aa <- c3d4e5f6\n=== DIAGRAMS ===\n",
+      "has the diamond");
+  }
+
+  /** A marker which is deleted is a syntax error. */
+  @Test
+  void deletedMarker() {
+    assertProblem("=== PROFILE ===\n=== DIAGRAMS ===\n", "line 2");
+  }
+
+  private static ClassmanModel_V001 parseSample() throws IOException, ClassmanModelParseException {
+    return new ClassmanModelParser_V001().parse(Files.readString(SAMPLE));
+  }
+
+  private static void assertProblem(String text, String expected) {
+    ClassmanModelParseException problem =
+      assertThrows(ClassmanModelParseException.class, () -> new ClassmanModelParser_V001().parse(text));
+    assertTrue(problem.getMessage().contains(expected), problem.getMessage());
+  }
+}

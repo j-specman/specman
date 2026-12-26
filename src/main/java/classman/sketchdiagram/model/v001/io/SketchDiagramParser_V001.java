@@ -11,6 +11,7 @@ import classman.common.model.v001.ChangeType_V001;
 import classman.common.model.v001.PositionModel_V001;
 import classman.common.model.v001.StyleProperty_V001;
 import classman.common.model.v001.TextChangeModel_V001;
+import classman.common.model.v001.io.StyleSpecReader_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.sketchdiagram.model.v001.AbstractShapeModel_V001;
 import classman.sketchdiagram.model.v001.ArrowSize_V001;
@@ -72,13 +73,14 @@ public class SketchDiagramParser_V001 {
         new DiagramSettingsReader_V001<>(SketchDiagramParseException::new);
     private static final int MAX_PERCENT = 100;
 
-    private final SketchStyleReader_V001 boxStyleReader = new SketchStyleReader_V001("box", StyleProperty_V001.ALL);
-    private final SketchStyleReader_V001 ellipseStyleReader =
-        new SketchStyleReader_V001("ellipse", StyleProperty_V001.ALL);
-    private final SketchStyleReader_V001 textFieldStyleReader =
-        new SketchStyleReader_V001("text field", TextFieldModel_V001.STYLE_PROPERTIES);
-    private final SketchStyleReader_V001 lineStyleReader =
-        new SketchStyleReader_V001("line", LineModel_V001.STYLE_PROPERTIES);
+    private final StyleSpecReader_V001<SketchDiagramParseException> boxStyleReader =
+        new StyleSpecReader_V001<>("box", StyleProperty_V001.ALL, SketchDiagramParseException::new);
+    private final StyleSpecReader_V001<SketchDiagramParseException> ellipseStyleReader =
+        new StyleSpecReader_V001<>("ellipse", StyleProperty_V001.ALL, SketchDiagramParseException::new);
+    private final StyleSpecReader_V001<SketchDiagramParseException> textFieldStyleReader =
+        new StyleSpecReader_V001<>("text field", TextFieldModel_V001.STYLE_PROPERTIES, SketchDiagramParseException::new);
+    private final StyleSpecReader_V001<SketchDiagramParseException> lineStyleReader =
+        new StyleSpecReader_V001<>("line", LineModel_V001.STYLE_PROPERTIES, SketchDiagramParseException::new);
 
     /** @throws SketchDiagramParseException if the content has a syntax error or a number which isn't allowed. */
     public SketchDiagramModel_V001 parse(String content) throws SketchDiagramParseException {

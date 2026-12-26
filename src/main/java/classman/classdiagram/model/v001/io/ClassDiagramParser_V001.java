@@ -6,6 +6,7 @@ import classman.common.model.v001.io.SettingEntry_V001;
 import classman.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.common.model.v001.DiagramSettingsModel_V001;
 import classman.common.model.v001.io.SourceText_V001;
+import classman.common.model.v001.io.StyleSpecReader_V001;
 import classman.common.model.v001.io.SyntaxErrorCollector;
 import classman.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.classdiagram.model.v001.AbstractRelationModel_V001;
@@ -100,10 +101,12 @@ import static classman.common.model.v001.io.SourceText_V001.unquote;
 public class ClassDiagramParser_V001 {
     private final DiagramSettingsReader_V001<ClassDiagramParseException> settingsReader =
         new DiagramSettingsReader_V001<>(ClassDiagramParseException::new);
-    private final ClassStyleReader_V001 classStyleReader = new ClassStyleReader_V001("class", StyleProperty_V001.ALL);
-    private final ClassStyleReader_V001 noteStyleReader = new ClassStyleReader_V001("note", StyleProperty_V001.ALL);
-    private final ClassStyleReader_V001 relationStyleReader =
-        new ClassStyleReader_V001("relation", StyleProperty_V001.WITHOUT_FILL);
+    private final StyleSpecReader_V001<ClassDiagramParseException> classStyleReader =
+        new StyleSpecReader_V001<>("class", StyleProperty_V001.ALL, ClassDiagramParseException::new);
+    private final StyleSpecReader_V001<ClassDiagramParseException> noteStyleReader =
+        new StyleSpecReader_V001<>("note", StyleProperty_V001.ALL, ClassDiagramParseException::new);
+    private final StyleSpecReader_V001<ClassDiagramParseException> relationStyleReader =
+        new StyleSpecReader_V001<>("relation", StyleProperty_V001.WITHOUT_FILL, ClassDiagramParseException::new);
 
     /** @throws ClassDiagramParseException if the content has a syntax error, or two attributes in one line. */
     public ClassDiagramModel_V001 parse(String content) throws ClassDiagramParseException {
