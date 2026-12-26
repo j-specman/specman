@@ -27,17 +27,18 @@ public abstract class AbstractDiagramEditing<E extends Exception> {
 
   public String source() { return source; }
 
-  public boolean canUndo() { return undoableSteps > 0; }
+  public boolean canUndo() { return host.isUndoGlobal() ? host.canUndo() : undoableSteps > 0; }
 
-  public boolean canRedo() { return redoableSteps > 0; }
+  public boolean canRedo() { return host.isUndoGlobal() ? host.canRedo() : redoableSteps > 0; }
 
-  /** Takes back the last operation, if there is one of this editing. */
+  /** Takes back the last operation, if there is one of this editing, or the last step of the host if it keeps a history
+   * of its own. */
   public void undo() {
     if (canUndo()) {
       host.undo();
       undoableSteps--;
       redoableSteps++;
-      reloadFromHost();
+      reloadAfterHistoryStep();
     }
   }
 
@@ -47,7 +48,7 @@ public abstract class AbstractDiagramEditing<E extends Exception> {
       host.redo();
       redoableSteps--;
       undoableSteps++;
-      reloadFromHost();
+      reloadAfterHistoryStep();
     }
   }
 
@@ -62,9 +63,29 @@ public abstract class AbstractDiagramEditing<E extends Exception> {
     host.sourceChanged(source);
   }
 
-  private void reloadFromHost() {
+  /** With a history of its own the host may have taken back something which is not in this diagram, so the source
+   * is compared. */
+  private void reloadAfterHistoryStep() {
+    if (host.isUndoGlobal()) {
+      refreshFromHost();
+    }
+    else {
+      reload(host.source());
+    }
+  }
+
+  /** Shows what the host holds now, after something outside of this editing has changed it. Nothing happens if it is
+   * the source which the editing has already, so that what the editing reported itself doesn't reset the selection. */
+  public final void refreshFromHost() {
+    String hostSource = host.source();
+    if (!hostSource.equals(source)) {
+      reload(hostSource);
+    }
+  }
+
+  private void reload(String hostSource) {
     try {
-      open(host.source());
+      open(hostSource);
     }
     catch (RuntimeException e) {
       throw e;

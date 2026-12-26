@@ -32,6 +32,21 @@ public abstract class DelegatingEditorHost implements EditorHost {
   }
 
   @Override
+  public boolean isUndoGlobal() {
+    return base.isUndoGlobal();
+  }
+
+  @Override
+  public boolean canUndo() {
+    return base.canUndo();
+  }
+
+  @Override
+  public boolean canRedo() {
+    return base.canRedo();
+  }
+
+  @Override
   public String trackedChangeSet() {
     return base.trackedChangeSet();
   }

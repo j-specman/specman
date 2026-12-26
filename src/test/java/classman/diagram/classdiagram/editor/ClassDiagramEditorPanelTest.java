@@ -8,6 +8,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 
 import static common.input.UiInputConventions.menuShortcutMask;
+import static common.input.UiInputConventions.redoKeyStrokes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -62,6 +63,24 @@ class ClassDiagramEditorPanelTest {
 
     assertEquals("Class Diagram", panelOf(TWO, JComponent.WHEN_IN_FOCUSED_WINDOW).title());
     assertEquals("Class Diagram - Library", panelOf(named, JComponent.WHEN_IN_FOCUSED_WINDOW).title());
+  }
+
+  /** The panel undoes and redoes with its own keys, as far as the host's history goes, which may reach beyond the
+   * editor. */
+  @Test
+  void undoKeysFollowTheHostHistory() throws Exception {
+    String one = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n}";
+    GlobalHistoryHost global = new GlobalHistoryHost(one);
+    ClassDiagramEditorPanel panel = new ClassDiagramEditorPanel(one, global, JComponent.WHEN_IN_FOCUSED_WINDOW);
+    global.changeOutsideOfEditor(TWO);
+    panel.reloadFromHost();
+
+    press(panel, KeyEvent.VK_Z, menuShortcutMask());
+    assertEquals(one, global.source());
+    KeyStroke redo = redoKeyStrokes().get(0);
+    press(panel, redo.getKeyCode(), redo.getModifiers());
+
+    assertEquals(TWO, global.source());
   }
 
   private ClassDiagramEditorPanel panelOf(String source, int keyCondition) throws Exception {

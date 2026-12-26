@@ -49,14 +49,9 @@ public class EditorKeys {
 
   /** Binds undo (Cmd+Z on macOS, Ctrl+Z elsewhere) and redo (Cmd+Shift+Z on macOS, Ctrl+Y and Ctrl+Shift+Z elsewhere). */
   public void bindUndoRedo(AbstractDiagramEditing<?> editing) {
-    bindUndoRedo(editing::undo, editing::redo);
-  }
-
-  /** As {@link #bindUndoRedo(AbstractDiagramEditing)}, for operations which are not those of an editing. */
-  public void bindUndoRedo(Runnable undo, Runnable redo) {
-    bindMenuShortcut(KeyEvent.VK_Z, undo);
-    for (KeyStroke redoKey : redoKeyStrokes()) {
-      bind(redoKey, redo);
+    bindMenuShortcut(KeyEvent.VK_Z, editing::undo);
+    for (KeyStroke redo : redoKeyStrokes()) {
+      bind(redo, editing::redo);
     }
   }
 

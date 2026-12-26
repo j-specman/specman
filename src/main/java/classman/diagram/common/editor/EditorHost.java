@@ -19,6 +19,23 @@ public interface EditorHost {
   /** Restores the source which {@link #undo()} took back, as long as nothing was reported since. */
   void redo();
 
+  /** @return whether the host keeps one history for more than this editor, so that it says itself what can be undone
+   * and redone ({@link #canUndo()}, {@link #canRedo()}), and the editor doesn't count its own steps. Then undo may take
+   * back what was not done in this editor. */
+  default boolean isUndoGlobal() {
+    return false;
+  }
+
+  /** @return whether {@link #undo()} can take something back. Only asked if {@link #isUndoGlobal()}. */
+  default boolean canUndo() {
+    return false;
+  }
+
+  /** @return whether {@link #redo()} can restore something. Only asked if {@link #isUndoGlobal()}. */
+  default boolean canRedo() {
+    return false;
+  }
+
   /** @return the name of the change set whose marks the editor writes, null if the host doesn't track changes */
   String trackedChangeSet();
 

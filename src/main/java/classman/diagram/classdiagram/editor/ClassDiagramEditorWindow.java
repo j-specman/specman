@@ -29,9 +29,8 @@ public class ClassDiagramEditorWindow extends JDialog {
     pack();
     setSize(Math.max(WindowPlacement.MIN_EDITOR_WIDTH, getWidth()),
       Math.max(WindowPlacement.MIN_EDITOR_HEIGHT, getHeight()));
-    EditorKeys keys = new EditorKeys(getRootPane(), panel::isTextTyped, () -> { });
+    EditorKeys keys = new EditorKeys(getRootPane(), () -> false, () -> { });
     keys.bindEscape(this::escape);
-    keys.bindUndoRedo(panel::undo, panel::redo);
     panel.rememberWhenClosing(this);
     WindowPlacement.placeNear(this, owner, panel.scrollPane());
   }

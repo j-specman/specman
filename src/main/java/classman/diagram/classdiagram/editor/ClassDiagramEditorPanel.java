@@ -33,7 +33,7 @@ import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 
 /** The editor of a class diagram: palette and canvas with everything which belongs to them. It knows nothing about the
- * window around it, which decides about Esc, undo and redo, the title and the size. Every operation has already been
+ * window around it, which decides about Esc, the title and the size. Every operation has already been
  * reported to the host when it was completed. */
 public class ClassDiagramEditorPanel extends JPanel {
   private final ClassEditorHost host;
@@ -79,6 +79,7 @@ public class ClassDiagramEditorPanel extends JPanel {
 
   private void bindKeys(int keyCondition) {
     EditorKeys keys = new EditorKeys(this, keyCondition, textEditor::isEditing, this::showDiagram);
+    keys.bindUndoRedo(editing);
     keys.bindDelete(editing::deleteSelected);
     keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllBoxes);
     keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
@@ -91,11 +92,6 @@ public class ClassDiagramEditorPanel extends JPanel {
     return editing.diagramName() == null
       ? texts.get("window.title")
       : texts.get("window.title") + " - " + editing.diagramName();
-  }
-
-  /** @return whether a text is being typed, which then gets the keys */
-  public boolean isTextTyped() {
-    return textEditor.isEditing();
   }
 
   /** Esc puts a box which is being dragged back first, or stops a connection which is being drawn, then puts the tool
@@ -122,13 +118,10 @@ public class ClassDiagramEditorPanel extends JPanel {
     return true;
   }
 
-  public void undo() {
-    editing.undo();
-    showDiagram();
-  }
-
-  public void redo() {
-    editing.redo();
+  /** Shows what the host holds now, after something outside of the editor has changed it. Nothing happens if the
+   * editor has that already. */
+  public void reloadFromHost() {
+    editing.refreshFromHost();
     showDiagram();
   }
 
