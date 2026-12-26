@@ -12,13 +12,11 @@ import common.input.UiInputConventions;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
-import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
 import java.awt.Dimension;
 import java.awt.Toolkit;
@@ -40,6 +38,7 @@ public class ClassmanFrame extends JFrame {
 
   private final JTree modelTree = new ElementTree(true);
   private final JTree profileTree = new ElementTree(false);
+  private final DiagramViews diagramViews = new DiagramViews();
   private final ClassmanRibbon ribbon = new ClassmanRibbon(this::openFile, this::saveFile, this::undo, this::redo);
   private ClassmanModel_LIMO model;
   private Path modelFile;
@@ -71,6 +70,7 @@ public class ClassmanFrame extends JFrame {
     profileTreeModel = new ProfileTreeModel(model, AppTexts.PROFILE);
     modelTree.setModel(modelTreeModel);
     profileTree.setModel(profileTreeModel);
+    diagramViews.showModel(model);
     installTreeActions(new ModelTreeActions(modelTree, modelTreeModel, model));
     expandAll(modelTree);
     expandAll(profileTree);
@@ -164,15 +164,10 @@ public class ClassmanFrame extends JFrame {
   private JSplitPane buildMainArea() {
     JSplitPane trees = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(modelTree), new JScrollPane(profileTree));
     trees.setResizeWeight(0.7);
-    JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, buildDiagramArea());
+    modelTree.addMouseListener(new DiagramOpener(modelTree, diagramViews::open));
+    JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);
     mainArea.setDividerLocation(TREES_WIDTH);
     return mainArea;
-  }
-
-  private JPanel buildDiagramArea() {
-    JPanel area = new JPanel(new FormLayout("fill:default:grow", "fill:default:grow"));
-    area.add(new JLabel(AppTexts.DIAGRAM_AREA_HINT, SwingConstants.CENTER), CC.xy(1, 1));
-    return area;
   }
 
   private static void expandAll(JTree tree) {

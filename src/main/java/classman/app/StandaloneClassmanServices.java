@@ -1,0 +1,43 @@
+package classman.app;
+
+import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.StereotypeResolver;
+import classman.diagram.kind.ClassmanServices;
+
+import java.util.List;
+
+/** What the diagram kinds need from the stand-alone application. There are no change set colors and no stereotypes
+ * of configurations yet, and the texts are the English ones of {@link AppTexts}. */
+final class StandaloneClassmanServices implements ClassmanServices {
+
+  @Override
+  public ChangeColors changeColors() {
+    return ChangeColors.NONE;
+  }
+
+  @Override
+  public StereotypeResolver stereotypes() {
+    return StereotypeResolver.NONE;
+  }
+
+  @Override
+  public List<String> changeSets() {
+    return List.of();
+  }
+
+  @Override
+  public List<String> stereotypeConfigs() {
+    return List.of();
+  }
+
+  @Override
+  public String text(String key) {
+    return switch (key) {
+      case EMPTY_DIAGRAM_KEY -> AppTexts.DIAGRAM_EMPTY;
+      case CLASS_RENDER_ERROR_KEY -> AppTexts.CLASS_DIAGRAM_ERROR;
+      case SEQUENCE_RENDER_ERROR_KEY -> AppTexts.SEQUENCE_DIAGRAM_ERROR;
+      case SKETCH_RENDER_ERROR_KEY -> AppTexts.SKETCH_DIAGRAM_ERROR;
+      default -> key;
+    };
+  }
+}

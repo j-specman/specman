@@ -31,7 +31,14 @@ final class AppTexts {
   static final String OPEN = "Open...";
   static final String SAVE = "Save";
   static final String CHANGE_MODE = "Change mode";
-  static final String DIAGRAM_AREA_HINT = "The diagram editor will be here.";
+  static final String DIAGRAM_AREA_HINT = "Double-click a diagram in the model tree to open it.";
+  static final String CLOSE_DIAGRAM = "Close";
+  static final String DETACH_DIAGRAM = "Open in own window";
+  static final String DOCK_DIAGRAM = "Back to main window";
+  static final String DIAGRAM_EMPTY = "The diagram has no content.";
+  static final String CLASS_DIAGRAM_ERROR = "The class diagram cannot be shown:";
+  static final String SEQUENCE_DIAGRAM_ERROR = "The sequence diagram cannot be shown:";
+  static final String SKETCH_DIAGRAM_ERROR = "The sketch diagram cannot be shown:";
   static final String FILE_FILTER = "Classman models (*.clm)";
   static final String OPEN_FAILED = "The model can't be opened";
   static final String SAVE_FAILED = "The model can't be saved";
