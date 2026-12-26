@@ -19,14 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Turns a live class into what the model file says about it: look, stereotype, tagged values and members. */
-class ClassifierSaver {
+public class ClassifierSaver {
   private final ClassmanModel_LIMO model;
 
-  ClassifierSaver(ClassmanModel_LIMO model) {
+  public ClassifierSaver(ClassmanModel_LIMO model) {
     this.model = model;
   }
 
-  ClassifierModel_V001 save(Classifier_LIMO classifier) {
+  public ClassifierModel_V001 save(Classifier_LIMO classifier) {
     ClassifierModel_V001 saved = new ClassifierModel_V001(classifier.name.get(), classifier.kind());
     saved.nameChange = classifier.nameChange.get();
     saved.style = classifier.style.get().copy();

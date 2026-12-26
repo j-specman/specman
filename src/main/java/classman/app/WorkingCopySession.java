@@ -2,7 +2,6 @@ package classman.app;
 
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.io.LiveModelLoader;
-import classman.model.live.io.LiveModelSaver;
 import classman.model.live.io.ModelLoadException;
 import common.file.AtomicTextFile;
 import common.file.WorkingCopyFiles;
@@ -98,7 +97,7 @@ class WorkingCopySession {
       return;
     }
     try {
-      AtomicTextFile.write(workingCopy.toPath(), LiveModelSaver.saveText(model));
+      AtomicTextFile.write(workingCopy.toPath(), ModelFileText.of(model));
       lastWrittenHash = hashOf(model);
       lastSeenTimestamp = workingCopy.lastModified();
     }
@@ -141,6 +140,6 @@ class WorkingCopySession {
   }
 
   private static int hashOf(ClassmanModel_LIMO model) {
-    return LiveModelSaver.saveText(model).hashCode();
+    return ModelFileText.of(model).hashCode();
   }
 }

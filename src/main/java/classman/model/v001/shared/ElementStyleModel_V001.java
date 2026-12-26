@@ -36,6 +36,29 @@ public class ElementStyleModel_V001 {
         return copy;
     }
 
+    /** @return a copy of this style in which every part which the own style has is the one of the own style */
+    public ElementStyleModel_V001 overriddenBy(ElementStyleModel_V001 own) {
+        ElementStyleModel_V001 result = new ElementStyleModel_V001();
+        result.fill = own.fill != null ? own.fill : fill;
+        result.textColor = own.textColor != null ? own.textColor : textColor;
+        result.lineColor = own.lineColor != null ? own.lineColor : lineColor;
+        result.font = own.font != null ? own.font : font;
+        result.fontSize = own.fontSize != null ? own.fontSize : fontSize;
+        return result;
+    }
+
+    /** @return the parts of this style which differ from the base style, the others are null: the style which has to be
+     * laid over the base to get this one */
+    public ElementStyleModel_V001 differencesTo(ElementStyleModel_V001 base) {
+        ElementStyleModel_V001 result = new ElementStyleModel_V001();
+        result.fill = Objects.equals(fill, base.fill) ? null : fill;
+        result.textColor = Objects.equals(textColor, base.textColor) ? null : textColor;
+        result.lineColor = Objects.equals(lineColor, base.lineColor) ? null : lineColor;
+        result.font = font == base.font ? null : font;
+        result.fontSize = Objects.equals(fontSize, base.fontSize) ? null : fontSize;
+        return result;
+    }
+
     /** @return a copy of this style in which the given parts are those of the source style */
     public ElementStyleModel_V001 with(ElementStyleModel_V001 source, Set<StyleProperty_V001> properties) {
         ElementStyleModel_V001 copy = copy();

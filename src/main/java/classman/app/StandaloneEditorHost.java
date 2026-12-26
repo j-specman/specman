@@ -1,6 +1,8 @@
 package classman.app;
 
 import classman.diagram.common.editor.EditorHost;
+import classman.model.live.AbstractMember_LIMO;
+import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Stereotype_LIMO;
@@ -10,10 +12,11 @@ import classman.model.live.event.ModelListener;
 import java.util.List;
 import java.util.Locale;
 
-/** What a class diagram editor in the stand-alone application gets from the model: the source of the diagram, with its
- * stereotypes translated, and the one history of the whole model. Each source which the editor reports is one step of
- * that history. The editor is told when the source or the profile changes, so that it shows what undo, redo or an edit
- * in the tree has done. Until the diagrams are tied to the model elements, the diagram is a source text of its own. */
+/** What a class diagram editor in the stand-alone application gets from the model: the source of the diagram with what
+ * the model says about its classes (see {@link ClassDiagramProjection}) and its stereotypes translated, and the one
+ * history of the whole model. Each source which the editor reports is one step of that history. The editor is told when
+ * the source, a class or the profile changes, so that it shows what undo, redo or an edit in the tree has done. What
+ * the editor changes of a class is not yet given to the model. */
 class StandaloneEditorHost implements EditorHost, ModelListener {
   private final ClassDiagramStereotypeTranslation translation;
   private ClassmanModel_LIMO model;
@@ -58,19 +61,29 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
     if (changes.stream().anyMatch(change -> change.element() instanceof Stereotype_LIMO)) {
       whenLookChanged.run();
     }
-    else if (changes.stream().anyMatch(change -> change.property() == diagram.source)) {
+    else if (changes.stream().anyMatch(this::changesWhatDiagramShows)) {
       whenSourceChanged.run();
     }
   }
 
+  /** @return whether the change is one of the source of the diagram, or of a class, which the diagram shows */
+  private boolean changesWhatDiagramShows(ModelChange change) {
+    return change.property() == diagram.source || change.element() instanceof Classifier_LIMO
+      || change.element() instanceof AbstractMember_LIMO;
+  }
+
   @Override
   public void sourceChanged(String source) {
-    model.compose(() -> diagram.source.set(translation.fromEditor(source)));
+    model.compose(() -> diagram.source.set(projection().stored(translation.fromEditor(source))));
   }
 
   @Override
   public String source() {
-    return translation.toEditor(diagram.source.get());
+    return translation.toEditor(projection().project(diagram.source.get()));
+  }
+
+  private ClassDiagramProjection projection() {
+    return new ClassDiagramProjection(model);
   }
 
   @Override

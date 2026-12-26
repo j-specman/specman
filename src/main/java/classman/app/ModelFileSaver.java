@@ -1,7 +1,6 @@
 package classman.app;
 
 import classman.model.live.ClassmanModel_LIMO;
-import classman.model.live.io.LiveModelSaver;
 import common.file.AtomicTextFile;
 
 import javax.swing.JOptionPane;
@@ -17,7 +16,7 @@ final class ModelFileSaver {
   /** @return true if the file has been written */
   static boolean save(Component parent, ClassmanModel_LIMO model, Path file) {
     try {
-      AtomicTextFile.write(file, LiveModelSaver.saveText(model));
+      AtomicTextFile.write(file, ModelFileText.of(model));
       return true;
     }
     catch (IOException e) {

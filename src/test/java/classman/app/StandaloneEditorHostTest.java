@@ -4,8 +4,11 @@ import classman.diagram.classdiagram.editor.ClassEditorHost;
 import classman.diagram.classdiagram.editor.DiagramEditing;
 import classman.diagram.kind.DiagramKinds;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Classifier_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -98,6 +101,31 @@ class StandaloneEditorHostTest {
     assertEquals(BARE, diagram.source.get());
     assertEquals(1, refreshes.get());
     assertTrue(host.canRedo());
+  }
+
+  /** A class is renamed in the tree: the editor is told, and the diagram shows the new name without being changed. */
+  @Test
+  void renamedClassIsAnnounced() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    refreshes.set(0);
+
+    a.name.set("B");
+
+    assertEquals(1, refreshes.get());
+    assertTrue(host.source().contains("class B (11111111)"));
+    assertEquals(BARE, diagram.source.get());
+  }
+
+  /** A member of a class is added in the tree: the editor is told too. */
+  @Test
+  void newMemberIsAnnounced() {
+    Classifier_LIMO a = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
+    refreshes.set(0);
+
+    model.createAttribute(a, Visibility_V001.PUBLIC, "x", "int");
+
+    assertEquals(1, refreshes.get());
+    assertTrue(host.source().contains("+x"));
   }
 
   /** A change of something else in the model doesn't concern the editor. */

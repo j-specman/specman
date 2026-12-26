@@ -245,6 +245,20 @@ Echo-Schutz und die Regel "Listener ändern nichts" sind seit Runde 3 erledigt. 
 * Verworfen wird alles Angefangene (getippter Text, Drag, Werkzeug, Auswahl) und der Undo-Verlauf. Es gibt keinen Hinweis, wie in Specman.
 * Die Bäume behalten aufgeklappte Knoten und Auswahl nach Element-ID.
 
+### Runde 5: Modellelemente aus dem Diagramm (beschlossen 2026-12-26)
+Der gespeicherte Text eines Klassendiagramms gilt nur noch als Layout (Position, Breite, Route, Textposition, Sichtbarkeit von Membern). Namen, Art, Stereotyp, Member und Relationen darin sind ein Cache, das Modell ist maßgeblich.
+
+* *Projektion:* `source()` nimmt den gespeicherten Text und überschreibt per ID alles Modellseitige aus dem Modell. Eine Umbenennung im Baum ist ein einziger Modell-Edit, kein Diagramm wird angefasst. Offene Editoren laden über den Echo-Schutz neu.
+* *Rückweg:* `sourceChanged(text)` parst den Text und vergleicht per ID mit der Projektion davor. Das ergibt kleine Modell-Edits, dazu kommt der neue gespeicherte Text, alles in einem `compose` und damit in einem Undo-Schritt.
+* *Undo-Puffer:* Der gespeicherte Text steht als Ganzes im Edit. Das ist bei 2,5 bis 5 KB pro Diagramm vertretbar. Später können Text-Edits nur den Unterschied halten, das ändert das Konzept nicht.
+* *Member:* Eine Platzierung zeigt alle Attribute und Methoden des Modells, außer denen, die der gespeicherte Text als `(hidden)` führt. Ein neues Attribut erscheint also überall, wo nichts ausgeblendet ist. Die Zeile `...` leitet der Renderer aus den ausgeblendeten Membern ab. Die Reihenfolge gehört dem Modell, Umsortieren wirkt in allen Diagrammen.* *Identität:* Eine Klasse kommt pro Diagramm höchstens einmal vor, der Sanitizer prüft das. Kopieren und Einfügen im Editor legt eine Kopie als neue Modellklasse an. Bestehende Klassen platziert man per Drag aus dem Baum.
+* *Style:* Eine Änderung im Editor setzt den Style im Modell und entfernt einen Style der Platzierung. Ein Style der Platzierung bleibt möglich, wenn ihn ein Agent von Hand schreibt.
+* *Notizen und Anker* bleiben vorerst reine Diagramminformation.
+* *Löschen:* Entf im Diagramm löscht im Modell, samt den Relationen und Links der Klasse und ihren Platzierungen in allen Diagrammen. Dieselbe Regel gilt für Entf im Baum. Steht das Element auch in anderen Diagrammen oder hängen Relationen daran, listet eine Warnung auf, was mit gelöscht wird. Hide (nur die Platzierung) steht im Kontextmenü.
+* *Datei:* Beim Speichern (Datei und `.wrk`) steht im Diagramm die Projektion, die Datei erklärt sich also selbst. Der gespeicherte Text im Speicher bleibt minimal: Layout, eigener Style und ausgeblendete Member.
+* *Unbekannte ID in einem Diagramm* (Tippfehler eines Agenten, oder eine im Editor neu angelegte Klasse, die noch nicht im Modell ist): Die Platzierung bleibt, wie sie gespeichert ist. Später fängt der Sanitizer das ab, und der Diff aus dem Editor legt die Klasse im Modell an.
+* *Schritte:* 5a Projektion Modell → Diagramm, 5b Klassen und Member schreiben, 5c Relationen, 5d Löschen und Hide, 5e bestehende Klasse aus dem Baum platzieren.
+
 ### Hide und Delete
 Die Kontextmenüs für Klassen, Beziehungen und Notizen bekommen im Standalone-Classman einen zusätzlichen Eintrag "Hide". Er entfernt nur die Platzierung im Diagramm und löscht nichts im Modell. Er ist keine Modelländerung und bekommt keine Änderungsmarkierung, wie auch das Verschieben nie markiert wird. Löschen löscht im Modell. Ist das Artefakt noch auf anderen Diagrammen als dem aktuellen zu sehen, gibt es eine Warnung, die der User bestätigen muss. Nur über den Explorer löschen zu können wäre zu unkomfortabel.
 

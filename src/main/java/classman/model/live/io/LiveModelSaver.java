@@ -27,22 +27,34 @@ import java.util.List;
  */
 public class LiveModelSaver {
   private final ClassmanModel_LIMO model;
+  private final DiagramFileTexts diagramTexts;
   private final ClassifierSaver classifierSaver;
   private final ClassmanModel_V001 file = new ClassmanModel_V001();
 
-  private LiveModelSaver(ClassmanModel_LIMO model) {
+  private LiveModelSaver(ClassmanModel_LIMO model, DiagramFileTexts diagramTexts) {
     this.model = model;
+    this.diagramTexts = diagramTexts;
     this.classifierSaver = new ClassifierSaver(model);
   }
 
   /** @return the text of the model file in the canonical form */
   public static String saveText(ClassmanModel_LIMO model) {
-    return new ClassmanModelSerializer_V001().serialize(save(model));
+    return saveText(model, DiagramFileTexts.AS_STORED);
+  }
+
+  /** @return the text of the model file in the canonical form, with the diagrams written as the texts say */
+  public static String saveText(ClassmanModel_LIMO model, DiagramFileTexts diagramTexts) {
+    return new ClassmanModelSerializer_V001().serialize(save(model, diagramTexts));
   }
 
   /** @return the content of the model file */
   public static ClassmanModel_V001 save(ClassmanModel_LIMO model) {
-    return new LiveModelSaver(model).build();
+    return save(model, DiagramFileTexts.AS_STORED);
+  }
+
+  /** @return the content of the model file, with the diagrams written as the texts say */
+  public static ClassmanModel_V001 save(ClassmanModel_LIMO model, DiagramFileTexts diagramTexts) {
+    return new LiveModelSaver(model, diagramTexts).build();
   }
 
   private ClassmanModel_V001 build() {
@@ -101,7 +113,8 @@ public class LiveModelSaver {
   }
 
   private DiagramEnvelopeModel_V001 saveDiagram(Diagram_LIMO diagram) {
-    DiagramEnvelopeModel_V001 saved = new DiagramEnvelopeModel_V001(diagram.kind(), diagram.name.get(), diagram.source.get());
+    DiagramEnvelopeModel_V001 saved = new DiagramEnvelopeModel_V001(diagram.kind(), diagram.name.get(),
+      diagramTexts.of(diagram));
     saved.nameChange = diagram.nameChange.get();
     return saved;
   }

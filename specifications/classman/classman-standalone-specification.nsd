@@ -160,20 +160,69 @@ sketchdiagram Hauptfenster (5a000101) {
             simple(1.5.1, 5c000051, `(folgt)`, plain=`(folgt)`, shade=#ffffff);
         }
     }
-    subsequence(2, 5c000007, `<h1>
+    subsequence(2, 5c000101, `<h1>
+      Arbeitskopie und Neuladen
+    </h1>`, plain=`Arbeitskopie und Neuladen`, collapsed=true, shade=#ffffff) {
+        subsequence(2.1, 5c000102, `<h2>
+      Arbeitskopie
+    </h2>`, plain=`Arbeitskopie`, shade=#ffffff) {
+            simple(2.1.1, 5c000111, `Neben der .clm-Datei f&#252;hrt Classman eine Arbeitskopie mit der Endung .wrk. 
+    &#196;nderungen des Users landen automatisch dort. Die .clm-Datei wird erst 
+    beim Speichern &#252;berschrieben.`, plain=`Neben der .clm-Datei führt Classman eine Arbeitskopie mit der Endung .wrk. Änderungen des Users landen automatisch dort. Die .clm-Datei wird erst beim Speichern überschrieben.`, shade=#ffffff);
+            simple(2.1.2, 5c000112, `Bei kollaborativer Arbeit mit einem Agenten arbeitet der Agent auf der 
+    Arbeitskopie und nicht auf der .clm-Datei, genau wie in Specman. &#196;ndert 
+    sich die Arbeitskopie von au&#223;en, l&#228;dt Classman sie automatisch nach.`, plain=`Bei kollaborativer Arbeit mit einem Agenten arbeitet der Agent auf der Arbeitskopie und nicht auf der .clm-Datei, genau wie in Specman. Ändert sich die Arbeitskopie von außen, lädt Classman sie automatisch nach.`, shade=#ffffff);
+            simple(2.1.3, 5c000113, `Beim Speichern schreibt Classman die .clm-Datei und legt die Arbeitskopie 
+    neu an. Der Undo-Verlauf bleibt dabei erhalten.`, plain=`Beim Speichern schreibt Classman die .clm-Datei und legt die Arbeitskopie neu an. Der Undo-Verlauf bleibt dabei erhalten.`, shade=#ffffff);
+            simple(2.1.4, 5c000114, `Beim &#214;ffnen einer Datei pr&#252;ft Classman, ob es eine Arbeitskopie mit 
+    anderem Inhalt gibt. Dann wurde das Modell ge&#228;ndert, ohne gespeichert zu 
+    werden. Classman nennt die Zeiten der Datei und der Arbeitskopie und 
+    fragt, ob der User mit der Arbeitskopie weiterarbeiten will.`, plain=`Beim Öffnen einer Datei prüft Classman, ob es eine Arbeitskopie mit anderem Inhalt gibt. Dann wurde das Modell geändert, ohne gespeichert zu werden. Classman nennt die Zeiten der Datei und der Arbeitskopie und fragt, ob der User mit der Arbeitskopie weiterarbeiten will.`, shade=#ffffff);
+            simple(2.1.5, 5c000115, `Bei Ja &#246;ffnet Classman die Arbeitskopie. Bei Nein &#246;ffnet es die Datei und 
+    verwirft die Arbeitskopie. Bei Abbrechen &#246;ffnet es nichts.`, plain=`Bei Ja öffnet Classman die Arbeitskopie. Bei Nein öffnet es die Datei und verwirft die Arbeitskopie. Bei Abbrechen öffnet es nichts.`, shade=#ffffff);
+        }
+        subsequence(2.2, 5c000103, `<h2>
+      Neuladen einer ge&#228;nderten Arbeitskopie
+    </h2>`, plain=`Neuladen einer geänderten Arbeitskopie`, shade=#ffffff) {
+            simple(2.2.1, 5c000121, `Classman ersetzt beim Neuladen das Modell durch den neuen Stand. Der 
+    Undo-Verlauf wird verworfen, denn ein Agent kann beliebig viel &#228;ndern, und 
+    alte Undo-Operationen k&#246;nnten auf Dinge zeigen, die es nicht mehr gibt. 
+    Einen Hinweis gibt es nicht, wie in Specman.`, plain=`Classman ersetzt beim Neuladen das Modell durch den neuen Stand. Der Undo-Verlauf wird verworfen, denn ein Agent kann beliebig viel ändern, und alte Undo-Operationen könnten auf Dinge zeigen, die es nicht mehr gibt. Einen Hinweis gibt es nicht, wie in Specman.`, shade=#ffffff);
+            simple(2.2.2, 5c000122, `Der Arbeitsplatz bleibt erhalten. Die offenen Diagramme bleiben offen, in 
+    derselben Reihenfolge und mit demselben gew&#228;hlten Tab.`, plain=`Der Arbeitsplatz bleibt erhalten. Die offenen Diagramme bleiben offen, in derselben Reihenfolge und mit demselben gewählten Tab.`, shade=#ffffff);
+            simple(2.2.3, 5c000123, `Abgekoppelte Diagrammfenster bleiben mit Position und Gr&#246;&#223;e stehen. Sie 
+    werden nicht geschlossen und neu ge&#246;ffnet, es flackert also nichts.`, plain=`Abgekoppelte Diagrammfenster bleiben mit Position und Größe stehen. Sie werden nicht geschlossen und neu geöffnet, es flackert also nichts.`, shade=#ffffff);
+            simple(2.2.4, 5c000124, `Jeder Editor beh&#228;lt Zoom und Scrollposition. Ein Diagramm, das nur als 
+    Bild gezeigt wird, steht danach wieder oben links.`, plain=`Jeder Editor behält Zoom und Scrollposition. Ein Diagramm, das nur als Bild gezeigt wird, steht danach wieder oben links.`, shade=#ffffff);
+            simple(2.2.5, 5c000125, `Modellbaum und Profilbaum behalten ihre aufgeklappten Knoten und die 
+    Auswahl. Classman erkennt sie an der ID des Elements.`, plain=`Modellbaum und Profilbaum behalten ihre aufgeklappten Knoten und die Auswahl. Classman erkennt sie an der ID des Elements.`, shade=#ffffff);
+            simple(2.2.6, 5c000126, `Verworfen wird, was gerade angefangen war: ein getippter Text, ein Drag, 
+    das gew&#228;hlte Werkzeug und die Auswahl im Editor.`, plain=`Verworfen wird, was gerade angefangen war: ein getippter Text, ein Drag, das gewählte Werkzeug und die Auswahl im Editor.`, shade=#ffffff);
+            simple(2.2.7, 5c000127, `Ein Diagramm, das es im neuen Stand nicht mehr gibt, wird mit seinem 
+    Fenster geschlossen.`, plain=`Ein Diagramm, das es im neuen Stand nicht mehr gibt, wird mit seinem Fenster geschlossen.`, shade=#ffffff);
+            simple(2.2.8, 5c000128, `Ist die Quelle eines Diagramms nach dem Neuladen kaputt, zeigt Classman 
+    sie als Bild mit Fehlermeldung. Beim n&#228;chsten Neuladen mit g&#252;ltiger Quelle 
+    erscheint wieder der Editor. Dieser Fall sollte aber nicht vorkommen, wenn 
+    der Agent, der die Modelldatei schreibt, den Sanitizer verwendet.`, plain=`Ist die Quelle eines Diagramms nach dem Neuladen kaputt, zeigt Classman sie als Bild mit Fehlermeldung. Beim nächsten Neuladen mit gültiger Quelle erscheint wieder der Editor. Dieser Fall sollte aber nicht vorkommen, wenn der Agent, der die Modelldatei schreibt, den Sanitizer verwendet.`, shade=#ffffff);
+            simple(2.2.9, 5c000129, `L&#228;sst sich die ge&#228;nderte Arbeitskopie nicht laden, meldet Classman das und 
+    beh&#228;lt den bisherigen Stand.`, plain=`Lässt sich die geänderte Arbeitskopie nicht laden, meldet Classman das und behält den bisherigen Stand.`, shade=#ffffff);
+            simple(2.2.10, 5c00012a, `Das &#214;ffnen einer anderen Datei schlie&#223;t alle Diagramme.`, plain=`Das Öffnen einer anderen Datei schließt alle Diagramme.`, shade=#ffffff);
+        }
+    }
+    subsequence(3, 5c000007, `<h1>
       Modell und Diagramme
-    </h1>`, plain=`Modell und Diagramme`, shade=#ffffff) {
-        simple(2.1, 5c000071, `(folgt)`, plain=`(folgt)`, shade=#ffffff);
+    </h1>`, plain=`Modell und Diagramme`, collapsed=true, shade=#ffffff) {
+        simple(3.1, 5c000071, `(folgt)`, plain=`(folgt)`, shade=#ffffff);
     }
-    subsequence(3, 5c000008, `<h1>
+    subsequence(4, 5c000008, `<h1>
       &#196;nderungsverfolgung
-    </h1>`, plain=`Änderungsverfolgung`, shade=#ffffff) {
-        simple(3.1, 5c000081, `(folgt)`, plain=`(folgt)`, shade=#ffffff);
+    </h1>`, plain=`Änderungsverfolgung`, collapsed=true, shade=#ffffff) {
+        simple(4.1, 5c000081, `(folgt)`, plain=`(folgt)`, shade=#ffffff);
     }
-    subsequence(4, 5c000009, `<h1>
+    subsequence(5, 5c000009, `<h1>
       Zusammenarbeit mit Specman
-    </h1>`, plain=`Zusammenarbeit mit Specman`, shade=#ffffff) {
-        simple(4.1, 5c000091, `(folgt)`, plain=`(folgt)`, shade=#ffffff);
+    </h1>`, plain=`Zusammenarbeit mit Specman`, collapsed=true, shade=#ffffff) {
+        simple(5.1, 5c000091, `(folgt)`, plain=`(folgt)`, shade=#ffffff);
     }
 }
 
