@@ -6,6 +6,7 @@ import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Package_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelListener;
 
@@ -18,10 +19,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The tree of the model for a JTree: the root package with the packages, classes and diagrams below it, and the members
- * below their classes, each tree node carrying its element of the live model. It is the first listener of the model and
- * applies each change of a bundle to its own nodes one after the other, so the tree always gets events which fit what it
- * shows.
+ * The tree of the model for a JTree: the root package with the packages, classes and diagrams below it, and below each
+ * class its members and the relations which start at it, each tree node carrying its element of the live model. It is
+ * the first listener of the model and applies each change of a bundle to its own nodes one after the other, so the tree
+ * always gets events which fit what it shows.
  */
 public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   private final ClassmanModel_LIMO model;
@@ -69,14 +70,50 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   }
 
   private void applyChanged(ModelChange change) {
+    if (change.element() instanceof Relation_LIMO relation && change.property() == relation.fromId) {
+      moveRelationNode(relation);
+      return;
+    }
     DefaultMutableTreeNode treeNode = treeNodeOf(change.element());
     if (treeNode != null) {
       nodeChanged(treeNode);
     }
+    if (isNameChange(change)) {
+      showRelationsAgain();
+    }
+  }
+
+  private static boolean isNameChange(ModelChange change) {
+    return change.element() instanceof AbstractNode_LIMO node && change.property() == node.name
+      || change.element() instanceof AbstractMember_LIMO member && change.property() == member.name;
+  }
+
+  /** The text of a relation tells the names of its ends, so it is written again when one of them is renamed. */
+  private void showRelationsAgain() {
+    for (Relation_LIMO relation : model.relations()) {
+      DefaultMutableTreeNode treeNode = treeNodeOf(relation);
+      if (treeNode != null) {
+        nodeChanged(treeNode);
+      }
+    }
+  }
+
+  /** The relation starts somewhere else now: its node moves to the class there. */
+  private void moveRelationNode(Relation_LIMO relation) {
+    DefaultMutableTreeNode treeNode = treeNodeOf(relation);
+    if (treeNode != null && treeNode.getParent() != null) {
+      treeNodesById.remove(relation.id());
+      removeNodeFromParent(treeNode);
+    }
+    insertRelationNode(relation);
   }
 
   private void applyAdded(ModelChange change) {
     AbstractElement_LIMO element = change.element();
+    if (element instanceof Relation_LIMO relation) {
+      insertRelationNode(relation);
+      return;
+    }
     boolean isShown = change.parent() instanceof Package_LIMO && element instanceof AbstractNode_LIMO
       || change.parent() instanceof Classifier_LIMO && element instanceof AbstractMember_LIMO;
     if (!isShown || treeNodesById.containsKey(element.id())) {
@@ -85,6 +122,34 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
     DefaultMutableTreeNode parentNode = treeNodesById.get(change.parent().id());
     DefaultMutableTreeNode treeNode = createSubtree(element);
     insertNodeInto(treeNode, parentNode, Math.min(change.index(), parentNode.getChildCount()));
+  }
+
+  /** Puts the node of the relation below the class it starts at, after the members and the relations before it. Nothing
+   * happens if the tree doesn't show that class or the relation. */
+  private void insertRelationNode(Relation_LIMO relation) {
+    Classifier_LIMO source = relation.sourceClass();
+    DefaultMutableTreeNode classNode = source == null ? null : treeNodesById.get(source.id());
+    if (classNode == null || treeNodesById.containsKey(relation.id()) || !model.relations().contains(relation)) {
+      return;
+    }
+    DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(relation);
+    treeNodesById.put(relation.id(), treeNode);
+    insertNodeInto(treeNode, classNode, Math.min(indexOfRelationBelow(source, relation), classNode.getChildCount()));
+  }
+
+  /** @return the place of the relation among the children of its class: the members come first, then the relations in the
+   * order of the model */
+  private int indexOfRelationBelow(Classifier_LIMO source, Relation_LIMO relation) {
+    int index = source.members().size();
+    for (Relation_LIMO other : model.relations()) {
+      if (other == relation) {
+        break;
+      }
+      if (other.sourceClass() == source && treeNodesById.containsKey(other.id())) {
+        index++;
+      }
+    }
+    return index;
   }
 
   private void applyRemoved(ModelChange change) {
@@ -105,6 +170,13 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
     else if (element instanceof Classifier_LIMO classifier) {
       for (AbstractMember_LIMO member : classifier.members()) {
         treeNode.add(createSubtree(member));
+      }
+      for (Relation_LIMO relation : model.relations()) {
+        if (relation.sourceClass() == classifier) {
+          DefaultMutableTreeNode relationNode = new DefaultMutableTreeNode(relation);
+          treeNodesById.put(relation.id(), relationNode);
+          treeNode.add(relationNode);
+        }
       }
     }
     return treeNode;

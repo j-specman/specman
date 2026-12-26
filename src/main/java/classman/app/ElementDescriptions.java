@@ -1,7 +1,7 @@
 package classman.app;
 
+import classman.app.tree.ElementNames;
 import classman.model.live.AbstractElement_LIMO;
-import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.AssocLink_LIMO;
 import classman.model.live.Classifier_LIMO;
@@ -41,31 +41,21 @@ final class ElementDescriptions {
   /** @return the ends and the type of the relation with its multiplicities, like Customer 1 -- * Order (association) */
   static String of(Relation_LIMO relation) {
     ClassmanModel_LIMO model = relation.model();
-    return nameOf(model.find(relation.fromId.get())) + multiplicity(" ", relation.fromMultiplicity.get(), "")
+    return ElementNames.of(model.find(relation.fromId.get())) + multiplicity(" ", relation.fromMultiplicity.get(), "")
       + " -- " + multiplicity("", relation.toMultiplicity.get(), " ")
-      + nameOf(model.find(relation.toId.get())) + " (" + relation.type.get().name().toLowerCase() + ")";
+      + ElementNames.of(model.find(relation.toId.get())) + " (" + relation.type.get().name().toLowerCase() + ")";
   }
 
   /** @return the association class and the ends of its relation */
   static String of(AssocLink_LIMO link) {
     ClassmanModel_LIMO model = link.model();
     String ends = model.find(link.relationId()) instanceof Relation_LIMO relation
-      ? nameOf(model.find(relation.fromId.get())) + " -- " + nameOf(model.find(relation.toId.get()))
+      ? ElementNames.of(model.find(relation.fromId.get())) + " -- " + ElementNames.of(model.find(relation.toId.get()))
       : "?";
-    return nameOf(model.find(link.classId())) + " is the association class of " + ends;
+    return ElementNames.of(model.find(link.classId())) + " is the association class of " + ends;
   }
 
   private static String multiplicity(String before, String multiplicity, String after) {
     return multiplicity == null || multiplicity.isBlank() ? "" : before + multiplicity + after;
-  }
-
-  private static String nameOf(AbstractElement_LIMO element) {
-    if (element instanceof AbstractNode_LIMO node) {
-      return node.name.get();
-    }
-    if (element instanceof AbstractMember_LIMO member) {
-      return member.classifier().name.get() + "." + member.name.get();
-    }
-    return "?";
   }
 }

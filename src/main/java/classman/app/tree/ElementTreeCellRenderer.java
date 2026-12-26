@@ -3,6 +3,7 @@ package classman.app.tree;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
 import javax.swing.JTree;
@@ -11,7 +12,7 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import java.awt.Component;
 
 /** Shows the elements of the live model in a tree with their names. A class has the look of a leaf though it has members
- * below it, and a member has no icon, only its text. */
+ * below it, and a member or relation has no icon, only its text. */
 public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   @Override
   public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
@@ -21,7 +22,7 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     if (userObject instanceof Classifier_LIMO) {
       setIcon(getLeafIcon());
     }
-    else if (userObject instanceof AbstractMember_LIMO) {
+    else if (userObject instanceof AbstractMember_LIMO || userObject instanceof Relation_LIMO) {
       setIcon(null);
     }
     return component;
@@ -38,6 +39,9 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     }
     if (userObject instanceof AbstractMember_LIMO member) {
       return MemberText.of(member);
+    }
+    if (userObject instanceof Relation_LIMO relation) {
+      return RelationText.of(relation);
     }
     return String.valueOf(userObject);
   }

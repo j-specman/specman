@@ -41,4 +41,14 @@ public class Relation_LIMO extends AbstractElement_LIMO {
     this.label = new ModelProperty<>(this, "label", null);
     this.labelChange = new ModelProperty<>(this, "labelChange", null);
   }
+
+  /** @return the class which the relation starts at: the one at its source, or the one which has the attribute there; null
+   * if the source isn't a class or member of the model */
+  public Classifier_LIMO sourceClass() {
+    AbstractElement_LIMO source = model().find(fromId.get());
+    if (source instanceof AbstractMember_LIMO member) {
+      return member.classifier();
+    }
+    return source instanceof Classifier_LIMO classifier ? classifier : null;
+  }
 }

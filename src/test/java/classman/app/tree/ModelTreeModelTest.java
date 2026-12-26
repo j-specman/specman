@@ -6,8 +6,10 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Info_LIMO;
 import classman.model.live.Method_LIMO;
 import classman.model.live.Package_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -159,6 +161,80 @@ class ModelTreeModelTest {
     model.undo();
 
     assertSame(name, tree.treeNodeOf(name).getUserObject());
+  }
+
+  /** A relation stands below the class at its source, after the members, written like in the diagram source. */
+  @Test
+  void relationBelowItsSourceClass() {
+    model.createAttribute(kunde, Visibility_V001.PRIVATE, "name", "String");
+    Relation_LIMO owns = model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    owns.fromMultiplicity.set("1");
+    owns.toMultiplicity.set("*");
+    owns.label.set("owns");
+    treeOfCurrentModel();
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "-name : String", "association 1 -> * Konto \"owns\"",
+      "Konto"), textsInTreeOrder());
+  }
+
+  /** A relation which starts at an attribute stands below the class which has it, and says which attribute. */
+  @Test
+  void dependencyBelowClassOfItsAttribute() {
+    Attribute_LIMO name = model.createAttribute(kunde, Visibility_V001.PRIVATE, "name", "String");
+    model.createRelation(RelationType_V001.DEPENDENCY, name.id(), konto.id());
+    treeOfCurrentModel();
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "-name : String", "dependency name -> Konto", "Konto"),
+      textsInTreeOrder());
+  }
+
+  /** A relation which is drawn, changed and removed follows in the tree, and the new ones keep the order of the model. */
+  @Test
+  void relationsFollowTheModel() {
+    Relation_LIMO first = model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    Relation_LIMO second = model.createRelation(RelationType_V001.EXTENDS, kunde.id(), konto.id());
+    first.label.set("owns");
+    model.removeRelation(second);
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "association -> Konto \"owns\"", "Konto"),
+      textsInTreeOrder());
+    assertNull(tree.treeNodeOf(second));
+  }
+
+  /** A relation whose source is changed moves to the class there. */
+  @Test
+  void relationMovesWithItsSource() {
+    Relation_LIMO relation = model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+
+    relation.fromId.set(konto.id());
+    relation.toId.set(kunde.id());
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "Konto", "association -> Kunde"), textsInTreeOrder());
+  }
+
+  /** The text of a relation follows the names of its ends. */
+  @Test
+  void relationTextFollowsRenamedEnd() {
+    model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+
+    konto.name.set("Account");
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "association -> Account", "Account"), textsInTreeOrder());
+  }
+
+  /** A class which is taken out with its relations and put back by undo has them again. */
+  @Test
+  void relationsComeBackWithTheirClass() {
+    Relation_LIMO relation = model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    treeOfCurrentModel();
+    model.discardHistory();
+
+    model.delete(model.scopeOfDeleting(List.of(kunde)), () -> { });
+    assertNull(tree.treeNodeOf(relation));
+    model.undo();
+
+    assertSame(relation, tree.treeNodeOf(relation).getUserObject());
+    assertSame(tree.treeNodeOf(kunde), tree.treeNodeOf(relation).getParent());
   }
 
   /** A tree which has been disposed doesn't follow the model any more. */

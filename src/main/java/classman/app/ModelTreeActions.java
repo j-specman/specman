@@ -1,17 +1,21 @@
 package classman.app;
 
 import classman.app.tree.ModelTreeModel;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Package_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
+import java.util.List;
 
-/** What the user can do with the tree of the model: create packages and classes below the selected node, and delete it. */
+/** What the user can do with the tree of the model: create packages and classes below the selected node, and delete it
+ * or a relation. */
 class ModelTreeActions {
   private final JTree tree;
   private final ModelTreeModel treeModel;
@@ -36,25 +40,28 @@ class ModelTreeActions {
   }
 
   boolean canDelete() {
-    AbstractNode_LIMO selected = selectedNode();
-    return selected != null && selected != model.root();
+    Object selected = selectedElement();
+    return selected instanceof Relation_LIMO || selected instanceof AbstractNode_LIMO node && node != model.root();
   }
 
-  /** Deletes the selected node with what depends on it. If more than the node goes, the user is told first and may give
-   * up. */
+  /** Deletes the selected node or relation with what depends on it. If more than the element goes, the user is told
+   * first and may give up. Afterwards the package or class where it was is selected. */
   void deleteSelected() {
     if (!canDelete()) {
       return;
     }
-    AbstractNode_LIMO selected = selectedNode();
-    Package_LIMO parent = selected.parent();
-    ModelDeletion deletion = new ModelDeletion(model, selected);
+    AbstractElement_LIMO selected = (AbstractElement_LIMO) selectedElement();
+    AbstractElement_LIMO where = selected instanceof Relation_LIMO relation ? relation.sourceClass() : selected.container();
+    ModelDeletion deletion = new ModelDeletion(model, List.of(selected), null);
     DeletionWarning warning = deletion.warning();
     if (warning != null && !confirmer.confirm(warning)) {
       return;
     }
     deletion.perform();
-    tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(parent).getPath()));
+    DefaultMutableTreeNode whereNode = where == null ? null : treeModel.treeNodeOf(where);
+    if (whereNode != null) {
+      tree.setSelectionPath(new TreePath(whereNode.getPath()));
+    }
   }
 
   /** The package which gets the new element: the selected one, or the one which the selected class or the class of the
@@ -63,6 +70,9 @@ class ModelTreeActions {
     Object selected = selectedElement();
     if (selected instanceof AbstractMember_LIMO member) {
       return member.classifier().parent();
+    }
+    if (selected instanceof Relation_LIMO relation && relation.sourceClass() != null) {
+      return relation.sourceClass().parent();
     }
     if (selected instanceof Package_LIMO selectedPackage) {
       return selectedPackage;

@@ -6,6 +6,7 @@ import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Package_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.RelationType_V001;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,6 +101,23 @@ class ModelTreeActionsTest {
     model.undo();
     assertEquals(1, model.relations().size());
     assertEquals(2, core.children().size());
+  }
+
+  /** A relation which is selected in the tree can be deleted on its own: it goes, the classes stay, its class is selected. */
+  @Test
+  void selectedRelationIsDeleted() {
+    Relation_LIMO relation = model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(relation).getPath()));
+
+    assertTrue(actions.canDelete());
+    actions.deleteSelected();
+
+    assertNull(model.find(relation.id()));
+    assertNotNull(model.find(kunde.id()));
+    assertNull(asked);
+    assertEquals(kunde, ((DefaultMutableTreeNode) tree.getSelectionPath().getLastPathComponent()).getUserObject());
+    model.undo();
+    assertEquals(1, model.relations().size());
   }
 
   /** If the user gives up, nothing is deleted. */
