@@ -341,7 +341,8 @@ public class ClassmanModel_LIMO {
     return node.parent();
   }
 
-  private String newId() {
+  /** @return an ID which no element of the model has, for an element which is made with its ID given */
+  public String newId() {
     String id = ElementId_V001.random(random);
     while (elementsById.containsKey(id)) {
       id = ElementId_V001.random(random);

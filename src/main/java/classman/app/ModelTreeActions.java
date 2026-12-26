@@ -1,6 +1,10 @@
 package classman.app;
 
 import classman.app.tree.ModelTreeModel;
+import classman.app.tree.PendingNode;
+import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
+import classman.diagram.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
@@ -10,9 +14,12 @@ import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.TreeCellEditor;
 import javax.swing.tree.TreePath;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /** What the user can do with the tree of the model: create packages and classes below the selected node, and delete it
  * or a relation. */
@@ -30,13 +37,54 @@ class ModelTreeActions {
   }
 
   void createPackage() {
-    Package_LIMO created = model.createPackage(targetPackage(), AppTexts.NEW_PACKAGE_NAME);
-    startRenaming(created);
+    startCreating((parent, name) -> model.createPackage(parent, name));
   }
 
   void createClassifier(ClassKind_V001 kind) {
-    String name = AppTexts.newClassifierName(kind);
-    startRenaming(model.createClassifier(targetPackage(), kind, name));
+    startCreating((parent, name) -> model.createClassifier(parent, kind, name));
+  }
+
+  /** Makes an empty class diagram below the selected node. It is opened by a double click. */
+  void createClassDiagram() {
+    startCreating((parent, name) -> {
+      String id = model.newId();
+      ClassDiagramModel_V001 source = new ClassDiagramModel_V001(name);
+      source.id = id;
+      return model.createDiagram(parent, id, ClassDiagramKind.KEYWORD, name,
+        new ClassDiagramSerializer_V001().serialize(source));
+    });
+  }
+
+  /**
+   * Lets the user type the name of a new element into its place in the tree, below the selected package or beside the
+   * selected element. Only a name makes the element, in one step for undo. With no name, or if the user gives up, there
+   * is no element and nothing to undo.
+   * @param create makes the element in the package with the name, which is not empty
+   */
+  private void startCreating(BiFunction<Package_LIMO, String, AbstractNode_LIMO> create) {
+    Package_LIMO parent = targetPackage();
+    PendingNode pending = new PendingNode(parent, name -> select(create.apply(parent, name)));
+    DefaultMutableTreeNode place = treeModel.addPending(pending);
+    TreePath path = new TreePath(place.getPath());
+    tree.expandPath(path.getParentPath());
+    tree.setSelectionPath(path);
+    SwingUtilities.invokeLater(() -> startTyping(place, path));
+  }
+
+  /** Shows the place and starts the editing in it. That waits until the tree has made room for the new row, otherwise the
+   * place can be out of sight, which leaves the user with a field which can't be seen. */
+  private void startTyping(DefaultMutableTreeNode place, TreePath path) {
+    if (place.getParent() == null) {
+      return;
+    }
+    tree.scrollPathToVisible(path);
+    TreeCellEditor editor = tree.getCellEditor();
+    editor.addCellEditorListener(new PendingCreationEnd(editor, treeModel));
+    tree.startEditingAtPath(path);
+  }
+
+  private void select(AbstractNode_LIMO node) {
+    tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(node).getPath()));
   }
 
   boolean canDelete() {
@@ -80,20 +128,8 @@ class ModelTreeActions {
     return selected instanceof AbstractNode_LIMO node ? node.parent() : model.root();
   }
 
-  /** @return the selected node of the tree of the model, null if nothing is selected or a member is */
-  private AbstractNode_LIMO selectedNode() {
-    return selectedElement() instanceof AbstractNode_LIMO node ? node : null;
-  }
-
   private Object selectedElement() {
     TreePath path = tree.getSelectionPath();
     return path == null ? null : ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
-  }
-
-  private void startRenaming(AbstractNode_LIMO created) {
-    TreePath path = new TreePath(treeModel.treeNodeOf(created).getPath());
-    tree.expandPath(path.getParentPath());
-    tree.setSelectionPath(path);
-    tree.startEditingAtPath(path);
   }
 }

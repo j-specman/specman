@@ -2,9 +2,13 @@ package classman.app;
 
 import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
+import classman.app.tree.PendingNode;
+import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
+import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
@@ -12,9 +16,19 @@ import classman.model.v001.shared.RelationType_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JFrame;
+import javax.swing.JScrollPane;
+import javax.swing.JTextField;
 import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellEditor;
 import javax.swing.tree.TreePath;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.GraphicsEnvironment;
+import java.lang.reflect.InvocationTargetException;
+import java.awt.Rectangle;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /** Creating and deleting through the tree: where new elements go, and what a deletion takes along. */
 class ModelTreeActionsTest {
@@ -50,25 +65,109 @@ class ModelTreeActionsTest {
     });
   }
 
-  /** With a package selected, the new class lies in it. */
+  /** A new element is only a place in the tree where the name is typed: nothing is in the model yet. */
   @Test
-  void classInSelectedPackage() {
+  void creationWaitsForTheName() {
     select(core);
 
     actions.createClassifier(ClassKind_V001.INTERFACE);
+    flush();
 
-    assertEquals("NewInterface", core.children().get(2).name.get());
     assertTrue(tree.isEditing());
+    assertEquals(2, core.children().size());
+    assertTrue(selectedObject() instanceof PendingNode);
+    assertEquals(3, treeModel.getChildCount(treeModel.treeNodeOf(core)));
+  }
+
+  /** With a package selected, the new class lies in it once it has a name, is selected, and is one step for undo. */
+  @Test
+  void classInSelectedPackage() {
+    select(core);
+    model.discardHistory();
+    actions.createClassifier(ClassKind_V001.INTERFACE);
+
+    typeAndStop("Zahlbar");
+
+    Classifier_LIMO created = (Classifier_LIMO) core.children().get(2);
+    assertEquals("Zahlbar", created.name.get());
+    assertEquals(ClassKind_V001.INTERFACE, created.kind());
+    assertEquals(created, selectedObject());
+    assertEquals(3, treeModel.getChildCount(treeModel.treeNodeOf(core)));
+    model.undo();
+    assertEquals(2, core.children().size());
+    assertFalse(model.canUndo());
+  }
+
+  /** The place for the name is in view, also at the end of a long list where it would be out of sight. The tree needs a
+   * screen to lay itself out. */
+  @Test
+  void placeForNameIsInView() throws Exception {
+    assumeFalse(GraphicsEnvironment.isHeadless(), "the tree is laid out only when it is shown");
+    for (int i = 0; i < 40; i++) {
+      model.createClassifier(core, ClassKind_V001.CLASS, "Class" + i);
+    }
+    JFrame frame = new JFrame();
+    frame.add(new JScrollPane(tree));
+    frame.setSize(300, 200);
+    frame.setVisible(true);
+    try {
+      tree.expandRow(1);
+      select(kunde);
+      flush();
+
+      actions.createClassifier(ClassKind_V001.CLASS);
+      flush();
+      flush();
+
+      Rectangle place = tree.getPathBounds(tree.getSelectionPath());
+      assertTrue(tree.getVisibleRect().contains(place), tree.getVisibleRect() + " " + place);
+      assertTrue(tree.isEditing());
+    }
+    finally {
+      frame.dispose();
+    }
+  }
+
+  /** If the name is still empty when the user is done, there is no element, and no trace of it. */
+  @Test
+  void emptyNameMakesNothing() {
+    select(core);
+    model.discardHistory();
+    actions.createClassifier(ClassKind_V001.CLASS);
+
+    typeAndStop("  ");
+
+    assertEquals(2, core.children().size());
+    assertEquals(2, treeModel.getChildCount(treeModel.treeNodeOf(core)));
+    assertFalse(tree.isEditing());
+    assertFalse(model.canUndo());
+  }
+
+  /** If the user gives up, there is no element either. */
+  @Test
+  void givingUpMakesNothing() throws Exception {
+    select(core);
+    model.discardHistory();
+    actions.createPackage();
+    flush();
+
+    tree.cancelEditing();
+    flush();
+
+    assertEquals(2, core.children().size());
+    assertEquals(2, treeModel.getChildCount(treeModel.treeNodeOf(core)));
+    assertFalse(model.canUndo());
   }
 
   /** With a class selected, the new package lies beside it. */
   @Test
   void packageBesideSelectedClass() {
     select(kunde);
-
     actions.createPackage();
 
-    assertEquals("NewPackage", core.children().get(2).name.get());
+    typeAndStop("Sub");
+
+    assertEquals("Sub", core.children().get(2).name.get());
   }
 
   /** Without a selection, the new element goes to the root. */
@@ -76,7 +175,27 @@ class ModelTreeActionsTest {
   void createdInRootWithoutSelection() {
     actions.createClassifier(ClassKind_V001.ENUM);
 
-    assertEquals("NewEnum", model.root().children().get(1).name.get());
+    typeAndStop("Color");
+
+    assertEquals("Color", model.root().children().get(1).name.get());
+  }
+
+  /** A new class diagram lies in the package of the selection, is empty but readable, and carries its own ID and the name
+   * which was typed. */
+  @Test
+  void newClassDiagram() throws Exception {
+    select(kunde);
+    actions.createClassDiagram();
+
+    typeAndStop("Overview");
+
+    Diagram_LIMO created = (Diagram_LIMO) core.children().get(2);
+    assertEquals("Overview", created.name.get());
+    assertEquals("classdiagram", created.kind());
+    ClassDiagramModel_V001 source = new ClassDiagramParser_V001().parse(created.source.get());
+    assertEquals(created.id(), source.id);
+    assertEquals("Overview", source.name);
+    assertTrue(source.elements.isEmpty());
   }
 
   /** The root can't be deleted. */
@@ -155,6 +274,46 @@ class ModelTreeActionsTest {
     assertEquals(core, ((DefaultMutableTreeNode) tree.getSelectionPath().getLastPathComponent()).getUserObject());
     model.undo();
     assertEquals(2, core.children().size());
+  }
+
+  /** Types the text into the field which the user types the name into, and ends the editing as RETURN does. */
+  private void typeAndStop(String text) {
+    flush();
+    DefaultTreeCellEditor editor = (DefaultTreeCellEditor) tree.getCellEditor();
+    TreePath path = tree.getEditingPath();
+    Component container = editor.getTreeCellEditorComponent(tree, path.getLastPathComponent(), true, false, true,
+      tree.getRowForPath(path));
+    textFieldIn(container).setText(text);
+    tree.stopEditing();
+  }
+
+  /** Lets what the actions have put off for later run, as the event queue does after them. */
+  private static void flush() {
+    try {
+      SwingUtilities.invokeAndWait(() -> { });
+    }
+    catch (InterruptedException | InvocationTargetException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private static JTextField textFieldIn(Component component) {
+    if (component instanceof JTextField field) {
+      return field;
+    }
+    if (component instanceof Container container) {
+      for (Component child : container.getComponents()) {
+        JTextField found = textFieldIn(child);
+        if (found != null) {
+          return found;
+        }
+      }
+    }
+    return null;
+  }
+
+  private Object selectedObject() {
+    return ((DefaultMutableTreeNode) tree.getSelectionPath().getLastPathComponent()).getUserObject();
   }
 
   private void select(AbstractNode_LIMO node) {

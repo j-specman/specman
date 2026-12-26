@@ -272,6 +272,7 @@ Beschlossen 2026-12-26 (Runde 5d):
 * *Schritte:* 5d-1 Kaskade im Modell und in den gespeicherten Diagrammtexten, Warnung, Baum-Delete. 5d-2 Entf im Editor mit `confirmDelete`, Hide im Kontextmenü.
 * *Hide einer Relation* steht im Endpunkt-Menü der gewählten Relation (dem einzigen Menü einer Relation) und nimmt sie samt Assoziationsklassen-Link und Ankern nur aus diesem Diagramm.
 * *Relationen im Modellbaum (2026-12-27):* Eine Relation steht im Baum unter der Klasse an ihrem Ausgangspunkt (`fromId`, bei einer Dependency an einem Attribut unter der Klasse des Attributs), hinter den Membern, mit einem Knoten pro Relation. Entf auf eine Relation löscht sie wie im Editor, F2 gibt es dort nicht.
+* *Neue Elemente im Baum (2026-12-27):* Paket, Klasse, Interface, Enum und Klassendiagramm entstehen wie im Diagramm erst mit dem Namen. Im Baum steht zunächst nur ein Platzhalter mit leerem Textfeld, nichts ist im Modell. RETURN mit leerem Namen, Esc oder ein Klick woanders (mit Namen: dann gilt er) lassen den Platzhalter verschwinden, ohne Spur und ohne Undo-Schritt. Mit Namen ist das Anlegen ein einziger Undo-Schritt.
 
 #### 5e: Klasse aus dem Baum ins Diagramm ziehen (2026-12-27)
 * *Ziehen* läuft mausgesteuert wie bei der Palette (Ghost-Fenster mit dem Namen, kein Swing-DnD). Gezogen werden nur Klassen, eine Mehrfachauswahl nur, wenn man ohne Shift oder Ctrl auf eine der ausgewählten drückt. Ein Klick ohne Ziehen wählt diese eine aus.

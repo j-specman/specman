@@ -17,17 +17,9 @@ final class AppTexts {
   static final String NEW_CLASS = "New class";
   static final String NEW_INTERFACE = "New interface";
   static final String NEW_ENUM = "New enum";
+  static final String NEW_CLASS_DIAGRAM = "New class diagram";
   static final String DELETE = "Delete";
-  static final String NEW_PACKAGE_NAME = "NewPackage";
 
-  /** @return the name which a new class of the kind has until the user types another one */
-  static String newClassifierName(ClassKind_V001 kind) {
-    return switch (kind) {
-      case CLASS -> "NewClass";
-      case INTERFACE -> "NewInterface";
-      case ENUM -> "NewEnum";
-    };
-  }
   static final String OPEN = "Open...";
   static final String SAVE = "Save";
   static final String CHANGE_MODE = "Change mode";

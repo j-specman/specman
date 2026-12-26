@@ -14,6 +14,8 @@ import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JLabel;
+import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 import java.util.ArrayList;
@@ -235,6 +237,22 @@ class ModelTreeModelTest {
 
     assertSame(relation, tree.treeNodeOf(relation).getUserObject());
     assertSame(tree.treeNodeOf(kunde), tree.treeNodeOf(relation).getParent());
+  }
+
+  /** The row of the place where a new name is typed never has an empty text: in the look of the application such a row
+   * is hardly a pixel high and cuts off the field to type into, which showed at the end of the tree. The field itself
+   * starts empty. */
+  @Test
+  void placeForNameShowsAnIncompressibleText() {
+    DefaultMutableTreeNode place = tree.addPending(new PendingNode(core, name -> { }));
+    JTree view = new ElementTree(true);
+    view.setModel(tree);
+
+    JLabel row = (JLabel) new ElementTreeCellRenderer().getTreeCellRendererComponent(view, place, true, false, true, 1,
+      false);
+
+    assertEquals(" ", row.getText());
+    assertEquals("", view.convertValueToText(place, true, false, true, 1, false));
   }
 
   /** A tree which has been disposed doesn't follow the model any more. */

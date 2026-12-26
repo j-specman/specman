@@ -17,8 +17,9 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   @Override
   public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
                                                 boolean leaf, int row, boolean hasFocus) {
-    Component component = super.getTreeCellRendererComponent(tree, textOf(value), selected, expanded, leaf, row, hasFocus);
     Object userObject = userObjectOf(value);
+    Component component = super.getTreeCellRendererComponent(tree, textShownFor(value), selected, expanded, leaf, row,
+      hasFocus);
     if (userObject instanceof Classifier_LIMO) {
       setIcon(getLeafIcon());
     }
@@ -26,6 +27,13 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
       setIcon(null);
     }
     return component;
+  }
+
+  /** @return the text which a row shows. The place for the name of a new element has no text, which would make its row
+   * hardly a pixel high, and with it the field to type the name into: it shows a space, so that it is as high as a
+   * name. */
+  private static String textShownFor(Object value) {
+    return userObjectOf(value) instanceof PendingNode ? " " : textOf(value);
   }
 
   /** @return the text for a tree node or the element it carries */
@@ -42,6 +50,9 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     }
     if (userObject instanceof Relation_LIMO relation) {
       return RelationText.of(relation);
+    }
+    if (userObject instanceof PendingNode) {
+      return "";
     }
     return String.valueOf(userObject);
   }

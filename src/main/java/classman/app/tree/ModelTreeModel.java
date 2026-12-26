@@ -27,6 +27,7 @@ import java.util.Map;
 public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   private final ClassmanModel_LIMO model;
   private final Map<String, DefaultMutableTreeNode> treeNodesById = new HashMap<>();
+  private DefaultMutableTreeNode pendingNode;
 
   public ModelTreeModel(ClassmanModel_LIMO model) {
     super(new DefaultMutableTreeNode(model.root()));
@@ -47,12 +48,40 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
     return treeNodesById.get(element.id());
   }
 
+  /** Puts the place of a new element below the package, as its last child, for the user to type the name into. Another
+   * place which is there is taken out first.
+   * @return the tree node of the place */
+  public DefaultMutableTreeNode addPending(PendingNode pending) {
+    removePending();
+    DefaultMutableTreeNode parentNode = treeNodesById.get(pending.parent().id());
+    pendingNode = new DefaultMutableTreeNode(pending);
+    insertNodeInto(pendingNode, parentNode, parentNode.getChildCount());
+    return pendingNode;
+  }
+
+  /** Takes the place of a new element out of the tree, if there is one. */
+  public void removePending() {
+    DefaultMutableTreeNode removed = pendingNode;
+    pendingNode = null;
+    if (removed != null && removed.getParent() != null) {
+      removeNodeFromParent(removed);
+    }
+  }
+
   /** The user has edited the text of a node in place: the model gets the new name, and the tree learns about it like
-   * every other listener, from the model. An empty name is refused. */
+   * every other listener, from the model. An empty name is refused. The name typed into the place of a new element
+   * makes the element, and with an empty name there is none; the place is gone either way. */
   @Override
   public void valueForPathChanged(TreePath path, Object newValue) {
     Object userObject = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
     String newName = String.valueOf(newValue).trim();
+    if (userObject instanceof PendingNode pending) {
+      removePending();
+      if (!newName.isEmpty()) {
+        pending.named(newName);
+      }
+      return;
+    }
     if (userObject instanceof AbstractNode_LIMO node && !newName.isEmpty()) {
       node.name.set(newName);
     }

@@ -19,6 +19,7 @@ public class ElementTree extends JTree {
     setCellRenderer(new ElementTreeCellRenderer());
     setShowsRootHandles(true);
     setEditable(editable);
+    setInvokesStopCellEditing(true);
     setFont(getFont().deriveFont(getFont().getSize2D() * AbstractEditorPalette.TEXT_SCALE));
     setRowHeight(0);
   }
