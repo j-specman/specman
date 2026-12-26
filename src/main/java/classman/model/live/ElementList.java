@@ -11,13 +11,13 @@ import java.util.List;
  * stereotypes, relations and links of the model. It sets the container of its elements, keeps the ID index of the model up
  * to date, and tells what is inserted or taken out. It does not record edits, the model does.
  */
-class ElementList<E extends Element_LIMO> {
+class ElementList<E extends AbstractElement_LIMO> {
   private final ClassmanModel_LIMO model;
   /** Null for the lists of the model itself. */
-  private final Element_LIMO container;
+  private final AbstractElement_LIMO container;
   private final List<E> items = new ArrayList<>();
 
-  ElementList(ClassmanModel_LIMO model, Element_LIMO container) {
+  ElementList(ClassmanModel_LIMO model, AbstractElement_LIMO container) {
     this.model = model;
     this.container = container;
   }

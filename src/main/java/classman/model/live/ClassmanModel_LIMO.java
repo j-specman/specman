@@ -30,7 +30,7 @@ public class ClassmanModel_LIMO {
   public static final String ROOT_ID = "root";
 
   private final Random random;
-  private final Map<String, Element_LIMO> elementsById = new HashMap<>();
+  private final Map<String, AbstractElement_LIMO> elementsById = new HashMap<>();
   private final ElementList<Stereotype_LIMO> stereotypes = new ElementList<>(this, null);
   private final ElementList<Relation_LIMO> relations = new ElementList<>(this, null);
   private final ElementList<AssocLink_LIMO> assocLinks = new ElementList<>(this, null);
@@ -62,7 +62,7 @@ public class ClassmanModel_LIMO {
   }
 
   /** @return the element with the ID, null if there is none */
-  public Element_LIMO find(String id) {
+  public AbstractElement_LIMO find(String id) {
     return elementsById.get(id);
   }
 
@@ -106,7 +106,7 @@ public class ClassmanModel_LIMO {
   }
 
   /** Takes the node and everything below it out of the model. */
-  public void remove(Node_LIMO node) {
+  public void remove(AbstractNode_LIMO node) {
     Package_LIMO parent = checkRemovable(node);
     removeRecorded(parent.childList(), node);
   }
@@ -116,7 +116,7 @@ public class ClassmanModel_LIMO {
    * step for undo.
    * @param index the place among the children of the new parent after the node has been taken out of its old place
    */
-  public void move(Node_LIMO node, Package_LIMO newParent, int index) {
+  public void move(AbstractNode_LIMO node, Package_LIMO newParent, int index) {
     Package_LIMO parent = checkRemovable(node);
     if (newParent.isInsideOrSame(node)) {
       throw new IllegalArgumentException("A package can't be moved into itself or into one of its packages.");
@@ -147,7 +147,7 @@ public class ClassmanModel_LIMO {
     return appendNew(classifier.memberList(), new Method_LIMO(this, id, visibility, name, returnType));
   }
 
-  public void removeMember(Member_LIMO member) {
+  public void removeMember(AbstractMember_LIMO member) {
     removeRecorded(member.classifier().memberList(), member);
   }
 
@@ -252,21 +252,21 @@ public class ClassmanModel_LIMO {
     bus.assertNotDelivering();
   }
 
-  void register(Element_LIMO element) {
-    for (Element_LIMO each : element.selfAndDescendants()) {
+  void register(AbstractElement_LIMO element) {
+    for (AbstractElement_LIMO each : element.selfAndDescendants()) {
       elementsById.put(each.id(), each);
     }
   }
 
-  void unregister(Element_LIMO element) {
-    for (Element_LIMO each : element.selfAndDescendants()) {
+  void unregister(AbstractElement_LIMO element) {
+    for (AbstractElement_LIMO each : element.selfAndDescendants()) {
       elementsById.remove(each.id());
     }
   }
 
   // ---- details ----
 
-  private <E extends Element_LIMO, N extends E> N appendNew(ElementList<E> list, N element) {
+  private <E extends AbstractElement_LIMO, N extends E> N appendNew(ElementList<E> list, N element) {
     assertNotDelivering();
     if (elementsById.containsKey(element.id())) {
       throw new IllegalArgumentException("The ID " + element.id() + " is taken.");
@@ -275,20 +275,20 @@ public class ClassmanModel_LIMO {
     return element;
   }
 
-  private <E extends Element_LIMO> void insertRecorded(ElementList<E> list, int index, E element) {
+  private <E extends AbstractElement_LIMO> void insertRecorded(ElementList<E> list, int index, E element) {
     assertNotDelivering();
     list.insert(index, element);
     record(new InsertedEdit<>(list, index, element));
   }
 
-  private <E extends Element_LIMO> void removeRecorded(ElementList<E> list, E element) {
+  private <E extends AbstractElement_LIMO> void removeRecorded(ElementList<E> list, E element) {
     assertNotDelivering();
     int index = list.indexOf(element);
     list.remove(element);
     record(new RemovedEdit<>(list, index, element));
   }
 
-  private Package_LIMO checkRemovable(Node_LIMO node) {
+  private Package_LIMO checkRemovable(AbstractNode_LIMO node) {
     if (node == root || node.parent() == null) {
       throw new IllegalArgumentException("The root, and a node which is not in the model, can't be taken out of it.");
     }

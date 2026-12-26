@@ -5,7 +5,7 @@ import classman.model.v001.shared.ElementStyleModel_V001;
 import java.util.List;
 
 /** A stereotype of the profile, which classes can get assigned. */
-public class Stereotype_LIMO extends Element_LIMO {
+public class Stereotype_LIMO extends AbstractElement_LIMO {
   public final ModelProperty<String> name;
   /** Null if the stereotype has no label of its own. */
   public final ModelProperty<String> label;

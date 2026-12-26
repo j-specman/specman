@@ -5,7 +5,7 @@ import classman.model.v001.shared.Visibility_V001;
 import java.util.List;
 
 /** A method of a class or an interface. */
-public class Method_LIMO extends Member_LIMO {
+public class Method_LIMO extends AbstractMember_LIMO {
   /** The parameters, each as written. The list is not changed, a new one is set instead. */
   public final ModelProperty<List<Info_LIMO>> parameters;
 

@@ -3,7 +3,7 @@ package classman.model.live;
 import classman.model.live.undo.Edit;
 
 /** An element which was taken out of a list. */
-class RemovedEdit<E extends Element_LIMO> implements Edit {
+class RemovedEdit<E extends AbstractElement_LIMO> implements Edit {
   private final ElementList<E> list;
   private final int index;
   private final E element;

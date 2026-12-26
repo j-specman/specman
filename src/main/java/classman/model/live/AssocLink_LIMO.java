@@ -4,7 +4,7 @@ package classman.model.live;
  * Makes a class the association class of a relation: the class stays an ordinary class. A relation has at most one, and a
  * class belongs to at most one relation.
  */
-public class AssocLink_LIMO extends Element_LIMO {
+public class AssocLink_LIMO extends AbstractElement_LIMO {
   private final String classId;
   private final String relationId;
 

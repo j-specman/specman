@@ -6,7 +6,7 @@ import classman.model.v001.shared.Visibility_V001;
 import java.util.List;
 
 /** An attribute or a method of a class: the lines of the compartments of its box. */
-public abstract class Member_LIMO extends Element_LIMO {
+public abstract class AbstractMember_LIMO extends AbstractElement_LIMO {
   /** Null if the member has no visibility sign. */
   public final ModelProperty<Visibility_V001> visibility;
   /** Null if no change set changed the visibility. */
@@ -21,7 +21,7 @@ public abstract class Member_LIMO extends Element_LIMO {
   /** The items in the brackets, each as written. The list is not changed, a new one is set instead. */
   public final ModelProperty<List<Info_LIMO>> infos;
 
-  Member_LIMO(ClassmanModel_LIMO model, String id, Visibility_V001 visibility, String name, String type) {
+  AbstractMember_LIMO(ClassmanModel_LIMO model, String id, Visibility_V001 visibility, String name, String type) {
     super(model, id);
     this.visibility = new ModelProperty<>(this, "visibility", visibility);
     this.visibilityChange = new ModelProperty<>(this, "visibilityChange", null);

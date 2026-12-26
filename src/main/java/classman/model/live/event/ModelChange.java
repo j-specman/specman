@@ -1,6 +1,6 @@
 package classman.model.live.event;
 
-import classman.model.live.Element_LIMO;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.ModelProperty;
 
 /**
@@ -9,12 +9,12 @@ import classman.model.live.ModelProperty;
  */
 public class ModelChange {
   private final ModelChangeType type;
-  private final Element_LIMO element;
+  private final AbstractElement_LIMO element;
   private final ModelProperty<?> property;
-  private final Element_LIMO parent;
+  private final AbstractElement_LIMO parent;
   private final int index;
 
-  private ModelChange(ModelChangeType type, Element_LIMO element, ModelProperty<?> property, Element_LIMO parent,
+  private ModelChange(ModelChangeType type, AbstractElement_LIMO element, ModelProperty<?> property, AbstractElement_LIMO parent,
                       int index) {
     this.type = type;
     this.element = element;
@@ -29,12 +29,12 @@ public class ModelChange {
 
   /** @param parent the package or class which the element was inserted into, null for an element of the model itself:
    * a stereotype, a relation or a link */
-  public static ModelChange added(Element_LIMO element, Element_LIMO parent, int index) {
+  public static ModelChange added(AbstractElement_LIMO element, AbstractElement_LIMO parent, int index) {
     return new ModelChange(ModelChangeType.ADDED, element, null, parent, index);
   }
 
   /** @param parent the package or class which the element was taken out of, null for an element of the model itself */
-  public static ModelChange removed(Element_LIMO element, Element_LIMO parent, int index) {
+  public static ModelChange removed(AbstractElement_LIMO element, AbstractElement_LIMO parent, int index) {
     return new ModelChange(ModelChangeType.REMOVED, element, null, parent, index);
   }
 
@@ -43,7 +43,7 @@ public class ModelChange {
   }
 
   /** @return the element which changed, was inserted or was removed */
-  public Element_LIMO element() {
+  public AbstractElement_LIMO element() {
     return element;
   }
 
@@ -54,7 +54,7 @@ public class ModelChange {
 
   /** @return the package or class which the element was inserted into or removed from, null for an element of the model
    * itself (stereotype, relation, link) and for a change */
-  public Element_LIMO parent() {
+  public AbstractElement_LIMO parent() {
     return parent;
   }
 

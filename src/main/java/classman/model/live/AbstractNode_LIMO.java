@@ -3,12 +3,12 @@ package classman.model.live;
 import classman.model.v001.shared.TextChangeModel_V001;
 
 /** An element of the model tree, which has a name and lies in a package: a package, a class or a diagram. */
-public abstract class Node_LIMO extends Element_LIMO {
+public abstract class AbstractNode_LIMO extends AbstractElement_LIMO {
   public final ModelProperty<String> name;
   /** Null if no change set changed the name. */
   public final ModelProperty<TextChangeModel_V001> nameChange;
 
-  Node_LIMO(ClassmanModel_LIMO model, String id, String name) {
+  AbstractNode_LIMO(ClassmanModel_LIMO model, String id, String name) {
     super(model, id);
     this.name = new ModelProperty<>(this, "name", name);
     this.nameChange = new ModelProperty<>(this, "nameChange", null);
@@ -20,8 +20,8 @@ public abstract class Node_LIMO extends Element_LIMO {
   }
 
   /** @return true if the node is the other one or lies somewhere below it */
-  public boolean isInsideOrSame(Node_LIMO other) {
-    for (Node_LIMO node = this; node != null; node = node.parent()) {
+  public boolean isInsideOrSame(AbstractNode_LIMO other) {
+    for (AbstractNode_LIMO node = this; node != null; node = node.parent()) {
       if (node == other) {
         return true;
       }

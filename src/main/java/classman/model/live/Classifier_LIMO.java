@@ -9,9 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** A class, an interface or an enum of the model. */
-public class Classifier_LIMO extends Node_LIMO {
+public class Classifier_LIMO extends AbstractNode_LIMO {
   private final ClassKind_V001 kind;
-  private final ElementList<Member_LIMO> members;
+  private final ElementList<AbstractMember_LIMO> members;
   /** What the class looks like in all diagrams which don't say otherwise. The style is not changed, a new one is set instead. */
   public final ModelProperty<ElementStyleModel_V001> style;
   /** The ID of the stereotype of the profile which the class has, null if it has none. */
@@ -40,13 +40,13 @@ public class Classifier_LIMO extends Node_LIMO {
   }
 
   /** @return the attributes and the methods in their order */
-  public List<Member_LIMO> members() {
+  public List<AbstractMember_LIMO> members() {
     return members.items();
   }
 
   public List<Attribute_LIMO> attributes() {
     List<Attribute_LIMO> attributes = new ArrayList<>();
-    for (Member_LIMO member : members.items()) {
+    for (AbstractMember_LIMO member : members.items()) {
       if (member instanceof Attribute_LIMO attribute) {
         attributes.add(attribute);
       }
@@ -56,7 +56,7 @@ public class Classifier_LIMO extends Node_LIMO {
 
   public List<Method_LIMO> methods() {
     List<Method_LIMO> methods = new ArrayList<>();
-    for (Member_LIMO member : members.items()) {
+    for (AbstractMember_LIMO member : members.items()) {
       if (member instanceof Method_LIMO method) {
         methods.add(method);
       }
@@ -64,13 +64,13 @@ public class Classifier_LIMO extends Node_LIMO {
     return methods;
   }
 
-  ElementList<Member_LIMO> memberList() {
+  ElementList<AbstractMember_LIMO> memberList() {
     return members;
   }
 
   @Override
-  List<Element_LIMO> selfAndDescendants() {
-    List<Element_LIMO> elements = new ArrayList<>();
+  List<AbstractElement_LIMO> selfAndDescendants() {
+    List<AbstractElement_LIMO> elements = new ArrayList<>();
     elements.add(this);
     elements.addAll(members.items());
     return elements;

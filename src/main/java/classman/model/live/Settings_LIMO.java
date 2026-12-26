@@ -1,7 +1,7 @@
 package classman.model.live;
 
 /** What the application remembers about the model beside its content, like the settings of a Specman model. */
-public class Settings_LIMO extends Element_LIMO {
+public class Settings_LIMO extends AbstractElement_LIMO {
   /** The ID of the settings, which is no ID of the file. */
   public static final String ID = "settings";
 

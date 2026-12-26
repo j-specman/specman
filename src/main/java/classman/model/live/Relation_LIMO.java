@@ -7,7 +7,7 @@ import classman.model.v001.shared.TextChangeModel_V001;
  * A relation between two elements of the model, which it names by their IDs: an association, aggregation, composition,
  * inheritance, implementation or dependency. It has no look and no route, those belong to the diagrams.
  */
-public class Relation_LIMO extends Element_LIMO {
+public class Relation_LIMO extends AbstractElement_LIMO {
   private final RelationType_V001 type;
   /** The ID of the source: the one with the diamond or the subclass. */
   public final ModelProperty<String> fromId;

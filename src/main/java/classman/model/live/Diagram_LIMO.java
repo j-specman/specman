@@ -4,7 +4,7 @@ package classman.model.live;
  * A diagram of the model. Until the diagrams are edited together with the model it is the envelope with the source text
  * which the editors of the diagram forms read and write.
  */
-public class Diagram_LIMO extends Node_LIMO {
+public class Diagram_LIMO extends AbstractNode_LIMO {
   private final String kind;
   public final ModelProperty<String> source;
 

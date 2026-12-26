@@ -10,11 +10,11 @@ import java.util.Objects;
  * a resynchronization has set again.
  */
 public class ModelProperty<T> {
-  private final Element_LIMO owner;
+  private final AbstractElement_LIMO owner;
   private final String name;
   private T value;
 
-  ModelProperty(Element_LIMO owner, String name, T initialValue) {
+  ModelProperty(AbstractElement_LIMO owner, String name, T initialValue) {
     this.owner = owner;
     this.name = name;
     this.value = initialValue;
@@ -28,7 +28,7 @@ public class ModelProperty<T> {
     return name;
   }
 
-  public Element_LIMO owner() {
+  public AbstractElement_LIMO owner() {
     return owner;
   }
 
