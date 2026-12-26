@@ -1679,11 +1679,24 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Takes the class out of the diagram, with the relations and lines which hang on it, but not the notes. The host
    * keeps the class: it is hidden, not deleted. It is one operation. */
   public void hide(ClassModel_V001 box) {
-    if (!canHide() || box.id == null || !model.classes().contains(box)) {
-      return;
+    if (model.classes().contains(box)) {
+      hidePlacementOf(box);
     }
-    placementRemover.remove(model, Set.of(box.id));
-    publish();
+  }
+
+  /** Takes the relation out of the diagram, with its association class link and the anchor lines which lead to it. The
+   * host keeps the relation: it is hidden, not deleted. It is one operation. */
+  public void hide(AbstractRelationModel_V001 relation) {
+    if (model.relations().contains(relation)) {
+      hidePlacementOf(relation);
+    }
+  }
+
+  private void hidePlacementOf(AbstractDiagramElementModel_V001 element) {
+    if (canHide() && element.id != null) {
+      placementRemover.remove(model, Set.of(element.id));
+      publish();
+    }
   }
 
   private void delete(AbstractDiagramElementModel_V001 element) {

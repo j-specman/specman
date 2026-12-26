@@ -17,7 +17,8 @@ import java.util.function.UnaryOperator;
 /** The menu of the handle at an end of a selected relation or anchor line. For an association, aggregation or
  * composition it has the submenu *Type*, which says what there is at that end (an arrowhead, nothing, or a diamond) and
  * changes it. For a relation it also opens the dialog for the style of the relation, so that there is one menu less to
- * know: it is the only menu on a relation. For both it links the end to the center of its box. An entry which doesn't
+ * know: it is the only menu on a relation, and where a host which keeps the relation elsewhere lets the user hide it
+ * from the diagram. For both it links the end to the center of its box. An entry which doesn't
  * fit the end right now is there but can't be chosen, and its tooltip says why. */
 class LineEndContextMenu extends JPopupMenu {
   private static final int TYPE_ICON_SIZE = 20;
@@ -39,7 +40,20 @@ class LineEndContextMenu extends JPopupMenu {
     if (editing.isRelationSelected()) {
       addSeparator();
       add(ClassStyleMenuEntry.of(editing, editing.selectedRelation(), texts, stylePicker, showDiagram));
+      if (editing.canHide()) {
+        addSeparator();
+        add(hideItem(editing, texts, showDiagram));
+      }
     }
+  }
+
+  private static JMenuItem hideItem(DiagramEditing editing, EditorTexts texts, Runnable showDiagram) {
+    JMenuItem item = new JMenuItem(texts.get("menu.relation.hide"));
+    item.addActionListener(e -> {
+      editing.hide(editing.selectedRelation());
+      showDiagram.run();
+    });
+    return item;
   }
 
   /** The types as they look at the end: the icons of the tool bar have the diamond at the left and the arrowhead at the

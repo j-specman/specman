@@ -416,6 +416,26 @@ class StandaloneEditorHostTest {
     assertEquals(otherBefore, other.source.get());
   }
 
+  /** Hide takes a relation out of this diagram only: its classes stay here, and the model and other diagrams keep it. */
+  @Test
+  void hiddenRelationStaysInModelAndOtherDiagrams() throws Exception {
+    Diagram_LIMO other = placedClasses();
+    String otherBefore = other.source.get();
+    DiagramEditing editing = editingOf(host.source());
+    List<Point2D> line = editing.scene().relationLines.get(0).points();
+    editing.selectAt(new Point2D.Double((line.get(0).getX() + line.get(1).getX()) / 2,
+      (line.get(0).getY() + line.get(1).getY()) / 2));
+
+    editing.hide(editing.selectedRelation());
+
+    assertEquals(1, model.relations().size());
+    assertFalse(diagram.source.get().contains("33333333"), diagram.source.get());
+    assertTrue(diagram.source.get().contains("11111111"), diagram.source.get());
+    assertTrue(diagram.source.get().contains("22222222"), diagram.source.get());
+    assertEquals(otherBefore, other.source.get());
+    assertFalse(host.source().contains("33333333"), host.source());
+  }
+
   /** A relation which is deleted in the editor is deleted in the model. */
   @Test
   void deletedRelationLeavesModel() throws Exception {
