@@ -27,6 +27,13 @@ class SharedGrammarCoreTest {
     "WAS", "CHANGE", "AT", "WIDTH", "NOTE", "ANCHOR", "LINE", "ROUTE", "TOP", "RIGHT", "BOTTOM", "LEFT", "DOT", "AT_SIGN", "PERCENT", "STEREOTYPE", "ARROW", "DOTDOT", "STAR", "COMMA", "COLON", "EQUALS", "LPAREN", "RPAREN", "LBRACE",
     "RBRACE", "settingsSpec", "SETTINGS", "ZOOM", "styleSpec", "styleEntry", "STYLE", "FILL", "TEXTCOLOR", "LINECOLOR", "FONT", "FONTSIZE", "taggedValues", "taggedValue", "attachRoute", "attachAnchor", "linePoint", "anchor", "side", "waypoint", "labelPosition");
 
+  /** Rules and tokens which the model file (.clm) takes over unchanged from the class diagram, and only from it. */
+  private static final List<String> CLASS_CORE = List.of(
+    "classDecl", "classBody", "member", "attribute", "method", "methodName", "parameters", "parameter", "parameterText",
+    "visibility", "infos", "info", "infoText", "multiplicity", "word",
+    "CLASS", "INTERFACE", "ENUM", "ASSOCCLASS", "ASSOCIATION", "AGGREGATION", "COMPOSITION", "EXTENDS", "IMPLEMENTS",
+    "DEPENDENCY", "BACK_ARROW", "BOTH_ARROW", "ELLIPSIS", "LBRACK", "RBRACK", "PLUS", "MINUS", "HASH", "TILDE", "HIDDEN_MARK");
+
   /** Same name, same body in every grammar which has it. */
   @Test
   void sharedRulesAreSpelledAlike() throws IOException {
@@ -47,6 +54,30 @@ class SharedGrammarCoreTest {
       }
     }
     assertEquals(List.of(), drifts, "Change the core in every grammar, or take the rule out of the shared ones");
+  }
+
+  /** The members of a class are written in the model file as in the class diagram. */
+  @Test
+  void classCoreIsSpelledAlikeInModelAndDiagram() throws IOException {
+    Map<Path, GrammarRules> grammars = grammars();
+    GrammarRules diagram = rulesOf(grammars, "ClassDiagram_V001.g4");
+    GrammarRules model = rulesOf(grammars, "ClassmanModel_V001.g4");
+    List<String> drifts = new ArrayList<>();
+    for (String name : CLASS_CORE) {
+      assertTrue(diagram.bodyOf(name) != null, name + " is not in the class diagram grammar");
+      if (!diagram.bodyOf(name).equals(model.bodyOf(name))) {
+        drifts.add(name);
+      }
+    }
+    assertEquals(List.of(), drifts, "Change the rule in ClassDiagram_V001.g4 and ClassmanModel_V001.g4 alike");
+  }
+
+  private static GrammarRules rulesOf(Map<Path, GrammarRules> grammars, String fileName) {
+    return grammars.entrySet().stream()
+      .filter(entry -> entry.getKey().getFileName().toString().equals(fileName))
+      .map(Map.Entry::getValue)
+      .findFirst()
+      .orElseThrow(() -> new AssertionError(fileName + " not found in " + grammars.keySet()));
   }
 
   private static Map<Path, GrammarRules> grammars() throws IOException {
