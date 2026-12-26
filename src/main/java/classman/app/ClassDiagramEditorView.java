@@ -11,6 +11,7 @@ import com.jgoodies.forms.layout.FormLayout;
 
 import javax.swing.JComponent;
 import java.awt.Point;
+import java.util.Collection;
 
 /** A class diagram with its editor. The keys of the editor work only while the focus is in the editor, so that Delete
  * in the tree doesn't delete elements of the diagram. The editor shows what changes the source of the diagram, whoever
@@ -47,6 +48,11 @@ class ClassDiagramEditorView extends DiagramView {
   @Override
   void showViewPort(EditorViewPort viewPort) {
     editor.showViewPort(viewPort);
+  }
+
+  @Override
+  void selectClasses(Collection<String> classIds) {
+    editor.selectBoxesWithIds(classIds);
   }
 
   @Override

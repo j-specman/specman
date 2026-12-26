@@ -31,6 +31,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Collection;
 import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 
@@ -126,6 +127,12 @@ public class ClassDiagramEditorPanel extends JPanel {
     if (editing.refreshFromHost()) {
       textEditor.abandon();
     }
+    showDiagram();
+  }
+
+  /** Selects the classes and notes with the IDs, after something outside of the editor has put them in the diagram. */
+  public void selectBoxesWithIds(Collection<String> boxIds) {
+    editing.selectBoxesWithIds(boxIds);
     showDiagram();
   }
 

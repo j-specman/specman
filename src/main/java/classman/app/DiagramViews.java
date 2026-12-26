@@ -163,13 +163,15 @@ class DiagramViews extends JPanel implements ModelListener {
     }
   }
 
-  /** Puts the classes into the diagram which shows the point on the screen, with its top left corner there. Nothing
-   * happens if the point is on no diagram which can take them. */
+  /** Puts the classes into the diagram which shows the point on the screen, with its top left corner there, and selects
+   * them there. Nothing happens if the point is on no diagram which can take them. */
   void placeClasses(List<Classifier_LIMO> classes, Point screenPoint) {
     for (DiagramView view : views) {
       Point inDiagram = view.diagramPointAt(screenPoint);
       if (inDiagram != null) {
-        new ClassPlacement(model, kinds.classDiagram.renderer()).place(view.diagram(), classes, inDiagram);
+        List<Classifier_LIMO> placed = new ClassPlacement(model, kinds.classDiagram.renderer()).place(view.diagram(),
+          classes, inDiagram);
+        view.selectClasses(placed.stream().map(Classifier_LIMO::id).toList());
         return;
       }
     }

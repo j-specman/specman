@@ -19,6 +19,7 @@ final class AppTexts {
   static final String NEW_ENUM = "New enum";
   static final String NEW_CLASS_DIAGRAM = "New class diagram";
   static final String DELETE = "Delete";
+  static final String RENAME = "Rename";
 
   static final String NEW_MODEL = "New";
   static final String SAVE_AS = "Save as...";

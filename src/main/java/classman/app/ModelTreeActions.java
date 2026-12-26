@@ -87,6 +87,18 @@ class ModelTreeActions {
     tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(node).getPath()));
   }
 
+  /** @return whether the selected element has a name which can be typed in the tree */
+  boolean canRename() {
+    return selectedElement() instanceof AbstractNode_LIMO;
+  }
+
+  /** Lets the user type another name for the selected package, class or diagram. */
+  void renameSelected() {
+    if (canRename()) {
+      tree.startEditingAtPath(tree.getSelectionPath());
+    }
+  }
+
   boolean canDelete() {
     Object selected = selectedElement();
     return selected instanceof Relation_LIMO || selected instanceof AbstractNode_LIMO node && node != model.root();

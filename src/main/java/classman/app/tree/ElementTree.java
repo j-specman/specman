@@ -5,8 +5,11 @@ import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Relation_LIMO;
 
 import javax.swing.JTree;
+import javax.swing.KeyStroke;
 import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreePath;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 
 /** A tree of elements of the live model, whose nodes are shown, and edited if the tree is editable, by their names. The
@@ -14,12 +17,18 @@ import java.awt.event.MouseEvent;
 public class ElementTree extends JTree {
   private TreePath[] selectionBeforePress = new TreePath[0];
 
-  /** @param editable true if the user can rename the nodes in place, which is what F2 starts */
+  /** @param editable true if the user can rename the nodes in place, which a double click and the menu start */
   public ElementTree(boolean editable) {
     setCellRenderer(new ElementTreeCellRenderer());
     setShowsRootHandles(true);
     setEditable(editable);
     setInvokesStopCellEditing(true);
+    if (editable) {
+      setCellEditor(new ElementTreeCellEditor(this, (DefaultTreeCellRenderer) getCellRenderer()));
+      setToggleClickCount(0);
+      addMouseListener(new DoubleClickRename(this));
+      getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0), "none");
+    }
     setFont(getFont().deriveFont(getFont().getSize2D() * AbstractEditorPalette.TEXT_SCALE));
     setRowHeight(0);
   }

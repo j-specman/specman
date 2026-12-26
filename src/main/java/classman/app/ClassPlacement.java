@@ -50,8 +50,9 @@ class ClassPlacement {
   }
 
   /** Places the classes which the diagram doesn't have yet in a row, the first with its top left corner at the point.
-   * Classes which are placed already are left alone, and so is a diagram which can't be read. */
-  void place(Diagram_LIMO diagram, List<Classifier_LIMO> classes, Point at) {
+   * Classes which are placed already are left alone, and so is a diagram which can't be read.
+   * @return the classes which were placed, none if the diagram stayed as it was */
+  List<Classifier_LIMO> place(Diagram_LIMO diagram, List<Classifier_LIMO> classes, Point at) {
     Set<String> placedBefore = PlacedElements.idsIn(diagram.source.get());
     List<Classifier_LIMO> added = new ArrayList<>();
     for (Classifier_LIMO classifier : classes) {
@@ -61,11 +62,12 @@ class ClassPlacement {
     }
     String withClasses = rewriter.rewritten(diagram.source.get(), stored -> addTo(stored, added, placedBefore, at));
     if (withClasses.equals(diagram.source.get())) {
-      return;
+      return List.of();
     }
     Map<String, Double> widths = widthsOf(withClasses, added);
     String arranged = rewriter.rewritten(withClasses, stored -> arrange(stored, added, widths, at));
     model.compose(() -> diagram.source.set(arranged));
+    return added;
   }
 
   private void addTo(ClassDiagramModel_V001 stored, List<Classifier_LIMO> added, Set<String> placedBefore, Point at) {

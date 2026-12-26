@@ -7,6 +7,7 @@ import classman.model.live.Diagram_LIMO;
 import javax.swing.JPanel;
 import java.awt.LayoutManager;
 import java.awt.Point;
+import java.util.Collection;
 
 /** One diagram of the model, as it is shown in a tab or in a window of its own. */
 abstract class DiagramView extends JPanel {
@@ -38,6 +39,10 @@ abstract class DiagramView extends JPanel {
    * diagram to drop something on, or doesn't show that point of the diagram */
   Point diagramPointAt(Point screenPoint) {
     return null;
+  }
+
+  /** Selects the classes with the IDs in the diagram, for a view which has an editor. */
+  void selectClasses(Collection<String> classIds) {
   }
 
   /** Shows the same diagram, which the model that has replaced the one before has. Nothing is closed or opened for

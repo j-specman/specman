@@ -309,6 +309,12 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     group.replace(boxes);
   }
 
+  /** Selects the classes and notes with the IDs, together if there are several, as if the user had picked them. Boxes
+   * which the diagram doesn't have are skipped. */
+  public void selectBoxesWithIds(Collection<String> boxIds) {
+    selectBoxes(model.boxes().stream().filter(box -> box.id != null && boxIds.contains(box.id)).toList());
+  }
+
   /** @return the boxes which are selected together, empty if fewer than two are */
   public List<AbstractBoxModel_V001> selectedBoxes() { return group.members(); }
 
