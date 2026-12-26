@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.kind.DiagramKinds;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -27,6 +28,7 @@ import java.util.Map;
  */
 class DiagramViews extends JPanel implements ModelListener {
   private DiagramKinds kinds;
+  private ProfileStereotypes profile;
   /** All open diagrams, in the order in which they were opened, the ones in own windows among them. */
   private final List<DiagramView> views = new ArrayList<>();
   private final Map<DiagramView, DetachedDiagramWindow> windows = new HashMap<>();
@@ -48,9 +50,11 @@ class DiagramViews extends JPanel implements ModelListener {
       window.dispose();
     }
     windows.clear();
+    views.forEach(DiagramView::dispose);
     views.clear();
     model = newModel;
-    kinds = new DiagramKinds(new StandaloneClassmanServices(new ProfileStereotypes(newModel)));
+    profile = new ProfileStereotypes(newModel);
+    kinds = new DiagramKinds(new StandaloneClassmanServices(profile));
     model.addListener(this);
     arrange(null);
   }
@@ -59,7 +63,7 @@ class DiagramViews extends JPanel implements ModelListener {
   void open(Diagram_LIMO diagram) {
     DiagramView view = viewOf(diagram);
     if (view == null) {
-      view = new DiagramView(diagram, kinds);
+      view = createView(diagram);
       views.add(view);
     }
     if (isDetached(view)) {
@@ -68,6 +72,20 @@ class DiagramViews extends JPanel implements ModelListener {
     else {
       arrange(view);
     }
+  }
+
+  /** A class diagram gets its editor. A source which the editor refuses, and the other forms of diagram, are shown as a
+   * picture, which says what is wrong with such a source. */
+  private DiagramView createView(Diagram_LIMO diagram) {
+    if (diagram.kind().equals(kinds.classDiagram.keyword())) {
+      try {
+        return new ClassDiagramEditorView(model, diagram, kinds, profile);
+      }
+      catch (ClassDiagramParseException | IllegalArgumentException refused) {
+        return new PictureDiagramView(diagram, kinds);
+      }
+    }
+    return new PictureDiagramView(diagram, kinds);
   }
 
   int openCount() {
@@ -85,6 +103,7 @@ class DiagramViews extends JPanel implements ModelListener {
   void close(DiagramView view) {
     DiagramView shown = isDetached(view) ? selectedView() : dockedNeighborOf(view);
     views.remove(view);
+    view.dispose();
     DetachedDiagramWindow window = windows.remove(view);
     if (window != null) {
       window.dispose();

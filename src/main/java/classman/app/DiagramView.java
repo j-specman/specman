@@ -1,26 +1,17 @@
 package classman.app;
 
-import classman.diagram.common.editor.DiagramCanvas;
-import classman.diagram.kind.DiagramKinds;
 import classman.model.live.Diagram_LIMO;
-import com.jgoodies.forms.factories.CC;
-import com.jgoodies.forms.layout.FormLayout;
 
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
+import java.awt.LayoutManager;
 
-/** The picture of one diagram of the model, in a scroll pane. It only shows the diagram for now. */
-class DiagramView extends JPanel {
+/** One diagram of the model, as it is shown in a tab or in a window of its own. */
+abstract class DiagramView extends JPanel {
   private final Diagram_LIMO diagram;
-  private final DiagramKinds kinds;
-  private final DiagramCanvas canvas;
 
-  DiagramView(Diagram_LIMO diagram, DiagramKinds kinds) {
-    super(new FormLayout("fill:0px:grow", "fill:0px:grow"));
+  DiagramView(Diagram_LIMO diagram, LayoutManager layout) {
+    super(layout);
     this.diagram = diagram;
-    this.kinds = kinds;
-    canvas = new DiagramCanvas(kinds.render(diagram.source.get()));
-    add(new JScrollPane(canvas), CC.xy(1, 1));
   }
 
   Diagram_LIMO diagram() {
@@ -31,8 +22,10 @@ class DiagramView extends JPanel {
     return diagram.name.get();
   }
 
-  /** Draws the diagram again, after its source has changed. */
-  void refresh() {
-    canvas.setScene(kinds.render(diagram.source.get()));
+  /** Shows the diagram anew, after its source has changed. */
+  abstract void refresh();
+
+  /** Called when the view is closed for good. */
+  void dispose() {
   }
 }

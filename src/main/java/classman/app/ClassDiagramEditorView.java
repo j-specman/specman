@@ -1,0 +1,47 @@
+package classman.app;
+
+import classman.diagram.classdiagram.editor.ClassDiagramEditorPanel;
+import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.diagram.kind.DiagramKinds;
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Diagram_LIMO;
+import com.jgoodies.forms.factories.CC;
+import com.jgoodies.forms.layout.FormLayout;
+
+import javax.swing.JComponent;
+
+/** A class diagram with its editor. The keys of the editor work only while the focus is in the editor, so that Delete
+ * in the tree doesn't delete elements of the diagram. The editor shows what changes the source of the diagram, whoever
+ * changes it. */
+class ClassDiagramEditorView extends DiagramView {
+  private final StandaloneEditorHost host;
+
+  /** @throws ClassDiagramParseException if the source has a syntax error
+   * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
+  ClassDiagramEditorView(ClassmanModel_LIMO model, Diagram_LIMO diagram, DiagramKinds kinds,
+      ProfileStereotypes profile) throws ClassDiagramParseException {
+    super(diagram, new FormLayout("fill:0px:grow", "fill:0px:grow"));
+    host = new StandaloneEditorHost(model, diagram, new ClassDiagramStereotypeTranslation(profile));
+    ClassDiagramEditorPanel editor;
+    try {
+      editor = new ClassDiagramEditorPanel(host.source(), kinds.classDiagram.editorHost(host),
+        JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+    }
+    catch (ClassDiagramParseException | RuntimeException problem) {
+      host.close();
+      throw problem;
+    }
+    host.whenChangedOutside(editor::reloadFromHost);
+    add(editor, CC.xy(1, 1));
+  }
+
+  /** The editor shows changes of the source itself, see {@link StandaloneEditorHost}. */
+  @Override
+  void refresh() {
+  }
+
+  @Override
+  void dispose() {
+    host.close();
+  }
+}
