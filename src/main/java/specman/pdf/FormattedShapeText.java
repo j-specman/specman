@@ -280,6 +280,13 @@ public class FormattedShapeText extends AbstractShapeText {
   @Override
   protected PdfFont getPDFFont() { return null; }
 
+  /** The text lies within the edit area, which is the very component the shape was created from. */
+  @Override
+  VerticalRange verticalRange() {
+    int fontsize = getFontsize();
+    return new VerticalRange(-fontsize, content.getHeight() + fontsize);
+  }
+
   public static void initFont(int uizoomfactor, float swing2pdfScaleFactor) {
     try {
       fontProvider = new FontProvider();

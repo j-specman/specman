@@ -1,5 +1,12 @@
 Release notes Specman 1.8.0
-- Bisher noch nichts
+- PDF-Export mit Seitenumbruch (Paging) deutlich schneller beim Öffnen und Scrollen: Jede Seite enthält nur noch ihren eigenen Ausschnitt des Diagramms statt des ganzen Dokuments. Bei sehr langen Dokumenten (Spec mit 60 Seiten) macht das den Unterschied zwischen zäh und flüssig. Die PDF-Datei wird dadurch bei Paging etwas größer (ca. 25-35 %).
+- PDF-Export: Bitmap-Bilder werden in der Reihenfolge der Elemente gezeichnet statt zuletzt über allem. Z.B. liegt die Glasscheibe eines gelöschten Bildes im Änderungsmodus jetzt wie am Bildschirm über dem Bild.
+- Sanitizer (--sanitize): HTML-Listen (<ul>, <ol>, <li>) in einem Text werden als ERROR gemeldet, mit Zeile, Schrittnummer und Schritt-ID. Listen sind in Specman eigene Bereiche (list(ordered=...) { ... }), HTML-Listen erscheinen im PDF ohne Punkte bzw. Nummern. Handbuch und Grammatik-Header weisen darauf hin.
+
+Ideen für Videos:
+- Grundeinstieg mit ersten Schritten: wie komme ich von meinen Ideen zu einer Spec mit Verzweigungen, Schleifen, Exceptions... (Julia)
+- Reverse Engineering (Julia)
+- Dunkelverarbeitung, also *ohne* .wrk (Stefan)
 
 Aus aktueller Anwendung
 - Durchgestrichen kann der User als Schriftformatierung auswählen. Da beißt sich aber mit Durchstreichungen durch den Änderungmodus
@@ -8,6 +15,8 @@ Aus aktueller Anwendung
 - beim Öffnen und einer vorhandenen .wrk, *drei* Optionen: 1) nicht laden, 2) laden, 3) ist in Arbeit - nicht laden aber auch nicht überschreiben und beim Schließen löschen
 - Beim Suchen wird die gefundene Stelle im Text nicht markiert. Könnte allerdings ein reines Linux-Problem sein.
 - PDF-Option "Export beim Speichern"
+- Intelligentere PDF-Paginierung: Seitenumbrüche bevorzugt zwischen Geschwister-Schritten, einen Schritt samt Bild nur mitten durch brechen, wenn er allein länger als eine Seite ist. Für Container (Schleifen, Verzweigungen, Kapitel) braucht es eine Regel, wann ein Umbruch hindurch zulässig ist. Erst als Konzept aufschreiben. Anlass: Die Sequenzdiagramm-Spezifikation (specifications/classman/sequence-diagram-specification.nsd, ~190 Schritte, viele Sketches) lässt sich nur noch paginiert als PDF ausgeben.
+- Navigationsbereich wie in Word für große Dokumente: Gliederung aus den Kapitel-Schritten (Überschriften H1/H2 und Nummern), Klick springt zum Schritt, die Leiste folgt der Cursorposition. Nicht trivial, wenn man ihn richtig machen will (Details noch offen, vor dem Bauen mit dem User durchsprechen).
 
 Move & Morph
 Mit der Einführung der Specman URLs ist es wichtiger geworden, bestehende Schritte nach Möglichkeit nicht zu entfernen und neu zu erstellen,

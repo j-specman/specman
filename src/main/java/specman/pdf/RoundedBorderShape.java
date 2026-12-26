@@ -52,4 +52,9 @@ public class RoundedBorderShape extends Shape {
     pdfCanvas.roundRectangle(pdfX, pdfY, pdfWidth, pdfHeight, pdfArc);
     pdfCanvas.stroke();
   }
+
+  @Override
+  VerticalRange decorationRange() {
+    return new VerticalRange((float) decoration.getY(), (float) (decoration.getY() + decoration.getHeight()));
+  }
 }

@@ -9,4 +9,7 @@ import java.awt.Point;
 public abstract class ShapeImage {
 
   public abstract void drawToPDF(Point renderOffset, float swing2pdfScaleFactor, PdfCanvas pdfCanvas, Document document);
+
+  /** @return where the picture paints, in Swing pixels downwards from the offset it is drawn at */
+  abstract VerticalRange verticalRange();
 }

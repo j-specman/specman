@@ -64,4 +64,9 @@ public class IconShape extends Shape {
       height * swing2pdfScaleFactor);
     pdfCanvas.addImageFittedIntoRectangle(imageData, target, false);
   }
+
+  @Override
+  VerticalRange decorationRange() {
+    return new VerticalRange(0, height);
+  }
 }

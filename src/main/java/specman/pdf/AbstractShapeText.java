@@ -33,6 +33,10 @@ abstract class AbstractShapeText {
 
   public abstract void writeToPDF(Point renderOffset, float swing2pdfScaleFactor, PdfCanvas pdfCanvas, Document document);
 
+  /** @return where the text paints, in Swing pixels downwards from the offset it is written at. Generous rather
+   * than exact, as a glyph may reach beyond the line it sits in. */
+  abstract VerticalRange verticalRange();
+
   public static PdfFont createFont(String fontProgram) {
     try {
       return PdfFontFactory.createFont(fontProgram);
