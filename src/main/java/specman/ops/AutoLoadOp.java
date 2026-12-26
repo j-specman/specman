@@ -1,5 +1,6 @@
 package specman.ops;
 
+import common.file.WorkingCopyWatcher;
 import specman.EditException;
 import specman.ScrollPause;
 import specman.model.v002.io.ModelParseException;

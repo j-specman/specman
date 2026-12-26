@@ -1,4 +1,4 @@
-package specman.ops;
+package common.file;
 
 import java.io.Closeable;
 import java.io.File;
@@ -26,7 +26,7 @@ import static java.nio.file.StandardWatchEventKinds.OVERFLOW;
  * the safe way many tools, including editors that write the working copy externally, avoid leaving
  * a corrupt partial write) is reported as {@code ENTRY_CREATE}, not {@code ENTRY_MODIFY}. See
  * {@code WorkingCopyWatcherTest.atomicReplaceIsReported}. */
-class WorkingCopyWatcher implements Closeable {
+public class WorkingCopyWatcher implements Closeable {
 
   private record Target(WatchKey key, Path directory, Path fileName) {}
 
@@ -34,12 +34,12 @@ class WorkingCopyWatcher implements Closeable {
   private WatchService watchService;
   private volatile Target target;
 
-  WorkingCopyWatcher(Runnable onWorkingCopyChanged) {
+  public WorkingCopyWatcher(Runnable onWorkingCopyChanged) {
     this.onWorkingCopyChanged = onWorkingCopyChanged;
   }
 
   /** Watches the passed file instead of the previously watched one. The file need not exist yet. */
-  synchronized void watch(File file) throws IOException {
+  public synchronized void watch(File file) throws IOException {
     createWatchServiceThread();
     Path path = file.toPath().toAbsolutePath();
     Path directory = path.getParent();

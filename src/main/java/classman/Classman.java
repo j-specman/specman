@@ -1,6 +1,6 @@
-package classman.app;
+package classman;
 
-import classman.model.live.ClassmanModel_LIMO;
+import classman.app.ClassmanFrame;
 import com.formdev.flatlaf.FlatLightLaf;
 
 import javax.swing.SwingUtilities;
@@ -9,27 +9,24 @@ import javax.swing.UnsupportedLookAndFeelException;
 import java.nio.file.Path;
 
 /** Starts Classman: opens the model file which is given as the only argument, or an empty model. */
-public final class ClassmanApp {
-  private ClassmanApp() {
+public final class Classman {
+  private Classman() {
   }
 
-  public static void main(String[] args) {
-    SwingUtilities.invokeLater(() -> start(args));
-  }
-
-  private static void start(String[] args) {
+  public static void main(String[] args) throws Exception {
     setLookAndFeel();
+    SwingUtilities.invokeAndWait(() -> openWindow(args));
+  }
+
+  private static void openWindow(String[] args) {
     ClassmanFrame frame = new ClassmanFrame();
     if (args.length > 0) {
-      Path file = Path.of(args[0]);
-      ClassmanModel_LIMO model = ModelFileOpener.load(frame, file);
-      if (model == null) {
+      if (!frame.open(Path.of(args[0]))) {
         System.exit(1);
       }
-      frame.showModel(model, file);
     }
     else {
-      frame.showModel(new ClassmanModel_LIMO(AppTexts.NEW_MODEL_NAME), null);
+      frame.showNewModel();
     }
     frame.setVisible(true);
   }

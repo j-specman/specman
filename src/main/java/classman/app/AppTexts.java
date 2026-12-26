@@ -34,6 +34,13 @@ final class AppTexts {
   static final String DIAGRAM_AREA_HINT = "The diagram editor will be here.";
   static final String FILE_FILTER = "Classman models (*.clm)";
   static final String OPEN_FAILED = "The model can't be opened";
+  static final String SAVE_FAILED = "The model can't be saved";
+  static final String WORKING_COPY_FAILED = "The working copy can't be written";
+  static final String RELOAD_FAILED = "The changed working copy can't be loaded";
+  static final String WORKING_COPY_FOUND_TITLE = "Working copy found";
+  /** Arguments: the name of the model file, the time of the file, the time of the working copy. */
+  static final String WORKING_COPY_FOUND = "There is a working copy of %s with changes which were not saved.\n\n"
+    + "Model file: %s\nWorking copy: %s\n\nContinue with the working copy? No discards it.";
 
   private AppTexts() {
   }
