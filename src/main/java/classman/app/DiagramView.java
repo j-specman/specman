@@ -6,6 +6,7 @@ import classman.model.live.Diagram_LIMO;
 
 import javax.swing.JPanel;
 import java.awt.LayoutManager;
+import java.awt.Point;
 
 /** One diagram of the model, as it is shown in a tab or in a window of its own. */
 abstract class DiagramView extends JPanel {
@@ -31,6 +32,12 @@ abstract class DiagramView extends JPanel {
 
   /** Zooms and scrolls as it was saved from a view of the same diagram. Does nothing for a view without view port. */
   void showViewPort(EditorViewPort viewPort) {
+  }
+
+  /** @return the point of the diagram which is at the point on the screen, null for a view which isn't showing, has no
+   * diagram to drop something on, or doesn't show that point of the diagram */
+  Point diagramPointAt(Point screenPoint) {
+    return null;
   }
 
   /** Shows the same diagram, which the model that has replaced the one before has. Nothing is closed or opened for

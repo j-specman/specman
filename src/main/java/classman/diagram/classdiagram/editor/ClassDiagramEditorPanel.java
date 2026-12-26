@@ -246,6 +246,12 @@ public class ClassDiagramEditorPanel extends JPanel {
     showDiagram();
   }
 
+  /** @return the point of the diagram, in whole units, which is at the point on the screen, null if that is not on the
+   * visible part of the diagram. The panel has to be showing. */
+  public Point diagramPointAt(Point screenPoint) {
+    return DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+  }
+
   private void classDropped(ClassKind_V001 kind, Point screenPoint) {
     boxDropped(screenPoint, (x, y) -> textEditor.startNewClass(x, y, kind));
   }

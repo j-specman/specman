@@ -4,6 +4,7 @@ import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.kind.DiagramKinds;
+import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.event.ModelChange;
@@ -17,6 +18,7 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
 import java.awt.Component;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -158,6 +160,18 @@ class DiagramViews extends JPanel implements ModelListener {
     }
     else {
       arrange(view);
+    }
+  }
+
+  /** Puts the classes into the diagram which shows the point on the screen, with its top left corner there. Nothing
+   * happens if the point is on no diagram which can take them. */
+  void placeClasses(List<Classifier_LIMO> classes, Point screenPoint) {
+    for (DiagramView view : views) {
+      Point inDiagram = view.diagramPointAt(screenPoint);
+      if (inDiagram != null) {
+        new ClassPlacement(model, kinds.classDiagram.renderer()).place(view.diagram(), classes, inDiagram);
+        return;
+      }
     }
   }
 

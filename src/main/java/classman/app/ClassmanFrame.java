@@ -40,7 +40,7 @@ public class ClassmanFrame extends JFrame {
   private static final int INITIAL_HEIGHT = 700;
   private static final int TREES_WIDTH = 280;
 
-  private final JTree modelTree = new ElementTree(true);
+  private final ElementTree modelTree = new ElementTree(true);
   private final JTree profileTree = new ElementTree(false);
   private final DiagramViews diagramViews = new DiagramViews();
   private final ClassmanRibbon ribbon = new ClassmanRibbon(this::openFile, this::saveFile, this::undo, this::redo);
@@ -186,6 +186,7 @@ public class ClassmanFrame extends JFrame {
     JSplitPane trees = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(modelTree), new JScrollPane(profileTree));
     trees.setResizeWeight(0.7);
     modelTree.addMouseListener(new DiagramOpener(modelTree, diagramViews::open));
+    new TreeClassDrag(modelTree, diagramViews::placeClasses);
     JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);
     mainArea.setDividerLocation(TREES_WIDTH);
     return mainArea;

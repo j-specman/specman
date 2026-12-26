@@ -1,6 +1,5 @@
 package classman.diagram.common.editor;
 
-import javax.swing.AbstractButton;
 import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.JWindow;
@@ -8,6 +7,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.border.LineBorder;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 
 import static common.input.UiInputConventions.isPrimaryButton;
 
-/** Makes a palette button a drag source: while the mouse is dragged, a small window with the icon and label of the
+/** Makes a palette button, or any other component, a drag source: while the mouse is dragged, a small window with the icon and label of the
  * button follows it, and where the mouse is released, the screen point is reported. A click without a drag creates
  * nothing. */
 public class PaletteDragAdapter extends MouseAdapter {
@@ -40,6 +40,11 @@ public class PaletteDragAdapter extends MouseAdapter {
     this.pressed = pressed;
   }
 
+  /** @return whether the mouse has been dragged far enough since it was pressed for the ghost to follow it */
+  public boolean isDragging() {
+    return ghost != null;
+  }
+
   @Override
   public void mousePressed(MouseEvent e) {
     pressedAt = null;
@@ -60,7 +65,7 @@ public class PaletteDragAdapter extends MouseAdapter {
       return;
     }
     if (ghost == null) {
-      ghost = newGhost((AbstractButton) e.getComponent());
+      ghost = newGhost(e.getComponent());
     }
     ghost.setLocation(at.x + GHOST_OFFSET, at.y + GHOST_OFFSET);
     ghost.setVisible(true);
@@ -77,8 +82,8 @@ public class PaletteDragAdapter extends MouseAdapter {
     dropped.accept(e.getLocationOnScreen());
   }
 
-  private JWindow newGhost(AbstractButton button) {
-    JWindow window = new JWindow(SwingUtilities.getWindowAncestor(button));
+  private JWindow newGhost(Component source) {
+    JWindow window = new JWindow(SwingUtilities.getWindowAncestor(source));
     JLabel content = new JLabel(label.get(), icon.get(), JLabel.LEADING);
     content.setOpaque(true);
     content.setBackground(UIManager.getColor("Panel.background"));

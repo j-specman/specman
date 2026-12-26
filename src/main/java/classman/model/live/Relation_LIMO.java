@@ -45,10 +45,20 @@ public class Relation_LIMO extends AbstractElement_LIMO {
   /** @return the class which the relation starts at: the one at its source, or the one which has the attribute there; null
    * if the source isn't a class or member of the model */
   public Classifier_LIMO sourceClass() {
-    AbstractElement_LIMO source = model().find(fromId.get());
-    if (source instanceof AbstractMember_LIMO member) {
+    return classOf(fromId.get());
+  }
+
+  /** @return the class which the relation leads to: the one at its target, or the one which has the attribute there; null
+   * if the target isn't a class or member of the model */
+  public Classifier_LIMO targetClass() {
+    return classOf(toId.get());
+  }
+
+  private Classifier_LIMO classOf(String endId) {
+    AbstractElement_LIMO end = model().find(endId);
+    if (end instanceof AbstractMember_LIMO member) {
       return member.classifier();
     }
-    return source instanceof Classifier_LIMO classifier ? classifier : null;
+    return end instanceof Classifier_LIMO classifier ? classifier : null;
   }
 }
