@@ -1,4 +1,4 @@
-// {"specmanVersion":"1.6.0","modelType":"specman.model.v002.DiagramModel_V002"}
+// {"specmanVersion":"1.7.0","modelType":"specman.model.v002.DiagramModel_V002"}
 // Specman: frame0
 // Format defined by grammar: SpecmanModel_V002.g4
 // Step numbers (first parameter of each step): unique diagram-wide; referenced by catch blocks and step links in text; sanitizer renumbers consistently

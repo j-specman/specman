@@ -33,6 +33,15 @@ Der Release wird auf einem Windows-Rechner gebaut, weil der Installer Inno Setup
 . `<version>` in der `pom.xml` auf die Release-Version setzen, zum Beispiel `1.4.0`. Die Version muss rein numerisch sein, `-SNAPSHOT` lehnt `jpackage` ab.
 
 . Prüfen, dass im Projekt-Root ein Referenzmodell `specman-reference-v<major.minor>-*.nsd` für die neue `major.minor` existiert (zum Beispiel `specman-reference-v1.4-model-v2.nsd` für 1.4.0). Ohne dieses Modell schlagen beide Release-Builds fehl. Es muss zur Grammatik `SpecmanModel_V002.g4` dieser Version passen: Der Sanitizer (`--sanitize`, auf einer Kopie des Modells) muss "OK" liefern.
++
+Außerdem muss die erste Zeile des Referenzmodells die Release-Version nennen, zum Beispiel `// {"specmanVersion":"1.7.0", ...}` für 1.7.0. Verglichen werden nur `major.minor`, die Patch-Nummer spielt keine Rolle. Steht dort die Version eines Vorgängers (etwa, weil das Modell schon während der Entwicklung angelegt wurde), meldet Specman beim Laden `msg.load.version.compatible`, und `PdfExportSmokeTest#testReferenceModelExport` schlägt fehl. Die erste Zeile lässt sich unter Windows so ansehen:
++
+[source,shell]
+----
+powershell -NoProfile -Command "Get-Content specman-reference-v1.7-model-v2.nsd -TotalCount 1"
+----
++
+Ist die Version falsch, in genau dieser Zeile `specmanVersion` auf die Release-Version setzen. Der Rest der Datei bleibt, wie er ist.
 
 . Das Manual `doc/specman-manual.adoc` prüfen: Der Titel enthält die Version (`# Specman 1.4 Manual`), und die neuen Features des Releases sind dokumentiert. Außerdem die Screenshots prüfen, ob sie noch aktuell genug sind in Hinblick auf Gestaltung in Inhalt der Menüs. Sie müssen nicht top aktuell sein, sollten aber auch nicht irreführend alt sein.
 
@@ -107,7 +116,7 @@ Die Ergebnisse liegen in `target/`:
 
 . *ZIP-Inhalt:* Im Root des ZIP liegen `specman.bat`, `specman-cli.bat`, `specman.sh`, das Jar mit Abhängigkeiten, `SpecmanModel_V002.g4`, `ClassDiagram_V001.g4`, `SequenceDiagram_V001.g4`, `SketchDiagram_V001.g4`, `specman-reference-v<major.minor>-*.nsd`, `specman-manual.pdf`, `specman-readme.html` und `specman.png`.
 . *Manual:* `specman-manual.pdf` öffnen und Titel, Version, Bilder und die Icons in den Überschriften prüfen.
-. *Portables Bundle:* In ein neues Verzeichnis entpacken, `specman.bat` starten und das Referenzmodell öffnen. Auf einer Kopie davon `specman-cli.bat --sanitize <Datei>` ausführen - dabei muss "OK" herauskommen.
+. *Portables Bundle:* In ein neues Verzeichnis entpacken, `specman.bat` starten und das Referenzmodell öffnen. Dabei darf keine Meldung zur Dateiversion erscheinen (sonst stimmt `specmanVersion` in der ersten Zeile des Referenzmodells nicht, siehe <<Version vorbereiten>>). Auf einer Kopie davon `specman-cli.bat --sanitize <Datei>` ausführen - dabei muss "OK" herauskommen.
 . *Installer:* Die Checkliste im Abschnitt "Testing the installer" aus link:howto-windows-installer.adoc[How-to: Specman Windows Installer] durchgehen, mindestens Installation für alle Benutzer, Dateizuordnung, Kommandozeile und Upgrade über die Vorversion. Im Installationsverzeichnis muss `specman-manual.pdf` neben Grammatik und Referenzmodell liegen.
 
 == Release-Commit pushen
