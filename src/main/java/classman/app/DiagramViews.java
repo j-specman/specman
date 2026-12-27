@@ -26,9 +26,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The area of the main window which shows the open diagrams. It shows a hint while there is none, the diagram itself
- * while there is one, and tabs as soon as there are two, so that the window stays quiet for the user who works with one
- * diagram, which is the usual case. A diagram can be opened in a window of its own from its tab, and be put back from
+ * The area of the main window which shows the open diagrams. It shows a hint while there is none, and tabs as soon as
+ * there is one, so that the name of the diagram is always to be seen and even the only one can be closed. A diagram can
+ * be opened in a window of its own from its tab, and be put back from
  * there. A diagram which is removed from the model is closed, one which is renamed or changed is shown anew.
  */
 class DiagramViews extends JPanel implements ModelListener {
@@ -182,10 +182,9 @@ class DiagramViews extends JPanel implements ModelListener {
     return idOf(shownView());
   }
 
-  /** @return the view which the main window shows: the only one, or the one of the selected tab, null if it shows none */
+  /** @return the view of the selected tab, null if the main window shows none */
   private DiagramView shownView() {
-    List<DiagramView> docked = dockedViews();
-    return docked.size() == 1 ? docked.get(0) : selectedView();
+    return selectedView();
   }
 
   /** A class diagram gets its editor. A source which the editor refuses, and the other forms of diagram, are shown as a
@@ -339,9 +338,6 @@ class DiagramViews extends JPanel implements ModelListener {
     tabs.removeAll();
     if (docked.isEmpty()) {
       add(hint, CC.xy(1, 1));
-    }
-    else if (docked.size() == 1) {
-      add(docked.get(0), CC.xy(1, 1));
     }
     else {
       fillTabs(docked, selected);

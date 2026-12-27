@@ -34,19 +34,25 @@ class DiagramViewsTest {
     views.showModel(model);
   }
 
-  /** One diagram has no tabs, the second one brings them, and closing it takes them away again. */
+  /** There are tabs as long as a diagram is open, even if it is the only one, which can be closed like the others. */
   @Test
-  void tabsFromSecondDiagram() {
-    views.open(overview);
+  void tabsForEveryDiagram() {
     assertFalse(views.isShowingTabs());
+
+    views.open(overview);
+    assertTrue(views.isShowingTabs());
 
     views.open(details);
     assertTrue(views.isShowingTabs());
     assertEquals(2, views.openCount());
 
     views.close(views.viewOf(details));
-    assertFalse(views.isShowingTabs());
+    assertTrue(views.isShowingTabs());
     assertEquals(1, views.openCount());
+
+    views.close(views.viewOf(overview));
+    assertFalse(views.isShowingTabs());
+    assertEquals(0, views.openCount());
   }
 
   /** A diagram which is open already is shown, not opened a second time. */
@@ -67,7 +73,7 @@ class DiagramViewsTest {
     model.remove(details);
 
     assertEquals(1, views.openCount());
-    assertFalse(views.isShowingTabs());
+    assertTrue(views.isShowingTabs());
   }
 
   /** The diagrams of the model which was shown before are not open any more. */
@@ -134,7 +140,7 @@ class DiagramViewsTest {
     views.reloadModel(reloaded);
 
     assertEquals(1, views.openCount());
-    assertFalse(views.isShowingTabs());
+    assertTrue(views.isShowingTabs());
   }
 
   /** A picture of a source which the editor refused gets the editor when the new model has a source it can edit. */
