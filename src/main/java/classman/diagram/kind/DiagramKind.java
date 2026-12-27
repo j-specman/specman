@@ -34,6 +34,11 @@ public interface DiagramKind {
    * @throws IllegalArgumentException if the source can't be read, the message tells why */
   DiagramHeader headerOf(String source);
 
+  /** @param name the name the diagram gets, null to leave the name of the source as it is
+   * @return the source with the ID and the name of the diagram which the envelope in a model file says, which are the ones
+   * that count; the given source itself if it says them already or can't be read */
+  String withHeader(String source, String id, String name);
+
   /** Opens the editor in a window of its own. It is modal, so this returns when the user has left it.
    * @return false if the source can't be drawn, so the editor didn't open */
   boolean openEditor(Component owner, String source, EditorHost host);

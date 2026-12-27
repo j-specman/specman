@@ -1,19 +1,25 @@
 package classman;
 
 import classman.app.ClassmanFrame;
+import classman.cli.ClassmanCLI;
 import com.formdev.flatlaf.FlatLightLaf;
 
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 
-/** Starts Classman: opens the model file which is given as the first argument, or an empty model. With the option
+/** Starts Classman: opens the model file which is given as the first argument, or an empty model. With an option like
+ * {@code --sanitize} as the first argument it does that operation instead of opening a window, see {@link ClassmanCLI}. With the option
  * {@value ClassmanArguments#OPEN_DIAGRAM_OPTION} and the ID of a diagram it shows this diagram right away. */
 public final class Classman {
   private Classman() {
   }
 
   public static void main(String[] args) throws Exception {
+    if (ClassmanCLI.isCLIInvocation(args)) {
+      ClassmanCLI.run(args);
+      return;
+    }
     setLookAndFeel();
     ClassmanArguments arguments;
     try {

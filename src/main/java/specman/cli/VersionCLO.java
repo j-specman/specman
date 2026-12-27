@@ -1,5 +1,7 @@
 package specman.cli;
 
+import common.cli.AbstractCLO;
+import common.cli.CLIException;
 import specman.SpecmanVersion;
 
 import static specman.cli.SpecmanCLI.EXIT_SUCCESS;
@@ -19,7 +21,7 @@ public class VersionCLO extends AbstractCLO {
   }
 
   @Override
-  int run() throws CLIException {
+  protected int run() throws CLIException {
     String version = SpecmanVersion.getVersion();
     assertVersionKnown(version);
     out.println(version);

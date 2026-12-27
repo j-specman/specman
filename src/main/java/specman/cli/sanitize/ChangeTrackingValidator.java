@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 /**
  * Checks the change tracking of a model, which AI agents write by hand: the markups of the texts, the change sets they
  * refer to, and the pairs of source and target steps of moved steps. None of it can be repaired automatically, because
- * only the author knows what was meant. Violations are reported as one {@link specman.cli.CLIException}, each with the
+ * only the author knows what was meant. Violations are reported as one {@link common.cli.CLIException}, each with the
  * position in the file as far as it is known, ordered by position.
  */
 public class ChangeTrackingValidator extends AbstractModelValidator {

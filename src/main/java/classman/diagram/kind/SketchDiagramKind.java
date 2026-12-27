@@ -11,6 +11,7 @@ import classman.diagram.sketchdiagram.editor.SketchEditorHost;
 import classman.diagram.sketchdiagram.editor.SketchEditorHostAdapter;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.sketchdiagram.model.v001.change.SketchSourceMarks_V001;
+import classman.diagram.sketchdiagram.model.v001.change.SketchSourceRewriter_V001;
 import classman.diagram.sketchdiagram.model.v001.change.SketchStereotypeReferences_V001;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
@@ -87,6 +88,16 @@ public final class SketchDiagramKind implements DiagramKind {
     catch (SketchDiagramParseException problem) {
       throw new IllegalArgumentException(problem.getMessage(), problem);
     }
+  }
+
+  @Override
+  public String withHeader(String source, String id, String name) {
+    return new SketchSourceRewriter_V001().rewritten(source, model -> {
+      model.id = id;
+      if (name != null) {
+        model.name = name;
+      }
+    });
   }
 
   @Override

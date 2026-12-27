@@ -1,9 +1,9 @@
 package specman.cli;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
+import common.cli.CLIOperationName;
+import common.cli.CLIRunner;
 
-public enum CLIOperation {
+public enum CLIOperation implements CLIOperationName {
   SANITIZE("--sanitize"),
   RESOLVE_LINK("--resolve-link"),
   VERSION("--version");
@@ -15,23 +15,17 @@ public enum CLIOperation {
   }
 
   public static CLIOperation fromArgs(String[] args) {
-    if (args.length > 0) {
-      for (CLIOperation op : CLIOperation.values()) {
-        if (op.getOperationName().equalsIgnoreCase(args[0])) {
-          return op;
-        }
-      }
-    }
-    return null;
+    return CLIRunner.operationOf(CLIOperation.class, args);
   }
 
   /**
    * @return the names of all operations, separated by commas, for messages
    */
   public static String validOptions() {
-    return Arrays.stream(values()).map(CLIOperation::getOperationName).collect(Collectors.joining(", "));
+    return CLIRunner.validOptions(CLIOperation.class);
   }
 
+  @Override
   public String getOperationName() {
     return operationName;
   }

@@ -96,6 +96,13 @@ public final class DiagramKinds {
     return kindOf(source).headerOf(source);
   }
 
+  /** @return the source with the ID and the name which the envelope of a model file says, see {@link DiagramKind#withHeader};
+   * the given source itself if its kind is not known */
+  public String withHeader(String source, String id, String name) {
+    DiagramKind kind = knownKindOf(source);
+    return kind != null ? kind.withHeader(source, id, name) : source;
+  }
+
   /** @return the scene which stands for a linked diagram that can't be shown */
   public Scene linkPlaceholder(String link, String problem) {
     return classDiagram.renderer().renderLinkPlaceholder(link, problem);

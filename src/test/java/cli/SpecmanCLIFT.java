@@ -2,12 +2,7 @@ package cli;
 
 import specman.cli.SpecmanCLI;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.InputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Test access to the command line interface: calls it like {@code specman <args>} from a shell,
@@ -45,22 +40,6 @@ public class SpecmanCLIFT {
   }
 
   public static CLIResult callWithInput(String stdin, String... args) {
-    PrintStream originalOut = System.out;
-    PrintStream originalErr = System.err;
-    InputStream originalIn = System.in;
-    ByteArrayOutputStream out = new ByteArrayOutputStream();
-    ByteArrayOutputStream err = new ByteArrayOutputStream();
-    try {
-      System.setOut(new PrintStream(out, true, StandardCharsets.UTF_8));
-      System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
-      System.setIn(new ByteArrayInputStream(stdin.getBytes(StandardCharsets.UTF_8)));
-      int exitState = SpecmanCLI.execute(args);
-      return new CLIResult(exitState, out.toString(StandardCharsets.UTF_8), err.toString(StandardCharsets.UTF_8));
-    }
-    finally {
-      System.setOut(originalOut);
-      System.setErr(originalErr);
-      System.setIn(originalIn);
-    }
+    return CLICalls.callWithInput(SpecmanCLI::execute, stdin, args);
   }
 }

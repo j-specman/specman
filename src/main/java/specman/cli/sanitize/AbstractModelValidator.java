@@ -1,7 +1,7 @@
 package specman.cli.sanitize;
 
-import specman.cli.AbstractCLO;
-import specman.cli.CLIException;
+import common.cli.AbstractCLO;
+import common.cli.CLIException;
 import specman.model.v002.AbstractStepModel_V002;
 import specman.model.v002.io.TextAreaTraversal_V002.Site;
 

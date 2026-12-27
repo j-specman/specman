@@ -1,10 +1,12 @@
-package specman.cli;
+package common.cli;
 
 import java.io.File;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
+/** A command line operation, "CLO": what an application does when it is called with an option like {@code --sanitize}
+ * instead of opening its window. */
 public abstract class AbstractCLO {
 
   private static final String ERROR_LINE_INDENT = "\n  ";
@@ -13,8 +15,8 @@ public abstract class AbstractCLO {
   protected final PrintStream out = new PrintStream(System.out, false, StandardCharsets.UTF_8);
 
   /** Runs the operation and makes sure that everything it has written to {@link #out} is delivered.
-   * @return the exit state, {@link SpecmanCLI#EXIT_SUCCESS} or {@link SpecmanCLI#EXIT_ERROR} */
-  final int execute() throws CLIException {
+   * @return the exit state, {@link CLIRunner#EXIT_SUCCESS} or {@link CLIRunner#EXIT_ERROR} */
+  public final int execute() throws CLIException {
     try {
       return run();
     }
@@ -23,8 +25,8 @@ public abstract class AbstractCLO {
     }
   }
 
-  /** @return the exit state, {@link SpecmanCLI#EXIT_SUCCESS} or {@link SpecmanCLI#EXIT_ERROR} */
-  abstract int run() throws CLIException;
+  /** @return the exit state, {@link CLIRunner#EXIT_SUCCESS} or {@link CLIRunner#EXIT_ERROR} */
+  protected abstract int run() throws CLIException;
 
   protected static CLIException error(String message) throws CLIException {
     throw new CLIException(message);
@@ -42,7 +44,11 @@ public abstract class AbstractCLO {
 
   /** Fails with the heading followed by one line for each error, if there is any. */
   public static void assertNoErrors(String heading, List<String> errors) throws CLIException {
-    assertThat(errors.isEmpty(), heading + ":" + ERROR_LINE_INDENT + String.join(ERROR_LINE_INDENT, errors));
+    assertThat(errors.isEmpty(), describeErrors(heading, errors));
   }
 
+  /** @return the heading followed by one line for each error */
+  protected static String describeErrors(String heading, List<String> errors) {
+    return heading + ":" + ERROR_LINE_INDENT + String.join(ERROR_LINE_INDENT, errors);
+  }
 }

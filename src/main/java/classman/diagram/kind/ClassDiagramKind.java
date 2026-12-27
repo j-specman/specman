@@ -5,6 +5,7 @@ import classman.diagram.classdiagram.editor.ClassEditorHost;
 import classman.diagram.classdiagram.editor.ClassEditorHostAdapter;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceMarks_V001;
+import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.classdiagram.render.DiagramRenderer;
@@ -83,6 +84,16 @@ public final class ClassDiagramKind implements DiagramKind {
     catch (ClassDiagramParseException problem) {
       throw new IllegalArgumentException(problem.getMessage(), problem);
     }
+  }
+
+  @Override
+  public String withHeader(String source, String id, String name) {
+    return new SourceRewriter_V001().rewritten(source, model -> {
+      model.id = id;
+      if (name != null) {
+        model.name = name;
+      }
+    });
   }
 
   @Override

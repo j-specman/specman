@@ -1,5 +1,6 @@
 package specman.cli;
 
+import common.cli.AbstractCLO;
 import specman.link.resolver.LinkResolution;
 import specman.link.resolver.LinkResolver;
 
@@ -40,7 +41,7 @@ public class ResolveLinkCLO extends AbstractCLO {
   }
 
   @Override
-  int run() {
+  protected int run() {
     LinkResolver resolver = new LinkResolver();
     boolean anyError = false;
     for (String link : requestedLinks()) {

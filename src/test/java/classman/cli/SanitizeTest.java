@@ -1,0 +1,177 @@
+package classman.cli;
+
+import classman.model.v001.io.ClmFileExcerpts;
+import cli.CLIResult;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static classman.cli.ClassmanCLI.EXIT_ERROR;
+import static classman.cli.ClassmanCLI.EXIT_SUCCESS;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** {@code classman --sanitize} writes a model file as the application saves it, so that whoever shows its diagrams without
+ * loading the model sees what the model says. */
+class SanitizeTest {
+  private static final String SAMPLE = "src/test/resources/classman/model/v001/sample.clm";
+
+  private static File copyOfSample(Path directory) throws IOException {
+    Path file = directory.resolve("bank.clm");
+    Files.writeString(file, Files.readString(Path.of(SAMPLE), StandardCharsets.UTF_8).replace("\r\n", "\n"),
+      StandardCharsets.UTF_8);
+    return file.toFile();
+  }
+
+  private static String contentOf(File file) throws IOException {
+    return Files.readString(file.toPath(), StandardCharsets.UTF_8);
+  }
+
+  /** The diagram in a file which somebody wrote by hand has only the minimal form of its class: afterwards it has what the
+   * model says, which Specman shows without the model. */
+  @Test
+  void diagramGetsWhatTheModelSays(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    assertFalse(new ClmFileExcerpts(contentOf(file)).diagram("aaaaaaaa").source.contains("eroeffneKonto"));
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.startsWith("SANITIZED"), result.toString());
+    assertTrue(new ClmFileExcerpts(contentOf(file)).diagram("aaaaaaaa").source.contains("eroeffneKonto"));
+  }
+
+  /** A file which has this form already is not written again. */
+  @Test
+  void sanitizedFileStaysAsItIs(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    ClassmanCLIFT.sanitize(file);
+    String afterFirstRun = contentOf(file);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertEquals("OK", result.stdout.strip());
+    assertEquals(afterFirstRun, contentOf(file));
+  }
+
+  /** What is no model file is reported and left alone. */
+  @Test
+  void fileWhichIsNoModelIsRefused(@TempDir Path directory) throws Exception {
+    File file = directory.resolve("bank.clm").toFile();
+    Files.writeString(file.toPath(), "this is no model", StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.startsWith("ERROR"), result.toString());
+    assertTrue(result.stderr.contains("Invalid model file"), result.toString());
+    assertEquals("this is no model", contentOf(file));
+  }
+
+  @Test
+  void missingFileIsReported(@TempDir Path directory) {
+    CLIResult result = ClassmanCLIFT.sanitize(directory.resolve("gone.clm").toFile());
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("File not found"), result.toString());
+  }
+
+  /** A diagram whose content can't be read is reported with its address, all such diagrams at once, and nothing is written. */
+  @Test
+  void diagramWhichCanNotBeReadIsReported(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    String broken = contentOf(file).replace("lifeline Sachbearbeiter (11111111) at(40) : Person", "lifeline !!! ((")
+      .replace("box (b1b1b1b1) at(40, 30) size(120, 60) \"Anmelden\"", "box !!! ((");
+    Files.writeString(file.toPath(), broken, StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("diagram \"Konto eröffnen\" (bbbbbbbb)"), result.toString());
+    assertTrue(result.stderr.contains("diagram \"Anmeldemaske\" (cccccccc)"), result.toString());
+    assertEquals(broken, contentOf(file));
+  }
+
+  /** A content of another kind than the envelope names can't be put right. */
+  @Test
+  void diagramOfOtherKindThanEnvelopeIsReported(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    Files.writeString(file.toPath(), contentOf(file).replace("diagram (cccccccc) sketchdiagram", "diagram (cccccccc) classdiagram"),
+      StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("diagram \"Anmeldemaske\" (cccccccc): the envelope says classdiagram"),
+      result.toString());
+  }
+
+  /** The ID and the name in the content are brought to the ones of the envelope, and the change is listed. */
+  @Test
+  void contentTakesIdAndNameOfEnvelope(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    Files.writeString(file.toPath(), contentOf(file)
+      .replace("classdiagram \"Kundenübersicht\" (aaaaaaaa) {", "classdiagram \"Alter Name\" (aaaaaaa1) {"),
+      StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("the ID in the content was aaaaaaa1"), result.toString());
+    assertTrue(result.stdout.contains("the name in the content was \"Alter Name\""), result.toString());
+    String source = new ClmFileExcerpts(contentOf(file)).diagram("aaaaaaaa").source;
+    assertTrue(source.contains("Kundenübersicht (aaaaaaaa)"), source);
+    assertEquals("OK", ClassmanCLIFT.sanitize(file).stdout.strip());
+  }
+
+  /** An agent renames a class in the model and doesn't touch the diagrams, relying on the sanitizer: the diagram has the
+   * new name afterwards, and the change is listed. */
+  @Test
+  void renamedClassShowsInTheDiagram(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    ClassmanCLIFT.sanitize(file);
+    Files.writeString(file.toPath(), contentOf(file).replaceFirst("class Kunde [(]04de91aa[)]", "class Debitor (04de91aa)"),
+      StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("diagram \"Kundenübersicht\" (aaaaaaaa): updated from the model"), result.toString());
+    String source = new ClmFileExcerpts(contentOf(file)).diagram("aaaaaaaa").source;
+    assertTrue(source.contains("class Debitor (04de91aa)"), source);
+    assertFalse(source.contains("Kunde (04de91aa)"), source);
+  }
+
+  @Test
+  void fileArgumentIsRequired() {
+    CLIResult result = ClassmanCLIFT.call("--sanitize");
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("Usage: classman --sanitize <file>"), result.toString());
+  }
+
+  @Test
+  void unknownOptionNamesTheValidOnes() {
+    CLIResult result = ClassmanCLIFT.call("--nonsense");
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("Unknown option: --nonsense. Valid options: --sanitize"), result.toString());
+  }
+
+  /** A call with an option which asks for an operation doesn't open the window, a file to open and the option which names
+   * the diagram to show do. */
+  @Test
+  void onlyOperationsAreCommandLineCalls() {
+    assertTrue(ClassmanCLI.isCLIInvocation(new String[] {"--sanitize", "bank.clm"}));
+    assertFalse(ClassmanCLI.isCLIInvocation(new String[] {"bank.clm", "--open-diagram", "aaaaaaaa"}));
+    assertFalse(ClassmanCLI.isCLIInvocation(new String[] {"--open-diagram", "aaaaaaaa", "bank.clm"}));
+    assertFalse(ClassmanCLI.isCLIInvocation(new String[0]));
+  }
+}

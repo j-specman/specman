@@ -9,10 +9,10 @@ import java.util.List;
 
 /** What the diagram kinds need from the stand-alone application. There are no change set colors yet, the stereotype
  * configurations are those of the profile, and the texts are the English ones of {@link AppTexts}. */
-final class StandaloneClassmanServices implements ClassmanServices {
+public final class StandaloneClassmanServices implements ClassmanServices {
   private final ProfileStereotypes profile;
 
-  StandaloneClassmanServices(ProfileStereotypes profile) {
+  public StandaloneClassmanServices(ProfileStereotypes profile) {
     this.profile = profile;
   }
 

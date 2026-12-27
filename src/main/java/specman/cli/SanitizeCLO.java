@@ -1,5 +1,7 @@
 package specman.cli;
 
+import common.cli.AbstractCLO;
+import common.cli.CLIException;
 import specman.cli.sanitize.ChangeTrackingValidator;
 import specman.cli.sanitize.DiagramSourceSanitizer;
 import specman.cli.sanitize.DiagramSourceValidator;
@@ -60,7 +62,7 @@ public class SanitizeCLO extends AbstractCLO {
   }
 
   @Override
-  int run() throws CLIException {
+  protected int run() throws CLIException {
     File file = new File(filename);
     assertFileExists(file);
     printOutcome(sanitize(file));

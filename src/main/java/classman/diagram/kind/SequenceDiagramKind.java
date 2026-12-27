@@ -12,6 +12,7 @@ import classman.diagram.sequencediagram.editor.SequenceEditorHostAdapter;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.change.SequenceActivationCompleter_V001;
 import classman.diagram.sequencediagram.model.v001.change.SequenceSourceMarks_V001;
+import classman.diagram.sequencediagram.model.v001.change.SequenceSourceRewriter_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
@@ -103,6 +104,16 @@ public final class SequenceDiagramKind implements DiagramKind {
     catch (SequenceDiagramParseException problem) {
       throw new IllegalArgumentException(problem.getMessage(), problem);
     }
+  }
+
+  @Override
+  public String withHeader(String source, String id, String name) {
+    return new SequenceSourceRewriter_V001().rewritten(source, model -> {
+      model.id = id;
+      if (name != null) {
+        model.name = name;
+      }
+    });
   }
 
   @Override
