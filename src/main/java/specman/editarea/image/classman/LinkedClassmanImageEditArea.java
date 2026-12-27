@@ -30,8 +30,8 @@ import static specman.Specman.editor;
 public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   private ClassmanLinkTarget target;
   private boolean leftAlone;
-  /** Follows the model file the diagram comes out of, as long as the diagram is part of the window. */
-  private final ModelFileWatch modelFileWatch = new ModelFileWatch(this::modelFileChanged);
+  /** Follows the file the link leads to, as long as the diagram is part of the window. */
+  private final LinkedFileWatch linkedFileWatch = new LinkedFileWatch(this::linkedFileChanged);
 
   public LinkedClassmanImageEditArea(LinkedClassmanImageEditAreaModel_V002 model) {
     this(model.link, new ClassmanLinkResolver(editor().getDiagrammDatei()).resolve(model.link),
@@ -91,35 +91,45 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
    * is, which {@link specman.undo.props.UDBL#setLinkUDBL} relies on to undo exactly; the one who links another file also
    * sets the source to the one of the file. Not undoable on its own. */
   public void setLink(String link) {
-    target = ClassmanLinkTarget.of(link, new ClassmanLinkResolver(editor().getDiagrammDatei()).resolve(link));
-    if (isLinkedElsewhere(target.file())) {
-      target = target.asDuplicate();
-    }
+    target = targetOf(link);
     setToolTipText(link);
     updateCursor();
     show(getSource());
     if (isDisplayable()) {
-      modelFileWatch.watch(target.modelFile());
+      linkedFileWatch.watch(target.watchedFile());
     }
   }
 
   @Override
   public void addNotify() {
     super.addNotify();
-    modelFileWatch.watch(target.modelFile());
+    linkedFileWatch.watch(target.watchedFile());
   }
 
   @Override
   public void removeNotify() {
-    modelFileWatch.stop();
+    linkedFileWatch.stop();
     super.removeNotify();
   }
 
-  /** The model file changed, so the diagram is read from it again and shown anew, even if its source is the same: the
-   * stereotypes may look different, or the diagram may be there again after it was missing. Not undoable, the document
-   * keeps the link only. */
-  private void modelFileChanged() {
-    target = ClassmanLinkTarget.of(target.link(), new ClassmanLinkResolver(editor().getDiagrammDatei()).resolve(target.link()));
+  private ClassmanLinkTarget targetOf(String link) {
+    ClassmanLinkTarget resolved = ClassmanLinkTarget.of(link, new ClassmanLinkResolver(editor().getDiagrammDatei()).resolve(link));
+    return isLinkedElsewhere(resolved.file()) ? resolved.asDuplicate() : resolved;
+  }
+
+  /** The file changed, so the diagram is read from it again. A diagram out of a model file is shown anew even if its
+   * source is the same: the stereotypes may look different. A diagram of a diagram file the user changed and didn't save
+   * stays as it is, so nothing the user did is lost, and whoever saves last wins, as always. Writing the file ourselves
+   * ends here too, as nothing has changed then. Not undoable, the document keeps the link only. */
+  private void linkedFileChanged() {
+    if (needsSaving()) {
+      return;
+    }
+    ClassmanLinkTarget reread = targetOf(target.link());
+    if (!reread.isInModelFile() && reread.showsSameAs(target)) {
+      return;
+    }
+    target = reread;
     updateCursor();
     String fileSource = target.savedSource();
     if (fileSource.equals(getSource())) {

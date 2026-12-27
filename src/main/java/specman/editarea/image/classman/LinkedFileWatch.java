@@ -10,10 +10,10 @@ import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-/** Tells a diagram that the model file it comes out of has changed, on the EDT. A single change often shows as several
+/** Tells a diagram that the file its link leads to has changed, on the EDT. A single change often shows as several
  * events, e.g. when the file is truncated and written, so the diagram is told once the events have died down. */
-final class ModelFileWatch {
-  private static final Logger LOGGER = Logger.getLogger(ModelFileWatch.class.getName());
+final class LinkedFileWatch {
+  private static final Logger LOGGER = Logger.getLogger(LinkedFileWatch.class.getName());
   private static final FileChangeWatcher WATCHER = new FileChangeWatcher();
   private static final int DEBOUNCE_MS = 500;
 
@@ -22,7 +22,7 @@ final class ModelFileWatch {
   private FileWatch watch;
 
   /** @param onChange runs on the EDT */
-  ModelFileWatch(Runnable onChange) {
+  LinkedFileWatch(Runnable onChange) {
     debounce = new Timer(DEBOUNCE_MS, event -> onChange.run());
     debounce.setRepeats(false);
   }
@@ -42,7 +42,7 @@ final class ModelFileWatch {
       file = newFile;
     }
     catch (IOException cantWatch) {
-      LOGGER.log(Level.FINE, "Model file can't be watched: " + newFile, cantWatch);
+      LOGGER.log(Level.FINE, "Linked file can't be watched: " + newFile, cantWatch);
     }
   }
 
