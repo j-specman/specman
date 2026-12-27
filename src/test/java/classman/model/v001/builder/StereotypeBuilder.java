@@ -1,6 +1,7 @@
 package classman.model.v001.builder;
 
 import classman.model.v001.StereotypeModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.List;
 
@@ -15,6 +16,11 @@ public class StereotypeBuilder {
   /** A stereotype which classes refer to gets its ID. */
   public StereotypeBuilder(String name, String id) {
     model = new StereotypeModel_V001(name, id);
+  }
+
+  public StereotypeBuilder appliesTo(Metaclass_V001 metaclass) {
+    model.appliesTo = metaclass;
+    return this;
   }
 
   public StereotypeBuilder label(String label) {

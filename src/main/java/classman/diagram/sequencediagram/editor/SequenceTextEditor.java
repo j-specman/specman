@@ -177,24 +177,43 @@ void startFragmentText(FragmentTextTarget target) {
   /** Puts a blank row after the last tagged value of the lifeline and starts to type a new one into it, KEY=value
    * without the braces. Nothing happens while another text is being edited. */
   void startNewTaggedValue(LifelineModel_V001 lifeline) {
+    startNewTaggedValue(lifeline, "");
+  }
+
+  /** Puts a blank row after the last tagged value of the lifeline and starts to type a new one into it, which begins with
+   * the key and the equals sign, so that only the value is left to type. Nothing happens while another text is being
+   * edited. */
+  void startNewTaggedValueWithKey(LifelineModel_V001 lifeline, String key) {
+    startNewTaggedValue(lifeline, key + "=");
+  }
+
+  private void startNewTaggedValue(LifelineModel_V001 lifeline, String beginning) {
     if (field != null) {
       return;
     }
     TaggedValueModel_V001 tag = editing.addTaggedValueRow(lifeline);
     showDiagram.run();
-    startTaggedValue(lifeline, tag);
+    startTaggedValue(lifeline, tag, beginning);
   }
 
   /** Starts to change the tagged value in its row. The empty text deletes it. Nothing happens while another text is
    * being edited. */
   void startTaggedValue(LifelineModel_V001 lifeline, TaggedValueModel_V001 tag) {
+    startTaggedValue(lifeline, tag, "");
+  }
+
+  private void startTaggedValue(LifelineModel_V001 lifeline, TaggedValueModel_V001 tag, String beginning) {
     if (field != null) {
       return;
     }
-    open(spec(editing.taggedValueTextOf(tag), editing.taggedValueRowOf(lifeline, tag), MIN_TAGGED_VALUE_FIELD_WIDTH,
+    String content = beginning.isEmpty() ? editing.taggedValueTextOf(tag) : beginning;
+    open(spec(content, editing.taggedValueRowOf(lifeline, tag), MIN_TAGGED_VALUE_FIELD_WIDTH,
         true, "{", "}"),
       editing::acceptsTaggedValueText, text -> editing.setTaggedValueText(lifeline, tag, text),
       editing::discardPendingTaggedValue);
+    if (!beginning.isEmpty()) {
+      field.caretToEnd();
+    }
   }
 
   /** The texts of a sequence diagram are centered, in one line or in several, and drawn in the font of the diagram. */

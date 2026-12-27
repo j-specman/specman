@@ -82,6 +82,7 @@ public class ClassmanModelSerializer_V001 {
     private void appendStereotypeDecl(StringBuilder out, StereotypeModel_V001 stereotype) {
         out.append("stereotype ").append(members.name(stereotype.name));
         appendId(out, stereotype.id);
+        out.append(" for ").append(stereotype.appliesTo.umlName);
         if (stereotype.label != null) {
             out.append(" label ").append(quoted(stereotype.label));
         }

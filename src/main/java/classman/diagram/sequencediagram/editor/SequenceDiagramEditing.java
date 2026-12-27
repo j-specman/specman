@@ -87,6 +87,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 /** The operations of the sequence diagram editor on the diagram, without any window. Each operation writes the new
 * source and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the
@@ -2195,9 +2196,13 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
 
  /** @return the keys which the stereotype suggests, none if it has none or is a free text */
  private Set<String> tagKeysOf(StereotypeSlot_V001 stereotype) {
+   return new HashSet<>(orderedTagKeysOf(stereotype));
+ }
+
+ private List<String> orderedTagKeysOf(StereotypeSlot_V001 stereotype) {
    String text = stereotypeTextOf(stereotype);
    return StereotypeReference_V001.isReference(text)
-     ? new HashSet<>(host.tagKeysOf(StereotypeReference_V001.nameOf(text))) : Set.of();
+     ? host.tagKeysOf(StereotypeReference_V001.nameOf(text)) : List.of();
  }
 
  /** Takes the stereotype away from the lifeline. While changes are tracked it stays, marked as removed.
@@ -2384,6 +2389,14 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    TaggedValueModel_V001 pending = taggedValueEditing.beginAtEnd(lifeline.taggedValues);
    layout = host.renderer().laidOut(model);
    return pending;
+ }
+
+ /** @return the keys which the stereotype of the lifeline suggests for a tagged value and the lifeline doesn't have yet,
+  * in the order of the stereotype. None if the lifeline has no stereotype which refers to a configuration of the host,
+  * or the configuration has no keys. A key which isn't among them can still be typed. */
+ public List<String> offeredTagKeys(LifelineModel_V001 lifeline) {
+   Set<String> had = lifeline.taggedValues.stream().map(tag -> tag.key).collect(Collectors.toSet());
+   return orderedTagKeysOf(stereotypeOf(lifeline)).stream().filter(key -> !had.contains(key)).toList();
  }
 
  /** @return where the row of the tagged value is, null if there is none: the tagged value belongs to no lifeline of

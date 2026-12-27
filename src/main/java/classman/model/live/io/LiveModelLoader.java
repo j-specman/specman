@@ -121,6 +121,7 @@ public class LiveModelLoader {
     Stereotype_LIMO stereotype = model.createStereotype(file.id, file.name);
     stereotype.label.set(file.label);
     stereotype.icon.set(file.iconSvg);
+    stereotype.appliesTo.set(file.appliesTo);
     stereotype.style.set(file.style.copy());
     stereotype.tagKeys.set(List.copyOf(file.tagKeys));
   }

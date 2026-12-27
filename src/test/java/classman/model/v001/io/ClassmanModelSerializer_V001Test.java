@@ -7,6 +7,7 @@ import classman.model.v001.builder.ClassmanModelBuilder;
 import classman.model.v001.builder.DiagramBuilder;
 import classman.model.v001.builder.PackageBuilder;
 import classman.model.v001.builder.StereotypeBuilder;
+import classman.model.v001.shared.Metaclass_V001;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -60,7 +61,8 @@ class ClassmanModelSerializer_V001Test {
     ClassmanModel_V001 model = new ClassmanModelBuilder()
       .name("Bank")
       .changeModeEnabled(false)
-      .stereotype(new StereotypeBuilder("Entity").label("Entity").fill("#fff2b3").tagKeys("TABLENAME", "OWNER"))
+      .stereotype(new StereotypeBuilder("Entity").appliesTo(Metaclass_V001.CLASSIFIER).label("Entity").fill("#fff2b3")
+        .tagKeys("TABLENAME", "OWNER"))
       .stereotype(new StereotypeBuilder("Service").label("Service").fill("#d6e8ff"))
       .add(new PackageBuilder("Billing")
         .add(new PackageBuilder("Core")
@@ -119,8 +121,8 @@ class ClassmanModelSerializer_V001Test {
       changeSetName=yellow
       }
       === PROFILE ===
-      stereotype "in" (7b2f90c3)
-      stereotype Plain (7b2f90c4) label "Plain \\"x\\"" icon `<svg width="16"><rect id="a&#96;b"/></svg>` style(fill="#ffffff", textcolor="#112233", linecolor="#445566", fontsize=12) {A, B}
+      stereotype "in" (7b2f90c3) for Element
+      stereotype Plain (7b2f90c4) for Element label "Plain \\"x\\"" icon `<svg width="16"><rect id="a&#96;b"/></svg>` style(fill="#ffffff", textcolor="#112233", linecolor="#445566", fontsize=12) {A, B}
       === MODEL ===
       package Neu was(yellow, Alt) (11110000) change(added, yellow)
       class "Alter Kunde" (04de91aa) change(removed, yellow) in 11110000 <<Entity>> was(yellow, Old) (7b2f90c1) change(added, yellow) {TABLENAME=kunde was(yellow, alt), OWNER=x change(added, yellow)} {

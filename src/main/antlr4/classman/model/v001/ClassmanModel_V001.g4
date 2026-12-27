@@ -70,9 +70,16 @@ profileSection
     ;
 
 // The properties of a meta tag configuration of Specman: name, label, icon and colors. The tagged value keys of the
-// stereotype in braces. Change tracking doesn't apply here.
+// stereotype in braces. Change tracking doesn't apply here. The metaclass which the stereotype applies to may be left
+// out, which means Element, the root.
 stereotypeDecl
-    : STEREOTYPEDEF name ELEMENT_ID labelSpec? iconSpec? styleSpec? tagKeys?
+    : STEREOTYPEDEF name ELEMENT_ID appliesToSpec? labelSpec? iconSpec? styleSpec? tagKeys?
+    ;
+
+// A metaclass of UML by its name: Element, Classifier, Class, Interface, Enumeration, Lifeline, CombinedFragment. The
+// parser checks the name, the grammar can't.
+appliesToSpec
+    : FOR NAME
     ;
 
 labelSpec
@@ -310,7 +317,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | PACKAGE | IN | COLLAPSED | DIAGRAM | STEREOTYPEDEF | LABEL | ICON | SETTINGS
+    | PACKAGE | IN | COLLAPSED | DIAGRAM | STEREOTYPEDEF | FOR | LABEL | ICON | SETTINGS
     | CLASS | INTERFACE | ENUM | ASSOCCLASS | ASSOCIATION | AGGREGATION | COMPOSITION | EXTENDS | IMPLEMENTS | DEPENDENCY
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -330,6 +337,7 @@ COLLAPSED     : 'collapsed' ;
 SETTINGS      : 'settings' ;
 DIAGRAM       : 'diagram' ;
 STEREOTYPEDEF : 'stereotype' ;
+FOR           : 'for' ;
 LABEL         : 'label' ;
 ICON          : 'icon' ;
 CLASS         : 'class' ;

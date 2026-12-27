@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.TaggedValueMenuEntry;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
@@ -14,7 +15,6 @@ import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
-import java.util.List;
 import java.util.function.UnaryOperator;
 
 /** The menu of a class: it adds the parts which a class can have, each typed into its place in the class right away,
@@ -120,24 +120,10 @@ class ClassContextMenu extends JPopupMenu {
     return member.hidden ? editing.canShowMember(box, member) : editing.canHideMember(box, member);
   }
 
-  /** The entry for a new tagged value. If the stereotype of the class suggests keys which the class doesn't have yet it is
-   * a menu of them, with the way to type any other key right behind them. Else it is the entry which types the tagged value
-   * whole. */
   private static JMenuItem taggedValueEntry(DiagramEditing editing, ClassModel_V001 box, TextEditor textEditor,
                                             EditorTexts texts) {
-    Can can = editing.canAddPartsTo(box);
-    String label = texts.get("menu.class.add.taggedvalue");
-    List<String> offered = editing.offeredTagKeys(box);
-    if (offered.isEmpty()) {
-      return entry(label, can, () -> textEditor.startNewTaggedValue(box));
-    }
-    JMenu menu = new JMenu(label);
-    can.applyTo(menu);
-    for (String key : offered) {
-      menu.add(entry(key, can, () -> textEditor.startNewTaggedValueWithKey(box, key)));
-    }
-    menu.add(entry(texts.get("menu.other"), can, () -> textEditor.startNewTaggedValue(box)));
-    return menu;
+    return TaggedValueMenuEntry.of(texts, editing.canAddPartsTo(box), editing.offeredTagKeys(box),
+      key -> textEditor.startNewTaggedValueWithKey(box, key), () -> textEditor.startNewTaggedValue(box));
   }
 
   private static JMenuItem entry(String label, Can can, Runnable action) {

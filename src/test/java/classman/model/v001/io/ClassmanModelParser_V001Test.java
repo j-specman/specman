@@ -1,6 +1,7 @@
 package classman.model.v001.io;
 
 import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassifierModel_V001;
@@ -121,6 +122,36 @@ class ClassmanModelParser_V001Test {
     assertEquals("<svg>\n<g id=\"a&#96;b\"/></svg>", model.stereotypes.get(0).iconSvg);
     assertEquals(List.of("A"), model.stereotypes.get(0).tagKeys);
     assertNull(model.stereotypes.get(1).iconSvg);
+  }
+
+  /** A stereotype applies to the metaclass after for, and to Element where the file says nothing. */
+  @Test
+  void metaclassOfStereotype() throws Exception {
+    ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(
+      "=== PROFILE ===\nstereotype Own (7b2f90c9) for Lifeline label \"x\"\nstereotype Plain (7b2f90ca)\n"
+        + "stereotype Word (7b2f90cb) for CombinedFragment\n=== MODEL ===\n=== DIAGRAMS ===\n");
+
+    assertEquals(Metaclass_V001.LIFELINE, model.stereotypes.get(0).appliesTo);
+    assertEquals("x", model.stereotypes.get(0).label);
+    assertEquals(Metaclass_V001.ELEMENT, model.stereotypes.get(1).appliesTo);
+    assertEquals(Metaclass_V001.COMBINED_FRAGMENT, model.stereotypes.get(2).appliesTo);
+  }
+
+  /** A metaclass which UML has but Classman doesn't know is reported, with the ones which it knows. */
+  @Test
+  void unknownMetaclass() {
+    assertProblem("=== PROFILE ===\nstereotype Own (7b2f90c9) for Package\n=== MODEL ===\n=== DIAGRAMS ===\n",
+      "Unknown metaclass Package, it is one of Element, Classifier");
+  }
+
+  /** A stereotype can be named for if the name is quoted, as with every other keyword, and a tag key can be for as it is. */
+  @Test
+  void forAsName() throws Exception {
+    ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(
+      "=== PROFILE ===\nstereotype \"for\" (7b2f90c9) for Element {for}\n=== MODEL ===\n=== DIAGRAMS ===\n");
+
+    assertEquals("for", model.stereotypes.get(0).name);
+    assertEquals(List.of("for"), model.stereotypes.get(0).tagKeys);
   }
 
   /** A link of an association class names the class and the relation. */

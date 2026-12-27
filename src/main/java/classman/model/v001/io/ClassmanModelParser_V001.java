@@ -9,6 +9,7 @@ import classman.model.v001.ClassmanModel_V001;
 import classman.model.v001.ClassmanModel_V001Lexer;
 import classman.model.v001.ClassmanModel_V001Parser;
 import classman.model.v001.ClassmanModel_V001Parser.AssocClassLinkContext;
+import classman.model.v001.ClassmanModel_V001Parser.AppliesToSpecContext;
 import classman.model.v001.ClassmanModel_V001Parser.ChangeMarkContext;
 import classman.model.v001.ClassmanModel_V001Parser.DiagramNameContext;
 import classman.model.v001.ClassmanModel_V001Parser.TextChangeContext;
@@ -31,14 +32,17 @@ import classman.model.v001.RelationModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 import classman.model.v001.ClassmanSettingsModel_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static classman.model.v001.shared.io.SourceText_V001.unquote;
 import static classman.model.v001.io.ModelTexts_V001.change;
@@ -126,8 +130,20 @@ public class ClassmanModelParser_V001 {
 
     // ---- profile ----
 
+    private Metaclass_V001 metaclass(AppliesToSpecContext ctx) throws ClassmanModelParseException {
+        Metaclass_V001 metaclass = Metaclass_V001.ofUmlName(ctx.NAME().getText());
+        if (metaclass == null) {
+            String known = Arrays.stream(Metaclass_V001.values()).map(each -> each.umlName).collect(Collectors.joining(", "));
+            throw problem(ctx.NAME().getSymbol(), "Unknown metaclass " + ctx.NAME().getText() + ", it is one of " + known + ".");
+        }
+        return metaclass;
+    }
+
     private StereotypeModel_V001 stereotype(StereotypeDeclContext ctx) throws ClassmanModelParseException {
         StereotypeModel_V001 model = new StereotypeModel_V001(text(ctx.name()), id(ctx.ELEMENT_ID()));
+        if (ctx.appliesToSpec() != null) {
+            model.appliesTo = metaclass(ctx.appliesToSpec());
+        }
         if (ctx.labelSpec() != null) {
             model.label = unquote(ctx.labelSpec().QUOTED_STRING().getText());
         }

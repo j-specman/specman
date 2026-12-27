@@ -1,6 +1,7 @@
 package classman.model.live;
 
 import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.List;
 
@@ -11,6 +12,8 @@ public class Stereotype_LIMO extends AbstractElement_LIMO {
   public final ModelProperty<String> label;
   /** The markup of the SVG which stands for the stereotype, null if it has no icon. */
   public final ModelProperty<String> icon;
+  /** The metaclass the stereotype applies to, Element for all. Never null. */
+  public final ModelProperty<Metaclass_V001> appliesTo;
   /** The look of the stereotype. The style is not changed, a new one is set instead. */
   public final ModelProperty<ElementStyleModel_V001> style;
   /** The keys of the tagged values which a class with this stereotype can have. The list is not changed, a new one is set. */
@@ -21,6 +24,7 @@ public class Stereotype_LIMO extends AbstractElement_LIMO {
     this.name = new ModelProperty<>(this, "name", name);
     this.label = new ModelProperty<>(this, "label", null);
     this.icon = new ModelProperty<>(this, "icon", null);
+    this.appliesTo = new ModelProperty<>(this, "appliesTo", Metaclass_V001.ELEMENT);
     this.style = new ModelProperty<>(this, "style", new ElementStyleModel_V001());
     this.tagKeys = new ModelProperty<>(this, "tagKeys", List.of());
   }

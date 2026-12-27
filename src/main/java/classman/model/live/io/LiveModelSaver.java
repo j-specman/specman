@@ -78,6 +78,7 @@ public class LiveModelSaver {
     StereotypeModel_V001 saved = new StereotypeModel_V001(stereotype.name.get(), stereotype.id());
     saved.label = stereotype.label.get();
     saved.iconSvg = stereotype.icon.get();
+    saved.appliesTo = stereotype.appliesTo.get();
     saved.style = stereotype.style.get().copy();
     saved.tagKeys.addAll(stereotype.tagKeys.get());
     return saved;

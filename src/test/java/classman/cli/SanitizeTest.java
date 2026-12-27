@@ -47,6 +47,20 @@ class SanitizeTest {
     assertTrue(new ClmFileExcerpts(contentOf(file)).diagram("aaaaaaaa").source.contains("eroeffneKonto"));
   }
 
+  /** A stereotype which a hand written file gives no metaclass applies to Element, and the file says so afterwards. */
+  @Test
+  void stereotypeGetsItsMetaclass(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    Files.writeString(file.toPath(), contentOf(file).replace(" for Element label \"Service\"", " label \"Service\""),
+      StandardCharsets.UTF_8);
+    assertFalse(contentOf(file).contains("stereotype Service (7b2f90c2) for"));
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(contentOf(file).contains("stereotype Service (7b2f90c2) for Element label \"Service\""));
+  }
+
   /** A file which has this form already is not written again. */
   @Test
   void sanitizedFileStaysAsItIs(@TempDir Path directory) throws Exception {

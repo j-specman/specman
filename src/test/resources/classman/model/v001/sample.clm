@@ -4,8 +4,8 @@ name="Bank"
 changeModeEnabled=false
 }
 === PROFILE ===
-stereotype Entity (7b2f90c1) label "Entity" style(fill="#fff2b3") {TABLENAME, OWNER}
-stereotype Service (7b2f90c2) label "Service" style(fill="#d6e8ff")
+stereotype Entity (7b2f90c1) for Classifier label "Entity" style(fill="#fff2b3") {TABLENAME, OWNER}
+stereotype Service (7b2f90c2) for Element label "Service" style(fill="#d6e8ff")
 === MODEL ===
 package Billing (11110000)
 package Core (22220000) in 11110000

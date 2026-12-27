@@ -3,6 +3,7 @@ package classman.diagram.sequencediagram.editor;
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.StyleMenuEntry;
+import classman.diagram.common.editor.TaggedValueMenuEntry;
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 
@@ -24,8 +25,8 @@ class LifelineContextMenu extends JPopupMenu {
     add(StereotypeMenu.of(editing, lifeline, textEditor, texts, showDiagram));
     add(entry(texts.get("menu.lifeline.type"), editing.canChangeTypeOf(lifeline),
       () -> textEditor.startLifelineType(lifeline)));
-    add(entry(texts.get("menu.class.add.taggedvalue"), editing.canAddTaggedValueTo(lifeline),
-      () -> textEditor.startNewTaggedValue(lifeline)));
+    add(TaggedValueMenuEntry.of(texts, editing.canAddTaggedValueTo(lifeline), editing.offeredTagKeys(lifeline),
+      key -> textEditor.startNewTaggedValueWithKey(lifeline, key), () -> textEditor.startNewTaggedValue(lifeline)));
     add(endEntry(editing, lifeline, texts, showDiagram));
     add(new StyleMenuEntry(texts, lifeline.style, editing.canChangeStyle(lifeline), stylePicker,
       chosen -> editing.setStyle(lifeline, chosen), showDiagram));
