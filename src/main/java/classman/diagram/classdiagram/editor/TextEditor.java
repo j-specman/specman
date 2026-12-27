@@ -34,18 +34,29 @@ class TextEditor {
 
   /** Starts to edit the text. Nothing happens while another text is being edited. */
   void start(SceneTextArea text) {
+    start(text, null);
+  }
+
+  /** Starts to edit the text, with the text which it has, or with the beginning if there is one: the user types on from
+   * the end of it. Nothing happens while another text is being edited.
+   * @param beginning null to edit the text as it is */
+  private void start(SceneTextArea text, String beginning) {
     if (field != null) {
       return;
     }
     edited = text;
-    field = new InlineTextField(canvas, specOf(text), () -> commit(true), () -> commit(false), this::cancel);
+    field = new InlineTextField(canvas, specOf(text, beginning), () -> commit(true), () -> commit(false), this::cancel);
+    if (beginning != null && !beginning.isEmpty()) {
+      field.caretToEnd();
+    }
   }
 
-  private InlineTextSpec specOf(SceneTextArea text) {
+  private InlineTextSpec specOf(SceneTextArea text, String beginning) {
     TextKind kind = text.kind;
     Rectangle2D boxArea = kind.wrapped ? editing.boxOf(text) : null;
     boolean singleLine = kind.compartment() != null || kind == TextKind.TAGGED_VALUE;
-    return new InlineTextSpec(editing.textOf(text), text.area, boxArea,
+    String content = beginning != null && !beginning.isEmpty() ? beginning : editing.textOf(text);
+    return new InlineTextSpec(content, text.area, boxArea,
       TextFont.of(text.element.style.font, text.element.style.fontSize), kind.bold, kind.centered, false, kind.wrapped,
       text.placeholder, singleLine, kind.minFieldWidth, kind.prefix, kind.suffix, editing.trackedFieldColor());
   }
@@ -106,9 +117,19 @@ class TextEditor {
 
   /** Puts a blank row after the tagged values of the class and starts to type a new one into it. */
   void startNewTaggedValue(ClassModel_V001 box) {
+    startNewTaggedValue(box, "");
+  }
+
+  /** Puts a blank row after the tagged values of the class and starts to type a new one into it, which begins with the
+   * key and the equals sign, so that only the value is left to type. */
+  void startNewTaggedValueWithKey(ClassModel_V001 box, String key) {
+    startNewTaggedValue(box, key + "=");
+  }
+
+  private void startNewTaggedValue(ClassModel_V001 box, String beginning) {
     SceneTextArea row = editing.newTaggedValue(box);
     showDiagram.run();
-    start(row);
+    start(row, beginning);
   }
 
   /** Puts a blank line at the end of the compartment of the class and starts to type a new attribute or method into

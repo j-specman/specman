@@ -66,6 +66,7 @@ public final class InlineTextField {
     field.selectAll();
   }
 
+/** Puts the caret behind the content, so that what the user types goes on from it instead of replacing it. */  public void caretToEnd() {    field.setCaretPosition(field.getText().length());  }
   /** @return what the user typed, tabs which were typed or pasted are blanks, without blanks at its ends */
   public String content() {
     return field.getText().replace('\t', ' ').strip();

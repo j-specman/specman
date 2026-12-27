@@ -46,6 +46,7 @@ import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.model.v001.shared.RelationEnd_V001;
 import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.StereotypeReference_V001;
+import classman.diagram.common.model.v001.change.TaggedValueChanger_V001;
 import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.classdiagram.model.v001.change.ElementTextChanger_V001;
 import classman.diagram.classdiagram.model.v001.change.RelationEndTypeChanger_V001;
@@ -95,6 +96,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private final ElementDeleter_V001 deleter = new ElementDeleter_V001();
   private final PlacementRemover_V001 placementRemover = new PlacementRemover_V001();
   private final ElementTextChanger_V001 textChanger = new ElementTextChanger_V001();
+  private final TaggedValueChanger_V001 taggedValueChanger = new TaggedValueChanger_V001();
   private final RelationEndTypeChanger_V001 endTypeChanger = new RelationEndTypeChanger_V001();
   private final RouteEditing routeEditing = new RouteEditing();
   private final AttachLineRouting attachLineRouting = new AttachLineRouting();
@@ -775,7 +777,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       case STEREOTYPE -> {
         pendingStereotype.discard();
         ClassModel_V001 box = (ClassModel_V001) text.element;
-        textChanger.setStereotype(box, newText, changeSet);
+        changeStereotype(box, newText, changeSet);
       }
       case NOTE_TEXT -> {
         NoteModel_V001 note = (NoteModel_V001) text.element;
@@ -965,6 +967,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return scene.textAreas.stream().filter(text -> text.taggedValue == pending).findFirst().orElseThrow();
   }
 
+/** @return the keys which the stereotype of the class suggests for a tagged value and the class doesn't have yet, in the   * order of the stereotype. None if the class has no stereotype which refers to a configuration of the host, or the   * configuration has no keys. A key which isn't among them can still be typed. */  public List<String> offeredTagKeys(ClassModel_V001 box) {    String config = stereotypeConfigOf(box);    if (config == null) {      return List.of();    }    Set<String> had = box.taggedValues.stream().map(tag -> tag.key).collect(Collectors.toSet());    return host.tagKeysOf(config).stream().filter(key -> !had.contains(key)).toList();  }
   /** @return the names of the configurations of the host which a stereotype can refer to */
   public List<String> stereotypeConfigs() {
     return host.stereotypeConfigs();
@@ -1013,8 +1016,31 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       return;
     }
     pendingStereotype.discard();
-    textChanger.setStereotype(box, reference, host.trackedChangeSet());
+    changeStereotype(box, reference, host.trackedChangeSet());
     publish();
+  }
+
+  /** Gives the class the stereotype, or none for the empty text. The tagged values which only the former stereotype defined
+   * a key for go with it: those whose key is among the keys of the former stereotype and not among the keys of the new
+   * one. A tagged value with a key of its own stays, and so does one whose key the new stereotype has too. While changes
+   * are tracked the ones which go are marked as removed, and one which a change set has removed already is left alone. */
+  private void changeStereotype(ClassModel_V001 box, String newText, String changeSet) {
+    Set<String> formerKeys = tagKeysOfStereotypeOf(box);
+    textChanger.setStereotype(box, newText, changeSet);
+    Set<String> goneKeys = new HashSet<>(formerKeys);
+    goneKeys.removeAll(tagKeysOfStereotypeOf(box));
+    for (TaggedValueModel_V001 tag : List.copyOf(box.taggedValues)) {
+      boolean isRemovedAlready = tag.change != null && tag.change.type == ChangeType_V001.REMOVED;
+      if (goneKeys.contains(tag.key) && !isRemovedAlready) {
+        taggedValueChanger.delete(box.taggedValues, tag, changeSet);
+      }
+    }
+  }
+
+  /** @return the keys which the stereotype of the class suggests, none if it has none or one which is a free text */
+  private Set<String> tagKeysOfStereotypeOf(ClassModel_V001 box) {
+    String config = stereotypeConfigOf(box);
+    return config == null ? Set.of() : new HashSet<>(host.tagKeysOf(config));
   }
 
   /** Takes the stereotype away from the class. While changes are tracked it stays, marked as removed.
@@ -1024,7 +1050,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       throw new IllegalArgumentException("The class has no stereotype to remove: " + box.name);
     }
     pendingStereotype.discard();
-    textChanger.setStereotype(box, "", host.trackedChangeSet());
+    changeStereotype(box, "", host.trackedChangeSet());
     publish();
   }
 

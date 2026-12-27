@@ -28,6 +28,7 @@ public class ProfileStereotypes extends StereotypeProfile {
     StereotypeModel_V001 entry = new StereotypeModel_V001(stereotype.name.get(), stereotype.id());
     entry.label = stereotype.label.get();
     entry.iconSvg = stereotype.icon.get();
+    entry.tagKeys.addAll(stereotype.tagKeys.get());
     entry.style = stereotype.style.get();
     return entry;
   }

@@ -34,6 +34,7 @@ public abstract class StereotypeProfile implements StereotypeResolver {
       .findFirst().orElse(null);
   }
 
+/** @return the keys of the tagged values which the stereotype suggests, in their order, none if the profile has no   * stereotype of the name */  public List<String> tagKeysOf(String name) {    StereotypeModel_V001 stereotype = withName(name);    return stereotype == null ? List.of() : List.copyOf(stereotype.tagKeys);  }
   /** The label is the name if the stereotype has none of its own. The icon is the SVG of the stereotype, none if it has
    * none or the SVG can not be shown. */
   @Override

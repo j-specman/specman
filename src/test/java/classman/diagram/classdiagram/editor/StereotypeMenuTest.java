@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The stereotype menu of a class: free text, the configurations of the host, removing the stereotype. */
+/** The stereotype menu of a class: the configurations of the host, then other (free text), then removing the stereotype. */
 class StereotypeMenuTest {
   static {
     System.setProperty("java.awt.headless", "true");
@@ -63,40 +63,40 @@ class StereotypeMenuTest {
   }
 
   @Test
-  void freeTextThenConfigsThenRemove() throws Exception {
+  void configsThenOtherThenRemove() throws Exception {
     open(BARE);
 
     List<String> labels = entries().stream().map(item -> item == null ? "-" : item.getText()).toList();
 
-    assertEquals(List.of("Free text", "-", "Domain_Value", "Icon_Only", "-", "Remove"), labels);
+    assertEquals(List.of("Domain_Value", "Icon_Only", "Other...", "-", "Remove"), labels);
   }
 
   @Test
-  void withoutConfigsOnlyFreeTextAndRemoveRemain() throws Exception {
+  void withoutConfigsOnlyOtherAndRemoveRemain() throws Exception {
     open(BARE);
     host.stereotypeLooks.clear();
 
     List<String> labels = entries().stream().map(item -> item == null ? "-" : item.getText()).toList();
 
-    assertEquals(List.of("Free text", "-", "Remove"), labels);
+    assertEquals(List.of("Other...", "-", "Remove"), labels);
   }
 
   @Test
   void entryOfCurrentKindIsSelected() throws Exception {
     open(WITH_CONFIG);
-    assertFalse(((javax.swing.JRadioButtonMenuItem) entries().get(0)).isSelected());
-    assertTrue(((javax.swing.JRadioButtonMenuItem) entries().get(2)).isSelected());
+    assertFalse(((javax.swing.JRadioButtonMenuItem) entries().get(2)).isSelected());
+    assertTrue(((javax.swing.JRadioButtonMenuItem) entries().get(0)).isSelected());
 
     open(WITH_FREE_TEXT);
-    assertTrue(((javax.swing.JRadioButtonMenuItem) entries().get(0)).isSelected());
-    assertFalse(((javax.swing.JRadioButtonMenuItem) entries().get(2)).isSelected());
+    assertTrue(((javax.swing.JRadioButtonMenuItem) entries().get(2)).isSelected());
+    assertFalse(((javax.swing.JRadioButtonMenuItem) entries().get(0)).isSelected());
   }
 
   @Test
   void choosingConfigGivesReference() throws Exception {
     open(BARE);
 
-    SwingUtilities.invokeAndWait(() -> entries().get(2).doClick(0));
+    SwingUtilities.invokeAndWait(() -> entries().get(0).doClick(0));
 
     assertEquals(":Domain_Value", editing.selectedClass().stereotype);
   }
@@ -105,7 +105,7 @@ class StereotypeMenuTest {
   void freeTextOnReferenceOpensEmptyField() throws Exception {
     open(WITH_CONFIG);
 
-    SwingUtilities.invokeAndWait(() -> entries().get(0).doClick(0));
+    SwingUtilities.invokeAndWait(() -> entries().get(2).doClick(0));
 
     assertTrue(textEditor.isEditing());
     assertEquals("", editing.textOf(editing.scene().textAreas.stream()

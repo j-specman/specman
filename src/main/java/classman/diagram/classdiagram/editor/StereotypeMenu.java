@@ -8,8 +8,8 @@ import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JRadioButtonMenuItem;
 
-/** The submenu of a class for its stereotype: free text, which is typed into the class, then one entry for each
- * configuration of the host, then removing the stereotype. The entry of the kind the stereotype has is selected. */
+/** The submenu of a class for its stereotype: one entry for each configuration of the host, then other, which is a free
+ * text typed into the class, then removing the stereotype. The entry of the kind the stereotype has is selected. */
 class StereotypeMenu extends JMenu {
   private final DiagramEditing editing;
   private final ClassModel_V001 box;
@@ -23,20 +23,16 @@ class StereotypeMenu extends JMenu {
     this.showDiagram = showDiagram;
     editing.canChangeStereotypeOf(box).applyTo(this);
     ButtonGroup kinds = new ButtonGroup();
-    JRadioButtonMenuItem freeText = new JRadioButtonMenuItem(texts.get("menu.class.stereotype.freetext"),
-      editing.hasFreeTextStereotype(box));
-    freeText.addActionListener(e -> textEditor.startFreeTextStereotype(box));
-    kinds.add(freeText);
-    add(freeText);
-    addSeparator();
     for (String configName : editing.stereotypeConfigs()) {
       JRadioButtonMenuItem item = configItem(configName);
       kinds.add(item);
       add(item);
     }
-    if (!editing.stereotypeConfigs().isEmpty()) {
-      addSeparator();
-    }
+    JRadioButtonMenuItem other = new JRadioButtonMenuItem(texts.get("menu.other"), editing.hasFreeTextStereotype(box));
+    other.addActionListener(e -> textEditor.startFreeTextStereotype(box));
+    kinds.add(other);
+    add(other);
+    addSeparator();
     add(removeItem(texts));
   }
 

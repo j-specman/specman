@@ -12,9 +12,9 @@ import javax.swing.JRadioButtonMenuItem;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The submenu of a lifeline or a fragment for its stereotype: free text, which is typed into the head or the pentagon,
- * then one entry for each configuration of the host, then removing the stereotype. The entry of the kind the stereotype
- * has is selected. It is the counterpart of the submenu of a class. */
+/** The submenu of a lifeline or a fragment for its stereotype: one entry for each configuration of the host, then other,
+ * which is a free text typed into the head or the pentagon, then removing the stereotype. The entry of the kind the
+ * stereotype has is selected. It is the counterpart of the submenu of a class. */
 class StereotypeMenu extends JMenu {
 
   /** @param canChange whether the stereotype can be changed at all
@@ -32,11 +32,6 @@ class StereotypeMenu extends JMenu {
     super(texts.get("menu.class.stereotype"));
     canChange.applyTo(this);
     ButtonGroup kinds = new ButtonGroup();
-    JRadioButtonMenuItem freeText = new JRadioButtonMenuItem(texts.get("menu.class.stereotype.freetext"), hasFreeText);
-    freeText.addActionListener(e -> startFreeText.run());
-    kinds.add(freeText);
-    add(freeText);
-    addSeparator();
     for (String name : configNames) {
       JRadioButtonMenuItem item = new JRadioButtonMenuItem(name, name.equals(configName));
       item.addActionListener(e -> {
@@ -46,9 +41,11 @@ class StereotypeMenu extends JMenu {
       kinds.add(item);
       add(item);
     }
-    if (!configNames.isEmpty()) {
-      addSeparator();
-    }
+    JRadioButtonMenuItem other = new JRadioButtonMenuItem(texts.get("menu.other"), hasFreeText);
+    other.addActionListener(e -> startFreeText.run());
+    kinds.add(other);
+    add(other);
+    addSeparator();
     JMenuItem removeItem = new JMenuItem(texts.get("menu.class.stereotype.remove"));
     canRemove.applyTo(removeItem);
     removeItem.addActionListener(e -> {

@@ -5,6 +5,7 @@ import classman.diagram.common.editor.EditorHost;
 import classman.diagram.sequencediagram.render.SequenceDiagramRenderer;
 
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 /** The host of the sequence diagram editor: what every editor gets from the general host, plus the renderer and what
@@ -13,13 +14,15 @@ public final class SequenceEditorHostAdapter extends DelegatingEditorHost implem
   private final SequenceDiagramRenderer renderer;
   private final Supplier<List<String>> changeSets;
   private final Supplier<List<String>> stereotypeConfigs;
+  private final Function<String, List<String>> tagKeys;
 
   public SequenceEditorHostAdapter(EditorHost base, SequenceDiagramRenderer renderer, Supplier<List<String>> changeSets,
-      Supplier<List<String>> stereotypeConfigs) {
+      Supplier<List<String>> stereotypeConfigs, Function<String, List<String>> tagKeys) {
     super(base);
     this.renderer = renderer;
     this.changeSets = changeSets;
     this.stereotypeConfigs = stereotypeConfigs;
+    this.tagKeys = tagKeys;
   }
 
   @Override
@@ -36,4 +39,5 @@ public final class SequenceEditorHostAdapter extends DelegatingEditorHost implem
   public List<String> stereotypeConfigs() {
     return stereotypeConfigs.get();
   }
+@Override  public List<String> tagKeysOf(String stereotypeConfig) {    return tagKeys.apply(stereotypeConfig);  }
 }

@@ -16,6 +16,8 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
   List<String> changeSets = List.of();
   /** The names of the configurations which a stereotype can refer to. */
   List<String> stereotypeConfigs = List.of();
+  /** The tag keys of the configurations, by the name of the configuration. */
+  final java.util.Map<String, List<String>> tagKeys = new java.util.LinkedHashMap<>();
   /** The first one is the source the editor was opened with. */
   final List<String> history = new ArrayList<>();
   private int current;
@@ -90,6 +92,7 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
   public List<String> stereotypeConfigs() {
     return stereotypeConfigs;
   }
+@Override  public List<String> tagKeysOf(String stereotypeConfig) {    return tagKeys.getOrDefault(stereotypeConfig, List.of());  }
 
   @Override
   public Locale locale() {

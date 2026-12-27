@@ -18,6 +18,8 @@ class RecordingEditorHost implements ClassEditorHost {
   final FixedChangeColors changeColors = new FixedChangeColors();
   /** The configurations of the host which stereotypes can refer to, by name. */
   final Map<String, StereotypeLook> stereotypeLooks = new LinkedHashMap<>();
+  /** The tag keys of the configurations, by the name of the configuration. */
+  final Map<String, List<String>> tagKeys = new LinkedHashMap<>();
 
   @Override
   public void sourceChanged(String source) {
@@ -75,6 +77,11 @@ class RecordingEditorHost implements ClassEditorHost {
   @Override
   public List<String> stereotypeConfigs() {
     return List.copyOf(stereotypeLooks.keySet());
+  }
+
+  @Override
+  public List<String> tagKeysOf(String stereotypeConfig) {
+    return tagKeys.getOrDefault(stereotypeConfig, List.of());
   }
 
   @Override

@@ -35,6 +35,7 @@ public final class StandaloneClassmanServices implements ClassmanServices {
   public List<String> stereotypeConfigs() {
     return profile.names();
   }
+@Override  public List<String> tagKeysOf(String stereotypeConfig) {    return profile.tagKeysOf(stereotypeConfig);  }
 
   @Override
   public String text(String key) {

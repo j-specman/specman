@@ -24,6 +24,7 @@ public interface ClassmanServices {
   /** @return the names of the configurations which the user can choose a stereotype from, in the order the user knows
    * them */
   List<String> stereotypeConfigs();
+/** @return the keys of the tagged values which the configuration suggests for the classes which have it as stereotype.   * An application whose configurations have none says so with an empty list, which is what this gives. */  default List<String> tagKeysOf(String stereotypeConfig) {    return List.of();  }
 
   /** @return the text for one of the keys above, in the language of the user */
   String text(String key);

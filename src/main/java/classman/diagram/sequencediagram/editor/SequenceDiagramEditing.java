@@ -25,6 +25,7 @@ import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.StereotypeReference_V001;
 import classman.model.v001.shared.StyleProperty_V001;
 import classman.diagram.common.model.v001.change.StereotypeChanger_V001;
+import classman.diagram.common.model.v001.change.TaggedValueChanger_V001;
 import classman.diagram.common.model.v001.change.StereotypeSlot_V001;
 import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
@@ -121,6 +122,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private LifelineModel_V001 hoveredLifeline;
  private final MessageTextChanger_V001 textChanger = new MessageTextChanger_V001();
  private final StereotypeChanger_V001 stereotypeChanger = new StereotypeChanger_V001();
+ private final TaggedValueChanger_V001 taggedValueChanger = new TaggedValueChanger_V001();
  private final NoteTextChanger_V001 noteTextChanger = new NoteTextChanger_V001();
  private final OperandGuardChanger_V001 guardChanger = new OperandGuardChanger_V001();
  private final EditorTexts texts;
@@ -2145,7 +2147,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * @throws IllegalArgumentException if the lifeline can't get a stereotype, or the name isn't one which a
   * configuration can have */
  public void setStereotypeConfig(LifelineModel_V001 lifeline, String configName) {
-   setStereotypeConfig(canChangeStereotypeOf(lifeline), stereotypeOf(lifeline), configName);
+   setStereotypeConfig(canChangeStereotypeOf(lifeline), stereotypeOf(lifeline), lifeline.taggedValues, configName);
  }
 
  /** Gives the fragment the stereotype which refers to the configuration of the host, with the rules of
@@ -2153,10 +2155,11 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * @throws IllegalArgumentException if the fragment can't get a stereotype, or the name isn't one which a
   * configuration can have */
  public void setStereotypeConfig(FragmentModel_V001 fragment, String configName) {
-   setStereotypeConfig(canChangeStereotypeOf(fragment), stereotypeOf(fragment), configName);
+   setStereotypeConfig(canChangeStereotypeOf(fragment), stereotypeOf(fragment), List.of(), configName);
  }
 
- private void setStereotypeConfig(Can can, StereotypeSlot_V001 stereotype, String configName) {
+ private void setStereotypeConfig(Can can, StereotypeSlot_V001 stereotype, List<TaggedValueModel_V001> tags,
+                                  String configName) {
    if (!can.can() || !StereotypeReference_V001.isValidName(configName)) {
      throw new IllegalArgumentException("The element can't get the stereotype " + configName);
    }
@@ -2166,28 +2169,55 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
      return;
    }
    pendingStereotype.discard();
-   stereotypeChanger.set(stereotype, reference, host.trackedChangeSet());
+   changeStereotype(stereotype, tags, reference);
    publish();
+ }
+
+ /** Gives the element the stereotype, or none for the empty text. The tagged values which only the former stereotype
+  * defined a key for go with it: those whose key is among the keys of the former stereotype and not among the keys of the
+  * new one. A tagged value with a key of its own stays, and so does one whose key the new stereotype has too. While
+  * changes are tracked the ones which go are marked as removed, and one which a change set has removed already is left
+  * alone.
+  * @param tags the tagged values of the element, none for an element which has none */
+ private void changeStereotype(StereotypeSlot_V001 stereotype, List<TaggedValueModel_V001> tags, String newText) {
+   String changeSet = host.trackedChangeSet();
+   Set<String> formerKeys = tagKeysOf(stereotype);
+   stereotypeChanger.set(stereotype, newText, changeSet);
+   Set<String> goneKeys = new HashSet<>(formerKeys);
+   goneKeys.removeAll(tagKeysOf(stereotype));
+   for (TaggedValueModel_V001 tag : List.copyOf(tags)) {
+     boolean isRemovedAlready = tag.change != null && tag.change.type == ChangeType_V001.REMOVED;
+     if (goneKeys.contains(tag.key) && !isRemovedAlready) {
+       taggedValueChanger.delete(tags, tag, changeSet);
+     }
+   }
+ }
+
+ /** @return the keys which the stereotype suggests, none if it has none or is a free text */
+ private Set<String> tagKeysOf(StereotypeSlot_V001 stereotype) {
+   String text = stereotypeTextOf(stereotype);
+   return StereotypeReference_V001.isReference(text)
+     ? new HashSet<>(host.tagKeysOf(StereotypeReference_V001.nameOf(text))) : Set.of();
  }
 
  /** Takes the stereotype away from the lifeline. While changes are tracked it stays, marked as removed.
   * @throws IllegalArgumentException if the lifeline has no stereotype to remove */
  public void removeStereotype(LifelineModel_V001 lifeline) {
-   removeStereotype(canRemoveStereotypeOf(lifeline), stereotypeOf(lifeline));
+   removeStereotype(canRemoveStereotypeOf(lifeline), stereotypeOf(lifeline), lifeline.taggedValues);
  }
 
  /** Takes the stereotype away from the fragment. While changes are tracked it stays, marked as removed.
   * @throws IllegalArgumentException if the fragment has no stereotype to remove */
  public void removeStereotype(FragmentModel_V001 fragment) {
-   removeStereotype(canRemoveStereotypeOf(fragment), stereotypeOf(fragment));
+   removeStereotype(canRemoveStereotypeOf(fragment), stereotypeOf(fragment), List.of());
  }
 
- private void removeStereotype(Can can, StereotypeSlot_V001 stereotype) {
+ private void removeStereotype(Can can, StereotypeSlot_V001 stereotype, List<TaggedValueModel_V001> tags) {
    if (!can.can()) {
      throw new IllegalArgumentException("The element has no stereotype to remove");
    }
    pendingStereotype.discard();
-   stereotypeChanger.set(stereotype, "", host.trackedChangeSet());
+   changeStereotype(stereotype, tags, "");
    publish();
  }
 
@@ -2232,17 +2262,17 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * already is no operation, and a blank row which stays empty goes away.
   * @throws IllegalArgumentException if {@link #acceptsStereotypeText} says no */
  public void setStereotypeText(LifelineModel_V001 lifeline, String newText) {
-   setStereotypeText(stereotypeOf(lifeline), newText);
+   setStereotypeText(stereotypeOf(lifeline), lifeline.taggedValues, newText);
  }
 
  /** Gives the fragment the stereotype of free text, with the rules of
   * {@link #setStereotypeText(LifelineModel_V001, String)}.
   * @throws IllegalArgumentException if {@link #acceptsStereotypeText} says no */
  public void setStereotypeText(FragmentModel_V001 fragment, String newText) {
-   setStereotypeText(stereotypeOf(fragment), newText);
+   setStereotypeText(stereotypeOf(fragment), List.of(), newText);
  }
 
- private void setStereotypeText(StereotypeSlot_V001 stereotype, String newText) {
+ private void setStereotypeText(StereotypeSlot_V001 stereotype, List<TaggedValueModel_V001> tags, String newText) {
    if (stereotypeTextOf(stereotype).equals(newText)) {
      discardPendingStereotype();
      return;
@@ -2251,7 +2281,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
      throw new IllegalArgumentException("The stereotype can't have the content: " + newText);
    }
    pendingStereotype.discard();
-   stereotypeChanger.set(stereotype, newText, host.trackedChangeSet());
+   changeStereotype(stereotype, tags, newText);
    publish();
  }
 

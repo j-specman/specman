@@ -17,4 +17,5 @@ public interface SequenceEditorHost extends EditorHost {
   /** @return the names of the configurations which the user can choose a stereotype from, in the order the user
    * sees them */
   List<String> stereotypeConfigs();
+/** @return the keys of the tagged values which a configuration of the host suggests for the lifelines which have it as   * stereotype, in the order the user knows them. A host which has none for it says so with an empty list. */  default List<String> tagKeysOf(String stereotypeConfig) {    return List.of();  }
 }
