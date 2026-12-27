@@ -1,0 +1,37 @@
+package classman.app.tree;
+
+import classman.diagram.classdiagram.editor.ClassEditorIcons;
+import classman.diagram.common.editor.EditorIcons;
+import classman.diagram.kind.ClassDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.SketchDiagramKind;
+
+import javax.swing.Icon;
+
+/** The icons of the elements in the trees. */
+final class TreeIcons {
+  private static final int SIZE = 16;
+
+  static final Icon PACKAGE = EditorIcons.read("images/svg/material/folder.svg", SIZE);
+  /** The icon of the palette of the class diagram editor, made smaller. */
+  static final Icon CLASS = EditorIcons.read(ClassEditorIcons.CLASS, SIZE);
+  static final Icon ENUM = EditorIcons.read("classman/app/tree/icons/enum.svg", SIZE);
+  static final Icon INTERFACE = EditorIcons.read("classman/app/tree/icons/interface.svg", SIZE);
+  static final Icon STEREOTYPE = EditorIcons.read("classman/app/tree/icons/stereotype.svg", SIZE);
+  static final Icon CLASS_DIAGRAM = EditorIcons.read("classman/app/tree/icons/diagram-class.svg", SIZE);
+  static final Icon SEQUENCE_DIAGRAM = EditorIcons.read("classman/app/tree/icons/diagram-sequence.svg", SIZE);
+  static final Icon SKETCH_DIAGRAM = EditorIcons.read("classman/app/tree/icons/diagram-sketch.svg", SIZE);
+
+  private TreeIcons() {
+  }
+
+  /** @return the icon of a diagram of the kind with the keyword, null if there is none for the kind */
+  static Icon diagramOfKind(String keyword) {
+    return switch (keyword) {
+      case ClassDiagramKind.KEYWORD -> CLASS_DIAGRAM;
+      case SequenceDiagramKind.KEYWORD -> SEQUENCE_DIAGRAM;
+      case SketchDiagramKind.KEYWORD -> SKETCH_DIAGRAM;
+      default -> null;
+    };
+  }
+}

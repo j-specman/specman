@@ -3,8 +3,8 @@ package classman.diagram.classdiagram.editor;
 import classman.diagram.common.editor.EditorIcons;
 
 /** The paths of the icons of the class diagram editor, for {@link classman.diagram.common.editor.EditorIcons#read}. */
-final class ClassEditorIcons {
-  static final String CLASS = "classman/diagram/classdiagram/editor/icons/class.svg";
+public final class ClassEditorIcons {
+  public static final String CLASS = "classman/diagram/classdiagram/editor/icons/class.svg";
   static final String INTERFACE = "classman/diagram/classdiagram/editor/icons/interface.svg";
   static final String ENUM = "classman/diagram/classdiagram/editor/icons/enum.svg";
   static final String NOTE = EditorIcons.NOTE;

@@ -3,6 +3,8 @@ package classman.app.tree;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
+import classman.model.live.Diagram_LIMO;
+import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
@@ -11,8 +13,8 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import java.awt.Component;
 
-/** Shows the elements of the live model in a tree with their names. A class has the look of a leaf though it has members
- * below it, and a member or relation has no icon, only its text. */
+/** Shows the elements of the live model in a tree with their names. A package has a folder, a class has the look of a
+ * leaf though it has members below it, and a member or relation has no icon, only its text. */
 public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   @Override
   public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
@@ -20,8 +22,21 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     Object userObject = userObjectOf(value);
     Component component = super.getTreeCellRendererComponent(tree, textShownFor(value), selected, expanded, leaf, row,
       hasFocus);
-    if (userObject instanceof Classifier_LIMO) {
-      setIcon(getLeafIcon());
+    if (userObject instanceof Package_LIMO) {
+      setIcon(TreeIcons.PACKAGE);
+    }
+    else if (userObject instanceof Classifier_LIMO classifier) {
+      setIcon(switch (classifier.kind()) {
+        case CLASS -> TreeIcons.CLASS;
+        case INTERFACE -> TreeIcons.INTERFACE;
+        case ENUM -> TreeIcons.ENUM;
+      });
+    }
+    else if (userObject instanceof Diagram_LIMO diagram) {
+      setIcon(TreeIcons.diagramOfKind(diagram.kind()));
+    }
+    else if (userObject instanceof Stereotype_LIMO) {
+      setIcon(TreeIcons.STEREOTYPE);
     }
     else if (userObject instanceof AbstractMember_LIMO || userObject instanceof Relation_LIMO) {
       setIcon(null);
