@@ -1,5 +1,8 @@
 package classman.app;
 
+import classman.diagram.classdiagram.model.v001.change.StereotypeReferences_V001;
+import classman.diagram.common.profile.ProfileStereotypes;
+import classman.diagram.common.profile.StereotypeTranslation;
 import classman.diagram.classdiagram.editor.ClassEditorHost;
 import classman.diagram.classdiagram.editor.DiagramEditing;
 import classman.diagram.kind.DiagramKinds;
@@ -54,7 +57,7 @@ class StandaloneEditorHostTest {
     entity = model.createStereotype("7b2f90c1", "Entity");
     diagram = model.createDiagram(model.root(), "classdiagram", "Overview", BARE);
     ProfileStereotypes profile = new ProfileStereotypes(model);
-    host = new StandaloneEditorHost(model, diagram, new ClassDiagramStereotypeTranslation(profile));
+    host = new StandaloneEditorHost(model, diagram, new StereotypeTranslation(profile, new StereotypeReferences_V001()));
     host.whenSourceChanged(refreshes::incrementAndGet);
     host.whenLookChanged(redraws::incrementAndGet);
   }

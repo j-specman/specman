@@ -1,5 +1,7 @@
 package classman.app;
 
+import classman.diagram.common.profile.ProfileStereotypes;
+import classman.diagram.common.profile.StereotypeTranslation;
 import classman.diagram.classdiagram.editor.ClassDiagramEditorPanel;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.common.editor.EditorViewPort;
@@ -25,7 +27,8 @@ class ClassDiagramEditorView extends DiagramView {
   ClassDiagramEditorView(ClassmanModel_LIMO model, Diagram_LIMO diagram, DiagramKinds kinds,
       ProfileStereotypes profile) throws ClassDiagramParseException {
     super(diagram, new FormLayout("fill:0px:grow", "fill:0px:grow"));
-    host = new StandaloneEditorHost(model, diagram, new ClassDiagramStereotypeTranslation(profile));
+    host = new StandaloneEditorHost(model, diagram,
+      new StereotypeTranslation(profile, kinds.classDiagram.stereotypeReferences()));
     try {
       editor = new ClassDiagramEditorPanel(host.source(), kinds.classDiagram.editorHost(host),
         JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);

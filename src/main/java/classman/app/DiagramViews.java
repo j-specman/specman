@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.common.editor.EditorViewPort;

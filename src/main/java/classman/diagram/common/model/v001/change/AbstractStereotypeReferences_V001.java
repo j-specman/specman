@@ -7,6 +7,7 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** The configurations of the host which the stereotypes of a diagram source refer to, for the host which protects
  * them against removal and takes the stereotypes away when a configuration goes. Only the stereotype itself counts,
@@ -69,6 +70,17 @@ public abstract class AbstractStereotypeReferences_V001<M> {
                 if (configNames.stream().anyMatch(configName -> refersTo(bearer, configName))) {
                     bearer.stereotype.clear();
                 }
+            }
+        });
+    }
+
+    /** Lets the change work on the stereotype of every element which can have one. The source is only written anew,
+     * in canonical form, if the change changes something.
+     * @return the changed source, the given source itself if nothing changed or it can't be read */
+    public String withStereotypes(String source, Consumer<StereotypeSlot_V001> change) {
+        return rewriter.rewritten(source, model -> {
+            for (StereotypeBearer_V001 bearer : bearersIn(model)) {
+                change.accept(bearer.stereotype);
             }
         });
     }

@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.kind.ClassmanServices;

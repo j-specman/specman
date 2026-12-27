@@ -73,7 +73,8 @@ final class TextSlots_V001 {
 
     static StereotypeSlot_V001 stereotypeSlotOf(ClassModel_V001 classModel) {
         return new StereotypeSlot_V001(stereotypeOf(classModel), () -> classModel.stereotypeElementChange,
-            change -> classModel.stereotypeElementChange = change, id -> classModel.stereotypeId = id);
+            change -> classModel.stereotypeElementChange = change, () -> classModel.stereotypeId,
+            id -> classModel.stereotypeId = id);
     }
 
     private static void addClass(List<TextSlot_V001> slots, ClassModel_V001 classModel) {

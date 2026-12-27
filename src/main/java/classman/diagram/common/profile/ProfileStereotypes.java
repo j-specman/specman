@@ -1,4 +1,4 @@
-package classman.app;
+package classman.diagram.common.profile;
 
 import classman.diagram.common.render.StereotypeLook;
 import classman.diagram.common.render.StereotypeResolver;
@@ -9,30 +9,30 @@ import java.util.List;
 
 /** The stereotypes of the profile of a model, as the diagram editors see them: by name, while the model knows them by
  * ID. If two have the same name, the first one counts. */
-class ProfileStereotypes implements StereotypeResolver {
+public class ProfileStereotypes implements StereotypeResolver {
   private ClassmanModel_LIMO model;
 
-  ProfileStereotypes(ClassmanModel_LIMO model) {
+  public ProfileStereotypes(ClassmanModel_LIMO model) {
     this.model = model;
   }
 
   /** Looks at the profile of another model from now on, which has replaced the one before in the window. */
-  void useModel(ClassmanModel_LIMO newModel) {
+  public void useModel(ClassmanModel_LIMO newModel) {
     model = newModel;
   }
 
-  List<String> names() {
+  public List<String> names() {
     return model.stereotypes().stream().map(stereotype -> stereotype.name.get()).distinct().toList();
   }
 
   /** @return the ID of the stereotype with the name, null if the profile has none */
-  String idOf(String name) {
+  public String idOf(String name) {
     Stereotype_LIMO stereotype = withName(name);
     return stereotype == null ? null : stereotype.id();
   }
 
   /** @return the name of the stereotype with the ID, null if the profile has none */
-  String nameOf(String id) {
+  public String nameOf(String id) {
     return model.stereotypes().stream()
       .filter(stereotype -> stereotype.id().equals(id))
       .map(stereotype -> stereotype.name.get())

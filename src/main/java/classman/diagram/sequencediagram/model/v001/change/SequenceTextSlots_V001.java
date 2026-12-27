@@ -27,14 +27,16 @@ public final class SequenceTextSlots_V001 {
         TextSlot_V001 text = optional(() -> lifeline.stereotype, stereotype -> lifeline.stereotype = stereotype,
             () -> lifeline.stereotypeChange, mark -> lifeline.stereotypeChange = mark);
         return new StereotypeSlot_V001(text, () -> lifeline.stereotypeElementChange,
-            change -> lifeline.stereotypeElementChange = change, id -> lifeline.stereotypeId = id);
+            change -> lifeline.stereotypeElementChange = change, () -> lifeline.stereotypeId,
+            id -> lifeline.stereotypeId = id);
     }
 
     public static StereotypeSlot_V001 stereotypeSlotOf(FragmentModel_V001 fragment) {
         TextSlot_V001 text = optional(() -> fragment.stereotype, stereotype -> fragment.stereotype = stereotype,
             () -> fragment.stereotypeChange, mark -> fragment.stereotypeChange = mark);
         return new StereotypeSlot_V001(text, () -> fragment.stereotypeElementChange,
-            change -> fragment.stereotypeElementChange = change, id -> fragment.stereotypeId = id);
+            change -> fragment.stereotypeElementChange = change, () -> fragment.stereotypeId,
+            id -> fragment.stereotypeId = id);
     }
 
     static TextSlot_V001 noteTextOf(SequenceNoteModel_V001 note) {

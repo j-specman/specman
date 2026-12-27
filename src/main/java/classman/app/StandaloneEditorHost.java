@@ -1,6 +1,7 @@
 package classman.app;
 
 import classman.diagram.common.editor.EditorHost;
+import classman.diagram.common.profile.StereotypeTranslation;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AssocLink_LIMO;
@@ -26,7 +27,7 @@ import java.util.Set;
  * it, see {@link ModelDeletion}. A class which the editor takes out of the diagram in another way, by hiding it, stays
  * in the model. */
 class StandaloneEditorHost implements EditorHost, ModelListener {
-  private final ClassDiagramStereotypeTranslation translation;
+  private final StereotypeTranslation translation;
   private ClassmanModel_LIMO model;
   private Diagram_LIMO diagram;
   private DeletionConfirmer deletionConfirmer = warning -> true;
@@ -34,7 +35,7 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
   private Runnable whenSourceChanged = () -> { };
   private Runnable whenLookChanged = () -> { };
 
-  StandaloneEditorHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, ClassDiagramStereotypeTranslation translation) {
+  StandaloneEditorHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, StereotypeTranslation translation) {
     this.model = model;
     this.diagram = diagram;
     this.translation = translation;

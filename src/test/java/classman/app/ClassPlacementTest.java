@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
