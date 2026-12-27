@@ -86,8 +86,8 @@ class SequenceStereotypeReferencesTest {
 
   private static final String PROFILE_SOURCE = """
       sequencediagram {
-          lifeline A (aaaaaaaa) <<Entity>> (7b2f90c1)
-          lifeline B (bbbbbbbb) <<Service>> (7b2f90c2)
+          lifeline A (aaaaaaaa) <<Entity>> (7b2f90c1) {TABLENAME=kunde, color=red}
+          lifeline B (bbbbbbbb) <<Service>> (7b2f90c2) {TABLENAME=other}
           lifeline C (cccccccc)
           fragment (fffffff1) alt <<Entity>> (7b2f90c1) "tenant" { operand { } }
       }
@@ -103,14 +103,32 @@ class SequenceStereotypeReferencesTest {
 
   @Test
   void removingProfileStereotypeLeavesTheOthers() {
-    String rewritten = references.withoutIds(PROFILE_SOURCE, Set.of("7b2f90c1"));
+    String rewritten = references.withoutId(PROFILE_SOURCE, "7b2f90c1", Set.of());
 
     assertFalse(rewritten.contains("Entity"), rewritten);
     assertTrue(rewritten.contains("<<Service>> (7b2f90c2)"), rewritten);
   }
 
+  /** The tagged values with a key of the stereotype go with it, from the elements which had it and from no others. */
+  @Test
+  void taggedValuesWithKeysOfTheStereotypeGoWithIt() {
+    String rewritten = references.withoutId(PROFILE_SOURCE, "7b2f90c1", Set.of("TABLENAME", "OWNER"));
+
+    assertFalse(rewritten.contains("TABLENAME=kunde"), rewritten);
+    assertTrue(rewritten.contains("color=red"), rewritten);
+    assertTrue(rewritten.contains("TABLENAME=other"), rewritten);
+  }
+
+  @Test
+  void taggedValuesWhichGoAreDescribed() {
+    assertEquals(List.of("lifeline 'A': TABLENAME=kunde"),
+      references.describedTaggedValuesOfId(PROFILE_SOURCE, "7b2f90c1", Set.of("TABLENAME", "OWNER"), ""));
+    assertTrue(references.describedTaggedValuesOfId(PROFILE_SOURCE, "7b2f90c1", Set.of(), "").isEmpty());
+    assertTrue(references.describedTaggedValuesOfId(PROFILE_SOURCE, "7b2f90c2", Set.of("OWNER"), "").isEmpty());
+  }
+
   @Test
   void sourceWithoutUseOfTheIdStaysAsItIs() {
-    assertSame(PROFILE_SOURCE, references.withoutIds(PROFILE_SOURCE, Set.of("99999999")));
+    assertSame(PROFILE_SOURCE, references.withoutId(PROFILE_SOURCE, "99999999", Set.of("TABLENAME")));
   }
 }

@@ -19,7 +19,8 @@ public class SequenceStereotypeReferences_V001 extends AbstractStereotypeReferen
   protected List<StereotypeBearer_V001> bearersIn(SequenceDiagramModel_V001 model) {
     List<StereotypeBearer_V001> bearers = new ArrayList<>();
     model.lifelines().forEach(lifeline -> bearers.add(
-      new StereotypeBearer_V001(lifeline.name, SequenceTextSlots_V001.stereotypeSlotOf(lifeline))));
+      new StereotypeBearer_V001(lifeline.name, SequenceTextSlots_V001.stereotypeSlotOf(lifeline),
+        lifeline.taggedValues)));
     model.fragments().forEach(fragment -> bearers.add(
       new StereotypeBearer_V001("fragment", nameOf(fragment), SequenceTextSlots_V001.stereotypeSlotOf(fragment))));
     return bearers;

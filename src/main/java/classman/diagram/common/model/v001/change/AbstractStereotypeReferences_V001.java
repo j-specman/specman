@@ -1,6 +1,8 @@
 package classman.diagram.common.model.v001.change;
 
+import classman.model.v001.shared.ChangeType_V001;
 import classman.model.v001.shared.StereotypeReference_V001;
+import classman.model.v001.shared.TaggedValueModel_V001;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -15,6 +17,7 @@ import java.util.function.Consumer;
  * diagram says which of its elements have stereotypes. */
 public abstract class AbstractStereotypeReferences_V001<M> {
     private final AbstractSourceRewriter_V001<M> rewriter;
+    private final TaggedValueChanger_V001 taggedValueChanger = new TaggedValueChanger_V001();
 
     protected AbstractStereotypeReferences_V001(AbstractSourceRewriter_V001<M> rewriter) {
         this.rewriter = rewriter;
@@ -62,16 +65,46 @@ public abstract class AbstractStereotypeReferences_V001<M> {
         return descriptions;
     }
 
-    /** Takes the stereotype away from every element which names one of the entries of a profile, with its marks.
-     * @return the source without them, the given source itself if no element names one of them */
-    public String withoutIds(String source, Collection<String> stereotypeIds) {
+    /** Takes the stereotype of the profile with the ID away from every element which has it, with its marks, and with it the
+     * tagged values of the element whose key is one of the keys which the stereotype defines. A tagged value which a change
+     * set has removed already is left alone.
+     * @return the source without them, the given source itself if no element has the stereotype */
+    public String withoutId(String source, String stereotypeId, Collection<String> tagKeys) {
         return rewriter.rewritten(source, model -> {
             for (StereotypeBearer_V001 bearer : bearersIn(model)) {
-                if (bearer.stereotype.id() != null && stereotypeIds.contains(bearer.stereotype.id())) {
+                if (stereotypeId.equals(bearer.stereotype.id())) {
+                    for (TaggedValueModel_V001 tag : List.copyOf(bearer.taggedValues)) {
+                        if (isDefinedBy(tag, tagKeys)) {
+                            taggedValueChanger.delete(bearer.taggedValues, tag, null);
+                        }
+                    }
                     bearer.stereotype.clear();
                 }
             }
         });
+    }
+
+    /** @param place what is said between the element and the tagged value, like  in diagram "Ablauf", empty for nothing
+     * @return the tagged values which {@link #withoutId} takes away, as the user would say them, like lifeline 'A':
+     * TABLENAME=kunde, in the order of the source, none for a source which can't be read */
+    public List<String> describedTaggedValuesOfId(String source, String stereotypeId, Collection<String> tagKeys,
+                                                  String place) {
+        List<String> descriptions = new ArrayList<>();
+        for (StereotypeBearer_V001 bearer : bearersOf(source)) {
+            if (stereotypeId.equals(bearer.stereotype.id())) {
+                for (TaggedValueModel_V001 tag : bearer.taggedValues) {
+                    if (isDefinedBy(tag, tagKeys)) {
+                        descriptions.add(describe(bearer) + place + ": " + new TaggedValueFormat_V001().textOf(tag));
+                    }
+                }
+            }
+        }
+        return descriptions;
+    }
+
+    private static boolean isDefinedBy(TaggedValueModel_V001 tag, Collection<String> tagKeys) {
+        boolean isRemovedAlready = tag.change != null && tag.change.type == ChangeType_V001.REMOVED;
+        return !isRemovedAlready && tagKeys.contains(tag.key);
     }
 
     /** @return the elements whose stereotype refers to the configuration as the user would say it, like lifeline 'A', in
