@@ -234,6 +234,107 @@ class SanitizeTest {
     assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
   }
 
+  private static final String MODEL_WITH_SEQUENCE = """
+    === PROFILE ===
+    stereotype Entity (7b2f90c1)
+    === MODEL ===
+    package Core (22220000)
+    class Debitor (04de91aa)
+    === DIAGRAMS ===
+    diagram (bbbbbbbb) sequencediagram "Ablauf" `
+    sequencediagram "Ablauf" (bbbbbbbb) {
+    %s
+    }
+    `
+    """;
+
+  private static File fileWithSequenceContent(Path directory, String content) throws IOException {
+    Path file = directory.resolve("bank.clm");
+    Files.writeString(file, MODEL_WITH_SEQUENCE.formatted(content), StandardCharsets.UTF_8);
+    return file.toFile();
+  }
+
+  /** The type of a lifeline which names a class by ID shows the name which the class has now, and the change is listed. */
+  @Test
+  void typeOfLifelineFollowsRenamedClass(@TempDir Path directory) throws Exception {
+    File file = fileWithSequenceContent(directory, "    lifeline Kunde (11111111) at(40) : Kunde type(04de91aa)");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("diagram \"Ablauf\" (bbbbbbbb): lifeline \"Kunde\" (11111111): type \"Kunde\" -> \"Debitor\""),
+      result.toString());
+    String source = new ClmFileExcerpts(contentOf(file)).diagram("bbbbbbbb").source;
+    assertTrue(source.contains(": Debitor type(04de91aa)"), source);
+    assertEquals("OK", ClassmanCLIFT.sanitize(file).stdout.strip());
+  }
+
+  /** A type which is a free text names no class, so the model has nothing to say about it. */
+  @Test
+  void typeWithoutClassStaysAsItIs(@TempDir Path directory) throws Exception {
+    File file = fileWithSequenceContent(directory, "    lifeline Person (11111111) at(40) : Mensch");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(new ClmFileExcerpts(contentOf(file)).diagram("bbbbbbbb").source.contains(": Mensch"));
+  }
+
+  /** A type which names something which is no class of the model can't be put right, all of them are reported. */
+  @Test
+  void unknownTypeReferenceIsReported(@TempDir Path directory) throws Exception {
+    File file = fileWithSequenceContent(directory, """
+          lifeline A (11111111) at(40) : A type(99999999)
+          lifeline B (22222222) at(240) : B type(22220000)""");
+    String before = contentOf(file);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("diagram \"Ablauf\" (bbbbbbbb): lifeline \"A\" (11111111): type(99999999): the model has nothing with this ID"),
+      result.toString());
+    assertTrue(result.stderr.contains("lifeline \"B\" (22222222): type(22220000): the ID belongs to a package of the model, not to a class"),
+      result.toString());
+    assertEquals(before, contentOf(file));
+  }
+
+  /** The stereotype of a lifeline and of a fragment shows the name which the profile has now, and each is listed. */
+  @Test
+  void stereotypeTextsFollowTheProfile(@TempDir Path directory) throws Exception {
+    File file = fileWithSequenceContent(directory, """
+          lifeline Kunde (11111111) at(40) <<Alt>> (7b2f90c1)
+          fragment (fffffff1) alt <<Alt>> (7b2f90c1) "x" covers 11111111 {
+            operand { }
+          }""");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("lifeline \"Kunde\" (11111111): stereotype <<Alt>> -> <<Entity>>"), result.toString());
+    assertTrue(result.stdout.contains("fragment alt \"x\" (fffffff1): stereotype <<Alt>> -> <<Entity>>"), result.toString());
+    String source = new ClmFileExcerpts(contentOf(file)).diagram("bbbbbbbb").source;
+    assertFalse(source.contains("<<Alt>>"), source);
+    assertEquals("OK", ClassmanCLIFT.sanitize(file).stdout.strip());
+  }
+
+  /** A stereotype ID which the profile doesn't have, or which is the one of something else, can't be put right. */
+  @Test
+  void unknownStereotypeOfSequenceIsReported(@TempDir Path directory) throws Exception {
+    File file = fileWithSequenceContent(directory, """
+          lifeline Kunde (11111111) at(40) <<Ghost>> (99999999)
+          fragment (fffffff1) alt <<Debitor>> (04de91aa) covers 11111111 {
+            operand { }
+          }""");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("lifeline \"Kunde\" (11111111): stereotype <<Ghost>>: the model has nothing with this ID"),
+      result.toString());
+    assertTrue(result.stderr.contains("fragment alt (fffffff1): stereotype <<Debitor>>: the ID belongs to a class of the model, not to a stereotype"),
+      result.toString());
+  }
+
   @Test
   void fileArgumentIsRequired() {
     CLIResult result = ClassmanCLIFT.call("--sanitize");

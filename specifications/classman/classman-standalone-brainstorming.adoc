@@ -323,7 +323,7 @@ Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-G
 * Suchfunktion.
 * *"Wo benutzt?" in beide Richtungen:* Für ein Element im Baum die Diagramme anzeigen, in denen es vorkommt, und dorthin navigieren. Für ein Element im Diagramm "Im Modell-Explorer anzeigen". Das dient auch dem Löschen und Umbenennen.
 * Bedienung: Verschieben per Drag and Drop für Pakete und Klassen, Umsortieren von Attributen und Methoden, Mehrfachauswahl, Kopieren und Einfügen von Klassen zwischen Diagrammen und Modellen, Tastaturbedienung im Baum, Navigationsbereich und Seiteneinteilung des PDF.
-* Sanitizer: Schritte 2 bis 4 (unbekannte IDs als Fehler, alle Beschriftungen aus Modell und Profil nachziehen), dazu die Kommandozeile mit `--resolve-link` und `--version` und "Link auf ein Diagramm kopieren".
+* Sanitizer: unbekannte IDs als Fehler und Beschriftungen aus Modell und Profil nachziehen sind für Klassen- und Sequenzdiagramme gebaut (Skizzen nur Syntax, ihre Stereotypen laufen über Namen), dazu die Kommandozeile mit `--resolve-link` und `--version` und "Link auf ein Diagramm kopieren".
 * Dateiformat: feste Versionsnummer statt `0.1` und die Regel für ältere Versionen.
 * Austausch: Export eines Diagramms als `.cld`, als Bild und als PDF.
 * Auslieferung: Installer mit Starter und Dateizuordnung für `.clm`, Handbuch, Texte in Deutsch und Englisch, Absprache mit einer schon laufenden Instanz (`--open-diagram`).

@@ -4,6 +4,7 @@ import classman.app.ModelFileText;
 import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.kind.DiagramHeader;
 import classman.diagram.kind.DiagramKinds;
+import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
@@ -14,18 +15,20 @@ import java.util.List;
  * which is reported with the address of the diagram. The ID and the name of the envelope are the ones that count, the content
  * is brought to them.
  * <p>
- * A class diagram also has to agree with the model: its classes and relations name elements of the model by ID, and an ID
- * which the model doesn't know is a problem. What the model says about them, the diagram takes from it when the file is
- * written, and each such difference is noted as a change. */
+ * A class diagram and a sequence diagram also have to agree with the model: what they name there by ID, a class, a
+ * relation or a stereotype, has to be in the model, or it is a problem. What the model says about those, the diagram takes
+ * from it when the file is written, and each such difference is noted as a change. */
 final class DiagramChecks {
   private final DiagramKinds kinds;
   private final ClassmanModel_LIMO model;
   private final ClassDiagramModelCheck classDiagrams;
+  private final SequenceDiagramModelCheck sequenceDiagrams;
 
   DiagramChecks(DiagramKinds kinds, ClassmanModel_LIMO model) {
     this.kinds = kinds;
     this.model = model;
     this.classDiagrams = new ClassDiagramModelCheck(model);
+    this.sequenceDiagrams = new SequenceDiagramModelCheck(model);
   }
 
   /** @return how the user finds the diagram in the file */
@@ -48,10 +51,8 @@ final class DiagramChecks {
       return;
     }
     bringToEnvelope(diagram, source, changes);
-    if (isClassDiagram(diagram)) {
-      for (String modelProblem : classDiagrams.problemsOf(diagram.source.get())) {
-        problems.add(addressOf(diagram) + ": " + modelProblem);
-      }
+    for (String modelProblem : modelProblemsOf(diagram)) {
+      problems.add(addressOf(diagram) + ": " + modelProblem);
     }
   }
 
@@ -59,7 +60,7 @@ final class DiagramChecks {
    * noted for the diagram as a whole, so that no change goes unreported. */
   void noteUpdatesFromModel(Diagram_LIMO diagram, List<String> changes) {
     String source = diagram.source.get();
-    List<String> items = isClassDiagram(diagram) ? classDiagrams.changesOf(source) : List.of();
+    List<String> items = modelChangesOf(diagram);
     for (String item : items) {
       changes.add(addressOf(diagram) + ": " + item);
     }
@@ -68,8 +69,22 @@ final class DiagramChecks {
     }
   }
 
-  private static boolean isClassDiagram(Diagram_LIMO diagram) {
-    return diagram.kind().equals(ClassDiagramKind.KEYWORD);
+  private List<String> modelProblemsOf(Diagram_LIMO diagram) {
+    String source = diagram.source.get();
+    return switch (diagram.kind()) {
+      case ClassDiagramKind.KEYWORD -> classDiagrams.problemsOf(source);
+      case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.problemsOf(source);
+      default -> List.of();
+    };
+  }
+
+  private List<String> modelChangesOf(Diagram_LIMO diagram) {
+    String source = diagram.source.get();
+    return switch (diagram.kind()) {
+      case ClassDiagramKind.KEYWORD -> classDiagrams.changesOf(source);
+      case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.changesOf(source);
+      default -> List.of();
+    };
   }
 
   private void bringToEnvelope(Diagram_LIMO diagram, String source, List<String> changes) {

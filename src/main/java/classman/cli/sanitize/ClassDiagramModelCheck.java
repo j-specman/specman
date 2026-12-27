@@ -7,14 +7,9 @@ import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Lexer;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
-import classman.model.live.AbstractElement_LIMO;
-import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
-import classman.model.live.Diagram_LIMO;
-import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
-import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.model.v001.shared.io.ClassMemberWriter_V001;
@@ -69,15 +64,13 @@ public final class ClassDiagramModelCheck {
       problems.add(address + " has no ID, which names the class of the model");
       return;
     }
-    AbstractElement_LIMO element = model.find(box.id);
-    if (element == null) {
-      problems.add(address + ": the model has nothing with this ID");
-    }
-    else if (!(element instanceof Classifier_LIMO classifier)) {
-      problems.add(address + ": the ID belongs to " + describe(element) + " of the model, not to a class");
+    String problem = ModelReferences.problemOf(model, box.id, Classifier_LIMO.class, "a class");
+    if (problem != null) {
+      problems.add(address + ": " + problem);
     }
     else if (projection.classifierOf(box) == null) {
-      problems.add(address + ": the model has " + describe(classifier) + " with this ID, the diagram " + box.kind.keyword);
+      problems.add(address + ": the model has " + ModelReferences.describe(model.find(box.id)) + " with this ID, the diagram "
+        + box.kind.keyword);
     }
   }
 
@@ -87,41 +80,18 @@ public final class ClassDiagramModelCheck {
       problems.add("a relation of type " + box.type + " has no ID, which names the relation of the model");
       return;
     }
-    AbstractElement_LIMO element = model.find(box.id);
-    if (element == null) {
-      problems.add(address + ": the model has nothing with this ID");
-    }
-    else if (!(element instanceof Relation_LIMO relation)) {
-      problems.add(address + ": the ID belongs to " + describe(element) + " of the model, not to a relation");
+    String problem = ModelReferences.problemOf(model, box.id, Relation_LIMO.class, "a relation");
+    if (problem != null) {
+      problems.add(address + ": " + problem);
     }
     else if (projection.relationOf(box) == null) {
-      problems.add(address + ": the model has a relation of type " + relation.type.get() + " with this ID, the diagram "
-        + box.type);
+      problems.add(address + ": the model has a relation of type " + ((Relation_LIMO) model.find(box.id)).type.get()
+        + " with this ID, the diagram " + box.type);
     }
   }
 
   private static String addressOf(ClassModel_V001 box) {
     return box.kind.keyword + " \"" + box.name + "\"" + (box.id == null ? "" : " (" + box.id + ")");
-  }
-
-  private static String describe(AbstractElement_LIMO element) {
-    if (element instanceof Classifier_LIMO classifier) {
-      String keyword = classifier.kind().keyword;
-      return ("aeiou".indexOf(keyword.charAt(0)) >= 0 ? "an " : "a ") + keyword;
-    }
-    if (element instanceof Package_LIMO) {
-      return "a package";
-    }
-    if (element instanceof Diagram_LIMO) {
-      return "a diagram";
-    }
-    if (element instanceof Relation_LIMO) {
-      return "a relation";
-    }
-    if (element instanceof AbstractMember_LIMO) {
-      return "a member";
-    }
-    return element instanceof Stereotype_LIMO ? "a stereotype" : "an element";
   }
 
   /** @return what the model changes in the diagram when the file is written, one entry for each difference, none if

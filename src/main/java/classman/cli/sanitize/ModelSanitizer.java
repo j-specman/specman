@@ -24,7 +24,7 @@ import java.util.List;
  *   <li>each diagram: its content can be read, and is of the kind which the envelope names.</li>
  * </ul>
  * What is corrected, and reported as a change: the ID and the name in the content of a diagram, which are the ones of the
- * envelope; and everything in the class diagrams which the model says, by the ID of the class or relation, see
+ * envelope; and everything in the class and sequence diagrams which the model and the profile say, by ID, see
  * {@link ModelFileText}. Nothing is repaired by guessing. The method {@link #sanitize} says what is not covered yet.
  */
 public final class ModelSanitizer {
@@ -57,6 +57,12 @@ public final class ModelSanitizer {
    * difference is listed as a change: a name, a stereotype, tagged values, the look, a member which is added, removed or
    * changed, the type, ends, label, multiplicities and arrowheads of a relation.
    * <p>
+   * A sequence diagram is checked the same way, see {@link SequenceDiagramModelCheck}: the type of a lifeline may name a
+   * class by {@code type(id)}, the stereotype of a lifeline or fragment a stereotype of the profile by its ID, and an ID
+   * which the model doesn't know or which belongs to another kind of element is a problem. The type text and the
+   * stereotype text are taken over from the class and the stereotype when the file is written, and listed as changes. A
+   * type or stereotype without an ID is free text, and a text which a change set has changed keeps what it has.
+   * <p>
    * <b>Writing</b>, {@link ModelFileText#of}: The file is written as the application writes it when it saves, in the
    * canonical form: the sections in their order, the tree before the relations and links, one formatting. The class
    * diagrams are written as the editor would show them, which is the point of the whole operation: By the ID of a class,
@@ -71,10 +77,7 @@ public final class ModelSanitizer {
    * <p>
    * <b>What is not covered yet</b>, because it needs more than loading and writing:
    * <ul>
-   *   <li>A sequence diagram which refers to a class by {@code type(id)} is not checked against the model, and the type
-   *   text is not updated when the class is renamed. The same goes for the stereotypes of the diagrams other than class
-   *   diagrams: they are neither checked against the profile, nor are their texts updated when the profile says
-   *   something else now.</li>
+   *   <li>The stereotypes of a sketch diagram: they refer to configurations by name, and the profile has no icons yet.</li>
    *   <li>Comments of the file are gone, except the line with the version at the start.</li>
    *   <li>The order of the elements may change, to the canonical one, and what the canonical form has and the file
    *   hasn't is added: the settings block and the marker of the appendix.</li>
