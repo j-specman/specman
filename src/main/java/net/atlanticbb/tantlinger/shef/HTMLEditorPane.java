@@ -165,7 +165,7 @@ public class HTMLEditorPane extends JPanel
 
     ActionList paraActions = new ActionList("paraActions");
     ActionList fontSizeActions = new ActionList("fontSizeActions");
-    ActionList editActions = HTMLEditorActionFactory.createEditActionList();
+    ActionList editActions = SpecmanEditActionFactory.wrap(HTMLEditorActionFactory.createEditActionList());
     Action objectPropertiesAction = new HTMLElementPropertiesAction();
 
     // create file menu
