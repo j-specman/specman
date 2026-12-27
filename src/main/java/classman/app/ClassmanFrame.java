@@ -2,6 +2,7 @@ package classman.app;
 
 import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
+import classman.app.tree.PackageFolding;
 import classman.app.tree.ProfileTreeModel;
 import classman.app.tree.TreeViewState;
 import classman.model.live.Classifier_LIMO;
@@ -41,6 +42,7 @@ public class ClassmanFrame extends JFrame {
   private static final int TREES_WIDTH = 280;
 
   private final ElementTree modelTree = new ElementTree(true);
+  private final PackageFolding packageFolding = new PackageFolding(modelTree);
   private final JTree profileTree = new ElementTree(false);
   private final DiagramViews diagramViews = new DiagramViews();
   private final FileActions fileActions = new FileActions(this::newModel, this::openFile, this::open, this::saveFile,
@@ -79,7 +81,7 @@ public class ClassmanFrame extends JFrame {
     model.markSaved();
     hasUnsavedChanges = false;
     showTitle();
-    expandAll(modelTree);
+    packageFolding.showModelState();
     expandAll(profileTree);
     diagramViews.showModel(model);
   }
@@ -272,6 +274,7 @@ public class ClassmanFrame extends JFrame {
     hasUnsavedChanges = true;
     installModel(reloaded, modelFile);
     modelTreeState.applyTo(modelTree);
+    packageFolding.rememberView();
     profileTreeState.applyTo(profileTree);
     diagramViews.reloadModel(model);
   }

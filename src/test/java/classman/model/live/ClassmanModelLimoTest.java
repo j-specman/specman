@@ -184,6 +184,20 @@ class ClassmanModelLimoTest {
     assertTrue(model.canRedo());
   }
 
+  /** Folding a package is neither a step of the history nor a message, so it doesn't change what the model is. */
+  @Test
+  void collapsingIsNoStep() {
+    model.markSaved();
+
+    core.setCollapsed(true);
+
+    assertTrue(core.isCollapsed());
+    assertTrue(model.isAtSavedState());
+    assertTrue(listener.bundles.isEmpty());
+    core.setCollapsed(false);
+    assertFalse(core.isCollapsed());
+  }
+
   /** Undo and redo lead back to the state which was marked as saved, and away from it. */
   @Test
   void savedState() {

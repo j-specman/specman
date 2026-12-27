@@ -118,6 +118,9 @@ public class ClassmanModelSerializer_V001 {
         appendId(out, packageModel.id);
         appendChange(out, packageModel.change);
         appendParent(out, packageModel);
+        if (packageModel.isCollapsed) {
+            out.append(" collapsed");
+        }
         out.append('\n');
     }
 

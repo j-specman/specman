@@ -161,6 +161,7 @@ public class ClassmanModelParser_V001 {
         model.nameChange = textChange(ctx.nameChange);
         model.change = change(ctx.packageMark);
         model.parentId = ctx.parentRef == null ? null : ctx.parentRef.HEX_ID().getText();
+        model.isCollapsed = ctx.COLLAPSED() != null;
         return model;
     }
 

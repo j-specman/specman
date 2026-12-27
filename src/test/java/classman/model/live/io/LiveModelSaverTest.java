@@ -31,6 +31,19 @@ class LiveModelSaverTest {
     assertEquals(sample, LiveModelSaver.saveText(LiveModelLoader.loadText(sample)));
   }
 
+  /** A package which is folded in the file is folded in the model, and is saved as folded. */
+  @Test
+  void collapsedPackageRoundTrip() throws Exception {
+    String text = Files.readString(SAMPLE).replace("package Core (22220000) in 11110000",
+      "package Core (22220000) in 11110000 collapsed");
+
+    ClassmanModel_LIMO model = LiveModelLoader.loadText(text);
+
+    assertTrue(((Package_LIMO) model.find("22220000")).isCollapsed());
+    assertFalse(((Package_LIMO) model.find("11110000")).isCollapsed());
+    assertEquals(text, LiveModelSaver.saveText(model));
+  }
+
   /** A model which was built by the user's steps, with an undo among them, is saved and loaded to the same text. */
   @Test
   void builtModelRoundTrip() throws Exception {

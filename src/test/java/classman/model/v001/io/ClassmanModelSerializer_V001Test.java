@@ -148,6 +148,25 @@ class ClassmanModelSerializer_V001Test {
     assertEquals(text, new ClassmanModelSerializer_V001().serialize(model));
   }
 
+  /** A collapsed package has "collapsed" behind its head, an expanded one has nothing. A package can be called "collapsed", with quotes. */
+  @Test
+  void collapsedPackagesRoundTrip() throws Exception {
+    String text = """
+      // {"classmanVersion":"0.1","modelType":"ClassmanModel_V001"}
+      === PROFILE ===
+      === MODEL ===
+      package Alt (11110000) collapsed
+      package "collapsed" (22220000) in 11110000 collapsed
+      package Open (33330000) in 11110000
+      === DIAGRAMS ===
+      === APPENDIX ===
+      """;
+
+    ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(text);
+
+    assertEquals(text, new ClassmanModelSerializer_V001().serialize(model));
+  }
+
   private static String sample() throws IOException {
     return Files.readString(SAMPLE).replace("\r\n", "\n");
   }

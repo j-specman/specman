@@ -90,9 +90,10 @@ public class LiveModelSaver {
 
   private void saveNode(AbstractNode_LIMO node, Package_LIMO parent) {
     AbstractNodeModel_V001 saved;
-    if (node instanceof Package_LIMO) {
+    if (node instanceof Package_LIMO packageNode) {
       PackageModel_V001 savedPackage = new PackageModel_V001(node.name.get());
       savedPackage.nameChange = node.nameChange.get();
+      savedPackage.isCollapsed = packageNode.isCollapsed();
       file.elements.add(savedPackage);
       saved = savedPackage;
     }

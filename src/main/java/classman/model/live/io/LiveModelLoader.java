@@ -166,7 +166,9 @@ public class LiveModelLoader {
     }
     AbstractNode_LIMO node;
     if (file instanceof PackageModel_V001 packageFile) {
-      node = model.createPackage(parent, file.id, packageFile.name);
+      Package_LIMO packageNode = model.createPackage(parent, file.id, packageFile.name);
+      packageNode.setCollapsed(packageFile.isCollapsed);
+      node = packageNode;
       node.nameChange.set(packageFile.nameChange);
     }
     else if (file instanceof ClassifierModel_V001 classifierFile) {

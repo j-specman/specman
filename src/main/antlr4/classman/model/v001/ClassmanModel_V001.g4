@@ -21,6 +21,8 @@ grammar ClassmanModel_V001;
 // class, interface, enum or diagram names the package it lies in. Without it the element lies directly under the root.
 //   package Core (22220000) in 11110000
 //   class Kunde (04de91aa) in 22220000 <<Entity>> (7b2f90c1) { ... }
+// A package which is folded in the model tree has  collapsed  at the end of its head, an unfolded one has nothing.
+//   package Core (22220000) in 11110000 collapsed
 //
 // A diagram is an envelope. Its content is a single token for this grammar and is read in a second pass by the grammar
 // of its kind, which the kind in the head names. ID, kind and name stand in this order, so that a grep for
@@ -99,7 +101,7 @@ modelElement
     ;
 
 packageDecl
-    : PACKAGE name nameChange=textChange? packageId=ELEMENT_ID packageMark=changeMark? parentRef=inRef?
+    : PACKAGE name nameChange=textChange? packageId=ELEMENT_ID packageMark=changeMark? parentRef=inRef? COLLAPSED?
     ;
 
 inRef
@@ -302,7 +304,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | PACKAGE | IN | DIAGRAM | STEREOTYPEDEF | LABEL | SETTINGS
+    | PACKAGE | IN | COLLAPSED | DIAGRAM | STEREOTYPEDEF | LABEL | SETTINGS
     | CLASS | INTERFACE | ENUM | ASSOCCLASS | ASSOCIATION | AGGREGATION | COMPOSITION | EXTENDS | IMPLEMENTS | DEPENDENCY
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -318,6 +320,7 @@ APPENDIX_MARK : '=== APPENDIX ===' ;
 
 PACKAGE       : 'package' ;
 IN            : 'in' ;
+COLLAPSED     : 'collapsed' ;
 SETTINGS      : 'settings' ;
 DIAGRAM       : 'diagram' ;
 STEREOTYPEDEF : 'stereotype' ;

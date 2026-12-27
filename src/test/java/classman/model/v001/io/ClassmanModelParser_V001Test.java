@@ -72,6 +72,18 @@ class ClassmanModelParser_V001Test {
     assertNull(((ClassifierModel_V001) model.elements.get(5)).parentId);
   }
 
+  /** A package is collapsed if its head says so, and expanded if it doesn't. */
+  @Test
+  void collapsedPackage() throws Exception {
+    String text = EMPTY_SECTIONS.replace("=== MODEL ===\n",
+      "=== MODEL ===\npackage A (11111111) collapsed\npackage B (22222222) in 11111111\n");
+
+    ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(text);
+
+    assertTrue(((PackageModel_V001) model.elements.get(0)).isCollapsed);
+    assertFalse(((PackageModel_V001) model.elements.get(1)).isCollapsed);
+  }
+
   /** A relation names its ends by ID and keeps multiplicities, arrowhead and label. */
   @Test
   void relationEnds() throws Exception {
