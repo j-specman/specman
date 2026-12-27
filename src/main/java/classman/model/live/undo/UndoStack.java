@@ -15,6 +15,9 @@ public class UndoStack {
   private final List<List<Edit>> compositions = new ArrayList<>();
   private final List<Runnable> stateListeners = new ArrayList<>();
   private int pausedDepth;
+  /** The last edit which was done when the model was saved, null if none was. */
+  private Edit savePoint;
+  private boolean isSavePointLost;
 
   /** Notes an edit which has been done, unless the stack is paused. */
   public void record(Edit edit) {
@@ -24,6 +27,9 @@ public class UndoStack {
     if (!compositions.isEmpty()) {
       compositions.get(compositions.size() - 1).add(edit);
       return;
+    }
+    if (savePoint != null && undone.contains(savePoint)) {
+      isSavePointLost = true;
     }
     done.add(edit);
     undone.clear();
@@ -84,11 +90,29 @@ public class UndoStack {
     stateChanged();
   }
 
-  /** Forgets all edits, for example after the model was loaded again from its file. */
+  /** Forgets all edits, for example after the model was loaded again from its file. There is no saved state to come
+   * back to then. */
   public void discardAll() {
     done.clear();
     undone.clear();
+    isSavePointLost = true;
     stateChanged();
+  }
+
+  /** Notes that the model, as it is now, has been saved. */
+  public void markSavePoint() {
+    savePoint = lastDone();
+    isSavePointLost = false;
+  }
+
+  /** @return whether the model is in the state in which it was saved last, as it was when {@link #markSavePoint()} was
+   * called, which undo and redo can lead back to */
+  public boolean isAtSavePoint() {
+    return !isSavePointLost && savePoint == lastDone();
+  }
+
+  private Edit lastDone() {
+    return done.isEmpty() ? null : done.get(done.size() - 1);
   }
 
   /** @param listener is run when what can be undone or redone has changed, to enable and disable the menu entries */

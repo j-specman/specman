@@ -183,4 +183,55 @@ class ClassmanModelLimoTest {
     assertEquals(2, told[0]);
     assertTrue(model.canRedo());
   }
+
+  /** Undo and redo lead back to the state which was marked as saved, and away from it. */
+  @Test
+  void savedState() {
+    model.markSaved();
+    assertTrue(model.isAtSavedState());
+
+    kunde.name.set("Customer");
+    assertFalse(model.isAtSavedState());
+    model.undo();
+    assertTrue(model.isAtSavedState());
+    model.redo();
+    assertFalse(model.isAtSavedState());
+  }
+
+  /** The saved state is where the history was when it was marked, however much had been done before. */
+  @Test
+  void savedStateAfterSteps() {
+    kunde.name.set("Customer");
+    model.markSaved();
+
+    konto.name.set("Account");
+    model.undo();
+    assertTrue(model.isAtSavedState());
+    model.undo();
+    assertFalse(model.isAtSavedState());
+  }
+
+  /** A new step after going back from the saved state throws the saved state away for good. */
+  @Test
+  void savedStateLost() {
+    kunde.name.set("Customer");
+    model.markSaved();
+    model.undo();
+
+    konto.name.set("Account");
+    model.undo();
+
+    assertFalse(model.isAtSavedState());
+  }
+
+  /** Forgetting the history leaves no saved state to come back to. */
+  @Test
+  void savedStateAfterDiscardingHistory() {
+    kunde.name.set("Customer");
+    model.markSaved();
+
+    model.discardHistory();
+
+    assertFalse(model.isAtSavedState());
+  }
 }

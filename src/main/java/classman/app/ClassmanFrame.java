@@ -51,6 +51,8 @@ public class ClassmanFrame extends JFrame {
   private ClassmanModel_LIMO model;
   private Path modelFile;
   private boolean hasUnsavedChanges;
+  /** Set for a model which differs from its file whatever its history says, like one read from a working copy. */
+  private boolean isUnsavedStateForced;
   private final WorkingCopySession workingCopy = new WorkingCopySession(this, () -> model, this::showReloadedModel);
   private ModelTreeModel modelTreeModel;
   private ProfileTreeModel profileTreeModel;
@@ -73,6 +75,8 @@ public class ClassmanFrame extends JFrame {
    * @param file where the model comes from, null for a model which has no file yet */
   public void showModel(ClassmanModel_LIMO newModel, Path file) {
     installModel(newModel, file);
+    isUnsavedStateForced = false;
+    model.markSaved();
     hasUnsavedChanges = false;
     showTitle();
     expandAll(modelTree);
@@ -85,7 +89,7 @@ public class ClassmanFrame extends JFrame {
     model = newModel;
     modelFile = file;
     model.addUndoStateListener(this::showUndoState);
-    model.addListener(changes -> markChanged());
+    model.addListener(changes -> refreshUnsavedState());
     modelTreeModel = new ModelTreeModel(model);
     profileTreeModel = new ProfileTreeModel(model, AppTexts.PROFILE);
     modelTree.setModel(modelTreeModel);
@@ -99,11 +103,19 @@ public class ClassmanFrame extends JFrame {
     setTitle(WindowTitle.of(modelFile == null ? null : modelFile.getFileName().toString(), hasUnsavedChanges));
   }
 
-  private void markChanged() {
-    if (!hasUnsavedChanges) {
-      hasUnsavedChanges = true;
+  /** Shows a star in the title while the model is not in the state in which it was saved, which an undo can lead back
+   * to. */
+  private void refreshUnsavedState() {
+    boolean isUnsaved = isUnsavedStateForced || !model.isAtSavedState();
+    if (isUnsaved != hasUnsavedChanges) {
+      hasUnsavedChanges = isUnsaved;
       showTitle();
     }
+  }
+
+  private void forceUnsavedState() {
+    isUnsavedStateForced = true;
+    refreshUnsavedState();
   }
 
   /** Shows an empty model which has no file yet. */
@@ -155,6 +167,8 @@ public class ClassmanFrame extends JFrame {
   }
 
   private void markSaved() {
+    isUnsavedStateForced = false;
+    model.markSaved();
     hasUnsavedChanges = false;
     showTitle();
   }
@@ -244,7 +258,7 @@ public class ClassmanFrame extends JFrame {
     boolean isWorkingCopyUsed = !source.equals(file);
     workingCopy.start(file, loaded, isWorkingCopyUsed);
     if (isWorkingCopyUsed) {
-      markChanged();
+      forceUnsavedState();
     }
     recentFiles.add(file);
     return true;
@@ -254,6 +268,7 @@ public class ClassmanFrame extends JFrame {
   private void showReloadedModel(ClassmanModel_LIMO reloaded) {
     TreeViewState modelTreeState = TreeViewState.of(modelTree);
     TreeViewState profileTreeState = TreeViewState.of(profileTree);
+    isUnsavedStateForced = true;
     hasUnsavedChanges = true;
     installModel(reloaded, modelFile);
     modelTreeState.applyTo(modelTree);

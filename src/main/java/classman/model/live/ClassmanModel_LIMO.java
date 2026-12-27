@@ -266,6 +266,17 @@ public class ClassmanModel_LIMO {
     undoStack.discardAll();
   }
 
+  /** Notes that the model, as it is now, has been saved. */
+  public void markSaved() {
+    undoStack.markSavePoint();
+  }
+
+  /** @return whether the model is in the state in which it was saved, which is also so after undo or redo has led back to
+   * it. A model which was never marked as saved is in it as long as nothing has been done. */
+  public boolean isAtSavedState() {
+    return undoStack.isAtSavePoint();
+  }
+
   /** @param listener is run when it has changed whether something can be undone or redone */
   public void addUndoStateListener(Runnable listener) {
     undoStack.addStateListener(listener);
