@@ -303,9 +303,34 @@ Eine Specman-Spezifikation soll Diagramme eines lebenden Modells zeigen, nicht K
 * *Schritte, nach jedem ein Stopp:* (a) Resolver und Anzeige mit Stereotypen, (b) Aktualisieren, (c) Classman öffnen, (d) Einfügen-Dialog. Danach das Gefühl prüfen: in Classman umbenennen, speichern, in Specman zusehen.
 * *Nicht im PoC:* Change-Marks des Modells in Specmans Farben, Annehmen und Ablehnen auch im Modell, Verweise aus dem Schritttext auf Klassen.
 
+## Roadmap 1.0
+
+Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-Grundlage) ist technisch abgeschlossen. Der Weg zu Classman 1.0.0 besteht aus sukzessivem Ausbau, nach jedem Schritt wird geprüft. Die Reihenfolge ergibt sich aus der Praxis, auch aus dem ersten Projekt, das von Visual Paradigm nach Classman portiert wird.
+
+*Entschieden:*
+
+* *Modellumfang:* Version 1 bleibt bei den vorhandenen Diagrammarten (Klassen, Sequenz, Sketch) und bei Klassen, Relationen, Paketen und Diagrammen im Modell. Akteure und Anwendungsfälle kommen nicht in 1.0.
+* *Neue Diagrammformen später:* Das Format soll abwärtskompatibel erweitert werden, wie es bei Specman von 1.4 bis 1.7 gelungen ist. Eine ältere Version erkennt eine neuere Datei und lehnt sie ab, statt sie zu beschädigen.
+* *Import:* Noch nicht. Erst die Praxis zeigt, was über das hinaus gebraucht wird, was ein Agent allein kann. Kleine Portierungen nach Classman haben sich als vielversprechend erwiesen.
+* *Nur beobachten, nicht lösen:* Zwei Schreiber auf einer `.clm` (in Specman gibt es dasselbe, in der Praxis kein Problem, weil immer eine Arbeitskopie im Spiel ist) und exklusive Sperren auf Teilbereichen des Modells, falls mehrere Personen gleichzeitig arbeiten. Ein Git-Merge der kanonischen Textdatei dürfte viele Fälle ohne Sperre lösen, und Pakete und Diagramme haben IDs, an denen sich ein Modell später aufteilen ließe.
+* *Verweise aus Specman-Texten auf Klassen* und das Zusammenspiel der Änderungsmarken von Specman und Modell sind Fernziel, nicht 1.0.
+
+*Geplant für 1.0:*
+
+* Die beiden anderen Diagrammarten (Sequenz, Sketch) im Standalone-Editor, mit Panel-Muster wie beim Klassendiagramm.
+* Änderungsmodus.
+* Profilbereich: Stereotypen anlegen, umbenennen, löschen, Icons, Tags, Kopplung an Meta-Typen.
+* Suchfunktion.
+* *"Wo benutzt?" in beide Richtungen:* Für ein Element im Baum die Diagramme anzeigen, in denen es vorkommt, und dorthin navigieren. Für ein Element im Diagramm "Im Modell-Explorer anzeigen". Das dient auch dem Löschen und Umbenennen.
+* Bedienung: Verschieben per Drag and Drop für Pakete und Klassen, Umsortieren von Attributen und Methoden, Mehrfachauswahl, Kopieren und Einfügen von Klassen zwischen Diagrammen und Modellen, Tastaturbedienung im Baum, Navigationsbereich und Seiteneinteilung des PDF.
+* Sanitizer: Schritte 2 bis 4 (unbekannte IDs als Fehler, alle Beschriftungen aus Modell und Profil nachziehen), dazu die Kommandozeile mit `--resolve-link` und `--version` und "Link auf ein Diagramm kopieren".
+* Dateiformat: feste Versionsnummer statt `0.1` und die Regel für ältere Versionen.
+* Austausch: Export eines Diagramms als `.cld`, als Bild und als PDF.
+* Auslieferung: Installer mit Starter und Dateizuordnung für `.clm`, Handbuch, Texte in Deutsch und Englisch, Absprache mit einer schon laufenden Instanz (`--open-diagram`).
+
 ## Offene Punkte
 
 * *Identität eines Elements im Diagramm:* Diagramm-Elemente tragen die ID des Modellelements. Darf eine Klasse in einem Diagramm zweimal vorkommen? Wenn nein, ist das eine Regel, die der Sanitizer prüft. Wenn ja, braucht die Platzierung eine eigene ID. Dasselbe gilt für Relationen.
 * *Übernahme vorhandener Diagramme* (`.cld`-Dateien und in Specman eingebettete Diagramme ohne Modell) in ein Modell: Wie geht man mit importierten Diagrammen um, auch bei doppelten Klassen? Muss später sehr genau überlegt werden.
 * *Zusammenspiel mit Specman* über den Link auf ein Diagramm hinaus: Sollen Specman-Texte auf Modellklassen verweisen können (Begriffe, Rückverfolgbarkeit)? Gehören ein Specman-Change-Set und ein clm-Change-Set zusammen? Noch nicht besprochen.
-* *Was enthält das Modell außer Klassen* (Akteure, Anwendungsfälle)? Diagrammarten wie das Sequenzdiagramm referenzieren Modellelemente, deshalb betrifft das die Basis des Standalone. Eigene Designentscheidung.
+* *Was enthält das Modell außer Klassen* (Akteure, Anwendungsfälle)? Entschieden für 1.0: nichts darüber hinaus, siehe <<Roadmap 1.0>>. Diagrammarten wie das Sequenzdiagramm referenzieren Modellelemente, deshalb betrifft die Frage die Basis des Standalone und bleibt für spätere Versionen eine eigene Designentscheidung.

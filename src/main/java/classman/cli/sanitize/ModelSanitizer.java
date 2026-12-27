@@ -50,6 +50,13 @@ public final class ModelSanitizer {
    * content which can't be read, or which is of another kind than the envelope names, is a problem. The ID and the name
    * in the content are brought to the ones of the envelope, which are the ones that count.
    * <p>
+   * A class diagram is also checked against the model, see {@link ClassDiagramModelCheck}: each class and relation of the
+   * diagram names an element of the model by its ID, and an ID which has none, which the model doesn't know, or which
+   * belongs to another kind of element, is a problem. Nobody can tell what was meant, and the name of a class is no key.
+   * What the model says about a class or relation is taken over by the diagram when the file is written, and each
+   * difference is listed as a change: a name, a stereotype, tagged values, the look, a member which is added, removed or
+   * changed, the type, ends, label, multiplicities and arrowheads of a relation.
+   * <p>
    * <b>Writing</b>, {@link ModelFileText#of}: The file is written as the application writes it when it saves, in the
    * canonical form: the sections in their order, the tree before the relations and links, one formatting. The class
    * diagrams are written as the editor would show them, which is the point of the whole operation: By the ID of a class,
@@ -64,10 +71,10 @@ public final class ModelSanitizer {
    * <p>
    * <b>What is not covered yet</b>, because it needs more than loading and writing:
    * <ul>
-   *   <li>A class diagram which refers to a class or relation which the model doesn't have is not reported, the class
-   *   stays as it is stored. The same goes for the type of a lifeline of a sequence diagram, and for the stereotypes of the
-   *   diagrams other than class diagrams: they are neither checked against the model and the profile, nor are their texts
-   *   updated when the model or the profile say something else now.</li>
+   *   <li>A sequence diagram which refers to a class by {@code type(id)} is not checked against the model, and the type
+   *   text is not updated when the class is renamed. The same goes for the stereotypes of the diagrams other than class
+   *   diagrams: they are neither checked against the profile, nor are their texts updated when the profile says
+   *   something else now.</li>
    *   <li>Comments of the file are gone, except the line with the version at the start.</li>
    *   <li>The order of the elements may change, to the canonical one, and what the canonical form has and the file
    *   hasn't is added: the settings block and the marker of the appendix.</li>
@@ -81,7 +88,7 @@ public final class ModelSanitizer {
   public ModelSanitizeResult sanitize(String fileText) throws ModelFileProblems {
     ClassmanModel_LIMO model = load(fileText);
     DiagramKinds kinds = new DiagramKinds(new StandaloneClassmanServices(new ProfileStereotypes(model)));
-    DiagramChecks checks = new DiagramChecks(kinds);
+    DiagramChecks checks = new DiagramChecks(kinds, model);
     List<String> problems = new ArrayList<>();
     List<String> changes = new ArrayList<>();
     for (Diagram_LIMO diagram : model.diagrams()) {
@@ -90,7 +97,9 @@ public final class ModelSanitizer {
     if (!problems.isEmpty()) {
       throw new ModelFileProblems(problems);
     }
-    noteUpdatesFromModel(model, changes);
+    for (Diagram_LIMO diagram : model.diagrams()) {
+      checks.noteUpdatesFromModel(diagram, changes);
+    }
     return new ModelSanitizeResult(ModelFileText.of(model), changes);
   }
 
@@ -100,15 +109,6 @@ public final class ModelSanitizer {
     }
     catch (ModelLoadException e) {
       throw new ModelFileProblems(e.problems());
-    }
-  }
-
-  /** A diagram whose text the model changes when the file is written, is noted: it was out of date. */
-  private static void noteUpdatesFromModel(ClassmanModel_LIMO model, List<String> changes) {
-    for (Diagram_LIMO diagram : model.diagrams()) {
-      if (!ModelFileText.diagramTextOf(model, diagram).equals(diagram.source.get())) {
-        changes.add(DiagramChecks.addressOf(diagram) + ": updated from the model");
-      }
     }
   }
 }

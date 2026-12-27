@@ -34,14 +34,14 @@ import java.util.Set;
  * A class shows all members of the model, except those which the stored text lists as hidden. A look which the stored
  * text gives a class overrides the one of the model, part by part.
  */
-class ClassDiagramProjection {
+public class ClassDiagramProjection {
   private final ClassmanModel_LIMO model;
   private final ClassifierSaver saver;
   private final ClassifierUpdater updater;
   private final RelationUpdater relationUpdater;
   private final SourceRewriter_V001 rewriter = new SourceRewriter_V001();
 
-  ClassDiagramProjection(ClassmanModel_LIMO model) {
+  public ClassDiagramProjection(ClassmanModel_LIMO model) {
     this.model = model;
     this.saver = new ClassifierSaver(model);
     this.updater = new ClassifierUpdater(model);
@@ -50,7 +50,7 @@ class ClassDiagramProjection {
 
   /** @return the source as the editor gets it, the stored source itself if the model changes nothing in it or if it
    * can't be read. A class which the model doesn't have stays as it is stored. */
-  String project(String storedSource) {
+  public String project(String storedSource) {
     return rewriter.rewritten(storedSource, diagram -> {
       diagram.classes().forEach(this::showModelIn);
       diagram.relations().forEach(this::showModelIn);
@@ -178,7 +178,7 @@ class ClassDiagramProjection {
 
   /** @return the relation of the model which the box stands for, null if there is none, or if it is of another kind
    * there: only an association, aggregation and composition can be changed into each other */
-  private Relation_LIMO relationOf(AbstractRelationModel_V001 box) {
+  public Relation_LIMO relationOf(AbstractRelationModel_V001 box) {
     AbstractElement_LIMO element = box.id == null ? null : model.find(box.id);
     if (!(element instanceof Relation_LIMO live)) {
       return null;
@@ -219,7 +219,7 @@ class ClassDiagramProjection {
 
   /** @return the class of the model which the box stands for, null if there is none, or if it is another kind of class
    * there, which a box can't be changed into */
-  private Classifier_LIMO classifierOf(ClassModel_V001 box) {
+  public Classifier_LIMO classifierOf(ClassModel_V001 box) {
     AbstractElement_LIMO element = box.id == null ? null : model.find(box.id);
     return element instanceof Classifier_LIMO classifier && classifier.kind() == box.kind ? classifier : null;
   }

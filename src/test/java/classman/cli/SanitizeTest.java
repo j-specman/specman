@@ -143,10 +143,95 @@ class SanitizeTest {
     CLIResult result = ClassmanCLIFT.sanitize(file);
 
     assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
-    assertTrue(result.stdout.contains("diagram \"Kundenübersicht\" (aaaaaaaa): updated from the model"), result.toString());
+    assertTrue(result.stdout.contains("diagram \"Kundenübersicht\" (aaaaaaaa): class \"Debitor\" (04de91aa): name \"Kunde\" -> \"Debitor\""),
+      result.toString());
     String source = new ClmFileExcerpts(contentOf(file)).diagram("aaaaaaaa").source;
     assertTrue(source.contains("class Debitor (04de91aa)"), source);
     assertFalse(source.contains("Kunde (04de91aa)"), source);
+  }
+
+  /** A member and the label of a relation which are changed in the model are changed in the diagram, each one listed. */
+  @Test
+  void changedMemberAndRelationLabelAreListed(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    ClassmanCLIFT.sanitize(file);
+    Files.writeString(file.toPath(), contentOf(file).replaceFirst("-name [(]0a0a0a01[)]", "-vorname (0a0a0a01)")
+      .replaceFirst("\"besitzt\"", "\"hat\""), StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("class \"Kunde\" (04de91aa): attribute changed: -name (0a0a0a01)"), result.toString());
+    assertTrue(result.stdout.contains("-vorname (0a0a0a01)"), result.toString());
+    assertTrue(result.stdout.contains("relation (e0000001): label \"besitzt\" -> \"hat\""), result.toString());
+  }
+
+  private static final String MODEL_WITH_TWO_CLASSES = """
+    === PROFILE ===
+    === MODEL ===
+    class Kunde (04de91aa)
+    interface Zahlbar (d4e5f6a7)
+    === DIAGRAMS ===
+    diagram (aaaaaaaa) classdiagram "Uebersicht" `
+    classdiagram "Uebersicht" (aaaaaaaa) {
+    %s
+    }
+    `
+    """;
+
+  private static File fileWithDiagramContent(Path directory, String content) throws IOException {
+    Path file = directory.resolve("bank.clm");
+    Files.writeString(file, MODEL_WITH_TWO_CLASSES.formatted(content), StandardCharsets.UTF_8);
+    return file.toFile();
+  }
+
+  /** A class of a diagram which has no ID, or an ID which the model doesn't know, or another kind of class there, is
+   * reported, with all others at once, and nothing is written. */
+  @Test
+  void unknownClassOfDiagramIsReported(@TempDir Path directory) throws Exception {
+    File file = fileWithDiagramContent(directory, """
+          class Kunde (04de91aa) at(20, 20)
+          class Ghost (99999999) at(200, 20)
+          class Anonym at(400, 20)
+          class Zahlbar (d4e5f6a7) at(600, 20)""");
+    String before = contentOf(file);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("diagram \"Uebersicht\" (aaaaaaaa): class \"Ghost\" (99999999): the model has nothing with this ID"),
+      result.toString());
+    assertTrue(result.stderr.contains("class \"Anonym\" has no ID"), result.toString());
+    assertTrue(result.stderr.contains("class \"Zahlbar\" (d4e5f6a7): the model has an interface with this ID, the diagram class"),
+      result.toString());
+    assertEquals(before, contentOf(file));
+  }
+
+  /** A relation of a diagram which the model doesn't have is reported. */
+  @Test
+  void unknownRelationOfDiagramIsReported(@TempDir Path directory) throws Exception {
+    File file = fileWithDiagramContent(directory, """
+          class Kunde (04de91aa) at(20, 20)
+          interface Zahlbar (d4e5f6a7) at(300, 20)
+          implements (e9999999) 04de91aa -> d4e5f6a7""");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("diagram \"Uebersicht\" (aaaaaaaa): relation (e9999999): the model has nothing with this ID"),
+      result.toString());
+  }
+
+  /** The classes which the model knows are fine. */
+  @Test
+  void knownClassesAreAccepted(@TempDir Path directory) throws Exception {
+    File file = fileWithDiagramContent(directory, """
+          class Kunde (04de91aa) at(20, 20)
+          interface Zahlbar (d4e5f6a7) at(300, 20)""");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
   }
 
   @Test
