@@ -71,14 +71,13 @@ class LinkedClassmanModelFileTest {
     assertTrue(hasColor(area.getFullSizeImage(), ENTITY_FILL));
   }
 
-  /** Scenario: Specman never writes into a model file. The diagram has no file to save, and the user can't edit it. */
+  /** Scenario: Specman never writes into a model file. The diagram has no file to save. */
   @Test
   void testModelFileIsNeverWritten(@TempDir Path directory) throws IOException {
     LinkedClassmanImageEditArea area = load(directory, "classman://./bank.clm#aaaaaaaa,Kunden");
 
     assertNull(area.linkedFile());
     assertFalse(area.needsSaving());
-    assertFalse(area.isDiagramEditable());
   }
 
   /** Scenario: The model has no diagram with this ID. The area shows a placeholder, and the model keeps the link. */

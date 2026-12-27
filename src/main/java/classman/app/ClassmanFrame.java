@@ -7,6 +7,7 @@ import classman.app.tree.ProfileTreeModel;
 import classman.app.tree.TreeViewState;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Diagram_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 import common.input.RunnableAction;
@@ -27,6 +28,7 @@ import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.prefs.Preferences;
 
 /**
@@ -264,6 +266,14 @@ public class ClassmanFrame extends JFrame {
     }
     recentFiles.add(file);
     return true;
+  }
+
+  /** Shows the diagram with the ID, in the tab or the window it is in if it is open already.
+   * @return false if the model has no such diagram */
+  public boolean openDiagram(String diagramId) {
+    Optional<Diagram_LIMO> diagram = model.diagrams().stream().filter(each -> each.id().equals(diagramId)).findFirst();
+    diagram.ifPresent(diagramViews::open);
+    return diagram.isPresent();
   }
 
   /** The working copy was changed from outside: its model replaces the one in the window, and the old history is gone. */

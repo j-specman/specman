@@ -6,22 +6,31 @@ import com.formdev.flatlaf.FlatLightLaf;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import java.nio.file.Path;
 
-/** Starts Classman: opens the model file which is given as the only argument, or an empty model. */
+/** Starts Classman: opens the model file which is given as the first argument, or an empty model. With the option
+ * {@value ClassmanArguments#OPEN_DIAGRAM_OPTION} and the ID of a diagram it shows this diagram right away. */
 public final class Classman {
   private Classman() {
   }
 
   public static void main(String[] args) throws Exception {
     setLookAndFeel();
-    SwingUtilities.invokeAndWait(() -> openWindow(args));
+    ClassmanArguments arguments;
+    try {
+      arguments = ClassmanArguments.parse(args);
+    }
+    catch (IllegalArgumentException wrongArguments) {
+      System.err.println(wrongArguments.getMessage());
+      System.exit(1);
+      return;
+    }
+    SwingUtilities.invokeAndWait(() -> openWindow(arguments));
   }
 
-  private static void openWindow(String[] args) {
+  private static void openWindow(ClassmanArguments arguments) {
     ClassmanFrame frame = new ClassmanFrame();
-    if (args.length > 0) {
-      if (!frame.open(Path.of(args[0]))) {
+    if (arguments.modelFile() != null) {
+      if (!frame.open(arguments.modelFile())) {
         System.exit(1);
       }
     }
@@ -29,6 +38,9 @@ public final class Classman {
       frame.showNewModel();
     }
     frame.setVisible(true);
+    if (arguments.diagramId() != null && !frame.openDiagram(arguments.diagramId())) {
+      System.err.println("The model has no diagram with the ID " + arguments.diagramId());
+    }
   }
 
   private static void setLookAndFeel() {

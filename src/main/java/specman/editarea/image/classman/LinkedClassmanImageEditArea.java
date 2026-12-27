@@ -2,9 +2,12 @@ package specman.editarea.image.classman;
 
 import specman.ChangeInfo;
 import specman.ChangeSet;
+import specman.EditException;
 import specman.editarea.ImageClipboardSelection;
 import specman.editarea.image.Picture;
 import specman.editarea.image.SourceImageContextMenu;
+import specman.link.classman.ClassmanInstanceStarter;
+import specman.link.classman.ClassmanLink;
 import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;
 import specman.model.v002.AbstractImageEditAreaModel_V002;
@@ -183,10 +186,32 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   }
 
   /** A diagram which can't be written is not edited: its source is nobody's diagram, and nothing the user did to it
-   * would reach the file. The user can link another file instead. */
+   * would reach the file. The user can link another file instead. A diagram out of a model file is edited in Classman,
+   * see {@link #edit()}. */
   @Override
   public boolean isDiagramEditable() {
-    return target.file() != null;
+    return target.file() != null || target.isInModelFile();
+  }
+
+  /** A diagram out of a model file is edited in Classman, which Specman starts for it. Specman only reads model files. */
+  @Override
+  public void edit() {
+    if (target.isInModelFile()) {
+      openInClassman();
+    }
+    else {
+      super.edit();
+    }
+  }
+
+  private void openInClassman() {
+    try {
+      ClassmanInstanceStarter.ofRunningInstance().start(target.watchedFile(),
+        ClassmanLink.parse(target.link()).diagramId());
+    }
+    catch (IOException cantStart) {
+      editor().showError(new EditException("msg.classman.open.failed", cantStart.getMessage()));
+    }
   }
 
   @Override
