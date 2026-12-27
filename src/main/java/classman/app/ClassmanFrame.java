@@ -8,6 +8,7 @@ import classman.app.tree.TreeViewState;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Stereotype_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 import common.input.RunnableAction;
@@ -17,6 +18,7 @@ import common.input.WindowClosingListener;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -45,7 +47,7 @@ public class ClassmanFrame extends JFrame {
 
   private final ElementTree modelTree = new ElementTree(true);
   private final PackageFolding packageFolding = new PackageFolding(modelTree);
-  private final JTree profileTree = new ElementTree(false);
+  private final ElementTree profileTree = new ElementTree(true);
   private final DiagramViews diagramViews = new DiagramViews();
   private final FileActions fileActions = new FileActions(this::newModel, this::openFile, this::open, this::saveFile,
     this::saveFileAs, this::exit);
@@ -60,6 +62,7 @@ public class ClassmanFrame extends JFrame {
   private final WorkingCopySession workingCopy = new WorkingCopySession(this, () -> model, this::showReloadedModel);
   private ModelTreeModel modelTreeModel;
   private ProfileTreeModel profileTreeModel;
+  private ProfileTreeActions profileActions;
 
   public ClassmanFrame() {
     setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -99,6 +102,8 @@ public class ClassmanFrame extends JFrame {
     modelTree.setModel(modelTreeModel);
     profileTree.setModel(profileTreeModel);
     installTreeActions(new ModelTreeActions(modelTree, modelTreeModel, model, new DeletionDialog(this)));
+    installProfileActions(new ProfileTreeActions(profileTree, profileTreeModel, model, new DeletionDialog(this),
+      stereotype -> StereotypeDialog.choose(this, stereotype, new StereotypeNameCheck(model))));
     showUndoState();
     showTitle();
   }
@@ -134,6 +139,21 @@ public class ClassmanFrame extends JFrame {
       keys.put(deleteKey, DELETE_KEY);
     }
     modelTree.getActionMap().put(DELETE_KEY, new RunnableAction(actions::deleteSelected));
+  }
+
+  private void installProfileActions(ProfileTreeActions actions) {
+    profileActions = actions;
+    profileTree.setNameCheck(new StereotypeNameCheck(model), this::showNameProblem);
+    profileTree.setComponentPopupMenu(new ProfileTreePopupMenu(profileTree, actions));
+    InputMap keys = profileTree.getInputMap(JComponent.WHEN_FOCUSED);
+    for (KeyStroke deleteKey : UiInputConventions.deleteKeyStrokes()) {
+      keys.put(deleteKey, DELETE_KEY);
+    }
+    profileTree.getActionMap().put(DELETE_KEY, new RunnableAction(actions::deleteSelected));
+  }
+
+  private void showNameProblem(String problem) {
+    JOptionPane.showMessageDialog(this, problem, AppTexts.NAME_REFUSED, JOptionPane.WARNING_MESSAGE);
   }
 
   /** Writes the model to its file, or asks where to write it if it has none yet.
@@ -292,7 +312,9 @@ public class ClassmanFrame extends JFrame {
   private JSplitPane buildMainArea() {
     JSplitPane trees = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(modelTree), new JScrollPane(profileTree));
     trees.setResizeWeight(0.7);
-    modelTree.addMouseListener(new DiagramOpener(modelTree, diagramViews::open));
+    modelTree.addMouseListener(new DoubleClickOpener<>(modelTree, Diagram_LIMO.class, diagramViews::open));
+    profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, Stereotype_LIMO.class,
+      stereotype -> profileActions.edit(stereotype)));
     new TreeClassDrag(modelTree, diagramViews::placeClasses);
     JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);
     mainArea.setDividerLocation(TREES_WIDTH);

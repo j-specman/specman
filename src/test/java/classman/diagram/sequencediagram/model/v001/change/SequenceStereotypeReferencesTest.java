@@ -83,4 +83,34 @@ class SequenceStereotypeReferencesTest {
   void elementWordIsLifeline() {
     assertEquals("lifeline", references.elementWord());
   }
+
+  private static final String PROFILE_SOURCE = """
+      sequencediagram {
+          lifeline A (aaaaaaaa) <<Entity>> (7b2f90c1)
+          lifeline B (bbbbbbbb) <<Service>> (7b2f90c2)
+          lifeline C (cccccccc)
+          fragment (fffffff1) alt <<Entity>> (7b2f90c1) "tenant" { operand { } }
+      }
+      """;
+
+  /** In a model file the stereotypes name the entries of the profile by ID, which is what is looked for there. */
+  @Test
+  void usersOfProfileStereotypeAreFoundByItsId() {
+    assertEquals(List.of("lifeline 'A'", "fragment 'tenant'"), references.describedUsersOfId(PROFILE_SOURCE, "7b2f90c1"));
+    assertTrue(references.describedUsersOfId(PROFILE_SOURCE, "99999999").isEmpty());
+    assertTrue(references.describedUsersOfId("sequencediagram {", "7b2f90c1").isEmpty());
+  }
+
+  @Test
+  void removingProfileStereotypeLeavesTheOthers() {
+    String rewritten = references.withoutIds(PROFILE_SOURCE, Set.of("7b2f90c1"));
+
+    assertFalse(rewritten.contains("Entity"), rewritten);
+    assertTrue(rewritten.contains("<<Service>> (7b2f90c2)"), rewritten);
+  }
+
+  @Test
+  void sourceWithoutUseOfTheIdStaysAsItIs() {
+    assertSame(PROFILE_SOURCE, references.withoutIds(PROFILE_SOURCE, Set.of("99999999")));
+  }
 }

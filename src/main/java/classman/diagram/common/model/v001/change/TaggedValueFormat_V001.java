@@ -14,6 +14,11 @@ import java.util.regex.Pattern;
 public class TaggedValueFormat_V001 {
     private static final Pattern KEY = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*(?:[-/][\\p{L}\\p{N}_]+)*");
 
+    /** @return true if the text can be the key of a tagged value: a name of the diagram format, like OWNER or table-name */
+    public static boolean isValidKey(String key) {
+        return KEY.matcher(key).matches();
+    }
+
     /** @return the text which shows the tagged value, key=value */
     public String textOf(TaggedValueModel_V001 tag) {
         return tag.value == null || tag.value.isEmpty() ? tag.key : tag.key + "=" + tag.value;
@@ -28,7 +33,7 @@ public class TaggedValueFormat_V001 {
         int equals = text.indexOf('=');
         String key = (equals < 0 ? text : text.substring(0, equals)).strip();
         String value = equals < 0 ? null : text.substring(equals + 1).strip();
-        if (!KEY.matcher(key).matches() || (value != null && value.isEmpty())) {
+        if (!isValidKey(key) || (value != null && value.isEmpty())) {
             return Optional.empty();
         }
         return Optional.of(new TaggedValueLine_V001(key, value));

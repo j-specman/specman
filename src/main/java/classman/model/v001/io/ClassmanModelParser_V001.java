@@ -131,6 +131,10 @@ public class ClassmanModelParser_V001 {
         if (ctx.labelSpec() != null) {
             model.label = unquote(ctx.labelSpec().QUOTED_STRING().getText());
         }
+        if (ctx.iconSpec() != null) {
+            String token = ctx.iconSpec().BACKTICK_TEXT().getText();
+            model.iconSvg = token.substring(1, token.length() - 1);
+        }
         model.style = stereotypeStyleReader.read(ctx.styleSpec());
         if (ctx.tagKeys() != null) {
             for (TagKeyContext key : ctx.tagKeys().tagKey()) {
@@ -241,7 +245,7 @@ public class ClassmanModelParser_V001 {
     private DiagramEnvelopeModel_V001 diagram(DiagramEnvelopeContext ctx) throws ClassmanModelParseException {
         String name = ctx.diagramName() == null ? null : diagramName(ctx.diagramName());
         DiagramEnvelopeModel_V001 model =
-            new DiagramEnvelopeModel_V001(ctx.kind.getText(), name, sourceOf(ctx.DIAGRAM_SOURCE().getText()));
+            new DiagramEnvelopeModel_V001(ctx.kind.getText(), name, sourceOf(ctx.BACKTICK_TEXT().getText()));
         model.id = id(ctx.diagramId);
         model.change = change(ctx.diagramMark);
         model.nameChange = textChange(ctx.nameChange);

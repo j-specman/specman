@@ -18,6 +18,7 @@ import classman.model.v001.DiagramEnvelopeModel_V001;
 import classman.model.v001.PackageModel_V001;
 import classman.model.v001.RelationModel_V001;
 import classman.model.v001.StereotypeModel_V001;
+import classman.model.v001.shared.StereotypeReference_V001;
 import classman.model.v001.io.ClassmanModelParseException;
 import classman.model.v001.io.ClassmanModelParser_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
@@ -109,8 +110,17 @@ public class LiveModelLoader {
     if (isTaken(file.id)) {
       return;
     }
+    if (!StereotypeReference_V001.isValidName(file.name)) {
+      report("The stereotype name " + file.name + " may only have letters, digits and underscores.");
+      return;
+    }
+    if (model.stereotypes().stream().anyMatch(existing -> existing.name.get().equals(file.name))) {
+      report("The stereotype name " + file.name + " is taken more than once.");
+      return;
+    }
     Stereotype_LIMO stereotype = model.createStereotype(file.id, file.name);
     stereotype.label.set(file.label);
+    stereotype.icon.set(file.iconSvg);
     stereotype.style.set(file.style.copy());
     stereotype.tagKeys.set(List.copyOf(file.tagKeys));
   }

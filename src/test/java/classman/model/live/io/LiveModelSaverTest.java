@@ -49,6 +49,7 @@ class LiveModelSaverTest {
   void builtModelRoundTrip() throws Exception {
     ClassmanModel_LIMO model = new ClassmanModel_LIMO("Shop", new Random(5));
     Stereotype_LIMO entity = model.createStereotype("Entity");
+    entity.icon.set("<svg width=\"16\"><g id=\"a`b\"/></svg>");
     Package_LIMO core = model.createPackage(model.root(), "Core");
     Classifier_LIMO order = model.createClassifier(core, ClassKind_V001.CLASS, "Order");
     Classifier_LIMO item = model.createClassifier(model.root(), ClassKind_V001.INTERFACE, "Item");
@@ -65,6 +66,7 @@ class LiveModelSaverTest {
     assertTrue(text.contains("class Order (" + order.id() + ") in " + core.id() + " <<Entity>> (" + entity.id() + ")"));
     assertTrue(text.contains("implements (" + relation.id() + ") " + order.id() + " -> " + item.id()));
     assertFalse(text.contains("Scrap"));
+    assertTrue(text.contains(" icon `<svg width=\"16\"><g id=\"a&#96;b\"/></svg>`"), text);
     assertEquals(text, LiveModelSaver.saveText(LiveModelLoader.loadText(text)));
   }
 }

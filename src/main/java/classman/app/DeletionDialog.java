@@ -38,7 +38,7 @@ class DeletionDialog implements DeletionConfirmer {
     int row = 1;
     row = appendRow(layout, GAP, row);
     row = appendRow(layout, ROW, row);
-    panel.add(new JLabel(AppTexts.DELETION_ALSO), CC.xyw(1, row, 2));
+    panel.add(new JLabel(warning.lead()), CC.xyw(1, row, 2));
     for (DeletionWarningGroup group : warning.groups()) {
       row = appendRow(layout, GAP, row);
       row = appendRow(layout, ROW, row);

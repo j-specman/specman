@@ -21,6 +21,7 @@ import java.util.List;
  * <ul>
  *   <li>the file as a whole, by the loader, see {@link LiveModelLoader}: syntax, IDs which are taken twice, packages,
  *   stereotypes, the ends of relations and association classes,</li>
+ *   <li>the profile: the icon of a stereotype is an SVG which can be shown,</li>
  *   <li>each diagram: its content can be read, and is of the kind which the envelope names.</li>
  * </ul>
  * What is corrected, and reported as a change: the ID and the name in the content of a diagram, which are the ones of the
@@ -92,7 +93,7 @@ public final class ModelSanitizer {
     ClassmanModel_LIMO model = load(fileText);
     DiagramKinds kinds = new DiagramKinds(new StandaloneClassmanServices(new ProfileStereotypes(model)));
     DiagramChecks checks = new DiagramChecks(kinds, model);
-    List<String> problems = new ArrayList<>();
+    List<String> problems = new ArrayList<>(ProfileChecks.problemsOf(model));
     List<String> changes = new ArrayList<>();
     for (Diagram_LIMO diagram : model.diagrams()) {
       checks.check(diagram, problems, changes);

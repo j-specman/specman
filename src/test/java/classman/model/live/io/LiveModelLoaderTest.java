@@ -101,6 +101,27 @@ class LiveModelLoaderTest {
     assertEquals(List.of("The ID 04de91aa is taken more than once."), problemsOf(file));
   }
 
+  /** Diagrams and the editors name a stereotype by its name, so two stereotypes can't have the same one. */
+  @Test
+  void duplicateStereotypeName() {
+    ClassmanModel_V001 file = new ClassmanModelBuilder()
+      .stereotype(new StereotypeBuilder("Entity", "7b2f90c1"))
+      .stereotype(new StereotypeBuilder("Entity", "7b2f90c2"))
+      .build();
+
+    assertEquals(List.of("The stereotype name Entity is taken more than once."), problemsOf(file));
+  }
+
+  /** A stereotype is written as <<:Name>> in the editors, which has room for letters, digits and underscores only. */
+  @Test
+  void stereotypeNameWithOtherCharacters() {
+    ClassmanModel_V001 file = new ClassmanModelBuilder()
+      .stereotype(new StereotypeBuilder("Domain Value", "7b2f90c1"))
+      .build();
+
+    assertEquals(List.of("The stereotype name Domain Value may only have letters, digits and underscores."), problemsOf(file));
+  }
+
   /** A package which doesn't exist, and a node which lies in a class, are reported. */
   @Test
   void parentWhichIsNoPackage() {

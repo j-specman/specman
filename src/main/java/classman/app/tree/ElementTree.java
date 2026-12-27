@@ -11,6 +11,7 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreePath;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.util.function.Consumer;
 
 /** A tree of elements of the live model, whose nodes are shown, and edited if the tree is editable, by their names. The
  * members of a class and its relations can't be edited in the tree yet. */
@@ -33,6 +34,12 @@ public class ElementTree extends JTree {
     setRowHeight(0);
   }
 
+  /** Makes the tree refuse names which the check doesn't allow. Only for a tree which is editable.
+   * @param problemReporter tells the user what is wrong with a name */
+  public void setNameCheck(NameCheck nameCheck, Consumer<String> problemReporter) {
+    ((ElementTreeCellEditor) getCellEditor()).setNameCheck(nameCheck, problemReporter);
+  }
+
   /** The tree has changed its selection when the press reaches the listeners which were added later, so the selection
    * as it was before is kept here. */
   @Override
@@ -51,8 +58,10 @@ public class ElementTree extends JTree {
 
   @Override
   public boolean isPathEditable(TreePath path) {
+    // A string is the title of the profile, which no element stands for and which has no name to change.
     Object element = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
-    return super.isPathEditable(path) && !(element instanceof AbstractMember_LIMO || element instanceof Relation_LIMO);
+    return super.isPathEditable(path)
+      && !(element instanceof AbstractMember_LIMO || element instanceof Relation_LIMO || element instanceof String);
   }
 
   @Override

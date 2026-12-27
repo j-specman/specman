@@ -2,6 +2,7 @@ package classman.diagram.common.profile;
 
 import classman.diagram.common.render.StereotypeLook;
 import classman.diagram.common.render.StereotypeResolver;
+import classman.diagram.common.render.VectorImageCache;
 import classman.model.v001.StereotypeModel_V001;
 
 import java.util.List;
@@ -10,6 +11,8 @@ import java.util.List;
  * knows them by ID. If two have the same name, the first one counts. Where the entries come from is up to the
  * subclass. */
 public abstract class StereotypeProfile implements StereotypeResolver {
+  private final VectorImageCache icons = new VectorImageCache();
+
   /** @return the stereotypes of the profile in the order of the profile; only name, ID, label and style count here */
   protected abstract List<StereotypeModel_V001> entries();
 
@@ -31,7 +34,8 @@ public abstract class StereotypeProfile implements StereotypeResolver {
       .findFirst().orElse(null);
   }
 
-  /** The label is the name if the stereotype has none of its own. There is no icon yet. */
+  /** The label is the name if the stereotype has none of its own. The icon is the SVG of the stereotype, none if it has
+   * none or the SVG can not be shown. */
   @Override
   public StereotypeLook lookOf(String name) {
     StereotypeModel_V001 stereotype = withName(name);
@@ -39,7 +43,7 @@ public abstract class StereotypeProfile implements StereotypeResolver {
       return null;
     }
     String label = stereotype.label != null ? stereotype.label : stereotype.name;
-    return new StereotypeLook(label, null).withColors(stereotype.style.fill, stereotype.style.lineColor,
+    return new StereotypeLook(label, icons.of(stereotype.iconSvg)).withColors(stereotype.style.fill, stereotype.style.lineColor,
       stereotype.style.textColor);
   }
 

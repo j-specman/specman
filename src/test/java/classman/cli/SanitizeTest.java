@@ -335,6 +335,26 @@ class SanitizeTest {
       result.toString());
   }
 
+
+  /** An icon which is no SVG which can be shown is reported with the stereotype it belongs to. */
+  @Test
+  void iconWhichCanNotBeShownIsReported(@TempDir Path directory) throws Exception {
+    File file = directory.resolve("bank.clm").toFile();
+    Files.writeString(file.toPath(), """
+      === PROFILE ===
+      stereotype Entity (7b2f90c1) icon `this is no svg`
+      stereotype Service (7b2f90c2) icon `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16"/></svg>`
+      === MODEL ===
+      === DIAGRAMS ===
+      """, StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("stereotype \"Entity\" (7b2f90c1): the icon is not an SVG which can be shown"),
+      result.toString());
+    assertFalse(result.stderr.contains("Service"), result.toString());
+  }
   @Test
   void fileArgumentIsRequired() {
     CLIResult result = ClassmanCLIFT.call("--sanitize");

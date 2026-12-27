@@ -49,16 +49,45 @@ public abstract class AbstractStereotypeReferences_V001<M> {
         return names;
     }
 
+    /** @return the elements whose stereotype names the entry of a profile with the ID, as the user would say it, like
+     * lifeline 'A', in the order of the source, none for a source which can't be read. A source of a model file names the
+     * stereotypes of the profile by ID, not the configurations of a host by name. */
+    public List<String> describedUsersOfId(String source, String stereotypeId) {
+        List<String> descriptions = new ArrayList<>();
+        for (StereotypeBearer_V001 bearer : bearersOf(source)) {
+            if (stereotypeId.equals(bearer.stereotype.id())) {
+                descriptions.add(describe(bearer));
+            }
+        }
+        return descriptions;
+    }
+
+    /** Takes the stereotype away from every element which names one of the entries of a profile, with its marks.
+     * @return the source without them, the given source itself if no element names one of them */
+    public String withoutIds(String source, Collection<String> stereotypeIds) {
+        return rewriter.rewritten(source, model -> {
+            for (StereotypeBearer_V001 bearer : bearersIn(model)) {
+                if (bearer.stereotype.id() != null && stereotypeIds.contains(bearer.stereotype.id())) {
+                    bearer.stereotype.clear();
+                }
+            }
+        });
+    }
+
     /** @return the elements whose stereotype refers to the configuration as the user would say it, like lifeline 'A', in
      * the order of the source, none for a source which can't be read */
     public List<String> describedUsersOf(String source, String configName) {
         List<String> descriptions = new ArrayList<>();
         for (StereotypeBearer_V001 bearer : bearersOf(source)) {
             if (refersTo(bearer, configName)) {
-                descriptions.add((bearer.word != null ? bearer.word : elementWord()) + " '" + bearer.name + "'");
+                descriptions.add(describe(bearer));
             }
         }
         return descriptions;
+    }
+
+    private String describe(StereotypeBearer_V001 bearer) {
+        return (bearer.word != null ? bearer.word : elementWord()) + " '" + bearer.name + "'";
     }
 
     /** Takes the stereotype away from every element which refers to one of the configurations, with its marks: a

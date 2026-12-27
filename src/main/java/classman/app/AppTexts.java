@@ -18,6 +18,42 @@ final class AppTexts {
   static final String NEW_INTERFACE = "New interface";
   static final String NEW_ENUM = "New enum";
   static final String NEW_CLASS_DIAGRAM = "New class diagram";
+  static final String NEW_STEREOTYPE = "New stereotype";
+  static final String STEREOTYPE_PROPERTIES = "Properties...";
+  static final String STEREOTYPE_NAME = "Name";
+  static final String STEREOTYPE_LABEL = "Label";
+  static final String STEREOTYPE_TAG_KEYS = "Tag keys";
+  static final String STEREOTYPE_NAME_EMPTY = "The name must not be empty.";
+  static final String STEREOTYPE_ICON = "Icon";
+  static final String STEREOTYPE_ICON_CHOOSE = "Choose SVG...";
+  static final String STEREOTYPE_ICON_REMOVE = "Remove";
+  static final String STEREOTYPE_NO_ICON = "none";
+  static final String STEREOTYPE_ICON_BROKEN = "can not be shown";
+  static final String STEREOTYPE_ICON_CAN_NOT_BE_SHOWN = "The icon of the stereotype is not an SVG which can be shown. Choose another or remove it.";
+  static final String STEREOTYPE_ICON_NO_SVG = "It is no SVG which can be shown.";
+  static final String SVG_FILTER = "SVG graphics (*.svg)";
+
+  static String iconUnusable(String fileName, String reason) {
+    return "The file " + fileName + " can not be used as icon: " + reason;
+  }
+
+  static String iconTooLarge(int kilobytes, int limitKilobytes) {
+    return "The SVG has " + kilobytes + " KB. An icon is drawn tiny, more than " + limitKilobytes + " KB is a lot for it.";
+  }
+
+  static final String TAG_KEY_ADD = "Add";
+  static final String TAG_KEY_REMOVE = "Remove";
+  static final String TAG_KEY_UP = "Up";
+  static final String TAG_KEY_DOWN = "Down";
+
+  static String tagKeyInvalid(String key) {
+    return "\"" + key + "\" is no tag key. A key is a name like OWNER or table-name.";
+  }
+
+  static String tagKeyTaken(String key) {
+    return "The tag key \"" + key + "\" is in the list already.";
+  }
+  static final String NAME_REFUSED = "Name not allowed";
   static final String DELETE = "Delete";
   static final String RENAME = "Rename";
 
@@ -61,10 +97,33 @@ final class AppTexts {
   static final String OPEN_RECENT = "Open recent";
   static final String EXIT = "Exit";
   static final String DELETION_ALSO = "This also deletes:";
+
+  static String stereotypeTitle(String name) {
+    return "Stereotype " + name;
+  }
+
+  /** @return why a name of a stereotype is refused, which has characters which the editors can not write */
+  static String stereotypeNameInvalid(String name) {
+    return "The stereotype name \"" + name + "\" may only have letters, digits and underscores.";
+  }
+
+  /** @return the warning that a label is shown by another stereotype too, which the user may want */
+  static String stereotypeLabelShared(String label) {
+    return "Another stereotype shows the label \"" + label + "\" too.";
+  }
+
+  /** @return why a name of a stereotype is refused, which another one has already */
+  static String stereotypeNameTaken(String name) {
+    return "A stereotype named \"" + name + "\" exists already.";
+  }
+
   static final String DELETION_INSIDE = "Inside";
   static final String DELETION_RELATIONS = "Relations";
   static final String DELETION_LINKS = "Association class links";
   static final String DELETION_PLACEMENTS = "Placements in diagrams";
+  static final String STEREOTYPE_DELETION_ALSO = "The stereotype is taken away from:";
+  static final String DELETION_STEREOTYPE_CLASSES = "Classes";
+  static final String DELETION_STEREOTYPE_DIAGRAMS = "Elements in diagrams";
 
   /** @param kind the word for what is deleted, like class */
   static String deletionQuestion(String kind, String name) {

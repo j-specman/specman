@@ -69,14 +69,20 @@ profileSection
     : PROFILE_MARK stereotypeDecl*
     ;
 
-// The properties of a meta tag configuration of Specman: name, label and colors (the icon is open, see the concept).
-// The tagged value keys of the stereotype in braces. Change tracking doesn't apply here.
+// The properties of a meta tag configuration of Specman: name, label, icon and colors. The tagged value keys of the
+// stereotype in braces. Change tracking doesn't apply here.
 stereotypeDecl
-    : STEREOTYPEDEF name ELEMENT_ID labelSpec? styleSpec? tagKeys?
+    : STEREOTYPEDEF name ELEMENT_ID labelSpec? iconSpec? styleSpec? tagKeys?
     ;
 
 labelSpec
     : LABEL QUOTED_STRING
+    ;
+
+// The markup of an SVG between backticks. A backtick in it is written as the character reference &#96;, so the SVG
+// stays valid, and the token ends at the next backtick.
+iconSpec
+    : ICON BACKTICK_TEXT
     ;
 
 tagKeys
@@ -283,7 +289,7 @@ diagramsSection
 // The content is one token. kind is the first word of the diagram source (classdiagram, sequencediagram, ...). The
 // change mark and the in reference belong to the diagram as an element of the model tree.
 diagramEnvelope
-    : DIAGRAM diagramId=ELEMENT_ID diagramMark=changeMark? kind=NAME diagramName? nameChange=textChange? parentRef=inRef? DIAGRAM_SOURCE
+    : DIAGRAM diagramId=ELEMENT_ID diagramMark=changeMark? kind=NAME diagramName? nameChange=textChange? parentRef=inRef? BACKTICK_TEXT
     ;
 
 // ------------------------------------------------------------ appendix
@@ -304,7 +310,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | PACKAGE | IN | COLLAPSED | DIAGRAM | STEREOTYPEDEF | LABEL | SETTINGS
+    | PACKAGE | IN | COLLAPSED | DIAGRAM | STEREOTYPEDEF | LABEL | ICON | SETTINGS
     | CLASS | INTERFACE | ENUM | ASSOCCLASS | ASSOCIATION | AGGREGATION | COMPOSITION | EXTENDS | IMPLEMENTS | DEPENDENCY
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
     ;
@@ -325,6 +331,7 @@ SETTINGS      : 'settings' ;
 DIAGRAM       : 'diagram' ;
 STEREOTYPEDEF : 'stereotype' ;
 LABEL         : 'label' ;
+ICON          : 'icon' ;
 CLASS         : 'class' ;
 INTERFACE     : 'interface' ;
 ENUM          : 'enum' ;
@@ -388,8 +395,8 @@ NAME         : [\p{L}_] [\p{L}\p{N}_]* (('-' | '/') [\p{L}\p{N}_]+)* ;
 // A backtick can't be written as it is, see the escapes in ClassDiagram_V001.
 QUOTED_STRING : '"' ( ~["\\`] | '\\' . )* '"' ;
 
-// The source of a diagram between two backticks, for this grammar a single token.
-DIAGRAM_SOURCE : '`' ~[`]* '`' ;
+// The source of a diagram, or the markup of an icon, between two backticks, for this grammar a single token.
+BACKTICK_TEXT : '`' ~[`]* '`' ;
 
 WS           : [ \t\r\n]+ -> skip ;
 LINE_COMMENT : '//' ~[\r\n]* -> skip ;

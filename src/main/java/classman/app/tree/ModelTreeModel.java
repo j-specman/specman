@@ -24,10 +24,10 @@ import java.util.Map;
  * the first listener of the model and applies each change of a bundle to its own nodes one after the other, so the tree
  * always gets events which fit what it shows.
  */
-public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
+public class ModelTreeModel extends DefaultTreeModel implements ModelListener, PendingRowHost {
   private final ClassmanModel_LIMO model;
   private final Map<String, DefaultMutableTreeNode> treeNodesById = new HashMap<>();
-  private DefaultMutableTreeNode pendingNode;
+  private final PendingRows pendingRows = new PendingRows(this);
 
   public ModelTreeModel(ClassmanModel_LIMO model) {
     super(new DefaultMutableTreeNode(model.root()));
@@ -51,21 +51,15 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   /** Puts the place of a new element below the package, as its last child, for the user to type the name into. Another
    * place which is there is taken out first.
    * @return the tree node of the place */
+  @Override
   public DefaultMutableTreeNode addPending(PendingNode pending) {
-    removePending();
-    DefaultMutableTreeNode parentNode = treeNodesById.get(pending.parent().id());
-    pendingNode = new DefaultMutableTreeNode(pending);
-    insertNodeInto(pendingNode, parentNode, parentNode.getChildCount());
-    return pendingNode;
+    return pendingRows.add(treeNodesById.get(pending.parent().id()), pending);
   }
 
   /** Takes the place of a new element out of the tree, if there is one. */
+  @Override
   public void removePending() {
-    DefaultMutableTreeNode removed = pendingNode;
-    pendingNode = null;
-    if (removed != null && removed.getParent() != null) {
-      removeNodeFromParent(removed);
-    }
+    pendingRows.remove();
   }
 
   /** The user has edited the text of a node in place: the model gets the new name, and the tree learns about it like
@@ -75,11 +69,7 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener {
   public void valueForPathChanged(TreePath path, Object newValue) {
     Object userObject = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
     String newName = String.valueOf(newValue).trim();
-    if (userObject instanceof PendingNode pending) {
-      removePending();
-      if (!newName.isEmpty()) {
-        pending.named(newName);
-      }
+    if (pendingRows.handleNamed(userObject, newName)) {
       return;
     }
     if (userObject instanceof AbstractNode_LIMO node && !newName.isEmpty()) {

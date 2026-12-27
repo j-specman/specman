@@ -10,6 +10,8 @@ public class StereotypeModel_V001 {
     public String id;
     /** Null if the stereotype has no label of its own. */
     public String label;
+    /** The markup of the SVG which stands for the stereotype, null if it has no icon. */
+    public String iconSvg;
     /** Never null, the standard look is a style without any part. */
     public ElementStyleModel_V001 style = new ElementStyleModel_V001();
     /** The keys of the tagged values which a class with this stereotype can have. */

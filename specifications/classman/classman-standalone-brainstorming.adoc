@@ -191,7 +191,7 @@ Wie viel Klasseninhalt steht im Diagramm? Laut Grammatik zeigt ein Diagramm eine
 * *Klassennamen:* Doppelte Namen sind erlaubt, wenn die Klassen in unterschiedlichen Packages liegen (die Wurzel zählt dabei wie ein Package). Im selben Package meldet der Sanitizer sie. Auch der erlaubte Fall ist selten und eher ein Bad Smell. Wer ihn braucht, weiß warum und muss das im Auftrag an den Agenten erwähnen, damit dieser weiß, was zu tun ist. Der Sanitizer rät deshalb auch hier keine ID aus dem Namen.
 * *Style:* Farben und Schrift einer Klasse stehen im Modell und gelten in allen Diagrammen. Ein Diagramm darf der Platzierung einen eigenen Style geben, der dann bewusst abweicht. Steht im Diagramm nichts, gilt der Style des Modells. Der User soll den Style tunlichst im Modell setzen, damit er überall gleich aussieht.
 * *Settings:* Die `.clm` hat wie ein Specman-Modell einen optionalen `settings`-Block vor dem ersten Marker (Modellname, Change-Tracking-Zustand, später mehr).
-* *Stereotypen:* Anders als Meta Tag Configs in Specman sollen Stereotypen nicht für alle Elemente gelten. Angelehnt an UML wird angegeben, wofür ein Stereotyp gilt, basierend auf einem noch festzulegenden Metamodell. Noch offen.
+* *Stereotypen:* Anders als Meta Tag Configs in Specman sollen Stereotypen nicht für alle Elemente gelten. Angelehnt an UML wird angegeben, wofür ein Stereotyp gilt, als einzelne Angabe aus einer kleinen Metatyp-Hierarchie, siehe "Profil bearbeiten".
 ** Ausblick: Der User soll sich auch für seine Sketches eine eigene Icon-Sammlung anlegen können. Sie ist disjunkt von den Stereotypen, in denen z. B. `+<<Entity>>+` auftaucht, damit sich beide nicht vermischen. Wo sie in der `.clm` liegt (Profil, eigener Abschnitt oder Appendix), ist noch nicht entschieden.
 
 ## Architektur Stand-alone (2026-11-28)
@@ -303,6 +303,28 @@ Eine Specman-Spezifikation soll Diagramme eines lebenden Modells zeigen, nicht K
 * *Schritte, nach jedem ein Stopp:* (a) Resolver und Anzeige mit Stereotypen, (b) Aktualisieren, (c) Classman öffnen, (d) Einfügen-Dialog. Danach das Gefühl prüfen: in Classman umbenennen, speichern, in Specman zusehen.
 * *Nicht im PoC:* Change-Marks des Modells in Specmans Farben, Annehmen und Ablehnen auch im Modell, Verweise aus dem Schritttext auf Klassen.
 
+## Profil bearbeiten (beschlossen 2026-12-27)
+
+Das Profil lässt sich bisher nur per Handarbeit in der Datei anlegen. Die Stereotypen sind erst fertig, wenn man sie in Classman anlegen und pflegen kann, sonst sind Klassen- und Sequenzdiagramme unvollständig. Schritte, nach jedem ein Stopp: (1) Profilbaum bearbeiten, (2) Eigenschaften-Dialog, (3) Tag-Keys im Editor anbieten, (4) "Gilt für".
+
+* *Namen:* Der Name eines Stereotyps hat nur Buchstaben, Ziffern und Unterstriche, wie bei Meta-Tag-Configs in Specman, weil die Editoren ihn als `<<:Name>>` schreiben. Er ist im Profil eindeutig. Der Baum lehnt einen anderen Namen mit einer Meldung ab, der Loader und damit `--sanitize` melden ihn als Fehler.
+* *Bedienung:* Der Doppelklick auf einen Stereotyp zeigt den Eigenschaften-Dialog, er startet keine Namensänderung. Umbenennen geht über das Kontextmenü oder das Namensfeld im Dialog.
+* *Löschen eines benutzten Stereotyps:* Der Benutzer bekommt vorher eine Warnung mit Zählung ("benutzt von 3 Klassen, 2 Lebenslinien"). Danach nimmt das Löschen das Stereotyp überall weg, in Klassen, Lebenslinien und Fragmenten, in einem Undo-Schritt, wie in Specman bei Meta-Tag-Configs. Sonst bliebe in Diagrammen eine ID, die ins Leere zeigt, und der Sanitizer lehnte die Datei ab.
+* *Gilt für:* Eine einzelne Angabe am Stereotyp, aus einer kleinen Metatyp-Hierarchie nach UML. Der Benutzer wählt sie in einer kleinen Baumdarstellung. Die Angabe hat immer einen Wert, ein neuer Stereotyp bekommt `Element`, die Wurzel der Metaklassen in UML, und damit gilt er für alles. Der Saver schreibt sie immer. Der Parser darf sie weglassen und nimmt dann `Element`, damit ein Agent sie nicht kennen muss, `--sanitize` ergänzt sie. Auf alte Dateien muss keine Rücksicht genommen werden. Die Namen sind die der UML-Metaklassen, damit UML-Kenner sie wiedererkennen. Die Hierarchie führt nur Metatypen, deren Elemente in Classman heute einen Stereotyp tragen können (Annahme, noch nicht geprüft: Klassenkästen, Lebenslinien, Fragmente). Packages, Relationen und Member kommen dazu, sobald sie Stereotypen tragen. Der Baum:
++
+----
+Element
++-- Classifier
+|   +-- Class
+|   +-- Interface
+|   +-- Enumeration
++-- Lifeline
++-- CombinedFragment
+----
+* *Wirkung von "Gilt für":* Das Stereotyp-Menü im Editor bietet nur passende Stereotypen an. Ändert der Benutzer die Angabe so, dass bestehende Verwendungen nicht mehr passen, warnt der Dialog und nimmt diese Verwendungen weg (ein Undo-Schritt). Ein nicht passender Stereotyp an einem Element ist für den Sanitizer ein Fehler, denn der Editor kann ihn nicht erzeugen.
+* *Tag-Keys:* Der Dialog führt sie als Liste (Hinzufügen, Entfernen, Reihenfolge), ein Key ist ein Name wie `OWNER` oder `table-name`, dieselbe Regel wie für den Key eines Tagged Value im Klassen-Editor, und kommt nur einmal vor. Der Editor schlägt die Keys des Stereotyps vor, wenn ein Tagged Value hinzugefügt wird. Ein anderer Key bleibt erlaubt, der Sanitizer sagt dazu nichts.
+* *Icon:* Der Stereotyp hat einen optionalen Icon, den der Benutzer im Eigenschaften-Dialog als SVG-Datei wählt. Die Datei hält das SVG-Markup, nicht den Dateipfad, damit die `.clm` alles Nötige enthält: `+stereotype Entity (7b2f90c1) label "Entity" icon `<svg ...>` style(...)+`. Ein Backtick im SVG steht als `+&#96;+`, das bleibt gültiges SVG. Der Sanitizer meldet ein SVG, das sich nicht anzeigen lässt. Dialog: Datei wählen, entfernen, kleine Vorschau, rote Warnung über 2 KB. Die Klassenboxen, Lebenslinien und Fragmente zeigen den Icon über die Stereotyp-Optik. Die Skizzen-Icons aus dem Profil kommen mit den Skizzen (siehe Roadmap).
+
 ## Roadmap 1.0
 
 Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-Grundlage) ist technisch abgeschlossen. Der Weg zu Classman 1.0.0 besteht aus sukzessivem Ausbau, nach jedem Schritt wird geprüft. Die Reihenfolge ergibt sich aus der Praxis, auch aus dem ersten Projekt, das von Visual Paradigm nach Classman portiert wird.
@@ -320,10 +342,11 @@ Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-G
 * Die beiden anderen Diagrammarten (Sequenz, Sketch) im Standalone-Editor, mit Panel-Muster wie beim Klassendiagramm.
 * Änderungsmodus.
 * Profilbereich: Stereotypen anlegen, umbenennen, löschen, Icons, Tags, Kopplung an Meta-Typen.
+* *Nicht vergessen, Sanitizer für Sketch-Icons (gehört in denselben Schritt wie die Icons im Profil):* In einer `.clm` hat jedes Icon einer Skizze eine ID der Icon-Quelle (Profil oder eigene Icon-Sammlung, siehe Ausblick oben), in der Datei `Name (id)`, im Editor und in Specman nur der Name. Der Sanitizer zieht den Namen per ID nach, eine unbekannte ID ist ein Fehler, ein Icon ohne ID wird über den Namen ergänzt, wenn dieser in der Quelle eindeutig ist, sonst Fehler. Der Editor schreibt die ID beim Speichern. Bis dahin prüft der Sanitizer Skizzen nur auf Syntax. Vorher klären: Sind Stereotyp-Namen im Profil eindeutig?
 * Suchfunktion.
 * *"Wo benutzt?" in beide Richtungen:* Für ein Element im Baum die Diagramme anzeigen, in denen es vorkommt, und dorthin navigieren. Für ein Element im Diagramm "Im Modell-Explorer anzeigen". Das dient auch dem Löschen und Umbenennen.
 * Bedienung: Verschieben per Drag and Drop für Pakete und Klassen, Umsortieren von Attributen und Methoden, Mehrfachauswahl, Kopieren und Einfügen von Klassen zwischen Diagrammen und Modellen, Tastaturbedienung im Baum, Navigationsbereich und Seiteneinteilung des PDF.
-* Sanitizer: unbekannte IDs als Fehler und Beschriftungen aus Modell und Profil nachziehen sind für Klassen- und Sequenzdiagramme gebaut (Skizzen nur Syntax, ihre Stereotypen laufen über Namen), dazu die Kommandozeile mit `--resolve-link` und `--version` und "Link auf ein Diagramm kopieren".
+* Sanitizer: unbekannte IDs als Fehler und Beschriftungen aus Modell und Profil nachziehen sind für Klassen- und Sequenzdiagramme gebaut (Skizzen nur Syntax, ihre Stereotypen laufen über Namen), dazu die Kommandozeile mit `--resolve-link` und `--version` und "Link auf ein Diagramm kopieren". Zu `--resolve-link` (2026-12-27 zurückgestellt): Aliase, `ClassmanLink` und `ClassmanLinkResolver` liegen in `specman.link.*`, und `classman.*` darf nicht von `specman.*` abhängen. Ein `classman --resolve-link` könnte deshalb keine Aliase auflösen. Offen ist, ob es in `specman-cli` (versteht heute nur Specman-Links) dazukommt, in Classman nur für Pfade, oder ob der Link-Code nach `common` wandert. `--version` hängt an der noch offenen Versionierung.
 * Dateiformat: feste Versionsnummer statt `0.1` und die Regel für ältere Versionen.
 * Austausch: Export eines Diagramms als `.cld`, als Bild und als PDF.
 * Auslieferung: Installer mit Starter und Dateizuordnung für `.clm`, Handbuch, Texte in Deutsch und Englisch, Absprache mit einer schon laufenden Instanz (`--open-diagram`).

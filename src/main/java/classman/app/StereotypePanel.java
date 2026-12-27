@@ -1,0 +1,249 @@
+package classman.app;
+
+import classman.app.tree.NameCheck;
+import classman.diagram.classdiagram.render.ClassDiagramStyle;
+import classman.diagram.common.editor.ColorChoice;
+import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.StandardColors;
+import classman.diagram.common.editor.StylePreview;
+import classman.diagram.common.render.SceneText;
+import classman.diagram.common.render.SceneVectorImage;
+import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import com.jgoodies.forms.factories.CC;
+import com.jgoodies.forms.layout.CellConstraints;
+import com.jgoodies.forms.layout.FormLayout;
+
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import java.awt.Color;
+import java.awt.Component;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * The form in which the user changes a stereotype: the name, the label, three colors and the tag keys, with a picture of
+ * a class which has the stereotype as it is now. The label shows the name as long as it is the name, which is what a
+ * stereotype without a label of its own has. A color which is not chosen is the one of the class the stereotype is on.
+ */
+class StereotypePanel extends JPanel {
+  private static final int FIELD_COLUMNS = 24;
+  private static final StandardColors CLASS_COLORS = StandardColors.forStereotype(ClassDiagramStyle.CLASS_FILL, null);
+
+  private final Stereotype_LIMO stereotype;
+  private final NameCheck nameCheck;
+  private final JTextField nameField = new JTextField(FIELD_COLUMNS);
+  private final JTextField labelField = new JTextField(FIELD_COLUMNS);
+  private final TagKeysEditor tagKeysEditor;
+  private final StereotypeIconChooser iconChooser;
+  private final JLabel problemLabel = new JLabel(" ");
+  private final ElementStyleModel_V001 style;
+  private final StylePreview preview;
+  private final List<Runnable> validityListeners = new ArrayList<>();
+  private boolean labelFollowsName;
+  private boolean isSettingLabel;
+
+  StereotypePanel(Stereotype_LIMO stereotype, NameCheck nameCheck, EditorTexts texts) {
+    super(new FormLayout("right:pref, 8px, fill:pref, 12px, fill:pref",
+      "pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref"));
+    this.stereotype = stereotype;
+    this.nameCheck = nameCheck;
+    this.style = stereotype.style.get().copy();
+    this.iconChooser = new StereotypeIconChooser(stereotype.icon.get());
+    this.preview = new StylePreview((shownStyle, changeSet) -> StereotypePreview.scene(nameField.getText().trim(),
+      labelOrNull(), iconChooser.iconSvg(), shownStyle));
+    setBorder(BorderFactory.createEmptyBorder(12, 12, 0, 12));
+    nameField.setText(stereotype.name.get());
+    labelField.setText(stereotype.label.get() != null ? stereotype.label.get() : stereotype.name.get());
+    labelFollowsName = labelMatchesName();
+    tagKeysEditor = new TagKeysEditor(stereotype.tagKeys.get());
+    problemLabel.setForeground(Color.RED.darker());
+    addRow(1, AppTexts.STEREOTYPE_NAME, nameField);
+    addRow(3, AppTexts.STEREOTYPE_LABEL, labelField);
+    addRow(5, AppTexts.STEREOTYPE_ICON, iconChooser);
+    addRow(7, texts.get("style.dialog.fill"), colorChoice("style.dialog.fill", CLASS_COLORS.fill, style.fill, texts,
+      color -> style.fill = color));
+    addRow(9, texts.get("style.dialog.line"), colorChoice("style.dialog.line", CLASS_COLORS.line, style.lineColor,
+      texts, color -> style.lineColor = color));
+    addRow(11, texts.get("style.dialog.text"), colorChoice("style.dialog.text", CLASS_COLORS.text, style.textColor,
+      texts, color -> style.textColor = color));
+    add(new JLabel(AppTexts.STEREOTYPE_TAG_KEYS), CC.xy(1, 13, CellConstraints.RIGHT, CellConstraints.TOP));
+    add(tagKeysEditor, CC.xyw(3, 13, 3));
+    add(problemLabel, CC.xyw(3, 15, 3));
+    add(previewPanel(texts), CC.xywh(5, 1, 1, 11));
+    iconChooser.whenChanged(this::somethingChanged);
+    listenToFields();
+    showMessage();
+    refreshPreview();
+  }
+
+  private void addRow(int row, String label, Component field) {
+    add(new JLabel(label), CC.xy(1, row));
+    add(field, CC.xy(3, row));
+  }
+
+  private ColorChoice colorChoice(String titleKey, String standard, String start, EditorTexts texts,
+                                  Consumer<String> setter) {
+    return new ColorChoice(texts.get(titleKey), standard, start, texts, color -> {
+      setter.accept(color);
+      refreshPreview();
+    });
+  }
+
+  private JPanel previewPanel(EditorTexts texts) {
+    JPanel panel = new JPanel(new FormLayout("fill:pref:grow", "fill:0px:grow"));
+    panel.setBorder(BorderFactory.createTitledBorder(texts.get("style.dialog.preview")));
+    panel.add(preview, CC.xy(1, 1));
+    return panel;
+  }
+
+  private void listenToFields() {
+    nameField.getDocument().addDocumentListener(listener(this::nameChanged));
+    labelField.getDocument().addDocumentListener(listener(this::labelChanged));
+    tagKeysEditor.whenChanged(this::somethingChanged);
+  }
+
+  private static DocumentListener listener(Runnable changed) {
+    return new DocumentListener() {
+      @Override
+      public void insertUpdate(DocumentEvent e) {
+        changed.run();
+      }
+
+      @Override
+      public void removeUpdate(DocumentEvent e) {
+        changed.run();
+      }
+
+      @Override
+      public void changedUpdate(DocumentEvent e) {
+        changed.run();
+      }
+    };
+  }
+
+  /** The label which is the name goes with it. */
+  private void nameChanged() {
+    if (labelFollowsName) {
+      isSettingLabel = true;
+      labelField.setText(nameField.getText());
+      isSettingLabel = false;
+    }
+    somethingChanged();
+  }
+
+  private void labelChanged() {
+    if (!isSettingLabel) {
+      labelFollowsName = labelMatchesName();
+      somethingChanged();
+    }
+  }
+
+  private void somethingChanged() {
+    showMessage();
+    refreshPreview();
+    validityListeners.forEach(Runnable::run);
+  }
+
+  /** @return what the message area says: what keeps the form from being accepted, else a warning which doesn't, that the
+   * label is shown by another stereotype too, else what is to say about the icon, else nothing */
+  String message() {
+    String problem = problem();
+    if (problem != null) {
+      return problem;
+    }
+    String labelWarning = labelWarning();
+    return labelWarning != null ? labelWarning : iconChooser.notice();
+  }
+
+  /** @return the warning that another stereotype shows the label too, null if none does. A stereotype shows its name where
+   * it has no label of its own. */
+  private String labelWarning() {
+    String shown = labelOrNull() != null ? labelOrNull() : nameField.getText().trim();
+    for (Stereotype_LIMO other : stereotype.model().stereotypes()) {
+      String otherLabel = other.label.get() != null ? other.label.get() : other.name.get();
+      if (other != stereotype && otherLabel.equals(shown)) {
+        return AppTexts.stereotypeLabelShared(shown);
+      }
+    }
+    return null;
+  }
+
+  private void showMessage() {
+    String message = message();
+    problemLabel.setText(message == null ? " " : message);
+  }
+
+  /** The label follows the name while it is empty or the same, the typical case. */
+  private boolean labelMatchesName() {
+    return labelField.getText().isEmpty() || labelField.getText().equals(nameField.getText());
+  }
+
+  private void refreshPreview() {
+    preview.show(style, null);
+  }
+
+  /** @return null if the label is the name, which is what a stereotype without label of its own has */
+  private String labelOrNull() {
+    String label = labelField.getText().trim();
+    return label.isEmpty() || label.equals(nameField.getText().trim()) ? null : label;
+  }
+
+  JTextField nameField() {
+    return nameField;
+  }
+
+  JTextField labelField() {
+    return labelField;
+  }
+
+  StereotypeIconChooser iconChooser() {
+    return iconChooser;
+  }
+
+  TagKeysEditor tagKeysEditor() {
+    return tagKeysEditor;
+  }
+
+  /** @return what the form says now */
+  StereotypeProperties properties() {
+    return new StereotypeProperties(nameField.getText().trim(), labelOrNull(), iconChooser.iconSvg(), style,
+      tagKeysEditor.keys());
+  }
+
+  /** @return what is wrong with the form, null if nothing is: the name is not empty, has only characters which the
+   * editors can write, and no other stereotype has it, and a tag key which is typed is one which could be added */
+  String problem() {
+    String name = nameField.getText().trim();
+    if (name.isEmpty()) {
+      return AppTexts.STEREOTYPE_NAME_EMPTY;
+    }
+    String nameProblem = nameCheck.problemOf(stereotype, name);
+    return nameProblem != null ? nameProblem : tagKeysEditor.problem();
+  }
+
+  boolean isAcceptable() {
+    return problem() == null;
+  }
+
+  /** @param listener is told when what the form says has changed, so that what depends on it being valid is updated */
+  void whenValidityMayHaveChanged(Runnable listener) {
+    validityListeners.add(listener);
+  }
+
+  /** @return whether the picture shows an icon at the class */
+  boolean previewShowsIcon() {
+    return preview.scene().elements.stream().anyMatch(SceneVectorImage.class::isInstance);
+  }
+
+  /** @return the texts of the picture */
+  List<String> previewTexts() {
+    return preview.scene().elements.stream().filter(SceneText.class::isInstance)
+      .map(element -> ((SceneText) element).text).toList();
+  }
+}

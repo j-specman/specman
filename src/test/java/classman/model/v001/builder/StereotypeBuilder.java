@@ -27,6 +27,11 @@ public class StereotypeBuilder {
     return this;
   }
 
+  public StereotypeBuilder icon(String svg) {
+    model.iconSvg = svg;
+    return this;
+  }
+
   /** The keys of the tagged values of a class with this stereotype. */
   public StereotypeBuilder tagKeys(String... keys) {
     model.tagKeys.addAll(List.of(keys));

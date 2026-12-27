@@ -111,6 +111,18 @@ class ClassmanModelParser_V001Test {
     assertTrue(diagram.source.endsWith("}\n"), diagram.source);
   }
 
+  /** The icon of a stereotype is the markup between the backticks, as it stands. */
+  @Test
+  void iconOfStereotype() throws Exception {
+    ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(
+      "=== PROFILE ===\nstereotype Icon (7b2f90c9) icon `<svg>\n<g id=\"a&#96;b\"/></svg>` {A}\nstereotype Plain (7b2f90ca)\n"
+        + "=== MODEL ===\n=== DIAGRAMS ===\n");
+
+    assertEquals("<svg>\n<g id=\"a&#96;b\"/></svg>", model.stereotypes.get(0).iconSvg);
+    assertEquals(List.of("A"), model.stereotypes.get(0).tagKeys);
+    assertNull(model.stereotypes.get(1).iconSvg);
+  }
+
   /** A link of an association class names the class and the relation. */
   @Test
   void assocLink() throws Exception {

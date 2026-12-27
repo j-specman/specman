@@ -120,7 +120,7 @@ class ClassmanModelSerializer_V001Test {
       }
       === PROFILE ===
       stereotype "in" (7b2f90c3)
-      stereotype Plain (7b2f90c4) label "Plain \\"x\\"" style(fill="#ffffff", textcolor="#112233", linecolor="#445566", fontsize=12) {A, B}
+      stereotype Plain (7b2f90c4) label "Plain \\"x\\"" icon `<svg width="16"><rect id="a&#96;b"/></svg>` style(fill="#ffffff", textcolor="#112233", linecolor="#445566", fontsize=12) {A, B}
       === MODEL ===
       package Neu was(yellow, Alt) (11110000) change(added, yellow)
       class "Alter Kunde" (04de91aa) change(removed, yellow) in 11110000 <<Entity>> was(yellow, Old) (7b2f90c1) change(added, yellow) {TABLENAME=kunde was(yellow, alt), OWNER=x change(added, yellow)} {

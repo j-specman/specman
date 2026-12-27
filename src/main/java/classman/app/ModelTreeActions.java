@@ -14,9 +14,7 @@ import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 
 import javax.swing.JTree;
-import javax.swing.SwingUtilities;
 import javax.swing.tree.DefaultMutableTreeNode;
-import javax.swing.tree.TreeCellEditor;
 import javax.swing.tree.TreePath;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -57,30 +55,12 @@ class ModelTreeActions {
 
   /**
    * Lets the user type the name of a new element into its place in the tree, below the selected package or beside the
-   * selected element. Only a name makes the element, in one step for undo. With no name, or if the user gives up, there
-   * is no element and nothing to undo.
+   * selected element, see {@link NewElementTyping}.
    * @param create makes the element in the package with the name, which is not empty
    */
   private void startCreating(BiFunction<Package_LIMO, String, AbstractNode_LIMO> create) {
     Package_LIMO parent = targetPackage();
-    PendingNode pending = new PendingNode(parent, name -> select(create.apply(parent, name)));
-    DefaultMutableTreeNode place = treeModel.addPending(pending);
-    TreePath path = new TreePath(place.getPath());
-    tree.expandPath(path.getParentPath());
-    tree.setSelectionPath(path);
-    SwingUtilities.invokeLater(() -> startTyping(place, path));
-  }
-
-  /** Shows the place and starts the editing in it. That waits until the tree has made room for the new row, otherwise the
-   * place can be out of sight, which leaves the user with a field which can't be seen. */
-  private void startTyping(DefaultMutableTreeNode place, TreePath path) {
-    if (place.getParent() == null) {
-      return;
-    }
-    tree.scrollPathToVisible(path);
-    TreeCellEditor editor = tree.getCellEditor();
-    editor.addCellEditorListener(new PendingCreationEnd(editor, treeModel));
-    tree.startEditingAtPath(path);
+    NewElementTyping.start(tree, treeModel, new PendingNode(parent, name -> select(create.apply(parent, name))));
   }
 
   private void select(AbstractNode_LIMO node) {

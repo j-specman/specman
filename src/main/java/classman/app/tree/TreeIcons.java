@@ -10,7 +10,7 @@ import javax.swing.Icon;
 
 /** The icons of the elements in the trees. */
 final class TreeIcons {
-  private static final int SIZE = 16;
+  static final int SIZE = 16;
 
   static final Icon PACKAGE = EditorIcons.read("images/svg/material/folder.svg", SIZE);
   /** The icon of the palette of the class diagram editor, made smaller. */

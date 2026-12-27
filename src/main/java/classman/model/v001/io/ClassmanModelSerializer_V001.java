@@ -35,6 +35,8 @@ import static classman.model.v001.shared.io.SourceText_V001.word;
 public class ClassmanModelSerializer_V001 {
     private static final String ENVELOPE =
         "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassmanModel_V001\"}";
+    /** What stands for a backtick in the SVG of an icon, which a backtick would end. It is a character reference, so the SVG stays valid. */
+    private static final String BACKTICK_ESCAPE = "&#96;";
     private static final String PROFILE_MARK = "=== PROFILE ===";
     private static final String MODEL_MARK = "=== MODEL ===";
     private static final String DIAGRAMS_MARK = "=== DIAGRAMS ===";
@@ -82,6 +84,9 @@ public class ClassmanModelSerializer_V001 {
         appendId(out, stereotype.id);
         if (stereotype.label != null) {
             out.append(" label ").append(quoted(stereotype.label));
+        }
+        if (stereotype.iconSvg != null) {
+            out.append(" icon `").append(stereotype.iconSvg.replace("`", BACKTICK_ESCAPE)).append('`');
         }
         appendStyle(out, stereotype.style);
         if (!stereotype.tagKeys.isEmpty()) {

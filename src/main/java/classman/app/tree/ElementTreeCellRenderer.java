@@ -1,5 +1,8 @@
 package classman.app.tree;
 
+import classman.diagram.common.render.VectorImage;
+import classman.diagram.common.render.VectorImageCache;
+import classman.diagram.common.render.VectorImageIcon;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
@@ -8,18 +11,32 @@ import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
+import javax.swing.Icon;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.font.FontRenderContext;
 
 /** Shows the elements of the live model in a tree with their names. A package has a folder, a class has the look of a
- * leaf though it has members below it, and a member or relation has no icon, only its text. */
+ * leaf though it has members below it, and a member or relation has no icon, only its text. A stereotype which has an
+ * icon of its own shows it behind its name, as large as the other icons of the tree. */
 public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
+  /** The room between the name and the icon behind it, in pixels. */
+  static final int ICON_GAP = 6;
+
+  private final VectorImageCache icons = new VectorImageCache();
+  /** The icon behind the name, null for a row which has none. */
+  private Icon iconBehindName;
+
   @Override
   public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
                                                 boolean leaf, int row, boolean hasFocus) {
     Object userObject = userObjectOf(value);
+    iconBehindName = null;
     Component component = super.getTreeCellRendererComponent(tree, textShownFor(value), selected, expanded, leaf, row,
       hasFocus);
     if (userObject instanceof Package_LIMO) {
@@ -35,13 +52,45 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     else if (userObject instanceof Diagram_LIMO diagram) {
       setIcon(TreeIcons.diagramOfKind(diagram.kind()));
     }
-    else if (userObject instanceof Stereotype_LIMO) {
+    else if (userObject instanceof Stereotype_LIMO stereotype) {
       setIcon(TreeIcons.STEREOTYPE);
+      iconBehindName = iconOf(stereotype);
     }
     else if (userObject instanceof AbstractMember_LIMO || userObject instanceof Relation_LIMO) {
       setIcon(null);
     }
     return component;
+  }
+
+  /** @return the icon of the stereotype as large as the other icons of the tree, null if it has none or it can't be shown */
+  private Icon iconOf(Stereotype_LIMO stereotype) {
+    VectorImage image = icons.of(stereotype.icon.get());
+    return image == null ? null : new VectorImageIcon(image, TreeIcons.SIZE);
+  }
+
+  @Override
+  public Dimension getPreferredSize() {
+    Dimension size = super.getPreferredSize();
+    return iconBehindName == null ? size : new Dimension(size.width + ICON_GAP + iconBehindName.getIconWidth(),
+      size.height);
+  }
+
+  @Override
+  protected void paintComponent(Graphics g) {
+    super.paintComponent(g);
+    if (iconBehindName != null) {
+      int x = getInsets().left + (getIcon() == null ? 0 : getIcon().getIconWidth() + getIconTextGap())
+        + getFontMetrics(getFont()).stringWidth(getText()) + ICON_GAP;
+      iconBehindName.paintIcon(this, g, x, centerOfCapitals((Graphics2D) g) - iconBehindName.getIconHeight() / 2);
+    }
+  }
+
+  /** @return the y of the middle of the capital letters of the text, which is where the eye puts the middle of an icon
+   * next to it. The middle of the row is lower or higher than that, depending on the font. */
+  private int centerOfCapitals(Graphics2D g2) {
+    FontRenderContext context = g2.getFontRenderContext();
+    double capitalHeight = getFont().createGlyphVector(context, "E").getVisualBounds().getHeight();
+    return getBaseline(getWidth(), getHeight()) - (int) Math.round(capitalHeight / 2);
   }
 
   /** @return the text which a row shows. The place for the name of a new element has no text, which would make its row

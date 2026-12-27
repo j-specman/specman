@@ -1,0 +1,287 @@
+package classman.app;
+
+import classman.app.tree.ElementTree;
+import classman.app.tree.PendingNode;
+import classman.app.tree.ProfileTreeModel;
+import classman.model.live.Classifier_LIMO;
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.ClassKind_V001;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeCellEditor;
+import javax.swing.tree.TreePath;
+import java.awt.Component;
+import java.awt.Container;
+import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Creating, renaming and deleting stereotypes through the tree of the profile. */
+class ProfileTreeActionsTest {
+  private ClassmanModel_LIMO model;
+  private ElementTree tree;
+  private ProfileTreeModel treeModel;
+  private ProfileTreeActions actions;
+  private Stereotype_LIMO entity;
+  private Stereotype_LIMO service;
+  private Classifier_LIMO kunde;
+  private DeletionWarning asked;
+  private boolean answer = true;
+  private java.util.function.Function<Stereotype_LIMO, StereotypeProperties> dialog = stereotype -> null;
+  private final List<String> problems = new ArrayList<>();
+
+  @BeforeEach
+  void setUp() {
+    model = new ClassmanModel_LIMO("Bank", new Random(3));
+    entity = model.createStereotype("7b2f90c1", "Entity");
+    service = model.createStereotype("7b2f90c2", "Service");
+    kunde = model.createClassifier(model.root(), ClassKind_V001.CLASS, "Kunde");
+    kunde.stereotypeId.set(entity.id());
+    treeModel = new ProfileTreeModel(model, "Profile");
+    tree = new ElementTree(true);
+    tree.setModel(treeModel);
+    tree.setNameCheck(new StereotypeNameCheck(model), problems::add);
+    actions = new ProfileTreeActions(tree, treeModel, model, warning -> {
+      asked = warning;
+      return answer;
+    }, stereotype -> dialog.apply(stereotype));
+  }
+
+  /** A new stereotype is only a place in the tree where the name is typed: nothing is in the profile yet. */
+  @Test
+  void creationWaitsForTheName() {
+    actions.createStereotype();
+    flush();
+
+    assertTrue(tree.isEditing());
+    assertEquals(2, model.stereotypes().size());
+    assertTrue(selectedObject() instanceof PendingNode);
+    assertEquals(3, treeModel.getChildCount(treeModel.getRoot()));
+  }
+
+  /** Once it has a name the stereotype is in the profile and selected, and it is one step for undo. */
+  @Test
+  void typedNameMakesTheStereotype() {
+    model.discardHistory();
+    actions.createStereotype();
+
+    typeAndStop("Boundary");
+
+    assertEquals(3, model.stereotypes().size());
+    Stereotype_LIMO created = model.stereotypes().get(2);
+    assertEquals("Boundary", created.name.get());
+    assertEquals(created, selectedObject());
+    assertEquals(3, treeModel.getChildCount(treeModel.getRoot()));
+    model.undo();
+    assertEquals(2, model.stereotypes().size());
+    assertFalse(model.canUndo());
+  }
+
+  @Test
+  void emptyNameMakesNothing() {
+    model.discardHistory();
+    actions.createStereotype();
+
+    typeAndStop("  ");
+
+    assertEquals(2, model.stereotypes().size());
+    assertEquals(2, treeModel.getChildCount(treeModel.getRoot()));
+    assertFalse(tree.isEditing());
+    assertFalse(model.canUndo());
+  }
+
+  /** A name which another stereotype has is refused, with the reason, and the user goes on typing. */
+  @Test
+  void takenNameIsRefused() {
+    actions.createStereotype();
+
+    typeAndStop("Entity");
+
+    assertEquals(List.of(AppTexts.stereotypeNameTaken("Entity")), problems);
+    assertTrue(tree.isEditing());
+    assertEquals(2, model.stereotypes().size());
+  }
+
+  /** The editors write a stereotype as <<:Name>>, which has room for letters, digits and underscores only. */
+  @Test
+  void nameWithOtherCharactersIsRefused() {
+    actions.createStereotype();
+
+    typeAndStop("Domain Value");
+
+    assertEquals(List.of(AppTexts.stereotypeNameInvalid("Domain Value")), problems);
+    assertTrue(tree.isEditing());
+    assertEquals(2, model.stereotypes().size());
+  }
+
+  @Test
+  void renamingChangesTheNameAndKeepsTheUsers() {
+    select(service);
+    model.discardHistory();
+
+    actions.renameSelected();
+    typeAndStop("Dienst");
+
+    assertEquals("Dienst", service.name.get());
+    assertEquals(entity.id(), kunde.stereotypeId.get());
+    model.undo();
+    assertEquals("Service", service.name.get());
+  }
+
+  @Test
+  void renamingToTakenNameIsRefusedAndToOwnNameIsFine() {
+    select(service);
+    actions.renameSelected();
+    typeAndStop("Entity");
+    assertEquals(List.of(AppTexts.stereotypeNameTaken("Entity")), problems);
+    assertTrue(tree.isEditing());
+    typeAndStop("Service");
+
+    assertFalse(tree.isEditing());
+    assertEquals("Service", service.name.get());
+  }
+
+  /** What the user changes in the dialog goes to the stereotype in one step for undo, and its users keep it. */
+  @Test
+  void propertiesFromTheDialogAreApplied() {
+    select(entity);
+    model.discardHistory();
+    dialog = stereotype -> new StereotypeProperties("Aggregate", "Root", "<svg/>", stereotype.style.get(), List.of("A", "B"));
+
+    actions.editSelected();
+
+    assertEquals("Aggregate", entity.name.get());
+    assertEquals("Root", entity.label.get());
+    assertEquals(List.of("A", "B"), entity.tagKeys.get());
+    assertEquals("<svg/>", entity.icon.get());
+    assertEquals(entity.id(), kunde.stereotypeId.get());
+    model.undo();
+    assertEquals("Entity", entity.name.get());
+    assertNull(entity.label.get());
+    assertEquals(List.of(), entity.tagKeys.get());
+    assertNull(entity.icon.get());
+    assertFalse(model.canUndo());
+  }
+
+  @Test
+  void cancelledDialogChangesNothing() {
+    select(entity);
+    model.discardHistory();
+
+    actions.editSelected();
+
+    assertEquals("Entity", entity.name.get());
+    assertFalse(model.canUndo());
+  }
+
+  /** The dialog gets the stereotype as it is, and what it hands back unchanged leaves nothing to undo. */
+  @Test
+  void unchangedPropertiesLeaveNothingToUndo() {
+    select(entity);
+    model.discardHistory();
+    dialog = StereotypeProperties::of;
+
+    actions.editSelected();
+
+    assertFalse(model.canUndo());
+  }
+
+  /** The profile node itself has no name which can be changed, and can't be deleted. */
+  @Test
+  void profileNodeIsFixed() {
+    tree.setSelectionPath(new TreePath(((DefaultMutableTreeNode) treeModel.getRoot()).getPath()));
+
+    assertFalse(actions.canRename());
+    assertFalse(actions.canDelete());
+    assertFalse(actions.canEdit());
+  }
+
+  /** A stereotype which somebody has is deleted after the user was told who, and goes from them. */
+  @Test
+  void usedStereotypeIsDeletedAfterConfirmation() {
+    select(entity);
+
+    actions.deleteSelected();
+
+    assertNotNull(asked);
+    assertEquals("Delete stereotype \"Entity\"?", asked.question());
+    assertFalse(model.stereotypes().contains(entity));
+    assertNull(kunde.stereotypeId.get());
+    assertEquals(service, selectedObject());
+  }
+
+  @Test
+  void givingUpKeepsTheStereotype() {
+    answer = false;
+    select(entity);
+
+    actions.deleteSelected();
+
+    assertTrue(model.stereotypes().contains(entity));
+    assertEquals(entity.id(), kunde.stereotypeId.get());
+  }
+
+  @Test
+  void unusedStereotypeIsDeletedWithoutQuestion() {
+    select(service);
+
+    actions.deleteSelected();
+
+    assertNull(asked);
+    assertFalse(model.stereotypes().contains(service));
+  }
+
+  private void typeAndStop(String text) {
+    flush();
+    DefaultTreeCellEditor editor = (DefaultTreeCellEditor) tree.getCellEditor();
+    TreePath path = tree.getEditingPath();
+    Component container = editor.getTreeCellEditorComponent(tree, path.getLastPathComponent(), true, false, true,
+      tree.getRowForPath(path));
+    textFieldIn(container).setText(text);
+    tree.stopEditing();
+  }
+
+  private static void flush() {
+    try {
+      SwingUtilities.invokeAndWait(() -> { });
+    }
+    catch (InterruptedException | InvocationTargetException e) {
+      throw new IllegalStateException(e);
+    }
+  }
+
+  private static JTextField textFieldIn(Component component) {
+    if (component instanceof JTextField field) {
+      return field;
+    }
+    if (component instanceof Container container) {
+      for (Component child : container.getComponents()) {
+        JTextField found = textFieldIn(child);
+        if (found != null) {
+          return found;
+        }
+      }
+    }
+    return null;
+  }
+
+  private Object selectedObject() {
+    return ((DefaultMutableTreeNode) tree.getSelectionPath().getLastPathComponent()).getUserObject();
+  }
+
+  private void select(Stereotype_LIMO stereotype) {
+    tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(stereotype).getPath()));
+  }
+}

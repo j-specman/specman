@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 /** One color of the style dialog: a button which shows the color and opens the color chooser, and a button which takes
  * the color back to the standard, which can't be pressed while the color is the standard. The first button shows the
  * standard color then. Choosing the standard color is the same as pressing the second button. */
-class ColorChoice extends JPanel {
+public class ColorChoice extends JPanel {
   /** What stands for "no color" as the standard of an element which has none of that kind: fully transparent. */
   static final String NO_COLOR = "#ffffff00";
 
@@ -28,7 +28,7 @@ class ColorChoice extends JPanel {
    * @param start the color of the style, null for the standard one
    * @param changed gets the color the user has chosen as #rrggbb, or #rrggbbaa if the user made it transparent, or
    * null for the standard one */
-  ColorChoice(String title, String standardColor, String start, EditorTexts texts, Consumer<String> changed) {
+  public ColorChoice(String title, String standardColor, String start, EditorTexts texts, Consumer<String> changed) {
     super(new FormLayout("pref, 4px, pref", "pref"));
     this.title = title;
     this.standardColor = standardColor != null ? standardColor : NO_COLOR;
@@ -52,17 +52,17 @@ class ColorChoice extends JPanel {
   }
 
   /** @return the color the button shows: the chosen one, or the standard one */
-  String shownColor() {
+  public String shownColor() {
     return color != null ? color : standardColor;
   }
 
   /** @return the button which opens the color chooser */
-  JButton chooseButton() {
+  public JButton chooseButton() {
     return choose;
   }
 
   /** Shows the standard color, without telling anyone: for the dialog which takes the whole style back to standard. */
-  void showStandard() {
+  public void showStandard() {
     color = null;
     showColor();
   }

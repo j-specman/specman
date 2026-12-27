@@ -8,6 +8,7 @@ import classman.model.live.event.ModelListener;
 
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
+import javax.swing.tree.TreePath;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,9 +17,10 @@ import java.util.Map;
  * The tree of the profile for a JTree: a root with the given title, which is no element of the model and whose name can't
  * be changed, and the stereotypes below it, each tree node carrying its stereotype of the live model.
  */
-public class ProfileTreeModel extends DefaultTreeModel implements ModelListener {
+public class ProfileTreeModel extends DefaultTreeModel implements ModelListener, PendingRowHost {
   private final ClassmanModel_LIMO model;
   private final Map<String, DefaultMutableTreeNode> treeNodesById = new HashMap<>();
+  private final PendingRows pendingRows = new PendingRows(this);
 
   /** @param rootTitle the text of the root node */
   public ProfileTreeModel(ClassmanModel_LIMO model, String rootTitle) {
@@ -39,6 +41,35 @@ public class ProfileTreeModel extends DefaultTreeModel implements ModelListener 
   /** @return the tree node of the stereotype, null if the tree doesn't show it */
   public DefaultMutableTreeNode treeNodeOf(AbstractElement_LIMO stereotype) {
     return treeNodesById.get(stereotype.id());
+  }
+
+  /** Puts the place of a new stereotype at the end of the profile, for the user to type the name into. Another place
+   * which is there is taken out first.
+   * @return the tree node of the place */
+  @Override
+  public DefaultMutableTreeNode addPending(PendingNode pending) {
+    return pendingRows.add((DefaultMutableTreeNode) getRoot(), pending);
+  }
+
+  /** Takes the place of a new stereotype out of the tree, if there is one. */
+  @Override
+  public void removePending() {
+    pendingRows.remove();
+  }
+
+  /** The user has edited the text of a node in place: the stereotype gets the new name, and the tree learns about it
+   * from the model. An empty name is refused. The name typed into the place of a new stereotype makes it, and with an
+   * empty name there is none; the place is gone either way. */
+  @Override
+  public void valueForPathChanged(TreePath path, Object newValue) {
+    Object userObject = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+    String newName = String.valueOf(newValue).trim();
+    if (pendingRows.handleNamed(userObject, newName)) {
+      return;
+    }
+    if (userObject instanceof Stereotype_LIMO stereotype && !newName.isEmpty()) {
+      stereotype.name.set(newName);
+    }
   }
 
   @Override

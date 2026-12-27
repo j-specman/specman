@@ -27,6 +27,7 @@ public class ProfileStereotypes extends StereotypeProfile {
   private static StereotypeModel_V001 entryOf(Stereotype_LIMO stereotype) {
     StereotypeModel_V001 entry = new StereotypeModel_V001(stereotype.name.get(), stereotype.id());
     entry.label = stereotype.label.get();
+    entry.iconSvg = stereotype.icon.get();
     entry.style = stereotype.style.get();
     return entry;
   }

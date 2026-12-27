@@ -1,0 +1,233 @@
+package classman.app;
+
+import classman.diagram.common.editor.EditorTexts;
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Stereotype_LIMO;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The form in which the user changes the name, label, colors and tag keys of a stereotype. */
+class StereotypePanelTest {
+  private ClassmanModel_LIMO model;
+  private Stereotype_LIMO entity;
+  private Stereotype_LIMO service;
+
+  @BeforeEach
+  void setUp() {
+    model = new ClassmanModel_LIMO("Bank", new Random(3));
+    entity = model.createStereotype("7b2f90c1", "Entity");
+    entity.tagKeys.set(List.of("TABLENAME", "OWNER"));
+    entity.style.get().fill = "#fff2b3";
+    service = model.createStereotype("7b2f90c2", "Service");
+    service.label.set("Dienst");
+  }
+
+  private StereotypePanel panelOf(Stereotype_LIMO stereotype) {
+    return new StereotypePanel(stereotype, new StereotypeNameCheck(model), new EditorTexts(Locale.ENGLISH));
+  }
+
+  @Test
+  void showsWhatTheStereotypeHas() {
+    StereotypePanel panel = panelOf(entity);
+
+    assertEquals("Entity", panel.nameField().getText());
+    assertEquals("Entity", panel.labelField().getText());
+    assertEquals(List.of("TABLENAME", "OWNER"), panel.properties().tagKeys);
+    assertEquals("#fff2b3", panel.properties().style.fill);
+  }
+
+  /** A label of its own is shown as it is. */
+  @Test
+  void showsLabelOfItsOwn() {
+    assertEquals("Dienst", panelOf(service).labelField().getText());
+  }
+
+  /** As long as the label is the name, which is what no label means, it follows the name while the user types. */
+  @Test
+  void labelFollowsNameUntilItIsChanged() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.nameField().setText("Aggregate");
+    assertEquals("Aggregate", panel.labelField().getText());
+
+    panel.labelField().setText("Root");
+    panel.nameField().setText("Aggregate2");
+    assertEquals("Root", panel.labelField().getText());
+  }
+
+  /** A label which is the name is no label of its own: nothing is stored, so a later rename shows in the label. */
+  @Test
+  void labelWhichIsTheNameIsNotStored() {
+    StereotypePanel panel = panelOf(entity);
+    panel.nameField().setText("Aggregate");
+
+    assertEquals("Aggregate", panel.properties().name);
+    assertNull(panel.properties().label);
+
+    panel.labelField().setText("Root");
+
+    assertEquals("Root", panel.properties().label);
+  }
+
+  /** The keys of the stereotype are the ones of the list, and a key which is typed and forgotten counts too. */
+  @Test
+  void tagKeysComeFromTheList() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.tagKeysEditor().keyField().setText("SCHEMA");
+
+    assertEquals(List.of("TABLENAME", "OWNER", "SCHEMA"), panel.properties().tagKeys);
+    panel.tagKeysEditor().keyList().setSelectedIndex(0);
+    panel.tagKeysEditor().removeSelected();
+    assertEquals(List.of("OWNER", "SCHEMA"), panel.properties().tagKeys);
+  }
+
+  /** A text which is typed as a tag key and is none keeps the form from being accepted, so that it is not lost silently. */
+  @Test
+  void typedTextWhichIsNoKeyIsAProblem() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.tagKeysEditor().keyField().setText("OWNER    bla");
+
+    assertFalse(panel.isAcceptable());
+    assertEquals(AppTexts.tagKeyInvalid("OWNER    bla"), panel.problem());
+    panel.tagKeysEditor().keyField().setText("");
+    assertTrue(panel.isAcceptable());
+  }
+
+  /** What the dialog doesn't show, the font of the style, is kept. */
+  @Test
+  void restOfTheStyleIsKept() {
+    entity.style.get().fontSize = 14;
+
+    assertEquals(14, panelOf(entity).properties().style.fontSize);
+  }
+
+  @Test
+  void nameWhichIsRefusedIsAProblem() {
+    StereotypePanel panel = panelOf(entity);
+    assertTrue(panel.isAcceptable());
+    assertNull(panel.problem());
+
+    panel.nameField().setText("Service");
+    assertFalse(panel.isAcceptable());
+    assertEquals(AppTexts.stereotypeNameTaken("Service"), panel.problem());
+
+    panel.nameField().setText("Two Words");
+    assertEquals(AppTexts.stereotypeNameInvalid("Two Words"), panel.problem());
+
+    panel.nameField().setText("");
+    assertFalse(panel.isAcceptable());
+
+    panel.nameField().setText("Entity");
+    assertTrue(panel.isAcceptable());
+  }
+
+  @Test
+  void validityListenerHearsOfChanges() {
+    StereotypePanel panel = panelOf(entity);
+    int[] calls = {0};
+    panel.whenValidityMayHaveChanged(() -> calls[0]++);
+
+    panel.nameField().setText("Other");
+
+    assertTrue(calls[0] > 0);
+  }
+
+  private static final String GOOD_SVG =
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\"/></svg>";
+
+  /** The icon the user chooses is part of the properties, and the picture shows it on the class. */
+  @Test
+  void iconIsPartOfThePropertiesAndThePreview() {
+    StereotypePanel panel = panelOf(entity);
+    assertNull(panel.properties().iconSvg);
+    assertFalse(panel.previewShowsIcon());
+
+    panel.iconChooser().use(GOOD_SVG);
+
+    assertEquals(GOOD_SVG, panel.properties().iconSvg);
+    assertTrue(panel.previewShowsIcon());
+  }
+
+  /** What is to say about the icon shows in the message area, and doesn't keep the form from being accepted. */
+  @Test
+  void noticeOfTheIconIsInTheMessageAreaAndNoProblem() {
+    StereotypePanel panel = panelOf(entity);
+    assertNull(panel.message());
+
+    panel.iconChooser().use(GOOD_SVG.replace("<rect", "<!--" + "x".repeat(StereotypeIconChooser.SIZE_WARNING_BYTES)
+      + "--><rect"));
+
+    assertEquals(panel.iconChooser().notice(), panel.message());
+    assertTrue(panel.isAcceptable());
+  }
+
+  /** A problem of the form comes before the notice of the icon. */
+  @Test
+  void problemComesBeforeTheNotice() {
+    StereotypePanel panel = panelOf(entity);
+    panel.iconChooser().use(GOOD_SVG.replace("<rect", "<!--" + "x".repeat(StereotypeIconChooser.SIZE_WARNING_BYTES)
+      + "--><rect"));
+
+    panel.nameField().setText("Two Words");
+
+    assertEquals(AppTexts.stereotypeNameInvalid("Two Words"), panel.message());
+  }
+
+  /** A label which another stereotype shows too is a warning in the message area, which doesn't keep the form from being
+   * accepted: the user may want it. A stereotype shows its name where it has no label of its own. */
+  @Test
+  void labelWhichAnotherStereotypeShowsIsOnlyAWarning() {
+    StereotypePanel panel = panelOf(entity);
+    assertNull(panel.message());
+
+    panel.labelField().setText("Dienst");
+    assertEquals(AppTexts.stereotypeLabelShared("Dienst"), panel.message());
+    assertTrue(panel.isAcceptable());
+
+    Stereotype_LIMO plain = model.createStereotype("7b2f90c3", "Plain");
+    panel.labelField().setText("Plain");
+    assertEquals(AppTexts.stereotypeLabelShared("Plain"), panel.message());
+    assertTrue(panel.isAcceptable());
+
+    panel.labelField().setText("Unique");
+    assertNull(panel.message());
+  }
+
+  /** The name is not only warned about, a name which another stereotype has is refused. */
+  @Test
+  void nameWhichAnotherStereotypeHasIsStillAProblem() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.nameField().setText("Service");
+
+    assertEquals(AppTexts.stereotypeNameTaken("Service"), panel.message());
+    assertFalse(panel.isAcceptable());
+  }
+
+  /** The label of the stereotype itself is no clash, and neither is its own name as label. */
+  @Test
+  void ownLabelIsNoClash() {
+    assertNull(panelOf(service).message());
+    assertNull(panelOf(entity).message());
+  }
+
+  /** The preview shows the stereotype on a class, with what the form has now. */
+  @Test
+  void previewShowsLabelOfTheForm() {
+    StereotypePanel panel = panelOf(entity);
+    panel.labelField().setText("Root");
+
+    assertTrue(panel.previewTexts().stream().anyMatch(text -> text.contains("Root")), panel.previewTexts().toString());
+  }
+}

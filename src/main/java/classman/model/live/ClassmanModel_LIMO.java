@@ -90,6 +90,17 @@ public class ClassmanModel_LIMO {
     return diagrams;
   }
 
+  /** @return all classes, interfaces and enums of the model in the order of the tree */
+  public List<Classifier_LIMO> classifiers() {
+    List<Classifier_LIMO> classifiers = new ArrayList<>();
+    for (AbstractElement_LIMO each : root.selfAndDescendants()) {
+      if (each instanceof Classifier_LIMO classifier) {
+        classifiers.add(classifier);
+      }
+    }
+    return classifiers;
+  }
+
   // ---- the tree ----
 
   public Package_LIMO createPackage(Package_LIMO parent, String name) {
