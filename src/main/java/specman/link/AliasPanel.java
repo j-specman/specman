@@ -64,11 +64,17 @@ public abstract class AliasPanel extends JPanel {
   private static final int PREVIEW_FIELD_COLUMNS = 40;
   // Keeps the row of the problem label at its height while there is no problem, so the dialog doesn't have to grow
   private static final String NO_PROBLEM_TEXT = " ";
+  /** The rows which the selection takes in the layout: the row itself and the gap below it. */
+  private static final int SELECTION_ROWS = 2;
+  private static final String ROWS_BEFORE_ALIAS = "pref, 10px, ";
+  private static final String SELECTION_ROW = "pref, 4px, ";
+  private static final String ROWS_FROM_ALIAS = "pref, 4px, pref, 4px, pref, 4px, pref, 10px, pref, 10px";
 
   private final File file;
   private final String titleKey;
   private final Function<LinkLocation, String> linkOf;
   private final Consumer<LinkLocation> locationAccepted;
+  private final AliasPanelSelection selection;
   private final JTextField aliasField = new JTextField(ALIAS_FIELD_COLUMNS);
   private final JTextField previewField = new JTextField(PREVIEW_FIELD_COLUMNS);
   private final JLabel problemLabel = new JLabel(NO_PROBLEM_TEXT);
@@ -92,12 +98,21 @@ public abstract class AliasPanel extends JPanel {
    * @param locationAccepted called with the location, when the user confirms, before the panel closes */
   protected AliasPanel(File file, String titleKey, String descriptionKey, Function<LinkLocation, String> linkOf,
                        LinkLocation relativeLocation, boolean localOffered, Consumer<LinkLocation> locationAccepted) {
-    super(new FormLayout("10px, right:default, 8px, fill:default:grow, 10px",
-      "pref, 10px, pref, 4px, pref, 4px, pref, 4px, pref, 10px, pref, 10px"));
+    this(file, titleKey, descriptionKey, linkOf, relativeLocation, localOffered, locationAccepted, null);
+  }
+
+  /** @param selection the row for what the link names inside the file besides the file, null if it names nothing there.
+   *                   The panel can't be confirmed before the choice is complete, and the link of {@code linkOf} is
+   *                   expected to follow the choice. */
+  protected AliasPanel(File file, String titleKey, String descriptionKey, Function<LinkLocation, String> linkOf,
+                       LinkLocation relativeLocation, boolean localOffered, Consumer<LinkLocation> locationAccepted,
+                       AliasPanelSelection selection) {
+    super(new FormLayout("10px, right:default, 8px, fill:default:grow, 10px", rowsOf(selection)));
     this.file = file;
     this.titleKey = titleKey;
     this.linkOf = linkOf;
     this.locationAccepted = locationAccepted;
+    this.selection = selection;
     aliasField.setName(ALIAS_FIELD);
     ((AbstractDocument) aliasField.getDocument()).setDocumentFilter(new AliasInputFilter());
     previewField.setName(PREVIEW_FIELD);
@@ -113,14 +128,22 @@ public abstract class AliasPanel extends JPanel {
     cancel.setName(CANCEL_BUTTON);
     cancel.addActionListener(e -> closeAction.run());
     add(new IHeaderPanel(titleKey, descriptionKey, ICON), CC.xyw(1, 1, 5));
-    add(new ILabel("dialog.link.alias.label"), CC.xy(2, 3));
-    add(buildAliasPanel(), CC.xy(4, 3, "left, center"));
-    add(new ILabel("dialog.link.alias.path.label"), CC.xy(2, 5));
-    add(buildPathPanel(relativeLocation, localOffered), CC.xy(4, 5, "left, center"));
-    add(new ILabel("dialog.link.alias.preview.label"), CC.xy(2, 7));
-    add(previewField, CC.xy(4, 7));
-    add(problemLabel, CC.xy(4, 9));
-    add(buildButtonPanel(), CC.xyw(2, 11, 3));
+    int firstRow = 3;
+    if (selection != null) {
+      add(new ILabel(selection.labelKey()), CC.xy(2, firstRow, "right, top"));
+      add(selection.component(), CC.xy(4, firstRow));
+      selection.onChange(this::refresh);
+      selection.onActivate(this::confirmIfPossible);
+      firstRow += SELECTION_ROWS;
+    }
+    add(new ILabel("dialog.link.alias.label"), CC.xy(2, firstRow));
+    add(buildAliasPanel(), CC.xy(4, firstRow, "left, center"));
+    add(new ILabel("dialog.link.alias.path.label"), CC.xy(2, firstRow + 2));
+    add(buildPathPanel(relativeLocation, localOffered), CC.xy(4, firstRow + 2, "left, center"));
+    add(new ILabel("dialog.link.alias.preview.label"), CC.xy(2, firstRow + 4));
+    add(previewField, CC.xy(4, firstRow + 4));
+    add(problemLabel, CC.xy(4, firstRow + 6));
+    add(buildButtonPanel(), CC.xyw(2, firstRow + 8, 3));
     aliasField.getDocument().addDocumentListener(new DocumentListener() {
       @Override public void insertUpdate(DocumentEvent e) { aliasTyped(); }
       @Override public void removeUpdate(DocumentEvent e) { aliasTyped(); }
@@ -129,6 +152,10 @@ public abstract class AliasPanel extends JPanel {
     prefillAlias();
     registerEscapeAsCancel();
     refresh();
+  }
+
+  private static String rowsOf(AliasPanelSelection selection) {
+    return ROWS_BEFORE_ALIAS + (selection != null ? SELECTION_ROW : "") + ROWS_FROM_ALIAS;
   }
 
   /** @return the message key of the title of the dialog around the panel */
@@ -160,12 +187,17 @@ public abstract class AliasPanel extends JPanel {
     }
   }
 
-  /** Once the panel is part of a window, Enter confirms. The cursor is where the user types the alias, except if the file
-   * has one, which the user is likely to keep: then it is on the button to confirm. */
+  /** Once the panel is part of a window, Enter confirms. The cursor is where the user starts: with the choice if there is one
+   * to make, otherwise where the user types the alias, except if the file has one, which the user is likely to keep: then it
+   * is on the button to confirm. */
   @Override
   public void addNotify() {
     super.addNotify();
     getRootPane().setDefaultButton(ok);
+    if (selection != null) {
+      selection.focusTarget().requestFocusInWindow();
+      return;
+    }
     (existingAliasKept ? ok : aliasField).requestFocusInWindow();
   }
 
@@ -217,9 +249,15 @@ public abstract class AliasPanel extends JPanel {
 
   private void refresh() {
     String problemKey = chosenLocation != null ? null : LinkAliases.problemKeyFor(file, aliasField.getText());
-    ok.setEnabled(problemKey == null);
+    ok.setEnabled(problemKey == null && (selection == null || selection.isComplete()));
     problemLabel.setText(problemKey == null ? NO_PROBLEM_TEXT : i18n(problemKey));
     previewField.setText(problemKey == null ? linkOf.apply(currentLocation()) : "");
+  }
+
+  private void confirmIfPossible() {
+    if (ok.isEnabled()) {
+      confirm();
+    }
   }
 
   private void confirm() {

@@ -14,6 +14,7 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JRadioButton;
@@ -42,6 +43,7 @@ public class SourceFileChooser extends JFileChooser {
   /** The distance of the row of the storage choice to the row above, like the look and feel puts between its rows. */
   private static final int ROW_GAP = 5;
 
+  private final SourceFileKind kind;
   private final boolean emptyDiagramOffered;
   private final JButton emptyDiagramButton;
   private final JPopupMenu emptyDiagramMenu;
@@ -55,6 +57,7 @@ public class SourceFileChooser extends JFileChooser {
    *                            when creating a diagram, not when importing into an existing one */
   public SourceFileChooser(SourceFileKind kind, File directory, boolean emptyDiagramOffered) {
     super(directory);
+    this.kind = kind;
     this.emptyDiagramOffered = emptyDiagramOffered;
     this.emptyDiagramButton = new IButton(kind.emptyButtonKey);
     setDialogTitle(i18n(emptyDiagramOffered ? kind.chooseTitleKey : kind.importTitleKey));
@@ -129,6 +132,25 @@ public class SourceFileChooser extends JFileChooser {
    * new diagram of a kind which can be linked */
   boolean isLinkedSelected() {
     return linkedButton != null && linkedButton.isSelected();
+  }
+
+  /** @return false if the selected file is one whose diagrams can only be linked, and the user didn't choose to link it:
+   * not for embedding the diagram, and not for importing its source into another one */
+  boolean isSelectionApprovable() {
+    File selected = getSelectedFile();
+    return selected == null || !kind.isLinkOnly(selected) || isLinkedSelected();
+  }
+
+  /** Choosing a file whose diagrams can only be linked, by a double click as well as by Open, doesn't end the dialog unless
+   * the user chose to link it. So the user is told at once, and not after going through the rest of the dialogs. */
+  @Override
+  public void approveSelection() {
+    if (isSelectionApprovable()) {
+      super.approveSelection();
+    }
+    else {
+      JOptionPane.showMessageDialog(this, i18n(kind.linkOnlyMessageKey(), getSelectedFile().getName()));
+    }
   }
 
   boolean isEmptyDiagramButtonEnabled() {

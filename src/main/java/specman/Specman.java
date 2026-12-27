@@ -12,7 +12,10 @@ import specman.link.AliasListDialog;
 import specman.link.AliasListPanel;
 import specman.link.LinkLocation;
 import specman.link.SpecmanLink;
+import specman.link.classman.ClassmanDiagramEntry;
+import specman.link.classman.ClassmanLink;
 import specman.link.classman.ClassmanLinkAliasPanel;
+import specman.link.classman.ClassmanLinkChoice;
 import specman.menubar.SpecmanMenuBar;
 import specman.draganddrop.DragMouseAdapter;
 import specman.draganddrop.GlassPane;
@@ -765,19 +768,19 @@ public class Specman extends JRootPane implements EditorI, SpaltenContainerI, Sp
 	@Override
 	public File chooseClassmanFileForAlias(String alias) {
 		return chooseFile(i18n("dialog.link.open.choose.file", alias), null, "msg.filter.classman",
-			ClassmanImageEditArea.FILE_EXTENSION);
+			ClassmanLink.FILE_EXTENSION, ClassmanLink.MODEL_FILE_EXTENSION);
 	}
 
 	@Override
 	public File chooseClassmanFile() {
 		return chooseFile(i18n("dialog.classman.relink.title"), null, "msg.filter.classman",
-			ClassmanImageEditArea.FILE_EXTENSION);
+			ClassmanLink.FILE_EXTENSION, ClassmanLink.MODEL_FILE_EXTENSION);
 	}
 
-	private File chooseFile(String title, File suggestedFile, String filterMessageKey, String extension) {
+	private File chooseFile(String title, File suggestedFile, String filterMessageKey, String... extensions) {
 		JFileChooser fileChooser = new JFileChooser(diagrammDatei != null ? diagrammDatei.getParentFile() : null);
 		fileChooser.setDialogTitle(title);
-		fileChooser.setFileFilter(new IFileNameExtensionFilter(filterMessageKey, extension));
+		fileChooser.setFileFilter(new IFileNameExtensionFilter(filterMessageKey, extensions));
 		if (suggestedFile != null) {
 			fileChooser.setSelectedFile(suggestedFile);
 		}
@@ -802,11 +805,23 @@ public class Specman extends JRootPane implements EditorI, SpaltenContainerI, Sp
 
 	@Override
 	public LinkLocation askClassmanLocation(File file, String diagramId, String diagramName) {
-		LinkLocation relativeLocation = diagrammDatei == null ? null
-			: LinkLocation.relative(file, LinkLocation.baseDirectoryOf(diagrammDatei));
 		AtomicReference<LinkLocation> location = new AtomicReference<>();
-		new AliasDialog(frame, new ClassmanLinkAliasPanel(file, diagramId, diagramName, relativeLocation, location::set));
+		new AliasDialog(frame, new ClassmanLinkAliasPanel(file, diagramId, diagramName, relativeLocationOf(file),
+			location::set));
 		return location.get();
+	}
+
+	@Override
+	public ClassmanLinkChoice askClassmanChoice(File modelFile, List<ClassmanDiagramEntry> diagrams) {
+		AtomicReference<ClassmanLinkChoice> choice = new AtomicReference<>();
+		new AliasDialog(frame, new ClassmanLinkAliasPanel(modelFile, diagrams, relativeLocationOf(modelFile),
+			choice::set));
+		return choice.get();
+	}
+
+	/** @return the path of the file relative to the directory of the document, null if the document has no file yet */
+	private LinkLocation relativeLocationOf(File file) {
+		return diagrammDatei == null ? null : LinkLocation.relative(file, LinkLocation.baseDirectoryOf(diagrammDatei));
 	}
 
 	@Override

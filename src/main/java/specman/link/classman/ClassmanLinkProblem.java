@@ -29,6 +29,12 @@ public enum ClassmanLinkProblem {
     this.messageKey = messageKey;
   }
 
+  /** @return true if the file is there but what the link wants of its content isn't: a diagram which the model doesn't
+   * have, no ID in the link, or a model which can't be read */
+  public boolean isAboutModelContent() {
+    return this == DIAGRAM_ID_MISSING || this == DIAGRAM_NOT_IN_MODEL || this == NOT_A_MODEL;
+  }
+
   /** @return the problem in the language of the user */
   public String describe(String detail) {
     return messageKey == null ? detail : i18n(messageKey, detail);

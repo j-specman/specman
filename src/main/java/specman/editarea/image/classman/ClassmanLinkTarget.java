@@ -20,9 +20,10 @@ final class ClassmanLinkTarget {
   private final String placeholderProblem;
   private final ModelFileDiagram modelFileDiagram;
   private final File watchedFile;
+  private final boolean problemInModel;
 
   private ClassmanLinkTarget(String link, File file, String savedSource, boolean duplicate, String placeholderProblem,
-                             ModelFileDiagram modelFileDiagram, File watchedFile) {
+                             ModelFileDiagram modelFileDiagram, File watchedFile, boolean problemInModel) {
     this.link = link;
     this.file = file;
     this.savedSource = savedSource;
@@ -30,6 +31,7 @@ final class ClassmanLinkTarget {
     this.placeholderProblem = placeholderProblem;
     this.modelFileDiagram = modelFileDiagram;
     this.watchedFile = watchedFile;
+    this.problemInModel = problemInModel;
   }
 
   /** @param link the link text which the model keeps */
@@ -39,7 +41,7 @@ final class ClassmanLinkTarget {
     File watchedFile = isLinkFile(resolution.file()) ? resolution.file() : null;
     return new ClassmanLinkTarget(link, writable ? resolution.file() : null,
       resolution.source() != null ? resolution.source() : "", false, placeholderProblemOf(resolution),
-      modelFileDiagram, watchedFile);
+      modelFileDiagram, watchedFile, resolution.problem() != null && resolution.problem().isAboutModelContent());
   }
 
   private static boolean isLinkFile(File file) {
@@ -55,13 +57,14 @@ final class ClassmanLinkTarget {
 
   /** @return the same target, whose file now has the source */
   ClassmanLinkTarget saved(String source) {
-    return new ClassmanLinkTarget(link, file, source, duplicate, placeholderProblem, modelFileDiagram, watchedFile);
+    return new ClassmanLinkTarget(link, file, source, duplicate, placeholderProblem, modelFileDiagram, watchedFile,
+      problemInModel);
   }
 
   /** @return the same target as the one of a diagram which is not the first to link the file: it has no file to write */
   ClassmanLinkTarget asDuplicate() {
     return new ClassmanLinkTarget(link, null, savedSource, true, i18n("msg.classman.link.problem.duplicate"),
-      modelFileDiagram, watchedFile);
+      modelFileDiagram, watchedFile, problemInModel);
   }
 
   /** @return how the diagram is shown if it comes out of a model file, null otherwise */
@@ -80,6 +83,10 @@ final class ClassmanLinkTarget {
   }
 
   String link() { return link; }
+
+  /** @return true if the diagram can't be shown because of what the model file has or hasn't, not because the alias or
+   * the file is missing: assigning another file to the alias wouldn't repair it */
+  boolean isProblemInModel() { return problemInModel; }
 
   /** @return the alias the link names its file by, null if it names it otherwise or isn't a link at all */
   String alias() {

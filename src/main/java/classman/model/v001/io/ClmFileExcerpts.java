@@ -16,6 +16,9 @@ public final class ClmFileExcerpts {
   private static final String DIAGRAMS_MARK = "=== DIAGRAMS ===\n";
   private static final String CLOSING_BACKTICK_NOT_FOUND = "The diagram is not closed by a backtick: ";
 
+  /** The head of a diagram up to and including the backtick which opens its content. */
+  private static final Pattern DIAGRAM_HEAD = Pattern.compile("(?m)^diagram \\([0-9a-f]{8}\\)[^`\\n]*`");
+
   private final String text;
   private final ClassmanModelParser_V001 parser = new ClassmanModelParser_V001();
 
@@ -49,6 +52,25 @@ public final class ClmFileExcerpts {
     List<DiagramEnvelopeModel_V001> diagrams =
       parser.parse("=== PROFILE ===\n" + MODEL_MARK + DIAGRAMS_MARK + envelope + "\n").diagrams;
     return diagrams.get(0);
+  }
+
+  /** @return the diagrams in the order of the file with kind, name and ID, but without source: only the head of each is
+   * read, so a model with hundreds of diagrams costs next to nothing, and the content of none is ever looked at
+   * @throws ClassmanModelParseException if the file has no diagrams section or a head can't be read */
+  public List<DiagramEnvelopeModel_V001> diagramHeads() throws ClassmanModelParseException {
+    int diagramsStart = startOfMarker("DIAGRAMS", 0);
+    StringBuilder heads = new StringBuilder("=== PROFILE ===\n" + MODEL_MARK + DIAGRAMS_MARK);
+    Matcher head = DIAGRAM_HEAD.matcher(text);
+    int searchFrom = diagramsStart;
+    while (head.find(searchFrom)) {
+      heads.append(head.group()).append("`\n");
+      int closing = text.indexOf('`', head.end());
+      if (closing < 0) {
+        throw new ClassmanModelParseException(CLOSING_BACKTICK_NOT_FOUND + head.group());
+      }
+      searchFrom = closing + 1;
+    }
+    return parser.parse(heads.toString()).diagrams;
   }
 
   private int startOfMarker(String name, int from) throws ClassmanModelParseException {

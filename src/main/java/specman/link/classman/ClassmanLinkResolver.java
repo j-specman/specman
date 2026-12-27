@@ -10,6 +10,7 @@ import specman.util.TextFiles;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.List;
 
 import static specman.editarea.image.classman.ClassmanKinds.kinds;
 
@@ -68,8 +69,18 @@ public final class ClassmanLinkResolver {
     return resolveSource(file, source);
   }
 
-  /** Takes the profile and the one diagram out of the text of the file, and reads nothing else of it. */
-  private ClassmanLinkResolution resolveInModelFile(File file, String diagramId) {
+  /** @return the diagrams of the model file in the order of the file, which the user can choose from to link one of them.
+   * Only the head of each is read, see {@link ClmFileExcerpts#diagramHeads()}.
+   * @throws IOException if the file can't be read
+   * @throws ClassmanModelParseException if the file isn't a model file */
+  public List<ClassmanDiagramEntry> diagramsOf(File modelFile) throws IOException, ClassmanModelParseException {
+    return new ClmFileExcerpts(ModelFileTexts.of(modelFile)).diagramHeads().stream()
+      .map(ClassmanDiagramEntry::of).toList();
+  }
+
+  /** Takes the profile and the one diagram out of the text of the file, and reads nothing else of it.
+   * @return what the diagram with the ID in the model file is, to show or to link */
+  public ClassmanLinkResolution resolveInModelFile(File file, String diagramId) {
     if (!file.isFile()) {
       return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.FILE_MISSING, file.getPath());
     }

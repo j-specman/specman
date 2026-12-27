@@ -73,10 +73,10 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   }
 
   /** @return the alias which the user can say a file for, null if the diagram can't be repaired that way: Only a link by
-   * alias which leads nowhere can. The alias of a duplicate is fine, and standing for another file would break the diagram
+   * alias which leads nowhere can, and not one whose file is fine but has not the diagram of the link. The alias of a duplicate is fine, and standing for another file would break the diagram
    * which links the file. */
   public String relinkableAlias() {
-    return isPlaceholder() && !isDuplicate() ? target.alias() : null;
+    return isPlaceholder() && !isDuplicate() && !target.isProblemInModel() ? target.alias() : null;
   }
 
   public String getLink() {

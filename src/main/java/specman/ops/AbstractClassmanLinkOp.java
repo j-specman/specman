@@ -1,12 +1,18 @@
 package specman.ops;
 
+import classman.model.v001.io.ClassmanModelParseException;
 import specman.editarea.image.classman.LinkedClassmanDuplicates;
 import specman.editarea.image.classman.LinkedClassmanImageEditArea;
+import specman.link.LinkAliases;
+import specman.link.classman.ClassmanDiagramEntry;
+import specman.link.classman.ClassmanLink;
+import specman.link.classman.ClassmanLinkChoice;
 import specman.link.classman.ClassmanLinkResolution;
 import specman.link.classman.ClassmanLinkResolver;
 import specman.visitor.LinkedClassmanAreaCollector;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,5 +46,37 @@ abstract class AbstractClassmanLinkOp extends AbstractSpecmanOp {
       return null;
     }
     return resolution;
+  }
+
+  /** Lets the user choose a diagram of the model file and how the link names the file, in one dialog. No other diagram
+   * of the document having linked the file is required, a model file has many diagrams and Specman only reads it.
+   * @return the link and what it leads to, null if the user cancelled, or got told why the file or the diagram can't be
+   * linked */
+  ClassmanModelDiagramLink chooseModelDiagram(File modelFile) {
+    ClassmanLinkResolver resolver = new ClassmanLinkResolver();
+    List<ClassmanDiagramEntry> diagrams;
+    try {
+      diagrams = resolver.diagramsOf(modelFile);
+    }
+    catch (IOException | ClassmanModelParseException cantRead) {
+      fehler("msg.classman.file.invalid", modelFile.getName(), cantRead.getMessage());
+      return null;
+    }
+    if (diagrams.isEmpty()) {
+      fehler("msg.classman.model.no.diagrams", modelFile.getName());
+      return null;
+    }
+    ClassmanLinkChoice choice = context.askClassmanChoice(modelFile, diagrams);
+    if (choice == null) {
+      return null;
+    }
+    ClassmanLinkResolution resolution = resolver.resolveInModelFile(modelFile, choice.diagramId());
+    if (!resolution.isOk()) {
+      fehler("msg.classman.file.invalid", modelFile.getName(), resolution.problemText());
+      return null;
+    }
+    LinkAliases.remember(modelFile, choice.location());
+    return new ClassmanModelDiagramLink(
+      ClassmanLink.of(choice.location(), choice.diagramId(), choice.diagramName()), resolution);
   }
 }

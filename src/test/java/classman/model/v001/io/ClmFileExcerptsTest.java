@@ -52,6 +52,32 @@ class ClmFileExcerptsTest {
     assertEquals("Anmeldemaske", new ClmFileExcerpts(sample()).diagram("cccccccc").name);
   }
 
+  /** The heads of all diagrams come in the order of the file, with kind, name and ID, and without source. */
+  @Test
+  void headsOfDiagrams() throws Exception {
+    List<DiagramEnvelopeModel_V001> heads = new ClmFileExcerpts(sample()).diagramHeads();
+
+    assertEquals(List.of("Kundenübersicht", "Konto eröffnen", "Anmeldemaske"), heads.stream().map(head -> head.name).toList());
+    assertEquals(List.of("classdiagram", "sequencediagram", "sketchdiagram"), heads.stream().map(head -> head.kind).toList());
+    assertEquals(List.of("aaaaaaaa", "bbbbbbbb", "cccccccc"), heads.stream().map(head -> head.id).toList());
+    assertEquals("", heads.get(0).source.strip());
+  }
+
+  /** What the diagrams contain doesn't matter for the heads, not even if it can't be read. */
+  @Test
+  void headsIgnoreContent() throws Exception {
+    String file = sample().replace("message (a0000001) 11111111 -> 22222222 \"eröffnen\"", "diagram (dddddddd) !!! (((");
+
+    assertEquals(3, new ClmFileExcerpts(file).diagramHeads().size());
+  }
+
+  @Test
+  void modelWithoutDiagramsHasNoHeads() throws Exception {
+    String file = "=== PROFILE ===\n=== MODEL ===\n=== DIAGRAMS ===\n";
+
+    assertEquals(List.of(), new ClmFileExcerpts(file).diagramHeads());
+  }
+
   /** A diagram which the file doesn't have is none, not an error. */
   @Test
   void unknownDiagram() throws Exception {

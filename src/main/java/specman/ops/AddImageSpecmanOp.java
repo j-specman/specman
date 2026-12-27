@@ -118,7 +118,7 @@ public class AddImageSpecmanOp extends AbstractClassmanLinkOp {
   }
 
   private static boolean isClassmanFile(File file) {
-    return file.getName().toLowerCase(Locale.ROOT).endsWith("." + ClassmanImageEditArea.FILE_EXTENSION);
+    return ClassmanLink.isDiagramFile(file);
   }
 
   /** Asks the user for a file to take the diagram's source from. Without a file, the diagram starts empty, of the kind
@@ -152,6 +152,10 @@ public class AddImageSpecmanOp extends AbstractClassmanLinkOp {
    * by an alias, which the file has already in the dialog, or by a path. A file which doesn't have a class diagram is
    * refused. Cancelling the dialog cancels the whole insertion. */
   private void addLinkedClassman(TextEditArea lastFocused, File file) {
+    if (ClassmanLink.isModelFile(file)) {
+      addLinkedModelDiagram(lastFocused, file);
+      return;
+    }
     ClassmanLinkResolution resolution = resolveLinkable(file);
     if (resolution == null) {
       return;
@@ -163,6 +167,14 @@ public class AddImageSpecmanOp extends AbstractClassmanLinkOp {
     LinkAliases.remember(file, location);
     String link = ClassmanLink.of(location, resolution.diagramId(), resolution.diagramName());
     lastFocused.addLinkedClassmanImage(link, resolution);
+  }
+
+  /** The user chooses a diagram of the model file and how the link names the file. */
+  private void addLinkedModelDiagram(TextEditArea lastFocused, File modelFile) {
+    ClassmanModelDiagramLink chosen = chooseModelDiagram(modelFile);
+    if (chosen != null) {
+      lastFocused.addLinkedClassmanImage(chosen.link(), chosen.resolution());
+    }
   }
 
   /** A file with a source which can't be drawn is refused, so no diagram which fails to render ever gets into a spec. */

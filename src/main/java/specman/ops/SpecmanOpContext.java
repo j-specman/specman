@@ -10,6 +10,8 @@ import specman.editarea.image.SourceFileChoice;
 import specman.editarea.image.SourceFileKind;
 import specman.editarea.image.classman.LinkedChangesAnswer;
 import specman.link.LinkLocation;
+import specman.link.classman.ClassmanDiagramEntry;
+import specman.link.classman.ClassmanLinkChoice;
 import specman.metatag.generic.config.MetaTagConfig;
 import specman.model.v002.PdfExportOptionsModel_V002;
 import specman.view.AbstractSchrittView;
@@ -55,6 +57,10 @@ public interface SpecmanOpContext extends EditorI {
    * @param diagramName the name of the diagram in the file, null if it has none
    * @return how the link names the file, null if the user cancels */
   LinkLocation askClassmanLocation(File file, String diagramId, String diagramName);
+  /** Asks the user which diagram of a model file to link, and how the link names the file, in one dialog.
+   * @param diagrams the diagrams of the model, in the order of the file
+   * @return the choice, null if the user cancels */
+  ClassmanLinkChoice askClassmanChoice(File modelFile, List<ClassmanDiagramEntry> diagrams);
   /** Tells the user that an operation of change mode would change linked diagrams, and asks whether to go on, and
    * whether to change them.
    * @param count the number of linked diagrams with marks of the change set */

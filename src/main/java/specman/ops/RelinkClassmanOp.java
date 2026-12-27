@@ -33,7 +33,8 @@ public class RelinkClassmanOp extends AbstractClassmanLinkOp {
    * and the user is told why. */
   private void relinkAlias(LinkedClassmanImageEditArea diagram, String alias) {
     File chosen = context.chooseClassmanFileForAlias(alias);
-    if (chosen != null && resolveLinkable(chosen) != null) {
+    boolean isLinkable = chosen != null && (ClassmanLink.isModelFile(chosen) || resolveLinkable(chosen) != null);
+    if (isLinkable) {
       LinkAliases.reassign(chosen, alias);
       diagram.resolveAgain();
     }
@@ -48,6 +49,10 @@ public class RelinkClassmanOp extends AbstractClassmanLinkOp {
     if (chosen == null) {
       return;
     }
+    if (ClassmanLink.isModelFile(chosen)) {
+      relinkToModelDiagram(diagram, chosen);
+      return;
+    }
     ClassmanLinkResolution resolution = resolveLinkable(chosen, diagram);
     if (resolution == null) {
       return;
@@ -58,6 +63,18 @@ public class RelinkClassmanOp extends AbstractClassmanLinkOp {
       try (UndoRecording ur = context.composeUndo()) {
         UDBL.setLinkUDBL(diagram, ClassmanLink.of(location, resolution.diagramId(), resolution.diagramName()));
         UDBL.setSourceUDBL(diagram, resolution.source());
+      }
+    }
+  }
+
+  /** The user chooses a diagram of the model file and how the link names the file, and they replace the old link and
+   * source in one undo step. */
+  private void relinkToModelDiagram(LinkedClassmanImageEditArea diagram, File modelFile) {
+    ClassmanModelDiagramLink chosen = chooseModelDiagram(modelFile);
+    if (chosen != null) {
+      try (UndoRecording ur = context.composeUndo()) {
+        UDBL.setLinkUDBL(diagram, chosen.link());
+        UDBL.setSourceUDBL(diagram, chosen.resolution().source());
       }
     }
   }

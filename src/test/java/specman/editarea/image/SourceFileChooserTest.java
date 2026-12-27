@@ -10,6 +10,7 @@ import javax.swing.JMenuItem;
 import javax.swing.JRadioButton;
 import java.awt.Component;
 import java.awt.Container;
+import java.io.File;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -121,5 +122,39 @@ class SourceFileChooserTest {
 
     assertTrue(choice.isEmptyDiagram());
     assertNull(choice.emptyDiagramKeyword());
+  }
+
+  private static SourceFileChooser chooserWithSelected(String fileName, boolean newDiagram) {
+    SourceFileChooser chooser = new SourceFileChooser(ClassmanImageEditArea.FILE_KIND, null, newDiagram);
+    chooser.setSelectedFile(new File(fileName));
+    return chooser;
+  }
+
+  /** A model file can only be linked: Open, or a double click, doesn't end the dialog while the diagram would be embedded. */
+  @Test
+  void modelFileIsNotApprovedForEmbedding() {
+    SourceFileChooser chooser = chooserWithSelected("bank.clm", true);
+
+    assertFalse(chooser.isSelectionApprovable());
+  }
+
+  @Test
+  void modelFileIsApprovedForLinking() {
+    SourceFileChooser chooser = chooserWithSelected("bank.clm", true);
+
+    radioButton(chooser, "dialog.sourcefile.linked").doClick();
+
+    assertTrue(chooser.isSelectionApprovable());
+  }
+
+  /** Importing the source of a file into a diagram which exists takes the source, so a model file is no use there. */
+  @Test
+  void modelFileIsNotApprovedForImport() {
+    assertFalse(chooserWithSelected("bank.CLM", false).isSelectionApprovable());
+  }
+
+  @Test
+  void diagramFileIsApprovedForEmbedding() {
+    assertTrue(chooserWithSelected("hilfe.cld", true).isSelectionApprovable());
   }
 }

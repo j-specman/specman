@@ -37,12 +37,14 @@ import static specman.graphics.Styles.BACKGROUND_COLOR_STANDARD;
  * or renames them in the source. Nothing is tracked about the source as a whole. */
 public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
   public static final String FILE_EXTENSION = ClassmanLink.FILE_EXTENSION;
-  public static final SourceFileKind FILE_KIND = new SourceFileKind(new String[] {FILE_EXTENSION}, "msg.filter.classman",
+  public static final SourceFileKind FILE_KIND = new SourceFileKind(
+    new String[] {FILE_EXTENSION, ClassmanLink.MODEL_FILE_EXTENSION}, "msg.filter.classman",
     "dialog.classman.choose.title", "dialog.classman.import.title",
     "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true,
     List.of(new EmptyDiagramType(ClassDiagramKind.KEYWORD, "dialog.classman.empty.class"),
       new EmptyDiagramType(SequenceDiagramKind.KEYWORD, "dialog.classman.empty.sequence"),
-      new EmptyDiagramType(SketchDiagramKind.KEYWORD, "dialog.classman.empty.sketch")));
+      new EmptyDiagramType(SketchDiagramKind.KEYWORD, "dialog.classman.empty.sketch")),
+    new String[] {ClassmanLink.MODEL_FILE_EXTENSION}, "msg.classman.model.link.only");
 
   /** Shows the diagram anew when a configuration which its stereotypes may refer to was edited. It is registered as
    * long as the diagram is part of the window, see {@link #addNotify()}. */

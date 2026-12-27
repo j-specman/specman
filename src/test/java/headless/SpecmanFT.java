@@ -21,6 +21,8 @@ import specman.editarea.image.plantuml.PlantUmlImageEditArea;
 import specman.editarea.image.AbstractSourceImageEditArea;
 import specman.link.AliasListPanel;
 import specman.link.LinkLocation;
+import specman.link.classman.ClassmanDiagramEntry;
+import specman.link.classman.ClassmanLinkChoice;
 import specman.metatag.generic.config.MetaTagConfig;
 import specman.metatag.generic.config.MetaTagConfigsEditor;
 import specman.metatag.stepnumberlabel.StepnumberContextMenu;
@@ -111,6 +113,8 @@ public class SpecmanFT extends Specman {
   private int classmanFilesAskedFor;
   private final List<File> fileSuggestionsOffered = new ArrayList<>();
   private LinkLocation classmanLocationAnswer;
+  private String classmanDiagramIdAnswer;
+  private final List<List<ClassmanDiagramEntry>> classmanDiagramsOffered = new ArrayList<>();
   private LinkedChangesAnswer linkedChangesAnswer = LinkedChangesAnswer.CHANGE_LINKED;
   private final List<Integer> linkedChangesAskedFor = new ArrayList<>();
   private final List<File> filesAskedClassmanLocationFor = new ArrayList<>();
@@ -681,6 +685,29 @@ public class SpecmanFT extends Specman {
   public LinkLocation askClassmanLocation(File file, String diagramId, String diagramName) {
     filesAskedClassmanLocationFor.add(file);
     return classmanLocationAnswer;
+  }
+
+  /** Defines which diagram of a model file the user chooses when asked, in addition to how the link names the file, see
+   * {@link #answerClassmanLocationWith}. Null for cancelling. Without an answer, the user cancels. */
+  public void answerClassmanDiagramWith(String diagramId) {
+    classmanDiagramIdAnswer = diagramId;
+  }
+
+  /** The diagrams the user was offered to choose from, one list per question. */
+  public List<List<ClassmanDiagramEntry>> classmanDiagramsOffered() {
+    return Collections.unmodifiableList(classmanDiagramsOffered);
+  }
+
+  @Override
+  public ClassmanLinkChoice askClassmanChoice(File modelFile, List<ClassmanDiagramEntry> diagrams) {
+    filesAskedClassmanLocationFor.add(modelFile);
+    classmanDiagramsOffered.add(diagrams);
+    if (classmanLocationAnswer == null || classmanDiagramIdAnswer == null) {
+      return null;
+    }
+    ClassmanDiagramEntry chosen = diagrams.stream().filter(each -> each.id().equals(classmanDiagramIdAnswer))
+      .findFirst().orElseThrow();
+    return new ClassmanLinkChoice(classmanLocationAnswer, chosen.id(), chosen.name());
   }
 
   /** Defines how the user answers when asked whether an operation of change mode may change linked diagrams. Without
