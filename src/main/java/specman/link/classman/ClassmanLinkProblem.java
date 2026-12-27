@@ -14,6 +14,12 @@ public enum ClassmanLinkProblem {
   FILE_MISSING("msg.classman.link.problem.file_missing"),
   /** The detail is what the system says about it. */
   UNREADABLE("msg.classman.link.problem.unreadable"),
+  /** The link leads to a model file but has no diagram ID. The detail is the path of the file. */
+  DIAGRAM_ID_MISSING("msg.classman.link.problem.diagram_id_missing"),
+  /** The model file has no diagram with the ID of the link. The detail is the ID. */
+  DIAGRAM_NOT_IN_MODEL("msg.classman.link.problem.diagram_not_in_model"),
+  /** The model file has no profile, or it can't be read. The detail is what the parser says. */
+  NOT_A_MODEL("msg.classman.link.problem.not_a_model"),
   /** The file was read, but its content is no class diagram. The detail is what the parser says. */
   NOT_A_DIAGRAM(null);
 

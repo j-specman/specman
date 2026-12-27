@@ -15,6 +15,8 @@ public final class ClassmanLink {
   /** Separates the ID and the name of the diagram in the fragment. */
   public static final String SEPARATOR = ",";
   public static final String FILE_EXTENSION = "cld";
+  /** The extension of a model file, which has many diagrams: the ID in the fragment tells which one the link means. */
+  public static final String MODEL_FILE_EXTENSION = "clm";
 
   private static final int MAX_FRAGMENT_PARTS = 2;
 

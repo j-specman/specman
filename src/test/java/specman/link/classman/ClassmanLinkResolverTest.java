@@ -160,4 +160,75 @@ class ClassmanLinkResolverTest {
 
     assertEquals(DIAGRAM, resolver.resolve(file).source());
   }
+
+  // ---- links into a model file ----
+
+  private static final String MODEL_DIAGRAM = "classdiagram \"Kunden\" (aaaaaaaa) {\n"
+    + "    class Kunde (04de91aa) at(20, 20) <<Entity>> (7b2f90c1)\n}\n";
+  private static final String MODEL_FILE = "=== PROFILE ===\n"
+    + "stereotype Entity (7b2f90c1) label \"Entity\" style(fill=\"#fff2b3\")\n"
+    + "=== MODEL ===\n"
+    + "class Kunde (04de91aa) <<Entity>> (7b2f90c1)\n"
+    + "=== DIAGRAMS ===\n"
+    + "diagram (aaaaaaaa) classdiagram \"Kunden\" `\n" + MODEL_DIAGRAM + "`\n";
+
+  /** The link names the diagram by its ID. The source is the one of the diagram as the file has it, and the profile of
+   * the file comes along. */
+  @Test
+  void linkIntoModelFileLeadsToTheDiagram(@TempDir Path directory) throws IOException {
+    File file = write(directory, "bank.clm", MODEL_FILE);
+
+    ClassmanLinkResolution resolution = resolver.resolve(ClassmanLink.of(file, "", "aaaaaaaa", "Kunden"));
+
+    assertTrue(resolution.isOk(), resolution.problemText());
+    assertTrue(resolution.isInModelFile());
+    assertEquals(MODEL_DIAGRAM, resolution.source());
+    assertEquals("Kunden", resolution.diagramName());
+    assertEquals("7b2f90c1", resolution.profile().idOf("Entity"));
+  }
+
+  /** The model of the file is never read: what is wrong there doesn't keep the diagram from showing. */
+  @Test
+  void unreadableModelSectionDoesNotMatter(@TempDir Path directory) throws IOException {
+    File file = write(directory, "bank.clm", MODEL_FILE.replace("class Kunde (04de91aa) <<Entity>> (7b2f90c1)", "!!! ((("));
+
+    assertTrue(resolver.resolve(ClassmanLink.of(file, "", "aaaaaaaa", null)).isOk());
+  }
+
+  @Test
+  void linkIntoModelFileNeedsTheDiagramId(@TempDir Path directory) throws IOException {
+    File file = write(directory, "bank.clm", MODEL_FILE);
+
+    ClassmanLinkResolution resolution = resolver.resolve(ClassmanLink.of(file, "", null, null));
+
+    assertEquals(ClassmanLinkProblem.DIAGRAM_ID_MISSING, resolution.problem());
+  }
+
+  @Test
+  void diagramWhichTheModelDoesNotHave(@TempDir Path directory) throws IOException {
+    File file = write(directory, "bank.clm", MODEL_FILE);
+
+    ClassmanLinkResolution resolution = resolver.resolve(ClassmanLink.of(file, "", "deadbeef", "Gone"));
+
+    assertEquals(ClassmanLinkProblem.DIAGRAM_NOT_IN_MODEL, resolution.problem());
+    assertEquals("deadbeef", resolution.problemDetail());
+  }
+
+  @Test
+  void fileWhichIsNoModel(@TempDir Path directory) throws IOException {
+    File file = write(directory, "bank.clm", "this is no model");
+
+    ClassmanLinkResolution resolution = resolver.resolve(ClassmanLink.of(file, "", "aaaaaaaa", null));
+
+    assertEquals(ClassmanLinkProblem.NOT_A_MODEL, resolution.problem());
+  }
+
+  @Test
+  void missingModelFile(@TempDir Path directory) {
+    File gone = directory.resolve("gone.clm").toFile();
+
+    ClassmanLinkResolution resolution = resolver.resolve(ClassmanLink.of(gone, "", "aaaaaaaa", null));
+
+    assertEquals(ClassmanLinkProblem.FILE_MISSING, resolution.problem());
+  }
 }

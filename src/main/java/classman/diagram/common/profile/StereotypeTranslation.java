@@ -9,11 +9,11 @@ import classman.model.v001.shared.StereotypeReference_V001;
  * profile doesn't break it. The editor and the renderer only know a reference to a configuration by name,
  * <<:Entity>>. A stereotype which the profile doesn't know stays as it is, so nothing is lost. */
 public class StereotypeTranslation {
-  private final ProfileStereotypes profile;
+  private final StereotypeProfile profile;
   private final AbstractStereotypeReferences_V001<?> references;
 
   /** @param references says which elements of the form of diagram have stereotypes */
-  public StereotypeTranslation(ProfileStereotypes profile, AbstractStereotypeReferences_V001<?> references) {
+  public StereotypeTranslation(StereotypeProfile profile, AbstractStereotypeReferences_V001<?> references) {
     this.profile = profile;
     this.references = references;
   }

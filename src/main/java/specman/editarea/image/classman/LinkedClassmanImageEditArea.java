@@ -128,12 +128,16 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
     }
   }
 
-  /** A placeholder tells why there is no diagram. */
+  /** A placeholder tells why there is no diagram. A diagram out of a model file is drawn with the looks of the stereotypes
+   * which the profile of the file has. */
   @Override
   protected Picture pictureOf(String source) {
     String problem = target.placeholderProblem();
-    return problem != null ? new ScenePicture(ClassmanKinds.kinds().linkPlaceholder(target.link(), problem))
-      : super.pictureOf(source);
+    if (problem != null) {
+      return new ScenePicture(ClassmanKinds.kinds().linkPlaceholder(target.link(), problem));
+    }
+    ModelFileDiagram modelFileDiagram = target.modelFileDiagram();
+    return modelFileDiagram != null ? new ScenePicture(modelFileDiagram.render(source)) : super.pictureOf(source);
   }
 
   /** A diagram which can't be written is not edited: its source is nobody's diagram, and nothing the user did to it

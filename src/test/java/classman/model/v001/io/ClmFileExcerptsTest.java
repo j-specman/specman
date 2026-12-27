@@ -1,0 +1,87 @@
+package classman.model.v001.io;
+
+import classman.model.v001.DiagramEnvelopeModel_V001;
+import classman.model.v001.StereotypeModel_V001;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Profile and single diagrams come out of the text of a model file without the model being read. */
+class ClmFileExcerptsTest {
+  private static final String UNREADABLE_MODEL = "class !!! ((( not a model";
+
+  private static String sample() throws IOException {
+    return Files.readString(Path.of("src/test/resources/classman/model/v001/sample.clm"), StandardCharsets.UTF_8)
+      .replace("\r\n", "\n");
+  }
+
+  /** The profile of the sample file has its two stereotypes with their looks. */
+  @Test
+  void profileOfFile() throws Exception {
+    List<StereotypeModel_V001> profile = new ClmFileExcerpts(sample()).profile();
+
+    assertEquals(List.of("Entity", "Service"), profile.stream().map(stereotype -> stereotype.name).toList());
+    assertEquals("7b2f90c1", profile.get(0).id);
+    assertEquals("#fff2b3", profile.get(0).style.fill);
+  }
+
+  /** The diagram comes with its kind, name and the source between the backticks. */
+  @Test
+  void diagramOfFile() throws Exception {
+    DiagramEnvelopeModel_V001 diagram = new ClmFileExcerpts(sample()).diagram("bbbbbbbb");
+
+    assertEquals("sequencediagram", diagram.kind);
+    assertEquals("Konto eröffnen", diagram.name);
+    assertTrue(diagram.source.startsWith("// {\"classmanVersion\""), diagram.source);
+    assertTrue(diagram.source.contains("message (a0000001)"), diagram.source);
+    assertTrue(!diagram.source.contains("cccccccc"), diagram.source);
+  }
+
+  /** The last diagram of the file, which is followed by the appendix marker, is found too. */
+  @Test
+  void lastDiagram() throws Exception {
+    assertEquals("Anmeldemaske", new ClmFileExcerpts(sample()).diagram("cccccccc").name);
+  }
+
+  /** A diagram which the file doesn't have is none, not an error. */
+  @Test
+  void unknownDiagram() throws Exception {
+    assertNull(new ClmFileExcerpts(sample()).diagram("deadbeef"));
+  }
+
+  /** What is not asked for is never read: a model section which nobody could parse doesn't keep profile and diagram
+   * from loading. */
+  @Test
+  void unreadableModelIsNotRead() throws Exception {
+    String file = sample().replaceFirst("(?s)=== MODEL ===\n.*=== DIAGRAMS ===", "=== MODEL ===\n" + UNREADABLE_MODEL
+      + "\n=== DIAGRAMS ===");
+    ClmFileExcerpts excerpts = new ClmFileExcerpts(file);
+
+    assertEquals(2, excerpts.profile().size());
+    assertEquals("Kundenübersicht", excerpts.diagram("aaaaaaaa").name);
+  }
+
+  /** An unreadable diagram doesn't keep another one from loading. */
+  @Test
+  void unreadableOtherDiagramIsNotRead() throws Exception {
+    String file = sample().replace("message (a0000001) 11111111 -> 22222222 \"eröffnen\"", "!!! (((");
+
+    assertEquals("Kundenübersicht", new ClmFileExcerpts(file).diagram("aaaaaaaa").name);
+  }
+
+  /** A file which isn't a model file has no profile. */
+  @Test
+  void noModelFile() {
+    assertThrows(ClassmanModelParseException.class, () -> new ClmFileExcerpts("hello").profile());
+    assertThrows(ClassmanModelParseException.class, () -> new ClmFileExcerpts("hello").diagram("aaaaaaaa"));
+  }
+}

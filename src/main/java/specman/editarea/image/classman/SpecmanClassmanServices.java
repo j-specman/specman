@@ -11,10 +11,19 @@ import java.util.List;
 import static specman.Specman.editor;
 import static specman.i18n.Messages.i18n;
 
-/** What Specman tells Classman: its change sets with their colors, its meta tag configurations, and its language. */
+/** What Specman tells Classman: its change sets with their colors, its meta tag configurations, and its language. The
+ * stereotypes are the meta tag configurations unless the diagram has a profile of its own, like one out of a model file. */
 final class SpecmanClassmanServices implements ClassmanServices {
   private final ChangeColors changeColors = new ClassmanChangeColors();
-  private final StereotypeResolver stereotypes = new ClassmanStereotypes();
+  private final StereotypeResolver stereotypes;
+
+  SpecmanClassmanServices() {
+    this(new ClassmanStereotypes());
+  }
+
+  SpecmanClassmanServices(StereotypeResolver stereotypes) {
+    this.stereotypes = stereotypes;
+  }
 
   @Override
   public ChangeColors changeColors() {

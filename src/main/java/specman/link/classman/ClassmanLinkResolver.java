@@ -1,6 +1,10 @@
 package specman.link.classman;
 
+import classman.diagram.common.profile.FileStereotypeProfile;
 import classman.diagram.kind.DiagramHeader;
+import classman.model.v001.DiagramEnvelopeModel_V001;
+import classman.model.v001.io.ClassmanModelParseException;
+import classman.model.v001.io.ClmFileExcerpts;
 import specman.link.LinkLocation;
 import specman.util.TextFiles;
 
@@ -40,12 +44,16 @@ public final class ClassmanLinkResolver {
     if (file == null) {
       return ClassmanLinkResolution.broken(null, ClassmanLinkProblem.ALIAS_UNKNOWN, reference.alias());
     }
+    if (hasExtension(file, ClassmanLink.MODEL_FILE_EXTENSION)) {
+      return resolveInModelFile(file, reference.diagramId());
+    }
     return resolve(file);
   }
 
-  /** @return what the file has, taken as the file which a link leads to */
+  /** @return what the file has, taken as the file which a link leads to. A model file needs the ID of the diagram,
+   * which a link tells, so it isn't one here. */
   public ClassmanLinkResolution resolve(File file) {
-    if (!file.getName().toLowerCase(Locale.ROOT).endsWith("." + ClassmanLink.FILE_EXTENSION)) {
+    if (!hasExtension(file, ClassmanLink.FILE_EXTENSION)) {
       return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.WRONG_EXTENSION, file.getPath());
     }
     if (!file.isFile()) {
@@ -59,6 +67,50 @@ public final class ClassmanLinkResolver {
       return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.UNREADABLE, e.getMessage());
     }
     return resolveSource(file, source);
+  }
+
+  private static boolean hasExtension(File file, String extension) {
+    return file.getName().toLowerCase(Locale.ROOT).endsWith("." + extension);
+  }
+
+  /** Takes the profile and the one diagram out of the text of the file, and reads nothing else of it. */
+  private ClassmanLinkResolution resolveInModelFile(File file, String diagramId) {
+    if (!file.isFile()) {
+      return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.FILE_MISSING, file.getPath());
+    }
+    if (diagramId == null) {
+      return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.DIAGRAM_ID_MISSING, file.getPath());
+    }
+    String text;
+    try {
+      text = ModelFileTexts.of(file);
+    }
+    catch (IOException e) {
+      return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.UNREADABLE, e.getMessage());
+    }
+    try {
+      ClmFileExcerpts excerpts = new ClmFileExcerpts(text);
+      FileStereotypeProfile profile = new FileStereotypeProfile(excerpts.profile());
+      DiagramEnvelopeModel_V001 diagram = excerpts.diagram(diagramId);
+      if (diagram == null) {
+        return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.DIAGRAM_NOT_IN_MODEL, diagramId);
+      }
+      return resolveDiagramInModel(file, diagram, diagramId, profile);
+    }
+    catch (ClassmanModelParseException notAModel) {
+      return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.NOT_A_MODEL, notAModel.getMessage());
+    }
+  }
+
+  private ClassmanLinkResolution resolveDiagramInModel(File file, DiagramEnvelopeModel_V001 diagram, String diagramId,
+                                                       FileStereotypeProfile profile) {
+    try {
+      kinds().headerOf(diagram.source);
+      return ClassmanLinkResolution.okInModel(file, diagram.source, diagramId, diagram.name, profile);
+    }
+    catch (IllegalArgumentException problem) {
+      return ClassmanLinkResolution.invalid(file, diagram.source, problem.getMessage());
+    }
   }
 
   private ClassmanLinkResolution resolveSource(File file, String source) {

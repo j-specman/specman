@@ -46,6 +46,9 @@ public class LinkedDiagramValidator extends AbstractModelValidator {
       errors.add(linkText + problemOf(resolution));
       return;
     }
+    if (resolution.isInModelFile()) {
+      return;
+    }
     String firstPosition = firstPositionByFile.putIfAbsent(LinkAliases.absolutePath(resolution.file()), position);
     if (firstPosition != null) {
       errors.add(linkText + "leads to the file " + resolution.file().getPath() + " which " + firstPosition
@@ -59,6 +62,9 @@ public class LinkedDiagramValidator extends AbstractModelValidator {
       case NOT_A_LINK -> "is not a Classman link";
       case ALIAS_UNKNOWN -> "names the alias '" + detail + "' which is assigned to no file";
       case WRONG_EXTENSION -> "leads to '" + detail + "' which has not the extension ." + ClassmanLink.FILE_EXTENSION;
+      case DIAGRAM_ID_MISSING -> "leads to the model file " + detail + " and has no diagram ID";
+      case DIAGRAM_NOT_IN_MODEL -> "leads to a model which has no diagram with the ID " + detail;
+      case NOT_A_MODEL -> "leads to a model file which can't be read: " + detail;
       case FILE_MISSING -> "leads to the missing file " + detail;
       case UNREADABLE -> "leads to a file which can't be read: " + detail;
       case NOT_A_DIAGRAM -> "leads to the file " + resolution.file().getPath() + " which is not a valid diagram: " + detail;
