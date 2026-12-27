@@ -10,7 +10,6 @@ import specman.util.TextFiles;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Locale;
 
 import static specman.editarea.image.classman.ClassmanKinds.kinds;
 
@@ -44,7 +43,7 @@ public final class ClassmanLinkResolver {
     if (file == null) {
       return ClassmanLinkResolution.broken(null, ClassmanLinkProblem.ALIAS_UNKNOWN, reference.alias());
     }
-    if (hasExtension(file, ClassmanLink.MODEL_FILE_EXTENSION)) {
+    if (ClassmanLink.isModelFile(file)) {
       return resolveInModelFile(file, reference.diagramId());
     }
     return resolve(file);
@@ -53,7 +52,7 @@ public final class ClassmanLinkResolver {
   /** @return what the file has, taken as the file which a link leads to. A model file needs the ID of the diagram,
    * which a link tells, so it isn't one here. */
   public ClassmanLinkResolution resolve(File file) {
-    if (!hasExtension(file, ClassmanLink.FILE_EXTENSION)) {
+    if (!ClassmanLink.isDiagramFile(file)) {
       return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.WRONG_EXTENSION, file.getPath());
     }
     if (!file.isFile()) {
@@ -67,10 +66,6 @@ public final class ClassmanLinkResolver {
       return ClassmanLinkResolution.broken(file, ClassmanLinkProblem.UNREADABLE, e.getMessage());
     }
     return resolveSource(file, source);
-  }
-
-  private static boolean hasExtension(File file, String extension) {
-    return file.getName().toLowerCase(Locale.ROOT).endsWith("." + extension);
   }
 
   /** Takes the profile and the one diagram out of the text of the file, and reads nothing else of it. */

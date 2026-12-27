@@ -4,6 +4,7 @@ import specman.link.LinkLocation;
 import specman.link.LinkUrl;
 
 import java.io.File;
+import java.util.Locale;
 
 /** A link to the file which has the source of a Classman class diagram, e.g. {@code classman:///C:/project/hilfe.cld}.
  * With an alias for the file, the alias replaces the path: {@code classman://hilfe}. The fragment behind the hash sign
@@ -30,6 +31,20 @@ public final class ClassmanLink {
   private static final String ESCAPED_CARRIAGE_RETURN = "%0D";
 
   private ClassmanLink() {}
+
+  /** @return true if the file is a model file, judging by its extension */
+  public static boolean isModelFile(File file) {
+    return hasExtension(file, MODEL_FILE_EXTENSION);
+  }
+
+  /** @return true if the file is a diagram file, judging by its extension */
+  public static boolean isDiagramFile(File file) {
+    return hasExtension(file, FILE_EXTENSION);
+  }
+
+  private static boolean hasExtension(File file, String extension) {
+    return file.getName().toLowerCase(Locale.ROOT).endsWith("." + extension);
+  }
 
   /** The link to the passed file, which is identified by the alias if there is one (an empty alias means none),
    * otherwise by its path. The ID and the name of the diagram may be null, the ID even if the name isn't. */

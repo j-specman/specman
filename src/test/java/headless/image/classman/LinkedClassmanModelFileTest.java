@@ -29,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(HeadlessExtension.class)
 class LinkedClassmanModelFileTest {
   private static final int ENTITY_FILL = 0xfff2b3;
+  private static final int GREEN_FILL = 0xc8f0c8;
+  private static final long CHANGE_TIMEOUT_MS = 10_000;
   private static final String DIAGRAM = "classdiagram \"Kunden\" (aaaaaaaa) {\n"
     + "    class Kunde (04de91aa) at(20, 20) <<Entity>> (7b2f90c1)\n}\n";
   private static final String MODEL_FILE = "=== PROFILE ===\n"
@@ -86,5 +88,43 @@ class LinkedClassmanModelFileTest {
 
     assertTrue(area.isPlaceholder());
     assertEquals("classman://./bank.clm#deadbeef,Gone", area.getLink());
+  }
+
+  private static boolean showsColorSoon(LinkedClassmanImageEditArea area, int rgb) throws InterruptedException {
+    long end = System.currentTimeMillis() + CHANGE_TIMEOUT_MS;
+    while (System.currentTimeMillis() < end) {
+      if (hasColor(area.getFullSizeImage(), rgb)) {
+        return true;
+      }
+      Thread.sleep(50);
+    }
+    return false;
+  }
+
+  /** Scenario: The diagram is part of the window. Somebody saves the model file with another color for the stereotype.
+   * The diagram shows the new color without anything being done in Specman. */
+  @Test
+  void testDiagramFollowsChangeOfProfile(@TempDir Path directory) throws Exception {
+    LinkedClassmanImageEditArea area = load(directory, "classman://./bank.clm#aaaaaaaa,Kunden");
+    area.addNotify();
+
+    Files.writeString(directory.resolve("bank.clm"), MODEL_FILE.replace("#fff2b3", "#c8f0c8"), StandardCharsets.UTF_8);
+
+    assertTrue(showsColorSoon(area, GREEN_FILL));
+    area.removeNotify();
+  }
+
+  /** Scenario: The link names a diagram which the model doesn't have yet, so there is a placeholder. When the model file
+   * is saved with the diagram, the placeholder goes. */
+  @Test
+  void testPlaceholderGoesWhenModelHasTheDiagram(@TempDir Path directory) throws Exception {
+    LinkedClassmanImageEditArea area = load(directory, "classman://./bank.clm#deadbeef,Kunden");
+    area.addNotify();
+
+    Files.writeString(directory.resolve("bank.clm"), MODEL_FILE.replace("aaaaaaaa", "deadbeef"), StandardCharsets.UTF_8);
+
+    assertTrue(showsColorSoon(area, ENTITY_FILL));
+    assertFalse(area.isPlaceholder());
+    area.removeNotify();
   }
 }

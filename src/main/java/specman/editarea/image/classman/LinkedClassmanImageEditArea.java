@@ -30,6 +30,8 @@ import static specman.Specman.editor;
 public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   private ClassmanLinkTarget target;
   private boolean leftAlone;
+  /** Follows the model file the diagram comes out of, as long as the diagram is part of the window. */
+  private final ModelFileWatch modelFileWatch = new ModelFileWatch(this::modelFileChanged);
 
   public LinkedClassmanImageEditArea(LinkedClassmanImageEditAreaModel_V002 model) {
     this(model.link, new ClassmanLinkResolver(editor().getDiagrammDatei()).resolve(model.link),
@@ -96,6 +98,36 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
     setToolTipText(link);
     updateCursor();
     show(getSource());
+    if (isDisplayable()) {
+      modelFileWatch.watch(target.modelFile());
+    }
+  }
+
+  @Override
+  public void addNotify() {
+    super.addNotify();
+    modelFileWatch.watch(target.modelFile());
+  }
+
+  @Override
+  public void removeNotify() {
+    modelFileWatch.stop();
+    super.removeNotify();
+  }
+
+  /** The model file changed, so the diagram is read from it again and shown anew, even if its source is the same: the
+   * stereotypes may look different, or the diagram may be there again after it was missing. Not undoable, the document
+   * keeps the link only. */
+  private void modelFileChanged() {
+    target = ClassmanLinkTarget.of(target.link(), new ClassmanLinkResolver(editor().getDiagrammDatei()).resolve(target.link()));
+    updateCursor();
+    String fileSource = target.savedSource();
+    if (fileSource.equals(getSource())) {
+      show(getSource());
+    }
+    else {
+      setSource(fileSource);
+    }
   }
 
   private boolean isLinkedElsewhere(File file) {
