@@ -106,6 +106,8 @@ public interface EditorI extends FocusListener {
   Clipboard clipboard();
   void copyStepToClipboard(AbstractSchrittView step);
   void cutStepToClipboard(AbstractSchrittView step, InteractiveStepFragment initiatingFragment);
+  /** Pastes steps from the clipboard after {@code referenceStep}, or appends them to the main sequence
+   * (dropping the welcome message if needed) when {@code referenceStep} is {@code null}. */
   void pasteStepsAfter(AbstractSchrittView referenceStep);
   void copyTableToClipboard(TableEditArea table);
   void cutTableToClipboard(TableEditArea table);

@@ -1,7 +1,7 @@
 package specman.editarea;
 
 import net.atlanticbb.tantlinger.ui.text.CompoundUndoManager;
-import net.atlanticbb.tantlinger.ui.text.WysiwygHTMLEditorKit;
+import specman.editarea.document.SpecmanHTMLEditorKit;
 import org.apache.commons.lang.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import specman.ChangeInfo;
@@ -334,7 +334,7 @@ public class TextEditArea extends JEditorPane implements EditArea<TextEditAreaMo
      */
     private TextEditAreaModel_V002 cleanedTextWithMarkups() {
         JEditorPane cleanEditor = new JEditorPane();
-        cleanEditor.setEditorKit(new WysiwygHTMLEditorKit());
+        cleanEditor.setEditorKit(new SpecmanHTMLEditorKit());
         cleanEditor.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
         cleanEditor.setFont(getFont());
         String currentHtml = getText();
