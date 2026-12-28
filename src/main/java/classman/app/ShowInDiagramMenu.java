@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.app.tree.TreeIcons;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Diagram_LIMO;
 
@@ -11,7 +12,7 @@ import java.util.function.BiConsumer;
 /**
  * The entry of the context menu of the model tree which leads from an element to the diagrams where it appears, see
  * {@link WhereUsed}: a plain entry if there is one diagram, a menu of the diagrams if there are several, and a disabled
- * entry if there is none.
+ * entry if there is none. Each diagram has the icon of its kind in front of its name, like in the tree.
  */
 class ShowInDiagramMenu {
   private final WhereUsed whereUsed;
@@ -43,7 +44,7 @@ class ShowInDiagramMenu {
   }
 
   private JMenuItem itemFor(String text, Diagram_LIMO diagram, AbstractElement_LIMO element) {
-    JMenuItem item = new JMenuItem(text);
+    JMenuItem item = new JMenuItem(text, TreeIcons.diagramOfKind(diagram.kind()));
     item.addActionListener(e -> show.accept(diagram, element));
     return item;
   }

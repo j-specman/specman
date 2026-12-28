@@ -22,6 +22,9 @@
         <maven.compiler.target>21</maven.compiler.target>
         <flatlaf.version>3.5</flatlaf.version>
         <itext.version>9.4.0</itext.version>
+        <!-- Jupiter 5.n goes with platform 1.n -->
+        <junit.jupiter.version>5.13.4</junit.jupiter.version>
+        <junit.platform.version>1.13.4</junit.platform.version>
         <!-- Output of jpackage in the windows-installer profile; global because the pre-clean unlock below needs it without the profile -->
         <specman.inno.appImageDir>${project.build.directory}/jpackage-app-image</specman.inno.appImageDir>
         <!-- The manual PDF is built with asciidoctor-pdf in Docker. Only the release profiles (windows-installer, release-bundle) switch this on, so that normal builds don't need Docker -->
@@ -178,21 +181,21 @@
         <dependency>
 	        <groupId>org.junit.jupiter</groupId>
 	        <artifactId>junit-jupiter-engine</artifactId>
-	        <version>5.4.0</version>
+	        <version>${junit.jupiter.version}</version>
 	        <scope>test</scope>
 	    </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter-params</artifactId>
-            <version>5.4.0</version>
+            <version>${junit.jupiter.version}</version>
             <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.junit.platform</groupId>
             <artifactId>junit-platform-launcher</artifactId>
-            <version>1.2.0</version>
+            <version>${junit.platform.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

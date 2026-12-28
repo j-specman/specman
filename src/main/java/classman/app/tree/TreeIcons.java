@@ -9,7 +9,7 @@ import classman.diagram.kind.SketchDiagramKind;
 import javax.swing.Icon;
 
 /** The icons of the elements in the trees. */
-final class TreeIcons {
+public final class TreeIcons {
   static final int SIZE = 16;
 
   static final Icon PACKAGE = EditorIcons.read("images/svg/material/folder.svg", SIZE);
@@ -26,7 +26,7 @@ final class TreeIcons {
   }
 
   /** @return the icon of a diagram of the kind with the keyword, null if there is none for the kind */
-  static Icon diagramOfKind(String keyword) {
+  public static Icon diagramOfKind(String keyword) {
     return switch (keyword) {
       case ClassDiagramKind.KEYWORD -> CLASS_DIAGRAM;
       case SequenceDiagramKind.KEYWORD -> SEQUENCE_DIAGRAM;

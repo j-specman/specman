@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.app.tree.TreeIcons;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -17,6 +18,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The entry of the context menu which leads from an element to the diagrams where it appears. */
@@ -68,6 +70,23 @@ class ShowInDiagramMenuTest {
     assertEquals("Orders", submenu.getItem(1).getText());
     submenu.getItem(1).doClick();
     assertEquals(List.of("Orders:22222222"), shown);
+  }
+
+  /** Each diagram has the icon of its kind in front of its name, in the entry of one diagram as in the menu. */
+  @Test
+  void iconOfTheKindOfDiagram() {
+    Classifier_LIMO invoice = model.createClassifier(core, "33333333", ClassKind_V001.CLASS, "Invoice");
+    model.createDiagram(model.root(), "dddddd03", "sequencediagram", "Flow",
+      "sequencediagram {\n  lifeline A (aaaaaaaa) at(40) : A type(33333333)\n}");
+    model.createDiagram(model.root(), "dddddd04", "classdiagram", "Invoices",
+      "classdiagram {\n  class Invoice (33333333) at(10, 10)\n}");
+
+    JMenu several = (JMenu) menu.entryFor(invoice);
+    JMenuItem one = menu.entryFor(customer);
+
+    assertSame(TreeIcons.diagramOfKind("sequencediagram"), several.getItem(0).getIcon());
+    assertSame(TreeIcons.diagramOfKind("classdiagram"), several.getItem(1).getIcon());
+    assertSame(TreeIcons.diagramOfKind("classdiagram"), one.getIcon());
   }
 
   /** An element which no diagram shows, a package, and what is no element of the model have a disabled entry. */
