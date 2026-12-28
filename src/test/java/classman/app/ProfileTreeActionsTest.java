@@ -6,6 +6,7 @@ import classman.app.tree.ProfileTreeModel;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.ClassKind_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -158,7 +159,8 @@ class ProfileTreeActionsTest {
   void propertiesFromTheDialogAreApplied() {
     select(entity);
     model.discardHistory();
-    dialog = stereotype -> new StereotypeProperties("Aggregate", "Root", "<svg/>", stereotype.style.get(), List.of("A", "B"));
+    dialog = stereotype -> new StereotypeProperties("Aggregate", "Root", "<svg/>", Metaclass_V001.CLASSIFIER,
+      stereotype.style.get(), List.of("A", "B"));
 
     actions.editSelected();
 
@@ -166,12 +168,14 @@ class ProfileTreeActionsTest {
     assertEquals("Root", entity.label.get());
     assertEquals(List.of("A", "B"), entity.tagKeys.get());
     assertEquals("<svg/>", entity.icon.get());
+    assertEquals(Metaclass_V001.CLASSIFIER, entity.appliesTo.get());
     assertEquals(entity.id(), kunde.stereotypeId.get());
     model.undo();
     assertEquals("Entity", entity.name.get());
     assertNull(entity.label.get());
     assertEquals(List.of(), entity.tagKeys.get());
     assertNull(entity.icon.get());
+    assertEquals(Metaclass_V001.ELEMENT, entity.appliesTo.get());
     assertFalse(model.canUndo());
   }
 

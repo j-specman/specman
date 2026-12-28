@@ -3,6 +3,7 @@ package classman.app;
 import classman.diagram.common.editor.EditorTexts;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.Metaclass_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -102,6 +103,41 @@ class StereotypePanelTest {
     assertEquals(AppTexts.tagKeyInvalid("OWNER    bla"), panel.problem());
     panel.tagKeysEditor().keyField().setText("");
     assertTrue(panel.isAcceptable());
+  }
+
+  /** The metaclass is the one of the stereotype, Element for all as long as nothing else was chosen. */
+  @Test
+  void metaclassStartsWithTheOneOfTheStereotype() {
+    entity.appliesTo.set(Metaclass_V001.LIFELINE);
+
+    assertEquals(Metaclass_V001.LIFELINE, panelOf(entity).properties().appliesTo);
+    assertEquals(Metaclass_V001.ELEMENT, panelOf(service).properties().appliesTo);
+  }
+
+  /** The box offers all metaclasses, and what the user chooses is what the properties say. */
+  @Test
+  void chosenMetaclassIsPartOfThePropertiesAndCountsAsChange() {
+    StereotypePanel panel = panelOf(entity);
+    int[] calls = {0};
+    panel.whenValidityMayHaveChanged(() -> calls[0]++);
+    assertEquals(Metaclass_V001.values().length, panel.metaclassChooser().getItemCount());
+
+    panel.metaclassChooser().choose(Metaclass_V001.INTERFACE);
+
+    assertEquals(Metaclass_V001.INTERFACE, panel.properties().appliesTo);
+    assertEquals(1, calls[0]);
+  }
+
+  /** Choosing the metaclass which is chosen is no change. */
+  @Test
+  void choosingTheSameMetaclassIsNoChange() {
+    StereotypePanel panel = panelOf(entity);
+    int[] calls = {0};
+    panel.whenValidityMayHaveChanged(() -> calls[0]++);
+
+    panel.metaclassChooser().choose(Metaclass_V001.ELEMENT);
+
+    assertEquals(0, calls[0]);
   }
 
   /** What the dialog doesn't show, the font of the style, is kept. */

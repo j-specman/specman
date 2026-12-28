@@ -27,7 +27,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * The form in which the user changes a stereotype: the name, the label, three colors and the tag keys, with a picture of
+ * The form in which the user changes a stereotype: the name, the metaclass it applies to, the label, the icon, three colors
+ * and the tag keys, with a picture of
  * a class which has the stereotype as it is now. The label shows the name as long as it is the name, which is what a
  * stereotype without a label of its own has. A color which is not chosen is the one of the class the stereotype is on.
  */
@@ -41,6 +42,7 @@ class StereotypePanel extends JPanel {
   private final JTextField labelField = new JTextField(FIELD_COLUMNS);
   private final TagKeysEditor tagKeysEditor;
   private final StereotypeIconChooser iconChooser;
+  private final MetaclassChooser metaclassChooser;
   private final JLabel problemLabel = new JLabel(" ");
   private final ElementStyleModel_V001 style;
   private final StylePreview preview;
@@ -50,11 +52,12 @@ class StereotypePanel extends JPanel {
 
   StereotypePanel(Stereotype_LIMO stereotype, NameCheck nameCheck, EditorTexts texts) {
     super(new FormLayout("right:pref, 8px, fill:pref, 12px, fill:pref",
-      "pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref"));
+      "pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref"));
     this.stereotype = stereotype;
     this.nameCheck = nameCheck;
     this.style = stereotype.style.get().copy();
     this.iconChooser = new StereotypeIconChooser(stereotype.icon.get());
+    this.metaclassChooser = new MetaclassChooser(stereotype.appliesTo.get());
     this.preview = new StylePreview((shownStyle, changeSet) -> StereotypePreview.scene(nameField.getText().trim(),
       labelOrNull(), iconChooser.iconSvg(), shownStyle));
     setBorder(BorderFactory.createEmptyBorder(12, 12, 0, 12));
@@ -64,18 +67,19 @@ class StereotypePanel extends JPanel {
     tagKeysEditor = new TagKeysEditor(stereotype.tagKeys.get());
     problemLabel.setForeground(Color.RED.darker());
     addRow(1, AppTexts.STEREOTYPE_NAME, nameField);
-    addRow(3, AppTexts.STEREOTYPE_LABEL, labelField);
-    addRow(5, AppTexts.STEREOTYPE_ICON, iconChooser);
-    addRow(7, texts.get("style.dialog.fill"), colorChoice("style.dialog.fill", CLASS_COLORS.fill, style.fill, texts,
+    addRow(3, AppTexts.STEREOTYPE_APPLIES_TO, metaclassChooser);
+    addRow(5, AppTexts.STEREOTYPE_LABEL, labelField);
+    addRow(7, AppTexts.STEREOTYPE_ICON, iconChooser);
+    addRow(9, texts.get("style.dialog.fill"), colorChoice("style.dialog.fill", CLASS_COLORS.fill, style.fill, texts,
       color -> style.fill = color));
-    addRow(9, texts.get("style.dialog.line"), colorChoice("style.dialog.line", CLASS_COLORS.line, style.lineColor,
+    addRow(11, texts.get("style.dialog.line"), colorChoice("style.dialog.line", CLASS_COLORS.line, style.lineColor,
       texts, color -> style.lineColor = color));
-    addRow(11, texts.get("style.dialog.text"), colorChoice("style.dialog.text", CLASS_COLORS.text, style.textColor,
+    addRow(13, texts.get("style.dialog.text"), colorChoice("style.dialog.text", CLASS_COLORS.text, style.textColor,
       texts, color -> style.textColor = color));
-    add(new JLabel(AppTexts.STEREOTYPE_TAG_KEYS), CC.xy(1, 13, CellConstraints.RIGHT, CellConstraints.TOP));
-    add(tagKeysEditor, CC.xyw(3, 13, 3));
-    add(problemLabel, CC.xyw(3, 15, 3));
-    add(previewPanel(texts), CC.xywh(5, 1, 1, 11));
+    add(new JLabel(AppTexts.STEREOTYPE_TAG_KEYS), CC.xy(1, 15, CellConstraints.RIGHT, CellConstraints.TOP));
+    add(tagKeysEditor, CC.xyw(3, 15, 3));
+    add(problemLabel, CC.xyw(3, 17, 3));
+    add(previewPanel(texts), CC.xywh(5, 1, 1, 13));
     iconChooser.whenChanged(this::somethingChanged);
     listenToFields();
     showMessage();
@@ -106,6 +110,7 @@ class StereotypePanel extends JPanel {
     nameField.getDocument().addDocumentListener(listener(this::nameChanged));
     labelField.getDocument().addDocumentListener(listener(this::labelChanged));
     tagKeysEditor.whenChanged(this::somethingChanged);
+    metaclassChooser.whenChanged(this::somethingChanged);
   }
 
   private static DocumentListener listener(Runnable changed) {
@@ -212,8 +217,12 @@ class StereotypePanel extends JPanel {
 
   /** @return what the form says now */
   StereotypeProperties properties() {
-    return new StereotypeProperties(nameField.getText().trim(), labelOrNull(), iconChooser.iconSvg(), style,
-      tagKeysEditor.keys());
+    return new StereotypeProperties(nameField.getText().trim(), labelOrNull(), iconChooser.iconSvg(),
+      metaclassChooser.chosen(), style, tagKeysEditor.keys());
+  }
+
+  MetaclassChooser metaclassChooser() {
+    return metaclassChooser;
   }
 
   /** @return what is wrong with the form, null if nothing is: the name is not empty, has only characters which the

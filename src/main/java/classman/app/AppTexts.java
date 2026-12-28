@@ -22,6 +22,7 @@ final class AppTexts {
   static final String STEREOTYPE_PROPERTIES = "Properties...";
   static final String STEREOTYPE_NAME = "Name";
   static final String STEREOTYPE_LABEL = "Label";
+  static final String STEREOTYPE_APPLIES_TO = "Applies to";
   static final String STEREOTYPE_TAG_KEYS = "Tag keys";
   static final String STEREOTYPE_NAME_EMPTY = "The name must not be empty.";
   static final String STEREOTYPE_ICON = "Icon";
