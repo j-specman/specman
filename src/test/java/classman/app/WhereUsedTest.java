@@ -92,6 +92,21 @@ class WhereUsedTest {
     assertEquals(List.of(overview, billing), whereUsed.diagramsOf(rename));
   }
 
+  /** A member of a compartment which a diagram hides as a whole is not used there, however it is set for the single
+   * members. */
+  @Test
+  void memberOfHiddenCompartmentNotUsed() {
+    Attribute_LIMO name = model.createAttribute(customer, "0a0a0a01", Visibility_V001.PRIVATE, "name", "String");
+    Method_LIMO rename = model.createMethod(customer, "0b0b0b01", Visibility_V001.PUBLIC, "rename", "void");
+    Diagram_LIMO noMethods = model.createDiagram(model.root(), "dddddd07", "classdiagram", "No methods",
+      "classdiagram {\n  class Customer (11111111) at(10, 10) hidemethods\n}");
+    Diagram_LIMO noAttributes = model.createDiagram(model.root(), "dddddd08", "classdiagram", "No attributes",
+      "classdiagram {\n  class Customer (11111111) at(10, 10) hideattributes\n}");
+
+    assertEquals(List.of(overview, billing, noMethods), whereUsed.diagramsOf(name));
+    assertEquals(List.of(overview, billing, noAttributes), whereUsed.diagramsOf(rename));
+  }
+
   /** A stereotype is in the class diagrams which place a class with it, and in the sequence diagrams which have a
    * lifeline with it. */
   @Test

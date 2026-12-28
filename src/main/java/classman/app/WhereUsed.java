@@ -2,6 +2,7 @@ package classman.app;
 
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
+import classman.diagram.classdiagram.model.v001.Compartment_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
 import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.kind.SequenceDiagramKind;
@@ -12,6 +13,7 @@ import classman.diagram.sequencediagram.model.v001.change.SequenceStereotypeRefe
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AssocLink_LIMO;
+import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -25,9 +27,10 @@ import java.util.List;
  * The diagrams in which an element of the model appears. There is no index: the stored texts of the diagrams name the
  * elements by ID, and they are read when asked. A class, relation or association class link is in a class diagram which
  * places it, a class is also in a sequence diagram which has a lifeline of its type, and an attribute or method is in a
- * class diagram which places its class and doesn't hide it. A stereotype is in a class diagram which places a class with
- * it, and in a sequence diagram which has a lifeline or fragment with it. A class appears at most once in a diagram. Other elements
- * of the model, packages and diagrams, are in no diagram.
+ * class diagram which places its class and shows it: neither the member nor its whole compartment is hidden. A
+ * stereotype is in a class diagram which places a class with it, and in a sequence diagram which has a lifeline or
+ * fragment with it. A class appears at most once in a diagram. Other elements of the model, packages and diagrams, are
+ * in no diagram.
  */
 class WhereUsed {
   private final ClassmanModel_LIMO model;
@@ -84,16 +87,20 @@ class WhereUsed {
     return classes;
   }
 
-  /** @return whether the diagram places the class of the member and doesn't hide the member */
+  /** @return whether the diagram places the class of the member and shows the member: neither the member nor its whole
+   * compartment is hidden. The diagram is read with the members which the model gives it, because that decides which
+   * compartments it shows by default. */
   private boolean isShownMember(String source, AbstractMember_LIMO member) {
-    ClassDiagramModel_V001 diagram = classDiagramReader.read(source);
+    ClassDiagramModel_V001 diagram = classDiagramReader.read(new ClassDiagramProjection(model).project(source));
     Classifier_LIMO classifier = member.classifier();
     if (diagram == null || classifier == null) {
       return false;
     }
+    Compartment_V001 compartment = member instanceof Attribute_LIMO ? Compartment_V001.ATTRIBUTES
+      : Compartment_V001.METHODS;
     for (ClassModel_V001 box : diagram.classes()) {
       if (classifier.id().equals(box.id)) {
-        return !hasHidden(box, member.id());
+        return compartment.isShownIn(box) && !hasHidden(box, member.id());
       }
     }
     return false;
