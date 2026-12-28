@@ -56,6 +56,7 @@ final class AppTexts {
   }
   static final String NAME_REFUSED = "Name not allowed";
   static final String DELETE = "Delete";
+  static final String CHANGE = "Change";
   static final String RENAME = "Rename";
 
   static final String NEW_MODEL = "New";
@@ -126,8 +127,23 @@ final class AppTexts {
   static final String STEREOTYPE_DELETION_WITH_TAGGED_VALUES =
     "The stereotype is taken away from these, and the tagged values with keys of the stereotype go with it:";
   static final String DELETION_STEREOTYPE_TAGGED_VALUES = "Tagged values";
-  static final String DELETION_STEREOTYPE_CLASSES = "Classes";
+  static final String DELETION_STEREOTYPE_CLASSIFIERS = "Classifiers";
+
+  /** @return the heading of the classes, interfaces or enums which lose a stereotype, all of one kind */
+  static String classifiersOfKind(ClassKind_V001 kind) {
+    return switch (kind) {
+      case CLASS -> "Classes";
+      case INTERFACE -> "Interfaces";
+      case ENUM -> "Enums";
+    };
+  }
+
   static final String DELETION_STEREOTYPE_DIAGRAMS = "Elements in diagrams";
+
+  /** @param metaclass the name of the metaclass in UML, like Interface */
+  static String appliesToQuestion(String stereotype, String metaclass) {
+    return "Let the stereotype \"" + stereotype + "\" apply to " + metaclass + "?";
+  }
 
   /** @param kind the word for what is deleted, like class */
   static String deletionQuestion(String kind, String name) {

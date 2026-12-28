@@ -9,6 +9,7 @@ import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.ClassifierModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.AttributeModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.MethodModel_V001;
 
 import java.util.List;
@@ -46,8 +47,14 @@ class ClassifierLoader {
         + " has no ID: a class of the model takes its stereotype from the profile.");
       return;
     }
-    if (!(model.find(file.stereotypeId) instanceof Stereotype_LIMO)) {
+    if (!(model.find(file.stereotypeId) instanceof Stereotype_LIMO stereotype)) {
       problems.add("The stereotype " + file.stereotypeId + " of " + file.name + " is not in the profile.");
+      return;
+    }
+    Metaclass_V001 metaclass = Metaclass_V001.of(file.kind);
+    if (!stereotype.appliesTo.get().covers(metaclass)) {
+      problems.add("The stereotype " + stereotype.name.get() + " of " + file.name + " applies to "
+        + stereotype.appliesTo.get().umlName + ", not to " + metaclass.umlName + ".");
       return;
     }
     classifier.stereotypeId.set(file.stereotypeId);

@@ -179,6 +179,64 @@ class ProfileTreeActionsTest {
     assertFalse(model.canUndo());
   }
 
+  /** Letting a stereotype apply to something narrower tells who loses it first. The user who agrees gets it all in one step
+   * for undo, the one who gives up gets nothing. */
+  @Test
+  void narrowedMetaclassWarnsAndTakesTheStereotypeAway() {
+    select(entity);
+    model.discardHistory();
+    dialog = stereotype -> new StereotypeProperties("Entity", null, null, Metaclass_V001.INTERFACE,
+      stereotype.style.get(), List.of());
+
+    actions.editSelected();
+
+    assertEquals(AppTexts.CHANGE, asked.confirmLabel());
+    assertEquals(List.of("class Kunde"), asked.groups().get(0).shownLines());
+    assertEquals(Metaclass_V001.INTERFACE, entity.appliesTo.get());
+    assertNull(kunde.stereotypeId.get());
+    model.undo();
+    assertEquals(Metaclass_V001.ELEMENT, entity.appliesTo.get());
+    assertEquals(entity.id(), kunde.stereotypeId.get());
+    assertFalse(model.canUndo());
+  }
+
+  @Test
+  void narrowedMetaclassWhichTheUserRefusesChangesNothing() {
+    select(entity);
+    model.discardHistory();
+    answer = false;
+    dialog = stereotype -> new StereotypeProperties("Renamed", null, null, Metaclass_V001.INTERFACE,
+      stereotype.style.get(), List.of());
+
+    actions.editSelected();
+
+    assertEquals("Entity", entity.name.get());
+    assertEquals(Metaclass_V001.ELEMENT, entity.appliesTo.get());
+    assertEquals(entity.id(), kunde.stereotypeId.get());
+    assertFalse(model.canUndo());
+  }
+
+  /** Nobody is asked when nobody loses it, and not when the metaclass is left as it is. */
+  @Test
+  void noQuestionWhereNobodyLoses() {
+    select(service);
+    dialog = stereotype -> new StereotypeProperties("Service", null, null, Metaclass_V001.LIFELINE,
+      stereotype.style.get(), List.of());
+
+    actions.editSelected();
+
+    assertNull(asked);
+    assertEquals(Metaclass_V001.LIFELINE, service.appliesTo.get());
+
+    select(entity);
+    dialog = stereotype -> new StereotypeProperties("Entity", "Root", null, Metaclass_V001.ELEMENT,
+      stereotype.style.get(), List.of());
+    actions.editSelected();
+
+    assertNull(asked);
+    assertEquals("Root", entity.label.get());
+  }
+
   @Test
   void cancelledDialogChangesNothing() {
     select(entity);

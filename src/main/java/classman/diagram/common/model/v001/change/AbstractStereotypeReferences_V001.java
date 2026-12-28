@@ -1,6 +1,7 @@
 package classman.diagram.common.model.v001.change;
 
 import classman.model.v001.shared.ChangeType_V001;
+import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.StereotypeReference_V001;
 import classman.model.v001.shared.TaggedValueModel_V001;
 
@@ -10,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 /** The configurations of the host which the stereotypes of a diagram source refer to, for the host which protects
  * them against removal and takes the stereotypes away when a configuration goes. Only the stereotype itself counts,
@@ -56,9 +58,14 @@ public abstract class AbstractStereotypeReferences_V001<M> {
      * lifeline 'A', in the order of the source, none for a source which can't be read. A source of a model file names the
      * stereotypes of the profile by ID, not the configurations of a host by name. */
     public List<String> describedUsersOfId(String source, String stereotypeId) {
+        return describedUsersOfId(source, stereotypeId, metaclass -> true);
+    }
+
+    /** Like {@link #describedUsersOfId(String, String)}, but only the elements whose metaclass the predicate selects. */
+    public List<String> describedUsersOfId(String source, String stereotypeId, Predicate<Metaclass_V001> isSelected) {
         List<String> descriptions = new ArrayList<>();
         for (StereotypeBearer_V001 bearer : bearersOf(source)) {
-            if (stereotypeId.equals(bearer.stereotype.id())) {
+            if (isUserOfId(bearer, stereotypeId, isSelected)) {
                 descriptions.add(describe(bearer));
             }
         }
@@ -70,9 +77,16 @@ public abstract class AbstractStereotypeReferences_V001<M> {
      * set has removed already is left alone.
      * @return the source without them, the given source itself if no element has the stereotype */
     public String withoutId(String source, String stereotypeId, Collection<String> tagKeys) {
+        return withoutId(source, stereotypeId, tagKeys, metaclass -> true);
+    }
+
+    /** Like {@link #withoutId(String, String, Collection)}, but only from the elements whose metaclass the predicate
+     * selects. */
+    public String withoutId(String source, String stereotypeId, Collection<String> tagKeys,
+                            Predicate<Metaclass_V001> isSelected) {
         return rewriter.rewritten(source, model -> {
             for (StereotypeBearer_V001 bearer : bearersIn(model)) {
-                if (stereotypeId.equals(bearer.stereotype.id())) {
+                if (isUserOfId(bearer, stereotypeId, isSelected)) {
                     for (TaggedValueModel_V001 tag : List.copyOf(bearer.taggedValues)) {
                         if (isDefinedBy(tag, tagKeys)) {
                             taggedValueChanger.delete(bearer.taggedValues, tag, null);
@@ -89,9 +103,16 @@ public abstract class AbstractStereotypeReferences_V001<M> {
      * TABLENAME=kunde, in the order of the source, none for a source which can't be read */
     public List<String> describedTaggedValuesOfId(String source, String stereotypeId, Collection<String> tagKeys,
                                                   String place) {
+        return describedTaggedValuesOfId(source, stereotypeId, tagKeys, place, metaclass -> true);
+    }
+
+    /** Like {@link #describedTaggedValuesOfId(String, String, Collection, String)}, but only of the elements whose
+     * metaclass the predicate selects. */
+    public List<String> describedTaggedValuesOfId(String source, String stereotypeId, Collection<String> tagKeys,
+                                                  String place, Predicate<Metaclass_V001> isSelected) {
         List<String> descriptions = new ArrayList<>();
         for (StereotypeBearer_V001 bearer : bearersOf(source)) {
-            if (stereotypeId.equals(bearer.stereotype.id())) {
+            if (isUserOfId(bearer, stereotypeId, isSelected)) {
                 for (TaggedValueModel_V001 tag : bearer.taggedValues) {
                     if (isDefinedBy(tag, tagKeys)) {
                         descriptions.add(describe(bearer) + place + ": " + new TaggedValueFormat_V001().textOf(tag));
@@ -100,6 +121,11 @@ public abstract class AbstractStereotypeReferences_V001<M> {
             }
         }
         return descriptions;
+    }
+
+    private static boolean isUserOfId(StereotypeBearer_V001 bearer, String stereotypeId,
+                                      Predicate<Metaclass_V001> isSelected) {
+        return stereotypeId.equals(bearer.stereotype.id()) && isSelected.test(bearer.metaclass);
     }
 
     private static boolean isDefinedBy(TaggedValueModel_V001 tag, Collection<String> tagKeys) {

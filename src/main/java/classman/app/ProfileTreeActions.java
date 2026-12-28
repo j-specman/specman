@@ -58,12 +58,26 @@ class ProfileTreeActions {
   }
 
   /** Lets the user change the properties of the stereotype in a dialog, and gives it what the user has chosen, as one
-   * step for undo. */
+   * step for undo. If the user lets it apply to something which some elements which have it are not, they are told which
+   * lose it, and may give up: then nothing changes. */
   void edit(Stereotype_LIMO stereotype) {
     StereotypeProperties chosen = propertiesDialog.apply(stereotype);
-    if (chosen != null) {
-      chosen.applyTo(model, stereotype);
+    if (chosen == null) {
+      return;
     }
+    if (chosen.appliesTo == stereotype.appliesTo.get()) {
+      chosen.applyTo(model, stereotype);
+      return;
+    }
+    StereotypeNarrowing narrowing = new StereotypeNarrowing(model, stereotype, chosen.appliesTo);
+    DeletionWarning warning = narrowing.warning();
+    if (warning != null && !confirmer.confirm(warning)) {
+      return;
+    }
+    model.compose(() -> {
+      narrowing.takeStereotypeAway();
+      chosen.applyTo(model, stereotype);
+    });
   }
 
   boolean canDelete() {

@@ -10,6 +10,7 @@ import classman.diagram.sequencediagram.model.v001.change.SequenceTextSlots_V001
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,19 +49,28 @@ public final class SequenceDiagramModelCheck {
         addProblem(address, "type(" + lifeline.typeId + "): ",
           ModelReferences.problemOf(model, lifeline.typeId, Classifier_LIMO.class, "a class"), problems);
       }
-      addProblemOfStereotype(address, SequenceTextSlots_V001.stereotypeSlotOf(lifeline), problems);
+      addProblemOfStereotype(address, SequenceTextSlots_V001.stereotypeSlotOf(lifeline), Metaclass_V001.LIFELINE, problems);
     }
     for (FragmentModel_V001 fragment : diagram.fragments()) {
-      addProblemOfStereotype(addressOf(fragment), SequenceTextSlots_V001.stereotypeSlotOf(fragment), problems);
+      addProblemOfStereotype(addressOf(fragment), SequenceTextSlots_V001.stereotypeSlotOf(fragment),
+        Metaclass_V001.COMBINED_FRAGMENT, problems);
     }
     return problems;
   }
 
-  private void addProblemOfStereotype(String address, StereotypeSlot_V001 stereotype, List<String> problems) {
-    if (stereotype.id() != null) {
-      String problem = ModelReferences.problemOf(model, stereotype.id(), Stereotype_LIMO.class, "a stereotype");
-      addProblem(address, "stereotype " + textOf(stereotype.text()) + ": ", problem, problems);
+  /** A stereotype which doesn't apply to the metaclass of the element is a problem too: the editor can't give it. */
+  private void addProblemOfStereotype(String address, StereotypeSlot_V001 stereotype, Metaclass_V001 metaclass,
+                                      List<String> problems) {
+    if (stereotype.id() == null) {
+      return;
     }
+    String subject = "stereotype " + textOf(stereotype.text()) + ": ";
+    String problem = ModelReferences.problemOf(model, stereotype.id(), Stereotype_LIMO.class, "a stereotype");
+    if (problem == null && model.find(stereotype.id()) instanceof Stereotype_LIMO profileEntry
+      && !profileEntry.appliesTo.get().covers(metaclass)) {
+      problem = "it applies to " + profileEntry.appliesTo.get().umlName + ", not to " + metaclass.umlName;
+    }
+    addProblem(address, subject, problem, problems);
   }
 
   private static void addProblem(String address, String subject, String problem, List<String> problems) {

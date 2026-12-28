@@ -331,6 +331,54 @@ class SanitizeTest {
     assertEquals("OK", ClassmanCLIFT.sanitize(file).stdout.strip());
   }
 
+  /** A class whose stereotype applies to another metaclass than its kind is reported: the editor can't give it. A
+   * stereotype for Classifier fits. */
+  @Test
+  void stereotypeWhichDoesNotApplyToAClassIsReported(@TempDir Path directory) throws Exception {
+    File file = copyOfSample(directory);
+    Files.writeString(file.toPath(), contentOf(file).replace("(7b2f90c1) for Classifier", "(7b2f90c1) for Interface"),
+      StandardCharsets.UTF_8);
+    String before = contentOf(file);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("The stereotype Entity of Kunde applies to Interface, not to Class."), result.toString());
+    assertEquals(before, contentOf(file));
+  }
+
+  /** The same for the stereotype of a lifeline or fragment of a sequence diagram. */
+  @Test
+  void stereotypeWhichDoesNotApplyToLifelineOrFragmentIsReported(@TempDir Path directory) throws Exception {
+    File file = fileWithSequenceContent(directory, """
+          lifeline Kunde (11111111) at(40) <<Entity>> (7b2f90c1)
+          fragment (fffffff1) alt <<Entity>> (7b2f90c1) covers 11111111 {
+            operand { }
+          }""");
+    Files.writeString(file.toPath(), contentOf(file).replace("stereotype Entity (7b2f90c1)",
+      "stereotype Entity (7b2f90c1) for Class"), StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("lifeline \"Kunde\" (11111111): stereotype <<Entity>>: it applies to Class, not to Lifeline"),
+      result.toString());
+    assertTrue(result.stderr.contains("fragment alt (fffffff1): stereotype <<Entity>>: it applies to Class, not to CombinedFragment"),
+      result.toString());
+  }
+
+  /** A stereotype for Lifeline and one for CombinedFragment are fine where they stand. */
+  @Test
+  void stereotypeWhichAppliesToLifelineAndFragmentIsAccepted(@TempDir Path directory) throws Exception {
+    File lifelineFile = fileWithSequenceContent(directory, "          lifeline Kunde (11111111) at(40) <<Entity>> (7b2f90c1)");
+    Files.writeString(lifelineFile.toPath(), contentOf(lifelineFile).replace("stereotype Entity (7b2f90c1)",
+      "stereotype Entity (7b2f90c1) for Lifeline"), StandardCharsets.UTF_8);
+
+    CLIResult result = ClassmanCLIFT.sanitize(lifelineFile);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+  }
+
   /** A stereotype ID which the profile doesn't have, or which is the one of something else, can't be put right. */
   @Test
   void unknownStereotypeOfSequenceIsReported(@TempDir Path directory) throws Exception {

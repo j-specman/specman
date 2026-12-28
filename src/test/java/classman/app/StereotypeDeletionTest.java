@@ -56,7 +56,7 @@ class StereotypeDeletionTest {
     assertEquals("Delete stereotype \"Entity\"?", warning.question());
     assertEquals(AppTexts.STEREOTYPE_DELETION_WITH_TAGGED_VALUES, warning.lead());
     assertEquals(3, warning.groups().size());
-    assertEquals(AppTexts.deletionHeading(AppTexts.DELETION_STEREOTYPE_CLASSES, 1), warning.groups().get(0).heading());
+    assertEquals(AppTexts.deletionHeading(AppTexts.classifiersOfKind(ClassKind_V001.CLASS), 1), warning.groups().get(0).heading());
     assertEquals(List.of("class Kunde"), warning.groups().get(0).shownLines());
     assertEquals(AppTexts.deletionHeading(AppTexts.DELETION_STEREOTYPE_DIAGRAMS, 2), warning.groups().get(1).heading());
     assertEquals(List.of("lifeline 'A' in diagram \"Ablauf\"", "fragment 'tenant' in diagram \"Ablauf\""),

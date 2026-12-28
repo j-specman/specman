@@ -40,7 +40,8 @@ public final class ModelSanitizer {
    * <ul>
    *   <li>an ID which is taken more than once,</li>
    *   <li>a package which doesn't exist, which is none, or packages which lie in each other,</li>
-   *   <li>a stereotype of a class which has no ID, or which is not in the profile,</li>
+   *   <li>a stereotype of a class which has no ID, which is not in the profile, or which does not apply to the kind of the
+   *   class (its metaclass is a class, an interface or an enumeration),</li>
    *   <li>a relation which ends at something which is neither a class nor a member of the model,</li>
    *   <li>an association class link to something which is no class, or a relation which isn't there.</li>
    * </ul>
@@ -60,7 +61,8 @@ public final class ModelSanitizer {
    * <p>
    * A sequence diagram is checked the same way, see {@link SequenceDiagramModelCheck}: the type of a lifeline may name a
    * class by {@code type(id)}, the stereotype of a lifeline or fragment a stereotype of the profile by its ID, and an ID
-   * which the model doesn't know or which belongs to another kind of element is a problem. The type text and the
+   * which the model doesn't know or which belongs to another kind of element is a problem, and so is a stereotype which
+   * does not apply to a lifeline or a fragment (metaclass Lifeline, CombinedFragment). The type text and the
    * stereotype text are taken over from the class and the stereotype when the file is written, and listed as changes. A
    * type or stereotype without an ID is free text, and a text which a change set has changed keeps what it has.
    * <p>

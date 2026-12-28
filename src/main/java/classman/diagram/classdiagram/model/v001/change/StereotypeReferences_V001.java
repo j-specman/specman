@@ -3,6 +3,7 @@ package classman.diagram.classdiagram.model.v001.change;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.common.model.v001.change.AbstractStereotypeReferences_V001;
 import classman.diagram.common.model.v001.change.StereotypeBearer_V001;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.List;
 
@@ -17,7 +18,7 @@ public class StereotypeReferences_V001 extends AbstractStereotypeReferences_V001
   @Override
   protected List<StereotypeBearer_V001> bearersIn(ClassDiagramModel_V001 model) {
     return model.classes().stream()
-      .map(box -> new StereotypeBearer_V001(box.name, TextSlots_V001.stereotypeSlotOf(box)))
+      .map(box -> new StereotypeBearer_V001(Metaclass_V001.of(box.kind), box.name, TextSlots_V001.stereotypeSlotOf(box)))
       .toList();
   }
 

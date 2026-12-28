@@ -4,6 +4,7 @@ import classman.diagram.common.model.v001.change.AbstractStereotypeReferences_V0
 import classman.diagram.common.model.v001.change.StereotypeBearer_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,10 +20,10 @@ public class SequenceStereotypeReferences_V001 extends AbstractStereotypeReferen
   protected List<StereotypeBearer_V001> bearersIn(SequenceDiagramModel_V001 model) {
     List<StereotypeBearer_V001> bearers = new ArrayList<>();
     model.lifelines().forEach(lifeline -> bearers.add(
-      new StereotypeBearer_V001(lifeline.name, SequenceTextSlots_V001.stereotypeSlotOf(lifeline),
+      new StereotypeBearer_V001(Metaclass_V001.LIFELINE, lifeline.name, SequenceTextSlots_V001.stereotypeSlotOf(lifeline),
         lifeline.taggedValues)));
     model.fragments().forEach(fragment -> bearers.add(
-      new StereotypeBearer_V001("fragment", nameOf(fragment), SequenceTextSlots_V001.stereotypeSlotOf(fragment))));
+      new StereotypeBearer_V001(Metaclass_V001.COMBINED_FRAGMENT, "fragment", nameOf(fragment), SequenceTextSlots_V001.stereotypeSlotOf(fragment))));
     return bearers;
   }
 
