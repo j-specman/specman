@@ -84,6 +84,7 @@ import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** The operations of the diagram editor on the diagram, without any window. Each operation writes the new source
  * and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the sources
@@ -320,6 +321,61 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return the boxes which are selected together, empty if fewer than two are */
   public List<AbstractBoxModel_V001> selectedBoxes() { return group.members(); }
+
+  /** Selects the relation, class or note with the ID, as if the user had picked it. Nothing changes if the diagram has
+   * none.
+   * @return whether the diagram has it */
+  public boolean selectElementWithId(String id) {
+    for (AbstractRelationModel_V001 relation : model.relations()) {
+      if (id.equals(relation.id)) {
+        select(relation);
+        return true;
+      }
+    }
+    AbstractBoxModel_V001 box = model.boxWithId(id);
+    if (box == null || scene.elementAreaOf(box) == null) {
+      return false;
+    }
+    select(box);
+    return true;
+  }
+
+  /** Selects the row of the attribute or method with the ID in the class with the ID, as if the user had picked it. If
+   * the class doesn't show the row, the class is selected alone.
+   * @return whether the diagram has the class */
+  public boolean selectMemberWithId(String classId, String memberId) {
+    if (!(model.boxWithId(classId) instanceof ClassModel_V001 box) || scene.elementAreaOf(box) == null) {
+      return false;
+    }
+    select(box);
+    Stream.concat(box.attributes.stream(), box.methods.stream())
+      .filter(member -> memberId.equals(member.id) && rowOf(member) != null)
+      .findFirst().ifPresent(member -> selectedMember = member);
+    return true;
+  }
+
+  /** @return where the selection is drawn, the row if one is selected, else the box or the whole line of a relation,
+   * null if nothing is selected which has a place */
+  public Rectangle2D selectionArea() {
+    Rectangle2D area = selectedMemberArea() != null ? selectedMemberArea() : selectedArea();
+    if (area != null) {
+      return area;
+    }
+    SceneConnectionLine line = selectedLine();
+    if (line == null) {
+      return null;
+    }
+    Rectangle2D.Double bounds = null;
+    for (Point2D point : line.points()) {
+      if (bounds == null) {
+        bounds = new Rectangle2D.Double(point.getX(), point.getY(), 0, 0);
+      }
+      else {
+        bounds.add(point);
+      }
+    }
+    return bounds;
+  }
 
   /** @return the boxes which are selected: the boxes of the group, or the one box which is selected, none if a relation
    * or a line or nothing is */

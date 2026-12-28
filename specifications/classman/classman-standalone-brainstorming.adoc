@@ -352,9 +352,29 @@ Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-G
 * Austausch: Export eines Diagramms als `.cld`, als Bild und als PDF.
 * Auslieferung: Installer mit Starter und Dateizuordnung für `.clm`, Handbuch, Texte in Deutsch und Englisch, Absprache mit einer schon laufenden Instanz (`--open-diagram`).
 
+## Wo benutzt? (Konzept 2026-12-28)
+
+Dient dem Navigieren und später dem Löschen und Umbenennen. Es gibt keinen Index. Die Diagrammquellen enthalten die IDs der Modellelemente, und eine Abfrage liest sie bei Bedarf (der Scan in `ModelDeletion.placingDiagrams` und `PlacedElements` tut das schon).
+
+*Entschieden:*
+
+* *Eine Klasse kommt in einem Diagramm höchstens einmal vor, ebenso eine Relation.* Das ist eine Regel des Formats, der Editor hält sie ein (`ClassPlacement` setzt eine Klasse nicht doppelt), der Sanitizer prüft sie. Damit gibt es pro Diagramm genau eine Stelle, die man anzeigen kann.
+* *"Im Modell-Explorer anzeigen" gilt nur für ein einzelnes ausgewähltes Element.* Bei mehreren gewählten Elementen ist der Eintrag deaktiviert, denn nicht alles ließe sich gleichzeitig zeigen.
+* *Baum zu Diagramm:* Kontextmenü des Elements mit einem Untermenü, das alle Diagramme auflistet, in denen es vorkommt. Bei genau einem Diagramm öffnet der Eintrag es direkt, ohne Treffer ist er deaktiviert. Ein Diagramm, das schon offen ist, kommt in den Vordergrund (Tab wählen oder abgelöstes Fenster nach vorn), sonst wird es geöffnet. Danach ist das Element im Diagramm ausgewählt und im sichtbaren Bereich.
+* *Diagramm zu Baum:* Kontextmenü des Elements im Diagramm. Der Baum klappt alle Vorfahren auf, wählt den Knoten und scrollt ihn in den sichtbaren Bereich. Aus einem abgelösten Diagrammfenster kommt das Hauptfenster nach vorn. Im eingebetteten Editor in Specman gibt es keinen Explorer, dort fehlt der Eintrag.
+
+*Vorschlag, noch nicht entschieden:*
+
+* *Welche Elemente:* Klassen, Interfaces und Enums (in Klassendiagrammen und als Typ einer Lebenslinie im Sequenzdiagramm, der eine Referenz auf eine Klasse ist), Relationen (nur Klassendiagramme), Attribute und Methoden (dort, wo die Klasse platziert ist und das Member nicht ausgeblendet ist), Stereotypen (dort, wo ein Element damit ausgezeichnet ist). Pakete nicht, denn kein Diagramm verweist auf ein Paket.
+* *Skizzendiagramme:* Sie tragen nichts zum Modell bei und verweisen auf keine Klasse und keine Relation. Ihre einzige Verbindung sind die Stereotypen, aus denen Icons in Skizzen hervorgegangen sind (Icons aus dem Profil, in der Datei über den Namen und die ID der Quelle, siehe Roadmap). Bei einem Stereotyp zählen sie in "Wo benutzt?" mit, sobald es diese Icon-Stereotypen gibt (entschieden 2026-12-28).
+* *Sequenzdiagramme im Standalone:* Sie haben bisher nur eine Bildansicht ohne Auswahl. Das Diagramm wird geöffnet und in den Vordergrund gebracht, ausgewählt und gescrollt wird, sobald es deren Editor gibt.
+* *Relationen im Baum:* Sie haben dort Knoten. "Im Explorer anzeigen" wählt bei einer Relation also ihren eigenen Knoten, und "Wo benutzt?" gilt für sie wie für Klassen.
+
+*Bausteine:* Es fehlt (1) die Abfrage "Diagramme zu einem Element", (2) ein Weg, ein Element im Klassen-Editor per ID auszuwählen und in den Sichtbereich zu scrollen (Auswahl per ID gibt es, das Scrollen nicht, `DiagramCanvas.showPoint` ist privat), (3) ein Weg in den Baum (`ModelTreeModel.treeNodeOf` ist da, Aufklappen und Scrollen fehlen), (4) ein Rückruf des Editors ins Hauptfenster als optionale Fähigkeit von `EditorHost`, wie `canHide()`.
+
 ## Offene Punkte
 
-* *Identität eines Elements im Diagramm:* Diagramm-Elemente tragen die ID des Modellelements. Darf eine Klasse in einem Diagramm zweimal vorkommen? Wenn nein, ist das eine Regel, die der Sanitizer prüft. Wenn ja, braucht die Platzierung eine eigene ID. Dasselbe gilt für Relationen.
+* *Identität eines Elements im Diagramm:* Entschieden 2026-12-28: Eine Klasse und eine Relation kommen in einem Diagramm höchstens einmal vor, siehe <<Wo benutzt? (Konzept 2026-12-28)>>. Der Sanitizer prüft das noch nicht, das ist nachzuziehen (nicht geprüft, ob die ID-Prüfung der Datei das schon abdeckt).
 * *Übernahme vorhandener Diagramme* (`.cld`-Dateien und in Specman eingebettete Diagramme ohne Modell) in ein Modell: Wie geht man mit importierten Diagrammen um, auch bei doppelten Klassen? Muss später sehr genau überlegt werden.
 * *Zusammenspiel mit Specman* über den Link auf ein Diagramm hinaus: Sollen Specman-Texte auf Modellklassen verweisen können (Begriffe, Rückverfolgbarkeit)? Gehören ein Specman-Change-Set und ein clm-Change-Set zusammen? Noch nicht besprochen.
 * *Was enthält das Modell außer Klassen* (Akteure, Anwendungsfälle)? Entschieden für 1.0: nichts darüber hinaus, siehe <<Roadmap 1.0>>. Diagrammarten wie das Sequenzdiagramm referenzieren Modellelemente, deshalb betrifft die Frage die Basis des Standalone und bleibt für spätere Versionen eine eigene Designentscheidung.

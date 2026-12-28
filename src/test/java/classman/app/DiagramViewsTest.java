@@ -1,6 +1,8 @@
 package classman.app;
 
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Classifier_LIMO;
+import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.io.LiveModelLoader;
@@ -84,6 +86,20 @@ class DiagramViewsTest {
     views.showModel(new ClassmanModel_LIMO("Other", new Random(4)));
 
     assertEquals(0, views.openCount());
+  }
+
+  /** A diagram which is open already comes to the front when an element is shown in it, one which is not is opened. */
+  @Test
+  void showElementOpensOrFronts() {
+    Classifier_LIMO customer = model.createClassifier(model.root(), "04de91aa", ClassKind_V001.CLASS, "Customer");
+    views.open(overview);
+    views.open(details);
+    assertEquals(details.id(), views.shownDiagramId());
+
+    views.show(overview, customer);
+
+    assertEquals(overview.id(), views.shownDiagramId());
+    assertEquals(2, views.openCount());
   }
 
   /** A class diagram is shown with its editor, any other form of diagram as a picture. */

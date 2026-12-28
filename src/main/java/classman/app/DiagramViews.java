@@ -5,6 +5,7 @@ import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.kind.DiagramKinds;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -162,6 +163,13 @@ class DiagramViews extends JPanel implements ModelListener {
     else {
       arrange(view);
     }
+  }
+
+  /** Shows the diagram like {@link #open}, and selects the element in it, with the visible part of the diagram moved
+   * to it if it has to be. A diagram which has no editor is only shown. */
+  void show(Diagram_LIMO diagram, AbstractElement_LIMO element) {
+    open(diagram);
+    viewOf(diagram).showElement(element);
   }
 
   /** Puts the classes into the diagram which shows the point on the screen, with its top left corner there, and selects

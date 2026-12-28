@@ -133,7 +133,8 @@ public class ClassmanFrame extends JFrame {
   }
 
   private void installTreeActions(ModelTreeActions actions) {
-    modelTree.setComponentPopupMenu(new ModelTreePopupMenu(modelTree, actions));
+    modelTree.setComponentPopupMenu(new ModelTreePopupMenu(modelTree, actions,
+      new ShowInDiagramMenu(new WhereUsed(model), diagramViews::show)));
     InputMap keys = modelTree.getInputMap(JComponent.WHEN_FOCUSED);
     for (KeyStroke deleteKey : UiInputConventions.deleteKeyStrokes()) {
       keys.put(deleteKey, DELETE_KEY);

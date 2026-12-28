@@ -34,6 +34,8 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private static final double ZOOM_ROUNDING_TOLERANCE = 1e-6;
   private static final int SCROLL_UNIT = 16;
   private static final int SELECTION_GAP = 4;
+  /** The space which stays around an area which is scrolled into view, in points of the diagram. */
+  private static final int SHOW_AREA_MARGIN = 20;
   private static final int SELECTION_WIDTH = 2;
   private static final int SELECTION_ALPHA = 190;
   private static final int RUBBER_BAND_FILL_ALPHA = 40;
@@ -162,6 +164,14 @@ public class DiagramCanvas extends JPanel implements Scrollable {
 
   private void showPoint(Point canvasPoint) {
     scrollRectToVisible(new Rectangle(canvasPoint.x, canvasPoint.y, 1, 1));
+  }
+
+  /** Scrolls so that the area of the diagram is in the visible part, with a margin, as far as it fits. */
+  public void showArea(Rectangle2D diagramArea) {
+    Rectangle area = toCanvas(diagramArea);
+    int margin = (int) Math.round(SHOW_AREA_MARGIN * zoom);
+    area.grow(margin, margin);
+    scrollRectToVisible(area);
   }
 
   /** Shows the grid points of the diagram as dots, a distance of the diagram apart.

@@ -1,6 +1,7 @@
 package classman.app;
 
 import classman.diagram.common.editor.EditorViewPort;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
@@ -39,6 +40,11 @@ abstract class DiagramView extends JPanel {
    * diagram to drop something on, or doesn't show that point of the diagram */
   Point diagramPointAt(Point screenPoint) {
     return null;
+  }
+
+  /** Selects the element of the model in the diagram and shows it, for a view which has an editor. Nothing happens if
+   * the diagram doesn't have the element. */
+  void showElement(AbstractElement_LIMO element) {
   }
 
   /** Selects the classes with the IDs in the diagram, for a view which has an editor. */

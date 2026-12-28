@@ -12,17 +12,24 @@ import java.awt.Component;
 class ModelTreePopupMenu extends JPopupMenu {
   private final JTree tree;
   private final ModelTreeActions actions;
+  private final ShowInDiagramMenu showInDiagramMenu;
+  private final int showInDiagramIndex;
+  private JMenuItem showInDiagramItem = new JMenuItem(AppTexts.SHOW_IN_DIAGRAM);
   private final JMenuItem renameItem = new JMenuItem(AppTexts.RENAME);
   private final JMenuItem deleteItem = new JMenuItem(AppTexts.DELETE);
 
-  ModelTreePopupMenu(JTree tree, ModelTreeActions actions) {
+  ModelTreePopupMenu(JTree tree, ModelTreeActions actions, ShowInDiagramMenu showInDiagramMenu) {
     this.tree = tree;
     this.actions = actions;
+    this.showInDiagramMenu = showInDiagramMenu;
     addItem(AppTexts.NEW_PACKAGE, actions::createPackage);
     addItem(AppTexts.NEW_CLASS, () -> actions.createClassifier(ClassKind_V001.CLASS));
     addItem(AppTexts.NEW_INTERFACE, () -> actions.createClassifier(ClassKind_V001.INTERFACE));
     addItem(AppTexts.NEW_ENUM, () -> actions.createClassifier(ClassKind_V001.ENUM));
     addItem(AppTexts.NEW_CLASS_DIAGRAM, actions::createClassDiagram);
+    addSeparator();
+    showInDiagramIndex = getComponentCount();
+    add(showInDiagramItem);
     addSeparator();
     renameItem.addActionListener(e -> actions.renameSelected());
     add(renameItem);
@@ -36,6 +43,9 @@ class ModelTreePopupMenu extends JPopupMenu {
     if (path != null) {
       tree.setSelectionPath(path);
     }
+    remove(showInDiagramItem);
+    showInDiagramItem = showInDiagramMenu.entryFor(actions.selectedElement());
+    insert(showInDiagramItem, showInDiagramIndex);
     renameItem.setEnabled(actions.canRename());
     deleteItem.setEnabled(actions.canDelete());
     super.show(invoker, x, y);

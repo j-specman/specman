@@ -18,6 +18,12 @@ final class AppTexts {
   static final String NEW_INTERFACE = "New interface";
   static final String NEW_ENUM = "New enum";
   static final String NEW_CLASS_DIAGRAM = "New class diagram";
+  static final String SHOW_IN_DIAGRAM = "Show in diagram";
+
+  /** @return the entry which shows an element in the one diagram where it appears */
+  static String showInDiagram(String diagramName) {
+    return SHOW_IN_DIAGRAM + " \"" + diagramName + "\"";
+  }
   static final String NEW_STEREOTYPE = "New stereotype";
   static final String STEREOTYPE_PROPERTIES = "Properties...";
   static final String STEREOTYPE_NAME = "Name";

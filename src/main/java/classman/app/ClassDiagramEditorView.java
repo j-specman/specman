@@ -6,12 +6,15 @@ import classman.diagram.classdiagram.editor.ClassDiagramEditorPanel;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.kind.DiagramKinds;
+import classman.model.live.AbstractElement_LIMO;
+import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 
 import javax.swing.JComponent;
+import javax.swing.SwingUtilities;
 import java.awt.Point;
 import java.util.Collection;
 
@@ -51,6 +54,16 @@ class ClassDiagramEditorView extends DiagramView {
   @Override
   void showViewPort(EditorViewPort viewPort) {
     editor.showViewPort(viewPort);
+  }
+
+  @Override
+  void showElement(AbstractElement_LIMO element) {
+    boolean isSelected = element instanceof AbstractMember_LIMO member
+      ? editor.showMemberWithId(member.classifier().id(), member.id())
+      : editor.showElementWithId(element.id());
+    if (isSelected) {
+      SwingUtilities.invokeLater(editor::scrollToSelection);
+    }
   }
 
   @Override

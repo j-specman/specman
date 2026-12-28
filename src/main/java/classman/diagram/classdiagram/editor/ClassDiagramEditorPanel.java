@@ -136,6 +136,32 @@ public class ClassDiagramEditorPanel extends JPanel {
     showDiagram();
   }
 
+  /** Selects the relation, class or note with the ID, and shows it: the visible part of the diagram moves if it has to.
+   * @return whether the diagram has it */
+  public boolean showElementWithId(String id) {
+    return redrawAfterSelecting(editing.selectElementWithId(id));
+  }
+
+  /** Selects the row of the attribute or method with the ID of the class with the ID, and shows it.
+   * @return whether the diagram has the class */
+  public boolean showMemberWithId(String classId, String memberId) {
+    return redrawAfterSelecting(editing.selectMemberWithId(classId, memberId));
+  }
+
+  private boolean redrawAfterSelecting(boolean isSelected) {
+    showDiagram();
+    return isSelected;
+  }
+
+  /** Moves the visible part of the diagram so that the selection is in it, as far as it fits. Called when the editor is
+   * laid out, which is not yet the case for a diagram which has just been opened. */
+  public void scrollToSelection() {
+    Rectangle2D area = editing.selectionArea();
+    if (area != null) {
+      canvas.showArea(area);
+    }
+  }
+
   /** Draws the diagram anew from what the host holds, though its source is the same, because what the host knows about
    * the look of its stereotypes has changed. What is being typed is dropped. */
   public void redrawFromHost() {

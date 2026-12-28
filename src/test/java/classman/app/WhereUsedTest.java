@@ -1,0 +1,117 @@
+package classman.app;
+
+import classman.model.live.Attribute_LIMO;
+import classman.model.live.Classifier_LIMO;
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Diagram_LIMO;
+import classman.model.live.Method_LIMO;
+import classman.model.live.Package_LIMO;
+import classman.model.live.Relation_LIMO;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.v001.shared.RelationType_V001;
+import classman.model.v001.shared.Visibility_V001;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Random;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/** The diagrams in which an element of the model appears. */
+class WhereUsedTest {
+  private static final String OVERVIEW = """
+      classdiagram {
+        class Customer (11111111) at(10, 10)
+        class Order (22222222) at(200, 10)
+        association (33333333) 11111111 -- 22222222
+      }""";
+  private static final String BILLING = """
+      classdiagram {
+        class Customer (11111111) at(10, 10) {
+          -name (0a0a0a01) : String
+          -age (0a0a0a02) : int (hidden)
+        }
+      }""";
+  private static final String ORDERS_ONLY = "classdiagram {\n  class Order (22222222) at(10, 10)\n}";
+  private static final String PROCESS = """
+      sequencediagram {
+        lifeline A (aaaaaaaa) at(40) : A type(11111111)
+      }""";
+  private static final String SKETCH = "sketchdiagram {\n}";
+
+  private ClassmanModel_LIMO model;
+  private Package_LIMO core;
+  private Classifier_LIMO customer;
+  private Classifier_LIMO order;
+  private Relation_LIMO placed;
+  private Diagram_LIMO overview;
+  private Diagram_LIMO billing;
+  private Diagram_LIMO ordersOnly;
+  private Diagram_LIMO process;
+  private WhereUsed whereUsed;
+
+  @BeforeEach
+  void setUp() {
+    model = new ClassmanModel_LIMO("Shop", new Random(7));
+    core = model.createPackage(model.root(), "Core");
+    customer = model.createClassifier(core, "11111111", ClassKind_V001.CLASS, "Customer");
+    order = model.createClassifier(core, "22222222", ClassKind_V001.CLASS, "Order");
+    placed = model.createRelation("33333333", RelationType_V001.ASSOCIATION, customer.id(), order.id());
+    overview = model.createDiagram(model.root(), "dddddd01", "classdiagram", "Overview", OVERVIEW);
+    billing = model.createDiagram(model.root(), "dddddd02", "classdiagram", "Billing", BILLING);
+    ordersOnly = model.createDiagram(model.root(), "dddddd03", "classdiagram", "Orders", ORDERS_ONLY);
+    process = model.createDiagram(model.root(), "dddddd04", "sequencediagram", "Process", PROCESS);
+    model.createDiagram(model.root(), "dddddd05", "sketchdiagram", "Sketch", SKETCH);
+    whereUsed = new WhereUsed(model);
+  }
+
+  /** A class is in the class diagrams which place it and in the sequence diagrams with a lifeline of its type. */
+  @Test
+  void classInClassAndSequenceDiagrams() {
+    assertEquals(List.of(overview, billing, process), whereUsed.diagramsOf(customer));
+    assertEquals(List.of(overview, ordersOnly), whereUsed.diagramsOf(order));
+  }
+
+  /** A relation is only in the class diagrams which place it. */
+  @Test
+  void relationInClassDiagrams() {
+    assertEquals(List.of(overview), whereUsed.diagramsOf(placed));
+  }
+
+  /** A member is in the diagrams which place its class, unless they hide it. */
+  @Test
+  void memberInDiagramsWhichShowIt() {
+    Attribute_LIMO name = model.createAttribute(customer, "0a0a0a01", Visibility_V001.PRIVATE, "name", "String");
+    Attribute_LIMO age = model.createAttribute(customer, "0a0a0a02", Visibility_V001.PRIVATE, "age", "int");
+    Method_LIMO rename = model.createMethod(customer, "0b0b0b01", Visibility_V001.PUBLIC, "rename", "void");
+
+    assertEquals(List.of(overview, billing), whereUsed.diagramsOf(name));
+    assertEquals(List.of(overview), whereUsed.diagramsOf(age));
+    assertEquals(List.of(overview, billing), whereUsed.diagramsOf(rename));
+  }
+
+  /** A package and a diagram are in no diagram. */
+  @Test
+  void packageAndDiagramInNoDiagram() {
+    assertEquals(List.of(), whereUsed.diagramsOf(core));
+    assertEquals(List.of(), whereUsed.diagramsOf(overview));
+  }
+
+  /** A class which no diagram shows is in none. */
+  @Test
+  void unplacedClassInNoDiagram() {
+    Classifier_LIMO fresh = model.createClassifier(core, ClassKind_V001.CLASS, "Fresh");
+
+    assertEquals(List.of(), whereUsed.diagramsOf(fresh));
+  }
+
+  /** A source which can't be read is no place of anything. */
+  @Test
+  void unreadableSourceIsNoPlace() {
+    process.source.set("this is no diagram");
+    billing.source.set("this is no diagram");
+
+    assertEquals(List.of(overview), whereUsed.diagramsOf(customer));
+  }
+}

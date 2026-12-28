@@ -120,7 +120,8 @@ class ModelTreeActions {
     return selected instanceof AbstractNode_LIMO node ? node.parent() : model.root();
   }
 
-  private Object selectedElement() {
+  /** @return what the selected node of the tree stands for, null if nothing is selected */
+  Object selectedElement() {
     TreePath path = tree.getSelectionPath();
     return path == null ? null : ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
   }
