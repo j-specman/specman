@@ -19,6 +19,7 @@ import classman.diagram.common.editor.RubberBand;
 import classman.diagram.common.editor.TaggedValueEditing;
 import classman.diagram.common.editor.WaypointEndRepair;
 import classman.diagram.common.editor.SelectionMarks;
+import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.model.v001.shared.ChangeType_V001;
 import classman.model.v001.shared.ElementStyleModel_V001;
@@ -2033,6 +2034,16 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
  /** @return the names of the configurations of the host which a stereotype can refer to */
  public List<String> stereotypeConfigs() {
    return host.stereotypeConfigs();
+ }
+
+ /** @return the names of the configurations which the lifeline can be given as stereotype */
+ public List<String> stereotypeConfigsFor(LifelineModel_V001 lifeline) {
+   return host.stereotypeConfigsFor(Metaclass_V001.LIFELINE);
+ }
+
+ /** @return the names of the configurations which the fragment can be given as stereotype */
+ public List<String> stereotypeConfigsFor(FragmentModel_V001 fragment) {
+   return host.stereotypeConfigsFor(Metaclass_V001.COMBINED_FRAGMENT);
  }
 
  /** @return whether the lifeline can get another stereotype, or have its stereotype changed or removed: no change set

@@ -4,6 +4,7 @@ import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.kind.ClassmanServices;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.List;
 
@@ -35,6 +36,11 @@ public final class StandaloneClassmanServices implements ClassmanServices {
   public List<String> stereotypeConfigs() {
     return profile.names();
   }
+@Override
+  public List<String> stereotypeConfigsFor(Metaclass_V001 metaclass) {
+    return profile.namesApplyingTo(metaclass);
+  }
+
 @Override  public List<String> tagKeysOf(String stereotypeConfig) {    return profile.tagKeysOf(stereotypeConfig);  }
 
   @Override

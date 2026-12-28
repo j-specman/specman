@@ -1,5 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
+import classman.model.v001.shared.Metaclass_V001;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.sequencediagram.render.SequenceDiagramRenderer;
 
@@ -16,6 +17,8 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
   List<String> changeSets = List.of();
   /** The names of the configurations which a stereotype can refer to. */
   List<String> stereotypeConfigs = List.of();
+  /** The metaclasses which the host was asked the configurations for, in the order of the questions. */
+  final List<Metaclass_V001> askedMetaclasses = new java.util.ArrayList<>();
   /** The tag keys of the configurations, by the name of the configuration. */
   final java.util.Map<String, List<String>> tagKeys = new java.util.LinkedHashMap<>();
   /** The first one is the source the editor was opened with. */
@@ -92,6 +95,12 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
   public List<String> stereotypeConfigs() {
     return stereotypeConfigs;
   }
+@Override
+  public List<String> stereotypeConfigsFor(Metaclass_V001 metaclass) {
+    askedMetaclasses.add(metaclass);
+    return stereotypeConfigs;
+  }
+
 @Override  public List<String> tagKeysOf(String stereotypeConfig) {    return tagKeys.getOrDefault(stereotypeConfig, List.of());  }
 
   @Override

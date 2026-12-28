@@ -3,6 +3,7 @@ package classman.diagram.classdiagram.editor;
 import classman.diagram.classdiagram.render.DiagramRenderer;
 import classman.diagram.common.editor.DelegatingEditorHost;
 import classman.diagram.common.editor.EditorHost;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.List;
 import java.util.function.Function;
@@ -14,14 +15,17 @@ public final class ClassEditorHostAdapter extends DelegatingEditorHost implement
   private final DiagramRenderer renderer;
   private final Supplier<List<String>> changeSets;
   private final Supplier<List<String>> stereotypeConfigs;
+  private final Function<Metaclass_V001, List<String>> stereotypeConfigsFor;
   private final Function<String, List<String>> tagKeys;
 
   public ClassEditorHostAdapter(EditorHost base, DiagramRenderer renderer, Supplier<List<String>> changeSets,
-      Supplier<List<String>> stereotypeConfigs, Function<String, List<String>> tagKeys) {
+      Supplier<List<String>> stereotypeConfigs, Function<Metaclass_V001, List<String>> stereotypeConfigsFor,
+      Function<String, List<String>> tagKeys) {
     super(base);
     this.renderer = renderer;
     this.changeSets = changeSets;
     this.stereotypeConfigs = stereotypeConfigs;
+    this.stereotypeConfigsFor = stereotypeConfigsFor;
     this.tagKeys = tagKeys;
   }
 
@@ -39,5 +43,10 @@ public final class ClassEditorHostAdapter extends DelegatingEditorHost implement
   public List<String> stereotypeConfigs() {
     return stereotypeConfigs.get();
   }
+@Override
+  public List<String> stereotypeConfigsFor(Metaclass_V001 metaclass) {
+    return stereotypeConfigsFor.apply(metaclass);
+  }
+
 @Override  public List<String> tagKeysOf(String stereotypeConfig) {    return tagKeys.apply(stereotypeConfig);  }
 }

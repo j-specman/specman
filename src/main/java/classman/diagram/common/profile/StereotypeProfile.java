@@ -4,6 +4,7 @@ import classman.diagram.common.render.StereotypeLook;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.VectorImageCache;
 import classman.model.v001.StereotypeModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 
 import java.util.List;
 
@@ -18,6 +19,12 @@ public abstract class StereotypeProfile implements StereotypeResolver {
 
   public List<String> names() {
     return entries().stream().map(stereotype -> stereotype.name).distinct().toList();
+  }
+
+  /** @return the names of the stereotypes which apply to elements of the metaclass, in the order of the profile */
+  public List<String> namesApplyingTo(Metaclass_V001 metaclass) {
+    return entries().stream().filter(stereotype -> stereotype.appliesTo.covers(metaclass)).map(stereotype -> stereotype.name)
+      .distinct().toList();
   }
 
   /** @return the ID of the stereotype with the name, null if the profile has none */

@@ -28,6 +28,7 @@ import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.classdiagram.model.v001.AssocClassLinkModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 import classman.diagram.classdiagram.model.v001.AssociationRelationModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.model.v001.shared.ChangeType_V001;
@@ -971,6 +972,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** @return the names of the configurations of the host which a stereotype can refer to */
   public List<String> stereotypeConfigs() {
     return host.stereotypeConfigs();
+  }
+
+  /** @return the names of the configurations which the class can be given as stereotype: those which apply to its kind */
+  public List<String> stereotypeConfigsFor(ClassModel_V001 box) {
+    return host.stereotypeConfigsFor(Metaclass_V001.of(box.kind));
   }
 
   /** @return whether the class can get another stereotype, or have its stereotype changed or removed: no change set

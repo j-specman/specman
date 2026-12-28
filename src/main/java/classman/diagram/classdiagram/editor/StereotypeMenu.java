@@ -23,7 +23,7 @@ class StereotypeMenu extends JMenu {
     this.showDiagram = showDiagram;
     editing.canChangeStereotypeOf(box).applyTo(this);
     ButtonGroup kinds = new ButtonGroup();
-    for (String configName : editing.stereotypeConfigs()) {
+    for (String configName : editing.stereotypeConfigsFor(box)) {
       JRadioButtonMenuItem item = configItem(configName);
       kinds.add(item);
       add(item);

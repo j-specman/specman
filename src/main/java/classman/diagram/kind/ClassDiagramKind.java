@@ -115,7 +115,7 @@ public final class ClassDiagramKind implements DiagramKind {
 
   /** @return the host which the class diagram editor needs, made from the general one */
   public ClassEditorHost editorHost(EditorHost host) {
-    return new ClassEditorHostAdapter(host, renderer(), services::changeSets, services::stereotypeConfigs,
+    return new ClassEditorHostAdapter(host, renderer(), services::changeSets, services::stereotypeConfigs, services::stereotypeConfigsFor,
       services::tagKeysOf);
   }
 }

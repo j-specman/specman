@@ -1,5 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.model.v001.shared.Metaclass_V001;
 import classman.diagram.classdiagram.render.DiagramRenderer;
 import classman.diagram.common.render.StereotypeLook;
 
@@ -20,6 +21,8 @@ class RecordingEditorHost implements ClassEditorHost {
   final Map<String, StereotypeLook> stereotypeLooks = new LinkedHashMap<>();
   /** The tag keys of the configurations, by the name of the configuration. */
   final Map<String, List<String>> tagKeys = new LinkedHashMap<>();
+  /** The metaclass which a configuration applies to, by its name. A configuration which is not in it applies to Element. */
+  final Map<String, Metaclass_V001> appliesTo = new LinkedHashMap<>();
 
   @Override
   public void sourceChanged(String source) {
@@ -77,6 +80,12 @@ class RecordingEditorHost implements ClassEditorHost {
   @Override
   public List<String> stereotypeConfigs() {
     return List.copyOf(stereotypeLooks.keySet());
+  }
+
+  @Override
+  public List<String> stereotypeConfigsFor(Metaclass_V001 metaclass) {
+    return stereotypeLooks.keySet().stream()
+      .filter(name -> appliesTo.getOrDefault(name, Metaclass_V001.ELEMENT).covers(metaclass)).toList();
   }
 
   @Override

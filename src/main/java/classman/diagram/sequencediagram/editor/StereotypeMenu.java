@@ -59,7 +59,7 @@ class StereotypeMenu extends JMenu {
   static StereotypeMenu of(SequenceDiagramEditing editing, LifelineModel_V001 lifeline, SequenceTextEditor textEditor,
                            EditorTexts texts, Runnable showDiagram) {
     return new StereotypeMenu(texts, editing.canChangeStereotypeOf(lifeline), editing.canRemoveStereotypeOf(lifeline),
-      editing.hasFreeTextStereotype(lifeline), editing.stereotypeConfigOf(lifeline), editing.stereotypeConfigs(),
+      editing.hasFreeTextStereotype(lifeline), editing.stereotypeConfigOf(lifeline), editing.stereotypeConfigsFor(lifeline),
       () -> textEditor.startStereotype(lifeline), name -> editing.setStereotypeConfig(lifeline, name),
       () -> editing.removeStereotype(lifeline), showDiagram);
   }
@@ -68,7 +68,7 @@ class StereotypeMenu extends JMenu {
   static StereotypeMenu of(SequenceDiagramEditing editing, FragmentModel_V001 fragment, SequenceTextEditor textEditor,
                            EditorTexts texts, Runnable showDiagram) {
     return new StereotypeMenu(texts, editing.canChangeStereotypeOf(fragment), editing.canRemoveStereotypeOf(fragment),
-      editing.hasFreeTextStereotype(fragment), editing.stereotypeConfigOf(fragment), editing.stereotypeConfigs(),
+      editing.hasFreeTextStereotype(fragment), editing.stereotypeConfigOf(fragment), editing.stereotypeConfigsFor(fragment),
       () -> textEditor.startStereotype(fragment), name -> editing.setStereotypeConfig(fragment, name),
       () -> editing.removeStereotype(fragment), showDiagram);
   }

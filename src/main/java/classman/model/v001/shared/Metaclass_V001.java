@@ -23,6 +23,15 @@ public enum Metaclass_V001 {
         this.parent = parent;
     }
 
+    /** @return the metaclass of a box of the kind */
+    public static Metaclass_V001 of(ClassKind_V001 kind) {
+        return switch (kind) {
+            case CLASS -> CLASS;
+            case INTERFACE -> INTERFACE;
+            case ENUM -> ENUMERATION;
+        };
+    }
+
     /** @return the metaclass with the name, null if there is none */
     public static Metaclass_V001 ofUmlName(String umlName) {
         return Arrays.stream(values()).filter(metaclass -> metaclass.umlName.equals(umlName)).findFirst().orElse(null);
