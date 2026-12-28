@@ -42,6 +42,10 @@ class ClassContextMenu extends JPopupMenu {
     add(ClassStyleMenuEntry.of(editing, box, texts, stylePicker, showDiagram));
     addSeparator();
     add(new AutomaticWidthMenuItem(editing, box, texts, showDiagram));
+    if (editing.canShowInModel()) {
+      addSeparator();
+      add(ShowInModelMenuItem.of(texts, editing::showSelectionInModel));
+    }
     if (editing.canHide()) {
       addSeparator();
       JMenuItem hide = new JMenuItem(texts.get("menu.class.hide"));

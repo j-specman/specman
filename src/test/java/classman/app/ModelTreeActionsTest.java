@@ -6,6 +6,7 @@ import classman.app.tree.PendingNode;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.model.live.AbstractNode_LIMO;
+import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -13,6 +14,7 @@ import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.RelationType_V001;
+import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -63,6 +65,31 @@ class ModelTreeActionsTest {
       asked = warning;
       return answer;
     });
+  }
+
+  /** A member which lies in a closed class in a closed package is selected, and everything above it is opened, so that
+   * it can be seen. */
+  @Test
+  void showOpensWhatIsAboveTheElement() {
+    Attribute_LIMO name = model.createAttribute(kunde, Visibility_V001.PRIVATE, "name", "String");
+    tree.collapseRow(0);
+    assertFalse(tree.isVisible(new TreePath(treeModel.treeNodeOf(name).getPath())));
+
+    actions.show(name);
+
+    assertEquals(name, selectedObject());
+    assertTrue(tree.isVisible(new TreePath(treeModel.treeNodeOf(name).getPath())));
+  }
+
+  /** A relation is shown like any other element: it hangs below its class. */
+  @Test
+  void showSelectsRelation() {
+    Relation_LIMO owns = model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    tree.collapseRow(0);
+
+    actions.show(owns);
+
+    assertEquals(owns, selectedObject());
   }
 
   /** A new element is only a place in the tree where the name is typed: nothing is in the model yet. */

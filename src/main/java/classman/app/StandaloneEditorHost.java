@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /** What a class diagram editor in the stand-alone application gets from the model: the source of the diagram with what
  * the model says about its classes (see {@link ClassDiagramProjection}) and its stereotypes translated, and the one
@@ -34,6 +35,7 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
   private Set<String> confirmedDeletions = Set.of();
   private Runnable whenSourceChanged = () -> { };
   private Runnable whenLookChanged = () -> { };
+  private Consumer<String> showingInModel = id -> { };
 
   StandaloneEditorHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, StereotypeTranslation translation) {
     this.model = model;
@@ -139,6 +141,21 @@ class StandaloneEditorHost implements EditorHost, ModelListener {
   @Override
   public boolean canHide() {
     return true;
+  }
+
+  /** @param show shows the element with the ID where the model is kept, which is the explorer of the window */
+  void whenShowingInModel(Consumer<String> show) {
+    showingInModel = show;
+  }
+
+  @Override
+  public boolean canShowInModel() {
+    return true;
+  }
+
+  @Override
+  public void showInModel(String id) {
+    showingInModel.accept(id);
   }
 
   @Override

@@ -221,9 +221,15 @@ public class ClassDiagramEditorPanel extends JPanel {
       menu = new ClassContextMenu(editing, editing.selectedClass(), textEditor, texts,
         stylePickerFor(editing.selectedClass()), this::showDiagram);
     }
-    else {
+    else if (editing.selectedNote() != null) {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, stylePickerFor(editing.selectedNote()),
         this::showDiagram);
+    }
+    else if (editing.canShowDiagramInModel()) {
+      menu = new DiagramContextMenu(editing, texts);
+    }
+    else {
+      return;
     }
     if (canvas.isShowing()) {
       menu.show(canvas, where.x, where.y);

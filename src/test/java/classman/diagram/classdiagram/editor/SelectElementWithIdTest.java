@@ -4,6 +4,7 @@ import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -74,6 +75,45 @@ class SelectElementWithIdTest {
 
     assertEquals("Book", editing.selectedClass().name);
     assertNull(editing.selectedMember());
+  }
+
+  /** A host without a model can't show anything in it, so the editor doesn't offer it. */
+  @Test
+  void nothingToShowInModelWithoutHostSupport() throws ClassDiagramParseException {
+    DiagramEditing editing = new DiagramEditing(DIAGRAM, host);
+    editing.selectElementWithId("04de91aa");
+
+    assertFalse(editing.canShowInModel());
+  }
+
+  /** The selected class, row or relation is shown in the model of the host by its ID, the row before the class. */
+  @Test
+  void selectionIsShownInModelById() throws ClassDiagramParseException {
+    host.canShowInModel = true;
+    DiagramEditing editing = new DiagramEditing(DIAGRAM, host);
+
+    editing.selectElementWithId("04de91aa");
+    editing.showSelectionInModel();
+    editing.selectMemberWithId("04de91aa", "0a0a0a01");
+    editing.showSelectionInModel();
+    editing.selectElementWithId("33333333");
+    editing.showSelectionInModel();
+
+    assertEquals(List.of("04de91aa", "0a0a0a01", "33333333"), host.shownInModel);
+  }
+
+  /** With nothing selected, or several boxes together, there is nothing to show. */
+  @Test
+  void noSelectionOrGroupIsNotShownInModel() throws ClassDiagramParseException {
+    host.canShowInModel = true;
+    DiagramEditing editing = new DiagramEditing(DIAGRAM, host);
+    assertFalse(editing.canShowInModel());
+
+    editing.selectBoxesWithIds(List.of("04de91aa", "11111111"));
+
+    assertFalse(editing.canShowInModel());
+    editing.showSelectionInModel();
+    assertEquals(List.of(), host.shownInModel);
   }
 
   /** What the diagram doesn't have is not selected, and the selection stays as it was. */

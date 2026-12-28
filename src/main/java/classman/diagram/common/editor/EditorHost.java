@@ -65,4 +65,15 @@ public interface EditorHost {
   default boolean canHide() {
     return false;
   }
+
+  /** @return whether the editor offers to show a class, a row of a class or a relation where the host keeps it, like in
+   * the explorer of a model */
+  default boolean canShowInModel() {
+    return false;
+  }
+
+  /** Shows the element with the ID where the host keeps it. Only asked if {@link #canShowInModel()}.
+   * @param id the ID of the element in the diagram, which is the one of the element in the host */
+  default void showInModel(String id) {
+  }
 }

@@ -17,6 +17,7 @@ import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import java.awt.Point;
 import java.util.Collection;
+import java.util.function.Consumer;
 
 /** A class diagram with its editor. The keys of the editor work only while the focus is in the editor, so that Delete
  * in the tree doesn't delete elements of the diagram. The editor shows what changes the source of the diagram, whoever
@@ -25,13 +26,15 @@ class ClassDiagramEditorView extends DiagramView {
   private final StandaloneEditorHost host;
   private final ClassDiagramEditorPanel editor;
 
-  /** @throws ClassDiagramParseException if the source has a syntax error
+  /** @param showInModel shows the element with the ID in the explorer of the model
+   * @throws ClassDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
   ClassDiagramEditorView(ClassmanModel_LIMO model, Diagram_LIMO diagram, DiagramKinds kinds,
-      ProfileStereotypes profile) throws ClassDiagramParseException {
+      ProfileStereotypes profile, Consumer<String> showInModel) throws ClassDiagramParseException {
     super(diagram, new FormLayout("fill:0px:grow", "fill:0px:grow"));
     host = new StandaloneEditorHost(model, diagram,
       new StereotypeTranslation(profile, kinds.classDiagram.stereotypeReferences()));
+    host.whenShowingInModel(showInModel);
     try {
       editor = new ClassDiagramEditorPanel(host.source(), kinds.classDiagram.editorHost(host),
         JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);

@@ -62,6 +62,18 @@ class StandaloneEditorHostTest {
     host.whenLookChanged(redraws::incrementAndGet);
   }
 
+  /** The editor can ask to show an element in the explorer of the model, which the window does. */
+  @Test
+  void showInModelGoesToTheWindow() {
+    List<String> shown = new ArrayList<>();
+    host.whenShowingInModel(shown::add);
+
+    assertTrue(host.canShowInModel());
+    host.showInModel("04de91aa");
+
+    assertEquals(List.of("04de91aa"), shown);
+  }
+
   /** The editor chooses the stereotype by name, the file keeps its ID, and the editor doesn't reload what it wrote. */
   @Test
   void chosenStereotypeIsStoredByItsId() throws Exception {

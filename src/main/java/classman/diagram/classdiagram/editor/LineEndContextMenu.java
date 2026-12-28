@@ -40,6 +40,10 @@ class LineEndContextMenu extends JPopupMenu {
     if (editing.isRelationSelected()) {
       addSeparator();
       add(ClassStyleMenuEntry.of(editing, editing.selectedRelation(), texts, stylePicker, showDiagram));
+      if (editing.canShowInModel()) {
+        addSeparator();
+        add(ShowInModelMenuItem.of(texts, editing::showSelectionInModel));
+      }
       if (editing.canHide()) {
         addSeparator();
         add(hideItem(editing, texts, showDiagram));

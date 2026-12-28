@@ -24,6 +24,21 @@ class RecordingEditorHost implements ClassEditorHost {
   /** The metaclass which a configuration applies to, by its name. A configuration which is not in it applies to Element. */
   final Map<String, Metaclass_V001> appliesTo = new LinkedHashMap<>();
 
+  /** Whether the host offers to show elements in its model, which a host without one doesn't. */
+  boolean canShowInModel;
+  /** The IDs of the elements which the editor asked to show in the model, in order. */
+  final List<String> shownInModel = new ArrayList<>();
+
+  @Override
+  public boolean canShowInModel() {
+    return canShowInModel;
+  }
+
+  @Override
+  public void showInModel(String id) {
+    shownInModel.add(id);
+  }
+
   @Override
   public void sourceChanged(String source) {
     reportedSources.add(source);

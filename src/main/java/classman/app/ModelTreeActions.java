@@ -67,6 +67,19 @@ class ModelTreeActions {
     tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(node).getPath()));
   }
 
+  /** Selects the element in the tree and makes it visible: everything above it is opened, and the tree scrolls to it as
+   * far as it has to. Nothing happens if the tree doesn't show the element. */
+  void show(AbstractElement_LIMO element) {
+    DefaultMutableTreeNode node = treeModel.treeNodeOf(element);
+    if (node == null) {
+      return;
+    }
+    TreePath path = new TreePath(node.getPath());
+    tree.expandPath(path.getParentPath());
+    tree.setSelectionPath(path);
+    tree.scrollPathToVisible(path);
+  }
+
   /** @return whether the selected element has a name which can be typed in the tree */
   boolean canRename() {
     return selectedElement() instanceof AbstractNode_LIMO;

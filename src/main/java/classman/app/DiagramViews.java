@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 
 /**
  * The area of the main window which shows the open diagrams. It shows a hint while there is none, and tabs as soon as
@@ -42,10 +43,16 @@ class DiagramViews extends JPanel implements ModelListener {
   private final JTabbedPane tabs = new JTabbedPane();
   private final JLabel hint = new JLabel(AppTexts.DIAGRAM_AREA_HINT, SwingConstants.CENTER);
   private ClassmanModel_LIMO model;
+  private Consumer<String> showingInModel = id -> { };
 
   DiagramViews() {
     super(new FormLayout("fill:0px:grow", "fill:0px:grow"));
     arrange(null);
+  }
+
+  /** @param show shows the element with the ID in the explorer of the model, when the user asks for it in a diagram */
+  void whenShowingInModel(Consumer<String> show) {
+    showingInModel = show;
   }
 
   /** Shows the diagrams of the model instead of those of the one which was shown before: no diagram is open. */
@@ -201,7 +208,7 @@ class DiagramViews extends JPanel implements ModelListener {
   private DiagramView createView(Diagram_LIMO diagram) {
     if (diagram.kind().equals(kinds.classDiagram.keyword())) {
       try {
-        return new ClassDiagramEditorView(model, diagram, kinds, profile);
+        return new ClassDiagramEditorView(model, diagram, kinds, profile, id -> showingInModel.accept(id));
       }
       catch (ClassDiagramParseException | IllegalArgumentException refused) {
         return new PictureDiagramView(diagram, kinds);

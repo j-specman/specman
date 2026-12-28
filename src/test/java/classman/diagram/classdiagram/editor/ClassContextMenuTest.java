@@ -79,16 +79,58 @@ class ClassContextMenuTest {
     assertEquals(List.of(insideClass()), menusRequestedAt);
   }
 
-  /** Where there is no class or note, there is no menu: on empty space. The selection follows the click, as with any
-   * press. */
+  /** On empty space the selection follows the click, as with any press, and the diagram's own menu is asked for: the
+   * editor shows it only if it has something to offer. */
   @Test
-  void noMenuElsewhere() throws Exception {
+  void freeAreaAsksForTheMenuOfTheDiagram() throws Exception {
     open(BARE);
     control.contextMenuRequested(insideClass());
     menusRequestedAt.clear();
 
-    control.contextMenuRequested(new Point2D.Double(2000, 2000));
+    Point2D free = new Point2D.Double(2000, 2000);
+    control.contextMenuRequested(free);
+
     assertFalse(editing.hasSelection());
+    assertEquals(List.of(free), menusRequestedAt);
+  }
+
+  /** The menu of the diagram shows it in the model of the host, by the ID which the diagram has. */
+  @Test
+  void diagramMenuShowsDiagramInModel() throws Exception {
+    host.canShowInModel = true;
+    open("classdiagram \"Overview\" (dddddddd) {\n  class A (11111111) at(10, 60)\n}");
+
+    DiagramContextMenu menu = new DiagramContextMenu(editing, texts);
+
+    assertTrue(editing.canShowDiagramInModel());
+    assertEquals(1, menu.getComponentCount());
+    ((JMenuItem) menu.getComponent(0)).doClick();
+    assertEquals(List.of("dddddddd"), host.shownInModel);
+  }
+
+  /** Without a model of the host, or without an ID of the diagram, there is nothing to show. */
+  @Test
+  void diagramIsNotShownInModelWithoutHostOrId() throws Exception {
+    open("classdiagram \"Overview\" (dddddddd) {\n}");
+    assertFalse(editing.canShowDiagramInModel());
+
+    host.canShowInModel = true;
+    open(BARE);
+    assertFalse(editing.canShowDiagramInModel());
+  }
+
+  /** The editor gets what the host says about its model through the adapter which every host is wrapped in. */
+  @Test
+  void adapterPassesShowInModelOn() {
+    ClassEditorHostAdapter adapter = new ClassEditorHostAdapter(host, null, List::of, List::of, metaclass -> List.of(),
+      key -> List.of());
+    assertFalse(adapter.canShowInModel());
+
+    host.canShowInModel = true;
+    adapter.showInModel("04de91aa");
+
+    assertTrue(adapter.canShowInModel());
+    assertEquals(List.of("04de91aa"), host.shownInModel);
   }
 
   /** A note has a menu with its style and the switch back to the automatic width, which is not offered as long as it

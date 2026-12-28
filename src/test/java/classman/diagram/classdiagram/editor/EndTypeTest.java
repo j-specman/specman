@@ -63,7 +63,7 @@ class EndTypeTest {
     assertNull(editing.endHandleAt(editing.selectedHandles().get(1), TOLERANCE));
   }
 
-  /** A right click on an end handle asks for the menu of the end, one on a waypoint doesn't. */
+  /** A right click on an end handle asks for the menu of the end, one on the free area for the menu of the diagram. */
   @Test
   void menuRequestedOnEndHandles() throws ClassDiagramParseException {
     openAndSelect("association 11111111 -> 22222222");
@@ -76,7 +76,7 @@ class EndTypeTest {
     assertTrue(editing.hasSelection());
 
     control.contextMenuRequested(new Point2D.Double(200, 300));
-    assertEquals(1, shown.get());
+    assertEquals(2, shown.get());
   }
 
   /** An association is navigable at the end where it has the arrowhead. The user can choose the other types there, but

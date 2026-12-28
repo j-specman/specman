@@ -1770,6 +1770,42 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return host.canHide();
   }
 
+  /** @return whether the selected class, row or relation can be shown where the host keeps it */
+  public boolean canShowInModel() {
+    return host.canShowInModel() && selectedIdInModel() != null;
+  }
+
+  /** Shows the selected row, else the selected class or relation, where the host keeps it. */
+  public void showSelectionInModel() {
+    String id = selectedIdInModel();
+    if (host.canShowInModel() && id != null) {
+      host.showInModel(id);
+    }
+  }
+
+  /** @return whether the diagram itself can be shown where the host keeps it: the host has a place for it and the diagram
+   * knows its ID */
+  public boolean canShowDiagramInModel() {
+    return host.canShowInModel() && model.id != null;
+  }
+
+  /** Shows the diagram where the host keeps it. */
+  public void showDiagramInModel() {
+    if (canShowDiagramInModel()) {
+      host.showInModel(model.id);
+    }
+  }
+
+  /** @return the ID of the selected row of a class, else of the selected class or relation, null if one thing which has
+   * an ID isn't selected */
+  private String selectedIdInModel() {
+    if (selectedMember != null) {
+      return selectedMember.id;
+    }
+    boolean isModelElement = selected instanceof ClassModel_V001 || selected instanceof AbstractRelationModel_V001;
+    return isModelElement ? selected.id : null;
+  }
+
   /** Takes the class out of the diagram, with the relations and lines which hang on it, but not the notes. The host
    * keeps the class: it is hidden, not deleted. It is one operation. */
   public void hide(ClassModel_V001 box) {

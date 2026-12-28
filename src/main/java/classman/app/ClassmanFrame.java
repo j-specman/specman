@@ -5,6 +5,7 @@ import classman.app.tree.ModelTreeModel;
 import classman.app.tree.PackageFolding;
 import classman.app.tree.ProfileTreeModel;
 import classman.app.tree.TreeViewState;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -63,6 +64,7 @@ public class ClassmanFrame extends JFrame {
   private ModelTreeModel modelTreeModel;
   private ProfileTreeModel profileTreeModel;
   private ProfileTreeActions profileActions;
+  private ModelTreeActions modelTreeActions;
 
   public ClassmanFrame() {
     setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
@@ -133,6 +135,7 @@ public class ClassmanFrame extends JFrame {
   }
 
   private void installTreeActions(ModelTreeActions actions) {
+    modelTreeActions = actions;
     modelTree.setComponentPopupMenu(new ModelTreePopupMenu(modelTree, actions,
       new ShowInDiagramMenu(new WhereUsed(model), diagramViews::show)));
     InputMap keys = modelTree.getInputMap(JComponent.WHEN_FOCUSED);
@@ -297,6 +300,16 @@ public class ClassmanFrame extends JFrame {
     return diagram.isPresent();
   }
 
+  /** Shows the element with the ID in the tree of the model, which the user asked for in a diagram, and brings the main
+   * window to the front, which may be behind a window of a diagram. */
+  private void showInModelTree(String elementId) {
+    AbstractElement_LIMO element = model.find(elementId);
+    if (element != null) {
+      modelTreeActions.show(element);
+      toFront();
+    }
+  }
+
   /** The working copy was changed from outside: its model replaces the one in the window, and the old history is gone. */
   private void showReloadedModel(ClassmanModel_LIMO reloaded) {
     TreeViewState modelTreeState = TreeViewState.of(modelTree);
@@ -317,6 +330,7 @@ public class ClassmanFrame extends JFrame {
     profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, Stereotype_LIMO.class,
       stereotype -> profileActions.edit(stereotype)));
     new TreeClassDrag(modelTree, diagramViews::placeClasses);
+    diagramViews.whenShowingInModel(this::showInModelTree);
     JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);
     mainArea.setDividerLocation(TREES_WIDTH);
     return mainArea;

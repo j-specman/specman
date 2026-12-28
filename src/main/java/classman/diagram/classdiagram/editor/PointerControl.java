@@ -128,9 +128,10 @@ class PointerControl implements PointerListener {
     }
   }
 
-  /** The context menu selects what is below the point, like a press, and is shown if that is a class or a note, or an
-   * end handle of the selected relation (the press doesn't select anything else there). Nothing else has a menu yet, and
-   * nothing happens while a tool is armed. */
+  /** The context menu selects what is below the point, like a press, and is shown if that is a class or a note, an end
+   * handle of the selected relation (the press doesn't select anything else there), a text which can be moved, or the
+   * free area of the diagram, which has the menu of the diagram. Nothing else has a menu yet, and nothing happens while a
+   * tool is armed. */
   @Override
   public void contextMenuRequested(Point2D at) {
     if (editing.isToolArmed()) {
@@ -140,7 +141,9 @@ class PointerControl implements PointerListener {
     showDiagram.run();
     boolean onEndHandle = editing.endHandleAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS)) != null;
     boolean onMovableText = editing.movableTextAt(at) != null;
-    if (editing.selectedClass() != null || editing.selectedNote() != null || onEndHandle || onMovableText) {
+    boolean onFreeArea = !editing.hasSelection();
+    if (editing.selectedClass() != null || editing.selectedNote() != null || onEndHandle || onMovableText
+        || onFreeArea) {
       showContextMenu.accept(at);
     }
   }
