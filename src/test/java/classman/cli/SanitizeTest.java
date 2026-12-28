@@ -236,6 +236,30 @@ class SanitizeTest {
       result.toString());
   }
 
+  /** A class or relation which a diagram has twice is reported with the address of the diagram, and nothing is written:
+   * the diagram shows an element of the model in one place only, so the diagram can't be drawn, and the editor refuses
+   * it. */
+  @Test
+  void elementPlacedTwiceIsReported(@TempDir Path directory) throws Exception {
+    File twiceClass = fileWithDiagramContent(directory, """
+          class Kunde (04de91aa) at(20, 20)
+          class Kunde (04de91aa) at(300, 20)""");
+    String before = contentOf(twiceClass);
+
+    CLIResult result = ClassmanCLIFT.sanitize(twiceClass);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("diagram \"Uebersicht\" (aaaaaaaa): The ID 04de91aa is used by more than one element"),
+      result.toString());
+    assertEquals(before, contentOf(twiceClass));
+    File twiceRelation = fileWithDiagramContent(directory, """
+          class Kunde (04de91aa) at(20, 20)
+          class Konto (c3d4e5f6) at(300, 20)
+          association (e0000001) 04de91aa -> c3d4e5f6
+          association (e0000001) 04de91aa -> c3d4e5f6""");
+    assertTrue(ClassmanCLIFT.sanitize(twiceRelation).stderr.contains("The ID e0000001 is used by more than one element"));
+  }
+
   /** The classes which the model knows are fine. */
   @Test
   void knownClassesAreAccepted(@TempDir Path directory) throws Exception {
