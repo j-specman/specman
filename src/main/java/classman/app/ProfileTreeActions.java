@@ -30,9 +30,18 @@ class ProfileTreeActions {
   }
 
   /** Lets the user type the name of a new stereotype into its place at the end of the profile, see
-   * {@link NewElementTyping}. */
+   * {@link NewElementTyping}. The new stereotype has its name as label, so that it shows something. */
   void createStereotype() {
-    NewElementTyping.start(tree, treeModel, new PendingNode(name -> select(model.createStereotype(name))));
+    NewElementTyping.start(tree, treeModel, new PendingNode(name -> select(createLabeled(name))));
+  }
+
+  private Stereotype_LIMO createLabeled(String name) {
+    Stereotype_LIMO[] created = new Stereotype_LIMO[1];
+    model.compose(() -> {
+      created[0] = model.createStereotype(name);
+      created[0].label.set(name);
+    });
+    return created[0];
   }
 
   /** @return whether the selected node is a stereotype, the only node of the profile with a name which can be changed */

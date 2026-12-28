@@ -72,7 +72,8 @@ class ProfileTreeActionsTest {
     assertEquals(3, treeModel.getChildCount(treeModel.getRoot()));
   }
 
-  /** Once it has a name the stereotype is in the profile and selected, and it is one step for undo. */
+  /** Once it has a name the stereotype is in the profile and selected, with its name as label, and it is one step for
+   * undo. */
   @Test
   void typedNameMakesTheStereotype() {
     model.discardHistory();
@@ -83,6 +84,7 @@ class ProfileTreeActionsTest {
     assertEquals(3, model.stereotypes().size());
     Stereotype_LIMO created = model.stereotypes().get(2);
     assertEquals("Boundary", created.name.get());
+    assertEquals("Boundary", created.label.get());
     assertEquals(created, selectedObject());
     assertEquals(3, treeModel.getChildCount(treeModel.getRoot()));
     model.undo();

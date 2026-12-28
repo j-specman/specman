@@ -29,8 +29,8 @@ import java.util.function.Consumer;
 /**
  * The form in which the user changes a stereotype: the name, the metaclass it applies to, the label, the icon, three colors
  * and the tag keys, with a picture of
- * a class which has the stereotype as it is now. The label shows the name as long as it is the name, which is what a
- * stereotype without a label of its own has. A color which is not chosen is the one of the class the stereotype is on.
+ * a class which has the stereotype as it is now. A stereotype without a label shows only its icon, so one of the two
+ * must be there. A color which is not chosen is the one of the class the stereotype is on.
  */
 class StereotypePanel extends JPanel {
   private static final int FIELD_COLUMNS = 24;
@@ -47,8 +47,6 @@ class StereotypePanel extends JPanel {
   private final ElementStyleModel_V001 style;
   private final StylePreview preview;
   private final List<Runnable> validityListeners = new ArrayList<>();
-  private boolean labelFollowsName;
-  private boolean isSettingLabel;
 
   StereotypePanel(Stereotype_LIMO stereotype, NameCheck nameCheck, EditorTexts texts) {
     super(new FormLayout("right:pref, 8px, fill:pref, 12px, fill:pref",
@@ -62,8 +60,7 @@ class StereotypePanel extends JPanel {
       labelOrNull(), iconChooser.iconSvg(), shownStyle));
     setBorder(BorderFactory.createEmptyBorder(12, 12, 0, 12));
     nameField.setText(stereotype.name.get());
-    labelField.setText(stereotype.label.get() != null ? stereotype.label.get() : stereotype.name.get());
-    labelFollowsName = labelMatchesName();
+    labelField.setText(stereotype.label.get() != null ? stereotype.label.get() : "");
     tagKeysEditor = new TagKeysEditor(stereotype.tagKeys.get());
     problemLabel.setForeground(Color.RED.darker());
     addRow(1, AppTexts.STEREOTYPE_NAME, nameField);
@@ -107,8 +104,8 @@ class StereotypePanel extends JPanel {
   }
 
   private void listenToFields() {
-    nameField.getDocument().addDocumentListener(listener(this::nameChanged));
-    labelField.getDocument().addDocumentListener(listener(this::labelChanged));
+    nameField.getDocument().addDocumentListener(listener(this::somethingChanged));
+    labelField.getDocument().addDocumentListener(listener(this::somethingChanged));
     tagKeysEditor.whenChanged(this::somethingChanged);
     metaclassChooser.whenChanged(this::somethingChanged);
   }
@@ -132,23 +129,6 @@ class StereotypePanel extends JPanel {
     };
   }
 
-  /** The label which is the name goes with it. */
-  private void nameChanged() {
-    if (labelFollowsName) {
-      isSettingLabel = true;
-      labelField.setText(nameField.getText());
-      isSettingLabel = false;
-    }
-    somethingChanged();
-  }
-
-  private void labelChanged() {
-    if (!isSettingLabel) {
-      labelFollowsName = labelMatchesName();
-      somethingChanged();
-    }
-  }
-
   private void somethingChanged() {
     showMessage();
     refreshPreview();
@@ -166,13 +146,14 @@ class StereotypePanel extends JPanel {
     return labelWarning != null ? labelWarning : iconChooser.notice();
   }
 
-  /** @return the warning that another stereotype shows the label too, null if none does. A stereotype shows its name where
-   * it has no label of its own. */
+  /** @return the warning that another stereotype shows the label too, null if none does or there is no label */
   private String labelWarning() {
-    String shown = labelOrNull() != null ? labelOrNull() : nameField.getText().trim();
+    String shown = labelOrNull();
+    if (shown == null) {
+      return null;
+    }
     for (Stereotype_LIMO other : stereotype.model().stereotypes()) {
-      String otherLabel = other.label.get() != null ? other.label.get() : other.name.get();
-      if (other != stereotype && otherLabel.equals(shown)) {
+      if (other != stereotype && shown.equals(other.label.get())) {
         return AppTexts.stereotypeLabelShared(shown);
       }
     }
@@ -184,19 +165,14 @@ class StereotypePanel extends JPanel {
     problemLabel.setText(message == null ? " " : message);
   }
 
-  /** The label follows the name while it is empty or the same, the typical case. */
-  private boolean labelMatchesName() {
-    return labelField.getText().isEmpty() || labelField.getText().equals(nameField.getText());
-  }
-
   private void refreshPreview() {
     preview.show(style, null);
   }
 
-  /** @return null if the label is the name, which is what a stereotype without label of its own has */
+  /** @return null if the label is empty, which is what a stereotype has which shows only its icon */
   private String labelOrNull() {
     String label = labelField.getText().trim();
-    return label.isEmpty() || label.equals(nameField.getText().trim()) ? null : label;
+    return label.isEmpty() ? null : label;
   }
 
   JTextField nameField() {
@@ -226,14 +202,21 @@ class StereotypePanel extends JPanel {
   }
 
   /** @return what is wrong with the form, null if nothing is: the name is not empty, has only characters which the
-   * editors can write, and no other stereotype has it, and a tag key which is typed is one which could be added */
+   * editors can write, and no other stereotype has it, there is a label or an icon, and a tag key which is typed is one
+   * which could be added */
   String problem() {
     String name = nameField.getText().trim();
     if (name.isEmpty()) {
       return AppTexts.STEREOTYPE_NAME_EMPTY;
     }
     String nameProblem = nameCheck.problemOf(stereotype, name);
-    return nameProblem != null ? nameProblem : tagKeysEditor.problem();
+    if (nameProblem != null) {
+      return nameProblem;
+    }
+    if (labelOrNull() == null && iconChooser.iconSvg() == null) {
+      return AppTexts.STEREOTYPE_LABEL_OR_ICON_MISSING;
+    }
+    return tagKeysEditor.problem();
   }
 
   boolean isAcceptable() {

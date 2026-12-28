@@ -8,7 +8,7 @@ import java.util.List;
 /** A stereotype of the profile, which classes can get assigned. */
 public class Stereotype_LIMO extends AbstractElement_LIMO {
   public final ModelProperty<String> name;
-  /** Null if the stereotype has no label of its own. */
+  /** Null if the stereotype has no label, so that it shows only its icon. One of label and icon is there. */
   public final ModelProperty<String> label;
   /** The markup of the SVG which stands for the stereotype, null if it has no icon. */
   public final ModelProperty<String> icon;

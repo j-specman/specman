@@ -60,8 +60,20 @@ class FileStereotypeProfileTest {
 
     assertNotNull(profile.lookOf("Good").icon);
     assertNull(profile.lookOf("Broken").icon);
-    assertEquals("Broken", profile.lookOf("Broken").label);
+    assertEquals("", profile.lookOf("Broken").label);
     assertNull(profile.lookOf("Plain").icon);
+  }
+
+  /** A stereotype without label has an empty one, so that it shows only its icon. */
+  @Test
+  void noLabelIsEmptyAndNotTheName() {
+    StereotypeModel_V001 iconOnly = new StereotypeModel_V001("IconOnly", "7b2f90c1");
+    iconOnly.iconSvg = GOOD_SVG;
+
+    StereotypeLook look = new FileStereotypeProfile(List.of(iconOnly)).lookOf("IconOnly");
+
+    assertEquals("", look.label);
+    assertNotNull(look.icon);
   }
 
   /** The graphic is read once, not at every drawing. */

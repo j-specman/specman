@@ -9,7 +9,7 @@ import java.util.List;
 public class StereotypeModel_V001 {
     public String name;
     public String id;
-    /** Null if the stereotype has no label of its own. */
+    /** Null if the stereotype has no label, so that it shows only its icon. One of label and icon is there. */
     public String label;
     /** The markup of the SVG which stands for the stereotype, null if it has no icon. */
     public String iconSvg;

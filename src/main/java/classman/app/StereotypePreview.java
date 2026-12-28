@@ -24,7 +24,7 @@ final class StereotypePreview {
   private StereotypePreview() {
   }
 
-  /** @param label the label of the stereotype, null if it shows its name
+  /** @param label the label of the stereotype, null if it has none
    * @param iconSvg the markup of the icon, null if there is none
    * @return the class Person with the stereotype, which has the label and the style */
   static Scene scene(String name, String label, String iconSvg, ElementStyleModel_V001 style) {

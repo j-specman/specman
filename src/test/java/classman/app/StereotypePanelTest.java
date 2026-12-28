@@ -26,6 +26,7 @@ class StereotypePanelTest {
   void setUp() {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
     entity = model.createStereotype("7b2f90c1", "Entity");
+    entity.label.set("Entity");
     entity.tagKeys.set(List.of("TABLENAME", "OWNER"));
     entity.style.get().fill = "#fff2b3";
     service = model.createStereotype("7b2f90c2", "Service");
@@ -52,31 +53,51 @@ class StereotypePanelTest {
     assertEquals("Dienst", panelOf(service).labelField().getText());
   }
 
-  /** As long as the label is the name, which is what no label means, it follows the name while the user types. */
+  /** The label doesn't follow the name: no label means that only the icon is shown. */
   @Test
-  void labelFollowsNameUntilItIsChanged() {
+  void labelDoesNotFollowName() {
     StereotypePanel panel = panelOf(entity);
 
     panel.nameField().setText("Aggregate");
-    assertEquals("Aggregate", panel.labelField().getText());
 
-    panel.labelField().setText("Root");
-    panel.nameField().setText("Aggregate2");
-    assertEquals("Root", panel.labelField().getText());
+    assertEquals("Entity", panel.labelField().getText());
   }
 
-  /** A label which is the name is no label of its own: nothing is stored, so a later rename shows in the label. */
+  /** An empty label is no label: nothing is stored. */
   @Test
-  void labelWhichIsTheNameIsNotStored() {
+  void emptyLabelIsNoLabel() {
     StereotypePanel panel = panelOf(entity);
-    panel.nameField().setText("Aggregate");
 
-    assertEquals("Aggregate", panel.properties().name);
+    panel.labelField().setText("  ");
+
     assertNull(panel.properties().label);
-
     panel.labelField().setText("Root");
-
     assertEquals("Root", panel.properties().label);
+  }
+
+  /** A stereotype without label shows only its icon, so one of the two is needed to accept the form. */
+  @Test
+  void labelOrIconIsRequired() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.labelField().setText("");
+    assertFalse(panel.isAcceptable());
+    assertEquals(AppTexts.STEREOTYPE_LABEL_OR_ICON_MISSING, panel.problem());
+
+    panel.iconChooser().use(GOOD_SVG);
+    assertTrue(panel.isAcceptable());
+    assertNull(panel.properties().label);
+  }
+
+  /** The problem of the name comes before the one of the missing label and icon. */
+  @Test
+  void problemOfNameComesBeforeMissingLabelAndIcon() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.labelField().setText("");
+    panel.nameField().setText("Service");
+
+    assertEquals(AppTexts.stereotypeNameTaken("Service"), panel.problem());
   }
 
   /** The keys of the stereotype are the ones of the list, and a key which is typed and forgotten counts too. */
@@ -221,7 +242,7 @@ class StereotypePanelTest {
   }
 
   /** A label which another stereotype shows too is a warning in the message area, which doesn't keep the form from being
-   * accepted: the user may want it. A stereotype shows its name where it has no label of its own. */
+   * accepted: the user may want it. A stereotype without label shows none, so it clashes with nothing. */
   @Test
   void labelWhichAnotherStereotypeShowsIsOnlyAWarning() {
     StereotypePanel panel = panelOf(entity);
@@ -231,10 +252,9 @@ class StereotypePanelTest {
     assertEquals(AppTexts.stereotypeLabelShared("Dienst"), panel.message());
     assertTrue(panel.isAcceptable());
 
-    Stereotype_LIMO plain = model.createStereotype("7b2f90c3", "Plain");
+    model.createStereotype("7b2f90c3", "Plain");
     panel.labelField().setText("Plain");
-    assertEquals(AppTexts.stereotypeLabelShared("Plain"), panel.message());
-    assertTrue(panel.isAcceptable());
+    assertNull(panel.message());
 
     panel.labelField().setText("Unique");
     assertNull(panel.message());
@@ -251,7 +271,7 @@ class StereotypePanelTest {
     assertFalse(panel.isAcceptable());
   }
 
-  /** The label of the stereotype itself is no clash, and neither is its own name as label. */
+  /** The label of the stereotype itself is no clash. */
   @Test
   void ownLabelIsNoClash() {
     assertNull(panelOf(service).message());
@@ -265,5 +285,16 @@ class StereotypePanelTest {
     panel.labelField().setText("Root");
 
     assertTrue(panel.previewTexts().stream().anyMatch(text -> text.contains("Root")), panel.previewTexts().toString());
+  }
+
+  /** Without a label the preview shows the icon alone. */
+  @Test
+  void previewShowsOnlyTheIconWithoutLabel() {
+    StereotypePanel panel = panelOf(entity);
+    panel.iconChooser().use(GOOD_SVG);
+    panel.labelField().setText("");
+
+    assertTrue(panel.previewShowsIcon());
+    assertTrue(panel.previewTexts().stream().noneMatch(text -> text.contains("<<")), panel.previewTexts().toString());
   }
 }

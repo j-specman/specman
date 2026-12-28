@@ -12,7 +12,7 @@ import java.util.Objects;
  * colors and the tag keys. */
 final class StereotypeProperties {
   final String name;
-  /** Null if the stereotype shows its name. */
+  /** Null if the stereotype has no label and shows only its icon. */
   final String label;
   /** The markup of the SVG of the icon, null if the stereotype has none. */
   final String iconSvg;
