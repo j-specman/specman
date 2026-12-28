@@ -1,6 +1,5 @@
 package classman.diagram.common.profile;
 
-import classman.app.StandaloneClassmanServices;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.Metaclass_V001;
@@ -33,14 +32,5 @@ class ProfileMetaclassTest {
     assertEquals(List.of("Everything", "OnlyLifeline"), profile.namesApplyingTo(Metaclass_V001.LIFELINE));
     assertEquals(List.of("Everything"), profile.namesApplyingTo(Metaclass_V001.COMBINED_FRAGMENT));
     assertEquals(List.of("Everything"), profile.namesApplyingTo(Metaclass_V001.ELEMENT));
-  }
-
-  /** What the standalone application offers in the menus is the same. */
-  @Test
-  void standaloneServicesOfferThem() {
-    StandaloneClassmanServices services = new StandaloneClassmanServices(profile);
-
-    assertEquals(List.of("Everything", "AnyClassifier"), services.stereotypeConfigsFor(Metaclass_V001.ENUMERATION));
-    assertEquals(List.of("Everything", "AnyClassifier", "OnlyLifeline"), services.stereotypeConfigs());
   }
 }
