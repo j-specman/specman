@@ -7,6 +7,7 @@ import classman.model.live.Diagram_LIMO;
 import classman.model.live.Method_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
+import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.Visibility_V001;
@@ -89,6 +90,30 @@ class WhereUsedTest {
     assertEquals(List.of(overview, billing), whereUsed.diagramsOf(name));
     assertEquals(List.of(overview), whereUsed.diagramsOf(age));
     assertEquals(List.of(overview, billing), whereUsed.diagramsOf(rename));
+  }
+
+  /** A stereotype is in the class diagrams which place a class with it, and in the sequence diagrams which have a
+   * lifeline with it. */
+  @Test
+  void stereotypeInDiagramsWithItsUsers() {
+    Stereotype_LIMO entity = model.createStereotype("7b2f90c1", "Entity");
+    Stereotype_LIMO unused = model.createStereotype("7b2f90c2", "Unused");
+    order.stereotypeId.set(entity.id());
+    Diagram_LIMO flow = model.createDiagram(model.root(), "dddddd06", "sequencediagram", "Flow",
+      "sequencediagram {\n  lifeline B (bbbbbbbb) at(40) <<Entity>> (7b2f90c1)\n}");
+
+    assertEquals(List.of(overview, ordersOnly, flow), whereUsed.diagramsOf(entity));
+    assertEquals(List.of(), whereUsed.diagramsOf(unused));
+  }
+
+  /** The classes of a class diagram which have a stereotype are those the diagram places, not all of the model. */
+  @Test
+  void classesWithStereotypeInDiagram() {
+    Stereotype_LIMO entity = model.createStereotype("7b2f90c1", "Entity");
+    customer.stereotypeId.set(entity.id());
+    order.stereotypeId.set(entity.id());
+
+    assertEquals(List.of(customer.id()), whereUsed.classesWith(entity, BILLING).stream().map(Classifier_LIMO::id).toList());
   }
 
   /** A package and a diagram are in no diagram. */

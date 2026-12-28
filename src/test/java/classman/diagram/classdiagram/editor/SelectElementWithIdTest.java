@@ -116,6 +116,21 @@ class SelectElementWithIdTest {
     assertEquals(List.of(), host.shownInModel);
   }
 
+  /** Boxes which are selected together are shown together: the area to show holds all of them. */
+  @Test
+  void groupAreaHoldsAllBoxes() throws ClassDiagramParseException {
+    DiagramEditing editing = new DiagramEditing(DIAGRAM, host);
+    editing.selectElementWithId("04de91aa");
+    Rectangle2D book = editing.selectedArea();
+    editing.selectElementWithId("11111111");
+    Rectangle2D page = editing.selectedArea();
+
+    editing.selectBoxesWithIds(List.of("04de91aa", "11111111"));
+
+    Rectangle2D area = editing.selectionArea();
+    assertTrue(area.contains(book) && area.contains(page), area.toString());
+  }
+
   /** What the diagram doesn't have is not selected, and the selection stays as it was. */
   @Test
   void unknownIdSelectsNothing() throws ClassDiagramParseException {

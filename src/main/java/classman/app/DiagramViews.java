@@ -9,6 +9,7 @@ import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Stereotype_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelChangeType;
 import classman.model.live.event.ModelListener;
@@ -173,10 +174,18 @@ class DiagramViews extends JPanel implements ModelListener {
   }
 
   /** Shows the diagram like {@link #open}, and selects the element in it, with the visible part of the diagram moved
-   * to it if it has to be. A diagram which has no editor is only shown. */
+   * to it if it has to be. For a stereotype that is the classes which have it, together. A diagram which has no editor
+   * is only shown. */
   void show(Diagram_LIMO diagram, AbstractElement_LIMO element) {
     open(diagram);
-    viewOf(diagram).showElement(element);
+    DiagramView view = viewOf(diagram);
+    if (element instanceof Stereotype_LIMO stereotype) {
+      List<Classifier_LIMO> classes = new WhereUsed(model).classesWith(stereotype, diagram.source.get());
+      view.showClasses(classes.stream().map(Classifier_LIMO::id).toList());
+    }
+    else {
+      view.showElement(element);
+    }
   }
 
   /** Puts the classes into the diagram which shows the point on the screen, with its top left corner there, and selects

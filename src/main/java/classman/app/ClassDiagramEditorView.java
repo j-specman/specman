@@ -70,6 +70,12 @@ class ClassDiagramEditorView extends DiagramView {
   }
 
   @Override
+  void showClasses(Collection<String> classIds) {
+    editor.selectBoxesWithIds(classIds);
+    SwingUtilities.invokeLater(editor::scrollToSelection);
+  }
+
+  @Override
   void selectClasses(Collection<String> classIds) {
     editor.selectBoxesWithIds(classIds);
   }

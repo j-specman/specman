@@ -354,12 +354,16 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return true;
   }
 
-  /** @return where the selection is drawn, the row if one is selected, else the box or the whole line of a relation,
-   * null if nothing is selected which has a place */
+  /** @return where the selection is drawn, the row if one is selected, else the box or the whole line of a relation, or
+   * the area which holds all boxes of a group, null if nothing is selected which has a place */
   public Rectangle2D selectionArea() {
     Rectangle2D area = selectedMemberArea() != null ? selectedMemberArea() : selectedArea();
     if (area != null) {
       return area;
+    }
+    Rectangle2D groupArea = groupArea();
+    if (groupArea != null) {
+      return groupArea;
     }
     SceneConnectionLine line = selectedLine();
     if (line == null) {
@@ -1763,6 +1767,22 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       }
     }
     return selectedIds;
+  }
+
+  /** @return the area which holds all boxes of the selected group, null if no group is selected */
+  private Rectangle2D groupArea() {
+    Rectangle2D.Double union = null;
+    for (AbstractBoxModel_V001 box : group.members()) {
+      SceneElementArea boxArea = scene.elementAreaOf(box);
+      if (boxArea != null && union == null) {
+        union = new Rectangle2D.Double();
+        union.setRect(boxArea.area);
+      }
+      else if (boxArea != null) {
+        union.add(boxArea.area);
+      }
+    }
+    return union;
   }
 
   /** @return whether the host lets the user take a class out of the diagram without deleting it */

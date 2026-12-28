@@ -8,6 +8,7 @@ import classman.diagram.kind.SequenceDiagramKind;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.change.SequenceSourceRewriter_V001;
+import classman.diagram.sequencediagram.model.v001.change.SequenceStereotypeReferences_V001;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AssocLink_LIMO;
@@ -15,20 +16,24 @@ import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Relation_LIMO;
+import classman.model.live.Stereotype_LIMO;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * The diagrams in which an element of the model appears. There is no index: the stored texts of the diagrams name the
  * elements by ID, and they are read when asked. A class, relation or association class link is in a class diagram which
  * places it, a class is also in a sequence diagram which has a lifeline of its type, and an attribute or method is in a
- * class diagram which places its class and doesn't hide it. A class appears at most once in a diagram. Other elements
+ * class diagram which places its class and doesn't hide it. A stereotype is in a class diagram which places a class with
+ * it, and in a sequence diagram which has a lifeline or fragment with it. A class appears at most once in a diagram. Other elements
  * of the model, packages and diagrams, are in no diagram.
  */
 class WhereUsed {
   private final ClassmanModel_LIMO model;
   private final SourceRewriter_V001 classDiagramReader = new SourceRewriter_V001();
   private final SequenceSourceRewriter_V001 sequenceDiagramReader = new SequenceSourceRewriter_V001();
+  private final SequenceStereotypeReferences_V001 sequenceStereotypes = new SequenceStereotypeReferences_V001();
 
   WhereUsed(ClassmanModel_LIMO model) {
     this.model = model;
@@ -44,9 +49,17 @@ class WhereUsed {
       return isInClassDiagram(diagram.source.get(), element);
     }
     if (diagram.kind().equals(SequenceDiagramKind.KEYWORD)) {
-      return element instanceof Classifier_LIMO && isTypeOfLifeline(diagram.source.get(), element.id());
+      return isInSequenceDiagram(diagram.source.get(), element);
     }
     return false;
+  }
+
+  private boolean isInSequenceDiagram(String source, AbstractElement_LIMO element) {
+    if (element instanceof Classifier_LIMO) {
+      return isTypeOfLifeline(source, element.id());
+    }
+    return element instanceof Stereotype_LIMO
+      && !sequenceStereotypes.describedUsersOfId(source, element.id()).isEmpty();
   }
 
   private boolean isInClassDiagram(String source, AbstractElement_LIMO element) {
@@ -56,7 +69,19 @@ class WhereUsed {
     if (element instanceof AbstractMember_LIMO member) {
       return isShownMember(source, member);
     }
-    return false;
+    return element instanceof Stereotype_LIMO stereotype && !classesWith(stereotype, source).isEmpty();
+  }
+
+  /** @return the classes which the class diagram places and which have the stereotype, in the model, because a class
+   * diagram takes the stereotype of a class from there */
+  List<Classifier_LIMO> classesWith(Stereotype_LIMO stereotype, String classDiagramSource) {
+    List<Classifier_LIMO> classes = new ArrayList<>();
+    for (String id : PlacedElements.idsIn(classDiagramSource)) {
+      if (model.find(id) instanceof Classifier_LIMO classifier && stereotype.id().equals(classifier.stereotypeId.get())) {
+        classes.add(classifier);
+      }
+    }
+    return classes;
   }
 
   /** @return whether the diagram places the class of the member and doesn't hide the member */

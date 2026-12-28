@@ -120,7 +120,8 @@ class ProfileTreeActions {
     tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(stereotype).getPath()));
   }
 
-  private Stereotype_LIMO selectedStereotype() {
+  /** @return the selected stereotype, null if the selection is no stereotype */
+  Stereotype_LIMO selectedStereotype() {
     TreePath path = tree.getSelectionPath();
     Object selected = path == null ? null : ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
     return selected instanceof Stereotype_LIMO stereotype ? stereotype : null;

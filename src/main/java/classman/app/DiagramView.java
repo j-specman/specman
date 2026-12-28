@@ -47,6 +47,11 @@ abstract class DiagramView extends JPanel {
   void showElement(AbstractElement_LIMO element) {
   }
 
+  /** Selects the classes with the IDs together and shows them, for a view which has an editor. Nothing happens for IDs
+   * which the diagram doesn't have. */
+  void showClasses(Collection<String> classIds) {
+  }
+
   /** Selects the classes with the IDs in the diagram, for a view which has an editor. */
   void selectClasses(Collection<String> classIds) {
   }
