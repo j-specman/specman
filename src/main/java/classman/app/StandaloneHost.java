@@ -1,7 +1,6 @@
 package classman.app;
 
 import classman.diagram.common.editor.EditorHost;
-import classman.diagram.common.profile.StereotypeTranslation;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Stereotype_LIMO;
@@ -13,23 +12,20 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /** What a diagram editor in the stand-alone application gets from the model, whatever the form of the diagram: the one
- * history of the whole model, where each source which the editor reports is one step, and the stereotypes of the profile
- * translated, see {@link StereotypeTranslation}. The editor is told when the source, an element which the diagram shows
- * or the profile changes, so that it shows what undo, redo or an edit in the tree has done. What the diagram shows is up
- * to the form of the diagram: its host knows the source with what the model says about it, and the elements which
- * the diagram refers to. */
+ * history of the whole model, where each source which the editor reports is one step. The editor is told when the
+ * source, an element which the diagram shows or the profile changes, so that it shows what undo, redo or an edit in the
+ * tree has done. What the diagram shows is up to the form of the diagram: its host knows the source with what the model
+ * says about it, and the elements which the diagram refers to. */
 abstract class StandaloneHost implements EditorHost, ModelListener {
-  private final StereotypeTranslation translation;
   private ClassmanModel_LIMO model;
   private Diagram_LIMO diagram;
   private Runnable whenSourceChanged = () -> { };
   private Runnable whenLookChanged = () -> { };
   private Consumer<String> showingInModel = id -> { };
 
-  StandaloneHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, StereotypeTranslation translation) {
+  StandaloneHost(ClassmanModel_LIMO model, Diagram_LIMO diagram) {
     this.model = model;
     this.diagram = diagram;
-    this.translation = translation;
     model.addListener(this);
   }
 
@@ -39,10 +35,6 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
 
   Diagram_LIMO diagram() {
     return diagram;
-  }
-
-  StereotypeTranslation translation() {
-    return translation;
   }
 
   /** @param refresh is run when the source which the editor gets from {@link #source()} may be another one, whoever

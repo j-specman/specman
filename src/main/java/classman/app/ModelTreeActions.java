@@ -6,6 +6,9 @@ import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.SketchDiagramKind;
+import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
+import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.model.live.AbstractElement_LIMO;
@@ -68,6 +71,15 @@ class ModelTreeActions {
       SequenceDiagramModel_V001 source = new SequenceDiagramModel_V001(name);
       source.id = id;
       return new SequenceDiagramSerializer_V001().serialize(source);
+    });
+  }
+
+  /** Makes an empty sketch diagram below the selected node. */
+  void createSketchDiagram() {
+    createDiagram(SketchDiagramKind.KEYWORD, (id, name) -> {
+      SketchDiagramModel_V001 source = new SketchDiagramModel_V001(name);
+      source.id = id;
+      return new SketchDiagramSerializer_V001().serialize(source);
     });
   }
 

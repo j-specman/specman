@@ -16,8 +16,11 @@ import java.util.Locale;
  * and the one history of the whole model, see {@link StandaloneHost}. The source which the editor reports is stored as
  * it is, apart from the stereotypes, which are stored by ID. */
 class StandaloneSequenceHost extends StandaloneHost {
+  private final StereotypeTranslation translation;
+
   StandaloneSequenceHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, StereotypeTranslation translation) {
-    super(model, diagram, translation);
+    super(model, diagram);
+    this.translation = translation;
   }
 
   @Override
@@ -27,12 +30,12 @@ class StandaloneSequenceHost extends StandaloneHost {
 
   @Override
   public void sourceChanged(String source) {
-    diagram().source.set(translation().fromEditor(source));
+    diagram().source.set(translation.fromEditor(source));
   }
 
   @Override
   public String source() {
-    return translation().toEditor(new SequenceDiagramProjection(model()).project(diagram().source.get()));
+    return translation.toEditor(new SequenceDiagramProjection(model()).project(diagram().source.get()));
   }
 
   @Override

@@ -21,11 +21,13 @@ import java.util.Set;
  * in the model too, after the user was told what else goes with it, see {@link ModelDeletion}. A class which the editor
  * takes out of the diagram in another way, by hiding it, stays in the model. */
 class StandaloneClassHost extends StandaloneHost {
+  private final StereotypeTranslation translation;
   private DeletionConfirmer deletionConfirmer = warning -> true;
   private Set<String> confirmedDeletions = Set.of();
 
   StandaloneClassHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, StereotypeTranslation translation) {
-    super(model, diagram, translation);
+    super(model, diagram);
+    this.translation = translation;
   }
 
   @Override
@@ -37,7 +39,7 @@ class StandaloneClassHost extends StandaloneHost {
   @Override
   public void sourceChanged(String source) {
     ClassDiagramProjection projection = projection();
-    String fileSource = translation().fromEditor(source);
+    String fileSource = translation.fromEditor(source);
     Set<String> placedNow = PlacedElements.idsIn(fileSource);
     List<AbstractElement_LIMO> deleted = deletedTargets(placedNow);
     confirmedDeletions = Set.of();
@@ -94,7 +96,7 @@ class StandaloneClassHost extends StandaloneHost {
 
   @Override
   public String source() {
-    return translation().toEditor(projection().project(diagram().source.get()));
+    return translation.toEditor(projection().project(diagram().source.get()));
   }
 
   private ClassDiagramProjection projection() {

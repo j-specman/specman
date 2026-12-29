@@ -5,6 +5,8 @@ import classman.app.tree.ModelTreeModel;
 import classman.app.tree.PendingNode;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
+import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
+import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
@@ -224,6 +226,24 @@ class ModelTreeActionsTest {
     ClassDiagramModel_V001 source = new ClassDiagramParser_V001().parse(created.source.get());
     assertEquals(created.id(), source.id);
     assertEquals("Overview", source.name);
+    assertTrue(source.elements.isEmpty());
+  }
+
+  /** A new sketch diagram lies in the package of the selection, is empty but readable, and carries its own ID and the name
+   * which was typed. */
+  @Test
+  void newSketchDiagram() throws Exception {
+    select(kunde);
+    actions.createSketchDiagram();
+
+    typeAndStop("Idea");
+
+    Diagram_LIMO created = (Diagram_LIMO) core.children().get(2);
+    assertEquals("Idea", created.name.get());
+    assertEquals("sketchdiagram", created.kind());
+    SketchDiagramModel_V001 source = new SketchDiagramParser_V001().parse(created.source.get());
+    assertEquals(created.id(), source.id);
+    assertEquals("Idea", source.name);
     assertTrue(source.elements.isEmpty());
   }
 

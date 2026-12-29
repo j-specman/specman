@@ -7,6 +7,8 @@ import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.diagram.kind.DiagramKinds;
+import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParseException;
+import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -135,9 +137,13 @@ class DiagramViews extends JPanel implements ModelListener {
         new SequenceDiagramParser_V001().parse(diagram.source.get());
         return true;
       }
+      if (diagram.kind().equals(kinds.sketchDiagram.keyword())) {
+        new SketchDiagramParser_V001().parse(diagram.source.get());
+        return true;
+      }
       return false;
     }
-    catch (ClassDiagramParseException | SequenceDiagramParseException refused) {
+    catch (ClassDiagramParseException | SequenceDiagramParseException | SketchDiagramParseException refused) {
       return false;
     }
   }
@@ -213,8 +219,8 @@ class DiagramViews extends JPanel implements ModelListener {
     return selectedView();
   }
 
-  /** A class diagram and a sequence diagram get their editor. A source which the editor refuses, and the other forms of
-   * diagram, are shown as a picture, which says what is wrong with such a source. */
+  /** Every form of diagram gets its editor. A source which the editor refuses is shown as a picture, which says what is
+   * wrong with such a source. */
   private DiagramView createView(Diagram_LIMO diagram) {
     try {
       if (diagram.kind().equals(kinds.classDiagram.keyword())) {
@@ -223,8 +229,12 @@ class DiagramViews extends JPanel implements ModelListener {
       if (diagram.kind().equals(kinds.sequenceDiagram.keyword())) {
         return SequenceDiagramEditorView.create(model, diagram, kinds, profile, id -> showingInModel.accept(id));
       }
+      if (diagram.kind().equals(kinds.sketchDiagram.keyword())) {
+        return SketchDiagramEditorView.create(model, diagram, kinds);
+      }
     }
-    catch (ClassDiagramParseException | SequenceDiagramParseException | IllegalArgumentException refused) {
+    catch (ClassDiagramParseException | SequenceDiagramParseException | SketchDiagramParseException
+           | IllegalArgumentException refused) {
       return new PictureDiagramView(diagram, kinds);
     }
     return new PictureDiagramView(diagram, kinds);

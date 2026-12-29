@@ -102,9 +102,9 @@ class DiagramViewsTest {
     assertEquals(2, views.openCount());
   }
 
-  /** A class diagram and a sequence diagram are shown with their editor, a sketch diagram as a picture. */
+  /** Every form of diagram is shown with its editor. */
   @Test
-  void classAndSequenceDiagramsGetEditor() {
+  void everyFormOfDiagramGetsEditor() {
     Diagram_LIMO sequence = model.createDiagram(model.root(), "sequencediagram", "Flow",
       "sequencediagram \"Flow\" (cccccccc) {\n}");
     Diagram_LIMO sketch = model.createDiagram(model.root(), "sketchdiagram", "Idea", "sketchdiagram {\n}");
@@ -115,7 +115,17 @@ class DiagramViewsTest {
 
     assertTrue(views.viewOf(overview) instanceof ClassDiagramEditorView);
     assertTrue(views.viewOf(sequence) instanceof SequenceDiagramEditorView);
-    assertTrue(views.viewOf(sketch) instanceof PictureDiagramView);
+    assertTrue(views.viewOf(sketch) instanceof SketchDiagramEditorView);
+  }
+
+  /** A sketch diagram which the editor refuses is shown as a picture, like the other forms. */
+  @Test
+  void brokenSketchDiagramIsPicture() {
+    Diagram_LIMO broken = model.createDiagram(model.root(), "sketchdiagram", "Broken", "sketchdiagram {");
+
+    views.open(broken);
+
+    assertTrue(views.viewOf(broken) instanceof PictureDiagramView);
   }
 
   /** A class diagram which the editor refuses is shown as a picture, which tells what is wrong. */

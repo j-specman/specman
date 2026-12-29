@@ -19,6 +19,7 @@ final class AppTexts {
   static final String NEW_ENUM = "New enum";
   static final String NEW_CLASS_DIAGRAM = "New class diagram";
   static final String NEW_SEQUENCE_DIAGRAM = "New sequence diagram";
+  static final String NEW_SKETCH_DIAGRAM = "New sketch diagram";
   static final String SHOW_IN_DIAGRAM = "Show in diagram";
 
   /** @return the entry which shows an element in the one diagram where it appears */
