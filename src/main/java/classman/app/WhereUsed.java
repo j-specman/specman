@@ -6,10 +6,12 @@ import classman.diagram.classdiagram.model.v001.Compartment_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
 import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.SketchDiagramKind;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.change.SequenceSourceRewriter_V001;
 import classman.diagram.sequencediagram.model.v001.change.SequenceStereotypeReferences_V001;
+import classman.diagram.sketchdiagram.model.v001.change.SketchStereotypeReferences_V001;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AssocLink_LIMO;
@@ -29,14 +31,15 @@ import java.util.List;
  * places it, a class is also in a sequence diagram which has a lifeline of its type, and an attribute or method is in a
  * class diagram which places its class and shows it: neither the member nor its whole compartment is hidden. A
  * stereotype is in a class diagram which places a class with it, and in a sequence diagram which has a lifeline or
- * fragment with it. A class appears at most once in a diagram. Other elements of the model, packages and diagrams, are
- * in no diagram.
+ * fragment with it, and in a sketch diagram which has an icon with it. A class appears at most once in a diagram. Other
+ * elements of the model, packages and diagrams, are in no diagram.
  */
 class WhereUsed {
   private final ClassmanModel_LIMO model;
   private final SourceRewriter_V001 classDiagramReader = new SourceRewriter_V001();
   private final SequenceSourceRewriter_V001 sequenceDiagramReader = new SequenceSourceRewriter_V001();
   private final SequenceStereotypeReferences_V001 sequenceStereotypes = new SequenceStereotypeReferences_V001();
+  private final SketchStereotypeReferences_V001 sketchStereotypes = new SketchStereotypeReferences_V001();
 
   WhereUsed(ClassmanModel_LIMO model) {
     this.model = model;
@@ -54,7 +57,16 @@ class WhereUsed {
     if (diagram.kind().equals(SequenceDiagramKind.KEYWORD)) {
       return isInSequenceDiagram(diagram.source.get(), element);
     }
+    if (diagram.kind().equals(SketchDiagramKind.KEYWORD)) {
+      return isInSketchDiagram(diagram.source.get(), element);
+    }
     return false;
+  }
+
+  /** A stereotype is in a sketch diagram which has an icon with it, also one which shows it by its name only. */
+  private boolean isInSketchDiagram(String source, AbstractElement_LIMO element) {
+    return element instanceof Stereotype_LIMO stereotype
+      && !sketchStereotypes.describedUsersOfIdOrName(source, stereotype.id(), stereotype.name.get()).isEmpty();
   }
 
   private boolean isInSequenceDiagram(String source, AbstractElement_LIMO element) {

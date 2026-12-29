@@ -306,7 +306,11 @@ public class ClassmanFrame extends JFrame {
    * window to the front, which may be behind a window of a diagram. */
   private void showInModelTree(String elementId) {
     AbstractElement_LIMO element = model.find(elementId);
-    if (element != null) {
+    if (element instanceof Stereotype_LIMO stereotype) {
+      profileActions.show(stereotype);
+      toFront();
+    }
+    else if (element != null) {
       modelTreeActions.show(element);
       toFront();
     }

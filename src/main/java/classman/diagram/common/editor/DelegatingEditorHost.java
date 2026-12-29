@@ -97,4 +97,14 @@ public abstract class DelegatingEditorHost implements EditorHost {
   public void showInModel(String id) {
     base.showInModel(id);
   }
+
+  @Override
+  public boolean canShowConfigInModel(String name) {
+    return base.canShowConfigInModel(name);
+  }
+
+  @Override
+  public void showConfigInModel(String name) {
+    base.showConfigInModel(name);
+  }
 }

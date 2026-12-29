@@ -230,7 +230,7 @@ class DiagramViews extends JPanel implements ModelListener {
         return SequenceDiagramEditorView.create(model, diagram, kinds, profile, id -> showingInModel.accept(id));
       }
       if (diagram.kind().equals(kinds.sketchDiagram.keyword())) {
-        return SketchDiagramEditorView.create(model, diagram, kinds, profile);
+        return SketchDiagramEditorView.create(model, diagram, kinds, profile, id -> showingInModel.accept(id));
       }
     }
     catch (ClassDiagramParseException | SequenceDiagramParseException | SketchDiagramParseException

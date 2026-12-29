@@ -1,6 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.ShowInModelMenuItem;
 import classman.diagram.sketchdiagram.model.v001.HorizontalAlign_V001;
 import classman.diagram.sketchdiagram.model.v001.VerticalAlign_V001;
 
@@ -43,6 +44,10 @@ class SketchContextMenu extends JPopupMenu {
             addSeparator();
             addStyleItems(editing, shapeStylePicker, lineStylePicker);
             addArrangementItems(editing);
+        }
+        if (editing.canShowSelectedIconInModel()) {
+            addSeparator();
+            add(ShowInModelMenuItem.of(texts, editing::showSelectedIconInModel));
         }
     }
 

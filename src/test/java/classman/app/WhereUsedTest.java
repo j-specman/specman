@@ -121,6 +121,23 @@ class WhereUsedTest {
     assertEquals(List.of(), whereUsed.diagramsOf(unused));
   }
 
+  /** A stereotype is in a sketch diagram with an icon which shows it, by its ID or, as after it was created again, by its
+   * name only. */
+  @Test
+  void stereotypeInSketchDiagramsWithItsIcons() {
+    Stereotype_LIMO entity = model.createStereotype("7b2f90c1", "Entity");
+    Stereotype_LIMO unused = model.createStereotype("7b2f90c2", "Unused");
+    Diagram_LIMO byId = model.createDiagram(model.root(), "dddddd07", "sketchdiagram", "ById",
+      "sketchdiagram {\n  icon (1c0c0c01) at(5, 6) size(24, 24) \"Old\" (7b2f90c1)\n}");
+    Diagram_LIMO byName = model.createDiagram(model.root(), "dddddd08", "sketchdiagram", "ByName",
+      "sketchdiagram {\n  icon (1c0c0c02) at(5, 6) size(24, 24) \"Entity\"\n}");
+    model.createDiagram(model.root(), "dddddd09", "sketchdiagram", "Other",
+      "sketchdiagram {\n  icon (1c0c0c03) at(5, 6) size(24, 24) \"Ghost\"\n}");
+
+    assertEquals(List.of(byId, byName), whereUsed.diagramsOf(entity));
+    assertEquals(List.of(), whereUsed.diagramsOf(unused));
+  }
+
   /** The classes of a class diagram which have a stereotype are those the diagram places, not all of the model. */
   @Test
   void classesWithStereotypeInDiagram() {

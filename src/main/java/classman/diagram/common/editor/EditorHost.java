@@ -83,4 +83,14 @@ public interface EditorHost {
    * @param id the ID of the element in the diagram, which is the one of the element in the host */
   default void showInModel(String id) {
   }
+
+  /** @return whether the editor offers to show the configuration of that name, which an element of the diagram refers to
+   * by name, where the host keeps it */
+  default boolean canShowConfigInModel(String name) {
+    return false;
+  }
+
+  /** Shows the configuration of that name where the host keeps it. Only asked if {@link #canShowConfigInModel}. */
+  default void showConfigInModel(String name) {
+  }
 }

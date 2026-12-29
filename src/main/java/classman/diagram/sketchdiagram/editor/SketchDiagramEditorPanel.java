@@ -164,6 +164,21 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         showDiagram();
     }
 
+    /** Selects the icons which show the stereotype of that name, and shows them: the visible part of the diagram moves if
+     * it has to. */
+    public void showIconsOfStereotype(String stereotypeName) {
+        editing.selectIconsNamed(stereotypeName);
+        showDiagram();
+        SwingUtilities.invokeLater(this::scrollToSelection);
+    }
+
+    private void scrollToSelection() {
+        Rectangle2D area = editing.selectionArea();
+        if (area != null) {
+            canvas.showArea(area);
+        }
+    }
+
     /** @return the zoom and the part of the diagram which is in view */
     @Override
     public EditorViewPort viewPort() {

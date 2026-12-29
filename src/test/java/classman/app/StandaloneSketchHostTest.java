@@ -9,6 +9,8 @@ import classman.model.live.Stereotype_LIMO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -127,5 +129,20 @@ class StandaloneSketchHostTest {
     host.sourceChanged(host.source());
 
     assertTrue(diagram.source.get().contains("\"Old\" (7b2f90d9)"), diagram.source.get());
+  }
+
+  /** The editor shows the stereotype of an icon in the model by its name: the host passes its ID on, and knows only the
+   * names which the profile has. */
+  @Test
+  void stereotypeOfIconIsShownInModelByName() {
+    List<String> shown = new ArrayList<>();
+    host.whenShowingInModel(shown::add);
+
+    assertTrue(host.canShowConfigInModel("Save"));
+    assertFalse(host.canShowConfigInModel("Ghost"));
+    host.showConfigInModel("Save");
+    host.showConfigInModel("Ghost");
+
+    assertEquals(List.of("7b2f90c1"), shown);
   }
 }

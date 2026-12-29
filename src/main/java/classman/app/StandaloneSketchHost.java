@@ -3,6 +3,7 @@ package classman.app;
 import classman.diagram.common.profile.StereotypeTranslation;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Stereotype_LIMO;
 import classman.model.live.event.ModelChange;
 
 /** What a sketch diagram editor in the stand-alone application gets from the model: the one history of the whole model,
@@ -30,5 +31,22 @@ class StandaloneSketchHost extends StandaloneHost {
   @Override
   public String source() {
     return translation.toEditor(diagram().source.get());
+  }
+
+  @Override
+  public boolean canShowConfigInModel(String name) {
+    return stereotypeNamed(name) != null;
+  }
+
+  @Override
+  public void showConfigInModel(String name) {
+    Stereotype_LIMO stereotype = stereotypeNamed(name);
+    if (stereotype != null) {
+      showInModel(stereotype.id());
+    }
+  }
+
+  private Stereotype_LIMO stereotypeNamed(String name) {
+    return model().stereotypes().stream().filter(stereotype -> stereotype.name.get().equals(name)).findFirst().orElse(null);
   }
 }

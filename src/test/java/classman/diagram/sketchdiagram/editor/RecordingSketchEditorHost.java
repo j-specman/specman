@@ -6,9 +6,11 @@ import classman.diagram.common.render.VectorImage;
 import classman.diagram.sketchdiagram.render.SketchDiagramRenderer;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
+import java.util.Set;
 
 /** A host with a simple history of the sources the editor reported, like the history of Specman. */
 class RecordingSketchEditorHost implements SketchEditorHost {
@@ -92,5 +94,20 @@ class RecordingSketchEditorHost implements SketchEditorHost {
   @Override
   public Locale locale() {
     return Locale.ENGLISH;
+  }
+
+  /** The names of the configurations which the host can show where it keeps them, none unless a test puts some in. */
+  final Set<String> showableConfigs = new LinkedHashSet<>();
+  /** The names of the configurations which the editor asked to show. */
+  final List<String> shownConfigs = new ArrayList<>();
+
+  @Override
+  public boolean canShowConfigInModel(String name) {
+    return showableConfigs.contains(name);
+  }
+
+  @Override
+  public void showConfigInModel(String name) {
+    shownConfigs.add(name);
   }
 }

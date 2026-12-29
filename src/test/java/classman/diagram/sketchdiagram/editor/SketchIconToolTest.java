@@ -3,6 +3,7 @@ package classman.diagram.sketchdiagram.editor;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -90,5 +91,45 @@ class SketchIconToolTest {
 
     assertTrue(editing.formattingOfSelection().isEmpty());
     assertNull(editing.shapeAt(at(100, 100)));
+  }
+
+  /** The icons which show a stereotype are selected together, wherever they are, and the area of the selection holds them. */
+  @Test
+  void iconsOfStereotypeAreSelectedTogether() throws Exception {
+    String source = "sketchdiagram {\n  icon (1c0c0c01) at(10, 10) size(24, 24) \"Save\"\n"
+      + "  icon (1c0c0c02) at(100, 50) size(24, 24) \"Other\"\n  group {\n"
+      + "    icon (1c0c0c03) at(200, 80) size(24, 24) \"Save\"\n    icon (1c0c0c04) at(240, 80) size(24, 24) \"Other\"\n  }\n}";
+    SketchDiagramEditing editing = new SketchDiagramEditing(source, new RecordingSketchEditorHost(source), new Random(1));
+
+    editing.selectIconsNamed("Save");
+
+    assertEquals(2, editing.selectionMarks().frames.size());
+    assertEquals(10, editing.selectionArea().getMinX(), 0.001);
+    assertEquals(224, editing.selectionArea().getMaxX(), 0.001);
+    editing.selectIconsNamed("Nobody");
+    assertFalse(editing.hasSelection());
+    assertNull(editing.selectionArea());
+  }
+
+  /** One selected icon can be shown where the host keeps its configuration, if the host knows that. */
+  @Test
+  void selectedIconIsShownInModel() throws Exception {
+    String source = "sketchdiagram {\n  icon (1c0c0c01) at(10, 10) size(24, 24) \"Save\"\n"
+      + "  icon (1c0c0c02) at(100, 50) size(24, 24) \"Ghost\"\n}";
+    RecordingSketchEditorHost recording = new RecordingSketchEditorHost(source);
+    recording.showableConfigs.add("Save");
+    SketchDiagramEditing editing = new SketchDiagramEditing(source, recording, new Random(1));
+
+    editing.press(at(20, 20), HIT, HANDLE);
+    editing.endDrag();
+    assertTrue(editing.canShowSelectedIconInModel());
+    editing.showSelectedIconInModel();
+    editing.press(at(110, 60), HIT, HANDLE);
+    editing.endDrag();
+
+    assertEquals(List.of("Save"), recording.shownConfigs);
+    assertFalse(editing.canShowSelectedIconInModel());
+    editing.selectAllElements();
+    assertFalse(editing.canShowSelectedIconInModel());
   }
 }

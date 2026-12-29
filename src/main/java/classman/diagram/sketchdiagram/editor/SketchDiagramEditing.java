@@ -222,6 +222,35 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         selection = new ArrayList<>(model.elements);
     }
 
+    /** Selects the icons which show the stereotype of that name, together. Nothing is selected if there is none. */
+    public void selectIconsNamed(String stereotypeName) {
+        selection = new ArrayList<>(model.allElements().stream()
+            .filter(element -> element instanceof IconModel_V001 icon && icon.iconName.equals(stereotypeName)).toList());
+    }
+
+    /** @return the icon which is selected alone, null if the selection is anything else */
+    private IconModel_V001 selectedIcon() {
+        return selection.size() == 1 && selection.get(0) instanceof IconModel_V001 icon ? icon : null;
+    }
+
+    /** @return whether one icon is selected whose configuration the host can show where it keeps it */
+    public boolean canShowSelectedIconInModel() {
+        IconModel_V001 icon = selectedIcon();
+        return icon != null && host.canShowConfigInModel(icon.iconName);
+    }
+
+    /** Shows the configuration of the selected icon where the host keeps it. */
+    public void showSelectedIconInModel() {
+        if (canShowSelectedIconInModel()) {
+            host.showConfigInModel(selectedIcon().iconName);
+        }
+    }
+
+    /** @return the smallest area which holds the selection, null if nothing is selected */
+    public Rectangle2D selectionArea() {
+        return boundsOfSelection();
+    }
+
     /** A press: a handle of the selected shape is taken hold of. Otherwise the element at the point is selected unless it
      * is selected already, which keeps a selection of several together, and the selection is prepared to be dragged.
      * Nothing at the point takes the selection away and starts a rubber band.

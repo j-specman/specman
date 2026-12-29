@@ -352,9 +352,10 @@ Ein Skizzen-Icon ist ein Stereotyp mit Icon. Es gibt keine eigene Icon-Sammlung.
 * *Tooltip am Problem-Icon (entschieden 2026-12-29):* Fährt man im Skizzen-Editor mit der Maus über ein Problem-Icon, sagt ein Tooltip, welches Stereotyp fehlt oder kein Icon hat. Das gilt für den Editor überall, also auch in Specman, wo es am nötigsten ist: Dort ist das Diagramm verlinkt, und der Benutzer muss wissen, welches Metatag er neu anlegen soll.
 * *Datei, Editor, Sanitizer:* In der Skizze steht `Name (id)`, der Editor kennt nur den Namen, die Übersetzung ist dieselbe wie bei Lebenslinien (`StereotypeTranslation`, die Skizze bekommt Stereotyp-Referenzen an ihren Icons und einen Host mit Übersetzung). Die ID steht als eigener optionaler Token hinter dem Namen, `icon ... "Save" (7b2f90c1)`, wie bei Klassen und Lebenslinien. Sanitizer (entschieden 2026-12-29): Name per ID nachziehen, ein Icon ohne ID bekommt sie über den Namen, wenn das Profil ihn kennt. Eine unbekannte ID ist ein Fehler, denn das Löschen eines Stereotyps nimmt sie weg und ein Editor erzeugt sie nicht. Ein unbekannter Name ist erlaubt, das Icon zeigt dann das Problem-Icon.
 * *"Wo benutzt?":* Ein Stereotyp im Profilbaum wählt auch seine Icons in Skizzen aus.
+* *Rückrichtung (entschieden 2026-12-29):* Ein einzeln gewähltes Icon hat im Kontextmenü "Show in model explorer", das sein Stereotyp im Profilbaum auswählt. Der Eintrag fehlt, wenn es kein Stereotyp dieses Namens gibt (Problem-Icon). Der Editor kennt nur den Namen, der Host findet das Stereotyp über den Namen. In Specman gibt es den Eintrag nicht.
 * *Specman bleibt unverändert,* dort gelten weiter die Meta-Tag-Icons über den Namen.
 
-*Schritte, nach jedem ein Stopp:* (a) Metatyp `SketchIcon` und Dialog, fertig. (b) Skizze mit Stereotyp-Referenzen und Palette, fertig. (c) Tooltip am Problem-Icon, fertig. Löschwarnung mit ID-Entzug, fertig. Sanitizer (auch beim Speichern: Name per ID, ID per Name), gebaut. Danach "Wo benutzt?", mit Stopp.
+*Schritte, nach jedem ein Stopp:* (a) Metatyp `SketchIcon` und Dialog, fertig. (b) Skizze mit Stereotyp-Referenzen und Palette, fertig. (c) Tooltip am Problem-Icon, fertig. Löschwarnung mit ID-Entzug, fertig. Sanitizer (auch beim Speichern: Name per ID, ID per Name), gebaut. "Wo benutzt?" (Auswahl der Icons, auch per Name), gebaut.
 
 *Später, jeweils mit eigenem Konzept:*
 

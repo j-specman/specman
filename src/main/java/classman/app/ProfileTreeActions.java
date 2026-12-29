@@ -120,6 +120,12 @@ class ProfileTreeActions {
     tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(stereotype).getPath()));
   }
 
+  /** Selects the stereotype in the tree and scrolls to it as far as it has to. */
+  void show(Stereotype_LIMO stereotype) {
+    select(stereotype);
+    tree.scrollPathToVisible(tree.getSelectionPath());
+  }
+
   /** @return the selected stereotype, null if the selection is no stereotype */
   Stereotype_LIMO selectedStereotype() {
     TreePath path = tree.getSelectionPath();
