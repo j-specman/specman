@@ -226,6 +226,11 @@ public class ClassmanModel_LIMO {
     return appendNew(profilePackages, new ProfilePackage_LIMO(this, id, name, parent));
   }
 
+  /** Takes the package out of the profile. What lies in it is not touched, the caller takes that out first. */
+  public void removeProfilePackage(ProfilePackage_LIMO profilePackage) {
+    removeRecorded(profilePackages, profilePackage);
+  }
+
   public Stereotype_LIMO createStereotype(String name) {
     return createStereotype(newId(), name);
   }

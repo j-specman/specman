@@ -510,26 +510,72 @@ class ProfileTreeActionsTest {
     assertFalse(model.canUndo());
   }
 
-/** Several selected elements are moved together and stay selected in their new place, as one step for undo. */
-@Test
-void selectedElementsAreMovedTogether() {
-  ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
-  model.discardHistory();
-  tree.setSelectionPaths(new TreePath[] {new TreePath(treeModel.treeNodeOf(entity).getPath()),
-    new TreePath(treeModel.treeNodeOf(service).getPath())});
+  /** Several selected elements are moved together and stay selected in their new place, as one step for undo. */
+  @Test
+  void selectedElementsAreMovedTogether() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    model.discardHistory();
+    tree.setSelectionPaths(new TreePath[] {new TreePath(treeModel.treeNodeOf(entity).getPath()),
+      new TreePath(treeModel.treeNodeOf(service).getPath())});
 
-  List<AbstractElement_LIMO> dragged = actions.selectedMovables();
-  actions.move(dragged, icons);
+    List<AbstractElement_LIMO> dragged = actions.selectedMovables();
+    actions.move(dragged, icons);
 
-  assertEquals(List.of(entity, service), dragged);
-  assertEquals(List.of(entity, service), childrenOf(icons));
-  assertEquals(2, tree.getSelectionCount());
-  model.undo();
-  assertEquals(List.of(icons, entity, service), childrenOf(null));
-  assertFalse(model.canUndo());
-}
+    assertEquals(List.of(entity, service), dragged);
+    assertEquals(List.of(entity, service), childrenOf(icons));
+    assertEquals(2, tree.getSelectionCount());
+    model.undo();
+    assertEquals(List.of(icons, entity, service), childrenOf(null));
+    assertFalse(model.canUndo());
+  }
 
-/** A package is renamed in the tree like a stereotype. */
+  /** A package with something inside is deleted after the user has been told, with all it holds, and the package it was
+   * in is selected. Undo brings it all back as one step. */
+  @Test
+  void packageIsDeletedWithItsContentAfterAsking() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    ProfilePackage_LIMO arrows = model.createProfilePackage(icons, "Arrows");
+    service.profilePackage.set(arrows);
+    model.discardHistory();
+    select(arrows);
+
+    actions.deleteSelected();
+
+    assertEquals("Delete package \"Arrows\"?", asked.question());
+    assertEquals(List.of(icons), model.profilePackages());
+    assertEquals(List.of(entity), model.stereotypes());
+    assertEquals(icons, selectedObject());
+    assertEquals(List.of(), childrenOf(icons));
+    model.undo();
+    assertEquals(List.of(arrows), childrenOf(icons));
+    assertEquals(List.of(service), childrenOf(arrows));
+    assertFalse(model.canUndo());
+  }
+
+  /** The user can give up, then nothing is deleted. An empty package goes without a question. */
+  @Test
+  void deletingPackageCanBeGivenUpAndEmptyOneNeedsNoQuestion() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    service.profilePackage.set(icons);
+    select(icons);
+    answer = false;
+
+    actions.deleteSelected();
+
+    assertEquals(List.of(icons), model.profilePackages());
+    assertEquals(2, model.stereotypes().size());
+    ProfilePackage_LIMO empty = model.createProfilePackage(null, "Empty");
+    select(empty);
+    asked = null;
+    answer = false;
+
+    actions.deleteSelected();
+
+    assertNull(asked);
+    assertEquals(List.of(icons), model.profilePackages());
+  }
+
+  /** A package is renamed in the tree like a stereotype. */
   @Test
   void packageIsRenamedInTheTree() {
     ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");

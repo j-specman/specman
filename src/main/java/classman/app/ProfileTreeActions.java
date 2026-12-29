@@ -116,12 +116,18 @@ class ProfileTreeActions {
   }
 
   boolean canDelete() {
-    return selectedStereotype() != null;
+    return selectedStereotype() != null || selectedPackage() != null;
   }
 
-  /** Deletes the selected stereotype. If somebody has it, the user is told who first and may give up. Afterwards the
-   * stereotype which took its place is selected. */
+  /** Deletes the selected stereotype or package. If somebody has the stereotype, or a package has something inside, the user
+   * is told first and may give up. Afterwards the stereotype which took the place of a deleted one is selected, or the
+   * package which a deleted package was in. */
   void deleteSelected() {
+    ProfilePackage_LIMO selectedPackage = selectedPackage();
+    if (selectedPackage != null) {
+      deletePackage(selectedPackage);
+      return;
+    }
     Stereotype_LIMO selected = selectedStereotype();
     if (selected == null) {
       return;
@@ -139,6 +145,22 @@ class ProfileTreeActions {
     }
     else {
       select(remaining.get(Math.min(index, remaining.size() - 1)));
+    }
+  }
+
+  private void deletePackage(ProfilePackage_LIMO profilePackage) {
+    ProfilePackageDeletion deletion = new ProfilePackageDeletion(model, profilePackage);
+    DeletionWarning warning = deletion.warning();
+    if (warning != null && !confirmer.confirm(warning)) {
+      return;
+    }
+    ProfilePackage_LIMO parent = profilePackage.parent.get();
+    deletion.perform();
+    if (parent == null) {
+      tree.setSelectionPath(new TreePath(((DefaultMutableTreeNode) treeModel.getRoot()).getPath()));
+    }
+    else {
+      select(parent);
     }
   }
 

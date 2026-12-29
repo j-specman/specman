@@ -155,6 +155,8 @@ final class AppTexts {
   }
 
   static final String DELETION_STEREOTYPE_DIAGRAMS = "Elements in diagrams";
+  static final String DELETION_PROFILE_PACKAGES = "Packages";
+  static final String DELETION_PROFILE_STEREOTYPES = "Stereotypes";
   static final String DELETION_STEREOTYPE_SKETCH_ICONS = "Sketch icons";
   static final String STEREOTYPE_DELETION_ONLY_SKETCH_ICONS = "The stereotype is used by:";
 

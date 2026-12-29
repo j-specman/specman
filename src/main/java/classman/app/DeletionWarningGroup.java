@@ -16,6 +16,16 @@ class DeletionWarningGroup {
     this.lines = List.copyOf(lines);
   }
 
+  /** @return the heading without the number of entries */
+  String title() {
+    return title;
+  }
+
+  /** @return all lines, however many */
+  List<String> lines() {
+    return lines;
+  }
+
   /** @return the heading with the number of entries, like "Relations (2)" */
   String heading() {
     return AppTexts.deletionHeading(title, lines.size());
