@@ -58,7 +58,8 @@ class SequenceTagKeyOfferingTest {
   }
 
   private JMenuItem taggedValueEntry() {
-    LifelineContextMenu menu = new LifelineContextMenu(editing, lifeline(), textEditor, texts, start -> null, () -> { });
+    LifelineContextMenu menu = new LifelineContextMenu(editing, lifeline(), textEditor, texts, start -> null,
+      lifeline -> { }, () -> { });
     for (Component component : menu.getComponents()) {
       if (component instanceof JMenuItem item && item.getText().equals(texts.get("menu.class.add.taggedvalue"))) {
         return item;

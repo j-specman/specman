@@ -36,7 +36,7 @@ class SequenceLifelineMenuTest {
       throws SequenceDiagramParseException {
     editing = new SequenceDiagramEditing(SOURCE, host);
     editing.selectAt(at, 4);
-    return new LifelineContextMenu(editing, editing.selectedLifeline(), null, texts, picker, () -> { });
+    return new LifelineContextMenu(editing, editing.selectedLifeline(), null, texts, picker, lifeline -> { }, () -> { });
   }
 
   private static ElementStyleModel_V001 yellow() {

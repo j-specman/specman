@@ -1,5 +1,6 @@
 package classman.diagram.common.editor;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -70,6 +71,12 @@ public interface EditorHost {
    * the explorer of a model */
   default boolean canShowInModel() {
     return false;
+  }
+
+  /** @return the classes which the host keeps outside of the diagram, which an element of the diagram can refer to, in
+   * the order the user sees them. Empty for a host which has none. */
+  default List<HostClass> classes() {
+    return List.of();
   }
 
   /** Shows the element with the ID where the host keeps it. Only asked if {@link #canShowInModel()}.

@@ -7,6 +7,7 @@ import classman.diagram.common.editor.AttachLineHandleMover;
 import classman.diagram.common.editor.AttachLineRouting;
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.HandleSelection;
+import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.ResizeEdge;
 import classman.diagram.common.editor.ResizeEdges;
 import classman.diagram.common.editor.EditorTexts;
@@ -1821,6 +1822,17 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * tracked it is marked as added by the change set.
   * @return the new lifeline */
  public LifelineModel_V001 newLifeline(int x, LifelineKind_V001 kind) {
+   return newLifeline(x, kind, null);
+ }
+
+ /** Puts a lifeline without a name into the diagram like {@link #newLifeline(int, LifelineKind_V001)}, which has the
+  * class of the host as its type, so that the type follows the class.
+  * @return the new lifeline */
+ public LifelineModel_V001 newLifelineOfClass(int x, HostClass hostClass) {
+   return newLifeline(x, LifelineKind_V001.LIFELINE, hostClass);
+ }
+
+ private LifelineModel_V001 newLifeline(int x, LifelineKind_V001 kind, HostClass hostClass) {
    discardPendingLifeline();
    pendingLifelineFreezer = new LifelinePositionFreezer(layout, model.lifelines());
    pendingLifelineFreezer.freeze();
@@ -1828,6 +1840,10 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    lifeline.id = ids.newIdNotIn(takenIds());
    lifeline.x = x;
    lifeline.kind = kind;
+   if (hostClass != null) {
+     lifeline.type = hostClass.name();
+     lifeline.typeId = hostClass.id();
+   }
    String changeSet = host.trackedChangeSet();
    if (changeSet != null) {
      lifeline.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
@@ -1848,6 +1864,11 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
      }
    }
    return index;
+ }
+
+ /** @return the right edge of the head of the lifeline, where the next lifeline can start */
+ public double headRightEdgeOf(LifelineModel_V001 lifeline) {
+   return layout.areaOf(lifeline).head.getMaxX();
  }
 
  /** @return where the name of the lifeline is, or would be if it has none yet, which is where the user types it */
@@ -2428,6 +2449,27 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * entry. */
  public void discardPendingType() {
    if (typeEditing.discardPending()) {
+     layout = host.renderer().laidOut(model);
+   }
+ }
+
+ /** @return the classes of the host which a lifeline can take as its type, empty if the host has none */
+ public List<HostClass> classesOfHost() {
+   return host.classes();
+ }
+
+ /** Gives the lifeline the class of the host as its type, as one operation: it shows the name of the class and refers
+  * to it, so that the name follows when the class is renamed. Nothing happens if the lifeline has that class as its
+  * type already. While changes are tracked the type is the text of the name, with the mark of the change set.
+  * @throws IllegalArgumentException if the lifeline can't get a type */
+ public void setTypeFromHostClass(LifelineModel_V001 lifeline, HostClass hostClass) {
+   if (!canChangeTypeOf(lifeline).can()) {
+     throw new IllegalArgumentException("The lifeline can't get the type: " + hostClass.name());
+   }
+   if (typeEditing.setFromModel(lifeline, hostClass, host.trackedChangeSet())) {
+     publish();
+   }
+   else {
      layout = host.renderer().laidOut(model);
    }
  }

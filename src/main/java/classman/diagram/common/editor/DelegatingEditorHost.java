@@ -1,5 +1,6 @@
 package classman.diagram.common.editor;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -85,6 +86,11 @@ public abstract class DelegatingEditorHost implements EditorHost {
   @Override
   public boolean canShowInModel() {
     return base.canShowInModel();
+  }
+
+  @Override
+  public List<HostClass> classes() {
+    return base.classes();
   }
 
   @Override

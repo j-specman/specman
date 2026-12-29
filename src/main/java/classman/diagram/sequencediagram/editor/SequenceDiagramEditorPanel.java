@@ -8,6 +8,9 @@ import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
 import classman.diagram.common.editor.EditorZoom;
+import classman.diagram.common.editor.HostClass;
+import classman.diagram.common.editor.HostClassDialog;
+import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.TextPlaceContextMenu;
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.RelationEnd_V001;
@@ -22,11 +25,13 @@ import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Window;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 
 /** The editor of a sequence diagram: palette and canvas with everything which belongs to them. It knows nothing about
  * the window around it, which decides about Esc, the title and the size. Every operation has already been reported to
@@ -211,7 +216,7 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     else if (editing.selectedLifeline() != null) {
       LifelineModel_V001 lifeline = editing.selectedLifeline();
       menu = new LifelineContextMenu(editing, lifeline, textEditor, texts,
-        start -> chooseLifelineStyle(lifeline, start), this::showDiagram);
+        start -> chooseLifelineStyle(lifeline, start), this::chooseTypeFromModel, this::showDiagram);
     }
     else {
       menu = new SequenceDiagramContextMenu(editing, texts);
@@ -235,6 +240,35 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
   private ElementStyleModel_V001 chooseLifelineStyle(LifelineModel_V001 lifeline, ElementStyleModel_V001 start) {
     return SequenceStyleDialogs.forLifeline(this, lifeline, start, host.renderer(), host.changeSets(), texts)
       .choose();
+  }
+
+  /** Lets the user choose a class of the host as the type of the lifeline, and gives it the type. */
+  private void chooseTypeFromModel(LifelineModel_V001 lifeline) {
+    HostClass chosen = new HostClassDialog(SwingUtilities.getWindowAncestor(this), editing.classesOfHost(), texts)
+      .choose();
+    if (chosen != null) {
+      editing.setTypeFromHostClass(lifeline, chosen);
+      showDiagram();
+    }
+  }
+
+  /** @return the point of the diagram, in whole units, which is at the point on the screen, null if that is not on the
+   * visible part of the diagram. The panel has to be showing. */
+  public Point diagramPointAt(Point screenPoint) {
+    return DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+  }
+
+  /** Puts a lifeline for the first class into the diagram at the point on the screen and lets the user type its name at
+   * once, then the same for the other classes, see {@link SequenceTextEditor#startNewLifelinesOfClasses}. Nothing
+   * happens if that is not on the visible part of the diagram, or a text is being typed.
+   * @return whether the first lifeline was put in */
+  public boolean dropClasses(List<HostClass> classes, Point screenPoint) {
+    Point inDiagram = diagramPointAt(screenPoint);
+    if (inDiagram == null || classes.isEmpty() || textEditor.isEditing()) {
+      return false;
+    }
+    textEditor.startNewLifelinesOfClasses(inDiagram.x, classes);
+    return true;
   }
 
   /** Lets the user type the text of the message which has just been drawn, at once. */

@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.profile.StereotypeTranslation;
 import classman.diagram.kind.DiagramKinds;
@@ -13,6 +14,7 @@ import classman.model.live.Classifier_LIMO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -125,6 +127,28 @@ class StandaloneSequenceHostTest {
     editing.selectUsersOfStereotype(":Entity");
     assertEquals(2, editing.selectedElements().size());
     assertTrue(editing.selectionArea().getWidth() > 0);
+  }
+
+  /** The classes which the editor offers for a lifeline are those of the model, by name. */
+  @Test
+  void offersClassesOfModel() {
+    model.createClassifier(model.root(), "44444444", ClassKind_V001.CLASS, "account");
+
+    assertEquals(List.of("account", "Customer"), host.classes().stream().map(HostClass::name).toList());
+  }
+
+  /** A class dropped on the diagram is stored with its ID, so that the lifeline follows when the class is renamed. */
+  @Test
+  void droppedClassFollowsRenaming() throws Exception {
+    SequenceDiagramEditing editing = editingOf(host.source());
+
+    editing.newLifelineOfClass(600, host.classes().get(0));
+    editing.completeLifeline("alice");
+    customer.name.set("Client");
+
+    assertTrue(diagram.source.get().contains("type(33333333)"), diagram.source.get());
+    assertTrue(host.source().contains("lifeline alice"), host.source());
+    assertTrue(host.source().contains(": Client"), host.source());
   }
 
   private SequenceDiagramEditing editingOf(String source) throws Exception {

@@ -18,6 +18,13 @@ public class LifelineTypeChanger_V001 {
         lifeline.typeId = null;
     }
 
+    /** Gives the lifeline the name of a class of a class model as its type, without tracking: the lifeline refers to
+     * the class by its ID. */
+    public void setTypeFromClass(LifelineModel_V001 lifeline, String className, String classId) {
+        TextTracking_V001.set(SequenceTextSlots_V001.typeOf(lifeline), className, null, false);
+        lifeline.typeId = classId;
+    }
+
     /** Gives the lifeline the type as a change of the change set. */
     public void setType(LifelineModel_V001 lifeline, String newType, String changeSet) {
         TextTracking_V001.set(SequenceTextSlots_V001.typeOf(lifeline), newType, changeSet, lifeline.change == null);

@@ -1,6 +1,7 @@
 package classman.diagram.sequencediagram.editor;
 
 import classman.diagram.common.editor.DiagramCanvas;
+import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.InlineTextField;
 import classman.diagram.common.editor.InlineTextSpec;
 import classman.diagram.common.render.StereotypeRow;
@@ -14,6 +15,7 @@ import classman.diagram.sequencediagram.render.MessageArea;
 import classman.diagram.sequencediagram.render.NoteArea;
 
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -110,6 +112,25 @@ void startFragmentText(FragmentTextTarget target) {
     LifelineModel_V001 lifeline = editing.newLifeline(x, kind);
     showDiagram.run();
     open(nameSpec(lifeline), text -> true, editing::completeLifeline, editing::cancelPendingLifeline);
+  }
+
+  /** Puts a lifeline without a name at the x of the diagram for the first class, which is its type, and starts to type
+   * the name into its head, like for a new lifeline. When the name is typed, the next class gets its lifeline right of
+   * that one, and so on. If a name is left empty or the user presses Esc, that lifeline is dropped again, and so are the
+   * ones for the classes which follow. Nothing happens while another text is being edited. */
+  void startNewLifelinesOfClasses(int x, List<HostClass> classes) {
+    if (field != null || classes.isEmpty()) {
+      return;
+    }
+    LifelineModel_V001 lifeline = editing.newLifelineOfClass(x, classes.get(0));
+    showDiagram.run();
+    open(nameSpec(lifeline), text -> true, name -> {
+      editing.completeLifeline(name);
+      if (!name.isBlank()) {
+        startNewLifelinesOfClasses((int) Math.ceil(editing.headRightEdgeOf(lifeline)) + 1,
+          classes.subList(1, classes.size()));
+      }
+    }, editing::cancelPendingLifeline);
   }
 
   /** Starts to change the name of the lifeline in its head. The empty text leaves the name as it is. Nothing happens

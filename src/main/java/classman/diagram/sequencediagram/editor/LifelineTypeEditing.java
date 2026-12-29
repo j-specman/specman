@@ -1,5 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
+import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.PendingBlankText;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import classman.diagram.sequencediagram.model.v001.change.LifelineTypeChanger_V001;
@@ -46,6 +47,22 @@ class LifelineTypeEditing {
     else {
       changer.setType(lifeline, newText, changeSet);
     }
+    return true;
+  }
+
+  /** Gives the lifeline the class as its type: the name of the class, with the reference to it. While changes are
+   * tracked the type is only the text, as the format marks no change of a reference.
+   * @param changeSet the change set which tracks the changes, null if changes are not tracked
+   * @return true if the diagram has changed, false if the lifeline has that class as type already */
+  boolean setFromModel(LifelineModel_V001 lifeline, HostClass hostClass, String changeSet) {
+    discardPending();
+    if (changeSet != null) {
+      return set(lifeline, hostClass.name(), changeSet);
+    }
+    if (textOf(lifeline).equals(hostClass.name()) && hostClass.id().equals(lifeline.typeId)) {
+      return false;
+    }
+    changer.setTypeFromClass(lifeline, hostClass.name(), hostClass.id());
     return true;
   }
 

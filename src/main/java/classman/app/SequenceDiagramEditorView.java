@@ -1,6 +1,7 @@
 package classman.app;
 
 import classman.diagram.common.profile.ProfileStereotypes;
+import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.profile.StereotypeTranslation;
 import classman.diagram.kind.DiagramKinds;
 import classman.diagram.sequencediagram.editor.SequenceDiagramEditorPanel;
@@ -13,6 +14,8 @@ import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.StereotypeReference_V001;
 
 import javax.swing.JComponent;
+import java.awt.Point;
+import java.util.List;
 import java.util.function.Consumer;
 
 /** A sequence diagram with its editor. */
@@ -50,5 +53,12 @@ class SequenceDiagramEditorView extends EditorDiagramView<SequenceDiagramEditorP
   @Override
   void showUsersOf(Stereotype_LIMO stereotype) {
     editor().showUsersOfStereotype(StereotypeReference_V001.textOf(stereotype.name.get()));
+  }
+
+  @Override
+  boolean dropClasses(List<Classifier_LIMO> classes, Point screenPoint) {
+    List<HostClass> hostClasses = classes.stream().map(classifier -> new HostClass(classifier.id(),
+      classifier.name.get())).toList();
+    return isShowing() && editor().dropClasses(hostClasses, screenPoint);
   }
 }

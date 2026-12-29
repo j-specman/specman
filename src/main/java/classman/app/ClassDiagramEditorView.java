@@ -4,6 +4,7 @@ import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.profile.StereotypeTranslation;
 import classman.diagram.classdiagram.editor.ClassDiagramEditorPanel;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.diagram.classdiagram.render.DiagramRenderer;
 import classman.diagram.kind.DiagramKinds;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
@@ -16,10 +17,13 @@ import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import java.awt.Point;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Consumer;
 
 /** A class diagram with its editor. */
 class ClassDiagramEditorView extends EditorDiagramView<ClassDiagramEditorPanel> {
+  private final DiagramRenderer renderer;
+
   /** @param showInModel shows the element with the ID in the explorer of the model
    * @throws ClassDiagramParseException if the source has a syntax error
    * @throws IllegalArgumentException if the diagram refers to an element which it doesn't have */
@@ -30,7 +34,8 @@ class ClassDiagramEditorView extends EditorDiagramView<ClassDiagramEditorPanel> 
     host.whenShowingInModel(showInModel);
     try {
       return new ClassDiagramEditorView(diagram, host, new ClassDiagramEditorPanel(host.source(),
-        kinds.classDiagram.editorHost(host), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT));
+        kinds.classDiagram.editorHost(host), JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT),
+        kinds.classDiagram.renderer());
     }
     catch (ClassDiagramParseException | RuntimeException problem) {
       host.close();
@@ -38,8 +43,10 @@ class ClassDiagramEditorView extends EditorDiagramView<ClassDiagramEditorPanel> 
     }
   }
 
-  private ClassDiagramEditorView(Diagram_LIMO diagram, StandaloneClassHost host, ClassDiagramEditorPanel editor) {
+  private ClassDiagramEditorView(Diagram_LIMO diagram, StandaloneClassHost host, ClassDiagramEditorPanel editor,
+      DiagramRenderer renderer) {
     super(diagram, host, editor);
+    this.renderer = renderer;
     host.askBeforeDeleting(new DeletionDialog(this));
   }
 
@@ -62,12 +69,13 @@ class ClassDiagramEditorView extends EditorDiagramView<ClassDiagramEditorPanel> 
   }
 
   @Override
-  void selectClasses(Collection<String> classIds) {
-    editor().selectBoxesWithIds(classIds);
-  }
-
-  @Override
-  Point diagramPointAt(Point screenPoint) {
-    return isShowing() ? editor().diagramPointAt(screenPoint) : null;
+  boolean dropClasses(List<Classifier_LIMO> classes, Point screenPoint) {
+    Point inDiagram = isShowing() ? editor().diagramPointAt(screenPoint) : null;
+    if (inDiagram == null) {
+      return false;
+    }
+    List<Classifier_LIMO> placed = new ClassPlacement(host().model(), renderer).place(diagram(), classes, inDiagram);
+    editor().selectBoxesWithIds(placed.stream().map(Classifier_LIMO::id).toList());
+    return true;
   }
 }
