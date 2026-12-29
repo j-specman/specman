@@ -207,7 +207,9 @@ public abstract class AbstractStereotypeReferences_V001<M> {
         });
     }
 
-    private List<StereotypeBearer_V001> bearersOf(String source) {
+    /** @return the elements of the diagram which can have a stereotype, in the order of the source, none for a source which
+     * can't be read */
+    public List<StereotypeBearer_V001> bearersOf(String source) {
         M model = rewriter.read(source);
         return model == null ? List.of() : bearersIn(model);
     }

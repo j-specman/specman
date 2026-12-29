@@ -2,6 +2,7 @@ package classman.app;
 
 import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.SketchDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
@@ -10,10 +11,12 @@ import classman.model.live.Diagram_LIMO;
 final class DiagramProjections {
   private final ClassDiagramProjection classDiagrams;
   private final SequenceDiagramProjection sequenceDiagrams;
+  private final SketchDiagramProjection sketchDiagrams;
 
   DiagramProjections(ClassmanModel_LIMO model) {
     this.classDiagrams = new ClassDiagramProjection(model);
     this.sequenceDiagrams = new SequenceDiagramProjection(model);
+    this.sketchDiagrams = new SketchDiagramProjection(model);
   }
 
   String textOf(Diagram_LIMO diagram) {
@@ -21,6 +24,7 @@ final class DiagramProjections {
     return switch (diagram.kind()) {
       case ClassDiagramKind.KEYWORD -> classDiagrams.project(source);
       case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.project(source);
+      case SketchDiagramKind.KEYWORD -> sketchDiagrams.project(source);
       default -> source;
     };
   }

@@ -354,7 +354,7 @@ Ein Skizzen-Icon ist ein Stereotyp mit Icon. Es gibt keine eigene Icon-Sammlung.
 * *"Wo benutzt?":* Ein Stereotyp im Profilbaum wählt auch seine Icons in Skizzen aus.
 * *Specman bleibt unverändert,* dort gelten weiter die Meta-Tag-Icons über den Namen.
 
-*Schritte, nach jedem ein Stopp:* (a) Metatyp `SketchIcon` und Dialog, fertig. (b) Skizze mit Stereotyp-Referenzen und Palette, fertig. (c) Tooltip am Problem-Icon, fertig. Löschwarnung mit ID-Entzug, gebaut. Danach Sanitizer, "Wo benutzt?", in dieser Reihenfolge, jeweils mit Stopp.
+*Schritte, nach jedem ein Stopp:* (a) Metatyp `SketchIcon` und Dialog, fertig. (b) Skizze mit Stereotyp-Referenzen und Palette, fertig. (c) Tooltip am Problem-Icon, fertig. Löschwarnung mit ID-Entzug, fertig. Sanitizer (auch beim Speichern: Name per ID, ID per Name), gebaut. Danach "Wo benutzt?", mit Stopp.
 
 *Später, jeweils mit eigenem Konzept:*
 

@@ -5,6 +5,7 @@ import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.kind.DiagramHeader;
 import classman.diagram.kind.DiagramKinds;
 import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.SketchDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
@@ -15,7 +16,7 @@ import java.util.List;
  * which is reported with the address of the diagram. The ID and the name of the envelope are the ones that count, the content
  * is brought to them.
  * <p>
- * A class diagram and a sequence diagram also have to agree with the model: what they name there by ID, a class, a
+ * A class diagram, a sequence diagram and a sketch diagram also have to agree with the model: what they name there by ID, a class, a
  * relation or a stereotype, has to be in the model, or it is a problem. What the model says about those, the diagram takes
  * from it when the file is written, and each such difference is noted as a change. */
 final class DiagramChecks {
@@ -23,12 +24,14 @@ final class DiagramChecks {
   private final ClassmanModel_LIMO model;
   private final ClassDiagramModelCheck classDiagrams;
   private final SequenceDiagramModelCheck sequenceDiagrams;
+  private final SketchDiagramModelCheck sketchDiagrams;
 
   DiagramChecks(DiagramKinds kinds, ClassmanModel_LIMO model) {
     this.kinds = kinds;
     this.model = model;
     this.classDiagrams = new ClassDiagramModelCheck(model);
     this.sequenceDiagrams = new SequenceDiagramModelCheck(model);
+    this.sketchDiagrams = new SketchDiagramModelCheck(model);
   }
 
   /** @return how the user finds the diagram in the file */
@@ -74,6 +77,7 @@ final class DiagramChecks {
     return switch (diagram.kind()) {
       case ClassDiagramKind.KEYWORD -> classDiagrams.problemsOf(source);
       case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.problemsOf(source);
+      case SketchDiagramKind.KEYWORD -> sketchDiagrams.problemsOf(source);
       default -> List.of();
     };
   }
@@ -83,6 +87,7 @@ final class DiagramChecks {
     return switch (diagram.kind()) {
       case ClassDiagramKind.KEYWORD -> classDiagrams.changesOf(source);
       case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.changesOf(source);
+      case SketchDiagramKind.KEYWORD -> sketchDiagrams.changesOf(source);
       default -> List.of();
     };
   }

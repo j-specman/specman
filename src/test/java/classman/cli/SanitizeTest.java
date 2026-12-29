@@ -422,6 +422,74 @@ class SanitizeTest {
   }
 
 
+  private static final String MODEL_WITH_SKETCH = """
+    === PROFILE ===
+    stereotype Entity (7b2f90c1) for SketchIcon
+    === MODEL ===
+    package Core (22220000)
+    class Debitor (04de91aa)
+    === DIAGRAMS ===
+    diagram (cccccccc) sketchdiagram "Context" `
+    sketchdiagram "Context" (cccccccc) {
+    %s
+    }
+    `
+    """;
+
+  private static File fileWithSketchContent(Path directory, String content) throws IOException {
+    Path file = directory.resolve("bank.clm");
+    Files.writeString(file, MODEL_WITH_SKETCH.formatted(content), StandardCharsets.UTF_8);
+    return file.toFile();
+  }
+
+  /** The name of an icon which names a stereotype by ID shows the name which the profile has now, and the change is listed. */
+  @Test
+  void iconNameFollowsTheProfile(@TempDir Path directory) throws Exception {
+    File file = fileWithSketchContent(directory, "    icon (1c0c0c01) at(5, 6) size(24, 24) \"Old\" (7b2f90c1)");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("icon at (5, 6): stereotype \"Old\" -> \"Entity\""), result.toString());
+    String source = new ClmFileExcerpts(contentOf(file)).diagram("cccccccc").source;
+    assertTrue(source.contains("\"Entity\" (7b2f90c1)"), source);
+    assertEquals("OK", ClassmanCLIFT.sanitize(file).stdout.strip());
+  }
+
+  /** An icon without an ID which names a stereotype of the profile gets the ID, one with a name the profile doesn't know
+   * stays as it is. */
+  @Test
+  void iconWithoutIdGetsItByName(@TempDir Path directory) throws Exception {
+    File file = fileWithSketchContent(directory, """
+          icon (1c0c0c01) at(5, 6) size(24, 24) "Entity"
+          icon (1c0c0c02) at(40, 6) size(24, 24) "Ghost"
+      """);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("icon at (5, 6): stereotype \"Entity\" gets its ID 7b2f90c1"), result.toString());
+    String source = new ClmFileExcerpts(contentOf(file)).diagram("cccccccc").source;
+    assertTrue(source.contains("\"Entity\" (7b2f90c1)"), source);
+    assertTrue(source.contains("\"Ghost\"\n"), source);
+  }
+
+  /** A stereotype ID which the profile doesn't have, or which is the one of something else, can't be put right. */
+  @Test
+  void unknownStereotypeOfIconIsReported(@TempDir Path directory) throws Exception {
+    File file = fileWithSketchContent(directory, """
+          icon (1c0c0c01) at(5, 6) size(24, 24) "Ghost" (99999999)
+          icon (1c0c0c02) at(40, 6) size(24, 24) "Debitor" (04de91aa)
+      """);
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_ERROR, result.exitState, result.toString());
+    assertTrue(result.stderr.contains("icon at (5, 6): stereotype \"Ghost\": the model has nothing with this ID"), result.toString());
+    assertTrue(result.stderr.contains("icon at (40, 6): stereotype \"Debitor\": the ID belongs to a class of the model, not to a stereotype"),
+      result.toString());
+  }
+
   /** An icon which is no SVG which can be shown is reported with the stereotype it belongs to. */
   @Test
   void iconWhichCanNotBeShownIsReported(@TempDir Path directory) throws Exception {
