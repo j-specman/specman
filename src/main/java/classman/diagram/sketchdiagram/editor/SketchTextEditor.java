@@ -80,6 +80,13 @@ class SketchTextEditor {
         showDiagram.run();
     }
 
+    /** Closes the field without taking over what was typed, because the diagram has been read anew. */
+    void abandon() {
+        if (field != null) {
+            close();
+        }
+    }
+
     private void close() {
         InlineTextField closing = field;
         field = null;
