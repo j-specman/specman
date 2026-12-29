@@ -329,8 +329,10 @@ public class ClassmanFrame extends JFrame {
     JSplitPane trees = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(modelTree), new JScrollPane(profileTree));
     trees.setResizeWeight(0.7);
     modelTree.addMouseListener(new DoubleClickOpener<>(modelTree, Diagram_LIMO.class, diagramViews::open));
+    ReturnKeyOpener.install(modelTree, Diagram_LIMO.class, diagramViews::open);
     profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, Stereotype_LIMO.class,
       stereotype -> profileActions.edit(stereotype)));
+    ReturnKeyOpener.install(profileTree, Stereotype_LIMO.class, stereotype -> profileActions.edit(stereotype));
     new TreeClassDrag(modelTree, diagramViews::placeClasses);
     diagramViews.whenShowingInModel(this::showInModelTree);
     JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);

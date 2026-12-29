@@ -123,9 +123,11 @@ textField
     ;
 
 // An icon is the picture of a configuration of the host (a meta tag with an icon), named by the string. It has a size. It can be
-// paler than its picture: opacity=40 keeps 40 percent of its colors.
+// paler than its picture: opacity=40 keeps 40 percent of its colors. The ID behind the name is the one of the stereotype of
+// the profile of a model file whose icon it shows, so that a rename in the profile doesn't break the icon: "Save" (7b2f90c1).
+// The editor and Specman only know the name, see StereotypeTranslation.
 icon
-    : ICON shapeHead opacitySpec? QUOTED_STRING
+    : ICON shapeHead opacitySpec? QUOTED_STRING stereotypeId=ELEMENT_ID?
     ;
 
 // How many percent of its colors an icon keeps, 100 if it says nothing.

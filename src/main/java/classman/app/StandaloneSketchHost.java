@@ -1,15 +1,20 @@
 package classman.app;
 
+import classman.diagram.common.profile.StereotypeTranslation;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.event.ModelChange;
 
 /** What a sketch diagram editor in the stand-alone application gets from the model: the one history of the whole model,
- * see {@link StandaloneHost}. A sketch shows nothing of the model, so the source goes to the model and comes back from
- * it as it is. */
+ * see {@link StandaloneHost}. A sketch shows nothing of the model but the icons of the profile, which the file names by
+ * the ID of their stereotype and the editor by name, see {@link StereotypeTranslation}. Otherwise the source goes to the
+ * model and comes back from it as it is. */
 class StandaloneSketchHost extends StandaloneHost {
-  StandaloneSketchHost(ClassmanModel_LIMO model, Diagram_LIMO diagram) {
+  private final StereotypeTranslation translation;
+
+  StandaloneSketchHost(ClassmanModel_LIMO model, Diagram_LIMO diagram, StereotypeTranslation translation) {
     super(model, diagram);
+    this.translation = translation;
   }
 
   @Override
@@ -19,11 +24,11 @@ class StandaloneSketchHost extends StandaloneHost {
 
   @Override
   public void sourceChanged(String source) {
-    diagram().source.set(source);
+    diagram().source.set(translation.fromEditor(source));
   }
 
   @Override
   public String source() {
-    return diagram().source.get();
+    return translation.toEditor(diagram().source.get());
   }
 }

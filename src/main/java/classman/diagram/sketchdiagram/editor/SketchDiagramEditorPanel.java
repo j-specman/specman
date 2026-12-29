@@ -40,7 +40,8 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
     private final SketchTextEditor textEditor;
     private final SketchEditorHost host;
     private final EditorTexts texts;
-    private final SketchEditorPalette palette;
+    private final ChangeTrackingControls changeTracking;
+    private SketchEditorPalette palette;
 
     /** @param keyCondition when the keys of the diagram work, one of the conditions of
      * {@link javax.swing.JComponent#registerKeyboardAction}: in a window of its own for the whole window, embedded
@@ -61,20 +62,24 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         scrollPane = new JScrollPane(canvas);
         copyAndExport = new CopyAndExport(this, texts, canvas, "window.title.sketch", ClassDiagramTransferable::of);
         clipboard = new SketchClipboardActions(editing, copyAndExport);
-        palette = new SketchEditorPalette(texts,
+        changeTracking = new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
+            EditorIcons.SIZE);
+        palette = newPalette();
+        add(palette, BorderLayout.WEST);
+        add(scrollPane, BorderLayout.CENTER);
+        bindKeys(keyCondition);
+        showDiagram();
+    }
+
+    private SketchEditorPalette newPalette() {
+        return new SketchEditorPalette(texts,
             this::shapeDropped,
             screenPoint -> shapeDropped(screenPoint, textEditor::startNewTextField), this::toggleTool,
             this::armTool,
             this::putToolsAway, this::toggleFormatPainter, canvas::zoomIn, canvas::zoomOut, this::toggleGridVisible, this::chooseGridWidth,
             () -> copyAndExport.copy(editing.plainScene(), editing.source()),
             () -> copyAndExport.export(editing.plainScene(), editing.source()),
-            new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
-                EditorIcons.SIZE),
-            host.icons(), this::toggleIcon, this::armIcon);
-        add(palette, BorderLayout.WEST);
-        add(scrollPane, BorderLayout.CENTER);
-        bindKeys(keyCondition);
-        showDiagram();
+            changeTracking, host.icons(), this::toggleIcon, this::armIcon);
     }
 
     private void bindKeys(int keyCondition) {
@@ -145,10 +150,16 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         showDiagram();
     }
 
+    /** The profile has changed: the diagram is drawn anew, and the palette offers the icons as they are now. */
     @Override
     public void redrawFromHost() {
         editing.redrawFromHost();
         textEditor.abandon();
+        remove(palette);
+        palette = newPalette();
+        add(palette, BorderLayout.WEST);
+        revalidate();
+        repaint();
         showDiagram();
     }
 

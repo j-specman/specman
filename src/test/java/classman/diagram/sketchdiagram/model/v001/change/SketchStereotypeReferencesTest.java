@@ -44,6 +44,15 @@ class SketchStereotypeReferencesTest {
     assertSame(SOURCE, references.withoutConfigs(SOURCE, Set.of("calendar")));
   }
 
+  /** The icons which show the stereotype of the profile with an ID, by their place, for the search which comes later. */
+  @Test
+  void iconsOfStereotypeWithIdAreFoundByPlace() {
+    String source = SOURCE.replace("\"trash\"", "\"trash\" (7b2f90c1)");
+
+    assertEquals(List.of("icon at '(40, 6)'"), references.describedUsersOfId(source, "7b2f90c1"));
+    assertTrue(references.describedUsersOfId(source, "99999999").isEmpty());
+  }
+
   @Test
   void sourceWhichCanNotBeReadUsesNothing() {
     assertTrue(references.configsUsedIn("sketchdiagram {").isEmpty());

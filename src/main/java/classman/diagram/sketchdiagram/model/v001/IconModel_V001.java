@@ -5,6 +5,8 @@ package classman.diagram.sketchdiagram.model.v001;
 public class IconModel_V001 extends AbstractShapeModel_V001 {
     /** The name of the configuration whose icon is shown. */
     public String iconName;
+    /** The ID of the stereotype of the profile of a model file whose icon this shows, null if the name is all there is. */
+    public String stereotypeId;
     /** How many percent of its colors the icon keeps, 100 for the picture as it is. */
     public int opacity = FULL_OPACITY;
 

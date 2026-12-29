@@ -162,6 +162,15 @@ class SketchDiagramParserTest {
     assertTrue(problemOf("icon at(0, 0) size(16, 16) opacity=101 \"a\"").contains("opacity"));
   }
 
+  /** The ID of the stereotype stands behind the name of an icon, and is optional. */
+  @Test
+  void iconStereotypeId() throws Exception {
+    List<AbstractElementModel_V001> elements = parse("icon at(0, 0) size(16, 16) \"a\" icon at(0, 0) size(16, 16) \"b\" (7b2f90c1)").elements;
+
+    assertNull(((IconModel_V001) elements.get(0)).stereotypeId);
+    assertEquals("7b2f90c1", ((IconModel_V001) elements.get(1)).stereotypeId);
+  }
+
   /** The ends of a line: free points, a shape glued at its middle and one glued at a percent of its circumference. */
   @Test
   void lineEnds() throws Exception {

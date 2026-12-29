@@ -152,6 +152,7 @@ public class SketchDiagramParser_V001 {
             model.opacity = opacity(ctx.opacitySpec().NUMBER().getSymbol());
         }
         model.id = id(head.ELEMENT_ID());
+        model.stereotypeId = idText(ctx.stereotypeId);
         model.change = change(head.changeMark());
         return model;
     }

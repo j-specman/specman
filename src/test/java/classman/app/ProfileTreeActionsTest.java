@@ -120,13 +120,67 @@ class ProfileTreeActionsTest {
   /** The editors write a stereotype as <<:Name>>, which has room for letters, digits and underscores only. */
   @Test
   void nameWithOtherCharactersIsRefused() {
+    Stereotype_LIMO handWritten = model.createStereotype("7b2f90c3", "Two Words");
+    select(handWritten);
+    actions.renameSelected();
+
+    typeAndStop("Two Words");
+
+    assertEquals(List.of(AppTexts.stereotypeNameInvalid("Two Words")), problems);
+    assertTrue(tree.isEditing());
+  }
+
+  /** Characters which no name has can't be typed into the field, so the user doesn't have to learn it from a message. */
+  @Test
+  void charactersOfNoNameCanNotBeTyped() {
     actions.createStereotype();
 
-    typeAndStop("Domain Value");
+    JTextField field = textFieldOfEditing();
+    field.setText("Domain Value");
+    assertEquals("", field.getText());
+    field.setText("Domain_Value");
+    assertEquals("Domain_Value", field.getText());
+    field.setText("Dömain");
+    assertEquals("Domain_Value", field.getText());
+  }
 
-    assertEquals(List.of(AppTexts.stereotypeNameInvalid("Domain Value")), problems);
+  /** Enter in the field is no way round the check: the name which another stereotype has is refused then too. */
+  @Test
+  void enterWithTakenNameIsRefused() {
+    actions.createStereotype();
+    JTextField field = textFieldOfEditing();
+    field.setText("Entity");
+
+    field.postActionEvent();
+
+    assertEquals(List.of(AppTexts.stereotypeNameTaken("Entity")), problems);
     assertTrue(tree.isEditing());
     assertEquals(2, model.stereotypes().size());
+  }
+
+  /** Enter with a name which is free makes the stereotype. */
+  @Test
+  void enterWithFreeNameMakesTheStereotype() {
+    actions.createStereotype();
+    JTextField field = textFieldOfEditing();
+    field.setText("Boundary");
+
+    field.postActionEvent();
+
+    assertTrue(problems.isEmpty());
+    assertFalse(tree.isEditing());
+    assertEquals(3, model.stereotypes().size());
+  }
+
+  /** The name which a stereotype has is shown for renaming as it is, even if it is not one which could be typed. */
+  @Test
+  void renamingShowsNameWhichCouldNotBeTyped() {
+    Stereotype_LIMO handWritten = model.createStereotype("7b2f90c3", "Two Words");
+    select(handWritten);
+
+    actions.renameSelected();
+
+    assertEquals("Two Words", textFieldOfEditing().getText());
   }
 
   @Test
@@ -308,13 +362,17 @@ class ProfileTreeActionsTest {
   }
 
   private void typeAndStop(String text) {
+    textFieldOfEditing().setText(text);
+    tree.stopEditing();
+  }
+
+  private JTextField textFieldOfEditing() {
     flush();
     DefaultTreeCellEditor editor = (DefaultTreeCellEditor) tree.getCellEditor();
     TreePath path = tree.getEditingPath();
     Component container = editor.getTreeCellEditorComponent(tree, path.getLastPathComponent(), true, false, true,
       tree.getRowForPath(path));
-    textFieldIn(container).setText(text);
-    tree.stopEditing();
+    return textFieldIn(container);
   }
 
   private static void flush() {

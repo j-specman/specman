@@ -129,7 +129,9 @@ public class SketchDiagramSerializer_V001 {
         if (icon.opacity != IconModel_V001.FULL_OPACITY) {
             out.append("opacity=").append(icon.opacity).append(' ');
         }
-        out.append(quoted(icon.iconName)).append('\n');
+        out.append(quoted(icon.iconName));
+        appendId(out, icon.stereotypeId);
+        out.append('\n');
     }
 
     private void appendLine(StringBuilder out, LineModel_V001 line, String indent) {

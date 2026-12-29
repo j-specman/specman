@@ -39,7 +39,7 @@ class StereotypePanel extends JPanel {
 
   private final Stereotype_LIMO stereotype;
   private final NameCheck nameCheck;
-  private final JTextField nameField = new JTextField(FIELD_COLUMNS);
+  private final JTextField nameField;
   private final JTextField labelField = new JTextField(FIELD_COLUMNS);
   private final TagKeysEditor tagKeysEditor;
   private final StereotypeIconChooser iconChooser;
@@ -57,6 +57,7 @@ class StereotypePanel extends JPanel {
       "pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref, 8px, pref"));
     this.stereotype = stereotype;
     this.nameCheck = nameCheck;
+    this.nameField = new StereotypeNameField(stereotype.name.get(), FIELD_COLUMNS);
     this.style = stereotype.style.get().copy();
     this.iconChooser = new StereotypeIconChooser(stereotype.icon.get());
     this.metaclassChooser = new MetaclassChooser(stereotype.appliesTo.get());
@@ -64,7 +65,6 @@ class StereotypePanel extends JPanel {
       ? StereotypePreview.sketchIconScene(iconChooser.iconSvg())
       : StereotypePreview.scene(nameField.getText().trim(), labelOrNull(), iconChooser.iconSvg(), shownStyle));
     setBorder(BorderFactory.createEmptyBorder(12, 12, 0, 12));
-    nameField.setText(stereotype.name.get());
     labelField.setText(stereotype.label.get() != null ? stereotype.label.get() : "");
     tagKeysEditor = new TagKeysEditor(stereotype.tagKeys.get());
     problemLabel.setForeground(Color.RED.darker());

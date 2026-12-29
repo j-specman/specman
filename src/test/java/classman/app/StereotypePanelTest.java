@@ -247,14 +247,37 @@ class StereotypePanelTest {
     assertFalse(panel.isAcceptable());
     assertEquals(AppTexts.stereotypeNameTaken("Service"), panel.problem());
 
-    panel.nameField().setText("Two Words");
-    assertEquals(AppTexts.stereotypeNameInvalid("Two Words"), panel.problem());
-
     panel.nameField().setText("");
     assertFalse(panel.isAcceptable());
 
     panel.nameField().setText("Entity");
     assertTrue(panel.isAcceptable());
+  }
+
+  /** The name field lets only characters in which a name can have, typed or pasted, like the field for the name of a meta
+   * tag in Specman. */
+  @Test
+  void nameFieldRefusesInvalidCharacters() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.nameField().setText("Two Words");
+    assertEquals("Entity", panel.nameField().getText());
+    panel.nameField().setText("Domain_Value2");
+    assertEquals("Domain_Value2", panel.nameField().getText());
+    panel.nameField().setText("Dömain");
+    assertEquals("Domain_Value2", panel.nameField().getText());
+  }
+
+  /** A name which a file has and which is not valid is shown as it is, with the problem, so that the user can correct it. */
+  @Test
+  void invalidNameOfFileIsShownWithProblem() {
+    Stereotype_LIMO handWritten = model.createStereotype("7b2f90c3", "Two Words");
+    handWritten.label.set("Hand");
+
+    StereotypePanel panel = panelOf(handWritten);
+
+    assertEquals("Two Words", panel.nameField().getText());
+    assertEquals(AppTexts.stereotypeNameInvalid("Two Words"), panel.problem());
   }
 
   @Test
@@ -304,9 +327,9 @@ class StereotypePanelTest {
     panel.iconChooser().use(GOOD_SVG.replace("<rect", "<!--" + "x".repeat(StereotypeIconChooser.SIZE_WARNING_BYTES)
       + "--><rect"));
 
-    panel.nameField().setText("Two Words");
+    panel.nameField().setText("Service");
 
-    assertEquals(AppTexts.stereotypeNameInvalid("Two Words"), panel.message());
+    assertEquals(AppTexts.stereotypeNameTaken("Service"), panel.message());
   }
 
   /** A label which another stereotype shows too is a warning in the message area, which doesn't keep the form from being
