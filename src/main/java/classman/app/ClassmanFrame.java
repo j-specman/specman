@@ -43,6 +43,9 @@ public class ClassmanFrame extends JFrame {
   private static final String UNDO_KEY = "undo";
   private static final String REDO_KEY = "redo";
   private static final String DELETE_KEY = "deleteNode";
+  /** The names under which the look and feel of a tree has its actions for Ctrl+C and Ctrl+V. */
+  private static final String COPY_KEY = "copy";
+  private static final String PASTE_KEY = "paste";
   private static final int INITIAL_WIDTH = 1100;
   private static final int INITIAL_HEIGHT = 700;
   private static final int TREES_WIDTH = 280;
@@ -106,7 +109,8 @@ public class ClassmanFrame extends JFrame {
     profileTree.setModel(profileTreeModel);
     installTreeActions(new ModelTreeActions(modelTree, modelTreeModel, model, new DeletionDialog(this)));
     installProfileActions(new ProfileTreeActions(profileTree, profileTreeModel, model, new DeletionDialog(this),
-      stereotype -> StereotypeDialog.choose(this, stereotype, new StereotypeNameCheck(model))));
+      stereotype -> StereotypeDialog.choose(this, stereotype, new StereotypeNameCheck(model)),
+      Toolkit.getDefaultToolkit().getSystemClipboard()));
     showUndoState();
     showTitle();
   }
@@ -158,6 +162,8 @@ public class ClassmanFrame extends JFrame {
       keys.put(deleteKey, DELETE_KEY);
     }
     profileTree.getActionMap().put(DELETE_KEY, new RunnableAction(actions::deleteSelected));
+    profileTree.getActionMap().put(COPY_KEY, new RunnableAction(actions::copySelected));
+    profileTree.getActionMap().put(PASTE_KEY, new RunnableAction(actions::paste));
   }
 
   private void showNameProblem(String problem) {

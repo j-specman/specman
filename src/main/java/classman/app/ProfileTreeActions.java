@@ -7,30 +7,40 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
+import classman.model.v001.StereotypeModel_V001;
+
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
+import java.awt.datatransfer.UnsupportedFlavorException;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-/** What the user can do with the tree of the profile: create a stereotype or package, rename the selected one, and delete a
- * stereotype. */
+/** What the user can do with the tree of the profile: create a stereotype or package, rename the selected one, delete,
+ * move, and copy stereotypes and paste them. */
 class ProfileTreeActions {
   private final JTree tree;
   private final ProfileTreeModel treeModel;
   private final ClassmanModel_LIMO model;
   private final DeletionConfirmer confirmer;
   private final Function<Stereotype_LIMO, StereotypeProperties> propertiesDialog;
+  private final Clipboard clipboard;
 
-  /** @param propertiesDialog lets the user change the properties of a stereotype, gives null if the user gives up */
+  /** @param propertiesDialog lets the user change the properties of a stereotype, gives null if the user gives up
+   * @param clipboard where copied stereotypes go to, and where pasted ones come from */
   ProfileTreeActions(JTree tree, ProfileTreeModel treeModel, ClassmanModel_LIMO model, DeletionConfirmer confirmer,
-                     Function<Stereotype_LIMO, StereotypeProperties> propertiesDialog) {
+                     Function<Stereotype_LIMO, StereotypeProperties> propertiesDialog, Clipboard clipboard) {
     this.tree = tree;
     this.treeModel = treeModel;
     this.model = model;
     this.confirmer = confirmer;
     this.propertiesDialog = propertiesDialog;
+    this.clipboard = clipboard;
   }
 
   /** Lets the user type the name of a new stereotype into its place at the end of the selected package, or of the package
@@ -162,6 +172,52 @@ class ProfileTreeActions {
     else {
       select(parent);
     }
+  }
+
+  boolean canCopy() {
+    return !selectedStereotypes().isEmpty();
+  }
+
+  /** Puts the selected stereotypes on the clipboard as text, see {@link StereotypeSnippet}. Selected packages are left
+   * out. */
+  void copySelected() {
+    List<Stereotype_LIMO> selected = selectedStereotypes();
+    if (!selected.isEmpty()) {
+      clipboard.setContents(new StringSelection(StereotypeSnippet.write(selected)), null);
+    }
+  }
+
+  boolean canPaste() {
+    return !StereotypeSnippet.read(clipboardText()).isEmpty();
+  }
+
+  /** Adds copies of the stereotypes on the clipboard where a new stereotype would go, as one step for undo, and selects
+   * them. Nothing happens if the clipboard has no stereotypes. */
+  void paste() {
+    List<StereotypeModel_V001> copied = StereotypeSnippet.read(clipboardText());
+    if (copied.isEmpty()) {
+      return;
+    }
+    List<Stereotype_LIMO> adopted = new StereotypeAdopter(model).adopt(copied, packageForNewElement());
+    TreePath[] paths = adopted.stream().map(each -> new TreePath(treeModel.treeNodeOf(each).getPath()))
+      .toArray(TreePath[]::new);
+    tree.setSelectionPaths(paths);
+    tree.scrollPathToVisible(paths[0]);
+  }
+
+  /** @return the text on the clipboard, null if there is none or the clipboard can't be read */
+  private String clipboardText() {
+    try {
+      return clipboard.isDataFlavorAvailable(DataFlavor.stringFlavor)
+        ? (String) clipboard.getData(DataFlavor.stringFlavor) : null;
+    }
+    catch (UnsupportedFlavorException | IOException | IllegalStateException clipboardIsNotAvailable) {
+      return null;
+    }
+  }
+
+  private List<Stereotype_LIMO> selectedStereotypes() {
+    return selectedMovables().stream().filter(Stereotype_LIMO.class::isInstance).map(Stereotype_LIMO.class::cast).toList();
   }
 
   private void select(AbstractElement_LIMO element) {

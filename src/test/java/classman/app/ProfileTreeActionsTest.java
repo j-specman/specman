@@ -9,6 +9,7 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.Metaclass_V001;
+import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.ClassKind_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,8 @@ import javax.swing.tree.DefaultTreeCellEditor;
 import javax.swing.tree.TreePath;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.StringSelection;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +30,7 @@ import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -45,6 +49,7 @@ class ProfileTreeActionsTest {
   private boolean answer = true;
   private java.util.function.Function<Stereotype_LIMO, StereotypeProperties> dialog = stereotype -> null;
   private final List<String> problems = new ArrayList<>();
+  private final Clipboard clipboard = new Clipboard("test");
 
   @BeforeEach
   void setUp() {
@@ -60,7 +65,7 @@ class ProfileTreeActionsTest {
     actions = new ProfileTreeActions(tree, treeModel, model, warning -> {
       asked = warning;
       return answer;
-    }, stereotype -> dialog.apply(stereotype));
+    }, stereotype -> dialog.apply(stereotype), clipboard);
   }
 
   /** A new stereotype is only a place in the tree where the name is typed: nothing is in the profile yet. */
@@ -612,5 +617,69 @@ class ProfileTreeActionsTest {
     actions.createProfilePackage();
     typeAndStop("Arrows");
     assertEquals(4, model.profilePackages().size());
+  }
+
+  /** A copy of a stereotype takes over what it looks like and lands next to the original with the next number, as one
+   * step for undo, and is selected. */
+  @Test
+  void pastedStereotypeIsACountedCopy() {
+    entity.label.set("Entity!");
+    entity.icon.set("<svg/>");
+    entity.appliesTo.set(Metaclass_V001.CLASS);
+    entity.tagKeys.set(List.of("OWNER"));
+    ElementStyleModel_V001 red = new ElementStyleModel_V001();
+    red.fill = "#ff0000";
+    entity.style.set(red);
+    model.discardHistory();
+    select(entity);
+
+    actions.copySelected();
+    actions.paste();
+
+    Stereotype_LIMO copy = model.stereotypes().get(2);
+    assertEquals("Entity_1", copy.name.get());
+    assertEquals("Entity!", copy.label.get());
+    assertEquals("<svg/>", copy.icon.get());
+    assertEquals(Metaclass_V001.CLASS, copy.appliesTo.get());
+    assertEquals(List.of("OWNER"), copy.tagKeys.get());
+    assertEquals(red, copy.style.get());
+    assertNotEquals(copy.id(), entity.id());
+    assertSame(copy, selectedObject());
+    model.undo();
+    assertEquals(2, model.stereotypes().size());
+    assertFalse(model.canUndo());
+  }
+
+  /** What is pasted again counts on, and goes where a new stereotype would go: into the selected package. */
+  @Test
+  void pastingAgainCountsOnInTheSelectedPackage() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    select(service);
+    actions.copySelected();
+    select(icons);
+
+    actions.paste();
+    actions.paste();
+
+    assertEquals("Service_1", model.stereotypes().get(2).name.get());
+    assertEquals("Service_2", model.stereotypes().get(3).name.get());
+    assertSame(icons, model.stereotypes().get(3).profilePackage.get());
+    assertEquals(List.of(model.stereotypes().get(2), model.stereotypes().get(3)), childrenOf(icons));
+  }
+
+  /** Several selected stereotypes travel together, and a clipboard with something else gives nothing to paste. */
+  @Test
+  void severalStereotypesAreCopiedTogether() {
+    tree.setSelectionPaths(new TreePath[] {new TreePath(treeModel.treeNodeOf(entity).getPath()),
+      new TreePath(treeModel.treeNodeOf(service).getPath())});
+    actions.copySelected();
+
+    actions.paste();
+
+    assertEquals(4, model.stereotypes().size());
+    assertEquals(List.of("Entity_1", "Service_1"),
+      List.of(model.stereotypes().get(2).name.get(), model.stereotypes().get(3).name.get()));
+    clipboard.setContents(new StringSelection("just text"), null);
+    assertFalse(actions.canPaste());
   }
 }

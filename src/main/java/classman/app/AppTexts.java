@@ -68,6 +68,8 @@ final class AppTexts {
   static final String DELETE = "Delete";
   static final String CHANGE = "Change";
   static final String RENAME = "Rename";
+  static final String COPY = "Copy";
+  static final String PASTE = "Paste";
 
   static final String NEW_MODEL = "New";
   static final String SAVE_AS = "Save as...";

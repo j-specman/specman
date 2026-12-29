@@ -90,7 +90,8 @@ public class LiveModelSaver {
     }
   }
 
-  private StereotypeModel_V001 saveStereotype(Stereotype_LIMO stereotype) {
+  /** @return the stereotype as the file has it, lying in the package which it lies in */
+  public static StereotypeModel_V001 saveStereotype(Stereotype_LIMO stereotype) {
     StereotypeModel_V001 saved = new StereotypeModel_V001(stereotype.name.get(), stereotype.id());
     saved.parentId = stereotype.profilePackage.get() == null ? null : stereotype.profilePackage.get().id();
     saved.label = stereotype.label.get();

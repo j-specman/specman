@@ -16,6 +16,8 @@ class ProfileTreePopupMenu extends JPopupMenu {
   private final JMenuItem propertiesItem = new JMenuItem(AppTexts.STEREOTYPE_PROPERTIES);
   private final JMenuItem renameItem = new JMenuItem(AppTexts.RENAME);
   private final JMenuItem deleteItem = new JMenuItem(AppTexts.DELETE);
+  private final JMenuItem copyItem = new JMenuItem(AppTexts.COPY);
+  private final JMenuItem pasteItem = new JMenuItem(AppTexts.PASTE);
 
   ProfileTreePopupMenu(JTree tree, ProfileTreeActions actions, ShowInDiagramMenu showInDiagramMenu) {
     this.tree = tree;
@@ -27,6 +29,11 @@ class ProfileTreePopupMenu extends JPopupMenu {
     JMenuItem newPackageItem = new JMenuItem(AppTexts.NEW_PACKAGE);
     newPackageItem.addActionListener(e -> actions.createProfilePackage());
     add(newPackageItem);
+    addSeparator();
+    copyItem.addActionListener(e -> actions.copySelected());
+    add(copyItem);
+    pasteItem.addActionListener(e -> actions.paste());
+    add(pasteItem);
     addSeparator();
     showInDiagramIndex = getComponentCount();
     add(showInDiagramItem);
@@ -51,6 +58,8 @@ class ProfileTreePopupMenu extends JPopupMenu {
     propertiesItem.setEnabled(actions.canEdit());
     renameItem.setEnabled(actions.canRename());
     deleteItem.setEnabled(actions.canDelete());
+    copyItem.setEnabled(actions.canCopy());
+    pasteItem.setEnabled(actions.canPaste());
     super.show(invoker, x, y);
   }
 }
