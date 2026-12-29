@@ -17,10 +17,12 @@ import java.util.Map;
 class ProfilePackageDeletion {
   private final ClassmanModel_LIMO model;
   private final ProfilePackage_LIMO profilePackage;
+  private final ProfileSubtree subtree;
 
   ProfilePackageDeletion(ClassmanModel_LIMO model, ProfilePackage_LIMO profilePackage) {
     this.model = model;
     this.profilePackage = profilePackage;
+    this.subtree = new ProfileSubtree(model, profilePackage);
   }
 
   /** @return what the user must be told before it is deleted, null if the package is empty */
@@ -80,24 +82,11 @@ class ProfilePackageDeletion {
 
   /** @return the packages inside of the package at any depth, every package before the ones inside of it */
   private List<ProfilePackage_LIMO> packagesBelow() {
-    List<ProfilePackage_LIMO> below = new ArrayList<>();
-    collectBelow(profilePackage, below);
-    return below;
-  }
-
-  private void collectBelow(ProfilePackage_LIMO parent, List<ProfilePackage_LIMO> below) {
-    for (ProfilePackage_LIMO each : model.profilePackages()) {
-      if (each.parent.get() == parent) {
-        below.add(each);
-        collectBelow(each, below);
-      }
-    }
+    return subtree.packagesBelow();
   }
 
   /** @return the stereotypes in the package and in the packages below it, in the order of the model */
   private List<Stereotype_LIMO> stereotypesInside() {
-    List<ProfilePackage_LIMO> within = new ArrayList<>(packagesBelow());
-    within.add(profilePackage);
-    return model.stereotypes().stream().filter(stereotype -> within.contains(stereotype.profilePackage.get())).toList();
+    return subtree.stereotypesInside();
   }
 }

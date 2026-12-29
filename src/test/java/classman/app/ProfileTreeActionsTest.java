@@ -667,6 +667,36 @@ class ProfileTreeActionsTest {
     assertEquals(List.of(model.stereotypes().get(2), model.stereotypes().get(3)), childrenOf(icons));
   }
 
+  /** A package is copied with everything in it, also when something inside is selected as well. The copy is selected, open
+   * down to its inner packages, and is one step for undo. */
+  @Test
+  void packageIsCopiedWithItsContent() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    ProfilePackage_LIMO arrows = model.createProfilePackage(icons, "Arrows");
+    service.profilePackage.set(arrows);
+    model.discardHistory();
+    tree.setSelectionPaths(new TreePath[] {new TreePath(treeModel.treeNodeOf(icons).getPath()),
+      new TreePath(treeModel.treeNodeOf(service).getPath())});
+    actions.copySelected();
+    tree.setSelectionPath(new TreePath(((DefaultMutableTreeNode) treeModel.getRoot()).getPath()));
+
+    actions.paste();
+
+    ProfilePackage_LIMO copy = model.profilePackages().get(2);
+    ProfilePackage_LIMO copyOfArrows = model.profilePackages().get(3);
+    assertEquals("Icons_1", copy.name.get());
+    assertEquals(3, model.stereotypes().size());
+    Stereotype_LIMO copiedService = model.stereotypes().get(2);
+    assertEquals("Service_1", copiedService.name.get());
+    assertSame(copyOfArrows, copiedService.profilePackage.get());
+    assertSame(copy, selectedObject());
+    assertTrue(tree.isExpanded(new TreePath(treeModel.treeNodeOf(copy).getPath())));
+    assertTrue(tree.isExpanded(new TreePath(treeModel.treeNodeOf(copyOfArrows).getPath())));
+    model.undo();
+    assertEquals(List.of(icons, arrows), model.profilePackages());
+    assertEquals(2, model.stereotypes().size());
+  }
+
   /** Several selected stereotypes travel together, and a clipboard with something else gives nothing to paste. */
   @Test
   void severalStereotypesAreCopiedTogether() {

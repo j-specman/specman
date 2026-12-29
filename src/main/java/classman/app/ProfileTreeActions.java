@@ -7,7 +7,7 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
-import classman.model.v001.StereotypeModel_V001;
+import classman.model.v001.ClassmanModel_V001;
 
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /** What the user can do with the tree of the profile: create a stereotype or package, rename the selected one, delete,
- * move, and copy stereotypes and paste them. */
+ * move, and copy stereotypes and packages and paste them. */
 class ProfileTreeActions {
   private final JTree tree;
   private final ProfileTreeModel treeModel;
@@ -175,34 +175,53 @@ class ProfileTreeActions {
   }
 
   boolean canCopy() {
-    return !selectedStereotypes().isEmpty();
+    return !selectedMovables().isEmpty();
   }
 
-  /** Puts the selected stereotypes on the clipboard as text, see {@link StereotypeSnippet}. Selected packages are left
-   * out. */
+  /** Puts the selected stereotypes and packages, the packages with everything in them, on the clipboard as text, see
+   * {@link ProfileSnippet}. */
   void copySelected() {
-    List<Stereotype_LIMO> selected = selectedStereotypes();
+    List<AbstractElement_LIMO> selected = selectedMovables();
     if (!selected.isEmpty()) {
-      clipboard.setContents(new StringSelection(StereotypeSnippet.write(selected)), null);
+      clipboard.setContents(new StringSelection(ProfileSnippet.write(model, selected)), null);
     }
   }
 
   boolean canPaste() {
-    return !StereotypeSnippet.read(clipboardText()).isEmpty();
+    return !ProfileSnippet.isEmpty(ProfileSnippet.read(clipboardText()));
   }
 
-  /** Adds copies of the stereotypes on the clipboard where a new stereotype would go, as one step for undo, and selects
-   * them. Nothing happens if the clipboard has no stereotypes. */
+  /** Adds copies of the stereotypes and packages on the clipboard where a new stereotype would go, as one step for undo,
+   * and selects them. Nothing happens if the clipboard has none. */
   void paste() {
-    List<StereotypeModel_V001> copied = StereotypeSnippet.read(clipboardText());
-    if (copied.isEmpty()) {
+    ClassmanModel_V001 copied = ProfileSnippet.read(clipboardText());
+    if (ProfileSnippet.isEmpty(copied)) {
       return;
     }
-    List<Stereotype_LIMO> adopted = new StereotypeAdopter(model).adopt(copied, packageForNewElement());
+    List<AbstractElement_LIMO> adopted = new ProfileAdopter(model, copied, packageForNewElement()).adopt();
+    if (adopted.isEmpty()) {
+      return;
+    }
     TreePath[] paths = adopted.stream().map(each -> new TreePath(treeModel.treeNodeOf(each).getPath()))
       .toArray(TreePath[]::new);
     tree.setSelectionPaths(paths);
+    expandPasted(adopted);
     tree.scrollPathToVisible(paths[0]);
+  }
+
+  /** Opens the pasted packages and the packages inside of them, so that the user sees what has come in and how it is
+   * named now. */
+  private void expandPasted(List<AbstractElement_LIMO> adopted) {
+    for (AbstractElement_LIMO element : adopted) {
+      if (element instanceof ProfilePackage_LIMO profilePackage) {
+        expand(profilePackage);
+        new ProfileSubtree(model, profilePackage).packagesBelow().forEach(this::expand);
+      }
+    }
+  }
+
+  private void expand(ProfilePackage_LIMO profilePackage) {
+    tree.expandPath(new TreePath(treeModel.treeNodeOf(profilePackage).getPath()));
   }
 
   /** @return the text on the clipboard, null if there is none or the clipboard can't be read */
@@ -214,10 +233,6 @@ class ProfileTreeActions {
     catch (UnsupportedFlavorException | IOException | IllegalStateException clipboardIsNotAvailable) {
       return null;
     }
-  }
-
-  private List<Stereotype_LIMO> selectedStereotypes() {
-    return selectedMovables().stream().filter(Stereotype_LIMO.class::isInstance).map(Stereotype_LIMO.class::cast).toList();
   }
 
   private void select(AbstractElement_LIMO element) {
