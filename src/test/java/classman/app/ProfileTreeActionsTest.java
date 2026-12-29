@@ -493,7 +493,43 @@ class ProfileTreeActionsTest {
     assertEquals(List.of(icons, entity, service), childrenOf(null));
   }
 
-  /** A package is renamed in the tree like a stereotype. */
+  /** A move through the actions shows in the tree, selects the moved element, and is one step for undo. */
+  @Test
+  void movedElementShowsInItsNewPackage() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    model.discardHistory();
+
+    actions.move(List.of(service), icons);
+
+    assertEquals(List.of(icons, entity), childrenOf(null));
+    assertEquals(List.of(service), childrenOf(icons));
+    assertEquals(service, selectedObject());
+    assertEquals(List.of(service), actions.selectedMovables());
+    model.undo();
+    assertEquals(List.of(icons, entity, service), childrenOf(null));
+    assertFalse(model.canUndo());
+  }
+
+/** Several selected elements are moved together and stay selected in their new place, as one step for undo. */
+@Test
+void selectedElementsAreMovedTogether() {
+  ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+  model.discardHistory();
+  tree.setSelectionPaths(new TreePath[] {new TreePath(treeModel.treeNodeOf(entity).getPath()),
+    new TreePath(treeModel.treeNodeOf(service).getPath())});
+
+  List<AbstractElement_LIMO> dragged = actions.selectedMovables();
+  actions.move(dragged, icons);
+
+  assertEquals(List.of(entity, service), dragged);
+  assertEquals(List.of(entity, service), childrenOf(icons));
+  assertEquals(2, tree.getSelectionCount());
+  model.undo();
+  assertEquals(List.of(icons, entity, service), childrenOf(null));
+  assertFalse(model.canUndo());
+}
+
+/** A package is renamed in the tree like a stereotype. */
   @Test
   void packageIsRenamedInTheTree() {
     ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");

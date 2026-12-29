@@ -22,9 +22,10 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.font.FontRenderContext;
 
-/** Shows the elements of the live model in a tree with their names. A package has a folder, a class has the look of a
- * leaf though it has members below it, and a member or relation has no icon, only its text. A stereotype which has an
- * icon of its own shows it behind its name, as large as the other icons of the tree. */
+/** Shows the elements of the live model in a tree with their names. A package has a folder, and so has the root of the
+ * model, the title of the profile has a folder with angle brackets, a class has the look of a leaf though it has members
+ * below it, and a member or relation has no icon, only its text. A stereotype which has an icon of its own shows it
+ * behind its name, as large as the other icons of the tree. */
 public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   /** The room between the name and the icon behind it, in pixels. */
   static final int ICON_GAP = 6;
@@ -42,6 +43,9 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
       hasFocus);
     if (userObject instanceof Package_LIMO || userObject instanceof ProfilePackage_LIMO) {
       setIcon(TreeIcons.PACKAGE);
+    }
+    else if (userObject instanceof String) {
+      setIcon(TreeIcons.PROFILE);
     }
     else if (userObject instanceof Classifier_LIMO classifier) {
       setIcon(switch (classifier.kind()) {

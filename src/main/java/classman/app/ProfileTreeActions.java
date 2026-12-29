@@ -10,6 +10,7 @@ import classman.model.live.Stereotype_LIMO;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
@@ -150,6 +151,31 @@ class ProfileTreeActions {
   /** Selects the stereotype in the tree and scrolls to it as far as it has to. */
   void show(Stereotype_LIMO stereotype) {
     select(stereotype);
+  }
+
+  /** @return the selected packages and stereotypes, which can be dragged somewhere else, in the order of the selection */
+  List<AbstractElement_LIMO> selectedMovables() {
+    List<AbstractElement_LIMO> movables = new ArrayList<>();
+    TreePath[] paths = tree.getSelectionPaths();
+    for (TreePath path : paths == null ? new TreePath[0] : paths) {
+      Object selected = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+      if (selected instanceof ProfilePackage_LIMO || selected instanceof Stereotype_LIMO) {
+        movables.add((AbstractElement_LIMO) selected);
+      }
+    }
+    return movables;
+  }
+
+  /** Moves the stereotypes and packages into the package, or to the top level if there is none, and selects what has
+   * moved there. */
+  void move(List<AbstractElement_LIMO> elements, ProfilePackage_LIMO target) {
+    ProfileMove move = new ProfileMove(model);
+    List<AbstractElement_LIMO> moved = move.movedBy(elements, target);
+    move.perform(elements, target);
+    TreePath[] paths = moved.stream().map(element -> new TreePath(treeModel.treeNodeOf(element).getPath()))
+      .toArray(TreePath[]::new);
+    tree.setSelectionPaths(paths);
+    tree.scrollPathToVisible(paths[0]);
   }
 
   /** @return the selected package of the profile, null if the selection is none */

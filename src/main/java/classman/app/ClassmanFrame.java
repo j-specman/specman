@@ -9,6 +9,7 @@ import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
@@ -149,6 +150,7 @@ public class ClassmanFrame extends JFrame {
   private void installProfileActions(ProfileTreeActions actions) {
     profileActions = actions;
     profileTree.setNameCheck(new ProfileNameCheck(model), this::showNameProblem);
+    ProfileTreeTransfer.install(profileTree, actions, new ProfileMove(model), this::showNameProblem);
     profileTree.setComponentPopupMenu(new ProfileTreePopupMenu(profileTree, actions,
       new ShowInDiagramMenu(new WhereUsed(model), diagramViews::show)));
     InputMap keys = profileTree.getInputMap(JComponent.WHEN_FOCUSED);
@@ -337,6 +339,8 @@ public class ClassmanFrame extends JFrame {
     profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, Stereotype_LIMO.class,
       stereotype -> profileActions.edit(stereotype)));
     ReturnKeyOpener.install(profileTree, Stereotype_LIMO.class, stereotype -> profileActions.edit(stereotype));
+    profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, ProfilePackage_LIMO.class,
+      profilePackage -> profileActions.renameSelected()));
     new TreeClassDrag(modelTree, diagramViews::placeClasses);
     diagramViews.whenShowingInModel(this::showInModelTree);
     JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);

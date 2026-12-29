@@ -12,7 +12,9 @@ import javax.swing.Icon;
 public final class TreeIcons {
   static final int SIZE = 16;
 
-  static final Icon PACKAGE = EditorIcons.read("images/svg/material/folder.svg", SIZE);
+  static final Icon PACKAGE = EditorIcons.read("classman/app/tree/icons/package.svg", SIZE);
+  /** The title of the profile: a folder with the angle brackets of a stereotype. */
+  static final Icon PROFILE = EditorIcons.read("classman/app/tree/icons/profile.svg", SIZE);
   /** The icon of the palette of the class diagram editor, made smaller. */
   static final Icon CLASS = EditorIcons.read(ClassEditorIcons.CLASS, SIZE);
   static final Icon ENUM = EditorIcons.read("classman/app/tree/icons/enum.svg", SIZE);
