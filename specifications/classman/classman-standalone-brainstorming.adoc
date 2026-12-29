@@ -192,7 +192,7 @@ Wie viel Klasseninhalt steht im Diagramm? Laut Grammatik zeigt ein Diagramm eine
 * *Style:* Farben und Schrift einer Klasse stehen im Modell und gelten in allen Diagrammen. Ein Diagramm darf der Platzierung einen eigenen Style geben, der dann bewusst abweicht. Steht im Diagramm nichts, gilt der Style des Modells. Der User soll den Style tunlichst im Modell setzen, damit er überall gleich aussieht.
 * *Settings:* Die `.clm` hat wie ein Specman-Modell einen optionalen `settings`-Block vor dem ersten Marker (Modellname, Change-Tracking-Zustand, später mehr).
 * *Stereotypen:* Anders als Meta Tag Configs in Specman sollen Stereotypen nicht für alle Elemente gelten. Angelehnt an UML wird angegeben, wofür ein Stereotyp gilt, als einzelne Angabe aus einer kleinen Metatyp-Hierarchie, siehe "Profil bearbeiten".
-** Ausblick: Der User soll sich auch für seine Sketches eine eigene Icon-Sammlung anlegen können. Sie ist disjunkt von den Stereotypen, in denen z. B. `+<<Entity>>+` auftaucht, damit sich beide nicht vermischen. Wo sie in der `.clm` liegt (Profil, eigener Abschnitt oder Appendix), ist noch nicht entschieden.
+** Entschieden 2026-12-29 (ersetzt den früheren Ausblick auf eine eigene, von den Stereotypen getrennte Icon-Sammlung): Skizzen-Icons sind Stereotypen, siehe <<Skizzen-Icons als Stereotypen (Konzept 2026-12-29)>>.
 
 ## Architektur Stand-alone (2026-11-28)
 
@@ -341,6 +341,27 @@ Ziel: Beide Diagrammarten sind im Standalone so integriert wie das Klassendiagra
 
 *Danach:* Suche (Konzept erst nach Runde 6). Offen aus "Wo benutzt?": Skizzen-Stereotypen, Auswahl in Sequenzdiagrammen (kommt mit Schritt 2).
 
+## Skizzen-Icons als Stereotypen (Konzept 2026-12-29)
+
+Ein Skizzen-Icon ist ein Stereotyp mit Icon. Es gibt keine eigene Icon-Sammlung. Grund: Wie jemand Skizzen nutzt, ist offen. Für Wireframes sind die Icons meist eigene, für ein Kontext-Diagramm, das etwas ohne formale Diagrammform zeigt, sind es dieselben wie in den Klassendiagrammen (so im Manual, kein Zufall). Dazu passt, dass ID-Übersetzung, Löschwarnung, Namensregeln und "Wo benutzt?" für Stereotypen schon da sind.
+
+* *Palette der Skizze:* Sie bietet jedes Stereotyp mit Icon an, gleich welches "Applies to" es hat. Ein Skizzen-Icon ist nur ein Bild, das Stereotyp wird dort nicht als `<<Name>>` angewendet, "Applies to" gilt dafür nicht.
+* *Neuer Metatyp `SketchIcon`:* Er steht in der Hierarchie unter `Element`, neben Classifier, Lifeline und CombinedFragment. Ein Stereotyp dafür ist nur ein Bild und kommt in Klassen, Lebenslinien und Fragmenten nicht vor. Die Menüfilter und der Sanitizer-Fehler für ein unpassendes Stereotyp greifen schon, weil `covers` es nicht abdeckt. Ein Stereotyp `für Element` bleibt überall anwendbar.
+* *Dialog bei `SketchIcon`:* Nur Name, "Applies to" und Icon bleiben bedienbar, Label, Farben und Tag-Keys sind ausgegraut, damit man sieht, dass sie hier nichts bedeuten. Beim Wechsel zu `SketchIcon` werden sie geleert, mit OK gilt es, Abbrechen stellt alles wieder her. Das Icon ist dann Pflicht (statt "Label oder Icon"). Hat das Stereotyp Verwendungen in Klassen oder Lebenslinien, warnt der Wechsel und entfernt sie, das macht `StereotypeNarrowing` schon.
+* *Löschen eines Stereotyps mit Skizzen-Icons:* Die Warnung bekommt die Gruppe "Sketch icons", die Icons verschwinden aus den Skizzen, alles in einem Undo-Schritt, wie bei Lebenslinien-Typen. (Vorschlag, vom Benutzer nicht ausdrücklich bestätigt: Die Alternative wäre ein Platzhalterbild "Icon fehlt".)
+* *Datei, Editor, Sanitizer:* In der Skizze steht `Name (id)`, der Editor kennt nur den Namen, die Übersetzung ist dieselbe wie bei Lebenslinien (`StereotypeTranslation`, die Skizze bekommt Stereotyp-Referenzen an ihren Icons und einen Host mit Übersetzung). Sanitizer: Name per ID nachziehen, unbekannte ID ist ein Fehler, ein Icon ohne ID bekommt sie über den Namen, sonst Fehler.
+* *"Wo benutzt?":* Ein Stereotyp im Profilbaum wählt auch seine Icons in Skizzen aus.
+* *Specman bleibt unverändert,* dort gelten weiter die Meta-Tag-Icons über den Namen.
+
+*Schritte, nach jedem ein Stopp:* (a) Metatyp `SketchIcon` und Dialog, (b) Skizze mit Stereotyp-Referenzen und Palette, (c) Löschwarnung und Sanitizer.
+
+*Später, jeweils mit eigenem Konzept:*
+
+* *Packages im Profil:* Stereotypen lassen sich in Packages gliedern, auch unabhängig von Icons ("Icon Library" wäre nur eine Konvention). Die Editoren zeigen nur `<<:Name>>`, deshalb bleiben die Namen im ganzen Profil eindeutig und Packages sind reine Gliederung (sonst gäbe es qualifizierte Namen). Berührt Baum, Dateiformat, Verschieben und Löschen eines Packages. Je mehr Icons es gibt, desto dringender wird es, die Palette könnte dann nach Package gruppieren.
+* *Kopieren und Einfügen von Stereotypen:* Die Kopie hat eine neue ID. Der Name zählt weiter, aber ohne Klammern, weil die Namensregel sie verbietet: `Save` wird `Save_1`, `Save_2` und so weiter (vom Benutzer bestätigt 2026-12-29). Einmal kopieren und zehnmal einfügen soll `Save_1` bis `Save_10` ergeben, deshalb Kopieren und Einfügen und kein "Duplizieren" (das hieße `Save_1_1`). Nützt auch normalen Stereotypen.
+* *SVG-Dateien als Icons importieren:* Der schnellere Weg zu einer Sammlung. Man wählt viele Dateien aus, jede wird ein `SketchIcon`-Stereotyp mit dem Dateinamen (soweit er die Namensregel erfüllt, sonst bereinigt) als Namen. Der Import legt ausschließlich `SketchIcon`-Stereotypen an, nie andere Metatypen, und das muss auch in der Bedienung klar sein (Menütext und Dialog sagen es). Entschieden 2026-12-29, wird nach den Schritten a bis c gebaut.
+* *Export und Import von Profilen,* damit die Projekte einer Familie dieselbe Bildersprache teilen. Ein Stereotyp ist in der Datei selbstständig (Icon-Markup und ID), das bleibt so. Beim Export und Import bleibt die ID erhalten, gleiche ID heißt dasselbe Stereotyp. Offen: Import als Kopie ins Modell oder verlinkt mit einer gemeinsamen Profildatei als Quelle, und wie mit gleichen Namen bei verschiedenen IDs umzugehen ist.
+
 ## Roadmap 1.0
 
 Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-Grundlage) ist technisch abgeschlossen. Der Weg zu Classman 1.0.0 besteht aus sukzessivem Ausbau, nach jedem Schritt wird geprüft. Die Reihenfolge ergibt sich aus der Praxis, auch aus dem ersten Projekt, das von Visual Paradigm nach Classman portiert wird.
@@ -358,7 +379,8 @@ Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-G
 * Die beiden anderen Diagrammarten (Sequenz, Sketch) im Standalone-Editor, mit Panel-Muster wie beim Klassendiagramm. *Nicht vergessen:* Der Sequenz-Editor bekommt wie der Klassen-Editor einen Host, der das Modell abhört, und zeigt Namen von Klassen und Stereotypen live aus dem Modell (`SequenceDiagramProjection` gibt es schon, das Speichern nutzt sie). Bis dahin zeigt die Bildansicht im Fenster die gespeicherte Quelle ohne Projektion, ihre Namen können bis zum Speichern und Neuladen veraltet sein. Dasselbe gilt für "Wo benutzt?": Auswahl und Scrollen in Sequenzdiagrammen kommen mit dem Editor.
 * Änderungsmodus.
 * Profilbereich: Stereotypen anlegen, umbenennen, löschen, Icons, Tags, Kopplung an Meta-Typen.
-* *Nicht vergessen, Sanitizer für Sketch-Icons (gehört in denselben Schritt wie die Icons im Profil):* In einer `.clm` hat jedes Icon einer Skizze eine ID der Icon-Quelle (Profil oder eigene Icon-Sammlung, siehe Ausblick oben), in der Datei `Name (id)`, im Editor und in Specman nur der Name. Der Sanitizer zieht den Namen per ID nach, eine unbekannte ID ist ein Fehler, ein Icon ohne ID wird über den Namen ergänzt, wenn dieser in der Quelle eindeutig ist, sonst Fehler. Der Editor schreibt die ID beim Speichern. Bis dahin prüft der Sanitizer Skizzen nur auf Syntax. Vorher klären: Sind Stereotyp-Namen im Profil eindeutig?
+* *Skizzen-Icons als Stereotypen (Konzept 2026-12-29, Schritte a bis c, siehe <<Skizzen-Icons als Stereotypen (Konzept 2026-12-29)>>), einschließlich des Sanitizers:* In einer `.clm` hat jedes Icon einer Skizze die ID seines Stereotyps, in der Datei `Name (id)`, im Editor und in Specman nur der Name. Der Sanitizer zieht den Namen per ID nach, eine unbekannte ID ist ein Fehler, ein Icon ohne ID wird über den Namen ergänzt (Stereotyp-Namen sind im Profil eindeutig), sonst Fehler. Bis dahin prüft der Sanitizer Skizzen nur auf Syntax.
+* *Profil später:* Packages im Profil (eigenes Konzept), Kopieren und Einfügen von Stereotypen, Import mehrerer SVG-Dateien als Icons, Export und Import von Profilen, siehe dasselbe Konzept.
 * Suchfunktion.
 * *"Wo benutzt?" in beide Richtungen:* Für ein Element im Baum die Diagramme anzeigen, in denen es vorkommt, und dorthin navigieren. Für ein Element im Diagramm "Im Modell-Explorer anzeigen". Das dient auch dem Löschen und Umbenennen.
 * Bedienung: Verschieben per Drag and Drop für Pakete und Klassen, Umsortieren von Attributen und Methoden, Mehrfachauswahl, Kopieren und Einfügen von Klassen zwischen Diagrammen und Modellen, Tastaturbedienung im Baum, Navigationsbereich und Seiteneinteilung des PDF.
@@ -383,9 +405,9 @@ Dient dem Navigieren und später dem Löschen und Umbenennen. Es gibt keinen Ind
 * Klassen, Interfaces und Enums: in Klassendiagrammen, die sie platzieren, und als Typ einer Lebenslinie im Sequenzdiagramm (der Typ ist eine Referenz auf eine Klasse).
 * Relationen: nur in Klassendiagrammen. Sie haben Knoten im Baum, "Im Explorer anzeigen" wählt ihren eigenen Knoten.
 * Attribute und Methoden: in Klassendiagrammen, die die Klasse platzieren und das Member zeigen. Blendet das Diagramm das Member einzeln aus oder sein ganzes Fach (`hideattributes`, `hidemethods`), gilt es dort als nicht verwendet.
-* Stereotypen: in Klassendiagrammen, die eine Klasse mit dem Stereotyp platzieren (das Stereotyp einer Klasse steht im Modell, nicht im Diagramm), und in Sequenzdiagrammen mit einer Lebenslinie oder einem Fragment damit. Bei den Skizzen zählen sie mit, sobald es die Icon-Stereotypen gibt. Mehrere Klassen mit dem Stereotyp werden im Diagramm zusammen ausgewählt.
+* Stereotypen: in Klassendiagrammen, die eine Klasse mit dem Stereotyp platzieren (das Stereotyp einer Klasse steht im Modell, nicht im Diagramm), und in Sequenzdiagrammen mit einer Lebenslinie oder einem Fragment damit. Bei den Skizzen zählen die Icons mit, die das Stereotyp tragen (siehe <<Skizzen-Icons als Stereotypen (Konzept 2026-12-29)>>). Mehrere Klassen mit dem Stereotyp werden im Diagramm zusammen ausgewählt.
 * Pakete und Diagramme: in keinem Diagramm.
-* Skizzendiagramme tragen nichts zum Modell bei und verweisen auf keine Klasse und keine Relation. Ihre einzige Verbindung sind die Stereotypen, aus denen Icons in Skizzen hervorgegangen sind (Icons aus dem Profil, in der Datei über den Namen und die ID der Quelle, siehe Roadmap).
+* Skizzendiagramme tragen nichts zum Modell bei und verweisen auf keine Klasse und keine Relation. Ihre einzige Verbindung sind die Stereotypen, deren Icons sie zeigen (in der Datei Name und ID des Stereotyps).
 * Sequenzdiagramme haben im Standalone bisher nur eine Bildansicht ohne Auswahl. Das Diagramm wird geöffnet und in den Vordergrund gebracht, ausgewählt und gescrollt wird, sobald es deren Editor gibt.
 * Stereotypen lassen sich aus einem Diagramm nicht im Profil-Baum ansteuern. Wer wissen will, wo ein Stereotyp steckt, nutzt später die Suche.
 

@@ -109,6 +109,21 @@ class TagKeysEditor extends JPanel {
     changeListeners.add(listener);
   }
 
+  /** Takes all keys away, the typed one too. */
+  void clear() {
+    keys.clear();
+    field.setText("");
+    changed();
+  }
+
+  @Override
+  public void setEnabled(boolean enabled) {
+    super.setEnabled(enabled);
+    field.setEnabled(enabled);
+    list.setEnabled(enabled);
+    showButtons();
+  }
+
   /** Puts the typed key at the end of the list, if it is one which could be added. */
   void addTyped() {
     if (typed().isEmpty() || problem() != null) {
@@ -162,9 +177,10 @@ class TagKeysEditor extends JPanel {
 
   private void showButtons() {
     int index = list.getSelectedIndex();
-    addButton.setEnabled(!typed().isEmpty() && problem() == null);
-    removeButton.setEnabled(index >= 0);
-    upButton.setEnabled(index > 0);
-    downButton.setEnabled(index >= 0 && index < keys.size() - 1);
+    boolean editable = isEnabled();
+    addButton.setEnabled(editable && !typed().isEmpty() && problem() == null);
+    removeButton.setEnabled(editable && index >= 0);
+    upButton.setEnabled(editable && index > 0);
+    downButton.setEnabled(editable && index >= 0 && index < keys.size() - 1);
   }
 }

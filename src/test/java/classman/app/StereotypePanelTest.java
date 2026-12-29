@@ -161,6 +161,74 @@ class StereotypePanelTest {
     assertEquals(0, calls[0]);
   }
 
+  /** A stereotype which is only a picture of a sketch has no label, colors or tag keys: they are cleared and greyed. */
+  @Test
+  void sketchIconClearsAndGreysWhatItDoesNotUse() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.metaclassChooser().choose(Metaclass_V001.SKETCH_ICON);
+
+    StereotypeProperties properties = panel.properties();
+    assertNull(properties.label);
+    assertNull(properties.style.fill);
+    assertTrue(properties.tagKeys.isEmpty());
+    assertFalse(panel.labelField().isEnabled());
+    assertFalse(panel.tagKeysEditor().isEnabled());
+  }
+
+  /** The picture of a sketch icon shows the icon alone, not a class which has the stereotype. */
+  @Test
+  void sketchIconPreviewShowsOnlyTheIcon() {
+    StereotypePanel panel = panelOf(entity);
+    assertFalse(panel.previewTexts().isEmpty());
+
+    panel.metaclassChooser().choose(Metaclass_V001.SKETCH_ICON);
+    assertFalse(panel.previewShowsIcon());
+    panel.iconChooser().use(GOOD_SVG);
+
+    assertTrue(panel.previewShowsIcon());
+    assertTrue(panel.previewTexts().isEmpty());
+  }
+
+  /** The icon is what such a stereotype consists of, so it is required instead of "label or icon". */
+  @Test
+  void sketchIconNeedsIcon() {
+    StereotypePanel panel = panelOf(entity);
+
+    panel.metaclassChooser().choose(Metaclass_V001.SKETCH_ICON);
+
+    assertFalse(panel.isAcceptable());
+    assertEquals(AppTexts.STEREOTYPE_ICON_REQUIRED, panel.problem());
+    panel.iconChooser().use(GOOD_SVG);
+    assertTrue(panel.isAcceptable());
+  }
+
+  /** Another metaclass makes label, colors and tag keys usable again, as empty ones. */
+  @Test
+  void leavingSketchIconEnablesTheFieldsAgain() {
+    StereotypePanel panel = panelOf(entity);
+    panel.metaclassChooser().choose(Metaclass_V001.SKETCH_ICON);
+
+    panel.metaclassChooser().choose(Metaclass_V001.CLASS);
+
+    assertTrue(panel.labelField().isEnabled());
+    assertTrue(panel.tagKeysEditor().isEnabled());
+    assertEquals("", panel.labelField().getText());
+  }
+
+  /** A stereotype which is a sketch icon already is shown as such: greyed, without what it can't have. */
+  @Test
+  void existingSketchIconStartsGreyed() {
+    service.appliesTo.set(Metaclass_V001.SKETCH_ICON);
+    service.icon.set(GOOD_SVG);
+
+    StereotypePanel panel = panelOf(service);
+
+    assertFalse(panel.labelField().isEnabled());
+    assertTrue(panel.isAcceptable());
+    assertNull(panel.properties().label);
+  }
+
   /** What the dialog doesn't show, the font of the style, is kept. */
   @Test
   void restOfTheStyleIsKept() {

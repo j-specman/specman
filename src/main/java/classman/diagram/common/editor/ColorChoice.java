@@ -67,6 +67,13 @@ public class ColorChoice extends JPanel {
     showColor();
   }
 
+  @Override
+  public void setEnabled(boolean enabled) {
+    super.setEnabled(enabled);
+    choose.setEnabled(enabled);
+    showColor();
+  }
+
   private void update(Consumer<String> changed) {
     showColor();
     changed.accept(color);
@@ -74,7 +81,7 @@ public class ColorChoice extends JPanel {
 
   private void showColor() {
     choose.setIcon(new ColorSwatchIcon(shownColor()));
-    standard.setEnabled(color != null);
+    standard.setEnabled(isEnabled() && color != null);
     choose.setToolTipText(title);
   }
 }

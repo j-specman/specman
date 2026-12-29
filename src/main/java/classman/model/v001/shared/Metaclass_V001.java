@@ -11,7 +11,9 @@ public enum Metaclass_V001 {
     INTERFACE("Interface", CLASSIFIER),
     ENUMERATION("Enumeration", CLASSIFIER),
     LIFELINE("Lifeline", ELEMENT),
-    COMBINED_FRAGMENT("CombinedFragment", ELEMENT);
+    COMBINED_FRAGMENT("CombinedFragment", ELEMENT),
+    /** Not in UML: a stereotype for it is only a picture which sketches offer, no element carries it. */
+    SKETCH_ICON("SketchIcon", ELEMENT);
 
     /** The name in the file and for the user, the one of the metaclass in UML. */
     public final String umlName;

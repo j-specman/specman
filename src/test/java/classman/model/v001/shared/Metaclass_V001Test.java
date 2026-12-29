@@ -35,6 +35,17 @@ class Metaclass_V001Test {
   }
 
   @Test
+  void sketchIconIsNoClassifierNorLifeline() {
+    assertTrue(Metaclass_V001.SKETCH_ICON.covers(Metaclass_V001.SKETCH_ICON));
+    for (Metaclass_V001 other : new Metaclass_V001[]{Metaclass_V001.CLASSIFIER, Metaclass_V001.CLASS,
+      Metaclass_V001.LIFELINE, Metaclass_V001.COMBINED_FRAGMENT}) {
+      assertFalse(Metaclass_V001.SKETCH_ICON.covers(other), other.umlName);
+      assertFalse(other.covers(Metaclass_V001.SKETCH_ICON), other.umlName);
+    }
+    assertSame(Metaclass_V001.SKETCH_ICON, Metaclass_V001.ofUmlName("SketchIcon"));
+  }
+
+  @Test
   void foundByItsUmlName() {
     assertSame(Metaclass_V001.COMBINED_FRAGMENT, Metaclass_V001.ofUmlName("CombinedFragment"));
     assertNull(Metaclass_V001.ofUmlName("combinedfragment"));

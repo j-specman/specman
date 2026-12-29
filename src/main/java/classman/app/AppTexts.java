@@ -34,6 +34,7 @@ final class AppTexts {
   static final String STEREOTYPE_TAG_KEYS = "Tag keys";
   static final String STEREOTYPE_NAME_EMPTY = "The name must not be empty.";
   static final String STEREOTYPE_LABEL_OR_ICON_MISSING = "Please enter a label or choose an SVG file as icon.";
+  static final String STEREOTYPE_ICON_REQUIRED = "A stereotype for a sketch icon is only a picture, please choose an SVG file as icon.";
   static final String STEREOTYPE_ICON = "Icon";
   static final String STEREOTYPE_ICON_CHOOSE = "Choose SVG...";
   static final String STEREOTYPE_ICON_REMOVE = "Remove";

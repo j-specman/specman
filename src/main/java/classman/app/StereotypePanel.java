@@ -10,6 +10,7 @@ import classman.diagram.common.render.SceneText;
 import classman.diagram.common.render.SceneVectorImage;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.Metaclass_V001;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.CellConstraints;
 import com.jgoodies.forms.layout.FormLayout;
@@ -47,6 +48,9 @@ class StereotypePanel extends JPanel {
   private final ElementStyleModel_V001 style;
   private final StylePreview preview;
   private final List<Runnable> validityListeners = new ArrayList<>();
+  private final List<ColorChoice> colorChoices = new ArrayList<>();
+  /** The captions of what a stereotype for a sketch icon doesn't use, greyed with it. */
+  private final List<JLabel> sketchIconUnused = new ArrayList<>();
 
   StereotypePanel(Stereotype_LIMO stereotype, NameCheck nameCheck, EditorTexts texts) {
     super(new FormLayout("right:pref, 8px, fill:pref, 12px, fill:pref",
@@ -56,8 +60,9 @@ class StereotypePanel extends JPanel {
     this.style = stereotype.style.get().copy();
     this.iconChooser = new StereotypeIconChooser(stereotype.icon.get());
     this.metaclassChooser = new MetaclassChooser(stereotype.appliesTo.get());
-    this.preview = new StylePreview((shownStyle, changeSet) -> StereotypePreview.scene(nameField.getText().trim(),
-      labelOrNull(), iconChooser.iconSvg(), shownStyle));
+    this.preview = new StylePreview((shownStyle, changeSet) -> metaclassChooser.chosen() == Metaclass_V001.SKETCH_ICON
+      ? StereotypePreview.sketchIconScene(iconChooser.iconSvg())
+      : StereotypePreview.scene(nameField.getText().trim(), labelOrNull(), iconChooser.iconSvg(), shownStyle));
     setBorder(BorderFactory.createEmptyBorder(12, 12, 0, 12));
     nameField.setText(stereotype.name.get());
     labelField.setText(stereotype.label.get() != null ? stereotype.label.get() : "");
@@ -65,35 +70,65 @@ class StereotypePanel extends JPanel {
     problemLabel.setForeground(Color.RED.darker());
     addRow(1, AppTexts.STEREOTYPE_NAME, nameField);
     addRow(3, AppTexts.STEREOTYPE_APPLIES_TO, metaclassChooser);
-    addRow(5, AppTexts.STEREOTYPE_LABEL, labelField);
+    sketchIconUnused.add(addRow(5, AppTexts.STEREOTYPE_LABEL, labelField));
     addRow(7, AppTexts.STEREOTYPE_ICON, iconChooser);
-    addRow(9, texts.get("style.dialog.fill"), colorChoice("style.dialog.fill", CLASS_COLORS.fill, style.fill, texts,
-      color -> style.fill = color));
-    addRow(11, texts.get("style.dialog.line"), colorChoice("style.dialog.line", CLASS_COLORS.line, style.lineColor,
-      texts, color -> style.lineColor = color));
-    addRow(13, texts.get("style.dialog.text"), colorChoice("style.dialog.text", CLASS_COLORS.text, style.textColor,
-      texts, color -> style.textColor = color));
-    add(new JLabel(AppTexts.STEREOTYPE_TAG_KEYS), CC.xy(1, 15, CellConstraints.RIGHT, CellConstraints.TOP));
+    sketchIconUnused.add(addRow(9, texts.get("style.dialog.fill"), colorChoice("style.dialog.fill", CLASS_COLORS.fill,
+      style.fill, texts, color -> style.fill = color)));
+    sketchIconUnused.add(addRow(11, texts.get("style.dialog.line"), colorChoice("style.dialog.line", CLASS_COLORS.line,
+      style.lineColor, texts, color -> style.lineColor = color)));
+    sketchIconUnused.add(addRow(13, texts.get("style.dialog.text"), colorChoice("style.dialog.text", CLASS_COLORS.text,
+      style.textColor, texts, color -> style.textColor = color)));
+    JLabel tagKeysLabel = new JLabel(AppTexts.STEREOTYPE_TAG_KEYS);
+    sketchIconUnused.add(tagKeysLabel);
+    add(tagKeysLabel, CC.xy(1, 15, CellConstraints.RIGHT, CellConstraints.TOP));
     add(tagKeysEditor, CC.xyw(3, 15, 3));
     add(problemLabel, CC.xyw(3, 17, 3));
     add(previewPanel(texts), CC.xywh(5, 1, 1, 13));
     iconChooser.whenChanged(this::somethingChanged);
+    showAppliesTo();
     listenToFields();
     showMessage();
     refreshPreview();
   }
 
-  private void addRow(int row, String label, Component field) {
-    add(new JLabel(label), CC.xy(1, row));
+  private JLabel addRow(int row, String label, Component field) {
+    JLabel rowLabel = new JLabel(label);
+    add(rowLabel, CC.xy(1, row));
     add(field, CC.xy(3, row));
+    return rowLabel;
   }
 
   private ColorChoice colorChoice(String titleKey, String standard, String start, EditorTexts texts,
                                   Consumer<String> setter) {
-    return new ColorChoice(texts.get(titleKey), standard, start, texts, color -> {
+    ColorChoice choice = new ColorChoice(texts.get(titleKey), standard, start, texts, color -> {
       setter.accept(color);
       refreshPreview();
     });
+    colorChoices.add(choice);
+    return choice;
+  }
+
+  /** Label, colors and tag keys mean nothing for a stereotype which is only a picture of a sketch, so the form leaves them
+   * out then, empty and greyed, and the icon is what it needs. Choosing another metaclass makes them usable again, empty. */
+  private void showAppliesTo() {
+    boolean usable = metaclassChooser.chosen() != Metaclass_V001.SKETCH_ICON;
+    if (!usable) {
+      labelField.setText("");
+      style.fill = null;
+      style.lineColor = null;
+      style.textColor = null;
+      colorChoices.forEach(ColorChoice::showStandard);
+      tagKeysEditor.clear();
+    }
+    labelField.setEnabled(usable);
+    sketchIconUnused.forEach(label -> label.setEnabled(usable));
+    colorChoices.forEach(choice -> choice.setEnabled(usable));
+    tagKeysEditor.setEnabled(usable);
+  }
+
+  private void appliesToChanged() {
+    showAppliesTo();
+    somethingChanged();
   }
 
   private JPanel previewPanel(EditorTexts texts) {
@@ -107,7 +142,7 @@ class StereotypePanel extends JPanel {
     nameField.getDocument().addDocumentListener(listener(this::somethingChanged));
     labelField.getDocument().addDocumentListener(listener(this::somethingChanged));
     tagKeysEditor.whenChanged(this::somethingChanged);
-    metaclassChooser.whenChanged(this::somethingChanged);
+    metaclassChooser.whenChanged(this::appliesToChanged);
   }
 
   private static DocumentListener listener(Runnable changed) {
@@ -213,7 +248,12 @@ class StereotypePanel extends JPanel {
     if (nameProblem != null) {
       return nameProblem;
     }
-    if (labelOrNull() == null && iconChooser.iconSvg() == null) {
+    if (metaclassChooser.chosen() == Metaclass_V001.SKETCH_ICON) {
+      if (iconChooser.iconSvg() == null) {
+        return AppTexts.STEREOTYPE_ICON_REQUIRED;
+      }
+    }
+    else if (labelOrNull() == null && iconChooser.iconSvg() == null) {
       return AppTexts.STEREOTYPE_LABEL_OR_ICON_MISSING;
     }
     return tagKeysEditor.problem();
