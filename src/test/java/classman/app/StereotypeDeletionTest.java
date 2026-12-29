@@ -26,6 +26,11 @@ class StereotypeDeletionTest {
           lifeline B (22222222) <<Service>> (7b2f90c2)
           fragment (fffffff1) alt <<Entity>> (7b2f90c1) "tenant" { operand { } }
       }""";
+  private static final String SKETCH = """
+      sketchdiagram {
+          icon (1c0c0c01) at(5, 6) size(24, 24) "Entity" (7b2f90c1)
+          icon (1c0c0c02) at(40, 6) size(24, 24) "Service" (7b2f90c2)
+      }""";
 
   private ClassmanModel_LIMO model;
   private Stereotype_LIMO entity;
@@ -116,5 +121,53 @@ class StereotypeDeletionTest {
     assertTrue(sequence.source.get().contains("<<Entity>> (7b2f90c1)"), sequence.source.get());
     assertEquals(2, kunde.taggedValues.get().size());
     assertTrue(sequence.source.get().contains("TABLENAME=kunde"), sequence.source.get());
+  }
+
+  /** The warning lists the sketch icons which show the stereotype, after the others, and says they stay. */
+  @Test
+  void warningNamesSketchIcons() {
+    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH);
+
+    DeletionWarning warning = new StereotypeDeletion(model, service).warning();
+
+    assertEquals(AppTexts.STEREOTYPE_DELETION_ALSO, warning.lead());
+    assertEquals(3, warning.groups().size());
+    assertEquals(AppTexts.deletionHeading(AppTexts.DELETION_STEREOTYPE_SKETCH_ICONS, 1), warning.groups().get(2).heading());
+    assertEquals(List.of("icon at '(40, 6)' in diagram \"Context\""), warning.groups().get(2).shownLines());
+  }
+
+  /** A stereotype which only sketch icons show still needs the question. */
+  @Test
+  void stereotypeOfSketchIconsOnlyNeedsTheQuestion() {
+    Stereotype_LIMO trash = model.createStereotype("7b2f90c4", "trash");
+    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH.replace("7b2f90c2", "7b2f90c4"));
+
+    DeletionWarning warning = new StereotypeDeletion(model, trash).warning();
+
+    assertEquals(AppTexts.STEREOTYPE_DELETION_ONLY_SKETCH_ICONS, warning.lead());
+    assertEquals(1, warning.groups().size());
+  }
+
+  /** The icon stays with its name and loses the ID, which a stereotype created again under that name would not have. */
+  @Test
+  void sketchIconKeepsNameAndLosesId() {
+    Diagram_LIMO sketch = model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH);
+
+    new StereotypeDeletion(model, service).perform();
+
+    assertTrue(sketch.source.get().contains("\"Service\""), sketch.source.get());
+    assertFalse(sketch.source.get().contains("7b2f90c2"), sketch.source.get());
+    assertTrue(sketch.source.get().contains("\"Entity\" (7b2f90c1)"), sketch.source.get());
+  }
+
+  /** Undo brings the ID back with the stereotype. */
+  @Test
+  void undoBringsBackIdOfSketchIcon() {
+    Diagram_LIMO sketch = model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH);
+    new StereotypeDeletion(model, service).perform();
+
+    model.undo();
+
+    assertTrue(sketch.source.get().contains("\"Service\" (7b2f90c2)"), sketch.source.get());
   }
 }

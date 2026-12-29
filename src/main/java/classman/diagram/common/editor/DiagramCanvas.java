@@ -9,6 +9,7 @@ import javax.swing.JPanel;
 import javax.swing.JViewport;
 import javax.swing.Scrollable;
 import javax.swing.SwingUtilities;
+import javax.swing.ToolTipManager;
 import javax.swing.UIManager;
 import java.awt.BasicStroke;
 import java.awt.Color;
@@ -18,10 +19,12 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
+import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.function.Function;
 
 import static common.input.UiInputConventions.isMenuShortcutDown;
 
@@ -83,6 +86,7 @@ public class DiagramCanvas extends JPanel implements Scrollable {
   private double extentWidth;
   private double extentHeight;
   private final PointerAdapter pointer = new PointerAdapter(this::toDiagram, this::showPoint);
+  private Function<Point2D, String> toolTipSource = at -> null;
 
   public DiagramCanvas(Scene scene) {
     setBackground(Color.WHITE);
@@ -160,6 +164,18 @@ public class DiagramCanvas extends JPanel implements Scrollable {
 
   public void setPointerListener(PointerListener listener) {
     pointer.setListener(listener);
+  }
+
+  /** Lets the canvas show a tool tip over the points of the diagram for which the source has a text.
+   * @param source gives the text for a point of the diagram, null where there is none */
+  public void setToolTipSource(Function<Point2D, String> source) {
+    toolTipSource = source;
+    ToolTipManager.sharedInstance().registerComponent(this);
+  }
+
+  @Override
+  public String getToolTipText(MouseEvent event) {
+    return toolTipSource.apply(toDiagram(event.getPoint()));
   }
 
   private void showPoint(Point canvasPoint) {

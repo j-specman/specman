@@ -103,4 +103,29 @@ class StandaloneSketchHostTest {
     assertEquals(WITH_ICON, diagram.source.get());
     assertEquals(1, redraws.get());
   }
+
+  /** The stereotype is deleted: the icon stays with the name which the file has, the ID which leads nowhere is not given to
+   * the editor, since only a name can bring the icon back. */
+  @Test
+  void iconOfDeletedStereotypeKeepsItsNameButNotTheId() {
+    diagram.source.set(WITH_ICON);
+    model.removeStereotype((Stereotype_LIMO) model.find("7b2f90c1"));
+
+    String source = host.source();
+
+    assertTrue(source.contains("\"Old\""), source);
+    assertFalse(source.contains("7b2f90c1"), source);
+  }
+
+  /** A stereotype which is created again under the name of the icon gets the icon back, with its new ID. */
+  @Test
+  void stereotypeCreatedAgainTakesTheIconBack() {
+    diagram.source.set(WITH_ICON);
+    model.removeStereotype((Stereotype_LIMO) model.find("7b2f90c1"));
+    model.createStereotype("7b2f90d9", "Old");
+
+    host.sourceChanged(host.source());
+
+    assertTrue(diagram.source.get().contains("\"Old\" (7b2f90d9)"), diagram.source.get());
+  }
 }

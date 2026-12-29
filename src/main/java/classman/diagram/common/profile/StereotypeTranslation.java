@@ -29,9 +29,13 @@ public class StereotypeTranslation {
   }
 
   private void asReference(StereotypeSlot_V001 stereotype) {
-    String name = stereotype.id() == null ? null : profile.nameOf(stereotype.id());
+    String id = stereotype.id();
+    String name = id == null ? null : profile.nameOf(id);
     if (name != null) {
       stereotype.setText(StereotypeReference_V001.textOf(name));
+      stereotype.setId(null);
+    }
+    else if (id != null && references.dropsIdOfUnknownStereotype()) {
       stereotype.setId(null);
     }
   }

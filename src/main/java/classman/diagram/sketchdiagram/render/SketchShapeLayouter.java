@@ -237,7 +237,7 @@ public class SketchShapeLayouter {
     private List<AbstractSceneElement> iconOf(IconModel_V001 icon, Rectangle2D.Double frame, boolean isRemoved) {
         StereotypeLook look = icons.lookOf(icon.iconName);
         SceneVectorImage image = new SceneVectorImage(frame.x, frame.y, frame.width, frame.height,
-            look == null || look.icon == null ? ProblemIcon.get() : look.icon);
+            IconProblem.of(look) == IconProblem.NONE ? look.icon : ProblemIcon.get());
         double opacity = (double) icon.opacity / IconModel_V001.FULL_OPACITY;
         if (!isRemoved) {
             return List.of(opacity < 1 ? image.faded(opacity) : image);

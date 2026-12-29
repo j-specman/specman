@@ -31,6 +31,13 @@ public abstract class AbstractStereotypeReferences_V001<M> {
     /** @return what the user calls the elements which have stereotypes in this form, like class */
     public abstract String elementWord();
 
+    /** @return whether an element whose ID names no stereotype of the profile loses the ID on its way to the editor, which
+     * is so where the element stays when its stereotype is deleted and only a name can bring the stereotype back; the
+     * default is that the ID stays, which the sanitizer reports as a dangling reference */
+    public boolean dropsIdOfUnknownStereotype() {
+        return false;
+    }
+
     /** @return the names of the configurations which the stereotypes refer to, none for a source which can't be read */
     public Set<String> configsUsedIn(String source) {
         Set<String> names = new LinkedHashSet<>();
@@ -93,6 +100,19 @@ public abstract class AbstractStereotypeReferences_V001<M> {
                         }
                     }
                     bearer.stereotype.clear();
+                }
+            }
+        });
+    }
+
+    /** Takes only the ID of the stereotype of the profile away from every element which has it and leaves the text of the
+     * stereotype, for the elements which stay when their stereotype is deleted and which only the name can bring back.
+     * @return the source without the ID, the given source itself if no element has it */
+    public String withoutIdKeepingText(String source, String stereotypeId) {
+        return rewriter.rewritten(source, model -> {
+            for (StereotypeBearer_V001 bearer : bearersIn(model)) {
+                if (isUserOfId(bearer, stereotypeId, metaclass -> true)) {
+                    bearer.stereotype.setId(null);
                 }
             }
         });

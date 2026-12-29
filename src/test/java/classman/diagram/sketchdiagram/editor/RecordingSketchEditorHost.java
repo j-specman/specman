@@ -1,6 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.VectorImage;
 import classman.diagram.sketchdiagram.render.SketchDiagramRenderer;
 
@@ -16,6 +17,8 @@ class RecordingSketchEditorHost implements SketchEditorHost {
   private int current;
   /** The icons which the host offers, none unless a test puts some in. */
   final Map<String, VectorImage> icons = new java.util.LinkedHashMap<>();
+  /** What the host knows about the configurations icons name, nothing unless a test says. */
+  StereotypeResolver resolver = StereotypeResolver.NONE;
   /** The change set whose marks the editor writes, null if the host does not track changes. */
   String trackedChangeSet;
 
@@ -54,7 +57,7 @@ class RecordingSketchEditorHost implements SketchEditorHost {
 
   @Override
   public SketchDiagramRenderer renderer() {
-    return new SketchDiagramRenderer(ChangeColors.NONE, "Can't be drawn");
+    return new SketchDiagramRenderer(ChangeColors.NONE, "Can't be drawn", resolver);
   }
 
   @Override

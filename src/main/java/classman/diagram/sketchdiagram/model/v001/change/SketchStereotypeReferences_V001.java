@@ -74,6 +74,13 @@ public class SketchStereotypeReferences_V001 extends AbstractStereotypeReference
         return source;
     }
 
+    /** An icon stays when its stereotype is deleted and shows the name which it had. A stereotype which is created later
+     * under that name has another ID, so the name is all which can bring the icon back. */
+    @Override
+    public boolean dropsIdOfUnknownStereotype() {
+        return true;
+    }
+
     @Override
     public String elementWord() {
         return "icon";

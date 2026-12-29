@@ -48,6 +48,22 @@ class SequencePaletteTest {
     return buttons().stream().filter(button -> text.equals(button.getText())).findFirst().orElse(null);
   }
 
+  /** The buttons of the tracking of changes belong to the editor and move into each new palette, which doesn't make
+   * their text larger. */
+  @Test
+  void textOfTrackingButtonsStaysTheSizeInNewPalettes() {
+    ChangeTrackingControls tracking = new ChangeTrackingControls(texts, host, host.changeSets(),
+      host.renderer().changePalette(), EditorIcons.SIZE);
+    new SequencePalette(texts, listener, tracking);
+    float first = tracking.trackButton().getFont().getSize2D();
+
+    new SequencePalette(texts, listener, tracking);
+    new SequencePalette(texts, listener, tracking);
+
+    assertEquals(first, tracking.trackButton().getFont().getSize2D());
+    assertEquals(first, tracking.changeSetButton().getFont().getSize2D());
+  }
+
   /** From the top: lifelines, messages, self, create, delete, the two kinds of fragments, note, anchor, then what every
    * editor has. The button which switches the texts has none. */
   @Test

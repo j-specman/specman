@@ -40,6 +40,11 @@ public final class SketchDiagramRenderer {
         }
     }
 
+    /** @return why the icon of the configuration of that name shows the problem icon, NONE if it shows its picture */
+    public IconProblem problemOf(String iconName) {
+        return IconProblem.of(icons.lookOf(iconName));
+    }
+
     /** @return the colors of the change marks of the host's change sets */
     public ChangePalette changePalette() {
         return new ChangePalette(changeColors);

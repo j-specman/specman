@@ -11,6 +11,7 @@ import javax.swing.SwingConstants;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.Insets;
 import java.awt.Point;
 import java.util.ArrayList;
@@ -34,6 +35,7 @@ public abstract class AbstractEditorPalette extends JToolBar {
   /** How much larger than a standard button the text of the buttons is, which the trees of the application match. */
   public static final float TEXT_SCALE = 1.2f;
   private static final int ICON_TEXT_GAP = 8;
+  private static final String BASE_FONT = "classman.palette.baseFont";
   /** Whether the buttons show a text, for the palettes which are made from now on: what the user switched to last, as
    * long as the application runs. Text at first. */
   private static boolean showTextInNewPalettes = true;
@@ -223,9 +225,17 @@ public abstract class AbstractEditorPalette extends JToolBar {
     add(button);
   }
 
+  /** Scales the text from the font the button had before any palette styled it: the buttons of the tracking of changes
+   * are the editor's and move into every new palette, so a scale on top of the current font would grow the text with
+   * each palette. */
   protected void styleElementButton(AbstractButton button) {
+    Font baseFont = (Font) button.getClientProperty(BASE_FONT);
+    if (baseFont == null) {
+      baseFont = button.getFont();
+      button.putClientProperty(BASE_FONT, baseFont);
+    }
     button.setMargin(new Insets(0, 0, 0, 0));
-    button.setFont(button.getFont().deriveFont(button.getFont().getSize2D() * TEXT_SCALE));
+    button.setFont(baseFont.deriveFont(baseFont.getSize2D() * TEXT_SCALE));
     button.setIconTextGap(ICON_TEXT_GAP);
     button.setHorizontalAlignment(SwingConstants.LEADING);
     button.setHorizontalTextPosition(SwingConstants.TRAILING);

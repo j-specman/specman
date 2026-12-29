@@ -60,6 +60,7 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         canvas.setPointerListener(new SketchPointerControl(editing, this::showDiagram, textEditor::start,
             textEditor::startTypingIntoPendingTextField, this::showContextMenu, canvas::toDiagramLength));
         scrollPane = new JScrollPane(canvas);
+        canvas.setToolTipSource(new IconProblemTip(editing, texts)::at);
         copyAndExport = new CopyAndExport(this, texts, canvas, "window.title.sketch", ClassDiagramTransferable::of);
         clipboard = new SketchClipboardActions(editing, copyAndExport);
         changeTracking = new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),

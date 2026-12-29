@@ -24,6 +24,7 @@ import classman.diagram.sketchdiagram.model.v001.change.SketchTextSlots_V001;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001;
+import classman.diagram.sketchdiagram.render.IconProblem;
 import classman.diagram.sketchdiagram.render.SketchDiagramLayout;
 
 import java.awt.geom.Point2D;
@@ -984,6 +985,16 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     // ---- text ----
+
+    /** @return the icon at the point, null if there is none */
+    IconModel_V001 iconAt(Point2D at) {
+        return hits.leafAt(at, 0) instanceof IconModel_V001 icon ? icon : null;
+    }
+
+    /** @return why the icon shows the problem icon instead of its picture, NONE if it shows its picture */
+    IconProblem problemOf(IconModel_V001 icon) {
+        return host.renderer().problemOf(icon.iconName);
+    }
 
     /** @return the topmost box, ellipse or text field at the point, also inside a group, null if there is none */
     AbstractShapeModel_V001 shapeAt(Point2D at) {
