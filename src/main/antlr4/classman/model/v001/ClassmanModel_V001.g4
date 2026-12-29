@@ -66,14 +66,25 @@ settingEntry
 // ------------------------------------------------------------ profile
 
 profileSection
-    : PROFILE_MARK stereotypeDecl*
+    : PROFILE_MARK profileElement*
+    ;
+
+// Packages only group the stereotypes, they are no part of the model tree and live in the profile section. A package lies in
+// another one by `in`, a stereotype lies in a package by `in` right behind its ID, none means the top level.
+profileElement
+    : profilePackageDecl
+    | stereotypeDecl
+    ;
+
+profilePackageDecl
+    : PACKAGE name ELEMENT_ID parentRef=inRef?
     ;
 
 // The properties of a meta tag configuration of Specman: name, label, icon and colors. The tagged value keys of the
 // stereotype in braces. Change tracking doesn't apply here. The metaclass which the stereotype applies to may be left
 // out, which means Element, the root.
 stereotypeDecl
-    : STEREOTYPEDEF name ELEMENT_ID appliesToSpec? labelSpec? iconSpec? styleSpec? tagKeys?
+    : STEREOTYPEDEF name ELEMENT_ID parentRef=inRef? appliesToSpec? labelSpec? iconSpec? styleSpec? tagKeys?
     ;
 
 // A metaclass of UML by its name: Element, Classifier, Class, Interface, Enumeration, Lifeline, CombinedFragment. The

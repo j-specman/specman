@@ -15,6 +15,7 @@ import classman.model.v001.ClassmanSettingsModel_V001;
 import classman.model.v001.DiagramEnvelopeModel_V001;
 import classman.model.v001.PackageModel_V001;
 import classman.model.v001.RelationModel_V001;
+import classman.model.v001.ProfilePackageModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 
 import java.util.ArrayList;
@@ -48,6 +49,9 @@ public class ClassmanModelSerializer_V001 {
         StringBuilder out = new StringBuilder(ENVELOPE).append('\n');
         appendSettings(out, model.settings);
         out.append(PROFILE_MARK).append('\n');
+        for (ProfilePackageModel_V001 profilePackage : model.profilePackages) {
+            appendProfilePackageDecl(out, profilePackage);
+        }
         for (StereotypeModel_V001 stereotype : model.stereotypes) {
             appendStereotypeDecl(out, stereotype);
         }
@@ -79,9 +83,23 @@ public class ClassmanModelSerializer_V001 {
         out.append("}\n");
     }
 
+    private void appendProfilePackageDecl(StringBuilder out, ProfilePackageModel_V001 profilePackage) {
+        out.append("package ").append(members.name(profilePackage.name));
+        appendId(out, profilePackage.id);
+        appendIn(out, profilePackage.parentId);
+        out.append('\n');
+    }
+
+    private void appendIn(StringBuilder out, String parentId) {
+        if (parentId != null) {
+            out.append(" in ").append(parentId);
+        }
+    }
+
     private void appendStereotypeDecl(StringBuilder out, StereotypeModel_V001 stereotype) {
         out.append("stereotype ").append(members.name(stereotype.name));
         appendId(out, stereotype.id);
+        appendIn(out, stereotype.parentId);
         out.append(" for ").append(stereotype.appliesTo.umlName);
         if (stereotype.label != null) {
             out.append(" label ").append(quoted(stereotype.label));
@@ -131,9 +149,7 @@ public class ClassmanModelSerializer_V001 {
     }
 
     private void appendParent(StringBuilder out, AbstractNodeModel_V001 node) {
-        if (node.parentId != null) {
-            out.append(" in ").append(node.parentId);
-        }
+        appendIn(out, node.parentId);
     }
 
     // ---- classes ----

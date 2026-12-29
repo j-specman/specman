@@ -10,6 +10,8 @@ import classman.model.v001.ClassmanModel_V001Lexer;
 import classman.model.v001.ClassmanModel_V001Parser;
 import classman.model.v001.ClassmanModel_V001Parser.AssocClassLinkContext;
 import classman.model.v001.ClassmanModel_V001Parser.AppliesToSpecContext;
+import classman.model.v001.ClassmanModel_V001Parser.ProfileElementContext;
+import classman.model.v001.ClassmanModel_V001Parser.ProfilePackageDeclContext;
 import classman.model.v001.ClassmanModel_V001Parser.ChangeMarkContext;
 import classman.model.v001.ClassmanModel_V001Parser.DiagramNameContext;
 import classman.model.v001.ClassmanModel_V001Parser.TextChangeContext;
@@ -29,6 +31,7 @@ import classman.model.v001.ClassmanModel_V001Parser.TagKeyContext;
 import classman.model.v001.DiagramEnvelopeModel_V001;
 import classman.model.v001.PackageModel_V001;
 import classman.model.v001.RelationModel_V001;
+import classman.model.v001.ProfilePackageModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 import classman.model.v001.ClassmanSettingsModel_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
@@ -77,8 +80,13 @@ public class ClassmanModelParser_V001 {
     private ClassmanModel_V001 build(ClmContext tree) throws ClassmanModelParseException {
         ClassmanModel_V001 model = new ClassmanModel_V001();
         readSettings(model.settings, tree);
-        for (StereotypeDeclContext stereotype : tree.profileSection().stereotypeDecl()) {
-            model.stereotypes.add(stereotype(stereotype));
+        for (ProfileElementContext element : tree.profileSection().profileElement()) {
+            if (element.profilePackageDecl() != null) {
+                model.profilePackages.add(profilePackage(element.profilePackageDecl()));
+            }
+            else {
+                model.stereotypes.add(stereotype(element.stereotypeDecl()));
+            }
         }
         for (ModelElementContext element : tree.modelSection().modelElement()) {
             model.elements.add(element(element));
@@ -139,8 +147,15 @@ public class ClassmanModelParser_V001 {
         return metaclass;
     }
 
+    private ProfilePackageModel_V001 profilePackage(ProfilePackageDeclContext ctx) {
+        ProfilePackageModel_V001 model = new ProfilePackageModel_V001(text(ctx.name()), id(ctx.ELEMENT_ID()));
+        model.parentId = ctx.parentRef == null ? null : ctx.parentRef.HEX_ID().getText();
+        return model;
+    }
+
     private StereotypeModel_V001 stereotype(StereotypeDeclContext ctx) throws ClassmanModelParseException {
         StereotypeModel_V001 model = new StereotypeModel_V001(text(ctx.name()), id(ctx.ELEMENT_ID()));
+        model.parentId = ctx.parentRef == null ? null : ctx.parentRef.HEX_ID().getText();
         if (ctx.appliesToSpec() != null) {
             model.appliesTo = metaclass(ctx.appliesToSpec());
         }

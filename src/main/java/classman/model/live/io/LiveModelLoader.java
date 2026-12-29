@@ -9,6 +9,7 @@ import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
+import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.AbstractNodeModel_V001;
 import classman.model.v001.AssocLinkModel_V001;
@@ -17,6 +18,7 @@ import classman.model.v001.ClassmanModel_V001;
 import classman.model.v001.DiagramEnvelopeModel_V001;
 import classman.model.v001.PackageModel_V001;
 import classman.model.v001.RelationModel_V001;
+import classman.model.v001.ProfilePackageModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 import classman.model.v001.shared.StereotypeReference_V001;
 import classman.model.v001.io.ClassmanModelParseException;
@@ -45,6 +47,9 @@ public class LiveModelLoader {
   private final Map<String, AbstractNodeModel_V001> fileNodesById = new HashMap<>();
   private final Set<AbstractNodeModel_V001> created = Collections.newSetFromMap(new IdentityHashMap<>());
   private final Set<String> underConstruction = new HashSet<>();
+  private final Map<String, ProfilePackageModel_V001> fileProfilePackagesById = new HashMap<>();
+  private final Set<ProfilePackageModel_V001> createdProfilePackages = Collections.newSetFromMap(new IdentityHashMap<>());
+  private final Set<String> profilePackagesUnderConstruction = new HashSet<>();
   private ClassmanModel_LIMO model;
   private ClassifierLoader classifierLoader;
 
@@ -79,6 +84,7 @@ public class LiveModelLoader {
   private void build(ClassmanModel_V001 file) {
     model.settings().changeModeEnabled.set(file.settings.isChangeModeEnabled());
     model.settings().changeSetName.set(file.settings.changeSetName);
+    loadProfilePackages(file);
     for (StereotypeModel_V001 stereotype : file.stereotypes) {
       loadStereotype(stereotype);
     }
@@ -106,7 +112,67 @@ public class LiveModelLoader {
 
   // ---- profile ----
 
-  private void loadStereotype(StereotypeModel_V001 file) {
+private void loadProfilePackages(ClassmanModel_V001 file) {
+  for (ProfilePackageModel_V001 profilePackage : file.profilePackages) {
+    fileProfilePackagesById.put(profilePackage.id, profilePackage);
+  }
+  for (ProfilePackageModel_V001 profilePackage : file.profilePackages) {
+    ensureProfilePackageCreated(profilePackage);
+  }
+}
+
+private void ensureProfilePackageCreated(ProfilePackageModel_V001 file) {
+  if (createdProfilePackages.contains(file) || !profilePackagesUnderConstruction.add(file.id)) {
+    return;
+  }
+  ProfilePackage_LIMO parent = file.parentId == null ? null : parentProfilePackageOf(file);
+  boolean hasParent = file.parentId == null || parent != null;
+  if (hasParent && !isTaken(file.id)) {
+    if (hasSiblingNamed(parent, file.name)) {
+      report("The package name " + file.name + " is taken more than once in the same package.");
+    }
+    model.createProfilePackage(parent, file.id, file.name);
+    createdProfilePackages.add(file);
+  }
+  profilePackagesUnderConstruction.remove(file.id);
+}
+
+/** @return the profile package which the file says the package lies in, null if it says something which can't be built */
+private ProfilePackage_LIMO parentProfilePackageOf(ProfilePackageModel_V001 file) {
+  ProfilePackageModel_V001 parentFile = fileProfilePackagesById.get(file.parentId);
+  if (parentFile == null) {
+    report("The package " + file.id + " lies in " + file.parentId + ", which is no package of the profile.");
+    return null;
+  }
+  if (profilePackagesUnderConstruction.contains(parentFile.id)) {
+    String first = parentFile.id.compareTo(file.id) < 0 ? parentFile.id : file.id;
+    String second = first.equals(file.id) ? parentFile.id : file.id;
+    report("The packages " + first + " and " + second + " lie in each other.");
+    return null;
+  }
+  ensureProfilePackageCreated(parentFile);
+  return model.find(parentFile.id) instanceof ProfilePackage_LIMO parent ? parent : null;
+}
+
+private boolean hasSiblingNamed(ProfilePackage_LIMO parent, String name) {
+  return model.profilePackages().stream()
+    .anyMatch(each -> each.parent.get() == parent && each.name.get().equals(name));
+}
+
+/** @return the profile package which the file says the stereotype lies in, null for the top level and for something which
+ * can't be built, which is reported */
+private ProfilePackage_LIMO profilePackageOf(StereotypeModel_V001 file) {
+  if (file.parentId == null) {
+    return null;
+  }
+  if (model.find(file.parentId) instanceof ProfilePackage_LIMO parent) {
+    return parent;
+  }
+  report("The stereotype " + file.id + " lies in " + file.parentId + ", which is no package of the profile.");
+  return null;
+}
+
+private void loadStereotype(StereotypeModel_V001 file) {
     if (isTaken(file.id)) {
       return;
     }
@@ -119,6 +185,7 @@ public class LiveModelLoader {
       return;
     }
     Stereotype_LIMO stereotype = model.createStereotype(file.id, file.name);
+    stereotype.profilePackage.set(profilePackageOf(file));
     stereotype.label.set(file.label);
     stereotype.icon.set(file.iconSvg);
     stereotype.appliesTo.set(file.appliesTo);

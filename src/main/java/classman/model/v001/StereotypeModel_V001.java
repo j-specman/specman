@@ -9,6 +9,8 @@ import java.util.List;
 public class StereotypeModel_V001 {
     public String name;
     public String id;
+    /** The ID of the profile package which the stereotype lies in, null for the top level. */
+    public String parentId;
     /** Null if the stereotype has no label, so that it shows only its icon. One of label and icon is there. */
     public String label;
     /** The markup of the SVG which stands for the stereotype, null if it has no icon. */

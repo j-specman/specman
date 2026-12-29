@@ -32,6 +32,7 @@ public class ClassmanModel_LIMO {
 
   private final Random random;
   private final Map<String, AbstractElement_LIMO> elementsById = new HashMap<>();
+  private final ElementList<ProfilePackage_LIMO> profilePackages = new ElementList<>(this, null);
   private final ElementList<Stereotype_LIMO> stereotypes = new ElementList<>(this, null);
   private final ElementList<Relation_LIMO> relations = new ElementList<>(this, null);
   private final ElementList<AssocLink_LIMO> assocLinks = new ElementList<>(this, null);
@@ -69,6 +70,11 @@ public class ClassmanModel_LIMO {
 
   public List<Stereotype_LIMO> stereotypes() {
     return stereotypes.items();
+  }
+
+  /** @return all packages of the profile, whichever package they lie in, in the order they were made */
+  public List<ProfilePackage_LIMO> profilePackages() {
+    return profilePackages.items();
   }
 
   public List<Relation_LIMO> relations() {
@@ -209,6 +215,16 @@ public class ClassmanModel_LIMO {
   }
 
   // ---- the profile, relations and links ----
+
+  /** @param parent the package of the profile which the new one lies in, null for the top level */
+  public ProfilePackage_LIMO createProfilePackage(ProfilePackage_LIMO parent, String name) {
+    return createProfilePackage(parent, newId(), name);
+  }
+
+  /** @param id the ID which the element has in the file */
+  public ProfilePackage_LIMO createProfilePackage(ProfilePackage_LIMO parent, String id, String name) {
+    return appendNew(profilePackages, new ProfilePackage_LIMO(this, id, name, parent));
+  }
 
   public Stereotype_LIMO createStereotype(String name) {
     return createStereotype(newId(), name);

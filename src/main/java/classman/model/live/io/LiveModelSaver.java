@@ -7,6 +7,7 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
+import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.AbstractNodeModel_V001;
 import classman.model.v001.AssocLinkModel_V001;
@@ -14,6 +15,7 @@ import classman.model.v001.ClassmanModel_V001;
 import classman.model.v001.DiagramEnvelopeModel_V001;
 import classman.model.v001.PackageModel_V001;
 import classman.model.v001.RelationModel_V001;
+import classman.model.v001.ProfilePackageModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 import classman.model.v001.io.ClassmanModelSerializer_V001;
 
@@ -61,6 +63,7 @@ public class LiveModelSaver {
     file.settings.name = model.root().name.get();
     file.settings.changeModeEnabled = model.settings().changeModeEnabled.get();
     file.settings.changeSetName = model.settings().changeSetName.get();
+    saveProfilePackages(null);
     for (Stereotype_LIMO stereotype : model.stereotypes()) {
       file.stereotypes.add(saveStereotype(stereotype));
     }
@@ -74,8 +77,22 @@ public class LiveModelSaver {
     return file;
   }
 
+  /** Writes the packages which lie in the given one, each followed by the packages in it, so that a package stands before
+   * what lies in it. */
+  private void saveProfilePackages(ProfilePackage_LIMO parent) {
+    for (ProfilePackage_LIMO profilePackage : model.profilePackages()) {
+      if (profilePackage.parent.get() == parent) {
+        ProfilePackageModel_V001 saved = new ProfilePackageModel_V001(profilePackage.name.get(), profilePackage.id());
+        saved.parentId = parent == null ? null : parent.id();
+        file.profilePackages.add(saved);
+        saveProfilePackages(profilePackage);
+      }
+    }
+  }
+
   private StereotypeModel_V001 saveStereotype(Stereotype_LIMO stereotype) {
     StereotypeModel_V001 saved = new StereotypeModel_V001(stereotype.name.get(), stereotype.id());
+    saved.parentId = stereotype.profilePackage.get() == null ? null : stereotype.profilePackage.get().id();
     saved.label = stereotype.label.get();
     saved.iconSvg = stereotype.icon.get();
     saved.appliesTo = stereotype.appliesTo.get();
