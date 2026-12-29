@@ -1,0 +1,134 @@
+package classman.app;
+
+import classman.diagram.common.profile.ProfileStereotypes;
+import classman.diagram.common.profile.StereotypeTranslation;
+import classman.diagram.kind.DiagramKinds;
+import classman.diagram.sequencediagram.editor.SequenceDiagramEditing;
+import classman.diagram.sequencediagram.model.v001.change.SequenceStereotypeReferences_V001;
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Diagram_LIMO;
+import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.ClassKind_V001;
+import classman.model.live.Classifier_LIMO;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The editor of a sequence diagram in the stand-alone application works on the model: its lifelines show the names
+ * which the model gives their classes and stereotypes, and what it does is part of the one history of the model. */
+class StandaloneSequenceHostTest {
+  static {
+    System.setProperty("java.awt.headless", "true");
+  }
+
+  private static final String FILE = """
+      sequencediagram "Flow" (bbbbbbbb) {
+          lifeline A (11111111) <<Entity>> (7b2f90c1) : Old type(33333333)
+          lifeline B (22222222) : Free
+      }""";
+
+  private ClassmanModel_LIMO model;
+  private Classifier_LIMO customer;
+  private Diagram_LIMO diagram;
+  private StandaloneSequenceHost host;
+  private final AtomicInteger refreshes = new AtomicInteger();
+  private final AtomicInteger redraws = new AtomicInteger();
+
+  @BeforeEach
+  void setUp() {
+    model = new ClassmanModel_LIMO("Bank", new Random(3));
+    model.createStereotype("7b2f90c1", "Entity");
+    customer = model.createClassifier(model.root(), "33333333", ClassKind_V001.CLASS, "Customer");
+    diagram = model.createDiagram(model.root(), "bbbbbbbb", "sequencediagram", "Flow", FILE);
+    host = new StandaloneSequenceHost(model, diagram,
+      new StereotypeTranslation(new ProfileStereotypes(model), new SequenceStereotypeReferences_V001()));
+    host.whenSourceChanged(refreshes::incrementAndGet);
+    host.whenLookChanged(redraws::incrementAndGet);
+  }
+
+  /** The editor gets the lifeline with the name which its class has now, and the stereotype as a reference. */
+  @Test
+  void lifelineShowsNameOfItsClass() {
+    String source = host.source();
+
+    assertTrue(source.contains(": Customer"), source);
+    assertTrue(source.contains("<<:Entity>>"), source);
+    assertTrue(source.contains(": Free"), source);
+    assertEquals(FILE, diagram.source.get());
+  }
+
+  /** A class is renamed in the tree: the editor is told, and the file keeps what it has. */
+  @Test
+  void renamedClassIsShown() {
+    customer.name.set("Client");
+
+    assertTrue(host.source().contains(": Client"));
+    assertEquals(1, refreshes.get());
+    assertEquals(0, redraws.get());
+  }
+
+  /** The editor stores what it did with the stereotype by ID, and doesn't reload what it wrote itself. */
+  @Test
+  void editedSourceIsStoredByIdAndNotReloaded() throws Exception {
+    SequenceDiagramEditing editing = editingOf(host.source());
+    editing.selectLifelinesOfType("33333333");
+
+    editing.setLifelineName(editing.selectedLifeline(), "Alice");
+
+    assertTrue(diagram.source.get().contains("lifeline Alice"), diagram.source.get());
+    assertTrue(diagram.source.get().contains("<<Entity>> (7b2f90c1)"), diagram.source.get());
+    assertFalse(diagram.source.get().contains(":Entity"), diagram.source.get());
+    assertEquals(editing.source(), host.source());
+  }
+
+  /** Undo is the one of the model: it takes back the last step and the editor is told. */
+  @Test
+  void undoIsTheModelsUndo() throws Exception {
+    SequenceDiagramEditing editing = editingOf(host.source());
+    editing.selectLifelinesOfType("33333333");
+    editing.setLifelineName(editing.selectedLifeline(), "Alice");
+    refreshes.set(0);
+
+    host.undo();
+
+    assertEquals(FILE, diagram.source.get());
+    assertEquals(1, refreshes.get());
+  }
+
+  /** The profile is renamed: the editor draws the diagram anew, the file stays as it is. */
+  @Test
+  void renamedStereotypeShowsInDiagram() {
+    ((Stereotype_LIMO) model.find("7b2f90c1")).name.set("Table");
+
+    assertTrue(host.source().contains("<<:Table>>"));
+    assertEquals(FILE, diagram.source.get());
+    assertEquals(1, redraws.get());
+  }
+
+  /** What the where-used search selects: the lifelines of a class, and the lifelines and fragments with a stereotype. */
+  @Test
+  void usersAreSelectedTogether() throws Exception {
+    String twoUsers = FILE.replace("lifeline B (22222222) : Free",
+      "lifeline B (22222222) <<Entity>> (7b2f90c1)");
+    diagram.source.set(twoUsers);
+    SequenceDiagramEditing editing = editingOf(host.source());
+
+    editing.selectLifelinesOfType("33333333");
+    assertEquals(1, editing.selectedElements().size());
+
+    editing.selectUsersOfStereotype(":Entity");
+    assertEquals(2, editing.selectedElements().size());
+    assertTrue(editing.selectionArea().getWidth() > 0);
+  }
+
+  private SequenceDiagramEditing editingOf(String source) throws Exception {
+    return new SequenceDiagramEditing(source,
+      new DiagramKinds(new StandaloneClassmanServices(new ProfileStereotypes(model))).sequenceDiagram.editorHost(host));
+  }
+}

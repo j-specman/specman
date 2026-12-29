@@ -236,7 +236,8 @@ class SequencePointerControl implements PointerListener {
     showDiagram.run();
     if (editing.selectedLifeline() != null || editing.selectedNote() != null
         || editing.selectedFragment() != null
-        || editing.movableMessageTextAt(at) != null || editing.endHandleAt(at, tolerance) != null) {
+        || editing.movableMessageTextAt(at) != null || editing.endHandleAt(at, tolerance) != null
+        || !editing.hasSelection() && editing.canShowDiagramInModel()) {
       showContextMenu.accept(at);
     }
   }

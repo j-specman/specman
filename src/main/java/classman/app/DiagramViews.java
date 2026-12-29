@@ -4,6 +4,8 @@ import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.common.editor.EditorViewPort;
+import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
+import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
 import classman.diagram.kind.DiagramKinds;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
@@ -115,24 +117,27 @@ class DiagramViews extends JPanel implements ModelListener {
     model.addListener(this);
   }
 
-  /** @return whether the view shows the diagram of the new model, after it has been told to: a picture of a class
-   * diagram needs an editor as soon as the source can be edited, and an editor which refuses the source needs to be
-   * a picture */
+  /** @return whether the view shows the diagram of the new model, after it has been told to: a picture of a diagram
+   * needs an editor as soon as the source can be edited, and an editor which refuses the source needs to be a picture */
   private boolean canKeep(DiagramView view, Diagram_LIMO diagram) {
     boolean isSameKind = diagram.kind().equals(view.diagram().kind());
-    boolean isPictureStaying = view instanceof ClassDiagramEditorView || !isEditable(diagram);
+    boolean isPictureStaying = view instanceof EditorDiagramView || !isEditable(diagram);
     return isSameKind && isPictureStaying && view.rebind(model, diagram);
   }
 
   private boolean isEditable(Diagram_LIMO diagram) {
-    if (!diagram.kind().equals(kinds.classDiagram.keyword())) {
+    try {
+      if (diagram.kind().equals(kinds.classDiagram.keyword())) {
+        new ClassDiagramParser_V001().parse(diagram.source.get());
+        return true;
+      }
+      if (diagram.kind().equals(kinds.sequenceDiagram.keyword())) {
+        new SequenceDiagramParser_V001().parse(diagram.source.get());
+        return true;
+      }
       return false;
     }
-    try {
-      new ClassDiagramParser_V001().parse(diagram.source.get());
-      return true;
-    }
-    catch (ClassDiagramParseException refused) {
+    catch (ClassDiagramParseException | SequenceDiagramParseException refused) {
       return false;
     }
   }
@@ -174,14 +179,13 @@ class DiagramViews extends JPanel implements ModelListener {
   }
 
   /** Shows the diagram like {@link #open}, and selects the element in it, with the visible part of the diagram moved
-   * to it if it has to be. For a stereotype that is the classes which have it, together. A diagram which has no editor
+   * to it if it has to be. For a stereotype that is the elements which have it, together. A diagram which has no editor
    * is only shown. */
   void show(Diagram_LIMO diagram, AbstractElement_LIMO element) {
     open(diagram);
     DiagramView view = viewOf(diagram);
     if (element instanceof Stereotype_LIMO stereotype) {
-      List<Classifier_LIMO> classes = new WhereUsed(model).classesWith(stereotype, diagram.source.get());
-      view.showClasses(classes.stream().map(Classifier_LIMO::id).toList());
+      view.showUsersOf(stereotype);
     }
     else {
       view.showElement(element);
@@ -212,16 +216,19 @@ class DiagramViews extends JPanel implements ModelListener {
     return selectedView();
   }
 
-  /** A class diagram gets its editor. A source which the editor refuses, and the other forms of diagram, are shown as a
-   * picture, which says what is wrong with such a source. */
+  /** A class diagram and a sequence diagram get their editor. A source which the editor refuses, and the other forms of
+   * diagram, are shown as a picture, which says what is wrong with such a source. */
   private DiagramView createView(Diagram_LIMO diagram) {
-    if (diagram.kind().equals(kinds.classDiagram.keyword())) {
-      try {
-        return new ClassDiagramEditorView(model, diagram, kinds, profile, id -> showingInModel.accept(id));
+    try {
+      if (diagram.kind().equals(kinds.classDiagram.keyword())) {
+        return ClassDiagramEditorView.create(model, diagram, kinds, profile, id -> showingInModel.accept(id));
       }
-      catch (ClassDiagramParseException | IllegalArgumentException refused) {
-        return new PictureDiagramView(diagram, kinds);
+      if (diagram.kind().equals(kinds.sequenceDiagram.keyword())) {
+        return SequenceDiagramEditorView.create(model, diagram, kinds, profile, id -> showingInModel.accept(id));
       }
+    }
+    catch (ClassDiagramParseException | SequenceDiagramParseException | IllegalArgumentException refused) {
+      return new PictureDiagramView(diagram, kinds);
     }
     return new PictureDiagramView(diagram, kinds);
   }

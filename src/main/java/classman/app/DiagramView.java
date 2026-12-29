@@ -4,6 +4,7 @@ import classman.diagram.common.editor.EditorViewPort;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Stereotype_LIMO;
 
 import javax.swing.JPanel;
 import java.awt.LayoutManager;
@@ -47,9 +48,9 @@ abstract class DiagramView extends JPanel {
   void showElement(AbstractElement_LIMO element) {
   }
 
-  /** Selects the classes with the IDs together and shows them, for a view which has an editor. Nothing happens for IDs
-   * which the diagram doesn't have. */
-  void showClasses(Collection<String> classIds) {
+  /** Selects the elements of the diagram which have the stereotype together and shows them, for a view which has an editor.
+   * Nothing happens if the diagram has none. */
+  void showUsersOf(Stereotype_LIMO stereotype) {
   }
 
   /** Selects the classes with the IDs in the diagram, for a view which has an editor. */

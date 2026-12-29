@@ -27,6 +27,7 @@ class ModelTreePopupMenu extends JPopupMenu {
     addItem(AppTexts.NEW_INTERFACE, () -> actions.createClassifier(ClassKind_V001.INTERFACE));
     addItem(AppTexts.NEW_ENUM, () -> actions.createClassifier(ClassKind_V001.ENUM));
     addItem(AppTexts.NEW_CLASS_DIAGRAM, actions::createClassDiagram);
+    addItem(AppTexts.NEW_SEQUENCE_DIAGRAM, actions::createSequenceDiagram);
     addSeparator();
     showInDiagramIndex = getComponentCount();
     add(showInDiagramItem);

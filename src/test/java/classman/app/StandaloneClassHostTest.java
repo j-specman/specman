@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The editor of a diagram in the stand-alone application works on the model: its stereotypes are those of the profile,
  * and what it does is part of the one history of the model. */
-class StandaloneEditorHostTest {
+class StandaloneClassHostTest {
   static {
     System.setProperty("java.awt.headless", "true");
   }
@@ -47,7 +47,7 @@ class StandaloneEditorHostTest {
   private ClassmanModel_LIMO model;
   private Stereotype_LIMO entity;
   private Diagram_LIMO diagram;
-  private StandaloneEditorHost host;
+  private StandaloneClassHost host;
   private final AtomicInteger refreshes = new AtomicInteger();
   private final AtomicInteger redraws = new AtomicInteger();
 
@@ -57,7 +57,7 @@ class StandaloneEditorHostTest {
     entity = model.createStereotype("7b2f90c1", "Entity");
     diagram = model.createDiagram(model.root(), "classdiagram", "Overview", BARE);
     ProfileStereotypes profile = new ProfileStereotypes(model);
-    host = new StandaloneEditorHost(model, diagram, new StereotypeTranslation(profile, new StereotypeReferences_V001()));
+    host = new StandaloneClassHost(model, diagram, new StereotypeTranslation(profile, new StereotypeReferences_V001()));
     host.whenSourceChanged(refreshes::incrementAndGet);
     host.whenLookChanged(redraws::incrementAndGet);
   }

@@ -492,6 +492,57 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return selected != null ? layout.areaOf(selected).head : null;
  }
 
+ /** Selects the lifelines whose type is the class with the ID, together. Nothing is selected if there is none. */
+ public void selectLifelinesOfType(String classId) {
+   selectElements(ReferringElements.lifelinesOfType(model, classId));
+ }
+
+ /** Selects the lifelines and fragments which have the text as stereotype, together. Nothing is selected if there is
+  * none. */
+ public void selectUsersOfStereotype(String stereotypeText) {
+   selectElements(ReferringElements.withStereotype(model, stereotypeText));
+ }
+
+ /** @return the smallest area which holds the frames of the selection, null if nothing is framed */
+ public Rectangle2D selectionArea() {
+   Rectangle2D.Double union = null;
+   for (Rectangle2D frame : selectionMarks().frames) {
+     if (union == null) {
+       union = new Rectangle2D.Double(frame.getX(), frame.getY(), frame.getWidth(), frame.getHeight());
+     }
+     else {
+       union.add(frame);
+     }
+   }
+   return union;
+ }
+
+ /** @return whether the selected lifeline can be shown where the host keeps its class: the host has a place for it and
+  * the type of the lifeline is a class of the host */
+ public boolean canShowInModel() {
+   return host.canShowInModel() && selected != null && selected.typeId != null;
+ }
+
+ /** Shows the class which is the type of the selected lifeline where the host keeps it. */
+ public void showSelectionInModel() {
+   if (canShowInModel()) {
+     host.showInModel(selected.typeId);
+   }
+ }
+
+ /** @return whether the diagram itself can be shown where the host keeps it: the host has a place for it and the
+  * diagram knows its ID */
+ public boolean canShowDiagramInModel() {
+   return host.canShowInModel() && model.id != null;
+ }
+
+ /** Shows the diagram where the host keeps it. */
+ public void showDiagramInModel() {
+   if (canShowDiagramInModel()) {
+     host.showInModel(model.id);
+   }
+ }
+
  /** @return what the canvas shows to mark the selection: a frame around the head of the selected lifeline, or around
   * the box of the selected note, and while a message is drawn the line of the message and a frame
   * around the lifeline it would end at. A selected message has no frame, its line is drawn thicker, see {@link #scene}. */

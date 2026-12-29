@@ -326,6 +326,21 @@ Element
 * *Stereotyp wechseln:* Ändert der Benutzer das Stereotyp einer Klasse oder Lebenslinie (anderes wählen, entfernen, freien Text tippen), gehen die Tagged Values mit, deren Key zu den Tag-Keys des bisherigen Stereotyps gehört und beim neuen nicht. Tagged Values mit einem freien Key bleiben, ebenso die, deren Key auch das neue Stereotyp hat. Das ist ein einziger Undo-Schritt. Bei verfolgten Änderungen werden die entfallenden Tagged Values als entfernt markiert und nicht gelöscht.
 * *Icon:* Der Stereotyp hat einen optionalen Icon, den der Benutzer im Eigenschaften-Dialog als SVG-Datei wählt. Die Datei hält das SVG-Markup, nicht den Dateipfad, damit die `.clm` alles Nötige enthält: `+stereotype Entity (7b2f90c1) label "Entity" icon `<svg ...>` style(...)+`. Ein Backtick im SVG steht als `+&#96;+`, das bleibt gültiges SVG. Der Sanitizer meldet ein SVG, das sich nicht anzeigen lässt. Dialog: Datei wählen, entfernen, kleine Vorschau, rote Warnung über 2 KB. Die Klassenboxen, Lebenslinien und Fragmente zeigen den Icon über die Stereotyp-Optik. Die Skizzen-Icons aus dem Profil kommen mit den Skizzen (siehe Roadmap).
 
+## Runde 6: Sequenz- und Skizzendiagramme im Standalone (Konzept 2026-12-28, vereinbart, nichts gebaut)
+
+Ziel: Beide Diagrammarten sind im Standalone so integriert wie das Klassendiagramm, bevor die Suche gebaut wird (damit klar ist, was alles durchsucht wird und wie Treffer angezeigt werden). Heute sind es im Hauptfenster nur Bilder (`PictureDiagramView`), die Editoren sind modale Dialoge für Specman.
+
+*Reihenfolge, nach jedem Schritt wird angehalten und geprüft:*
+
+1. *Sequenz-Panel:* `SequenceDiagramEditorPanel` aus `SequenceDiagramEditorWindow` herauslösen, wie bei `ClassDiagramEditorPanel` (Fenster = dünner Rahmen, Parameter für die Tastenbedingung, `escape()` liefert einen Boolean, `reloadFromHost()`). Specman bleibt unverändert, Prüfung dort.
+2. *Standalone-Sequenz:* `SequenceDiagramEditorView` mit eigenem Host. Die allgemeinen Teile von `StandaloneEditorHost` (Modell abhören, `rebindTo`, `close`, globales Undo, Stereotyp-Übersetzung) kommen in eine gemeinsame Basis. Der Host zeigt Namen von Klassen und Stereotypen live aus dem Modell (`SequenceDiagramProjection`, bisher nur beim Speichern und im Sanitizer benutzt). `DiagramViews` (`createView`, `isEditable`, `canKeep`) wird auf alle Diagrammarten verallgemeinert. Im Baum-Menü kommt "New sequence diagram" dazu. "Wo benutzt?" gilt dann auch hier: Lifelines einer Klasse werden ausgewählt und gescrollt, "Show in model explorer" auf einer Lifeline führt zu ihrer Klasse, das freie Feld hat das Diagramm-Menü.
+3. *Typ einer Lifeline aus dem Modell:* Heute setzt nur der Parser `typeId`, der Editor kennt nur Freitext hinter dem Doppelpunkt. Neu: Eine Klasse aus dem Baum auf das Sequenzdiagramm ziehen legt eine Lifeline mit `type(id)` an, und das Lifeline-Menü hat "Typ aus Modell...", das die Klassen auflistet. Freitext bleibt erlaubt.
+4. *Löschen einer Klasse, die Typ einer Lifeline ist:* Die Löschwarnung listet die Lifelines, die Lifeline behält den Typ als Freitext, alles in einem Undo-Schritt. Zu prüfen: Heute bleibt vermutlich eine hängende `type(id)`, die der Sanitizer meldet.
+5. *Skizzen-Panel* wie das Sequenz-Panel (20 und mehr Tastenbelegungen, `CopyAndExport`, Icons aus dem Profil laufen schon über `SketchDiagramKind.icons()`), dann *Standalone-Skizze* mit einem einfachen Host (die Quelle 1:1, keine Modellprojektion, keine Stereotyp-Übersetzung nötig), Menüeintrag "New sketch diagram".
+6. *Änderungsmodus:* eigene Runde danach, denn er betrifft alle drei Diagrammarten und das Modell. Heute sind `trackChanges` und `chooseChangeSet` im Standalone leer, `Settings_LIMO` hat `changeModeEnabled` und `changeSetName` schon.
+
+*Danach:* Suche (Konzept erst nach Runde 6). Offen aus "Wo benutzt?": Skizzen-Stereotypen, Auswahl in Sequenzdiagrammen (kommt mit Schritt 2).
+
 ## Roadmap 1.0
 
 Stand 2026-12-27: Der PoC (Standalone-Editor, Verbindung zu Specman, Sanitizer-Grundlage) ist technisch abgeschlossen. Der Weg zu Classman 1.0.0 besteht aus sukzessivem Ausbau, nach jedem Schritt wird geprüft. Die Reihenfolge ergibt sich aus der Praxis, auch aus dem ersten Projekt, das von Visual Paradigm nach Classman portiert wird.

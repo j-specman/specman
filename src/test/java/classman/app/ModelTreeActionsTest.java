@@ -31,6 +31,8 @@ import java.awt.Container;
 import java.awt.GraphicsEnvironment;
 import java.lang.reflect.InvocationTargetException;
 import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -223,6 +225,25 @@ class ModelTreeActionsTest {
     assertEquals(created.id(), source.id);
     assertEquals("Overview", source.name);
     assertTrue(source.elements.isEmpty());
+  }
+
+  /** A diagram which the user has made is shown at once, whatever its kind, and none is shown for an empty name. */
+  @Test
+  void newDiagramIsOpened() {
+    List<Diagram_LIMO> opened = new ArrayList<>();
+    actions.whenDiagramCreated(opened::add);
+    select(kunde);
+
+    actions.createSequenceDiagram();
+    typeAndStop("Flow");
+    select(kunde);
+    actions.createClassDiagram();
+    typeAndStop("Overview");
+    select(kunde);
+    actions.createClassDiagram();
+    typeAndStop("");
+
+    assertEquals(List.of("Flow", "Overview"), opened.stream().map(diagram -> diagram.name.get()).toList());
   }
 
   /** The root can't be deleted. */

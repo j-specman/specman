@@ -1,6 +1,7 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.ShowInModelMenuItem;
 
 import javax.swing.JPopupMenu;
 

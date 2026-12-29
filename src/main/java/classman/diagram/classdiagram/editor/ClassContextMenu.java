@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.ShowInModelMenuItem;
 import classman.diagram.common.editor.TaggedValueMenuEntry;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.ClassKind_V001;

@@ -11,6 +11,7 @@ import classman.diagram.common.editor.EditorIcons;
 import classman.diagram.common.editor.EditorKeys;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.EditorViewPort;
+import classman.diagram.common.editor.EmbeddedDiagramEditor;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.TextPlaceContextMenu;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
@@ -38,7 +39,7 @@ import java.util.function.UnaryOperator;
 /** The editor of a class diagram: palette and canvas with everything which belongs to them. It knows nothing about the
  * window around it, which decides about Esc, the title and the size. Every operation has already been
  * reported to the host when it was completed. */
-public class ClassDiagramEditorPanel extends JPanel {
+public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEditor {
   private final ClassEditorHost host;
   private final DiagramEditing editing;
   private final EditorTexts texts;
@@ -123,6 +124,7 @@ public class ClassDiagramEditorPanel extends JPanel {
 
   /** Shows what the host holds now, after something outside of the editor has changed it. Nothing happens if the
    * editor has that already. */
+  @Override
   public void reloadFromHost() {
     if (editing.refreshFromHost()) {
       textEditor.abandon();
@@ -164,6 +166,7 @@ public class ClassDiagramEditorPanel extends JPanel {
 
   /** Draws the diagram anew from what the host holds, though its source is the same, because what the host knows about
    * the look of its stereotypes has changed. What is being typed is dropped. */
+  @Override
   public void redrawFromHost() {
     editing.redrawFromHost();
     textEditor.abandon();
@@ -181,11 +184,13 @@ public class ClassDiagramEditorPanel extends JPanel {
   }
 
   /** @return the zoom and the part of the diagram which is in view */
+  @Override
   public EditorViewPort viewPort() {
     return new EditorViewPort(canvas.zoomPercent(), scrollPane.getViewport().getViewPosition());
   }
 
   /** Zooms and scrolls as the view port says. The scrolling waits until the canvas has its new size. */
+  @Override
   public void showViewPort(EditorViewPort viewPort) {
     canvas.setZoomPercent(viewPort.zoomPercent);
     SwingUtilities.invokeLater(() -> scrollPane.getViewport().setViewPosition(viewPort.scrollPosition));

@@ -5,10 +5,14 @@ import classman.app.tree.PendingNode;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramSerializer_V001;
 import classman.diagram.kind.ClassDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
+import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
@@ -18,6 +22,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 
 /** What the user can do with the tree of the model: create packages and classes below the selected node, and delete it
  * or a relation. */
@@ -26,6 +31,7 @@ class ModelTreeActions {
   private final ModelTreeModel treeModel;
   private final ClassmanModel_LIMO model;
   private final DeletionConfirmer confirmer;
+  private Consumer<Diagram_LIMO> whenDiagramCreated = diagram -> { };
 
   ModelTreeActions(JTree tree, ModelTreeModel treeModel, ClassmanModel_LIMO model, DeletionConfirmer confirmer) {
     this.tree = tree;
@@ -42,14 +48,37 @@ class ModelTreeActions {
     startCreating((parent, name) -> model.createClassifier(parent, kind, name));
   }
 
-  /** Makes an empty class diagram below the selected node. It is opened by a double click. */
+  /** @param open is run with each diagram which the user has made, so that it can be shown at once */
+  void whenDiagramCreated(Consumer<Diagram_LIMO> open) {
+    whenDiagramCreated = open;
+  }
+
+  /** Makes an empty class diagram below the selected node. */
   void createClassDiagram() {
-    startCreating((parent, name) -> {
-      String id = model.newId();
+    createDiagram(ClassDiagramKind.KEYWORD, (id, name) -> {
       ClassDiagramModel_V001 source = new ClassDiagramModel_V001(name);
       source.id = id;
-      return model.createDiagram(parent, id, ClassDiagramKind.KEYWORD, name,
-        new ClassDiagramSerializer_V001().serialize(source));
+      return new ClassDiagramSerializer_V001().serialize(source);
+    });
+  }
+
+  /** Makes an empty sequence diagram below the selected node. */
+  void createSequenceDiagram() {
+    createDiagram(SequenceDiagramKind.KEYWORD, (id, name) -> {
+      SequenceDiagramModel_V001 source = new SequenceDiagramModel_V001(name);
+      source.id = id;
+      return new SequenceDiagramSerializer_V001().serialize(source);
+    });
+  }
+
+  /** Makes the diagram and shows it, see {@link #whenDiagramCreated}.
+   * @param emptySourceOf gives the source of an empty diagram, from its ID and name */
+  private void createDiagram(String kind, BiFunction<String, String, String> emptySourceOf) {
+    startCreating((parent, name) -> {
+      String id = model.newId();
+      Diagram_LIMO diagram = model.createDiagram(parent, id, kind, name, emptySourceOf.apply(id, name));
+      whenDiagramCreated.accept(diagram);
+      return diagram;
     });
   }
 

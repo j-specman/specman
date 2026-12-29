@@ -2,6 +2,7 @@ package classman.diagram.sequencediagram.editor;
 
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.ShowInModelMenuItem;
 import classman.diagram.common.editor.StyleMenuEntry;
 import classman.diagram.common.editor.TaggedValueMenuEntry;
 import classman.model.v001.shared.ElementStyleModel_V001;
@@ -30,6 +31,10 @@ class LifelineContextMenu extends JPopupMenu {
     add(endEntry(editing, lifeline, texts, showDiagram));
     add(new StyleMenuEntry(texts, lifeline.style, editing.canChangeStyle(lifeline), stylePicker,
       chosen -> editing.setStyle(lifeline, chosen), showDiagram));
+    if (editing.canShowInModel()) {
+      addSeparator();
+      add(ShowInModelMenuItem.of(texts, editing::showSelectionInModel));
+    }
   }
 
   /** The entry which ends the lifeline with a destroy and takes it away again: checked while the lifeline is ended by

@@ -136,6 +136,7 @@ public class ClassmanFrame extends JFrame {
 
   private void installTreeActions(ModelTreeActions actions) {
     modelTreeActions = actions;
+    actions.whenDiagramCreated(diagramViews::open);
     modelTree.setComponentPopupMenu(new ModelTreePopupMenu(modelTree, actions,
       new ShowInDiagramMenu(new WhereUsed(model), diagramViews::show)));
     InputMap keys = modelTree.getInputMap(JComponent.WHEN_FOCUSED);
