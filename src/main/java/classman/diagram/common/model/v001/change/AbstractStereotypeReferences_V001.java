@@ -68,6 +68,20 @@ public abstract class AbstractStereotypeReferences_V001<M> {
         return describedUsersOfId(source, stereotypeId, metaclass -> true);
     }
 
+    /** Like {@link #describedUsersOfId(String, String)}, and also the elements which show the stereotype by its name only,
+     * because they have no ID: an element which stays when its stereotype is deleted gets the ID of a stereotype created
+     * again under its name only when the diagram is saved the next time. */
+    public List<String> describedUsersOfIdOrName(String source, String stereotypeId, String stereotypeName) {
+        List<String> descriptions = new ArrayList<>();
+        for (StereotypeBearer_V001 bearer : bearersOf(source)) {
+            boolean isNameOnly = bearer.stereotype.id() == null && refersTo(bearer, stereotypeName);
+            if (isNameOnly || isUserOfId(bearer, stereotypeId, metaclass -> true)) {
+                descriptions.add(describe(bearer));
+            }
+        }
+        return descriptions;
+    }
+
     /** Like {@link #describedUsersOfId(String, String)}, but only the elements whose metaclass the predicate selects. */
     public List<String> describedUsersOfId(String source, String stereotypeId, Predicate<Metaclass_V001> isSelected) {
         List<String> descriptions = new ArrayList<>();

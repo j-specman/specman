@@ -123,17 +123,29 @@ class StereotypeDeletionTest {
     assertTrue(sequence.source.get().contains("TABLENAME=kunde"), sequence.source.get());
   }
 
-  /** The warning lists the sketch icons which show the stereotype, after the others, and says they stay. */
+  /** The warning lists the sketch diagrams with icons which show the stereotype, after the others, one line for each
+   * diagram however many icons it has. */
   @Test
-  void warningNamesSketchIcons() {
-    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH);
+  void warningNamesSketchDiagramsOnce() {
+    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context",
+      SKETCH.replace("}", "    icon (1c0c0c03) at(80, 6) size(24, 24) \"Service\" (7b2f90c2)\n}"));
 
     DeletionWarning warning = new StereotypeDeletion(model, service).warning();
 
     assertEquals(AppTexts.STEREOTYPE_DELETION_ALSO, warning.lead());
     assertEquals(3, warning.groups().size());
     assertEquals(AppTexts.deletionHeading(AppTexts.DELETION_STEREOTYPE_SKETCH_ICONS, 1), warning.groups().get(2).heading());
-    assertEquals(List.of("icon at '(40, 6)' in diagram \"Context\""), warning.groups().get(2).shownLines());
+    assertEquals(List.of("diagram \"Context\""), warning.groups().get(2).shownLines());
+  }
+
+  /** An icon which shows the stereotype by its name only, as after the stereotype was created again, is listed too. */
+  @Test
+  void warningNamesIconWithNameOnly() {
+    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH.replace(" (7b2f90c2)", ""));
+
+    DeletionWarning warning = new StereotypeDeletion(model, service).warning();
+
+    assertEquals(List.of("diagram \"Context\""), warning.groups().get(2).shownLines());
   }
 
   /** A stereotype which only sketch icons show still needs the question. */

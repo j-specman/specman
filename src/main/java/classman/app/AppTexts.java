@@ -150,7 +150,7 @@ final class AppTexts {
   }
 
   static final String DELETION_STEREOTYPE_DIAGRAMS = "Elements in diagrams";
-  static final String DELETION_STEREOTYPE_SKETCH_ICONS = "Sketch icons, which stay and show the problem icon";
+  static final String DELETION_STEREOTYPE_SKETCH_ICONS = "Sketch icons";
   static final String STEREOTYPE_DELETION_ONLY_SKETCH_ICONS = "The stereotype is used by:";
 
   /** @param metaclass the name of the metaclass in UML, like Interface */

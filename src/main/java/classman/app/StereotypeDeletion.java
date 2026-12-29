@@ -28,7 +28,7 @@ class StereotypeDeletion {
   /** @return what the user must be told before it is deleted, null if nobody has the stereotype */
   DeletionWarning warning() {
     DeletionWarning ofUsers = users.warning(AppTexts.deletionQuestion("stereotype", stereotype.name.get()), AppTexts.DELETE);
-    List<String> icons = sketchIcons.described();
+    List<String> icons = sketchIcons.diagramsDescribed();
     if (icons.isEmpty()) {
       return ofUsers;
     }

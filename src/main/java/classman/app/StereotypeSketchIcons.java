@@ -24,12 +24,13 @@ class StereotypeSketchIcons {
     this.stereotype = stereotype;
   }
 
-  /** @return the icons which show the stereotype, as the user would say them, like icon at '(40, 6)' in diagram "Context" */
-  List<String> described() {
+  /** @return the sketch diagrams with icons which show the stereotype, like diagram "Context", one line for each. An icon
+   * which shows it by its name only, after a stereotype of that name was created again, counts. */
+  List<String> diagramsDescribed() {
     List<String> lines = new ArrayList<>();
     for (Diagram_LIMO diagram : sketchDiagrams()) {
-      for (String icon : references.describedUsersOfId(diagram.source.get(), stereotype.id())) {
-        lines.add(icon + " in diagram \"" + diagram.name.get() + "\"");
+      if (!references.describedUsersOfIdOrName(diagram.source.get(), stereotype.id(), stereotype.name.get()).isEmpty()) {
+        lines.add("diagram \"" + diagram.name.get() + "\"");
       }
     }
     return lines;
