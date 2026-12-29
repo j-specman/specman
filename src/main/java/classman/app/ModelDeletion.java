@@ -3,6 +3,7 @@ package classman.app;
 import classman.diagram.classdiagram.model.v001.change.PlacementRemover_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
 import classman.diagram.kind.ClassDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -29,6 +30,7 @@ class ModelDeletion {
   private final Diagram_LIMO askingDiagram;
   /** The IDs of everything of the scope which a diagram can place. */
   private final Set<String> placedIds = new HashSet<>();
+  private final LifelineTypeRemoval lifelineTypes;
   private final SourceRewriter_V001 rewriter = new SourceRewriter_V001();
   private final PlacementRemover_V001 remover = new PlacementRemover_V001();
 
@@ -45,6 +47,7 @@ class ModelDeletion {
     placedIds.addAll(scope.elementIds());
     scope.relations().forEach(relation -> placedIds.add(relation.id()));
     scope.assocLinks().forEach(link -> placedIds.add(link.id()));
+    lifelineTypes = new LifelineTypeRemoval(scope.elementIds());
   }
 
   /** @return what the user must be told before it is deleted, null if nothing goes but what was asked for */
@@ -56,7 +59,19 @@ class ModelDeletion {
     addGroup(groups, AppTexts.DELETION_LINKS, scope.assocLinks().stream()
       .filter(link -> !scope.targets().contains(link)).map(ElementDescriptions::of).toList());
     addGroup(groups, AppTexts.DELETION_PLACEMENTS, placingDiagrams().stream().map(diagram -> diagram.name.get()).toList());
+    addGroup(groups, AppTexts.DELETION_LIFELINES, lifelinesWhichLoseTheirClass());
     return groups.isEmpty() ? null : new DeletionWarning(question(), groups);
+  }
+
+  /** @return the lifelines of the sequence diagrams which stay, whose type is a class which goes, each with its diagram */
+  private List<String> lifelinesWhichLoseTheirClass() {
+    List<String> lines = new ArrayList<>();
+    for (Diagram_LIMO diagram : survivingDiagrams(SequenceDiagramKind.KEYWORD)) {
+      for (String lifeline : lifelineTypes.lifelinesIn(diagram.source.get())) {
+        lines.add(diagram.name.get() + ": " + lifeline);
+      }
+    }
+    return lines;
   }
 
   void perform() {
@@ -83,15 +98,21 @@ class ModelDeletion {
   }
 
   private void takePlacementsOut() {
-    for (Diagram_LIMO diagram : survivingClassDiagrams()) {
+    for (Diagram_LIMO diagram : survivingDiagrams(ClassDiagramKind.KEYWORD)) {
       diagram.source.set(rewriter.rewritten(diagram.source.get(), stored -> remover.remove(stored, placedIds)));
+    }
+    for (Diagram_LIMO diagram : survivingDiagrams(SequenceDiagramKind.KEYWORD)) {
+      String withoutTypes = lifelineTypes.withoutTypesIn(diagram.source.get());
+      if (!withoutTypes.equals(diagram.source.get())) {
+        diagram.source.set(withoutTypes);
+      }
     }
   }
 
   /** @return the class diagrams which stay and show something which goes */
   private List<Diagram_LIMO> placingDiagrams() {
     List<Diagram_LIMO> placing = new ArrayList<>();
-    for (Diagram_LIMO diagram : survivingClassDiagrams()) {
+    for (Diagram_LIMO diagram : survivingDiagrams(ClassDiagramKind.KEYWORD)) {
       if (!Collections.disjoint(PlacedElements.idsIn(diagram.source.get()), placedIds)) {
         placing.add(diagram);
       }
@@ -99,11 +120,11 @@ class ModelDeletion {
     return placing;
   }
 
-  private List<Diagram_LIMO> survivingClassDiagrams() {
+  /** @return the diagrams of the kind which stay, apart from the one which asks for the deletion */
+  private List<Diagram_LIMO> survivingDiagrams(String kind) {
     List<Diagram_LIMO> surviving = new ArrayList<>();
     for (Diagram_LIMO diagram : model.diagrams()) {
-      if (diagram.kind().equals(ClassDiagramKind.KEYWORD) && diagram != askingDiagram
-        && !scope.nodes().contains(diagram)) {
+      if (diagram.kind().equals(kind) && diagram != askingDiagram && !scope.nodes().contains(diagram)) {
         surviving.add(diagram);
       }
     }

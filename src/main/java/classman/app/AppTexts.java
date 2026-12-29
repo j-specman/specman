@@ -131,6 +131,7 @@ final class AppTexts {
   static final String DELETION_RELATIONS = "Relations";
   static final String DELETION_LINKS = "Association class links";
   static final String DELETION_PLACEMENTS = "Placements in diagrams";
+  static final String DELETION_LIFELINES = "Lifelines which lose their type";
   static final String STEREOTYPE_DELETION_ALSO = "The stereotype is taken away from:";
   static final String STEREOTYPE_DELETION_WITH_TAGGED_VALUES =
     "The stereotype is taken away from these, and the tagged values with keys of the stereotype go with it:";
