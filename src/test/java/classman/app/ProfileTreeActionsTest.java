@@ -3,8 +3,10 @@ package classman.app;
 import classman.app.tree.ElementTree;
 import classman.app.tree.PendingNode;
 import classman.app.tree.ProfileTreeModel;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.ClassKind_V001;
@@ -27,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Creating, renaming and deleting stereotypes through the tree of the profile. */
@@ -403,7 +406,129 @@ class ProfileTreeActionsTest {
     return ((DefaultMutableTreeNode) tree.getSelectionPath().getLastPathComponent()).getUserObject();
   }
 
-  private void select(Stereotype_LIMO stereotype) {
-    tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(stereotype).getPath()));
+  private void select(AbstractElement_LIMO element) {
+    tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(element).getPath()));
+  }
+
+  private List<Object> childrenOf(Object element) {
+    List<Object> children = new ArrayList<>();
+    DefaultMutableTreeNode node = element == null ? (DefaultMutableTreeNode) treeModel.getRoot()
+      : treeModel.treeNodeOf((AbstractElement_LIMO) element);
+    for (int index = 0; index < node.getChildCount(); index++) {
+      children.add(((DefaultMutableTreeNode) node.getChildAt(index)).getUserObject());
+    }
+    return children;
+  }
+
+  /** A new package is made from the name typed into its place, on the top level if nothing is selected, in one step for
+   * undo. */
+  @Test
+  void typedNameMakesTheProfilePackage() {
+    model.discardHistory();
+    actions.createProfilePackage();
+    assertTrue(selectedObject() instanceof PendingNode);
+
+    typeAndStop("Icons");
+
+    ProfilePackage_LIMO created = model.profilePackages().get(0);
+    assertEquals("Icons", created.name.get());
+    assertNull(created.parent.get());
+    assertEquals(created, selectedObject());
+    assertEquals(List.of(created, entity, service), childrenOf(null));
+    model.undo();
+    assertTrue(model.profilePackages().isEmpty());
+    assertEquals(List.of(entity, service), childrenOf(null));
+    assertFalse(model.canUndo());
+  }
+
+  /** What is created while a package is selected lies in it, a package as well as a stereotype; with a stereotype of a
+   * package selected, next to it. */
+  @Test
+  void newElementsGoIntoTheSelectedPackage() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    select(icons);
+    actions.createProfilePackage();
+    typeAndStop("Arrows");
+    ProfilePackage_LIMO arrows = model.profilePackages().get(1);
+    assertSame(icons, arrows.parent.get());
+
+    actions.createStereotype();
+    typeAndStop("Left");
+    Stereotype_LIMO left = model.stereotypes().get(2);
+    assertSame(arrows, left.profilePackage.get());
+    assertEquals(List.of(left), childrenOf(arrows));
+
+    actions.createStereotype();
+    typeAndStop("Right");
+    assertSame(arrows, model.stereotypes().get(3).profilePackage.get());
+    assertEquals(List.of(arrows), childrenOf(icons));
+  }
+
+  /** In every package the packages stand before the stereotypes, each in the order of the model. */
+  @Test
+  void packagesStandBeforeStereotypes() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    Stereotype_LIMO save = model.createStereotype("7b2f90c3", "Save");
+    save.profilePackage.set(icons);
+    ProfilePackage_LIMO arrows = model.createProfilePackage(icons, "Arrows");
+    ProfilePackage_LIMO more = model.createProfilePackage(null, "More");
+
+    assertEquals(List.of(icons, more, entity, service), childrenOf(null));
+    assertEquals(List.of(arrows, save), childrenOf(icons));
+    ProfileTreeModel rebuilt = new ProfileTreeModel(model, "Profile");
+    assertEquals(4, rebuilt.getChildCount(rebuilt.getRoot()));
+    assertEquals(2, rebuilt.getChildCount(rebuilt.treeNodeOf(icons)));
+  }
+
+  /** A stereotype which is put into another package moves in the tree, and back with undo. */
+  @Test
+  void stereotypeMovesWithItsPackage() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+
+    service.profilePackage.set(icons);
+
+    assertEquals(List.of(icons, entity), childrenOf(null));
+    assertEquals(List.of(service), childrenOf(icons));
+    model.undo();
+    assertEquals(List.of(icons, entity, service), childrenOf(null));
+  }
+
+  /** A package is renamed in the tree like a stereotype. */
+  @Test
+  void packageIsRenamedInTheTree() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    select(icons);
+
+    actions.renameSelected();
+    typeAndStop("Pictures");
+
+    assertEquals("Pictures", icons.name.get());
+  }
+
+  /** Packages need different names only next to each other, and every character is allowed in them. */
+  @Test
+  void packageNamesAreCheckedAmongSiblings() {
+    ProfilePackage_LIMO icons = model.createProfilePackage(null, "Icons");
+    model.createProfilePackage(icons, "Arrows");
+    tree.setNameCheck(new ProfileNameCheck(model), problems::add);
+
+    actions.createProfilePackage();
+    typeAndStop("Icons");
+    assertTrue(tree.isEditing());
+    assertEquals(List.of(AppTexts.profilePackageNameTaken("Icons")), problems);
+
+    typeAndStop("My icons & more");
+    assertEquals("My icons & more", model.profilePackages().get(2).name.get());
+
+    select(icons);
+    actions.createProfilePackage();
+    typeAndStop("Arrows");
+    assertTrue(tree.isEditing());
+    tree.cancelEditing();
+
+    select(model.profilePackages().get(2));
+    actions.createProfilePackage();
+    typeAndStop("Arrows");
+    assertEquals(4, model.profilePackages().size());
   }
 }

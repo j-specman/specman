@@ -8,6 +8,7 @@ import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
+import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
@@ -39,7 +40,7 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     iconBehindName = null;
     Component component = super.getTreeCellRendererComponent(tree, textShownFor(value), selected, expanded, leaf, row,
       hasFocus);
-    if (userObject instanceof Package_LIMO) {
+    if (userObject instanceof Package_LIMO || userObject instanceof ProfilePackage_LIMO) {
       setIcon(TreeIcons.PACKAGE);
     }
     else if (userObject instanceof Classifier_LIMO classifier) {
@@ -108,6 +109,9 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     }
     if (userObject instanceof Stereotype_LIMO stereotype) {
       return stereotype.name.get();
+    }
+    if (userObject instanceof ProfilePackage_LIMO profilePackage) {
+      return profilePackage.name.get();
     }
     if (userObject instanceof AbstractMember_LIMO member) {
       return MemberText.of(member);

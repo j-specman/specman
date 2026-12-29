@@ -124,6 +124,11 @@ final class AppTexts {
     return "Another stereotype shows the label \"" + label + "\" too.";
   }
 
+  /** @return why a name of a package of the profile is refused, which a package next to it has already */
+  static String profilePackageNameTaken(String name) {
+    return "A package named \"" + name + "\" exists already in this package.";
+  }
+
   /** @return why a name of a stereotype is refused, which another one has already */
   static String stereotypeNameTaken(String name) {
     return "A stereotype named \"" + name + "\" exists already.";

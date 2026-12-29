@@ -15,7 +15,7 @@ class StereotypeNameCheck implements NameCheck {
   }
 
   @Override
-  public boolean allowsTyping(String text) {
+  public boolean allowsTyping(Object edited, String text) {
     return StereotypeReference_V001.isValidName(text);
   }
 

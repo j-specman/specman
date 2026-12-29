@@ -2,7 +2,9 @@ package classman.app;
 
 import classman.app.tree.PendingNode;
 import classman.app.tree.ProfileTreeModel;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
 import javax.swing.JTree;
@@ -11,7 +13,8 @@ import javax.swing.tree.TreePath;
 import java.util.List;
 import java.util.function.Function;
 
-/** What the user can do with the tree of the profile: create a stereotype, rename the selected one, and delete it. */
+/** What the user can do with the tree of the profile: create a stereotype or package, rename the selected one, and delete a
+ * stereotype. */
 class ProfileTreeActions {
   private final JTree tree;
   private final ProfileTreeModel treeModel;
@@ -29,24 +32,46 @@ class ProfileTreeActions {
     this.propertiesDialog = propertiesDialog;
   }
 
-  /** Lets the user type the name of a new stereotype into its place at the end of the profile, see
-   * {@link NewElementTyping}. The new stereotype has its name as label, so that it shows something. */
+  /** Lets the user type the name of a new stereotype into its place at the end of the selected package, or of the package
+   * of the selected stereotype, or of the top level, see {@link NewElementTyping}. The new stereotype has its name as
+   * label, so that it shows something. */
   void createStereotype() {
-    NewElementTyping.start(tree, treeModel, new PendingNode(name -> select(createLabeled(name))));
+    ProfilePackage_LIMO parent = packageForNewElement();
+    NewElementTyping.start(tree, treeModel, new PendingNode(parent, name -> select(createLabeled(parent, name))));
   }
 
-  private Stereotype_LIMO createLabeled(String name) {
+  /** Lets the user type the name of a new package into its place, where a new stereotype would go. */
+  void createProfilePackage() {
+    ProfilePackage_LIMO parent = packageForNewElement();
+    NewElementTyping.start(tree, treeModel,
+      PendingNode.forProfilePackage(parent, name -> select(model.createProfilePackage(parent, name))));
+  }
+
+  /** @return the package which a new element goes into: the selected one, else the one of the selected stereotype, null for
+   * the top level */
+  private ProfilePackage_LIMO packageForNewElement() {
+    ProfilePackage_LIMO selectedPackage = selectedPackage();
+    if (selectedPackage != null) {
+      return selectedPackage;
+    }
+    Stereotype_LIMO selected = selectedStereotype();
+    return selected == null ? null : selected.profilePackage.get();
+  }
+
+  private Stereotype_LIMO createLabeled(ProfilePackage_LIMO parent, String name) {
     Stereotype_LIMO[] created = new Stereotype_LIMO[1];
     model.compose(() -> {
       created[0] = model.createStereotype(name);
+      created[0].profilePackage.set(parent);
       created[0].label.set(name);
     });
     return created[0];
   }
 
-  /** @return whether the selected node is a stereotype, the only node of the profile with a name which can be changed */
+  /** @return whether the selected node is a package or a stereotype, the nodes of the profile with a name which can be
+   * changed */
   boolean canRename() {
-    return selectedStereotype() != null;
+    return selectedStereotype() != null || selectedPackage() != null;
   }
 
   void renameSelected() {
@@ -116,14 +141,22 @@ class ProfileTreeActions {
     }
   }
 
-  private void select(Stereotype_LIMO stereotype) {
-    tree.setSelectionPath(new TreePath(treeModel.treeNodeOf(stereotype).getPath()));
+  private void select(AbstractElement_LIMO element) {
+    TreePath path = new TreePath(treeModel.treeNodeOf(element).getPath());
+    tree.setSelectionPath(path);
+    tree.scrollPathToVisible(path);
   }
 
   /** Selects the stereotype in the tree and scrolls to it as far as it has to. */
   void show(Stereotype_LIMO stereotype) {
     select(stereotype);
-    tree.scrollPathToVisible(tree.getSelectionPath());
+  }
+
+  /** @return the selected package of the profile, null if the selection is none */
+  ProfilePackage_LIMO selectedPackage() {
+    TreePath path = tree.getSelectionPath();
+    Object selected = path == null ? null : ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+    return selected instanceof ProfilePackage_LIMO profilePackage ? profilePackage : null;
   }
 
   /** @return the selected stereotype, null if the selection is no stereotype */

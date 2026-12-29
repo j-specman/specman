@@ -148,7 +148,7 @@ public class ClassmanFrame extends JFrame {
 
   private void installProfileActions(ProfileTreeActions actions) {
     profileActions = actions;
-    profileTree.setNameCheck(new StereotypeNameCheck(model), this::showNameProblem);
+    profileTree.setNameCheck(new ProfileNameCheck(model), this::showNameProblem);
     profileTree.setComponentPopupMenu(new ProfileTreePopupMenu(profileTree, actions,
       new ShowInDiagramMenu(new WhereUsed(model), diagramViews::show)));
     InputMap keys = profileTree.getInputMap(JComponent.WHEN_FOCUSED);

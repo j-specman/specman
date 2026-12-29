@@ -42,7 +42,13 @@ class ElementTreeCellEditor extends DefaultTreeCellEditor {
 
   /** The name the editor starts with is shown as it is, so that a name which is not allowed can be corrected. */
   private boolean mayBeTyped(String text) {
-    return isStarting || nameCheck == null || nameCheck.allowsTyping(text);
+    return isStarting || nameCheck == null || nameCheck.allowsTyping(editedObject(), text);
+  }
+
+  /** @return the element the field edits, null if the tree has no editing going on */
+  private Object editedObject() {
+    return tree.getEditingPath() == null ? null
+      : ((DefaultMutableTreeNode) tree.getEditingPath().getLastPathComponent()).getUserObject();
   }
 
   void setNameCheck(NameCheck nameCheck, Consumer<String> problemReporter) {
@@ -85,7 +91,6 @@ class ElementTreeCellEditor extends DefaultTreeCellEditor {
     if (name.isEmpty()) {
       return null;
     }
-    Object edited = ((DefaultMutableTreeNode) tree.getEditingPath().getLastPathComponent()).getUserObject();
-    return nameCheck.problemOf(edited, name);
+    return nameCheck.problemOf(editedObject(), name);
   }
 }

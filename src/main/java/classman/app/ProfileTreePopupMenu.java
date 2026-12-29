@@ -24,6 +24,9 @@ class ProfileTreePopupMenu extends JPopupMenu {
     JMenuItem newItem = new JMenuItem(AppTexts.NEW_STEREOTYPE);
     newItem.addActionListener(e -> actions.createStereotype());
     add(newItem);
+    JMenuItem newPackageItem = new JMenuItem(AppTexts.NEW_PACKAGE);
+    newPackageItem.addActionListener(e -> actions.createProfilePackage());
+    add(newPackageItem);
     addSeparator();
     showInDiagramIndex = getComponentCount();
     add(showInDiagramItem);

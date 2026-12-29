@@ -9,15 +9,33 @@ import java.util.function.Consumer;
 public final class PendingNode {
   private final AbstractElement_LIMO parent;
   private final Consumer<String> whenNamed;
+  private final boolean isProfilePackage;
 
   /** @param parent the package whose last child the element will be
    * @param whenNamed makes the element with the name which the user typed */
   public PendingNode(AbstractElement_LIMO parent, Consumer<String> whenNamed) {
-    this.parent = parent;
-    this.whenNamed = whenNamed;
+    this(parent, whenNamed, false);
   }
 
-  /** For a tree whose root is no element, like the one of the profile: the element stands below the root. */
+  private PendingNode(AbstractElement_LIMO parent, Consumer<String> whenNamed, boolean isProfilePackage) {
+    this.parent = parent;
+    this.whenNamed = whenNamed;
+    this.isProfilePackage = isProfilePackage;
+  }
+
+  /** The place of a new package of the profile, whose name has other rules than the name of a stereotype.
+   * @param parent the package of the profile whose last child the new one will be, null for the top level */
+  public static PendingNode forProfilePackage(AbstractElement_LIMO parent, Consumer<String> whenNamed) {
+    return new PendingNode(parent, whenNamed, true);
+  }
+
+  /** @return whether the place is for a package of the profile, else for a stereotype */
+  public boolean isProfilePackage() {
+    return isProfilePackage;
+  }
+
+  /** For a tree whose root is no element, like the one of the profile: the element stands below the root, as a new
+   * stereotype does on the top level. */
   public PendingNode(Consumer<String> whenNamed) {
     this(null, whenNamed);
   }

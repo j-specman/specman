@@ -7,10 +7,11 @@ public interface NameCheck {
    * @return what is wrong with the name, null if it is allowed */
   String problemOf(Object edited, String newName);
 
-  /** @param text what the user is about to type or paste into the field, not empty
+  /** @param edited what the field edits, like in {@link #problemOf}
+   * @param text what the user is about to type or paste into the field, not empty
    * @return whether the text may go into the field at all, which keeps characters out which no name has; the default is
    * that everything may, and {@link #problemOf} says about the name as a whole */
-  default boolean allowsTyping(String text) {
+  default boolean allowsTyping(Object edited, String text) {
     return true;
   }
 }
