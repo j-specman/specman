@@ -151,7 +151,7 @@ class ClassPlacement {
     return !placedBefore.contains(source.id()) || !placedBefore.contains(target.id());
   }
 
-  private static AbstractRelationModel_V001 relationBoxOf(Relation_LIMO relation) {
+  static AbstractRelationModel_V001 relationBoxOf(Relation_LIMO relation) {
     AbstractRelationModel_V001 box = switch (relation.type.get()) {
       case ASSOCIATION, AGGREGATION, COMPOSITION -> new AssociationRelationModel_V001(relation.type.get(),
         relation.fromId.get(), relation.toId.get());

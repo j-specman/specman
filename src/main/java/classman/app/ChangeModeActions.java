@@ -1,8 +1,7 @@
 package classman.app;
 
-import classman.diagram.kind.DiagramKinds;
+import classman.diagram.common.model.v001.change.ChangeResolution_V001;
 import classman.model.live.ClassmanModel_LIMO;
-import classman.model.live.Diagram_LIMO;
 import common.changes.ChangeSetPalette;
 
 import java.util.function.Supplier;
@@ -36,25 +35,13 @@ final class ChangeModeActions {
     model.get().settings().chooseChangeSet(changeSet);
   }
 
-  /** Accepts the marks of the change set in all diagrams, in one step of the history. */
+  /** Accepts the marks of the change set in the model and all diagrams, in one step of the history. */
   void accept() {
-    resolve(true);
+    new ModelChangeResolution(model.get()).resolve(changeSet(), ChangeResolution_V001.ACCEPT);
   }
 
-  /** Rejects the marks of the change set in all diagrams, in one step of the history. */
+  /** Rejects the marks of the change set in the model and all diagrams, in one step of the history. */
   void reject() {
-    resolve(false);
-  }
-
-  private void resolve(boolean isAccepting) {
-    ClassmanModel_LIMO current = model.get();
-    DiagramKinds kinds = StandaloneClassmanServices.kindsOf(current);
-    String changeSet = changeSet();
-    current.compose(() -> {
-      for (Diagram_LIMO diagram : current.diagrams()) {
-        String source = diagram.source.get();
-        diagram.source.set(isAccepting ? kinds.accepted(source, changeSet) : kinds.rejected(source, changeSet));
-      }
-    });
+    new ModelChangeResolution(model.get()).resolve(changeSet(), ChangeResolution_V001.REJECT);
   }
 }

@@ -51,10 +51,13 @@ public class ClassDiagramProjection {
   /** @return the source as the editor gets it, the stored source itself if the model changes nothing in it or if it
    * can't be read. A class which the model doesn't have stays as it is stored. */
   public String project(String storedSource) {
-    return rewriter.rewritten(storedSource, diagram -> {
-      diagram.classes().forEach(this::showModelIn);
-      diagram.relations().forEach(this::showModelIn);
-    });
+    return rewriter.rewritten(storedSource, this::showModelIn);
+  }
+
+  /** Gives the boxes of the classes and relations of the diagram what the model says about them. */
+  void showModelIn(ClassDiagramModel_V001 diagram) {
+    diagram.classes().forEach(this::showModelIn);
+    diagram.relations().forEach(this::showModelIn);
   }
 
   /** @return the source as it is stored when the editor has reported it: of the look and the members only what the model
@@ -128,7 +131,7 @@ public class ClassDiagramProjection {
     return box.style.equals(shownBefore) ? live.style.get() : box.style;
   }
 
-  private static ClassifierModel_V001 wantedBy(ClassModel_V001 box, ElementStyleModel_V001 style) {
+  static ClassifierModel_V001 wantedBy(ClassModel_V001 box, ElementStyleModel_V001 style) {
     ClassifierModel_V001 wanted = new ClassifierModel_V001(box.name, box.kind);
     wanted.id = box.id;
     wanted.change = box.change;
@@ -144,7 +147,7 @@ public class ClassDiagramProjection {
     return wanted;
   }
 
-  private static RelationModel_V001 wantedBy(AbstractRelationModel_V001 box) {
+  static RelationModel_V001 wantedBy(AbstractRelationModel_V001 box) {
     RelationModel_V001 wanted = new RelationModel_V001(box.type, box.fromId, box.toId);
     wanted.id = box.id;
     wanted.change = box.change;

@@ -17,6 +17,11 @@ public final class SourceText_V001 {
     private static final Pattern NAME = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*(?:[-/][\\p{L}\\p{N}_]+)*");
     private static final Pattern INTEGER = Pattern.compile("-?[0-9]+");
 
+    /** The word of the mark which says that a change set added or removed an element, written change(added, yellow). */
+    public static final String CHANGE_WORD = "change";
+    /** The word of the mark which says that a change set changed a text, written was(yellow, Old). */
+    public static final String TEXT_CHANGE_WORD = "was";
+
     private SourceText_V001() {
     }
 
@@ -127,15 +132,22 @@ public final class SourceText_V001 {
         }
     }
 
+    /** @return whether the text of a source may have a change mark, which it surely has not if it lacks the start of one,
+     * change( or was(. This is only a quick look at the text, no reading of it: a text which only says change( somewhere,
+     * like a note, has no mark, so whoever needs to be sure has to read the source. */
+    public static boolean mayHaveChangeMarks(String source) {
+        return source.contains(CHANGE_WORD + "(") || source.contains(TEXT_CHANGE_WORD + "(");
+    }
+
     public static void appendChange(StringBuilder out, ChangeModel_V001 change) {
         if (change != null) {
-            out.append(" change(").append(change.type.keyword()).append(", ").append(word(change.changeSet)).append(')');
+            out.append(" ").append(CHANGE_WORD).append('(').append(change.type.keyword()).append(", ").append(word(change.changeSet)).append(')');
         }
     }
 
     public static void appendTextChange(StringBuilder out, TextChangeModel_V001 change) {
         if (change != null) {
-            out.append(" was(").append(word(change.changeSet));
+            out.append(" ").append(TEXT_CHANGE_WORD).append('(').append(word(change.changeSet));
             if (change.backup != null) {
                 out.append(", ").append(backupText(change.backup));
             }

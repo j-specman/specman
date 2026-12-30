@@ -66,7 +66,8 @@ public class ClassMemberWriter_V001 {
 
     /** A name which the grammar takes for the start of a mark if parentheses follow it is quoted for a method. */
     private String name(String name, boolean isMethod) {
-        boolean isMarkWord = isMethod && (name.equals("change") || name.equals("was"));
+        boolean isMarkWord = isMethod
+            && (name.equals(SourceText_V001.CHANGE_WORD) || name.equals(SourceText_V001.TEXT_CHANGE_WORD));
         return isMarkWord ? quoted(name) : word(name);
     }
 
