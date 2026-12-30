@@ -9,7 +9,7 @@ import java.awt.Graphics;
 
 /** A small filled rectangle in a color, with a thin border, for buttons which show a color. A transparent color is
  * shown on white. */
-class ColorSwatchIcon implements Icon {
+public class ColorSwatchIcon implements Icon {
   private static final int WIDTH = 32;
   private static final int HEIGHT = 14;
 
@@ -18,12 +18,12 @@ class ColorSwatchIcon implements Icon {
   private final int height;
 
   /** @param color a color like #f2e9c4, or #f2e9c480 if it is transparent */
-  ColorSwatchIcon(String color) {
+  public ColorSwatchIcon(String color) {
     this(color, WIDTH, HEIGHT);
   }
 
   /** @param color a color like #f2e9c4, or #f2e9c480 if it is transparent */
-  ColorSwatchIcon(String color, int width, int height) {
+  public ColorSwatchIcon(String color, int width, int height) {
     this.color = SceneColor.parse(color);
     this.width = width;
     this.height = height;

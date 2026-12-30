@@ -10,6 +10,8 @@ import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.ProfilePackage_LIMO;
+import classman.model.live.Settings_LIMO;
+import classman.model.live.event.ModelChange;
 import classman.model.live.Stereotype_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
@@ -32,6 +34,7 @@ import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.prefs.Preferences;
 
@@ -56,7 +59,8 @@ public class ClassmanFrame extends JFrame {
   private final DiagramViews diagramViews = new DiagramViews();
   private final FileActions fileActions = new FileActions(this::newModel, this::openFile, this::open, this::saveFile,
     this::saveFileAs, this::exit);
-  private final ClassmanRibbon ribbon = new ClassmanRibbon(fileActions, this::undo, this::redo);
+  private final ChangeModeActions changeActions = new ChangeModeActions(() -> this.model);
+  private final ClassmanRibbon ribbon = new ClassmanRibbon(fileActions, changeActions, this::undo, this::redo);
   private final RecentModelFiles recentFiles = new RecentModelFiles(Preferences.userNodeForPackage(ClassmanFrame.class));
   private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, fileActions);
   private ClassmanModel_LIMO model;
@@ -102,7 +106,7 @@ public class ClassmanFrame extends JFrame {
     model = newModel;
     modelFile = file;
     model.addUndoStateListener(this::showUndoState);
-    model.addListener(changes -> refreshUnsavedState());
+    model.addListener(this::modelChanged);
     modelTreeModel = new ModelTreeModel(model);
     profileTreeModel = new ProfileTreeModel(model, AppTexts.PROFILE);
     modelTree.setModel(modelTreeModel);
@@ -112,7 +116,15 @@ public class ClassmanFrame extends JFrame {
       stereotype -> StereotypeDialog.choose(this, stereotype, new StereotypeNameCheck(model)),
       Toolkit.getDefaultToolkit().getSystemClipboard()));
     showUndoState();
+    ribbon.showChangeState();
     showTitle();
+  }
+
+  private void modelChanged(List<ModelChange> changes) {
+    refreshUnsavedState();
+    if (changes.stream().anyMatch(change -> change.element() instanceof Settings_LIMO)) {
+      ribbon.showChangeState();
+    }
   }
 
   private void showTitle() {

@@ -51,6 +51,7 @@ public class ChangeTrackingControls {
     for (String name : changeSets) {
       popup.add(itemOf(name));
     }
+    host.whenTrackingChanged(this::refresh);
     refresh();
   }
 

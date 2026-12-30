@@ -50,6 +50,12 @@ public interface EditorHost {
   /** Makes the change set with the name the one whose marks are written, for the whole document. */
   void chooseChangeSet(String name);
 
+  /** @param refresh is run when the tracking or the change set was changed by somebody else than this editor, like in the
+   * ribbon bar of the application, so that the buttons of the editor show it. A host whose tracking can only be changed
+   * by the editors needs no such call. */
+  default void whenTrackingChanged(Runnable refresh) {
+  }
+
   /** @return the language of the editor's texts */
   Locale locale();
 

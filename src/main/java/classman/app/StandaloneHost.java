@@ -3,11 +3,13 @@ package classman.app;
 import classman.diagram.common.editor.EditorHost;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Settings_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelListener;
 import common.changes.ChangeSetPalette;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -23,6 +25,7 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
   private Runnable whenSourceChanged = () -> { };
   private Runnable whenLookChanged = () -> { };
   private Consumer<String> showingInModel = id -> { };
+  private final List<Runnable> trackingWatchers = new ArrayList<>();
 
   StandaloneHost(ClassmanModel_LIMO model, Diagram_LIMO diagram) {
     this.model = model;
@@ -56,6 +59,7 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
     model = newModel;
     diagram = newDiagram;
     model.addListener(this);
+    trackingWatchers.forEach(Runnable::run);
   }
 
   /** Stops telling the editor what happens to the model. */
@@ -65,6 +69,9 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
 
   @Override
   public void modelChanged(List<ModelChange> changes) {
+    if (changes.stream().anyMatch(change -> change.element() instanceof Settings_LIMO)) {
+      trackingWatchers.forEach(Runnable::run);
+    }
     if (changes.stream().anyMatch(change -> change.element() instanceof Stereotype_LIMO)) {
       whenLookChanged.run();
     }
@@ -137,6 +144,11 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
   @Override
   public void trackChanges(boolean enabled) {
     model.settings().trackChanges(enabled);
+  }
+
+  @Override
+  public void whenTrackingChanged(Runnable refresh) {
+    trackingWatchers.add(refresh);
   }
 
   @Override

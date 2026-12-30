@@ -69,6 +69,11 @@ public abstract class DelegatingEditorHost implements EditorHost {
   }
 
   @Override
+  public void whenTrackingChanged(Runnable refresh) {
+    base.whenTrackingChanged(refresh);
+  }
+
+  @Override
   public Locale locale() {
     return base.locale();
   }

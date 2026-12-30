@@ -89,7 +89,14 @@ final class AppTexts {
 
   static final String OPEN = "Open...";
   static final String SAVE = "Save";
-  static final String CHANGE_MODE = "Change mode";
+  static final String TRACK_CHANGES = "Track changes";
+  static final String TRACK_CHANGES_TIP = "Mark what you change in the diagrams with the change set";
+  static final String CHANGE_SET = "Change set";
+  static final String CHANGE_SET_TIP = "Choose the change set whose marks are written";
+  static final String ACCEPT_CHANGES = "Accept";
+  static final String ACCEPT_CHANGES_TIP = "Accept the changes of the change set in all diagrams";
+  static final String REJECT_CHANGES = "Reject";
+  static final String REJECT_CHANGES_TIP = "Reject the changes of the change set in all diagrams";
   static final String DIAGRAM_AREA_HINT = "Double-click a diagram in the model tree to open it.";
   static final String CLOSE_DIAGRAM = "Close";
   static final String DETACH_DIAGRAM = "Open in own window";
