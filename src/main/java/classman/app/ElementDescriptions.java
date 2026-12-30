@@ -43,7 +43,7 @@ final class ElementDescriptions {
     ClassmanModel_LIMO model = relation.model();
     return ElementNames.of(model.find(relation.fromId.get())) + multiplicity(" ", relation.fromMultiplicity.get(), "")
       + " -- " + multiplicity("", relation.toMultiplicity.get(), " ")
-      + ElementNames.of(model.find(relation.toId.get())) + " (" + relation.type.get().name().toLowerCase() + ")";
+      + ElementNames.of(model.find(relation.toId.get())) + " (" + relation.type.get().keyword() + ")";
   }
 
   /** @return the association class and the ends of its relation */

@@ -382,7 +382,7 @@ public class ClassDiagramParser_V001 {
     }
 
     private AssociationRelationModel_V001 buildAssociation(AssociationRelationContext ctx) throws ClassDiagramParseException {
-        RelationType_V001 type = RelationType_V001.valueOf(ctx.type.getText().toUpperCase(Locale.ROOT));
+        RelationType_V001 type = RelationType_V001.ofKeyword(ctx.type.getText());
         AssociationRelationModel_V001 model = new AssociationRelationModel_V001(type, ctx.from.getText(), ctx.to.getText());
         model.fromMultiplicity = multiplicity(ctx.fromMultiplicity);
         model.toMultiplicity = multiplicity(ctx.toMultiplicity);
@@ -395,7 +395,7 @@ public class ClassDiagramParser_V001 {
         if (model.fromArrow && !type.canHaveArrowAt(RelationEnd_V001.FROM)) {
             Token token = ctx.BACK_ARROW() != null ? ctx.BACK_ARROW().getSymbol() : ctx.BOTH_ARROW().getSymbol();
             throw new ClassDiagramParseException("line " + token.getLine() + ":" + token.getCharPositionInLine()
-                + " The source of an " + type.name().toLowerCase(Locale.ROOT) + " has the diamond and no arrowhead.");
+                + " The source of an " + type.keyword() + " has the diamond and no arrowhead.");
         }
         fillCommon(model, ctx.ELEMENT_ID(), ctx.changeMark(), ctx.styleSpec(), ctx.label, ctx.labelChange,
             ctx.labelPlace, ctx.route());
@@ -539,7 +539,7 @@ public class ClassDiagramParser_V001 {
         if (type == null) {
             Token start = changeMark.changeType.getStart();
             throw new ClassDiagramParseException("line " + start.getLine() + ":" + start.getCharPositionInLine()
-                + " Unknown change type " + typeWord + ", expected added or removed.");
+                + " " + ChangeType_V001.unknownWordMessage(typeWord));
         }
         return new ChangeModel_V001(type, text(changeMark.changeSet));
     }

@@ -21,4 +21,9 @@ public enum ChangeType_V001 {
         }
         return null;
     }
+
+    /** @return what the parsers say about a word which names no change type, which the grammar can't tell from a name */
+    public static String unknownWordMessage(String word) {
+        return "Unknown change type " + word + ", expected " + ADDED.keyword() + " or " + REMOVED.keyword() + ".";
+    }
 }

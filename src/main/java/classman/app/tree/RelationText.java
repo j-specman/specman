@@ -11,7 +11,7 @@ final class RelationText {
 
   /** @return text like association 1 -> * Order "owns", or dependency total -> Customer */
   static String of(Relation_LIMO relation) {
-    StringBuilder text = new StringBuilder(relation.type.get().name().toLowerCase()).append(' ');
+    StringBuilder text = new StringBuilder(relation.type.get().keyword()).append(' ');
     if (relation.model().find(relation.fromId.get()) instanceof AbstractMember_LIMO member) {
       text.append(member.name.get()).append(' ');
     }

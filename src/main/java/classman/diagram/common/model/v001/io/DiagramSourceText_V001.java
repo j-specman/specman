@@ -13,6 +13,10 @@ import java.util.Locale;
 /** The parts of the text format which only the diagrams have, because they write the layout: settings, positions, widths,
  * labels and routes. The elementary parts are in {@link SourceText_V001}. */
 public final class DiagramSourceText_V001 {
+    /** The keys of the settings of a diagram: the grid and the zoom. */
+    static final String GRID_KEY = "grid";
+    static final String ZOOM_KEY = "zoom";
+
     private DiagramSourceText_V001() {
     }
 
@@ -24,10 +28,10 @@ public final class DiagramSourceText_V001 {
         }
         out.append(indent).append("settings {\n");
         if (settings.grid != null) {
-            out.append(indent).append(indent).append("grid=").append(settings.grid).append('\n');
+            out.append(indent).append(indent).append(GRID_KEY).append('=').append(settings.grid).append('\n');
         }
         if (settings.zoom != null) {
-            out.append(indent).append(indent).append("zoom=").append(settings.zoom).append('\n');
+            out.append(indent).append(indent).append(ZOOM_KEY).append('=').append(settings.zoom).append('\n');
         }
         out.append(indent).append("}\n");
     }

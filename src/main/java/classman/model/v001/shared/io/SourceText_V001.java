@@ -3,6 +3,7 @@ package classman.model.v001.shared.io;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.Multiplicity_V001;
+import classman.model.v001.shared.StyleProperty_V001;
 import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.model.v001.shared.TextChangeModel_V001;
 import org.antlr.v4.runtime.Token;
@@ -21,6 +22,8 @@ public final class SourceText_V001 {
     public static final String CHANGE_WORD = "change";
     /** The word of the mark which says that a change set changed a text, written was(yellow, Old). */
     public static final String TEXT_CHANGE_WORD = "was";
+    /** The word which starts the line which makes a class the association class of an association, aggregation or composition. */
+    public static final String ASSOC_CLASS_WORD = "assocclass";
 
     private SourceText_V001() {
     }
@@ -113,19 +116,19 @@ public final class SourceText_V001 {
     public static void appendStyle(StringBuilder out, ElementStyleModel_V001 style) {
         List<String> entries = new ArrayList<>();
         if (style.fill != null) {
-            entries.add("fill=" + quoted(style.fill));
+            entries.add(StyleProperty_V001.FILL.keyword() + "=" + quoted(style.fill));
         }
         if (style.textColor != null) {
-            entries.add("textcolor=" + quoted(style.textColor));
+            entries.add(StyleProperty_V001.TEXT_COLOR.keyword() + "=" + quoted(style.textColor));
         }
         if (style.lineColor != null) {
-            entries.add("linecolor=" + quoted(style.lineColor));
+            entries.add(StyleProperty_V001.LINE_COLOR.keyword() + "=" + quoted(style.lineColor));
         }
         if (style.font != null) {
-            entries.add("font=" + style.font.sourceName);
+            entries.add(StyleProperty_V001.FONT.keyword() + "=" + style.font.sourceName);
         }
         if (style.fontSize != null) {
-            entries.add("fontsize=" + style.fontSize);
+            entries.add(StyleProperty_V001.FONT_SIZE.keyword() + "=" + style.fontSize);
         }
         if (!entries.isEmpty()) {
             out.append(" style(").append(String.join(", ", entries)).append(')');

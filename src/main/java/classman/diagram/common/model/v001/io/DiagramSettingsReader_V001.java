@@ -11,8 +11,6 @@ import java.util.function.Function;
  * reported.
  * @param <E> the parse exception of the form */
 public class DiagramSettingsReader_V001<E extends Exception> {
-    private static final String ZOOM = "zoom";
-    private static final String GRID = "grid";
 
     private final Function<String, E> problems;
 
@@ -26,13 +24,13 @@ public class DiagramSettingsReader_V001<E extends Exception> {
     public DiagramSettingsModel_V001 read(List<SettingEntry_V001> entries) throws E {
         DiagramSettingsModel_V001 settings = new DiagramSettingsModel_V001();
         for (SettingEntry_V001 entry : entries) {
-            if (ZOOM.equals(entry.key.getText())) {
+            if (DiagramSourceText_V001.ZOOM_KEY.equals(entry.key.getText())) {
                 if (settings.zoom != null) {
                     throw problem(entry.key, "The settings have \"zoom\" twice.");
                 }
                 settings.zoom = zoom(entry.value);
             }
-            else if (GRID.equals(entry.key.getText())) {
+            else if (DiagramSourceText_V001.GRID_KEY.equals(entry.key.getText())) {
                 if (settings.grid != null) {
                     throw problem(entry.key, "The settings have \"grid\" twice.");
                 }

@@ -10,6 +10,9 @@ import java.util.List;
 /** Model of a sketch diagram as written in a sketchdiagram source. The order of the elements is the order in which they
  * are drawn, the last one on top. */
 public class SketchDiagramModel_V001 {
+    /** The word which starts the source of a sketch diagram. */
+    public static final String KEYWORD = "sketchdiagram";
+
     /** Null for a diagram without a name. */
     public String name;
     /** Null if no change set changed the name. */

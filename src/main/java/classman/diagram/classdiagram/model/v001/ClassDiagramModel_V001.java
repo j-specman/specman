@@ -11,6 +11,9 @@ import java.util.List;
 
 /** Model of a class diagram as written in a classdiagram source. The elements keep their source order. */
 public class ClassDiagramModel_V001 {
+    /** The word which starts the source of a class diagram. */
+    public static final String KEYWORD = "classdiagram";
+
     /** Null for a diagram without a name. */
     public String name;
     /** Null if no change set changed the name. */

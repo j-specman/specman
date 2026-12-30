@@ -429,7 +429,7 @@ public class SequenceDiagramParser_V001 {
         if (type == null) {
             Token start = changeMark.changeType.getStart();
             throw new SequenceDiagramParseException("line " + start.getLine() + ":" + start.getCharPositionInLine()
-                + " Unknown change type " + typeWord + ", expected added or removed.");
+                + " " + ChangeType_V001.unknownWordMessage(typeWord));
         }
         return new ChangeModel_V001(type, text(changeMark.changeSet));
     }

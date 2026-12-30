@@ -23,7 +23,7 @@ import java.util.Map;
 
 /** The sketch diagram, beginning with sketchdiagram. */
 public final class SketchDiagramKind implements DiagramKind {
-  public static final String KEYWORD = "sketchdiagram";
+  public static final String KEYWORD = SketchDiagramModel_V001.KEYWORD;
 
   private static final SketchSourceMarks_V001 MARKS = new SketchSourceMarks_V001();
   private static final SketchStereotypeReferences_V001 REFERENCES = new SketchStereotypeReferences_V001();

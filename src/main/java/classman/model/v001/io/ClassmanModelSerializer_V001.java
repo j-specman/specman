@@ -1,5 +1,6 @@
 package classman.model.v001.io;
 
+import classman.model.v001.shared.io.SourceText_V001;
 import classman.model.v001.shared.io.ClassMemberWriter_V001;
 import classman.model.v001.shared.AttributeModel_V001;
 import classman.model.v001.shared.MethodModel_V001;
@@ -20,7 +21,6 @@ import classman.model.v001.StereotypeModel_V001;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import static classman.model.v001.shared.io.SourceText_V001.appendChange;
 import static classman.model.v001.shared.io.SourceText_V001.appendId;
@@ -38,32 +38,28 @@ public class ClassmanModelSerializer_V001 {
         "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassmanModel_V001\"}";
     /** What stands for a backtick in the SVG of an icon, which a backtick would end. It is a character reference, so the SVG stays valid. */
     private static final String BACKTICK_ESCAPE = "&#96;";
-    private static final String PROFILE_MARK = "=== PROFILE ===";
-    private static final String MODEL_MARK = "=== MODEL ===";
-    private static final String DIAGRAMS_MARK = "=== DIAGRAMS ===";
-    private static final String APPENDIX_MARK = "=== APPENDIX ===";
 
     private final ClassMemberWriter_V001 members = new ClassMemberWriter_V001(ClassmanModel_V001Lexer::new);
 
     public String serialize(ClassmanModel_V001 model) {
         StringBuilder out = new StringBuilder(ENVELOPE).append('\n');
         appendSettings(out, model.settings);
-        out.append(PROFILE_MARK).append('\n');
+        out.append(ClmSection_V001.PROFILE.line());
         for (ProfilePackageModel_V001 profilePackage : model.profilePackages) {
             appendProfilePackageDecl(out, profilePackage);
         }
         for (StereotypeModel_V001 stereotype : model.stereotypes) {
             appendStereotypeDecl(out, stereotype);
         }
-        out.append(MODEL_MARK).append('\n');
+        out.append(ClmSection_V001.MODEL.line());
         for (AbstractElementModel_V001 element : model.elements) {
             appendElement(out, element);
         }
-        out.append(DIAGRAMS_MARK).append('\n');
+        out.append(ClmSection_V001.DIAGRAMS.line());
         for (DiagramEnvelopeModel_V001 diagram : model.diagrams) {
             appendDiagram(out, diagram);
         }
-        return out.append(APPENDIX_MARK).append('\n').toString();
+        return out.append(ClmSection_V001.APPENDIX.line()).toString();
     }
 
     private void appendSettings(StringBuilder out, ClassmanSettingsModel_V001 settings) {
@@ -180,7 +176,7 @@ public class ClassmanModelSerializer_V001 {
     // ---- relations ----
 
     private void appendRelation(StringBuilder out, RelationModel_V001 relation) {
-        out.append(relation.type.name().toLowerCase(Locale.ROOT));
+        out.append(relation.type.keyword());
         appendId(out, relation.id);
         appendChange(out, relation.change);
         out.append(' ').append(relation.fromId);
@@ -217,7 +213,7 @@ public class ClassmanModelSerializer_V001 {
     }
 
     private void appendAssocLink(StringBuilder out, AssocLinkModel_V001 link) {
-        out.append("assocclass");
+        out.append(SourceText_V001.ASSOC_CLASS_WORD);
         appendId(out, link.id);
         appendChange(out, link.change);
         out.append(' ').append(link.classId).append(" -- ").append(link.relationId).append('\n');

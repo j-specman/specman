@@ -43,7 +43,6 @@ import org.antlr.v4.runtime.tree.ParseTree;
 
 import java.util.Arrays;
 import java.util.HashSet;
-import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -238,7 +237,7 @@ public class ClassmanModelParser_V001 {
     }
 
     private RelationModel_V001 association(AssociationRelationContext ctx) throws ClassmanModelParseException {
-        RelationType_V001 type = RelationType_V001.valueOf(ctx.type.getText().toUpperCase(Locale.ROOT));
+        RelationType_V001 type = RelationType_V001.ofKeyword(ctx.type.getText());
         RelationModel_V001 model = new RelationModel_V001(type, ctx.from.getText(), ctx.to.getText());
         model.fromMultiplicity = multiplicity(ctx.fromMultiplicity);
         model.toMultiplicity = multiplicity(ctx.toMultiplicity);
@@ -248,7 +247,7 @@ public class ClassmanModelParser_V001 {
         model.toArrow = ctx.ARROW() != null || ctx.BOTH_ARROW() != null;
         if (model.fromArrow && type != RelationType_V001.ASSOCIATION) {
             Token token = ctx.BACK_ARROW() != null ? ctx.BACK_ARROW().getSymbol() : ctx.BOTH_ARROW().getSymbol();
-            throw problem(token, "The source of an " + type.name().toLowerCase(Locale.ROOT)
+            throw problem(token, "The source of an " + type.keyword()
                 + " has the diamond and no arrowhead.");
         }
         fillCommon(model, ctx.relationId, ctx.label, ctx.labelChange, ctx.changeMark());

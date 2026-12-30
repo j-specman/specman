@@ -26,7 +26,7 @@ import java.util.List;
 
 /** The sequence diagram, beginning with sequencediagram. */
 public final class SequenceDiagramKind implements DiagramKind {
-  public static final String KEYWORD = "sequencediagram";
+  public static final String KEYWORD = SequenceDiagramModel_V001.KEYWORD;
 
   private static final SequenceSourceMarks_V001 MARKS = new SequenceSourceMarks_V001();
   private static final SequenceStereotypeReferences_V001 REFERENCES = new SequenceStereotypeReferences_V001();

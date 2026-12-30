@@ -51,7 +51,7 @@ public class SketchDiagramSerializer_V001 {
 
     public String serialize(SketchDiagramModel_V001 model) {
         StringBuilder out = new StringBuilder(ENVELOPE).append('\n');
-        out.append("sketchdiagram");
+        out.append(SketchDiagramModel_V001.KEYWORD);
         if (model.name != null) {
             out.append(' ').append(name(model.name));
             appendTextChange(out, model.nameChange);

@@ -1,5 +1,6 @@
 package classman.diagram.classdiagram.model.v001.io;
 
+import classman.model.v001.shared.io.SourceText_V001;
 import classman.model.v001.shared.io.ClassMemberWriter_V001;
 import classman.model.v001.shared.io.SourceText_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
@@ -23,7 +24,6 @@ import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.model.v001.TextPlaceModel_V001;
 
 import java.util.List;
-import java.util.Locale;
 
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.anchorText;
 import static classman.diagram.common.model.v001.io.DiagramSourceText_V001.appendAttachRoute;
@@ -49,7 +49,7 @@ public class ClassDiagramSerializer_V001 {
 
     public String serialize(ClassDiagramModel_V001 model) {
         StringBuilder out = new StringBuilder(ENVELOPE).append('\n');
-        out.append("classdiagram");
+        out.append(ClassDiagramModel_V001.KEYWORD);
         if (model.name != null) {
             out.append(' ').append(members.name(model.name));
             appendTextChange(out, model.nameChange);
@@ -78,7 +78,7 @@ public class ClassDiagramSerializer_V001 {
         } else if (element instanceof AnchorLineModel_V001 line) {
             appendAttachLine(out, "anchor", line);
         } else if (element instanceof AssocClassLinkModel_V001 link) {
-            appendAttachLine(out, "assocclass", link);
+            appendAttachLine(out, SourceText_V001.ASSOC_CLASS_WORD, link);
         } else {
             throw new IllegalArgumentException("Unknown diagram element: " + element.getClass().getName());
         }
@@ -129,7 +129,7 @@ public class ClassDiagramSerializer_V001 {
     }
 
     private void appendRelation(StringBuilder out, AbstractRelationModel_V001 relation) {
-        out.append(INDENT).append(relation.type.name().toLowerCase(Locale.ROOT));
+        out.append(INDENT).append(relation.type.keyword());
         appendId(out, relation.id);
         appendChange(out, relation.change);
         appendStyle(out, relation.style);

@@ -1,5 +1,7 @@
 package classman.model.v001.shared;
 
+import java.util.Locale;
+
 public enum RelationType_V001 {
     ASSOCIATION,
     AGGREGATION,
@@ -8,6 +10,16 @@ public enum RelationType_V001 {
     IMPLEMENTS,
     /** Dashed line with an arrowhead at the target, between classes and attributes. */
     DEPENDENCY;
+
+    /** @return the word of the text format for the relation, like association */
+    public String keyword() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** @return the relation with the word of the text format, which the grammar has checked */
+    public static RelationType_V001 ofKeyword(String keyword) {
+        return valueOf(keyword.toUpperCase(Locale.ROOT));
+    }
 
     /** @return true if the relation can have an arrowhead which the user can switch at the end: an association at both
      * ends, an aggregation or composition only at the target, the source has the diamond, an inheritance or

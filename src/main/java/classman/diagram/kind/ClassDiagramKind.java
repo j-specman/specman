@@ -19,7 +19,7 @@ import java.awt.Component;
 
 /** The class diagram, beginning with classdiagram. */
 public final class ClassDiagramKind implements DiagramKind {
-  public static final String KEYWORD = "classdiagram";
+  public static final String KEYWORD = ClassDiagramModel_V001.KEYWORD;
 
   private static final SourceMarks_V001 MARKS = new SourceMarks_V001();
   private static final StereotypeReferences_V001 REFERENCES = new StereotypeReferences_V001();

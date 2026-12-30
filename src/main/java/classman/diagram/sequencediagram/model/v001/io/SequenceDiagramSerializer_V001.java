@@ -50,7 +50,7 @@ public class SequenceDiagramSerializer_V001 {
 
     public String serialize(SequenceDiagramModel_V001 model) {
         StringBuilder out = new StringBuilder(ENVELOPE).append('\n');
-        out.append("sequencediagram");
+        out.append(SequenceDiagramModel_V001.KEYWORD);
         if (model.name != null) {
             out.append(' ').append(name(model.name));
             appendTextChange(out, model.nameChange);

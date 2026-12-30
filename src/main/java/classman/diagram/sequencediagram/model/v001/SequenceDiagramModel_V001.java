@@ -13,6 +13,9 @@ import java.util.Set;
 
 /** Model of a sequence diagram as written in a sequencediagram source. The elements keep their source order. */
 public class SequenceDiagramModel_V001 {
+    /** The word which starts the source of a sequence diagram. */
+    public static final String KEYWORD = "sequencediagram";
+
     /** Null for a diagram without a name. */
     public String name;
     /** Null if no change set changed the name. */

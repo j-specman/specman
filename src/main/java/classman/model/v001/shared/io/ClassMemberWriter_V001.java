@@ -29,6 +29,9 @@ import static classman.model.v001.shared.io.SourceText_V001.word;
  * name, is found in the lexer of the grammar.
  */
 public class ClassMemberWriter_V001 {
+    /** The word which says that a diagram hides a member, written behind it. */
+    private static final String HIDDEN_MARK = "(hidden)";
+
     private final Function<CharStream, Lexer> lexerFactory;
     private final Vocabulary vocabulary;
     private final Set<Integer> keywordTypes = new HashSet<>();
@@ -93,7 +96,7 @@ public class ClassMemberWriter_V001 {
             line.append(" [").append(String.join(", ", entries(member.infos, false))).append(']');
         }
         if (member.hidden) {
-            line.append(" (hidden)");
+            line.append(' ').append(HIDDEN_MARK);
         }
         return line.toString();
     }
@@ -101,7 +104,7 @@ public class ClassMemberWriter_V001 {
     /** The parameters in parentheses. A single one which would read as the ID of an element or as (hidden) is quoted. */
     private String parameters(List<InfoModel_V001> parameters) {
         String text = "(" + String.join(", ", entries(parameters, true)) + ")";
-        if (text.matches("[(][0-9a-f]{8}[)]") || text.equals("(hidden)")) {
+        if (text.matches("[(][0-9a-f]{8}[)]") || text.equals(HIDDEN_MARK)) {
             return "(" + quoted(parameters.get(0).text) + ")";
         }
         return text;

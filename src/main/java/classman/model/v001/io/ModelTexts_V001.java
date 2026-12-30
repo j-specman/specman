@@ -47,8 +47,7 @@ final class ModelTexts_V001 {
         String typeWord = changeMark.changeType.getText();
         ChangeType_V001 type = ChangeType_V001.fromKeyword(typeWord);
         if (type == null) {
-            throw problem(changeMark.changeType.getStart(),
-                "Unknown change type " + typeWord + ", expected added or removed.");
+            throw problem(changeMark.changeType.getStart(), ChangeType_V001.unknownWordMessage(typeWord));
         }
         return new ChangeModel_V001(type, text(changeMark.changeSet));
     }

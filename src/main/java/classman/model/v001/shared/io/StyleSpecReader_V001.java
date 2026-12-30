@@ -50,13 +50,6 @@ public class StyleSpecReader_V001<E extends Exception> {
     }
 
     private static StyleProperty_V001 propertyOf(Token key) {
-        return switch (key.getText()) {
-            case "fill" -> StyleProperty_V001.FILL;
-            case "textcolor" -> StyleProperty_V001.TEXT_COLOR;
-            case "linecolor" -> StyleProperty_V001.LINE_COLOR;
-            case "font" -> StyleProperty_V001.FONT;
-            case "fontsize" -> StyleProperty_V001.FONT_SIZE;
-            default -> throw new IllegalStateException("Unknown style key: " + key.getText());
-        };
+        return StyleProperty_V001.ofKeyword(key.getText());
     }
 }
