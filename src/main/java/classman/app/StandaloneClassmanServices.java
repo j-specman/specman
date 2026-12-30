@@ -5,6 +5,8 @@ import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.PaletteChangeColors;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.kind.ClassmanServices;
+import classman.diagram.kind.DiagramKinds;
+import classman.model.live.ClassmanModel_LIMO;
 import classman.model.v001.shared.Metaclass_V001;
 import common.changes.ChangeSetPalette;
 
@@ -18,6 +20,11 @@ public final class StandaloneClassmanServices implements ClassmanServices {
 
   public StandaloneClassmanServices(ProfileStereotypes profile) {
     this.profile = profile;
+  }
+
+  /** @return the diagram kinds for the diagrams of the model, with the profile of the model */
+  static DiagramKinds kindsOf(ClassmanModel_LIMO model) {
+    return new DiagramKinds(new StandaloneClassmanServices(new ProfileStereotypes(model)));
   }
 
   @Override

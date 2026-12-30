@@ -4,7 +4,10 @@ import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
 import classman.app.tree.PackageFolding;
 import classman.app.tree.ProfileTreeModel;
+import classman.app.tree.TreeMarks;
 import classman.app.tree.TreeViewState;
+import classman.diagram.common.render.ChangePalette;
+import classman.diagram.common.render.PaletteChangeColors;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -70,6 +73,7 @@ public class ClassmanFrame extends JFrame {
   private boolean isUnsavedStateForced;
   private final WorkingCopySession workingCopy = new WorkingCopySession(this, () -> model, this::showReloadedModel);
   private ModelTreeModel modelTreeModel;
+  private TreeMarks treeMarks;
   private ProfileTreeModel profileTreeModel;
   private ProfileTreeActions profileActions;
   private ModelTreeActions modelTreeActions;
@@ -110,6 +114,8 @@ public class ClassmanFrame extends JFrame {
     modelTreeModel = new ModelTreeModel(model);
     profileTreeModel = new ProfileTreeModel(model, AppTexts.PROFILE);
     modelTree.setModel(modelTreeModel);
+    treeMarks = new TreeMarks(model, new DiagramContentMarks(model), changeActions::changeSet, modelTree::repaint);
+    modelTree.showMarks(treeMarks, new ChangePalette(new PaletteChangeColors()));
     profileTree.setModel(profileTreeModel);
     installTreeActions(new ModelTreeActions(modelTree, modelTreeModel, model, new DeletionDialog(this)));
     installProfileActions(new ProfileTreeActions(profileTree, profileTreeModel, model, new DeletionDialog(this),
@@ -379,6 +385,7 @@ public class ClassmanFrame extends JFrame {
   private void disposeTreeModels() {
     if (modelTreeModel != null) {
       modelTreeModel.dispose();
+      treeMarks.dispose();
       profileTreeModel.dispose();
     }
   }

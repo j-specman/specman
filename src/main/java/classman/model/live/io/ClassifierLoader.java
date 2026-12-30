@@ -96,7 +96,7 @@ class ClassifierLoader {
     return false;
   }
 
-  private void fillMember(AbstractMember_LIMO member, AbstractMemberModel_V001 file) {
+  void fillMember(AbstractMember_LIMO member, AbstractMemberModel_V001 file) {
     member.change.set(file.change);
     member.visibilityChange.set(file.visibilityChange);
     member.nameChange.set(file.nameChange);

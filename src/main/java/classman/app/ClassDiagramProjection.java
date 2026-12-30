@@ -131,6 +131,7 @@ public class ClassDiagramProjection {
   private static ClassifierModel_V001 wantedBy(ClassModel_V001 box, ElementStyleModel_V001 style) {
     ClassifierModel_V001 wanted = new ClassifierModel_V001(box.name, box.kind);
     wanted.id = box.id;
+    wanted.change = box.change;
     wanted.nameChange = box.nameChange;
     wanted.style = style;
     wanted.stereotype = box.stereotype;
@@ -146,10 +147,14 @@ public class ClassDiagramProjection {
   private static RelationModel_V001 wantedBy(AbstractRelationModel_V001 box) {
     RelationModel_V001 wanted = new RelationModel_V001(box.type, box.fromId, box.toId);
     wanted.id = box.id;
+    wanted.change = box.change;
     wanted.label = box.label;
+    wanted.labelChange = box.labelChange;
     if (box instanceof AssociationRelationModel_V001 association) {
       wanted.fromMultiplicity = association.fromMultiplicity;
       wanted.toMultiplicity = association.toMultiplicity;
+      wanted.fromMultiplicityChange = association.fromMultiplicityChange;
+      wanted.toMultiplicityChange = association.toMultiplicityChange;
       wanted.fromArrow = association.fromArrow;
       wanted.toArrow = association.toArrow;
     }

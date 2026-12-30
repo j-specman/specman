@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.kind.DiagramKinds;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -49,7 +48,7 @@ final class ChangeModeActions {
 
   private void resolve(boolean isAccepting) {
     ClassmanModel_LIMO current = model.get();
-    DiagramKinds kinds = new DiagramKinds(new StandaloneClassmanServices(new ProfileStereotypes(current)));
+    DiagramKinds kinds = StandaloneClassmanServices.kindsOf(current);
     String changeSet = changeSet();
     current.compose(() -> {
       for (Diagram_LIMO diagram : current.diagrams()) {

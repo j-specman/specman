@@ -22,7 +22,7 @@ import java.util.Set;
  * Gives the live model what an editor has made of a class: a class it has created, and the changes of the name, the
  * look, the stereotype, the tagged values and the members of a class which exists. Members are matched by their ID. One
  * which the editor has taken out is taken out of the model, and one without an ID, or with one which belongs to something
- * else, is a new one. Marks of change sets are left alone. All of it is done through the model, so that it is recorded
+ * else, is a new one. The marks of change sets which the editor has written to the name, the stereotype, the tagged values and the members are taken over; the mark of the class itself stays with the diagram. All of it is done through the model, so that it is recorded
  * for undo and told to the listeners, in whatever step the caller has composed.
  */
 public class ClassifierUpdater {
@@ -52,6 +52,7 @@ public class ClassifierUpdater {
   /** Changes what differs from the wanted class. */
   public void update(Classifier_LIMO classifier, ClassifierModel_V001 wanted) {
     classifier.name.set(wanted.name);
+    classifier.nameChange.set(wanted.nameChange);
     classifier.style.set(wanted.style.copy());
     updateStereotype(classifier, wanted);
     classifier.taggedValues.set(LiveValues.tags(wanted.taggedValues));
@@ -62,9 +63,13 @@ public class ClassifierUpdater {
   private void updateStereotype(Classifier_LIMO classifier, ClassifierModel_V001 wanted) {
     if (wanted.stereotype == null) {
       classifier.stereotypeId.set(null);
+      classifier.stereotypeTextChange.set(null);
+      classifier.stereotypeMark.set(null);
     }
     else if (model.find(wanted.stereotypeId) instanceof Stereotype_LIMO) {
       classifier.stereotypeId.set(wanted.stereotypeId);
+      classifier.stereotypeTextChange.set(wanted.stereotypeChange);
+      classifier.stereotypeMark.set(wanted.stereotypeElementChange);
     }
   }
 
@@ -100,7 +105,7 @@ public class ClassifierUpdater {
       own.visibility.set(file.visibility);
       own.name.set(file.name);
       own.type.set(file.type);
-      own.infos.set(LiveValues.infos(file.infos));
+      loader.fillMember(own, file);
       return own;
     }
     file.hidden = false;
@@ -113,7 +118,7 @@ public class ClassifierUpdater {
       own.visibility.set(file.visibility);
       own.name.set(file.name);
       own.type.set(file.type);
-      own.infos.set(LiveValues.infos(file.infos));
+      loader.fillMember(own, file);
       own.parameters.set(LiveValues.infos(file.parameters));
       return own;
     }

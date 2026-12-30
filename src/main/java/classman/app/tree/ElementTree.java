@@ -1,6 +1,7 @@
 package classman.app.tree;
 
 import classman.diagram.common.editor.AbstractEditorPalette;
+import classman.diagram.common.render.ChangePalette;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Relation_LIMO;
 
@@ -32,6 +33,14 @@ public class ElementTree extends JTree {
     }
     setFont(getFont().deriveFont(getFont().getSize2D() * AbstractEditorPalette.TEXT_SCALE));
     setRowHeight(0);
+  }
+
+  /** Makes the tree show the change marks of its elements.
+   * @param marks says what to show, null for no marks
+   * @param palette gives the colors of the change sets */
+  public void showMarks(TreeMarks marks, ChangePalette palette) {
+    ((ElementTreeCellRenderer) getCellRenderer()).showMarks(marks, palette);
+    repaint();
   }
 
   /** Makes the tree refuse names which the check doesn't allow. Only for a tree which is editable.

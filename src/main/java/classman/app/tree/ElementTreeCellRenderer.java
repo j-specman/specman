@@ -1,5 +1,7 @@
 package classman.app.tree;
 
+import classman.diagram.common.render.ChangePalette;
+import classman.diagram.common.render.SceneColor;
 import classman.diagram.common.render.VectorImage;
 import classman.diagram.common.render.VectorImageCache;
 import classman.diagram.common.render.VectorImageIcon;
@@ -16,11 +18,14 @@ import javax.swing.Icon;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.font.FontRenderContext;
+import java.awt.font.TextAttribute;
+import java.util.Map;
 
 /** Shows the elements of the live model in a tree with their names. A package has a folder, and so has the root of the
  * model, the title of the profile has a folder with angle brackets, a class has the look of a leaf though it has members
@@ -31,6 +36,10 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   static final int ICON_GAP = 6;
 
   private final VectorImageCache icons = new VectorImageCache();
+  /** What the tree shows of change marks, null if it shows none. */
+  private TreeMarks marks;
+  private ChangePalette palette;
+  private final Color plainBackground = getBackgroundNonSelectionColor();
   /** The icon behind the name, null for a row which has none. */
   private Icon iconBehindName;
 
@@ -64,7 +73,37 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     else if (userObject instanceof AbstractMember_LIMO || userObject instanceof Relation_LIMO) {
       setIcon(null);
     }
+    showMarksOf(value, expanded);
     return component;
+  }
+
+  /** @param marks says what to show of the marks of the elements, null for none
+   * @param palette gives the colors of the change sets */
+  void showMarks(TreeMarks marks, ChangePalette palette) {
+    this.marks = marks;
+    this.palette = palette;
+  }
+
+  /** A row of a marked element has the pale color of the change set behind its text, and its text is struck through if the
+   * element is removed. A row which hides a mark, a collapsed node or a diagram with marks in it, gets a dot in the color
+   * of the change set on its icon. */
+  private void showMarksOf(Object value, boolean expanded) {
+    setBackgroundNonSelectionColor(plainBackground);
+    setFont(null);
+    if (marks == null || !(value instanceof DefaultMutableTreeNode treeNode)) {
+      return;
+    }
+    TreeMark mark = marks.markOf(treeNode);
+    if (mark != null) {
+      setBackgroundNonSelectionColor(SceneColor.parse(palette.pale(mark.changeSet())));
+      if (mark.isRemoval()) {
+        setFont(getFont().deriveFont(Map.of(TextAttribute.STRIKETHROUGH, TextAttribute.STRIKETHROUGH_ON)));
+      }
+    }
+    String hint = marks.hintOf(treeNode, expanded);
+    if (hint != null && getIcon() != null) {
+      setIcon(new MarkedIcon(getIcon(), SceneColor.parse(palette.strong(hint))));
+    }
   }
 
   /** @return the icon of the stereotype as large as the other icons of the tree, null if it has none or it can't be shown */

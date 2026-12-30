@@ -273,9 +273,6 @@ private void loadStereotype(StereotypeModel_V001 file) {
     Relation_LIMO relation = model.createRelation(file.id, file.type, file.fromId, file.toId);
     RelationUpdater.fillContent(relation, file);
     relation.change.set(file.change);
-    relation.fromMultiplicityChange.set(file.fromMultiplicityChange);
-    relation.toMultiplicityChange.set(file.toMultiplicityChange);
-    relation.labelChange.set(file.labelChange);
   }
 
   private void loadAssocLink(AssocLinkModel_V001 file) {

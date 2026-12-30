@@ -12,8 +12,9 @@ import classman.model.v001.RelationModel_V001;
 /**
  * Gives the live model what an editor has made of a relation: one it has created, and the changes of the type, the ends,
  * the multiplicities, the arrowheads and the label of one which exists. It is done through the model, so that it is
- * recorded for undo and told to the listeners, in whatever step the caller has composed. Marks of change sets are left
- * alone.
+ * recorded for undo and told to the listeners, in whatever step the caller has composed. The marks of the texts are
+ * taken over, and the mark of a relation which the editor has created. The mark of one which exists stays with the
+ * diagram.
  */
 public class RelationUpdater {
   private final ClassmanModel_LIMO model;
@@ -30,6 +31,7 @@ public class RelationUpdater {
     }
     Relation_LIMO created = model.createRelation(wanted.id, wanted.type, wanted.fromId, wanted.toId);
     update(created, wanted);
+    created.change.set(wanted.change);
     return created;
   }
 
@@ -51,6 +53,9 @@ public class RelationUpdater {
     relation.fromArrow.set(wanted.fromArrow);
     relation.toArrow.set(wanted.toArrow);
     relation.label.set(wanted.label);
+    relation.fromMultiplicityChange.set(wanted.fromMultiplicityChange);
+    relation.toMultiplicityChange.set(wanted.toMultiplicityChange);
+    relation.labelChange.set(wanted.labelChange);
   }
 
   /** Makes the class the association class of the relation, if both are in the model and neither has a link yet.
