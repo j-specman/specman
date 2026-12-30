@@ -341,6 +341,44 @@ Ziel: Beide Diagrammarten sind im Standalone so integriert wie das Klassendiagra
 
 *Danach:* Suche (Konzept erst nach Runde 6). Offen aus "Wo benutzt?": Skizzen-Stereotypen, Auswahl in Sequenzdiagrammen (kommt mit Schritt 2).
 
+## Änderungsmodus im Classman (Konzept 2026-12-30, Entwurf, nichts gebaut)
+
+Reihenfolge nach Beschluss des Benutzers: erst der Änderungsmodus, dann Hauptmenü und Ribbon Bar vervollständigen, dann ein vorzeigbarer Stand. Kopieren und Einfügen im Modellbaum wartet auf den Änderungsmodus, weil beim Einfügen in derselben Instanz andere Markierungsregeln gelten als über Instanzen hinweg (wie in Specman).
+
+*Bestand (Bestandsaufnahme 2026-12-30):*
+
+* *Modell und Format sind fertig:* Jedes Modellelement hat die Marke `ADDED` oder `REMOVED` mit Set-Name, Namen, Member-Teile, Multiplizitäten und Beschriftungen haben Textmarken mit Backup (der Text davor), Serializer und Parser schreiben und lesen sie. Das Profil hat keine Marken und bekommt keine: Im Profil gilt der Änderungsmodus nicht.
+* *Die Diagramm-Editoren sind fertig:* Alle drei Arten markieren, lösen Marken auf (annehmen, verwerfen) und haben in der Palette die Set-Auswahl.
+* *Im Standalone ist nichts verdrahtet:* `StandaloneHost.trackedChangeSet()` liefert immer null, `trackChanges` und `chooseChangeSet` sind leer, die Farben sind `NONE`. Der Editor schreibt deshalb im Standalone nie eine Marke. Die Ribbon hat nur einen abgeschalteten Schalter "Change mode". Der Modellbaum zeigt keine Marken und löscht immer hart.
+* *Vorlage:* In Specman baut `DiagramToolBar` die Gruppe "Changes" aus `ChangeSetButton`, dem Verfolgen-Schalter und den Knöpfen für Annehmen, Verwerfen, Zusammenführen und Review. Die feste Farbpalette steht in `specman.ChangeSet`.
+
+*Anforderung des Benutzers an den Modell-Explorer:* Es muss immer sichtbar bleiben, ob irgendwo eine Änderung vorliegt, auch wenn ein Knoten zugeklappt ist, der sie verbirgt. In Specman bekommt der Klappknopf eines zugeklappten strukturierten Schritts die Farbe eines der Sets, das im verborgenen Teil eine Marke hat. Etwas Entsprechendes für jeden zuklappbaren Knoten: zugeklappte Packages, aber auch Klassen, deren Member (Attribute, Methoden) oder Relationen hinzugefügt, entfernt oder geändert wurden (Ergänzung des Benutzers 2026-12-30). Die Regel ist überall dieselbe: Ein zugeklappter Knoten, in dem etwas Markiertes verborgen liegt, zeigt es selbst, eine eigene Marke des Knotens zeigt dagegen sein Hintergrund (siehe unten). Hat ein verborgener Teil Marken mehrerer Sets, zeigt der Hinweis die Farbe eines davon, wie in Specman (die Auswahl der Farbe ist offen, Vorschlag: das aktive Set, sonst das erste). Das Zeichnen des Klappknopfs übernimmt in einem `JTree` die Look-and-Feel-Klasse, ein eigener Knopf braucht deshalb eine eigene Tree-UI. *Erster Versuch (Vorschlag des Benutzers):* ein kleines farbiges Zeichen am Symbol des Knotens (Package- oder Klassen-Icon), das unabhängig vom Look and Feel ist und für Packages und Klassen gleich funktioniert. Es wird ausprobiert, wie es wirkt, und nur wenn es nicht reicht, kommt die eigene Tree-UI.
+
+*Diagramme im Baum (Ergänzung des Benutzers 2026-12-30):* Ein Diagramm ist ein Blatt im Baum, trägt aber Marken in seiner Quelle. Zwei Fälle, die unterscheidbar sein müssen: (a) das Diagramm selbst ist neu, gelöscht oder umbenannt, dann bekommt der ganze Knoten die blasse Hintergrundfarbe des Sets (wie jeder andere Knoten mit eigener Marke), (b) das Diagramm selbst ist nicht neu, aber sein Inhalt hat Marken (hinzugefügte, entfernte oder geänderte Elemente im Diagramm), dann bekommt sein Icon das farbige Zeichen, genau wie ein zugeklappter Knoten mit verborgenen Marken. Der Baum muss dafür die Quelle nach Marken und ihren Sets fragen können, die Editoren haben mit `*SourceMarks` und den Resolvern pro Diagrammart schon Code, der Marken in einer Quelle findet (zu prüfen, ob er sich dafür eignet, und wie teuer das bei 200 Diagrammen ist, Vermutung: einmal beim Laden und danach bei Änderung des Diagramms, nicht bei jedem Zeichnen).
+
+*Kein eigener Baum:* Der `JTree` liefert Auswahl, Mehrfachauswahl, Drag and Drop, Umbenennen im Baum, Tastatur und Barrierefreiheit, das alles müsste ein eigener Baum nachbauen. Er wird nur gebaut, wenn das farbige Zeichen am Icon sich als nicht ausreichend zeigt, und auch dann zuerst nur als schmale eigene Tree-UI, die den Klappknopf zeichnet (Entscheidung des Benutzers im Gespräch, Tendenz: vermeiden).
+
+*Darstellung der Marken im Baum (zum Ausprobieren, die Wirkung muss man sehen):* Hinzugefügte und gelöschte Elemente mit der blassen Hintergrundfarbe ihres Sets, gelöschte zusätzlich durchgestrichen. Umbenannte zeigen den neuen Namen mit der Marke des Sets, der alte Name steht im Backup und erscheint im Tooltip (Vermutung). Der Benutzer entscheidet nach einem Versuch.
+
+*Vorschläge, die der Benutzer noch entscheidet:*
+
+1. *Löschen im Baum:* Bei eingeschaltetem Änderungsmodus wird ein Element als `REMOVED` markiert und nicht entfernt, wie in Specman. Das gilt mit allem darin. Baum, Relationen und "Wo benutzt?" müssen mit solchen Elementen umgehen können. Die Diagramm-Seite kennt das mit `VanishingElements` schon.
+2. *Die Wahrheit liegt im Modell:* Ein Element kann in mehreren Diagrammen stehen. Eine Marke am Modellelement erscheint in allen Diagrammen, die Projektion zieht sie nach. Reine Diagramm-Marken (ein Element wurde in einem Diagramm hinzugefügt oder entfernt, ohne dass das Modell sich ändert) bleiben wie heute in der Diagrammquelle.
+3. *Ein Set pro Dokument:* Name und Schalter stehen in `Settings_LIMO`, bedient werden sie über die Ribbon. Die Palette in den Editoren zeigt dasselbe Set und bleibt synchron. Die Farben und die Liste der Sets liefert `ClassmanServices` aus dem Dokument statt `NONE` und leer.
+4. *Annehmen und Verwerfen auf Modellebene:* Eine Aktion über Modell und alle Diagramme, ein Undo-Schritt, für das aktive Set. Einzelne Elemente über das Kontextmenü im Baum, alles über die Ribbon.
+5. *Umbenennen im Baum* verfolgt wie Specman die Textänderung mit Backup.
+6. *Wer zusammenführt und prüft:* Zusammenführen und Review der Sets wie in Specman, aber erst nach dem Kern (Schritte unten).
+
+*Schritte (nach jedem wird angehalten und geprüft):*
+
+* (C1) Die Hosts verdrahten: `trackedChangeSet()`, `trackChanges`, `chooseChangeSet`, Farben und Sets aus dem Dokument. Danach schreiben die drei Editoren im Standalone Marken in ihre Quellen, noch ohne Baum und ohne Ribbon.
+* (C2) Ribbon-Gruppe "Changes": Schalter, Set-Auswahl, Annehmen und Verwerfen (zunächst nur auf die Diagramme).
+* (C3) Marken im Modellbaum anzeigen, mit dem Hinweis am zugeklappten Package. Die Optik wird ausprobiert.
+* (C4) Modellelemente im Änderungsmodus anlegen, umbenennen, löschen mit Marke (Löschen als `REMOVED`).
+* (C5) Annehmen und Verwerfen über Modell und Diagramme.
+* (C6) Zusammenführen und Review.
+* Danach: Hauptmenü und Ribbon fertigstellen, Kopieren und Einfügen im Modellbaum mit den Regeln für die Marken.
+
 ## Skizzen-Icons als Stereotypen (Konzept 2026-12-29)
 
 Ein Skizzen-Icon ist ein Stereotyp mit Icon. Es gibt keine eigene Icon-Sammlung. Grund: Wie jemand Skizzen nutzt, ist offen. Für Wireframes sind die Icons meist eigene, für ein Kontext-Diagramm, das etwas ohne formale Diagrammform zeigt, sind es dieselben wie in den Klassendiagrammen (so im Manual, kein Zufall). Dazu passt, dass ID-Übersetzung, Löschwarnung, Namensregeln und "Wo benutzt?" für Stereotypen schon da sind.
