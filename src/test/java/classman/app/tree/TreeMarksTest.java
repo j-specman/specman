@@ -114,6 +114,34 @@ class TreeMarksTest {
     assertEquals("orange", marks.markOf(nodeOf(account)).changeSet());
   }
 
+  /** A diagram has the hint for a class of the model which is marked and which it shows, though its own source has no
+   * mark: the class is in the model, and every diagram which shows it shows it changed. */
+  @Test
+  void diagramHintsAtMarkedClassItShows() {
+    overview.source.set("classdiagram {\n  class Account (" + account.id() + ") at(10, 60)\n}");
+    assertNull(marks.hintOf(nodeOf(overview), true));
+
+    account.change.set(new ChangeModel_V001(ChangeType_V001.REMOVED, "blue"));
+
+    assertEquals("blue", marks.hintOf(nodeOf(overview), true));
+    assertEquals("blue", marks.hintOf(nodeOf(model.root()), false));
+  }
+
+  /** A mark on a member of a class counts for the diagrams which show the class, and a diagram which doesn't mention the
+   * class has no hint. */
+  @Test
+  void diagramHintsAtMarkedMemberOfItsClass() {
+    overview.source.set("classdiagram {\n  class Account (" + account.id() + ") at(10, 60)\n}");
+    Diagram_LIMO other = model.createDiagram(model.root(), "classdiagram", "Other", "classdiagram {\n}");
+    classman.model.live.AbstractMember_LIMO balance = model.createAttribute(account,
+      classman.model.v001.shared.Visibility_V001.PRIVATE, "balance", "int");
+
+    balance.nameChange.set(new TextChangeModel_V001("orange", "saldo"));
+
+    assertEquals("orange", marks.hintOf(nodeOf(overview), true));
+    assertNull(marks.hintOf(nodeOf(other), true));
+  }
+
   /** The tree is painted again when the model changes, because a row can be hinted at by something in another row. */
   @Test
   void repaintsWhenTheModelChanges() {

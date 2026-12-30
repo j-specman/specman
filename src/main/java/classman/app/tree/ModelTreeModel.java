@@ -17,6 +17,7 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 /**
  * The tree of the model for a JTree: the root package with the packages, classes and diagrams below it, and below each
@@ -28,6 +29,7 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener, P
   private final ClassmanModel_LIMO model;
   private final Map<String, DefaultMutableTreeNode> treeNodesById = new HashMap<>();
   private final PendingRows pendingRows = new PendingRows(this);
+  private BiConsumer<AbstractNode_LIMO, String> renamer = (node, name) -> node.name.set(name);
 
   public ModelTreeModel(ClassmanModel_LIMO model) {
     super(new DefaultMutableTreeNode(model.root()));
@@ -73,8 +75,14 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener, P
       return;
     }
     if (userObject instanceof AbstractNode_LIMO node && !newName.isEmpty()) {
-      node.name.set(newName);
+      renamer.accept(node, newName);
     }
+  }
+
+  /** @param renamer gives a node the new name which the user has typed in the tree, which it does by setting the name as
+   * long as nothing else is said */
+  public void renameWith(BiConsumer<AbstractNode_LIMO, String> renamer) {
+    this.renamer = renamer;
   }
 
   @Override

@@ -34,6 +34,7 @@ class ModelTreeActions {
   private final ModelTreeModel treeModel;
   private final ClassmanModel_LIMO model;
   private final DeletionConfirmer confirmer;
+  private final TrackedModelEdits edits;
   private Consumer<Diagram_LIMO> whenDiagramCreated = diagram -> { };
 
   ModelTreeActions(JTree tree, ModelTreeModel treeModel, ClassmanModel_LIMO model, DeletionConfirmer confirmer) {
@@ -41,6 +42,8 @@ class ModelTreeActions {
     this.treeModel = treeModel;
     this.model = model;
     this.confirmer = confirmer;
+    this.edits = new TrackedModelEdits(model);
+    treeModel.renameWith(edits::rename);
   }
 
   void createPackage() {
@@ -88,20 +91,33 @@ class ModelTreeActions {
   private void createDiagram(String kind, BiFunction<String, String, String> emptySourceOf) {
     startCreating((parent, name) -> {
       String id = model.newId();
-      Diagram_LIMO diagram = model.createDiagram(parent, id, kind, name, emptySourceOf.apply(id, name));
-      whenDiagramCreated.accept(diagram);
-      return diagram;
-    });
+      return model.createDiagram(parent, id, kind, name, emptySourceOf.apply(id, name));
+    }, node -> whenDiagramCreated.accept((Diagram_LIMO) node));
+  }
+
+  private void startCreating(BiFunction<Package_LIMO, String, AbstractNode_LIMO> create) {
+    startCreating(create, node -> { });
   }
 
   /**
    * Lets the user type the name of a new element into its place in the tree, below the selected package or beside the
-   * selected element, see {@link NewElementTyping}.
+   * selected element, see {@link NewElementTyping}. While changes are tracked the new element is marked as added, in the
+   * same step.
    * @param create makes the element in the package with the name, which is not empty
+   * @param whenCreated is run with the element after it is selected
    */
-  private void startCreating(BiFunction<Package_LIMO, String, AbstractNode_LIMO> create) {
+  private void startCreating(BiFunction<Package_LIMO, String, AbstractNode_LIMO> create,
+                             Consumer<AbstractNode_LIMO> whenCreated) {
     Package_LIMO parent = targetPackage();
-    NewElementTyping.start(tree, treeModel, new PendingNode(parent, name -> select(create.apply(parent, name))));
+    NewElementTyping.start(tree, treeModel, new PendingNode(parent, name -> {
+      AbstractNode_LIMO[] created = new AbstractNode_LIMO[1];
+      model.compose(() -> {
+        created[0] = create.apply(parent, name);
+        edits.markAdded(created[0]);
+      });
+      select(created[0]);
+      whenCreated.accept(created[0]);
+    }));
   }
 
   private void select(AbstractNode_LIMO node) {
@@ -139,16 +155,25 @@ class ModelTreeActions {
   }
 
   /** Deletes the selected node or relation with what depends on it. If more than the element goes, the user is told
-   * first and may give up. Afterwards the package or class where it was is selected. */
+   * first and may give up. While changes are tracked it and all that would go with it are marked as removed instead,
+   * except an element which a change set has added, which goes for real. Afterwards the package or class where it was
+   * is selected. */
   void deleteSelected() {
     if (!canDelete()) {
       return;
     }
     AbstractElement_LIMO selected = (AbstractElement_LIMO) selectedElement();
+    if (edits.isRemoved(selected) && edits.trackedChangeSet() != null) {
+      return;
+    }
     AbstractElement_LIMO where = selected instanceof Relation_LIMO relation ? relation.sourceClass() : selected.container();
     ModelDeletion deletion = new ModelDeletion(model, List.of(selected), null);
     DeletionWarning warning = deletion.warning();
     if (warning != null && !confirmer.confirm(warning)) {
+      return;
+    }
+    if (edits.marksInsteadOfDeleting(selected)) {
+      deletion.markAsRemoved(edits.trackedChangeSet());
       return;
     }
     deletion.perform();

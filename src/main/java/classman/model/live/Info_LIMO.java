@@ -51,7 +51,7 @@ public final class Info_LIMO {
     return Objects.hash(text, change == null ? null : change.changeSet, textChange == null ? null : textChange.changeSet);
   }
 
-  static boolean sameChange(ChangeModel_V001 a, ChangeModel_V001 b) {
+  public static boolean sameChange(ChangeModel_V001 a, ChangeModel_V001 b) {
     return a == null ? b == null : b != null && a.type == b.type && a.changeSet.equals(b.changeSet);
   }
 

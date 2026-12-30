@@ -9,6 +9,8 @@ import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.DeletionScope;
 import classman.model.live.Diagram_LIMO;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -76,6 +78,26 @@ class ModelDeletion {
 
   void perform() {
     model.delete(scope, this::takePlacementsOut);
+  }
+
+  /**
+   * Marks everything which would go as removed by the change set, and deletes nothing: the nodes with what lies below
+   * them, their members, and the relations and association class links which end at them. An element which has a mark
+   * already keeps it. It is one step for undo.
+   */
+  void markAsRemoved(String changeSet) {
+    ChangeModel_V001 removed = new ChangeModel_V001(ChangeType_V001.REMOVED, changeSet);
+    model.compose(() -> {
+      List<AbstractElement_LIMO> marked = new ArrayList<>();
+      scope.elementIds().forEach(id -> marked.add(model.find(id)));
+      marked.addAll(scope.relations());
+      marked.addAll(scope.assocLinks());
+      for (AbstractElement_LIMO element : marked) {
+        if (element.change.get() == null) {
+          element.change.set(removed);
+        }
+      }
+    });
   }
 
   private String question() {

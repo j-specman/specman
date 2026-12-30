@@ -9,6 +9,7 @@ import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Info_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.live.io.ClassifierSaver;
@@ -18,6 +19,7 @@ import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassifierModel_V001;
 import classman.model.v001.RelationModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
+import classman.model.v001.shared.ChangeModel_V001;
 import classman.model.v001.shared.ElementStyleModel_V001;
 
 import java.util.HashSet;
@@ -63,7 +65,10 @@ public class ClassDiagramProjection {
   /** @return the source as it is stored when the editor has reported it: of the look and the members only what the model
    * doesn't say already. A class which the model doesn't have stays as it is. */
   String stored(String editorSource) {
-    return rewriter.rewritten(editorSource, diagram -> diagram.classes().forEach(this::takeModelOutOf));
+    return rewriter.rewritten(editorSource, diagram -> {
+      diagram.classes().forEach(this::takeModelOutOf);
+      diagram.relations().forEach(this::takeModelOutOf);
+    });
   }
 
   /**
@@ -169,6 +174,7 @@ public class ClassDiagramProjection {
     if (live == null) {
       return;
     }
+    box.change = shownMark(live.change.get(), box.change);
     box.type = live.type.get();
     box.fromId = live.fromId.get();
     box.toId = live.toId.get();
@@ -202,6 +208,7 @@ public class ClassDiagramProjection {
       return;
     }
     ClassifierModel_V001 classifier = saver.save(live);
+    box.change = shownMark(live.change.get(), box.change);
     box.name = classifier.name;
     box.nameChange = classifier.nameChange;
     box.stereotype = classifier.stereotype;
@@ -215,11 +222,29 @@ public class ClassDiagramProjection {
     takeMembers(box.methods, classifier.methods);
   }
 
+  /** @return the mark of the model if it has one, else the one the diagram gave the element itself */
+  private static ChangeModel_V001 shownMark(ChangeModel_V001 modelMark, ChangeModel_V001 ownMark) {
+    return modelMark != null ? modelMark : ownMark;
+  }
+
+  /** @return the mark which the diagram stores: none if it is the one of the model, which the diagram shows by itself */
+  private static ChangeModel_V001 storedMark(ChangeModel_V001 modelMark, ChangeModel_V001 shownMark) {
+    return Info_LIMO.sameChange(modelMark, shownMark) ? null : shownMark;
+  }
+
+  private void takeModelOutOf(AbstractRelationModel_V001 box) {
+    Relation_LIMO live = relationOf(box);
+    if (live != null) {
+      box.change = storedMark(live.change.get(), box.change);
+    }
+  }
+
   private void takeModelOutOf(ClassModel_V001 box) {
     Classifier_LIMO live = classifierOf(box);
     if (live == null) {
       return;
     }
+    box.change = storedMark(live.change.get(), box.change);
     box.style = box.style.differencesTo(saver.save(live).style);
     box.attributes.removeIf(member -> !member.hidden);
     box.methods.removeIf(member -> !member.hidden);

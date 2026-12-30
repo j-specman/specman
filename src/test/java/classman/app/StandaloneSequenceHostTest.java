@@ -9,6 +9,8 @@ import classman.diagram.sequencediagram.model.v001.change.SequenceStereotypeRefe
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.live.Classifier_LIMO;
 import org.junit.jupiter.api.BeforeEach;
@@ -127,6 +129,41 @@ class StandaloneSequenceHostTest {
     editing.selectUsersOfStereotype(":Entity");
     assertEquals(2, editing.selectedElements().size());
     assertTrue(editing.selectionArea().getWidth() > 0);
+  }
+
+  /** A class which a change set has marked as removed: the type of its lifelines shows as removed, struck through, with
+   * the name of the class as backup, instead of staying as if nothing happened. */
+  @Test
+  void typeOfRemovedClassShowsAsRemoved() {
+    customer.change.set(new ChangeModel_V001(ChangeType_V001.REMOVED, "yellow"));
+
+    String source = host.source();
+
+    assertTrue(source.contains(": \"\" was(yellow, Customer) type(33333333)"), source);
+    assertEquals(FILE, diagram.source.get());
+  }
+
+  /** What the editor reports back of that mark isn't stored, so that taking the mark back in the model (undo, reject)
+   * takes it out of the diagram. */
+  @Test
+  void typeMarkOfModelIsNotStoredBack() {
+    customer.change.set(new ChangeModel_V001(ChangeType_V001.REMOVED, "yellow"));
+
+    host.sourceChanged(host.source());
+    customer.change.set(null);
+
+    assertTrue(diagram.source.get().contains(": Customer type(33333333)"), diagram.source.get());
+    assertFalse(diagram.source.get().contains("was("), diagram.source.get());
+  }
+
+  /** A mark which the lifeline has on its type itself is the diagram's own and is not replaced. */
+  @Test
+  void ownTypeMarkStays() {
+    diagram.source.set(FILE.replace(": Old type(33333333)", ": Other was(blue, Old) type(33333333)"));
+    customer.change.set(new ChangeModel_V001(ChangeType_V001.REMOVED, "yellow"));
+
+    assertTrue(host.source().contains("was(blue, Old)"), host.source());
+    assertFalse(host.source().contains("yellow"), host.source());
   }
 
   /** The classes which the editor offers for a lifeline are those of the model, by name. */

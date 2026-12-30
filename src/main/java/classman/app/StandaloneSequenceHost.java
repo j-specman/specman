@@ -14,7 +14,7 @@ import java.util.Locale;
 /** What a sequence diagram editor in the stand-alone application gets from the model: the source of the diagram with the
  * names of its lifelines' classes and its stereotypes as the model says them now (see {@link SequenceDiagramProjection}),
  * and the one history of the whole model, see {@link StandaloneHost}. The source which the editor reports is stored as
- * it is, apart from the stereotypes, which are stored by ID. */
+ * it is, apart from the stereotypes, which are stored by ID, and a type which shows as removed because of the model. */
 class StandaloneSequenceHost extends StandaloneHost {
   private final StereotypeTranslation translation;
 
@@ -30,7 +30,7 @@ class StandaloneSequenceHost extends StandaloneHost {
 
   @Override
   public void sourceChanged(String source) {
-    diagram().source.set(translation.fromEditor(source));
+    diagram().source.set(new SequenceDiagramProjection(model()).stored(translation.fromEditor(source)));
   }
 
   @Override

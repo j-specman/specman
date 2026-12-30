@@ -2,7 +2,6 @@ package classman.app;
 
 import classman.diagram.common.model.v001.change.ChangeResolution_V001;
 import classman.model.live.ClassmanModel_LIMO;
-import common.changes.ChangeSetPalette;
 
 import java.util.function.Supplier;
 
@@ -23,8 +22,7 @@ final class ChangeModeActions {
 
   /** @return the change set the model is on, whether or not changes are tracked */
   String changeSet() {
-    String name = model.get().settings().changeSetName.get();
-    return name != null ? name : ChangeSetPalette.DEFAULT_NAME;
+    return model.get().settings().currentChangeSet();
   }
 
   void track(boolean enabled) {

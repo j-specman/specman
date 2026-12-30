@@ -64,7 +64,8 @@ final class LifelineHeadLayouter {
     }
 
     LifelineHeadLayout layout(LifelineModel_V001 lifeline) {
-        boolean hasType = lifeline.type != null && !lifeline.type.isEmpty();
+        String type = shownTypeOf(lifeline);
+        boolean hasType = type != null;
         StereotypeLook look = StereotypeRow.lookOf(lifeline.stereotype, stereotypes);
         LifelineColors colors = new LifelineColors(lifeline, look);
         String stereotype = StereotypeRow.text(lifeline.stereotype, look);
@@ -73,7 +74,7 @@ final class LifelineHeadLayouter {
         double iconReserve = icon != null && !isActor ? measurer.lineHeight() + STEREOTYPE_ICON_GAP : 0;
 
         List<MarkedText> tagTexts = TaggedValueRows.texts(lifeline.taggedValues);
-        double width = headWidth(lifeline, hasType, stereotype, iconReserve, tagsLayouter.widestRow(tagTexts));
+        double width = headWidth(lifeline, type, stereotype, iconReserve, tagsLayouter.widestRow(tagTexts));
         double nameWidth = lifeline.width == null ? Double.POSITIVE_INFINITY : width - 2 * HEAD_PADDING_X - iconReserve;
         double top = isActor ? ACTOR_FIGURE_HEIGHT + ACTOR_TEXT_GAP : PADDING_Y;
 
@@ -81,7 +82,7 @@ final class LifelineHeadLayouter {
         double namesTop = top + stereotypeTexts.size() * measurer.lineHeight();
         List<SceneText> names = nameTexts(lifeline, (width - iconReserve) / 2, nameWidth, namesTop, colors);
         double typeBaseline = namesTop + names.size() * measurer.lineHeight() + measurer.ascent();
-        List<SceneText> typeTexts = hasType ? typeTexts(lifeline, width, typeBaseline, colors) : List.of();
+        List<SceneText> typeTexts = hasType ? typeTexts(type, width, typeBaseline, colors) : List.of();
         double tagsTop = namesTop + (names.size() + (hasType ? 1 : 0)) * measurer.lineHeight();
         TaggedRowsLayout tags = tagsLayouter.layout(lifeline.taggedValues, tagTexts, width, tagsTop,
             !lifeline.isRemoved(), colors.text);
@@ -102,7 +103,7 @@ final class LifelineHeadLayouter {
         if (iconElement != null) {
             elements.add(iconElement);
         }
-        elements.addAll(strikes(lifeline, stereotypeTexts, names, iconElement));
+        elements.addAll(strikes(lifeline, stereotypeTexts, names, typeTexts, iconElement));
         elements.addAll(tags.strikes);
         double outset = lifeline.change == null ? 0 : FRAME_REACH;
         SceneText stereotypeRow = stereotypeTexts.isEmpty() ? null : stereotypeTexts.get(0);
@@ -161,9 +162,9 @@ final class LifelineHeadLayouter {
      * @param iconReserve the room which the icon beside the name takes away from the name, 0 if there is none
      * @param tagsWidth the width of the widest row of tagged values, which only counts for a head without its own width:
      * with one, the rows are cut off */
-    private double headWidth(LifelineModel_V001 lifeline, boolean hasType, String stereotype, double iconReserve,
+    private double headWidth(LifelineModel_V001 lifeline, String type, String stereotype, double iconReserve,
                              double tagsWidth) {
-        double typeWidth = hasType ? measurer.width(TYPE_PREFIX + lifeline.type, false) : 0;
+        double typeWidth = type != null ? measurer.width(TYPE_PREFIX + type, false) : 0;
         double stereotypeWidth = stereotype != null ? measurer.width(TextWrapper.oneLine(stereotype), false) : 0;
         double rowsWidth = Math.max(typeWidth, stereotypeWidth);
         if (lifeline.width != null) {
@@ -198,14 +199,14 @@ final class LifelineHeadLayouter {
     }
 
     /** The colon and the type as two texts on one line, so that the mark of a changed type covers the type only. */
-    private List<SceneText> typeTexts(LifelineModel_V001 lifeline, double headWidth, double baseline,
+    private List<SceneText> typeTexts(String type, double headWidth, double baseline,
                                       LifelineColors colors) {
         double prefixWidth = measurer.width(TYPE_PREFIX, false);
-        double typeWidth = measurer.width(lifeline.type, false);
+        double typeWidth = measurer.width(type, false);
         double left = (headWidth - prefixWidth - typeWidth) / 2;
         return List.of(
             new SceneText(left, baseline, TYPE_PREFIX, false, TextAnchor.START, prefixWidth, colors.text, font),
-            new SceneText(left + prefixWidth, baseline, lifeline.type, false, TextAnchor.START, typeWidth, colors.text,
+            new SceneText(left + prefixWidth, baseline, type, false, TextAnchor.START, typeWidth, colors.text,
                 font));
     }
 
@@ -223,13 +224,33 @@ final class LifelineHeadLayouter {
         }
         marks.addAll(highlighter.changeHighlights(lifeline.nameChange, lifeline.name, names));
         if (!typeTexts.isEmpty()) {
-            marks.addAll(highlighter.changeHighlights(lifeline.typeChange, lifeline.type, List.of(typeTexts.get(1))));
+            List<SceneText> type = List.of(typeTexts.get(1));
+            marks.addAll(isTypeRemoved(lifeline) ? highlighter.wholeHighlights(lifeline.typeChange.changeSet, type)
+                : highlighter.changeHighlights(lifeline.typeChange, lifeline.type, type));
         }
         return marks;
     }
 
+    /** @return the text of the type as the head shows it: the type, or the type which a change set has removed, null if
+     * the head shows none */
+    private static String shownTypeOf(LifelineModel_V001 lifeline) {
+        if (lifeline.type != null && !lifeline.type.isEmpty()) {
+            return lifeline.type;
+        }
+        return isTypeRemoved(lifeline) ? lifeline.typeChange.backup : null;
+    }
+
+    /** @return whether a change set has removed the type, which then stays as the empty text with the mark and shows
+     * struck through with the type it had */
+    private static boolean isTypeRemoved(LifelineModel_V001 lifeline) {
+        boolean isEmpty = lifeline.type != null && lifeline.type.isEmpty();
+        return isEmpty && lifeline.typeChange != null && lifeline.typeChange.backup != null
+            && !lifeline.typeChange.backup.isEmpty();
+    }
+
     private List<AbstractSceneElement> strikes(LifelineModel_V001 lifeline, List<SceneText> stereotypeTexts,
-                                               List<SceneText> names, SceneVectorImage iconElement) {
+                                               List<SceneText> names, List<SceneText> typeTexts,
+                                               SceneVectorImage iconElement) {
         if (lifeline.isRemoved()) {
             return new ArrayList<>(highlighter.strikes(names));
         }
@@ -237,6 +258,9 @@ final class LifelineHeadLayouter {
             StereotypeRow.strikes(highlighter, lifeline.stereotypeElementChange, stereotypeTexts));
         if (iconElement != null) {
             strikes.addAll(StereotypeRow.iconStrikes(lifeline.stereotypeElementChange, iconElement));
+        }
+        if (!typeTexts.isEmpty() && isTypeRemoved(lifeline)) {
+            strikes.addAll(highlighter.strikes(List.of(typeTexts.get(1))));
         }
         return strikes;
     }

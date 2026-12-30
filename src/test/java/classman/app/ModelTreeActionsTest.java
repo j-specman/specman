@@ -7,6 +7,7 @@ import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
@@ -14,6 +15,8 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
+import classman.model.v001.shared.ChangeModel_V001;
+import classman.model.v001.shared.ChangeType_V001;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.Visibility_V001;
@@ -342,6 +345,99 @@ class ModelTreeActionsTest {
     assertEquals(core, ((DefaultMutableTreeNode) tree.getSelectionPath().getLastPathComponent()).getUserObject());
     model.undo();
     assertEquals(2, core.children().size());
+  }
+
+  /** While changes are tracked a new element is marked as added, in the same step as its creation. */
+  @Test
+  void createdWhileTracking() {
+    model.settings().trackChanges(true);
+    model.settings().chooseChangeSet("pink");
+    select(core);
+    model.discardHistory();
+    actions.createClassifier(ClassKind_V001.INTERFACE);
+
+    typeAndStop("Zahlbar");
+
+    Classifier_LIMO created = (Classifier_LIMO) core.children().get(2);
+    assertEquals("pink", created.change.get().changeSet);
+    assertEquals(ChangeType_V001.ADDED, created.change.get().type);
+    model.undo();
+    assertEquals(2, core.children().size());
+    assertFalse(model.canUndo());
+  }
+
+  /** A new name is a change of the name with the old one as backup, which goes away if the old name comes back. An
+   * element which a change set has added is renamed without a mark. */
+  @Test
+  void renamedWhileTracking() {
+    model.settings().trackChanges(true);
+
+    rename(kunde, "Customer");
+    assertEquals("Customer", kunde.name.get());
+    assertEquals("Kunde", kunde.nameChange.get().backup);
+    assertEquals("yellow", kunde.nameChange.get().changeSet);
+    rename(kunde, "Client");
+    assertEquals("Kunde", kunde.nameChange.get().backup);
+    rename(kunde, "Kunde");
+    assertNull(kunde.nameChange.get());
+
+    konto.change.set(new ChangeModel_V001(ChangeType_V001.ADDED, "yellow"));
+    rename(konto, "Account");
+    assertEquals("Account", konto.name.get());
+    assertNull(konto.nameChange.get());
+  }
+
+  /** Without tracking a new name is just a new name. */
+  @Test
+  void renamedWithoutTracking() {
+    rename(kunde, "Customer");
+
+    assertEquals("Customer", kunde.name.get());
+    assertNull(kunde.nameChange.get());
+  }
+
+  /** While changes are tracked a deleted package is marked as removed with everything in it and everything which would
+   * go with it, and nothing is deleted. It is one step for undo. */
+  @Test
+  void deletedWhileTracking() {
+    Relation_LIMO owns = model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    Attribute_LIMO name = model.createAttribute(kunde, Visibility_V001.PRIVATE, "name", "String");
+    model.settings().trackChanges(true);
+    select(core);
+    model.discardHistory();
+
+    actions.deleteSelected();
+
+    for (AbstractElement_LIMO element : List.of(core, kunde, konto, owns, name)) {
+      assertEquals(ChangeType_V001.REMOVED, element.change.get().type, element.id());
+    }
+    assertNotNull(model.find(kunde.id()));
+    model.undo();
+    for (AbstractElement_LIMO element : List.of(core, kunde, konto, owns, name)) {
+      assertNull(element.change.get(), element.id());
+    }
+    assertFalse(model.canUndo());
+  }
+
+  /** A class which a change set has added goes for real when it is deleted, and one which is removed already stays as
+   * it is. */
+  @Test
+  void deletedAddedAndRemovedWhileTracking() {
+    model.settings().trackChanges(true);
+    kunde.change.set(new ChangeModel_V001(ChangeType_V001.ADDED, "yellow"));
+    konto.change.set(new ChangeModel_V001(ChangeType_V001.REMOVED, "pink"));
+
+    select(kunde);
+    actions.deleteSelected();
+    select(konto);
+    actions.deleteSelected();
+
+    assertNull(model.find(kunde.id()));
+    assertEquals("pink", konto.change.get().changeSet);
+  }
+
+  private void rename(AbstractNode_LIMO node, String newName) {
+    treeModel.valueForPathChanged(new TreePath(treeModel.treeNodeOf(node).getPath()), newName);
   }
 
   /** Types the text into the field which the user types the name into, and ends the editing as RETURN does. */

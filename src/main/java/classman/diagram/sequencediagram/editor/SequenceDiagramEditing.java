@@ -2413,7 +2413,7 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
   * type there. Null if there is none, the lifeline shows no type, or a change set has removed it. */
  public LifelineModel_V001 editableTypeAt(Point2D point) {
    for (LifelineArea area : layout.lifelineAreas) {
-     if (area.typeText == null || area.lifeline.isRemoved()) {
+     if (area.typeText == null || area.lifeline.isRemoved() || "".equals(area.lifeline.type)) {
        continue;
      }
      Rectangle2D row = new Rectangle2D.Double(area.head.x, area.typeText.y, area.head.width, area.typeText.height);

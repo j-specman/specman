@@ -60,6 +60,18 @@ class SequenceDiagramMarksTest {
     assertEquals(type.left() - HIGHLIGHT_MARGIN, highlights(scene).get(0).x);
   }
 
+  /** A removed type shows the type it had, with a background and struck through, instead of showing nothing. */
+  @Test
+  void removedTypeStaysVisible() throws Exception {
+    Scene scene = layout("lifeline A (11111111) : \"\" was(yellow, Person)");
+
+    SceneText type = scene.elements.stream().filter(SceneText.class::isInstance).map(SceneText.class::cast)
+        .filter(text -> text.text.equals("Person")).findFirst().orElseThrow();
+    assertEquals(1, highlights(scene).size());
+    assertEquals(type.left() - HIGHLIGHT_MARGIN, highlights(scene).get(0).x);
+    assertEquals(1, strikes(scene).size());
+  }
+
   /** A removed lifeline has its name struck through. */
   @Test
   void removedLifelineStrike() throws Exception {

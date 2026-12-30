@@ -1,13 +1,18 @@
 package classman.app.tree;
 
 import classman.model.live.AbstractElement_LIMO;
+import classman.model.live.AssocLink_LIMO;
+import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelListener;
 
 import javax.swing.tree.DefaultMutableTreeNode;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -28,6 +33,9 @@ public class TreeMarks implements ModelListener {
   private final Supplier<String> activeChangeSet;
   private final Runnable repaint;
   private final Map<DefaultMutableTreeNode, Set<String>> setsBelow = new IdentityHashMap<>();
+  /** The change sets of the marks of the classes, with their members, and of the relations, by ID; null if the model has
+   * changed since they were collected. */
+  private Map<String, Set<String>> markedElements;
 
   /**
    * @param diagramContent tells the change sets which have marks in the source of a diagram
@@ -51,6 +59,7 @@ public class TreeMarks implements ModelListener {
   @Override
   public void modelChanged(List<ModelChange> changes) {
     setsBelow.clear();
+    markedElements = null;
     repaint.run();
   }
 
@@ -68,8 +77,50 @@ public class TreeMarks implements ModelListener {
     return choose(hidden);
   }
 
+  /** @return the change sets of the marks which the diagram has in its source, and of the marks of the elements of the
+   * model which it shows. A diagram shows an element if its source says the ID of it, which is only a quick look at the
+   * text: the ID of an element is written in no other place than where the diagram uses it. */
   private Set<String> contentOf(Diagram_LIMO diagram) {
-    return new LinkedHashSet<>(diagramContent.apply(diagram));
+    Set<String> changeSets = new LinkedHashSet<>(diagramContent.apply(diagram));
+    String source = diagram.source.get();
+    markedElements().forEach((id, marked) -> {
+      if (source.contains(id)) {
+        changeSets.addAll(marked);
+      }
+    });
+    return changeSets;
+  }
+
+  private Map<String, Set<String>> markedElements() {
+    if (markedElements == null) {
+      markedElements = new HashMap<>();
+      for (Classifier_LIMO classifier : model.classifiers()) {
+        List<AbstractElement_LIMO> parts = new ArrayList<>(classifier.members());
+        parts.add(classifier);
+        collectMarks(classifier.id(), parts);
+      }
+      for (Relation_LIMO relation : model.relations()) {
+        collectMarks(relation.id(), List.of(relation));
+      }
+      for (AssocLink_LIMO link : model.assocLinks()) {
+        collectMarks(link.id(), List.of(link));
+      }
+    }
+    return markedElements;
+  }
+
+  /** Notes the change sets of the marks of the elements for the ID, which is the one a diagram says. */
+  private void collectMarks(String id, List<AbstractElement_LIMO> elements) {
+    Set<String> changeSets = new LinkedHashSet<>();
+    for (AbstractElement_LIMO element : elements) {
+      TreeMark mark = ElementMarks.of(element);
+      if (mark != null) {
+        changeSets.add(mark.changeSet());
+      }
+    }
+    if (!changeSets.isEmpty()) {
+      markedElements.put(id, changeSets);
+    }
   }
 
   private Set<String> setsBelow(DefaultMutableTreeNode treeNode) {
