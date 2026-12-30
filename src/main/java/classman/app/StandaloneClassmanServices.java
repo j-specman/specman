@@ -2,16 +2,19 @@ package classman.app;
 
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.PaletteChangeColors;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.kind.ClassmanServices;
 import classman.model.v001.shared.Metaclass_V001;
+import common.changes.ChangeSetPalette;
 
 import java.util.List;
 
-/** What the diagram kinds need from the stand-alone application. There are no change set colors yet, the stereotype
- * configurations are those of the profile, and the texts are the English ones of {@link AppTexts}. */
+/** What the diagram kinds need from the stand-alone application. The change sets are those of the shared palette, the
+ * stereotype configurations are those of the profile, and the texts are the English ones of {@link AppTexts}. */
 public final class StandaloneClassmanServices implements ClassmanServices {
   private final ProfileStereotypes profile;
+  private final ChangeColors changeColors = new PaletteChangeColors();
 
   public StandaloneClassmanServices(ProfileStereotypes profile) {
     this.profile = profile;
@@ -19,7 +22,7 @@ public final class StandaloneClassmanServices implements ClassmanServices {
 
   @Override
   public ChangeColors changeColors() {
-    return ChangeColors.NONE;
+    return changeColors;
   }
 
   @Override
@@ -29,7 +32,7 @@ public final class StandaloneClassmanServices implements ClassmanServices {
 
   @Override
   public List<String> changeSets() {
-    return List.of();
+    return ChangeSetPalette.names();
   }
 
   @Override

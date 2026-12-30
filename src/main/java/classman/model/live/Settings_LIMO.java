@@ -15,4 +15,15 @@ public class Settings_LIMO extends AbstractElement_LIMO {
     this.changeModeEnabled = new ModelProperty<>(this, "changeModeEnabled", false);
     this.changeSetName = new ModelProperty<>(this, "changeSetName", null);
   }
+
+  /** Switches the tracking of changes on or off. This is no step of the history: undo takes back what the user did to
+   * the model, not the mode they work in. */
+  public void trackChanges(boolean enabled) {
+    model().runUnrecorded(() -> changeModeEnabled.set(enabled));
+  }
+
+  /** Chooses the change set whose marks are written. It is no step of the history, see {@link #trackChanges}. */
+  public void chooseChangeSet(String name) {
+    model().runUnrecorded(() -> changeSetName.set(name));
+  }
 }

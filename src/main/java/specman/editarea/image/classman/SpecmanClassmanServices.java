@@ -2,6 +2,7 @@ package specman.editarea.image.classman;
 
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.PaletteChangeColors;
 import classman.diagram.kind.ClassmanServices;
 import specman.ChangeSet;
 import specman.metatag.generic.config.MetaTagConfig;
@@ -14,7 +15,7 @@ import static specman.i18n.Messages.i18n;
 /** What Specman tells Classman: its change sets with their colors, its meta tag configurations, and its language. The
  * stereotypes are the meta tag configurations unless the diagram has a profile of its own, like one out of a model file. */
 final class SpecmanClassmanServices implements ClassmanServices {
-  private final ChangeColors changeColors = new ClassmanChangeColors();
+  private final ChangeColors changeColors = new PaletteChangeColors();
   private final StereotypeResolver stereotypes;
 
   SpecmanClassmanServices() {

@@ -6,6 +6,7 @@ import classman.model.live.Diagram_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelListener;
+import common.changes.ChangeSetPalette;
 
 import java.util.List;
 import java.util.Locale;
@@ -124,20 +125,23 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
 
   @Override
   public String trackedChangeSet() {
-    return null;
+    return model.settings().changeModeEnabled.get() ? currentChangeSet() : null;
   }
 
   @Override
   public String currentChangeSet() {
-    return model.settings().changeSetName.get();
+    String name = model.settings().changeSetName.get();
+    return name != null ? name : ChangeSetPalette.DEFAULT_NAME;
   }
 
   @Override
   public void trackChanges(boolean enabled) {
+    model.settings().trackChanges(enabled);
   }
 
   @Override
   public void chooseChangeSet(String name) {
+    model.settings().chooseChangeSet(name);
   }
 
   @Override

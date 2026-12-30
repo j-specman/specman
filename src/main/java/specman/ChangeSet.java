@@ -1,5 +1,7 @@
 package specman;
 
+import common.changes.ChangeSetColor;
+import common.changes.ChangeSetPalette;
 import specman.editarea.markups.MarkupType;
 import specman.editarea.markups.TextMarkup;
 import specman.graphics.ChangeColorSet;
@@ -24,27 +26,13 @@ public class ChangeSet {
 
   public static final Map<String, ChangeSet> ALL;
 
-  /** The colors in the following palette have been deliberately chosen with color vision
-   *  deficiency in mind. They hold up well for most anomalous trichromacy cases; full
-   *  dichromacy (complete red or green blindness) remains challenging. Please don't change
-   *  them casually. */
   static {
     ALL = new LinkedHashMap<>();
-    register("yellow", Color.yellow);
-    register("lilac",  new Color(200, 170, 240));
-    register("blue",   new Color(130, 210, 255), Color.GRAY);
-    register("orange", new Color(255, 220, 150));
-    register("pink",   new Color(255, 170, 170));
-    DEFAULT = ALL.get("yellow");
-  }
-
-  private static void register(String name, Color color) {
-    ALL.put(name, new ChangeSet(name, new ChangeColorSet(color, STEPNUMBER_LINK_COLOR.color)));
-  }
-
-  /** For a change set whose color the usual selection color of diagrams can't be told from. */
-  private static void register(String name, Color color, Color selectColor) {
-    ALL.put(name, new ChangeSet(name, new ChangeColorSet(color, STEPNUMBER_LINK_COLOR.color, selectColor)));
+    for (ChangeSetColor each : ChangeSetPalette.COLORS) {
+      ALL.put(each.name(), new ChangeSet(each.name(),
+        new ChangeColorSet(each.color(), STEPNUMBER_LINK_COLOR.color, each.selectColor())));
+    }
+    DEFAULT = ALL.get(ChangeSetPalette.DEFAULT_NAME);
   }
 
   public final String name;

@@ -329,6 +329,11 @@ public class ClassmanModel_LIMO {
 
   // ---- for the elements and their edits ----
 
+  /** Runs the work without recording what it does: the listeners are told, but it is no step of the history. */
+  void runUnrecorded(Runnable work) {
+    undoStack.runPaused(work);
+  }
+
   void record(Edit edit) {
     undoStack.record(edit);
   }
