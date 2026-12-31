@@ -201,8 +201,13 @@ public class ShapeLayouter {
             frame.width - 2 * paddingX(shape), frame.height - 2 * paddingY(shape));
     }
 
+    /** The text of a box keeps away from the rounded corners: its margin at the sides grows with the radius, but the text
+     * keeps at least half of the width. */
     private double paddingX(AbstractShapeModel_V001 shape) {
-        return shape instanceof BoxModel_V001 ? PADDING_X : TEXT_FIELD_PADDING;
+        if (shape instanceof BoxModel_V001 box) {
+            return Math.max(PADDING_X, Math.min(PADDING_X + box.radius, box.width / 4.0));
+        }
+        return TEXT_FIELD_PADDING;
     }
 
     private double paddingY(AbstractShapeModel_V001 shape) {
