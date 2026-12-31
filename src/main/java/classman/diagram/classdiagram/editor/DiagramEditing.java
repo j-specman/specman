@@ -884,11 +884,18 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** Puts a blank line at the end of the compartment of the class, for a new attribute or method to be typed into. It
    * is part of the picture, but not of the diagram, until it is given a text with {@link #setText}.
+   * @param box the class, which may be one from before the diagram was read anew: the class with its ID is taken then
    * @return the area of the blank line */
   public SceneTextArea newMemberAtEnd(ClassModel_V001 box, Compartment_V001 compartment) {
-    AbstractMemberModel_V001 placeholder = memberEditings.get(compartment).beginAtEnd(box);
+    AbstractMemberModel_V001 placeholder = memberEditings.get(compartment).beginAtEnd(inCurrentModel(box));
     scene = host.renderer().layout(model);
     return scene.textAreas.stream().filter(text -> text.member == placeholder).findFirst().orElseThrow();
+  }
+
+  /** @return the class of the model as it is now which is the given one, or its successor if the diagram was read anew
+   * since the class was looked at, which happens when storing what was typed makes the host draw the diagram again */
+  private ClassModel_V001 inCurrentModel(ClassModel_V001 box) {
+    return model.classes().contains(box) ? box : (ClassModel_V001) model.boxWithId(box.id);
   }
 
   /** @return whether the class can get parts: no change set has removed it */

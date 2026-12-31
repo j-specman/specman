@@ -144,11 +144,31 @@ class ModelTreeModelTest {
     model.moveMember(age, 0);
     model.removeMember(open);
 
-    assertEquals(List.of("INSERTED +age : int in Kunde at [2]", "CHANGED -fullName : String",
-      "REMOVED +age : int in Kunde at [2]", "INSERTED +age : int in Kunde at [0]", "REMOVED +open(title: String, limit: int) : Konto in Kunde at [2]"),
+    assertEquals(List.of("INSERTED +age : int in Kunde at [1]", "CHANGED -fullName : String",
+      "REMOVED +age : int in Kunde at [1]", "INSERTED +age : int in Kunde at [0]", "REMOVED +open(title: String, limit: int) : Konto in Kunde at [2]"),
       listener.events);
     assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "+age : int", "-fullName : String", "Konto"),
       textsInTreeOrder());
+  }
+
+  /** Attributes, methods and relations stand in blocks below their class, whatever the order they were made in, and
+   * what is made later goes to the end of its own block. */
+  @Test
+  void blocksBelowClass() {
+    model.createMethod(kunde, Visibility_V001.PUBLIC, "open", "Konto");
+    model.createRelation(RelationType_V001.ASSOCIATION, kunde.id(), konto.id());
+    model.createAttribute(kunde, Visibility_V001.PRIVATE, "name", "String");
+    treeOfCurrentModel();
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "-name : String", "+open() : Konto", "association -> Konto",
+      "Konto"), textsInTreeOrder());
+
+    model.createRelation(RelationType_V001.EXTENDS, kunde.id(), konto.id());
+    model.createMethod(kunde, Visibility_V001.PUBLIC, "close", "void");
+    model.createAttribute(kunde, Visibility_V001.PUBLIC, "age", "int");
+
+    assertEquals(List.of("Bank", "Billing", "Core", "Kunde", "-name : String", "+age : int", "+open() : Konto",
+      "+close() : void", "association -> Konto", "extends -> Konto", "Konto"), textsInTreeOrder());
   }
 
   /** A class which is taken out and put back has its members again. */

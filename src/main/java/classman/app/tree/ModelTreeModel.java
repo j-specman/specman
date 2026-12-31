@@ -3,8 +3,10 @@ package classman.app.tree;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
+import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Method_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.live.event.ModelChange;
@@ -21,7 +23,8 @@ import java.util.function.BiConsumer;
 
 /**
  * The tree of the model for a JTree: the root package with the packages, classes and diagrams below it, and below each
- * class its members and the relations which start at it, each tree node carrying its element of the live model. It is
+ * class its attributes, its methods and the relations which start at it, in blocks of one kind each, each tree node
+ * carrying its element of the live model. It is
  * the first listener of the model and applies each change of a bundle to its own nodes one after the other, so the tree
  * always gets events which fit what it shows.
  */
@@ -148,11 +151,14 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener, P
     }
     DefaultMutableTreeNode parentNode = treeNodesById.get(change.parent().id());
     DefaultMutableTreeNode treeNode = createSubtree(element);
-    insertNodeInto(treeNode, parentNode, Math.min(change.index(), parentNode.getChildCount()));
+    int index = change.parent() instanceof Classifier_LIMO classifier
+      ? new ClassChildOrder(classifier, model.relations()).placeOf(parentNode, element)
+      : Math.min(change.index(), parentNode.getChildCount());
+    insertNodeInto(treeNode, parentNode, index);
   }
 
-  /** Puts the node of the relation below the class it starts at, after the members and the relations before it. Nothing
-   * happens if the tree doesn't show that class or the relation. */
+  /** Puts the node of the relation below the class it starts at, behind the attributes and methods and the relations
+   * before it. Nothing happens if the tree doesn't show that class or the relation. */
   private void insertRelationNode(Relation_LIMO relation) {
     Classifier_LIMO source = relation.sourceClass();
     DefaultMutableTreeNode classNode = source == null ? null : treeNodesById.get(source.id());
@@ -161,22 +167,7 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener, P
     }
     DefaultMutableTreeNode treeNode = new DefaultMutableTreeNode(relation);
     treeNodesById.put(relation.id(), treeNode);
-    insertNodeInto(treeNode, classNode, Math.min(indexOfRelationBelow(source, relation), classNode.getChildCount()));
-  }
-
-  /** @return the place of the relation among the children of its class: the members come first, then the relations in the
-   * order of the model */
-  private int indexOfRelationBelow(Classifier_LIMO source, Relation_LIMO relation) {
-    int index = source.members().size();
-    for (Relation_LIMO other : model.relations()) {
-      if (other == relation) {
-        break;
-      }
-      if (other.sourceClass() == source && treeNodesById.containsKey(other.id())) {
-        index++;
-      }
-    }
-    return index;
+    insertNodeInto(treeNode, classNode, new ClassChildOrder(source, model.relations()).placeOf(classNode, relation));
   }
 
   private void applyRemoved(ModelChange change) {
@@ -195,8 +186,11 @@ public class ModelTreeModel extends DefaultTreeModel implements ModelListener, P
       addChildren(treeNode, packageNode);
     }
     else if (element instanceof Classifier_LIMO classifier) {
-      for (AbstractMember_LIMO member : classifier.members()) {
-        treeNode.add(createSubtree(member));
+      for (Attribute_LIMO attribute : classifier.attributes()) {
+        treeNode.add(createSubtree(attribute));
+      }
+      for (Method_LIMO method : classifier.methods()) {
+        treeNode.add(createSubtree(method));
       }
       for (Relation_LIMO relation : model.relations()) {
         if (relation.sourceClass() == classifier) {
