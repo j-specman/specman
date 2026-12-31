@@ -3,6 +3,10 @@ package classman.diagram.classdiagram.model.v001.io;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.SettingsSpecContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.SettingEntryContext;
 import classman.diagram.common.model.v001.io.SettingEntry_V001;
+import classman.diagram.common.model.v001.io.OutlineEntrySyntax_V001;
+import classman.diagram.common.model.v001.io.ShapeReader_V001;
+import classman.diagram.common.model.v001.io.ShapeSyntax_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
 import classman.model.v001.shared.io.SourceText_V001;
@@ -59,6 +63,11 @@ import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.AttachRo
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.AssocClassLinkContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.RouteContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.StyleSpecContext;
+import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.BoxContext;
+import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.ExtentSpecContext;
+import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.OutlineEntryContext;
+import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.ShapeHeadContext;
+import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.TextLookContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.TaggedValueContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.TextChangeContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.WaypointContext;
@@ -101,6 +110,8 @@ import static classman.model.v001.shared.io.SourceText_V001.unquote;
 public class ClassDiagramParser_V001 {
     private final DiagramSettingsReader_V001<ClassDiagramParseException> settingsReader =
         new DiagramSettingsReader_V001<>(ClassDiagramParseException::new);
+    private final ShapeReader_V001<ClassDiagramParseException> shapes =
+        new ShapeReader_V001<>(ClassDiagramParseException::new);
     private final StyleSpecReader_V001<ClassDiagramParseException> classStyleReader =
         new StyleSpecReader_V001<>("class", StyleProperty_V001.ALL, ClassDiagramParseException::new);
     private final StyleSpecReader_V001<ClassDiagramParseException> noteStyleReader =
@@ -160,7 +171,57 @@ public class ClassDiagramParser_V001 {
         if (element.assocClassLink() != null) {
             return buildAssocClassLink(element.assocClassLink());
         }
+        if (element.box() != null) {
+            return buildBox(element.box());
+        }
         return buildNote(element.note());
+    }
+
+    // ---- boxes ----
+
+    private BoxModel_V001 buildBox(BoxContext ctx) throws ClassDiagramParseException {
+        ShapeSyntax_V001 syntax = shapeSyntax(ctx);
+        if (ctx.radiusSpec() != null) {
+            syntax.radius = ctx.radiusSpec().NUMBER().getSymbol();
+        }
+        return shapes.readBox(syntax);
+    }
+
+    /** Finds the parts of a box in the parse tree, as the sketch diagram does. */
+    private ShapeSyntax_V001 shapeSyntax(BoxContext ctx) throws ClassDiagramParseException {
+        ShapeHeadContext head = ctx.shapeHead();
+        ShapeSyntax_V001 syntax = new ShapeSyntax_V001();
+        syntax.id = id(head.ELEMENT_ID());
+        syntax.change = change(head.changeMark());
+        syntax.x = head.placeSpec().NUMBER(0).getSymbol();
+        syntax.y = head.placeSpec().NUMBER(1).getSymbol();
+        ExtentSpecContext extent = head.extentSpec();
+        if (extent.sizeSpec() != null) {
+            syntax.width = extent.sizeSpec().NUMBER(0).getSymbol();
+            syntax.height = extent.sizeSpec().NUMBER(1).getSymbol();
+        }
+        else {
+            syntax.width = extent.widthSpec().NUMBER().getSymbol();
+        }
+        TextLookContext look = ctx.textLook();
+        if (look.alignSpec() != null) {
+            syntax.alignHorizontal = look.alignSpec().horizontal.getText();
+            syntax.alignVertical = look.alignSpec().vertical.getText();
+        }
+        syntax.isBold = look.BOLD() != null;
+        syntax.isItalic = look.ITALIC() != null;
+        syntax.styleSpec = ctx.styleSpec();
+        if (ctx.outlineSpec() != null) {
+            for (OutlineEntryContext entry : ctx.outlineSpec().outlineEntry()) {
+                syntax.outline.add(new OutlineEntrySyntax_V001(entry.getStart(),
+                    entry.NUMBER() == null ? null : entry.NUMBER().getSymbol()));
+            }
+        }
+        if (ctx.shapeText() != null) {
+            syntax.text = unquote(ctx.shapeText().QUOTED_STRING().getText());
+            syntax.textChange = textChange(ctx.shapeText().textChange());
+        }
+        return syntax;
     }
 
     // ---- classes ----

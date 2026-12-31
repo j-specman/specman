@@ -48,6 +48,11 @@ grammar ClassDiagram_V001;
 //     The height is always computed.
 //   * A note has the same style(...), behind width= and before its text. A relation has it behind its change mark,
 //     before the classes it joins, and no fill: association style(linecolor="#cc0000") 04de91aa -> b7c20f13.
+//   * A box is a colored area with an optional text, written as in SketchDiagram_V001.g4 (place, size, radius, look of
+//     the text, style, outline). It is drawn below every other part of the diagram, the boxes among themselves in the
+//     order of the source, the last one on top. A box takes no part in the layout: its place is always given, nothing
+//     is stacked into it, no relation or anchor line ends at it. Boxes may stand anywhere in the source.
+//     box (b1b1b1b1) at(40, 30) size(400, 260) radius=12 style(fill="#e8f0ff") line(width=2, dashed) "Billing"
 //   * An attribute which ends with (hidden) is not shown: the attribute compartment ends with a line "..." instead,
 //     in the color of the first change set which marked one of the hidden attributes. The same holds for a method.
 //     A method is a line of the body with parentheses behind its name: +save(file: File, "Map<A, B>") : boolean [info].
@@ -139,6 +144,7 @@ element
     | note
     | anchorLine
     | assocClassLink
+    | box
     ;
 
 // ------------------------------------------------------------ classes
@@ -415,6 +421,61 @@ linePoint
     : HEX_ID AT_SIGN NUMBER PERCENT
     ;
 
+// ------------------------------------------------------------ boxes
+
+// A colored area below all other parts of the diagram, the box of SketchDiagram_V001.g4 with the same rules. Fixed
+// order: place, size, the look of the text, the look of the shape, the text. The text is optional.
+box
+    : BOX shapeHead radiusSpec? textLook styleSpec? outlineSpec? shapeText?
+    ;
+
+shapeHead
+    : ELEMENT_ID? changeMark? placeSpec extentSpec
+    ;
+
+shapeText
+    : QUOTED_STRING textChange?
+    ;
+
+placeSpec
+    : AT LPAREN NUMBER COMMA NUMBER RPAREN
+    ;
+
+// size(120, 60) is the minimum size, width=160 only the width, the height is then the one of the text.
+extentSpec
+    : sizeSpec
+    | widthSpec
+    ;
+
+sizeSpec
+    : SIZE LPAREN NUMBER COMMA NUMBER RPAREN
+    ;
+
+radiusSpec
+    : RADIUS EQUALS NUMBER
+    ;
+
+textLook
+    : alignSpec? BOLD? ITALIC?
+    ;
+
+alignSpec
+    : ALIGN LPAREN horizontal=(LEFT | CENTER | RIGHT) COMMA vertical=(TOP | MIDDLE | BOTTOM) RPAREN
+    ;
+
+// line(width=2, dashed, sketchy): the width in pixels, the pattern and the hand-drawn look. Each may stand once, dashed
+// and dotted exclude each other.
+outlineSpec
+    : LINE_WORD LPAREN outlineEntry (COMMA outlineEntry)* RPAREN
+    ;
+
+outlineEntry
+    : WIDTH EQUALS NUMBER
+    | DASHED
+    | DOTTED
+    | SKETCHY
+    ;
+
 // A plain word, including the keywords: they are only reserved where a class name is expected.
 word
     : plainWord
@@ -429,6 +490,7 @@ plainWord
     | HEX_ID
     | CLASSDIAGRAM | SETTINGS | ZOOM | CLASS | INTERFACE | ENUM | ASSOCCLASS | ASSOCIATION | AGGREGATION | COMPOSITION | EXTENDS | IMPLEMENTS | DEPENDENCY
     | NOTE | ROUTE | ANCHOR | AT | WIDTH | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE | HIDEATTRIBUTES | HIDEMETHODS | SHOWMETHODS | TOP | RIGHT | BOTTOM | LEFT | CENTER
+    | BOX | SIZE | RADIUS | ALIGN | MIDDLE | BOLD | ITALIC | LINE_WORD | DASHED | DOTTED | SKETCHY
     ;
 
 // ============================================================
@@ -469,6 +531,17 @@ RIGHT        : 'right' ;
 BOTTOM       : 'bottom' ;
 LEFT         : 'left' ;
 CENTER       : 'center' ;
+BOX          : 'box' ;
+SIZE         : 'size' ;
+RADIUS       : 'radius' ;
+ALIGN        : 'align' ;
+MIDDLE       : 'middle' ;
+BOLD         : 'bold' ;
+ITALIC       : 'italic' ;
+LINE_WORD    : 'line' ;
+DASHED       : 'dashed' ;
+DOTTED       : 'dotted' ;
+SKETCHY      : 'sketchy' ;
 
 ARROW        : '->' ;
 BACK_ARROW   : '<-' ;

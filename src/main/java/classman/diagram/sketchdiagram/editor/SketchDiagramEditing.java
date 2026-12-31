@@ -20,7 +20,7 @@ import classman.diagram.common.model.v001.shape.OutlineModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.common.model.v001.shape.TextFieldModel_V001;
 import classman.diagram.sketchdiagram.model.v001.change.SketchElementDeleter_V001;
-import classman.diagram.sketchdiagram.model.v001.change.SketchTextSlots_V001;
+import classman.diagram.common.model.v001.change.ShapeTextSlots_V001;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParseException;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParser_V001;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001;
@@ -1048,7 +1048,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
             deleteSelected();
             return;
         }
-        TextTracking_V001.set(SketchTextSlots_V001.textOf(shape), text, host.trackedChangeSet(), shape.change == null);
+        TextTracking_V001.set(ShapeTextSlots_V001.textOf(shape), text, host.trackedChangeSet(), shape.change == null);
         layOut();
         commit();
     }

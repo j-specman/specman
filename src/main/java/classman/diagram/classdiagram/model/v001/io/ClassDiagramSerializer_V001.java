@@ -7,6 +7,8 @@ import classman.model.v001.shared.io.SourceText_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
+import classman.diagram.common.model.v001.io.ShapeSourceText_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.classdiagram.model.v001.AssocClassLinkModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 import classman.diagram.common.model.v001.AnchorModel_V001;
@@ -77,6 +79,8 @@ public class ClassDiagramSerializer_V001 {
             appendNote(out, note);
         } else if (element instanceof AnchorLineModel_V001 line) {
             appendAttachLine(out, "anchor", line);
+        } else if (element instanceof BoxModel_V001 box) {
+            ShapeSourceText_V001.appendShape(out, "box", box, INDENT);
         } else if (element instanceof AssocClassLinkModel_V001 link) {
             appendAttachLine(out, SourceText_V001.ASSOC_CLASS_WORD, link);
         } else {

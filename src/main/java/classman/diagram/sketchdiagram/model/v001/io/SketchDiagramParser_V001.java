@@ -3,6 +3,10 @@ package classman.diagram.sketchdiagram.model.v001.io;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.SettingsSpecContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.SettingEntryContext;
 import classman.diagram.common.model.v001.io.SettingEntry_V001;
+import classman.diagram.common.model.v001.io.OutlineEntrySyntax_V001;
+import classman.diagram.common.model.v001.io.ShapeReader_V001;
+import classman.diagram.common.model.v001.io.ShapeSyntax_V001;
+import classman.model.v001.shared.io.StyleSpecReader_V001;
 import classman.diagram.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
@@ -11,24 +15,18 @@ import classman.model.v001.shared.ChangeType_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.model.v001.shared.StyleProperty_V001;
 import classman.model.v001.shared.TextChangeModel_V001;
-import classman.model.v001.shared.io.StyleSpecReader_V001;
 import classman.model.v001.shared.io.SyntaxErrorCollector;
-import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.shape.EllipseModel_V001;
 import classman.diagram.sketchdiagram.model.v001.GroupModel_V001;
 import classman.diagram.common.model.v001.shape.IconModel_V001;
-import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
-import classman.diagram.common.model.v001.shape.LinePattern_V001;
-import classman.diagram.common.model.v001.shape.OutlineModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Lexer;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser;
-import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.AlignSpecContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.ArrowEndContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.ArrowsSpecContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.BackupTextContext;
@@ -47,15 +45,14 @@ import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.Outlin
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.ShapeHeadContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.ShapeTextContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.SizeSpecContext;
+import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.StyleSpecContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.SketchDiagramContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.TextChangeContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.TextFieldContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.TextLookContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.WaypointContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.WordOrStringContext;
-import classman.diagram.common.model.v001.shape.TextAlignModel_V001;
 import classman.diagram.common.model.v001.shape.TextFieldModel_V001;
-import classman.diagram.common.model.v001.shape.VerticalAlign_V001;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
@@ -73,12 +70,8 @@ public class SketchDiagramParser_V001 {
         new DiagramSettingsReader_V001<>(SketchDiagramParseException::new);
     private static final int MAX_PERCENT = 100;
 
-    private final StyleSpecReader_V001<SketchDiagramParseException> boxStyleReader =
-        new StyleSpecReader_V001<>("box", StyleProperty_V001.ALL, SketchDiagramParseException::new);
-    private final StyleSpecReader_V001<SketchDiagramParseException> ellipseStyleReader =
-        new StyleSpecReader_V001<>("ellipse", StyleProperty_V001.ALL, SketchDiagramParseException::new);
-    private final StyleSpecReader_V001<SketchDiagramParseException> textFieldStyleReader =
-        new StyleSpecReader_V001<>("text field", TextFieldModel_V001.STYLE_PROPERTIES, SketchDiagramParseException::new);
+    private final ShapeReader_V001<SketchDiagramParseException> shapes =
+        new ShapeReader_V001<>(SketchDiagramParseException::new);
     private final StyleSpecReader_V001<SketchDiagramParseException> lineStyleReader =
         new StyleSpecReader_V001<>("line", LineModel_V001.STYLE_PROPERTIES, SketchDiagramParseException::new);
 
@@ -160,98 +153,56 @@ public class SketchDiagramParser_V001 {
     // ---- shapes ----
 
     private BoxModel_V001 buildBox(BoxContext ctx) throws SketchDiagramParseException {
-        ShapeHeadContext head = ctx.shapeHead();
-        BoxModel_V001 model = new BoxModel_V001(number(head.placeSpec().NUMBER(0)), number(head.placeSpec().NUMBER(1)),
-            width(head.extentSpec()));
-        readShape(model, head, ctx.textLook(), ctx.shapeText());
+        ShapeSyntax_V001 syntax = shapeSyntax(ctx.shapeHead(), ctx.textLook(), ctx.styleSpec(), ctx.outlineSpec(),
+            ctx.shapeText());
         if (ctx.radiusSpec() != null) {
-            model.radius = atLeast(ctx.radiusSpec().NUMBER().getSymbol(), 0, "The radius");
+            syntax.radius = ctx.radiusSpec().NUMBER().getSymbol();
         }
-        model.style = boxStyleReader.read(ctx.styleSpec());
-        model.outline = outline(ctx.outlineSpec());
-        return model;
+        return shapes.readBox(syntax);
     }
 
     private EllipseModel_V001 buildEllipse(EllipseContext ctx) throws SketchDiagramParseException {
-        ShapeHeadContext head = ctx.shapeHead();
-        EllipseModel_V001 model = new EllipseModel_V001(number(head.placeSpec().NUMBER(0)),
-            number(head.placeSpec().NUMBER(1)), width(head.extentSpec()));
-        readShape(model, head, ctx.textLook(), ctx.shapeText());
-        model.style = ellipseStyleReader.read(ctx.styleSpec());
-        model.outline = outline(ctx.outlineSpec());
-        return model;
+        return shapes.readEllipse(shapeSyntax(ctx.shapeHead(), ctx.textLook(), ctx.styleSpec(), ctx.outlineSpec(),
+            ctx.shapeText()));
     }
 
     private TextFieldModel_V001 buildTextField(TextFieldContext ctx) throws SketchDiagramParseException {
-        ShapeHeadContext head = ctx.shapeHead();
-        TextFieldModel_V001 model = new TextFieldModel_V001(number(head.placeSpec().NUMBER(0)),
-            number(head.placeSpec().NUMBER(1)), width(head.extentSpec()));
-        readShape(model, head, ctx.textLook(), ctx.shapeText());
-        model.style = textFieldStyleReader.read(ctx.styleSpec());
-        return model;
+        return shapes.readTextField(shapeSyntax(ctx.shapeHead(), ctx.textLook(), ctx.styleSpec(), null,
+            ctx.shapeText()));
     }
 
-    /** Reads what boxes, ellipses and text fields have in common, except the place and the width, which the
-     * constructor takes. */
-    private void readShape(AbstractShapeModel_V001 model, ShapeHeadContext head, TextLookContext look,
-                           ShapeTextContext shapeText) throws SketchDiagramParseException {
-        model.id = id(head.ELEMENT_ID());
-        model.change = change(head.changeMark());
-        if (head.extentSpec().sizeSpec() != null) {
-            model.height = atLeast(head.extentSpec().sizeSpec().NUMBER(1).getSymbol(), 1, "The height");
+    /** Finds what boxes, ellipses and text fields have in common in the parse tree. */
+    private ShapeSyntax_V001 shapeSyntax(ShapeHeadContext head, TextLookContext look, StyleSpecContext style,
+                                         OutlineSpecContext outline, ShapeTextContext shapeText)
+            throws SketchDiagramParseException {
+        ShapeSyntax_V001 syntax = new ShapeSyntax_V001();
+        syntax.id = id(head.ELEMENT_ID());
+        syntax.change = change(head.changeMark());
+        syntax.x = head.placeSpec().NUMBER(0).getSymbol();
+        syntax.y = head.placeSpec().NUMBER(1).getSymbol();
+        ExtentSpecContext extent = head.extentSpec();
+        if (extent.sizeSpec() != null) {
+            syntax.width = extent.sizeSpec().NUMBER(0).getSymbol();
+            syntax.height = extent.sizeSpec().NUMBER(1).getSymbol();
         }
-        model.align = align(look.alignSpec());
-        model.bold = look.BOLD() != null;
-        model.italic = look.ITALIC() != null;
+        else {
+            syntax.width = extent.widthSpec().NUMBER().getSymbol();
+        }
+        if (look.alignSpec() != null) {
+            syntax.alignHorizontal = look.alignSpec().horizontal.getText();
+            syntax.alignVertical = look.alignSpec().vertical.getText();
+        }
+        syntax.isBold = look.BOLD() != null;
+        syntax.isItalic = look.ITALIC() != null;
+        syntax.styleSpec = style;
+        if (outline != null) {
+            syntax.outline.addAll(outlineEntries(outline));
+        }
         if (shapeText != null) {
-            model.text = unquote(shapeText.QUOTED_STRING().getText());
-            model.textChange = textChange(shapeText.textChange());
+            syntax.text = unquote(shapeText.QUOTED_STRING().getText());
+            syntax.textChange = textChange(shapeText.textChange());
         }
-    }
-
-    private int width(ExtentSpecContext extent) throws SketchDiagramParseException {
-        TerminalNode width = extent.sizeSpec() != null ? extent.sizeSpec().NUMBER(0) : extent.widthSpec().NUMBER();
-        return atLeast(width.getSymbol(), 1, "The width");
-    }
-
-    private TextAlignModel_V001 align(AlignSpecContext spec) {
-        if (spec == null) {
-            return null;
-        }
-        return new TextAlignModel_V001(HorizontalAlign_V001.fromKeyword(spec.horizontal.getText()),
-            VerticalAlign_V001.fromKeyword(spec.vertical.getText()));
-    }
-
-    private OutlineModel_V001 outline(OutlineSpecContext spec) throws SketchDiagramParseException {
-        OutlineModel_V001 outline = new OutlineModel_V001();
-        if (spec == null) {
-            return outline;
-        }
-        for (OutlineEntryContext entry : spec.outlineEntry()) {
-            if (entry.WIDTH() != null) {
-                if (outline.width != null) {
-                    throw mistake(entry.getStart(), "The line has a width twice.");
-                }
-                outline.width = atLeast(entry.NUMBER().getSymbol(), 1, "The width of a line");
-            }
-            else if (entry.SKETCHY() != null) {
-                if (outline.isSketchy) {
-                    throw mistake(entry.getStart(), "The line says sketchy twice.");
-                }
-                outline.isSketchy = true;
-            }
-            else {
-                setPattern(outline, entry);
-            }
-        }
-        return outline;
-    }
-
-    private void setPattern(OutlineModel_V001 outline, OutlineEntryContext entry) throws SketchDiagramParseException {
-        if (outline.pattern != LinePattern_V001.SOLID) {
-            throw mistake(entry.getStart(), "A line is dashed or dotted, not both, and says it once.");
-        }
-        outline.pattern = entry.DASHED() != null ? LinePattern_V001.DASHED : LinePattern_V001.DOTTED;
+        return syntax;
     }
 
     // ---- lines and groups ----
@@ -269,8 +220,19 @@ public class SketchDiagramParser_V001 {
             readArrows(model, ctx.arrowsSpec());
         }
         model.style = lineStyleReader.read(ctx.styleSpec());
-        model.outline = outline(ctx.outlineSpec());
+        model.outline = shapes.outline(outlineEntries(ctx.outlineSpec()));
         return model;
+    }
+
+    private List<OutlineEntrySyntax_V001> outlineEntries(OutlineSpecContext spec) {
+        List<OutlineEntrySyntax_V001> entries = new ArrayList<>();
+        if (spec != null) {
+            for (OutlineEntryContext entry : spec.outlineEntry()) {
+                entries.add(new OutlineEntrySyntax_V001(entry.getStart(),
+                    entry.NUMBER() == null ? null : entry.NUMBER().getSymbol()));
+            }
+        }
+        return entries;
     }
 
     private void readArrows(LineModel_V001 model, ArrowsSpecContext spec)
@@ -328,12 +290,7 @@ public class SketchDiagramParser_V001 {
     }
 
     private int number(TerminalNode number) throws SketchDiagramParseException {
-        try {
-            return Integer.parseInt(number.getText());
-        }
-        catch (NumberFormatException tooLarge) {
-            throw mistake(number.getSymbol(), "The number " + number.getText() + " is too large.");
-        }
+        return shapes.number(number.getSymbol());
     }
 
     private int opacity(Token number) throws SketchDiagramParseException {
@@ -345,22 +302,11 @@ public class SketchDiagramParser_V001 {
     }
 
     private int atLeast(Token number, int minimum, String what) throws SketchDiagramParseException {
-        int value;
-        try {
-            value = Integer.parseInt(number.getText());
-        }
-        catch (NumberFormatException tooLarge) {
-            throw mistake(number, "The number " + number.getText() + " is too large.");
-        }
-        if (value < minimum) {
-            throw mistake(number, what + " must be at least " + minimum + ".");
-        }
-        return value;
+        return shapes.atLeast(number, minimum, what);
     }
 
     private SketchDiagramParseException mistake(Token token, String message) {
-        return new SketchDiagramParseException("line " + token.getLine() + ":" + token.getCharPositionInLine() + " "
-            + message);
+        return shapes.problem(token, message);
     }
 
     private ChangeModel_V001 change(ChangeMarkContext changeMark) throws SketchDiagramParseException {

@@ -1,6 +1,8 @@
 package classman.diagram.classdiagram.model.v001.change;
 
+import classman.diagram.common.model.v001.change.ShapeTextSlots_V001;
 import classman.diagram.common.model.v001.change.StereotypeSlot_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.change.TaggedValueSlots_V001;
 import classman.diagram.common.model.v001.change.TextSlot_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
@@ -37,6 +39,9 @@ final class TextSlots_V001 {
         }
         for (NoteModel_V001 note : model.notes()) {
             slots.add(textOf(note));
+        }
+        for (BoxModel_V001 box : model.freeBoxes()) {
+            slots.add(ShapeTextSlots_V001.textOf(box));
         }
         return slots;
     }

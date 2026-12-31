@@ -3,6 +3,8 @@ package classman.diagram.classdiagram.render;
 import classman.diagram.common.render.FontLayouters;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.BoxGeometry;
+import classman.diagram.common.render.shape.BoxLayer;
+import classman.diagram.common.render.shape.BoxLayerLayout;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.ScenePolyline;
 import classman.diagram.common.render.TextMeasurer;
@@ -40,6 +42,7 @@ public class ClassDiagramLayouter {
     private final AttachLineLayouter attachLineLayouter = new AttachLineLayouter();
     private final AttachLineMarkLayouter attachLineMarkLayouter;
     private final CrossingGaps crossingGaps = new CrossingGaps();
+    private final BoxLayer freeBoxes;
 
     /** Lays out diagrams whose change marks all get the color for unknown change sets. */
     public ClassDiagramLayouter(TextMeasurer measurer) {
@@ -60,6 +63,7 @@ public class ClassDiagramLayouter {
         this.relationLayouters = new FontLayouters<>(measurer, (fontMeasurer, font) ->
             new RelationLayouter(fontMeasurer, palette, font));
         this.attachLineMarkLayouter = new AttachLineMarkLayouter(palette);
+        this.freeBoxes = new BoxLayer(measurer, changeColors);
     }
 
     /** @throws IllegalArgumentException if a relation refers to a class ID which isn't in the diagram, or a note to an unknown ID */
@@ -120,6 +124,9 @@ public class ClassDiagramLayouter {
             covered = BoxGeometry.union(covered, attachLine.line.bounds());
         }
         elements.addAll(0, underlays);
+        BoxLayerLayout boxLayer = freeBoxes.layout(model.freeBoxes());
+        elements.addAll(0, boxLayer.elements);
+        covered = BoxGeometry.union(covered, boxLayer.covered);
         if (covered == null) {
             return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, 0, 0, 0, 0);
         }

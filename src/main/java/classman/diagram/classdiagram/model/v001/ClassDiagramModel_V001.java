@@ -6,6 +6,8 @@ import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +41,11 @@ public class ClassDiagramModel_V001 {
     /** The classes and notes in the order they are drawn, the last one on top. */
     public List<AbstractBoxModel_V001> boxes() {
         return elementsOfType(AbstractBoxModel_V001.class);
+    }
+
+    /** The colored boxes in the order they are drawn, the last one on top. They lie below every other part. */
+    public List<BoxModel_V001> freeBoxes() {
+        return elementsOfType(BoxModel_V001.class);
     }
 
     public List<NoteModel_V001> notes() {
