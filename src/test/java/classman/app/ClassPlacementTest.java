@@ -22,7 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static classman.model.v001.builder.RelationBuilder.association;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -63,7 +63,7 @@ class ClassPlacementTest {
       .add(new ClassBuilder("Order", ORDER_ID))
       .add(new ClassBuilder("Invoice", INVOICE_ID))
       .add(association("Customer", "Order").id(CUSTOMER_ORDER_ID))
-      .diagram(new DiagramBuilder(KIND_CLASS, CUSTOMER_ONLY))
+      .diagram(new DiagramBuilder(CLASS_KIND, CUSTOMER_ONLY))
       .buildLiveModel();
     customer = model.find(CUSTOMER_ID, Classifier_LIMO.class);
     order = model.find(ORDER_ID, Classifier_LIMO.class);

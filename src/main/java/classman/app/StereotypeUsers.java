@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 
 /**
  * The elements which have a stereotype of the profile and lose it when the profile changes: the classes of the model,
@@ -124,6 +124,6 @@ class StereotypeUsers {
   }
 
   private List<Diagram_LIMO> sequenceDiagrams() {
-    return model.diagrams().stream().filter(diagram -> diagram.kind().equals(KIND_SEQUENCE)).toList();
+    return model.diagrams().stream().filter(diagram -> diagram.kind().equals(SEQUENCE_KIND)).toList();
   }
 }

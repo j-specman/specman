@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Random;
 
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -25,7 +25,7 @@ class StandaloneChangeTrackingTest {
   void setUp() {
     model = new ClassmanModel_LIMO("Ideas", new Random(3));
     host = new StandaloneSketchHost(model,
-      model.createDiagram(model.root(), "bbbbbbbb", KIND_SKETCH, "Idea", "sketchdiagram \"Idea\" (bbbbbbbb) {\n}\n"),
+      model.createDiagram(model.root(), "bbbbbbbb", SKETCH_KIND, "Idea", "sketchdiagram \"Idea\" (bbbbbbbb) {\n}\n"),
       new StereotypeTranslation(new ProfileStereotypes(model), new SketchStereotypeReferences_V001()));
   }
 

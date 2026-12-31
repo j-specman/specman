@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -42,7 +42,7 @@ class StandaloneSketchHostTest {
   void setUp() {
     model = new ClassmanModel_LIMO("Ideas", new Random(3));
     model.createStereotype("7b2f90c1", "Save");
-    diagram = model.createDiagram(model.root(), "bbbbbbbb", KIND_SKETCH, "Idea", FILE);
+    diagram = model.createDiagram(model.root(), "bbbbbbbb", SKETCH_KIND, "Idea", FILE);
     host = new StandaloneSketchHost(model, diagram,
       new StereotypeTranslation(new ProfileStereotypes(model), new SketchStereotypeReferences_V001()));
     host.whenSourceChanged(refreshes::incrementAndGet);

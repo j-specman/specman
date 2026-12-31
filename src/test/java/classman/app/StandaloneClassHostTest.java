@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -56,7 +56,7 @@ class StandaloneClassHostTest {
   void setUp() {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
     entity = model.createStereotype("7b2f90c1", "Entity");
-    diagram = model.createDiagram(model.root(), KIND_CLASS, "Overview", BARE);
+    diagram = model.createDiagram(model.root(), CLASS_KIND, "Overview", BARE);
     ProfileStereotypes profile = new ProfileStereotypes(model);
     host = new StandaloneClassHost(model, diagram, new StereotypeTranslation(profile, new StereotypeReferences_V001()));
     host.whenSourceChanged(refreshes::incrementAndGet);
@@ -476,7 +476,7 @@ class StandaloneClassHostTest {
     model.createRelation("33333333", RelationType_V001.ASSOCIATION, "11111111", "22222222");
     diagram.source.set("classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n"
       + "  association (33333333) 11111111 -- 22222222\n}");
-    return model.createDiagram(model.root(), KIND_CLASS, "Billing",
+    return model.createDiagram(model.root(), CLASS_KIND, "Billing",
       "classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n"
         + "  association (33333333) 11111111 -- 22222222\n}");
   }

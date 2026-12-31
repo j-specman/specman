@@ -24,7 +24,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static classman.model.v001.builder.RelationBuilder.dependency;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -201,13 +201,13 @@ class LiveModelLoaderTest {
   void diagramInPackage() throws Exception {
     ClassmanModel_V001 file = new ClassmanModelBuilder()
       .add(new PackageBuilder("Core")
-        .add(new DiagramBuilder(KIND_CLASS, "classdiagram \"Overview\" {\n}\n")))
+        .add(new DiagramBuilder(CLASS_KIND, "classdiagram \"Overview\" {\n}\n")))
       .build();
 
     ClassmanModel_LIMO model = new LiveModelLoader().load(file);
 
     Package_LIMO core = (Package_LIMO) model.root().children().get(0);
-    assertEquals(KIND_CLASS, ((Diagram_LIMO) core.children().get(0)).kind());
+    assertEquals(CLASS_KIND, ((Diagram_LIMO) core.children().get(0)).kind());
   }
 
   private static List<String> problemsOf(ClassmanModel_V001 file) {

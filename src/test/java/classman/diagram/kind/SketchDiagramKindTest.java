@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -27,7 +27,7 @@ class SketchDiagramKindTest {
   @Test
   void kindOfFirstWord() {
     assertSame(kinds.sketchDiagram, kinds.kindOf("sketchdiagram { }"));
-    assertSame(kinds.sketchDiagram, kinds.kindWithKeyword(KIND_SKETCH));
+    assertSame(kinds.sketchDiagram, kinds.kindWithKeyword(SKETCH_KIND));
   }
 
   /** A diagram which can be drawn has no problem. */

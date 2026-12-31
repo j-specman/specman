@@ -7,9 +7,9 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
 import java.util.List;
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 
 /** What a model file says about a diagram twice, in the envelope and in the content, has to agree, and the content has to be
  * a diagram of the kind which the envelope names. A content which can't be read, or which is of another kind, is a problem,
@@ -75,9 +75,9 @@ final class DiagramChecks {
   private List<String> modelProblemsOf(Diagram_LIMO diagram) {
     String source = diagram.source.get();
     return switch (diagram.kind()) {
-      case KIND_CLASS -> classDiagrams.problemsOf(source);
-      case KIND_SEQUENCE -> sequenceDiagrams.problemsOf(source);
-      case KIND_SKETCH -> sketchDiagrams.problemsOf(source);
+      case CLASS_KIND -> classDiagrams.problemsOf(source);
+      case SEQUENCE_KIND -> sequenceDiagrams.problemsOf(source);
+      case SKETCH_KIND -> sketchDiagrams.problemsOf(source);
       default -> List.of();
     };
   }
@@ -85,9 +85,9 @@ final class DiagramChecks {
   private List<String> modelChangesOf(Diagram_LIMO diagram) {
     String source = diagram.source.get();
     return switch (diagram.kind()) {
-      case KIND_CLASS -> classDiagrams.changesOf(source);
-      case KIND_SEQUENCE -> sequenceDiagrams.changesOf(source);
-      case KIND_SKETCH -> sketchDiagrams.changesOf(source);
+      case CLASS_KIND -> classDiagrams.changesOf(source);
+      case SEQUENCE_KIND -> sequenceDiagrams.changesOf(source);
+      case SKETCH_KIND -> sketchDiagrams.changesOf(source);
       default -> List.of();
     };
   }

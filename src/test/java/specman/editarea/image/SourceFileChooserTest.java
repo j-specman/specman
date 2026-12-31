@@ -11,7 +11,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.io.File;
 
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -108,7 +108,7 @@ class SourceFileChooserTest {
     SourceFileChoice choice = chooser.resultOf(JFileChooser.CANCEL_OPTION);
 
     assertTrue(choice.isEmptyDiagram());
-    assertEquals(KIND_SEQUENCE, choice.emptyDiagramKeyword());
+    assertEquals(SEQUENCE_KIND, choice.emptyDiagramKeyword());
   }
 
   /** The kinds which have only one type of diagram have no menu, the button creates the diagram at once. */

@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Random;
 
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -42,7 +42,7 @@ class ProfilePackageDeletionTest {
     outside = model.createStereotype("7b2f90c3", "Outside");
     kunde = model.createClassifier(model.root(), ClassKind_V001.CLASS, "Kunde");
     kunde.stereotypeId.set(save.id());
-    sketch = model.createDiagram(model.root(), "cccccccc", KIND_SKETCH, "Context",
+    sketch = model.createDiagram(model.root(), "cccccccc", SKETCH_KIND, "Context",
       "sketchdiagram {\n  icon (1c0c0c01) at(5, 6) size(24, 24) \"Left\" (7b2f90c2)\n}");
   }
 

@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -27,7 +27,7 @@ class ModelFileTextTest {
     model = new ClassmanModel_LIMO("Bank", new Random(5));
     customer = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "Customer");
     model.createAttribute(customer, "0a0a0a01", Visibility_V001.PRIVATE, "name", "String");
-    diagram = model.createDiagram(model.root(), "aaaaaaaa", KIND_CLASS, "Overview",
+    diagram = model.createDiagram(model.root(), "aaaaaaaa", CLASS_KIND, "Overview",
       "classdiagram \"Overview\" (aaaaaaaa) {\n  class Customer (11111111) at(10, 60)\n}");
   }
 

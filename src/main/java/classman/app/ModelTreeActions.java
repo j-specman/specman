@@ -26,9 +26,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 
 /** What the user can do with the tree of the model: create packages, classes and diagrams in the selected package, rename
  * and delete nodes. */
@@ -66,7 +66,7 @@ class ModelTreeActions {
 
   /** Makes an empty class diagram below the selected node. */
   void createClassDiagram() {
-    createDiagram(KIND_CLASS, (id, name) -> {
+    createDiagram(CLASS_KIND, (id, name) -> {
       ClassDiagramModel_V001 source = new ClassDiagramModel_V001(name);
       source.id = id;
       return new ClassDiagramSerializer_V001().serialize(source);
@@ -75,7 +75,7 @@ class ModelTreeActions {
 
   /** Makes an empty sequence diagram below the selected node. */
   void createSequenceDiagram() {
-    createDiagram(KIND_SEQUENCE, (id, name) -> {
+    createDiagram(SEQUENCE_KIND, (id, name) -> {
       SequenceDiagramModel_V001 source = new SequenceDiagramModel_V001(name);
       source.id = id;
       return new SequenceDiagramSerializer_V001().serialize(source);
@@ -84,7 +84,7 @@ class ModelTreeActions {
 
   /** Makes an empty sketch diagram below the selected node. */
   void createSketchDiagram() {
-    createDiagram(KIND_SKETCH, (id, name) -> {
+    createDiagram(SKETCH_KIND, (id, name) -> {
       SketchDiagramModel_V001 source = new SketchDiagramModel_V001(name);
       source.id = id;
       return new SketchDiagramSerializer_V001().serialize(source);

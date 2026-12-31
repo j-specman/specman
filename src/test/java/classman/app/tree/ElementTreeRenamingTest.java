@@ -17,7 +17,7 @@ import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.util.Random;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeFalse;
@@ -40,7 +40,7 @@ class ElementTreeRenamingTest {
     ClassmanModel_LIMO model = new ClassmanModel_LIMO("Bank", new Random(3));
     core = model.createPackage(model.root(), "Core");
     kunde = model.createClassifier(core, ClassKind_V001.CLASS, "Kunde");
-    overview = model.createDiagram(core, KIND_CLASS, "Overview", "classdiagram {\n}");
+    overview = model.createDiagram(core, CLASS_KIND, "Overview", "classdiagram {\n}");
     treeModel = new ModelTreeModel(model);
     tree = new ElementTree(true);
     tree.setModel(treeModel);

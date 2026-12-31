@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,8 +24,8 @@ class ChangeModeActionsTest {
   @BeforeEach
   void setUp() {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
-    first = model.createDiagram(model.root(), KIND_CLASS, "One", MARKED);
-    second = model.createDiagram(model.root(), KIND_CLASS, "Two", MARKED);
+    first = model.createDiagram(model.root(), CLASS_KIND, "One", MARKED);
+    second = model.createDiagram(model.root(), CLASS_KIND, "Two", MARKED);
     actions = new ChangeModeActions(() -> model);
   }
 

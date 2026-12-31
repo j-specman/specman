@@ -2,7 +2,7 @@ package classman.diagram.kind;
 
 import org.junit.jupiter.api.Test;
 
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -45,7 +45,7 @@ class DiagramKindsTest {
         () -> kinds.kindOf("flowdiagram { }"));
 
     assertTrue(problem.getMessage().contains("flowdiagram"), problem.getMessage());
-    assertTrue(problem.getMessage().contains(KIND_SEQUENCE), problem.getMessage());
+    assertTrue(problem.getMessage().contains(SEQUENCE_KIND), problem.getMessage());
   }
 
   /** An unknown kind is a problem to tell, and the source keeps its marks. */

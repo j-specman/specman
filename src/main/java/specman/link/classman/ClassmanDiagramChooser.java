@@ -23,9 +23,9 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static specman.i18n.Messages.i18n;
 
 /** The row of the dialog to link a diagram of a model file in which the user chooses the diagram. Nothing is chosen to
@@ -69,7 +69,7 @@ public class ClassmanDiagramChooser extends JPanel implements AliasPanelSelectio
     list.setName(LIST);
     list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     list.setCellRenderer(new ClassmanDiagramRenderer());
-    list.setPrototypeCellValue(new ClassmanDiagramEntry("00000000", KIND_SEQUENCE, LONGEST_NAME_EXAMPLE));
+    list.setPrototypeCellValue(new ClassmanDiagramEntry("00000000", SEQUENCE_KIND, LONGEST_NAME_EXAMPLE));
     list.setVisibleRowCount(VISIBLE_ROWS);
     list.setToolTipText("");
     JScrollPane scrollPane = new JScrollPane(list, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
@@ -106,7 +106,7 @@ public class ClassmanDiagramChooser extends JPanel implements AliasPanelSelectio
   /** The kinds which the model has, in the order the user knows them. */
   private void fillKindBox() {
     kindBox.addItem(i18n("dialog.classman.diagram.kind.all"));
-    for (String keyword : List.of(KIND_CLASS, KIND_SEQUENCE, KIND_SKETCH)) {
+    for (String keyword : List.of(CLASS_KIND, SEQUENCE_KIND, SKETCH_KIND)) {
       if (entries.stream().anyMatch(entry -> entry.kind().equals(keyword))) {
         kindKeywords.add(keyword);
         kindBox.addItem(ClassmanDiagramEntry.kindText(keyword));

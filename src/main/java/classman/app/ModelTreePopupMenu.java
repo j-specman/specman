@@ -11,9 +11,9 @@ import javax.swing.JTree;
 import javax.swing.tree.TreePath;
 import java.awt.Component;
 import java.awt.Container;
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 
 /** The context menu of the model tree. New elements, diagrams and packages can only be made in a package, so the entries
  * are disabled for anything else. A right click selects the node under the mouse first, so the menu works on it. */
@@ -39,9 +39,9 @@ class ModelTreePopupMenu extends JPopupMenu {
     addItem(newElementMenu, AppTexts.INTERFACE, TreeIcons.INTERFACE, () -> actions.createClassifier(ClassKind_V001.INTERFACE));
     addItem(newElementMenu, AppTexts.ENUM, TreeIcons.ENUM, () -> actions.createClassifier(ClassKind_V001.ENUM));
     add(newDiagramMenu);
-    addItem(newDiagramMenu, AppTexts.CLASS_DIAGRAM, TreeIcons.diagramOfKind(KIND_CLASS), actions::createClassDiagram);
-    addItem(newDiagramMenu, AppTexts.SEQUENCE_DIAGRAM, TreeIcons.diagramOfKind(KIND_SEQUENCE), actions::createSequenceDiagram);
-    addItem(newDiagramMenu, AppTexts.SKETCH_DIAGRAM, TreeIcons.diagramOfKind(KIND_SKETCH), actions::createSketchDiagram);
+    addItem(newDiagramMenu, AppTexts.CLASS_DIAGRAM, TreeIcons.diagramOfKind(CLASS_KIND), actions::createClassDiagram);
+    addItem(newDiagramMenu, AppTexts.SEQUENCE_DIAGRAM, TreeIcons.diagramOfKind(SEQUENCE_KIND), actions::createSequenceDiagram);
+    addItem(newDiagramMenu, AppTexts.SKETCH_DIAGRAM, TreeIcons.diagramOfKind(SKETCH_KIND), actions::createSketchDiagram);
     addSeparator();
     showInDiagramIndex = getComponentCount();
     add(showInDiagramItem);

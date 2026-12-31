@@ -17,7 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -106,7 +106,7 @@ class ClassmanModelParser_V001Test {
   void diagramSource() throws Exception {
     DiagramEnvelopeModel_V001 diagram = parseSample().diagrams.get(1);
 
-    assertEquals(KIND_SEQUENCE, diagram.kind);
+    assertEquals(SEQUENCE_KIND, diagram.kind);
     assertEquals("Konto eröffnen", diagram.name);
     assertEquals("22220000", diagram.parentId);
     assertTrue(diagram.source.startsWith("// {\"classmanVersion\""), diagram.source);

@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -40,7 +40,7 @@ class TreeMarksTest {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
     domain = model.createPackage(model.root(), "Domain");
     account = model.createClassifier(domain, ClassKind_V001.CLASS, "Account");
-    overview = model.createDiagram(model.root(), KIND_CLASS, "Overview", "classdiagram {\n}");
+    overview = model.createDiagram(model.root(), CLASS_KIND, "Overview", "classdiagram {\n}");
     tree = new ModelTreeModel(model);
     marks = new TreeMarks(model, diagram -> contentOfDiagrams, () -> activeChangeSet, repaints::incrementAndGet);
   }
@@ -133,7 +133,7 @@ class TreeMarksTest {
   @Test
   void diagramHintsAtMarkedMemberOfItsClass() {
     overview.source.set("classdiagram {\n  class Account (" + account.id() + ") at(10, 60)\n}");
-    Diagram_LIMO other = model.createDiagram(model.root(), KIND_CLASS, "Other", "classdiagram {\n}");
+    Diagram_LIMO other = model.createDiagram(model.root(), CLASS_KIND, "Other", "classdiagram {\n}");
     classman.model.live.AbstractMember_LIMO balance = model.createAttribute(account,
       classman.model.v001.shared.Visibility_V001.PRIVATE, "balance", "int");
 

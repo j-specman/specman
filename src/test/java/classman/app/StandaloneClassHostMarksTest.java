@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Random;
 
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -42,7 +42,7 @@ class StandaloneClassHostMarksTest {
     model.createStereotype("7b2f90c1", "Entity");
     account = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
     model.createAttribute(account, "0a0a0a01", Visibility_V001.PRIVATE, "x", "String");
-    diagram = model.createDiagram(model.root(), KIND_CLASS, "Overview",
+    diagram = model.createDiagram(model.root(), CLASS_KIND, "Overview",
       "classdiagram {\n  class A (11111111) at(10, 60)\n}");
     host = new StandaloneClassHost(model, diagram,
       new StereotypeTranslation(new ProfileStereotypes(model), new StereotypeReferences_V001()));

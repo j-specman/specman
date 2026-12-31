@@ -22,9 +22,9 @@ import java.awt.datatransfer.Transferable;
 import java.util.List;
 import java.util.Set;
 
-import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
-import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
-import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 import static specman.editarea.image.classman.ClassmanKinds.kinds;
@@ -41,9 +41,9 @@ public class ClassmanImageEditArea extends AbstractSourceImageEditArea {
     new String[] {FILE_EXTENSION, ClassmanLink.MODEL_FILE_EXTENSION}, "msg.filter.classman",
     "dialog.classman.choose.title", "dialog.classman.import.title",
     "dialog.classman.choose.empty", "dialog.classman.choose.empty.tooltip", true,
-    List.of(new EmptyDiagramType(KIND_CLASS, "dialog.classman.empty.class"),
-      new EmptyDiagramType(KIND_SEQUENCE, "dialog.classman.empty.sequence"),
-      new EmptyDiagramType(KIND_SKETCH, "dialog.classman.empty.sketch")),
+    List.of(new EmptyDiagramType(CLASS_KIND, "dialog.classman.empty.class"),
+      new EmptyDiagramType(SEQUENCE_KIND, "dialog.classman.empty.sequence"),
+      new EmptyDiagramType(SKETCH_KIND, "dialog.classman.empty.sketch")),
     new String[] {ClassmanLink.MODEL_FILE_EXTENSION}, "msg.classman.model.link.only");
 
   /** Shows the diagram anew when a configuration which its stereotypes may refer to was edited. It is registered as
