@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
@@ -23,6 +22,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static classman.model.v001.builder.RelationBuilder.association;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -63,7 +63,7 @@ class ClassPlacementTest {
       .add(new ClassBuilder("Order", ORDER_ID))
       .add(new ClassBuilder("Invoice", INVOICE_ID))
       .add(association("Customer", "Order").id(CUSTOMER_ORDER_ID))
-      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, CUSTOMER_ONLY))
+      .diagram(new DiagramBuilder(KIND_CLASS, CUSTOMER_ONLY))
       .buildLiveModel();
     customer = model.find(CUSTOMER_ID, Classifier_LIMO.class);
     order = model.find(ORDER_ID, Classifier_LIMO.class);

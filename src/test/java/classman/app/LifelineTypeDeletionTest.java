@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -12,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Random;
 
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -37,7 +37,7 @@ class LifelineTypeDeletionTest {
     Package_LIMO core = model.createPackage(model.root(), "Core");
     customer = model.createClassifier(core, "33333333", ClassKind_V001.CLASS, "Customer");
     model.createClassifier(core, "44444444", ClassKind_V001.CLASS, "Shop");
-    flow = model.createDiagram(model.root(), "bbbbbbbb", SequenceDiagramKind.KEYWORD, "Flow", FLOW);
+    flow = model.createDiagram(model.root(), "bbbbbbbb", KIND_SEQUENCE, "Flow", FLOW);
   }
 
   /** The warning lists the lifelines of the class, each with its diagram. */

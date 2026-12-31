@@ -1,7 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.SketchDiagramKind;
-import classman.diagram.kind.ClassDiagramKind;
 import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
 import classman.app.tree.PendingNode;
@@ -42,6 +40,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -226,7 +226,7 @@ class ModelTreeActionsTest {
 
     Diagram_LIMO created = (Diagram_LIMO) core.children().get(2);
     assertEquals("Overview", created.name.get());
-    assertEquals(ClassDiagramKind.KEYWORD, created.kind());
+    assertEquals(KIND_CLASS, created.kind());
     ClassDiagramModel_V001 source = new ClassDiagramParser_V001().parse(created.source.get());
     assertEquals(created.id(), source.id);
     assertEquals("Overview", source.name);
@@ -244,7 +244,7 @@ class ModelTreeActionsTest {
 
     Diagram_LIMO created = (Diagram_LIMO) core.children().get(2);
     assertEquals("Idea", created.name.get());
-    assertEquals(SketchDiagramKind.KEYWORD, created.kind());
+    assertEquals(KIND_SKETCH, created.kind());
     SketchDiagramModel_V001 source = new SketchDiagramParser_V001().parse(created.source.get());
     assertEquals(created.id(), source.id);
     assertEquals("Idea", source.name);

@@ -1,15 +1,15 @@
 package classman.cli.sanitize;
 
 import classman.app.ModelFileText;
-import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.kind.DiagramHeader;
 import classman.diagram.kind.DiagramKinds;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.SketchDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
 import java.util.List;
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 
 /** What a model file says about a diagram twice, in the envelope and in the content, has to agree, and the content has to be
  * a diagram of the kind which the envelope names. A content which can't be read, or which is of another kind, is a problem,
@@ -75,9 +75,9 @@ final class DiagramChecks {
   private List<String> modelProblemsOf(Diagram_LIMO diagram) {
     String source = diagram.source.get();
     return switch (diagram.kind()) {
-      case ClassDiagramKind.KEYWORD -> classDiagrams.problemsOf(source);
-      case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.problemsOf(source);
-      case SketchDiagramKind.KEYWORD -> sketchDiagrams.problemsOf(source);
+      case KIND_CLASS -> classDiagrams.problemsOf(source);
+      case KIND_SEQUENCE -> sequenceDiagrams.problemsOf(source);
+      case KIND_SKETCH -> sketchDiagrams.problemsOf(source);
       default -> List.of();
     };
   }
@@ -85,9 +85,9 @@ final class DiagramChecks {
   private List<String> modelChangesOf(Diagram_LIMO diagram) {
     String source = diagram.source.get();
     return switch (diagram.kind()) {
-      case ClassDiagramKind.KEYWORD -> classDiagrams.changesOf(source);
-      case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.changesOf(source);
-      case SketchDiagramKind.KEYWORD -> sketchDiagrams.changesOf(source);
+      case KIND_CLASS -> classDiagrams.changesOf(source);
+      case KIND_SEQUENCE -> sequenceDiagrams.changesOf(source);
+      case KIND_SKETCH -> sketchDiagrams.changesOf(source);
       default -> List.of();
     };
   }

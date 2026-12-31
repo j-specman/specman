@@ -1,10 +1,10 @@
 package classman.app;
 
-import classman.diagram.kind.ClassDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.SketchDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 
 /** The text which a model file gets for a diagram: the source as it is stored, for the forms of diagram which refer to the
  * model as the model says it. */
@@ -22,9 +22,9 @@ final class DiagramProjections {
   String textOf(Diagram_LIMO diagram) {
     String source = diagram.source.get();
     return switch (diagram.kind()) {
-      case ClassDiagramKind.KEYWORD -> classDiagrams.project(source);
-      case SequenceDiagramKind.KEYWORD -> sequenceDiagrams.project(source);
-      case SketchDiagramKind.KEYWORD -> sketchDiagrams.project(source);
+      case KIND_CLASS -> classDiagrams.project(source);
+      case KIND_SEQUENCE -> sequenceDiagrams.project(source);
+      case KIND_SKETCH -> sketchDiagrams.project(source);
       default -> source;
     };
   }

@@ -26,7 +26,7 @@ import java.util.List;
 
 /** The sequence diagram, beginning with sequencediagram. */
 public final class SequenceDiagramKind implements DiagramKind {
-  public static final String KEYWORD = SequenceDiagramModel_V001.KEYWORD;
+  public static final String KIND_SEQUENCE = SequenceDiagramModel_V001.KEYWORD;
 
   private static final SequenceSourceMarks_V001 MARKS = new SequenceSourceMarks_V001();
   private static final SequenceStereotypeReferences_V001 REFERENCES = new SequenceStereotypeReferences_V001();
@@ -39,12 +39,12 @@ public final class SequenceDiagramKind implements DiagramKind {
 
   @Override
   public String keyword() {
-    return KEYWORD;
+    return KIND_SEQUENCE;
   }
 
   @Override
   public String emptySource() {
-    return DiagramKind.emptySourceOf(KEYWORD);
+    return DiagramKind.emptySourceOf(KIND_SEQUENCE);
   }
 
   @Override

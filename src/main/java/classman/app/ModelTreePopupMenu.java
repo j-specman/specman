@@ -1,9 +1,6 @@
 package classman.app;
 
 import classman.app.tree.TreeIcons;
-import classman.diagram.kind.ClassDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.SketchDiagramKind;
 import classman.model.v001.shared.ClassKind_V001;
 
 import javax.swing.Icon;
@@ -14,6 +11,9 @@ import javax.swing.JTree;
 import javax.swing.tree.TreePath;
 import java.awt.Component;
 import java.awt.Container;
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 
 /** The context menu of the model tree. New elements, diagrams and packages can only be made in a package, so the entries
  * are disabled for anything else. A right click selects the node under the mouse first, so the menu works on it. */
@@ -39,9 +39,9 @@ class ModelTreePopupMenu extends JPopupMenu {
     addItem(newElementMenu, AppTexts.INTERFACE, TreeIcons.INTERFACE, () -> actions.createClassifier(ClassKind_V001.INTERFACE));
     addItem(newElementMenu, AppTexts.ENUM, TreeIcons.ENUM, () -> actions.createClassifier(ClassKind_V001.ENUM));
     add(newDiagramMenu);
-    addItem(newDiagramMenu, AppTexts.CLASS_DIAGRAM, TreeIcons.diagramOfKind(ClassDiagramKind.KEYWORD), actions::createClassDiagram);
-    addItem(newDiagramMenu, AppTexts.SEQUENCE_DIAGRAM, TreeIcons.diagramOfKind(SequenceDiagramKind.KEYWORD), actions::createSequenceDiagram);
-    addItem(newDiagramMenu, AppTexts.SKETCH_DIAGRAM, TreeIcons.diagramOfKind(SketchDiagramKind.KEYWORD), actions::createSketchDiagram);
+    addItem(newDiagramMenu, AppTexts.CLASS_DIAGRAM, TreeIcons.diagramOfKind(KIND_CLASS), actions::createClassDiagram);
+    addItem(newDiagramMenu, AppTexts.SEQUENCE_DIAGRAM, TreeIcons.diagramOfKind(KIND_SEQUENCE), actions::createSequenceDiagram);
+    addItem(newDiagramMenu, AppTexts.SKETCH_DIAGRAM, TreeIcons.diagramOfKind(KIND_SKETCH), actions::createSketchDiagram);
     addSeparator();
     showInDiagramIndex = getComponentCount();
     add(showInDiagramItem);

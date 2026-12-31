@@ -1,8 +1,5 @@
 package classman.model.v001.io;
 
-import classman.diagram.kind.SketchDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.ClassDiagramKind;
 import classman.model.v001.DiagramEnvelopeModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 import org.junit.jupiter.api.Test;
@@ -13,6 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -42,7 +42,7 @@ class ClmFileExcerptsTest {
   void diagramOfFile() throws Exception {
     DiagramEnvelopeModel_V001 diagram = new ClmFileExcerpts(sample()).diagram("bbbbbbbb");
 
-    assertEquals(SequenceDiagramKind.KEYWORD, diagram.kind);
+    assertEquals(KIND_SEQUENCE, diagram.kind);
     assertEquals("Konto eröffnen", diagram.name);
     assertTrue(diagram.source.startsWith("// {\"classmanVersion\""), diagram.source);
     assertTrue(diagram.source.contains("message (a0000001)"), diagram.source);
@@ -61,7 +61,7 @@ class ClmFileExcerptsTest {
     List<DiagramEnvelopeModel_V001> heads = new ClmFileExcerpts(sample()).diagramHeads();
 
     assertEquals(List.of("Kundenübersicht", "Konto eröffnen", "Anmeldemaske"), heads.stream().map(head -> head.name).toList());
-    assertEquals(List.of(ClassDiagramKind.KEYWORD, SequenceDiagramKind.KEYWORD, SketchDiagramKind.KEYWORD), heads.stream().map(head -> head.kind).toList());
+    assertEquals(List.of(KIND_CLASS, KIND_SEQUENCE, KIND_SKETCH), heads.stream().map(head -> head.kind).toList());
     assertEquals(List.of("aaaaaaaa", "bbbbbbbb", "cccccccc"), heads.stream().map(head -> head.id).toList());
     assertEquals("", heads.get(0).source.strip());
   }

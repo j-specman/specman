@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.SketchDiagramKind;
 import classman.diagram.sketchdiagram.model.v001.change.SketchStereotypeReferences_V001;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -8,6 +7,7 @@ import classman.model.live.Stereotype_LIMO;
 
 import java.util.ArrayList;
 import java.util.List;
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
 
 /**
  * The icons of the sketch diagrams which show a stereotype of the profile. They don't lose the stereotype when it is
@@ -45,6 +45,6 @@ class StereotypeSketchIcons {
   }
 
   private List<Diagram_LIMO> sketchDiagrams() {
-    return model.diagrams().stream().filter(diagram -> diagram.kind().equals(SketchDiagramKind.KEYWORD)).toList();
+    return model.diagrams().stream().filter(diagram -> diagram.kind().equals(KIND_SKETCH)).toList();
   }
 }

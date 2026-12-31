@@ -1,6 +1,5 @@
 package specman.editarea.image;
 
-import classman.diagram.kind.SequenceDiagramKind;
 import org.junit.jupiter.api.Test;
 import specman.editarea.image.classman.ClassmanImageEditArea;
 import specman.editarea.image.plantuml.PlantUmlImageEditArea;
@@ -12,6 +11,7 @@ import java.awt.Component;
 import java.awt.Container;
 import java.io.File;
 
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -108,7 +108,7 @@ class SourceFileChooserTest {
     SourceFileChoice choice = chooser.resultOf(JFileChooser.CANCEL_OPTION);
 
     assertTrue(choice.isEmptyDiagram());
-    assertEquals(SequenceDiagramKind.KEYWORD, choice.emptyDiagramKeyword());
+    assertEquals(KIND_SEQUENCE, choice.emptyDiagramKeyword());
   }
 
   /** The kinds which have only one type of diagram have no menu, the button creates the diagram at once. */

@@ -1,10 +1,10 @@
 package specman.link.classman;
 
-import classman.diagram.kind.ClassDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.SketchDiagramKind;
 import classman.model.v001.DiagramEnvelopeModel_V001;
 
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static specman.i18n.Messages.i18n;
 
 /** A diagram of a model which the user can choose to link: its ID, the first word of its source, which tells its kind,
@@ -40,9 +40,9 @@ public final class ClassmanDiagramEntry {
   /** @return the kind with the keyword in the language of the user, the keyword itself if it is none of the known kinds */
   public static String kindText(String keyword) {
     return switch (keyword) {
-      case ClassDiagramKind.KEYWORD -> i18n("dialog.classman.diagram.kind.class");
-      case SequenceDiagramKind.KEYWORD -> i18n("dialog.classman.diagram.kind.sequence");
-      case SketchDiagramKind.KEYWORD -> i18n("dialog.classman.diagram.kind.sketch");
+      case KIND_CLASS -> i18n("dialog.classman.diagram.kind.class");
+      case KIND_SEQUENCE -> i18n("dialog.classman.diagram.kind.sequence");
+      case KIND_SKETCH -> i18n("dialog.classman.diagram.kind.sketch");
       default -> keyword;
     };
   }

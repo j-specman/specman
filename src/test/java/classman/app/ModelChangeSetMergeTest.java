@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -20,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Random;
 
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -112,7 +112,7 @@ class ModelChangeSetMergeTest {
     core.change.set(ADDED_YELLOW);
     Package_LIMO renamed = model.createPackage(core, "Neu");
     renamed.nameChange.set(new TextChangeModel_V001("yellow", "Alt"));
-    Diagram_LIMO diagram = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Overview",
+    Diagram_LIMO diagram = model.createDiagram(model.root(), KIND_CLASS, "Overview",
       "classdiagram {\n  class A (" + account.id() + ") change(added, yellow) at(10, 60)\n}");
 
     merge.merge("yellow", "pink");

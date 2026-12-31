@@ -1,7 +1,5 @@
 package headless.image.classman;
 
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.SketchDiagramKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import specman.editarea.EditContainer;
@@ -14,6 +12,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
 import static headless.HeadlessExtension.specman;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -46,7 +46,7 @@ class ClassmanInsertTest extends AbstractClassmanTest {
   void testEmptySequenceDiagramCanBeChosen() {
     EditContainer container = containerOfNewStep();
 
-    insertFrom(SourceFileChoice.emptyDiagram(SequenceDiagramKind.KEYWORD));
+    insertFrom(SourceFileChoice.emptyDiagram(KIND_SEQUENCE));
 
     assertTrue(hasDiagram(container), "diagram must be inserted");
     ClassmanImageEditArea diagram = (ClassmanImageEditArea) container.getEditAreaAt(1);
@@ -60,7 +60,7 @@ class ClassmanInsertTest extends AbstractClassmanTest {
   void testEmptySketchDiagramCanBeChosen() {
     EditContainer container = containerOfNewStep();
 
-    insertFrom(SourceFileChoice.emptyDiagram(SketchDiagramKind.KEYWORD));
+    insertFrom(SourceFileChoice.emptyDiagram(KIND_SKETCH));
 
     assertTrue(hasDiagram(container), "diagram must be inserted");
     ClassmanImageEditArea diagram = (ClassmanImageEditArea) container.getEditAreaAt(1);

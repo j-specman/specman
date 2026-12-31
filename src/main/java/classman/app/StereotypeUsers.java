@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.SequenceDiagramKind;
 import classman.diagram.sequencediagram.model.v001.change.SequenceStereotypeReferences_V001;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -16,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
 
 /**
  * The elements which have a stereotype of the profile and lose it when the profile changes: the classes of the model,
@@ -124,6 +124,6 @@ class StereotypeUsers {
   }
 
   private List<Diagram_LIMO> sequenceDiagrams() {
-    return model.diagrams().stream().filter(diagram -> diagram.kind().equals(SequenceDiagramKind.KEYWORD)).toList();
+    return model.diagrams().stream().filter(diagram -> diagram.kind().equals(KIND_SEQUENCE)).toList();
   }
 }

@@ -2,8 +2,6 @@ package classman.app;
 
 import classman.diagram.classdiagram.model.v001.change.PlacementRemover_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
-import classman.diagram.kind.ClassDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -17,6 +15,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 
 /**
  * Deleting elements of the model with everything which depends on them: below a node, the relations and association
@@ -68,7 +68,7 @@ class ModelDeletion {
   /** @return the lifelines of the sequence diagrams which stay, whose type is a class which goes, each with its diagram */
   private List<String> lifelinesWhichLoseTheirClass() {
     List<String> lines = new ArrayList<>();
-    for (Diagram_LIMO diagram : survivingDiagrams(SequenceDiagramKind.KEYWORD)) {
+    for (Diagram_LIMO diagram : survivingDiagrams(KIND_SEQUENCE)) {
       for (String lifeline : lifelineTypes.lifelinesIn(diagram.source.get())) {
         lines.add(diagram.name.get() + ": " + lifeline);
       }
@@ -120,10 +120,10 @@ class ModelDeletion {
   }
 
   private void takePlacementsOut() {
-    for (Diagram_LIMO diagram : survivingDiagrams(ClassDiagramKind.KEYWORD)) {
+    for (Diagram_LIMO diagram : survivingDiagrams(KIND_CLASS)) {
       diagram.source.set(rewriter.rewritten(diagram.source.get(), stored -> remover.remove(stored, placedIds)));
     }
-    for (Diagram_LIMO diagram : survivingDiagrams(SequenceDiagramKind.KEYWORD)) {
+    for (Diagram_LIMO diagram : survivingDiagrams(KIND_SEQUENCE)) {
       String withoutTypes = lifelineTypes.withoutTypesIn(diagram.source.get());
       if (!withoutTypes.equals(diagram.source.get())) {
         diagram.source.set(withoutTypes);
@@ -134,7 +134,7 @@ class ModelDeletion {
   /** @return the class diagrams which stay and show something which goes */
   private List<Diagram_LIMO> placingDiagrams() {
     List<Diagram_LIMO> placing = new ArrayList<>();
-    for (Diagram_LIMO diagram : survivingDiagrams(ClassDiagramKind.KEYWORD)) {
+    for (Diagram_LIMO diagram : survivingDiagrams(KIND_CLASS)) {
       if (!Collections.disjoint(PlacedElements.idsIn(diagram.source.get()), placedIds)) {
         placing.add(diagram);
       }

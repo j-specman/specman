@@ -2,11 +2,11 @@ package classman.app.tree;
 
 import classman.diagram.classdiagram.editor.ClassEditorIcons;
 import classman.diagram.common.editor.EditorIcons;
-import classman.diagram.kind.ClassDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.SketchDiagramKind;
 
 import javax.swing.Icon;
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 
 /** The icons of the elements in the trees. */
 public final class TreeIcons {
@@ -30,9 +30,9 @@ public final class TreeIcons {
   /** @return the icon of a diagram of the kind with the keyword, null if there is none for the kind */
   public static Icon diagramOfKind(String keyword) {
     return switch (keyword) {
-      case ClassDiagramKind.KEYWORD -> CLASS_DIAGRAM;
-      case SequenceDiagramKind.KEYWORD -> SEQUENCE_DIAGRAM;
-      case SketchDiagramKind.KEYWORD -> SKETCH_DIAGRAM;
+      case KIND_CLASS -> CLASS_DIAGRAM;
+      case KIND_SEQUENCE -> SEQUENCE_DIAGRAM;
+      case KIND_SKETCH -> SKETCH_DIAGRAM;
       default -> null;
     };
   }

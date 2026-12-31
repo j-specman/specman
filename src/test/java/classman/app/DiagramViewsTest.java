@@ -1,8 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.SketchDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
@@ -16,6 +13,9 @@ import org.junit.jupiter.api.Test;
 import java.awt.Point;
 import java.util.Random;
 
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -33,8 +33,8 @@ class DiagramViewsTest {
   @BeforeEach
   void setUp() {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
-    overview = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Overview", SOURCE.formatted("Overview", "aaaaaaaa"));
-    details = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Details", SOURCE.formatted("Details", "bbbbbbbb"));
+    overview = model.createDiagram(model.root(), KIND_CLASS, "Overview", SOURCE.formatted("Overview", "aaaaaaaa"));
+    details = model.createDiagram(model.root(), KIND_CLASS, "Details", SOURCE.formatted("Details", "bbbbbbbb"));
     views = new DiagramViews();
     views.showModel(model);
   }
@@ -108,9 +108,9 @@ class DiagramViewsTest {
   /** Every form of diagram is shown with its editor. */
   @Test
   void everyFormOfDiagramGetsEditor() {
-    Diagram_LIMO sequence = model.createDiagram(model.root(), SequenceDiagramKind.KEYWORD, "Flow",
+    Diagram_LIMO sequence = model.createDiagram(model.root(), KIND_SEQUENCE, "Flow",
       "sequencediagram \"Flow\" (cccccccc) {\n}");
-    Diagram_LIMO sketch = model.createDiagram(model.root(), SketchDiagramKind.KEYWORD, "Idea", "sketchdiagram {\n}");
+    Diagram_LIMO sketch = model.createDiagram(model.root(), KIND_SKETCH, "Idea", "sketchdiagram {\n}");
 
     views.open(overview);
     views.open(sequence);
@@ -124,7 +124,7 @@ class DiagramViewsTest {
   /** A sketch diagram which the editor refuses is shown as a picture, like the other forms. */
   @Test
   void brokenSketchDiagramIsPicture() {
-    Diagram_LIMO broken = model.createDiagram(model.root(), SketchDiagramKind.KEYWORD, "Broken", "sketchdiagram {");
+    Diagram_LIMO broken = model.createDiagram(model.root(), KIND_SKETCH, "Broken", "sketchdiagram {");
 
     views.open(broken);
 
@@ -134,7 +134,7 @@ class DiagramViewsTest {
   /** A class diagram which the editor refuses is shown as a picture, which tells what is wrong. */
   @Test
   void brokenClassDiagramIsPicture() {
-    Diagram_LIMO broken = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Broken", "classdiagram {");
+    Diagram_LIMO broken = model.createDiagram(model.root(), KIND_CLASS, "Broken", "classdiagram {");
 
     views.open(broken);
 
@@ -178,7 +178,7 @@ class DiagramViewsTest {
   /** A picture of a source which the editor refused gets the editor when the new model has a source it can edit. */
   @Test
   void reloadGivesEditorToRepairedSource() throws Exception {
-    Diagram_LIMO broken = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Broken", "classdiagram {");
+    Diagram_LIMO broken = model.createDiagram(model.root(), KIND_CLASS, "Broken", "classdiagram {");
     views.open(broken);
     assertTrue(views.viewOf(broken) instanceof PictureDiagramView);
 

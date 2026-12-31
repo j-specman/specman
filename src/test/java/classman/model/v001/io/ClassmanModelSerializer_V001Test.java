@@ -1,8 +1,5 @@
 package classman.model.v001.io;
 
-import classman.diagram.kind.SketchDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.ClassDiagramKind;
 import classman.VersionInHeader;
 import classman.model.v001.shared.Visibility_V001;
 import classman.model.v001.ClassmanModel_V001;
@@ -22,6 +19,9 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static classman.model.v001.shared.Visibility_V001.PRIVATE;
 import static classman.model.v001.shared.Visibility_V001.PUBLIC;
 import static classman.model.v001.builder.ClassBuilder.enumNamed;
@@ -75,15 +75,15 @@ class ClassmanModelSerializer_V001Test {
             .method(PUBLIC, "eroeffneKonto", "Konto", "titel: String"))
           .add(new ClassBuilder("Konto").fill("#e0ffe0")
             .attribute(null, "nummer", "String", "Pflicht", "10"))
-          .add(new DiagramBuilder(ClassDiagramKind.KEYWORD, "Kundenübersicht", CLASS_DIAGRAM))
-          .add(new DiagramBuilder(SequenceDiagramKind.KEYWORD, "Konto eröffnen", SEQUENCE_DIAGRAM)))
+          .add(new DiagramBuilder(KIND_CLASS, "Kundenübersicht", CLASS_DIAGRAM))
+          .add(new DiagramBuilder(KIND_SEQUENCE, "Konto eröffnen", SEQUENCE_DIAGRAM)))
         .add(interfaceNamed("Zahlbar")
           .method(PUBLIC, "zahle", "boolean", "betrag: \"Map<A, B>\"")))
       .add(enumNamed("Status").value("OFFEN").value("GESCHLOSSEN"))
       .add(association("Kunde", "Konto").from("1").to("*").arrowToTarget().label("besitzt"))
       .add(implementsRelation("Konto", "Zahlbar"))
       .add(dependency("Kunde", "OFFEN").label("nutzt"))
-      .diagram(new DiagramBuilder(SketchDiagramKind.KEYWORD, "Anmeldemaske", SKETCH_DIAGRAM))
+      .diagram(new DiagramBuilder(KIND_SKETCH, "Anmeldemaske", SKETCH_DIAGRAM))
       .build();
 
     String text = new ClassmanModelSerializer_V001().serialize(model);

@@ -4,9 +4,6 @@ import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
-import classman.diagram.kind.ClassDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.SketchDiagramKind;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.change.SequenceSourceRewriter_V001;
@@ -24,6 +21,9 @@ import classman.model.live.Stereotype_LIMO;
 
 import java.util.ArrayList;
 import java.util.List;
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 
 /**
  * The diagrams in which an element of the model appears. There is no index: the stored texts of the diagrams name the
@@ -51,13 +51,13 @@ class WhereUsed {
   }
 
   private boolean isIn(Diagram_LIMO diagram, AbstractElement_LIMO element) {
-    if (diagram.kind().equals(ClassDiagramKind.KEYWORD)) {
+    if (diagram.kind().equals(KIND_CLASS)) {
       return isInClassDiagram(diagram.source.get(), element);
     }
-    if (diagram.kind().equals(SequenceDiagramKind.KEYWORD)) {
+    if (diagram.kind().equals(KIND_SEQUENCE)) {
       return isInSequenceDiagram(diagram.source.get(), element);
     }
-    if (diagram.kind().equals(SketchDiagramKind.KEYWORD)) {
+    if (diagram.kind().equals(KIND_SKETCH)) {
       return isInSketchDiagram(diagram.source.get(), element);
     }
     return false;

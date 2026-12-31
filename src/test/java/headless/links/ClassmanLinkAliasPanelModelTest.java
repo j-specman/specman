@@ -1,8 +1,5 @@
 package headless.links;
 
-import classman.diagram.kind.SketchDiagramKind;
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.ClassDiagramKind;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import specman.link.AliasPanel;
@@ -21,6 +18,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import static classman.diagram.kind.SketchDiagramKind.KIND_SKETCH;
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static headless.SpecmanFT.findByName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -29,10 +29,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The dialog which asks how the link names a model file also asks which of the diagrams of the model is meant. */
 class ClassmanLinkAliasPanelModelTest extends AbstractLinkTest {
   private static final List<ClassmanDiagramEntry> DIAGRAMS = List.of(
-    new ClassmanDiagramEntry("aaaaaaaa", ClassDiagramKind.KEYWORD, "Kundenübersicht"),
-    new ClassmanDiagramEntry("bbbbbbbb", SequenceDiagramKind.KEYWORD, "Konto eröffnen"),
-    new ClassmanDiagramEntry("cccccccc", SketchDiagramKind.KEYWORD, "Anmeldemaske"),
-    new ClassmanDiagramEntry("dddddddd", ClassDiagramKind.KEYWORD, "Konto Übersicht"));
+    new ClassmanDiagramEntry("aaaaaaaa", KIND_CLASS, "Kundenübersicht"),
+    new ClassmanDiagramEntry("bbbbbbbb", KIND_SEQUENCE, "Konto eröffnen"),
+    new ClassmanDiagramEntry("cccccccc", KIND_SKETCH, "Anmeldemaske"),
+    new ClassmanDiagramEntry("dddddddd", KIND_CLASS, "Konto Übersicht"));
 
   private final List<ClassmanLinkChoice> accepted = new ArrayList<>();
 

@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -14,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Random;
 
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -44,7 +44,7 @@ class StereotypeNarrowingTest {
     kunde.taggedValues.set(List.of(new TaggedValue_LIMO("TABLENAME", "kunde"), new TaggedValue_LIMO("color", "red")));
     zahlbar = model.createClassifier(model.root(), ClassKind_V001.INTERFACE, "Zahlbar");
     zahlbar.stereotypeId.set(entity.id());
-    sequence = model.createDiagram(model.root(), "bbbbbbbb", SequenceDiagramKind.KEYWORD, "Ablauf", SEQUENCE);
+    sequence = model.createDiagram(model.root(), "bbbbbbbb", KIND_SEQUENCE, "Ablauf", SEQUENCE);
   }
 
   /** The warning names those who lose the stereotype and what goes with it, and not those who keep it. */

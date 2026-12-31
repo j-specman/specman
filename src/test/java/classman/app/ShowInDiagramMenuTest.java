@@ -1,7 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.SequenceDiagramKind;
-import classman.diagram.kind.ClassDiagramKind;
 import classman.app.tree.TreeIcons;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
@@ -18,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import static classman.diagram.kind.SequenceDiagramKind.KIND_SEQUENCE;
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -44,8 +44,8 @@ class ShowInDiagramMenuTest {
     core = model.createPackage(model.root(), "Core");
     customer = model.createClassifier(core, "11111111", ClassKind_V001.CLASS, "Customer");
     order = model.createClassifier(core, "22222222", ClassKind_V001.CLASS, "Order");
-    overview = model.createDiagram(model.root(), "dddddd01", ClassDiagramKind.KEYWORD, "Overview", BOTH);
-    orders = model.createDiagram(model.root(), "dddddd02", ClassDiagramKind.KEYWORD, "Orders", ORDERS);
+    overview = model.createDiagram(model.root(), "dddddd01", KIND_CLASS, "Overview", BOTH);
+    orders = model.createDiagram(model.root(), "dddddd02", KIND_CLASS, "Orders", ORDERS);
     menu = new ShowInDiagramMenu(new WhereUsed(model),
       (diagram, element) -> shown.add(diagram.name.get() + ":" + element.id()));
   }
@@ -78,17 +78,17 @@ class ShowInDiagramMenuTest {
   @Test
   void iconOfTheKindOfDiagram() {
     Classifier_LIMO invoice = model.createClassifier(core, "33333333", ClassKind_V001.CLASS, "Invoice");
-    model.createDiagram(model.root(), "dddddd03", SequenceDiagramKind.KEYWORD, "Flow",
+    model.createDiagram(model.root(), "dddddd03", KIND_SEQUENCE, "Flow",
       "sequencediagram {\n  lifeline A (aaaaaaaa) at(40) : A type(33333333)\n}");
-    model.createDiagram(model.root(), "dddddd04", ClassDiagramKind.KEYWORD, "Invoices",
+    model.createDiagram(model.root(), "dddddd04", KIND_CLASS, "Invoices",
       "classdiagram {\n  class Invoice (33333333) at(10, 10)\n}");
 
     JMenu several = (JMenu) menu.entryFor(invoice);
     JMenuItem one = menu.entryFor(customer);
 
-    assertSame(TreeIcons.diagramOfKind(SequenceDiagramKind.KEYWORD), several.getItem(0).getIcon());
-    assertSame(TreeIcons.diagramOfKind(ClassDiagramKind.KEYWORD), several.getItem(1).getIcon());
-    assertSame(TreeIcons.diagramOfKind(ClassDiagramKind.KEYWORD), one.getIcon());
+    assertSame(TreeIcons.diagramOfKind(KIND_SEQUENCE), several.getItem(0).getIcon());
+    assertSame(TreeIcons.diagramOfKind(KIND_CLASS), several.getItem(1).getIcon());
+    assertSame(TreeIcons.diagramOfKind(KIND_CLASS), one.getIcon());
   }
 
   /** An element which no diagram shows, a package, and what is no element of the model have a disabled entry. */

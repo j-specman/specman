@@ -1,6 +1,5 @@
 package classman.app;
 
-import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -19,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static classman.diagram.kind.ClassDiagramKind.KIND_CLASS;
 import static classman.model.v001.builder.RelationBuilder.association;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -63,9 +63,9 @@ class ModelDeletionTest {
         .add(new ClassBuilder("Customer", CUSTOMER_ID))
         .add(new ClassBuilder("Order", ORDER_ID)))
       .add(association("Customer", "Order").id(PLACED_ID).from("1").to("*"))
-      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, "Overview", OVERVIEW).id(OVERVIEW_ID))
-      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, "Billing", BILLING).id(BILLING_ID))
-      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, "Orders", ORDERS_ONLY).id(ORDERS_ONLY_ID))
+      .diagram(new DiagramBuilder(KIND_CLASS, "Overview", OVERVIEW).id(OVERVIEW_ID))
+      .diagram(new DiagramBuilder(KIND_CLASS, "Billing", BILLING).id(BILLING_ID))
+      .diagram(new DiagramBuilder(KIND_CLASS, "Orders", ORDERS_ONLY).id(ORDERS_ONLY_ID))
       .buildLiveModel();
     core = model.find(CORE_ID, Package_LIMO.class);
     customer = model.find(CUSTOMER_ID, Classifier_LIMO.class);
@@ -206,7 +206,7 @@ class ModelDeletionTest {
   void diagramsInsideDeletedPackageAreNotListed() {
     Package_LIMO sub = model.createPackage(model.root(), "Sub");
     model.createClassifier(sub, "44444444", ClassKind_V001.CLASS, "Inner");
-    model.createDiagram(sub, ClassDiagramKind.KEYWORD, "Inside", "classdiagram {\n  class Inner (44444444) at(10, 10)\n}");
+    model.createDiagram(sub, KIND_CLASS, "Inside", "classdiagram {\n  class Inner (44444444) at(10, 10)\n}");
 
     DeletionWarning warning = new ModelDeletion(model, sub).warning();
 
