@@ -75,7 +75,8 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
 
     palette = new EditorPalette(texts, this::classDropped,
       screenPoint -> boxDropped(screenPoint, textEditor::startNewNote),
-      screenPoint -> boxDropped(screenPoint, this::newFreeBox), this::relationToolToggled,
+      screenPoint -> boxDropped(screenPoint, this::newFreeBox),
+      screenPoint -> boxDropped(screenPoint, textEditor::startNewFreeText), this::relationToolToggled,
       this::relationTypeChosen, this::anchorToolToggled, this::assocClassToolToggled, this::dependencyToolToggled,
       this::formatPainterToggled,
       this::dragSourcePressed, canvas::zoomIn, canvas::zoomOut, this::copyToClipboard,

@@ -6,6 +6,7 @@ import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.common.editor.shape.ShapeHandles;
 import classman.diagram.common.editor.shape.ShapeResizeDrag;
 import classman.diagram.common.editor.shape.ShapeTextSpecs;
+import classman.diagram.common.editor.shape.VanishingShapes;
 import classman.diagram.common.editor.AbstractDiagramEditing;
 import classman.diagram.common.editor.EditorKeys;
 import classman.diagram.common.editor.ElementIds;
@@ -1018,14 +1019,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     }
 
     /** Gives the shape the text, which is an operation. The empty text takes the text away; a text field without text
-     * is nothing, so it is deleted then. While changes are tracked, the old text becomes the backup of the change set,
+     * is nothing, so it is deleted then, and so is a box or an ellipse with a transparent fill and line. While changes are tracked, the old text becomes the backup of the change set,
      * unless the shape itself is added or removed, which is a change as a whole. */
     void setText(AbstractShapeModel_V001 shape, String text) {
         String newText = text.isEmpty() ? null : text;
         if (Objects.equals(shape.text, newText)) {
             return;
         }
-        if (newText == null && shape instanceof TextFieldModel_V001) {
+        if (newText == null && VanishingShapes.vanishesWithoutText(shape)) {
             selection = new ArrayList<>(List.of(shape));
             deleteSelected();
             return;

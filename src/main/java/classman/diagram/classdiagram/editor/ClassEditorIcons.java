@@ -9,6 +9,7 @@ public final class ClassEditorIcons {
   static final String ENUM = "classman/diagram/classdiagram/editor/icons/enum.svg";
   static final String NOTE = EditorIcons.NOTE;
   static final String BOX = EditorIcons.BOX;
+  static final String FREE_TEXT = EditorIcons.TEXT_FIELD;
   static final String NAVIGABLE = "classman/diagram/classdiagram/editor/icons/navigable.svg";
   static final String ASSOCIATION = "classman/diagram/classdiagram/editor/icons/association.svg";
   static final String AGGREGATION = "classman/diagram/classdiagram/editor/icons/aggregation.svg";

@@ -74,6 +74,40 @@ class ClassBoxTextEditorTest {
     });
   }
 
+  /** A new text is typed at once: with Return it is part of the diagram, and the field is gone. */
+  @Test
+  void newFreeTextIsTypedAtOnce() throws Exception {
+    open(SOURCE);
+    SwingUtilities.invokeAndWait(() -> {
+      textEditor.startNewFreeText(20, 500);
+      JTextComponent field = (JTextComponent) canvas.getComponent(0);
+      field.setText("Hint");
+      pressReturn(field);
+    });
+
+    assertEquals("Hint", new ClassDiagramParser_V001().parse(editing.source()).freeBoxes().get(1).text);
+    assertFalse(textEditor.isEditing());
+  }
+
+  /** A new text which is left empty is dropped, and no operation was made. */
+  @Test
+  void emptyNewFreeTextIsDropped() throws Exception {
+    open(SOURCE);
+    SwingUtilities.invokeAndWait(() -> {
+      textEditor.startNewFreeText(20, 500);
+      pressReturn((JTextComponent) canvas.getComponent(0));
+    });
+
+    assertTrue(host.reportedSources.isEmpty());
+    assertEquals(1, editing.scene().freeBoxes.size());
+    assertFalse(textEditor.isEditing());
+  }
+
+  private static void pressReturn(JTextComponent field) {
+    field.getActionForKeyStroke(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, 0))
+      .actionPerformed(new ActionEvent(field, ActionEvent.ACTION_PERFORMED, ""));
+  }
+
   /** A box which a change set has removed can't be edited: no field opens, and the text stays. */
   @Test
   void removedBoxKeepsText() throws Exception {

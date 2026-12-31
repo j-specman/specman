@@ -25,6 +25,7 @@ public final class EditorIcons {
   /** The icons which the editors of several kinds of diagram share. */
   public static final String NOTE = "classman/diagram/classdiagram/editor/icons/note.svg";
   public static final String BOX = "classman/diagram/sketchdiagram/editor/icons/box.svg";
+  public static final String TEXT_FIELD = "classman/diagram/sketchdiagram/editor/icons/textfield.svg";
   public static final String ANCHOR = "classman/diagram/classdiagram/editor/icons/anchor.svg";
   public static final String HIDE_TEXT = "images/svg/material/left_panel_close.svg";
   public static final String SHOW_TEXT = "images/svg/material/left_panel_open.svg";

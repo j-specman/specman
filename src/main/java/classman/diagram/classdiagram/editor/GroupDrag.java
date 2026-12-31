@@ -2,7 +2,9 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.render.ClassDiagramScene;
 import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -14,11 +16,13 @@ import java.util.Map;
 
 /** The dragging of several boxes together over the diagram. Each box and each waypoint of the lines between them moves
  * by the distance which the mouse has moved, but everything stops as a whole at the left and upper edge of the diagram,
- * so the boxes keep their distances. The other boxes keep their places, see {@link PositionFreezer}. */
+ * so the boxes keep their distances. The free boxes among them move with the others and don't limit them: they may lie
+ * anywhere. The other boxes keep their places, see {@link PositionFreezer}. */
 class GroupDrag extends Drag {
-  private final AbstractBoxModel_V001 pressedBox;
+  private final AbstractDiagramElementModel_V001 pressedBox;
   private final Point2D pressedAt;
   private final Map<AbstractBoxModel_V001, PositionModel_V001> startPositions = new LinkedHashMap<>();
+  private final Map<BoxModel_V001, PositionModel_V001> startFreeBoxPositions = new LinkedHashMap<>();
   /** Keyed by the identity of the lists, as their content changes while they are moved. */
   private final Map<List<PositionModel_V001>, List<PositionModel_V001>> startWaypoints = new IdentityHashMap<>();
   private final int mostLeft;
@@ -28,18 +32,22 @@ class GroupDrag extends Drag {
   /** @param pressedBox the member of the group which the mouse was pressed on
    * @param startScene the diagram before the drag
    * @param waypointLists the lists of waypoints, as they are in the model, of the lines which move with the group */
-  GroupDrag(List<AbstractBoxModel_V001> members, AbstractBoxModel_V001 pressedBox, Point2D pressedAt, ClassDiagramScene startScene,
-            PositionFreezer freezer, List<List<PositionModel_V001>> waypointLists) {
+  GroupDrag(List<AbstractDiagramElementModel_V001> members, AbstractDiagramElementModel_V001 pressedBox, Point2D pressedAt,
+            ClassDiagramScene startScene, PositionFreezer freezer, List<List<PositionModel_V001>> waypointLists) {
     this.pressedBox = pressedBox;
     this.pressedAt = pressedAt;
     this.freezer = freezer;
     int left = Integer.MAX_VALUE;
     int up = Integer.MAX_VALUE;
-    for (AbstractBoxModel_V001 member : members) {
+    for (AbstractDiagramElementModel_V001 member : members) {
+      if (member instanceof BoxModel_V001 freeBox) {
+        startFreeBoxPositions.put(freeBox, new PositionModel_V001(freeBox.x, freeBox.y));
+        continue;
+      }
       PositionModel_V001 position = new PositionModel_V001(
         (int) Math.round(startScene.elementAreaOf(member).area.getX()),
         (int) Math.round(startScene.elementAreaOf(member).area.getY()));
-      startPositions.put(member, position);
+      startPositions.put((AbstractBoxModel_V001) member, position);
       left = Math.min(left, position.x);
       up = Math.min(up, position.y);
     }
@@ -55,7 +63,7 @@ class GroupDrag extends Drag {
   }
 
   /** @return the member of the group which the mouse was pressed on */
-  AbstractBoxModel_V001 pressedBox() { return pressedBox; }
+  AbstractDiagramElementModel_V001 pressedBox() { return pressedBox; }
 
   @Override
   boolean hasMoved() { return freezer.isFrozen(); }
@@ -71,6 +79,10 @@ class GroupDrag extends Drag {
     int dx = Math.max(-mostLeft, (int) Math.round(at.getX() - pressedAt.getX()));
     int dy = Math.max(-mostUp, (int) Math.round(at.getY() - pressedAt.getY()));
     startPositions.forEach((box, start) -> box.position = new PositionModel_V001(start.x + dx, start.y + dy));
+    startFreeBoxPositions.forEach((box, start) -> {
+      box.x = start.x + dx;
+      box.y = start.y + dy;
+    });
     startWaypoints.forEach((waypoints, start) -> {
       for (int i = 0; i < start.size(); i++) {
         waypoints.set(i, new PositionModel_V001(start.get(i).x + dx, start.get(i).y + dy));
@@ -82,6 +94,10 @@ class GroupDrag extends Drag {
   @Override
   void cancel() {
     freezer.restore();
+    startFreeBoxPositions.forEach((box, start) -> {
+      box.x = start.x;
+      box.y = start.y;
+    });
     startWaypoints.forEach((waypoints, start) -> {
       for (int i = 0; i < start.size(); i++) {
         waypoints.set(i, start.get(i));

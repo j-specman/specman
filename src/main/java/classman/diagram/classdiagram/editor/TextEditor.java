@@ -102,6 +102,15 @@ class TextEditor {
     showDiagram.run();
   }
 
+  /** Puts a text without a frame behind the diagram at the point, and starts to type it. It goes away again if nothing
+   * is typed. A text which is being typed is finished first. */
+  void startNewFreeText(int x, int y) {
+    finishTexts();
+    BoxModel_V001 box = editing.newFreeText(x, y);
+    showDiagram.run();
+    freeBoxText.startPending(box, text -> editing.setFreeBoxText(box, text), editing::discardNewPart);
+  }
+
   /** Takes over what is being typed, in whichever text field is open. */
   private void finishTexts() {
     freeBoxText.finish();

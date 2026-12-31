@@ -29,6 +29,8 @@ import java.util.Objects;
 final class FreeBoxEditing {
   static final int NEW_BOX_WIDTH = 240;
   static final int NEW_BOX_HEIGHT = 160;
+  static final int NEW_TEXT_WIDTH = 160;
+  private static final String TRANSPARENT = "#00000000";
 
   private final ClassEditorHost host;
 
@@ -84,6 +86,18 @@ final class FreeBoxEditing {
       box.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
     }
     model.elements.add(indexAfterLastBox(model), box);
+    return box;
+  }
+
+  /** Puts a new text into the diagram: a box without a height, so that it is as high as its text, whose fill and line are
+   * transparent, with its text at the top left. It lies on top of the boxes which are there, like {@link #putNewBox}.
+   * @return the box */
+  BoxModel_V001 putNewText(ClassDiagramModel_V001 model, int x, int y, String id, String changeSet) {
+    BoxModel_V001 box = putNewBox(model, x, y, id, changeSet);
+    box.width = NEW_TEXT_WIDTH;
+    box.height = null;
+    box.style.fill = TRANSPARENT;
+    box.style.lineColor = TRANSPARENT;
     return box;
   }
 

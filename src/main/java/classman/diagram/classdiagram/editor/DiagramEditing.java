@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.shape.ShapeFormatting;
 import classman.diagram.common.editor.shape.ShapeLook;
+import classman.diagram.common.editor.shape.VanishingShapes;
 import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.common.editor.FormatPainter;
 import classman.diagram.common.editor.AttachCandidate;
@@ -118,12 +119,13 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private TaggedValueEditing taggedValueEditing;
   private PendingBlankText pendingStereotype;
   private AbstractBoxModel_V001 pendingBox;
+  private BoxModel_V001 pendingFreeText;
   private ClassDiagramScene scene;
   private AbstractDiagramElementModel_V001 selected;
   private AbstractMemberModel_V001 selectedMember;
   private boolean isMemberSelectedByThisPress;
-  private final ElementGroup<AbstractBoxModel_V001> group = new ElementGroup<>();
-  private RubberBand<AbstractBoxModel_V001> band;
+  private final ElementGroup<AbstractDiagramElementModel_V001> group = new ElementGroup<>();
+  private RubberBand<AbstractDiagramElementModel_V001> band;
   private LineEndRepair lineEndRepair;
   private Drag drag;
   private ConnectionDrawing drawing;
@@ -150,6 +152,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     taggedValueEditing = new TaggedValueEditing();
     pendingStereotype = new PendingBlankText("");
     pendingBox = null;
+    pendingFreeText = null;
     scene = host.renderer().layout(model);
     select(null);
     band = null;
@@ -304,22 +307,19 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     group.clear();
   }
 
-  /** @return the box of the selected group which the point is on, or at its left or right side, null if no group is
-   * selected or the point is on none of its boxes */
-  private AbstractBoxModel_V001 groupMemberAt(Point2D point, double tolerance) {
+  /** @return the box (class, note or free box) of the selected group which the point is on, or at its left or right
+   * side, null if no group is selected or the point is on none of its boxes */
+  private AbstractDiagramElementModel_V001 groupMemberAt(Point2D point, double tolerance) {
     if (group.isEmpty()) {
       return null;
     }
-    ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(point, tolerance);
-    SceneElementArea hit = scene.elementAreaAt(point);
-    AbstractBoxModel_V001 box = edge != null ? edge.item
-      : hit != null && hit.element instanceof AbstractBoxModel_V001 hitBox ? hitBox : null;
-    return box != null && group.contains(box) ? box : null;
+    AbstractDiagramElementModel_V001 member = boxAt(point, tolerance);
+    return member != null && group.contains(member) ? member : null;
   }
 
-  /** Selects the boxes together, if there are two or more. One box is selected like any element, and no box means
-   * nothing selected. */
-  private void selectBoxes(List<AbstractBoxModel_V001> boxes) {
+  /** Selects the boxes (classes, notes and free boxes) together, if there are two or more. One box is selected like any
+   * element, and no box means nothing selected. */
+  private void selectElements(List<AbstractDiagramElementModel_V001> boxes) {
     if (boxes.size() < 2) {
       select(boxes.isEmpty() ? null : boxes.get(0));
       return;
@@ -332,11 +332,17 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Selects the classes and notes with the IDs, together if there are several, as if the user had picked them. Boxes
    * which the diagram doesn't have are skipped. */
   public void selectBoxesWithIds(Collection<String> boxIds) {
-    selectBoxes(model.boxes().stream().filter(box -> box.id != null && boxIds.contains(box.id)).toList());
+    selectElements(new ArrayList<>(model.boxes().stream().filter(box -> box.id != null && boxIds.contains(box.id)).toList()));
   }
 
-  /** @return the boxes which are selected together, empty if fewer than two are */
-  public List<AbstractBoxModel_V001> selectedBoxes() { return group.members(); }
+  /** @return the classes and notes which are selected together, empty if fewer than two boxes are */
+  public List<AbstractBoxModel_V001> selectedBoxes() { return placedMembers(); }
+
+  /** @return the classes and notes among the boxes which are selected together */
+  private List<AbstractBoxModel_V001> placedMembers() {
+    return group.members().stream().filter(AbstractBoxModel_V001.class::isInstance)
+      .map(AbstractBoxModel_V001.class::cast).toList();
+  }
 
   /** Selects the relation, class or note with the ID, as if the user had picked it. Nothing changes if the diagram has
    * none.
@@ -399,29 +405,31 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return the boxes which are selected: the boxes of the group, or the one box which is selected, none if a relation
    * or a line or nothing is */
-  private List<AbstractBoxModel_V001> currentBoxes() {
+  private List<AbstractDiagramElementModel_V001> currentBoxes() {
     if (!group.isEmpty()) {
       return group.members();
     }
-    return selected instanceof AbstractBoxModel_V001 box ? List.of(box) : List.of();
+    boolean isBox = selected instanceof AbstractBoxModel_V001 || selectedFreeBox() != null;
+    return isBox ? List.of(selected) : List.of();
   }
 
-  /** @return the boxes of the diagram which are in the list, in the order of drawing */
-  private List<AbstractBoxModel_V001> inDrawingOrder(Collection<AbstractBoxModel_V001> boxes) {
-    return model.boxes().stream().filter(boxes::contains).toList();
+  /** @return the boxes of the diagram which are in the list, in the order of the source, which for free boxes is the
+   * order of drawing */
+  private List<AbstractDiagramElementModel_V001> inDrawingOrder(Collection<AbstractDiagramElementModel_V001> boxes) {
+    return model.elements.stream().filter(boxes::contains).toList();
   }
 
   /** A press with Ctrl: the box at the point is added to the selected boxes, or taken out if it is one of them. Where
    * there is no box, a rectangle is started which adds the boxes in it to the selected ones, unless the point is on a
    * relation or a line, which can't be selected together with boxes: nothing happens there. */
   public void pressWithCtrl(Point2D at, double tolerance) {
-    AbstractBoxModel_V001 box = boxAt(at, tolerance);
+    AbstractDiagramElementModel_V001 box = boxAt(at, tolerance);
     if (box != null) {
-      List<AbstractBoxModel_V001> boxes = new ArrayList<>(currentBoxes());
+      List<AbstractDiagramElementModel_V001> boxes = new ArrayList<>(currentBoxes());
       if (!boxes.remove(box)) {
         boxes.add(box);
       }
-      selectBoxes(inDrawingOrder(boxes));
+      selectElements(inDrawingOrder(boxes));
       return;
     }
     boolean onLine = handleIndexAt(at, tolerance) >= 0 || scene.connectionLineAt(at, tolerance) != null;
@@ -430,19 +438,28 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
   }
 
-  /** @return the box which the point is on, or at its left or right side, null if there is none */
-  private AbstractBoxModel_V001 boxAt(Point2D point, double tolerance) {
+  /** @return the box which the point is on, or at its left or right side, null if there is none. A free box is hit at
+   * its border or its text, where no class, note, text or line lies on top of it. */
+  private AbstractDiagramElementModel_V001 boxAt(Point2D point, double tolerance) {
     ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(point, tolerance);
     if (edge != null) {
       return edge.item;
     }
     SceneElementArea hit = scene.elementAreaAt(point);
-    return hit != null && hit.element instanceof AbstractBoxModel_V001 box ? box : null;
+    if (hit != null) {
+      return hit.element instanceof AbstractBoxModel_V001 box ? box : null;
+    }
+    boolean isOtherPartThere = scene.textAreaAt(point) != null || scene.connectionLineAt(point, tolerance) != null;
+    ShapeLayout freeBox = isOtherPartThere ? null : BoxBorderHits.at(scene.freeBoxes, point, tolerance);
+    return freeBox != null ? freeBox.shape : null;
   }
 
-  /** Selects all boxes of the diagram, the classes, notes and association classes. */
+  /** Selects all boxes of the diagram, the classes, notes, association classes and free boxes. */
   public void selectAllBoxes() {
-    selectBoxes(model.boxes().stream().filter(box -> box != pendingBox && scene.elementAreaOf(box) != null).toList());
+    List<AbstractDiagramElementModel_V001> all = new ArrayList<>(model.boxes().stream()
+      .filter(box -> box != pendingBox && scene.elementAreaOf(box) != null).toList());
+    all.addAll(model.freeBoxes().stream().filter(box -> box != pendingFreeText && scene.freeBoxOf(box) != null).toList());
+    selectElements(inDrawingOrder(all));
   }
 
   /** Starts to pull a rectangle open from the point, if nothing is selected. Dragging makes it grow, and the boxes
@@ -540,11 +557,33 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Gives the free box the text, which is one operation; the empty text takes the text away. While changes are
    * tracked, the old text becomes the backup of the change set, unless a change set has added or removed the box
    * itself, which is a change as a whole. Nothing happens if the box has that text already, or a change set has
-   * removed the box. */
+   * removed the box. A box which is nothing but its text, because its fill and line are transparent, is deleted when
+   * its text is deleted. The text which was just put on the diagram is no operation until it has a text. */
   void setFreeBoxText(AbstractShapeModel_V001 box, String text) {
-    if (!box.isRemoved() && freeBoxEditing.setText(box, text, host.trackedChangeSet())) {
+    if (box == pendingFreeText) {
+      giveNewFreeTextItsText(text);
+    }
+    else if (box.isRemoved()) {
+      return;
+    }
+    else if (text.isEmpty() && box.text != null && VanishingShapes.vanishesWithoutText(box)) {
+      delete((AbstractDiagramElementModel_V001) box);
       publish();
     }
+    else if (freeBoxEditing.setText(box, text, host.trackedChangeSet())) {
+      publish();
+    }
+  }
+
+  private void giveNewFreeTextItsText(String text) {
+    if (text.isEmpty()) {
+      discardNewPart();
+      return;
+    }
+    BoxModel_V001 box = pendingFreeText;
+    pendingFreeText = null;
+    box.text = text;
+    publish();
   }
 
   /** @return where the selected box is drawn, null if nothing is selected */
@@ -624,12 +663,12 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (selectedArea() != null) {
       frames.add(selectedArea());
     }
-    for (AbstractBoxModel_V001 member : group.members()) {
-      frames.add(scene.elementAreaOf(member).area);
+    for (AbstractDiagramElementModel_V001 member : group.members()) {
+      frames.add(areaOf(member));
     }
     if (band != null) {
-      for (AbstractBoxModel_V001 inside : boxesInside(band.rectangle())) {
-        frames.add(scene.elementAreaOf(inside).area);
+      for (AbstractDiagramElementModel_V001 inside : boxesInside(band.rectangle())) {
+        frames.add(areaOf(inside));
       }
     }
     if (connectionTargetArea() != null) {
@@ -1256,7 +1295,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     boolean stereotypeGone = pendingStereotype.discard();
     boolean taggedValueGone = taggedValueEditing.discardPending();
     boolean boxGone = discardPendingBox();
-    return memberGone || stereotypeGone || taggedValueGone || boxGone;
+    boolean freeTextGone = discardPendingFreeText();
+    return memberGone || stereotypeGone || taggedValueGone || boxGone || freeTextGone;
   }
 
   /** Starts to drag, from the point where the mouse was pressed: a handle of the selected relation if the point is at
@@ -1273,10 +1313,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (freeBox != null) {
       return freeBoxEditing.dragOf(freeBox, scene, at, tolerance);
     }
-    AbstractBoxModel_V001 groupMember = groupMemberAt(at, tolerance);
+    AbstractDiagramElementModel_V001 groupMember = groupMemberAt(at, tolerance);
     if (groupMember != null) {
       return new GroupDrag(group.members(), groupMember, at, scene, positionFreezer(),
-        new GroupLines(model, group.members()).waypointLists());
+        new GroupLines(model, placedMembers()).waypointLists());
     }
     int handle = handleIndexAt(at, tolerance);
     ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(at, tolerance);
@@ -1357,9 +1397,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
     Point2D origin = new Point2D.Double(0, 0);
     if (!group.isEmpty()) {
-      List<AbstractBoxModel_V001> members = group.members();
+      List<AbstractDiagramElementModel_V001> members = group.members();
       drag = new GroupDrag(members, members.get(0), origin, scene, positionFreezer(),
-        new GroupLines(model, members).waypointLists());
+        new GroupLines(model, placedMembers()).waypointLists());
     }
     else if (selectedFreeBox() != null) {
       drag = freeBoxEditing.moveFromOrigin(selectedFreeBox());
@@ -1567,26 +1607,38 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Selects the boxes in the rectangle, together with those which were kept if it adds to the selection. A rectangle
    * which adds to the selection and hasn't been pulled open leaves the selection as it is. */
   private void finishBand() {
-    RubberBand<AbstractBoxModel_V001> finished = band;
+    RubberBand<AbstractDiagramElementModel_V001> finished = band;
     band = null;
     if (finished.isAdditive() && !finished.hasMoved()) {
       return;
     }
-    List<AbstractBoxModel_V001> boxes = new ArrayList<>(finished.keptElements());
+    List<AbstractDiagramElementModel_V001> boxes = new ArrayList<>(finished.keptElements());
     boxes.addAll(boxesInside(finished.rectangle()));
-    selectBoxes(inDrawingOrder(boxes));
+    selectElements(inDrawingOrder(boxes));
   }
 
-  /** @return the boxes of the diagram which lie completely inside of the area, in the order of drawing */
-  private List<AbstractBoxModel_V001> boxesInside(Rectangle2D area) {
-    List<AbstractBoxModel_V001> inside = new ArrayList<>();
-    for (AbstractBoxModel_V001 box : model.boxes()) {
-      SceneElementArea boxArea = box == pendingBox ? null : scene.elementAreaOf(box);
-      if (boxArea != null && area.contains(boxArea.area)) {
-        inside.add(box);
+  /** @return the boxes of the diagram, free boxes included, which lie completely inside of the area, in the order of
+   * drawing */
+  private List<AbstractDiagramElementModel_V001> boxesInside(Rectangle2D area) {
+    List<AbstractDiagramElementModel_V001> inside = new ArrayList<>();
+    for (AbstractDiagramElementModel_V001 element : model.elements) {
+      boolean isPending = element == pendingBox || element == pendingFreeText;
+      Rectangle2D boxArea = isPending ? null : areaOf(element);
+      if (boxArea != null && area.contains(boxArea)) {
+        inside.add(element);
       }
     }
     return inside;
+  }
+
+  /** @return where the class, note or free box is drawn, null if it is none of them or not in the picture */
+  private Rectangle2D areaOf(AbstractDiagramElementModel_V001 element) {
+    ShapeLayout freeBox = scene.freeBoxOf(element);
+    if (freeBox != null) {
+      return freeBox.frame;
+    }
+    SceneElementArea boxArea = element instanceof AbstractBoxModel_V001 ? scene.elementAreaOf(element) : null;
+    return boxArea != null ? boxArea.area : null;
   }
 
   public boolean isRelationToolArmed() { return armedTool == Tool.RELATION; }
@@ -1873,9 +1925,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (selected != null) {
       delete(selected);
     }
-    for (AbstractBoxModel_V001 box : group.members()) {
-      if (model.boxes().contains(box)) {
-        delete(box);
+    for (AbstractDiagramElementModel_V001 member : group.members()) {
+      if (model.elements.contains(member)) {
+        delete(member);
       }
     }
     publish();
@@ -1887,7 +1939,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (selected != null && selected.id != null && selectedFreeBox() == null) {
       selectedIds.add(selected.id);
     }
-    for (AbstractBoxModel_V001 box : group.members()) {
+    for (AbstractBoxModel_V001 box : placedMembers()) {
       if (box.id != null) {
         selectedIds.add(box.id);
       }
@@ -1898,14 +1950,14 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** @return the area which holds all boxes of the selected group, null if no group is selected */
   private Rectangle2D groupArea() {
     Rectangle2D.Double union = null;
-    for (AbstractBoxModel_V001 box : group.members()) {
-      SceneElementArea boxArea = scene.elementAreaOf(box);
+    for (AbstractDiagramElementModel_V001 member : group.members()) {
+      Rectangle2D boxArea = areaOf(member);
       if (boxArea != null && union == null) {
         union = new Rectangle2D.Double();
-        union.setRect(boxArea.area);
+        union.setRect(boxArea);
       }
       else if (boxArea != null) {
-        union.add(boxArea.area);
+        union.add(boxArea);
       }
     }
     return union;
@@ -1996,6 +2048,19 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return box;
   }
 
+  /** Puts a box without text, fill and line into the picture, which is a text behind the diagram, its top left corner at
+   * the given point, selected, for the text to be typed into. It is no part of the diagram until it is given a text with
+   * {@link #setFreeBoxText}, which is one operation, and goes away again if it stays empty.
+   * @return the box */
+  BoxModel_V001 newFreeText(int x, int y) {
+    discardPendingParts();
+    BoxModel_V001 box = freeBoxEditing.putNewText(model, x, y, newId(), host.trackedChangeSet());
+    pendingFreeText = box;
+    select(box);
+    scene = host.renderer().layout(model);
+    return box;
+  }
+
   /** Puts a class without a name into the picture, its top left corner at the given point of the diagram, with a new
    * ID, selected, for the name to be typed into. It is wide enough for the field of the name while that is typed; with
    * the name it gets no width of its own, so it is as wide as its content. The class is not part of the diagram until its name is given with
@@ -2041,6 +2106,18 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       pendingBox = null;
       box.width = null;
     }
+  }
+
+  private boolean discardPendingFreeText() {
+    if (pendingFreeText == null) {
+      return false;
+    }
+    model.elements.remove(pendingFreeText);
+    if (selected == pendingFreeText) {
+      select(null);
+    }
+    pendingFreeText = null;
+    return true;
   }
 
   private boolean discardPendingBox() {
@@ -2109,7 +2186,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
     if (!group.isEmpty()) {
       group.retain(this::isDrawn);
-      selectBoxes(group.members());
+      selectElements(group.members());
     }
     report(newSource);
   }
