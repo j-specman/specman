@@ -1,5 +1,6 @@
 package classman.model.live.io;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -64,7 +65,7 @@ class LiveModelLoaderTest {
     assertEquals(3, model.relations().size());
     Relation_LIMO dependency = model.relations().get(2);
     assertEquals(kunde.id(), dependency.fromId.get());
-    assertEquals("OFFEN", ((Attribute_LIMO) model.find(dependency.toId.get())).name.get());
+    assertEquals("OFFEN", model.find(dependency.toId.get(), Attribute_LIMO.class).name.get());
     assertEquals("Bank", model.root().name.get());
     assertFalse(model.settings().changeModeEnabled.get());
   }
@@ -200,13 +201,13 @@ class LiveModelLoaderTest {
   void diagramInPackage() throws Exception {
     ClassmanModel_V001 file = new ClassmanModelBuilder()
       .add(new PackageBuilder("Core")
-        .add(new DiagramBuilder("classdiagram", "Overview", "classdiagram \"Overview\" {\n}\n")))
+        .add(new DiagramBuilder(ClassDiagramKind.KEYWORD, "classdiagram \"Overview\" {\n}\n")))
       .build();
 
     ClassmanModel_LIMO model = new LiveModelLoader().load(file);
 
     Package_LIMO core = (Package_LIMO) model.root().children().get(0);
-    assertEquals("classdiagram", ((Diagram_LIMO) core.children().get(0)).kind());
+    assertEquals(ClassDiagramKind.KEYWORD, ((Diagram_LIMO) core.children().get(0)).kind());
   }
 
   private static List<String> problemsOf(ClassmanModel_V001 file) {

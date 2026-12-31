@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.common.model.v001.change.ChangeResolution_V001;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Classifier_LIMO;
@@ -136,7 +137,7 @@ class ModelChangeResolutionTest {
   /** The marks of the diagrams go in the same step, and the marks of other change sets stay everywhere. */
   @Test
   void diagramsAndOtherChangeSets() {
-    Diagram_LIMO diagram = model.createDiagram(model.root(), "classdiagram", "Overview",
+    Diagram_LIMO diagram = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Overview",
       "classdiagram {\n  class A (" + account.id() + ") change(added, yellow) at(10, 60)\n"
         + "  class B (22222222) change(added, pink) at(200, 60)\n}");
     loan.change.set(OTHER);

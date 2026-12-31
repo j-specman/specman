@@ -146,7 +146,7 @@ class ClassmanModelLimoTest {
 
     model.buildQuietly(() -> model.createClassifier(billing, "0a0a0a0a", ClassKind_V001.INTERFACE, "Zahlbar"));
 
-    assertEquals("Zahlbar", ((Classifier_LIMO) model.find("0a0a0a0a")).name.get());
+    assertEquals("Zahlbar", model.find("0a0a0a0a", Classifier_LIMO.class).name.get());
     assertEquals(List.of(), listener.bundles);
     assertFalse(model.canUndo());
   }

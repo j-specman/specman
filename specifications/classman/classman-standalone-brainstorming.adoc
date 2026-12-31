@@ -280,6 +280,14 @@ Beschlossen 2026-12-26 (Runde 5d):
 * *Relationen und Links* zu bereits platzierten Klassen kommen mit, wenn mindestens ein Ende neu platziert wird. Eine ausgeblendete Relation zwischen zwei schon platzierten Klassen bleibt ausgeblendet.
 * Eine Klasse, die das Diagramm schon hat, wird ignoriert. Das Platzieren ist ein Undo-Schritt.
 
+#### 5f: Relation aus dem Baum ins Diagramm ziehen (2026-12-31)
+* *Ziehen:* Eine Relationszeile im Modellbaum lässt sich wie eine Klasse ziehen (Ghost-Fenster mit dem Text der Zeile), aber immer nur eine einzelne, und nur in ein Klassendiagramm. Im Baum selbst bewirkt das Ablegen nichts, die Reihenfolge der Relationen hat keine Bedeutung. Sequenz- und Skizzendiagramme nehmen sie nicht.
+* *Keine der beiden Endklassen muss schon platziert sein.* Fehlende Endklassen werden platziert, die Relation ist danach sicher sichtbar, auch eine, die der Benutzer ausgeblendet hatte. Steht alles schon im Diagramm und die Relation ist sichtbar, ändert sich nichts, sie wird nur ausgewählt.
+* *Lage:* Fehlt nur ein Ende, steht es am Ablagepunkt. Fehlen beide, steht die Quellklasse am Ablagepunkt und die Zielklasse darunter, linksbündig, im Abstand von zweimal dem normalen Abstand (80 Pixel), damit die Beziehung von oben nach unten lesbar ist und Platz für ihren Verlauf bleibt. Bei Klassen, die ohne Relation gezogen werden, bleibt es beim Nebeneinander.
+* *Weitere Relationen* zwischen den nun platzierten Klassen kommen nach der Regel von 5e mit, ausgeblendete bleiben ausgeblendet. Assoziationsklassen-Links der Relation kommen mit, wenn ihre Klasse platziert ist.
+* *Sonderfälle:* Eine Relation einer Klasse zu sich selbst braucht nur diese eine Klasse. Eine Relation, die an einem Member beginnt (Dependency an einem Attribut), zählt für die Klasse des Members. Eine Relation mit einem Ende, das keine Klasse oder kein Member des Modells ist, wird nicht platziert.
+* Das Platzieren ist ein Undo-Schritt. Gebaut in `ClassPlacement.placeRelation` und `RelationDrag`, getestet in `ClassPlacementTest`. Esc zum Abbrechen gibt es für Relationen noch nicht (für Knoten schon).
+
 ## Verbindung zu Specman (beschlossen 2026-12-27)
 Eine Specman-Spezifikation soll Diagramme eines lebenden Modells zeigen, nicht Kopien davon. Hier entscheidet sich, ob Classman und Specman zusammen "richtig" anfühlen.
 

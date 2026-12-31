@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.classdiagram.model.v001.change.StereotypeReferences_V001;
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.profile.StereotypeTranslation;
@@ -55,7 +56,7 @@ class StandaloneClassHostTest {
   void setUp() {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
     entity = model.createStereotype("7b2f90c1", "Entity");
-    diagram = model.createDiagram(model.root(), "classdiagram", "Overview", BARE);
+    diagram = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Overview", BARE);
     ProfileStereotypes profile = new ProfileStereotypes(model);
     host = new StandaloneClassHost(model, diagram, new StereotypeTranslation(profile, new StereotypeReferences_V001()));
     host.whenSourceChanged(refreshes::incrementAndGet);
@@ -162,7 +163,7 @@ class StandaloneClassHostTest {
 
     host.sourceChanged(withFresh);
 
-    Classifier_LIMO fresh = (Classifier_LIMO) model.find("22222222");
+    Classifier_LIMO fresh = model.find("22222222", Classifier_LIMO.class);
     assertEquals("Fresh", fresh.name.get());
     assertEquals(model.root(), fresh.parent());
     assertEquals("x", fresh.attributes().get(0).name.get());
@@ -258,7 +259,7 @@ class StandaloneClassHostTest {
 
     host.sourceChanged(host.source().replace("\n}", "\n  association (e0000009) 11111111 1 -> * 22222222 \"owns\"\n}"));
 
-    Relation_LIMO relation = (Relation_LIMO) model.find("e0000009");
+    Relation_LIMO relation = model.find("e0000009", Relation_LIMO.class);
     assertEquals("owns", relation.label.get());
     assertEquals("1", relation.fromMultiplicity.get());
     assertEquals("*", relation.toMultiplicity.get());
@@ -475,7 +476,7 @@ class StandaloneClassHostTest {
     model.createRelation("33333333", RelationType_V001.ASSOCIATION, "11111111", "22222222");
     diagram.source.set("classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n"
       + "  association (33333333) 11111111 -- 22222222\n}");
-    return model.createDiagram(model.root(), "classdiagram", "Billing",
+    return model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Billing",
       "classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n"
         + "  association (33333333) 11111111 -- 22222222\n}");
   }

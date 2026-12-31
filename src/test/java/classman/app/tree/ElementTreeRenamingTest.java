@@ -1,5 +1,6 @@
 package classman.app.tree;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -39,7 +40,7 @@ class ElementTreeRenamingTest {
     ClassmanModel_LIMO model = new ClassmanModel_LIMO("Bank", new Random(3));
     core = model.createPackage(model.root(), "Core");
     kunde = model.createClassifier(core, ClassKind_V001.CLASS, "Kunde");
-    overview = model.createDiagram(core, "classdiagram", "Overview", "classdiagram {\n}");
+    overview = model.createDiagram(core, ClassDiagramKind.KEYWORD, "Overview", "classdiagram {\n}");
     treeModel = new ModelTreeModel(model);
     tree = new ElementTree(true);
     tree.setModel(treeModel);

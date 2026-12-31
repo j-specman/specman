@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.SequenceDiagramKind;
 import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.profile.StereotypeTranslation;
@@ -49,7 +50,7 @@ class StandaloneSequenceHostTest {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
     model.createStereotype("7b2f90c1", "Entity");
     customer = model.createClassifier(model.root(), "33333333", ClassKind_V001.CLASS, "Customer");
-    diagram = model.createDiagram(model.root(), "bbbbbbbb", "sequencediagram", "Flow", FILE);
+    diagram = model.createDiagram(model.root(), "bbbbbbbb", SequenceDiagramKind.KEYWORD, "Flow", FILE);
     host = new StandaloneSequenceHost(model, diagram,
       new StereotypeTranslation(new ProfileStereotypes(model), new SequenceStereotypeReferences_V001()));
     host.whenSourceChanged(refreshes::incrementAndGet);
@@ -108,7 +109,7 @@ class StandaloneSequenceHostTest {
   /** The profile is renamed: the editor draws the diagram anew, the file stays as it is. */
   @Test
   void renamedStereotypeShowsInDiagram() {
-    ((Stereotype_LIMO) model.find("7b2f90c1")).name.set("Table");
+    model.find("7b2f90c1", Stereotype_LIMO.class).name.set("Table");
 
     assertTrue(host.source().contains("<<:Table>>"));
     assertEquals(FILE, diagram.source.get());

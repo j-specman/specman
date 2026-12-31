@@ -1,5 +1,8 @@
 package classman.model.v001.io;
 
+import classman.diagram.kind.SketchDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.v001.DiagramEnvelopeModel_V001;
 import classman.model.v001.StereotypeModel_V001;
 import org.junit.jupiter.api.Test;
@@ -39,7 +42,7 @@ class ClmFileExcerptsTest {
   void diagramOfFile() throws Exception {
     DiagramEnvelopeModel_V001 diagram = new ClmFileExcerpts(sample()).diagram("bbbbbbbb");
 
-    assertEquals("sequencediagram", diagram.kind);
+    assertEquals(SequenceDiagramKind.KEYWORD, diagram.kind);
     assertEquals("Konto eröffnen", diagram.name);
     assertTrue(diagram.source.startsWith("// {\"classmanVersion\""), diagram.source);
     assertTrue(diagram.source.contains("message (a0000001)"), diagram.source);
@@ -58,7 +61,7 @@ class ClmFileExcerptsTest {
     List<DiagramEnvelopeModel_V001> heads = new ClmFileExcerpts(sample()).diagramHeads();
 
     assertEquals(List.of("Kundenübersicht", "Konto eröffnen", "Anmeldemaske"), heads.stream().map(head -> head.name).toList());
-    assertEquals(List.of("classdiagram", "sequencediagram", "sketchdiagram"), heads.stream().map(head -> head.kind).toList());
+    assertEquals(List.of(ClassDiagramKind.KEYWORD, SequenceDiagramKind.KEYWORD, SketchDiagramKind.KEYWORD), heads.stream().map(head -> head.kind).toList());
     assertEquals(List.of("aaaaaaaa", "bbbbbbbb", "cccccccc"), heads.stream().map(head -> head.id).toList());
     assertEquals("", heads.get(0).source.strip());
   }

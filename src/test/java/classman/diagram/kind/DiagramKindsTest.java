@@ -44,7 +44,7 @@ class DiagramKindsTest {
         () -> kinds.kindOf("flowdiagram { }"));
 
     assertTrue(problem.getMessage().contains("flowdiagram"), problem.getMessage());
-    assertTrue(problem.getMessage().contains("sequencediagram"), problem.getMessage());
+    assertTrue(problem.getMessage().contains(SequenceDiagramKind.KEYWORD), problem.getMessage());
   }
 
   /** An unknown kind is a problem to tell, and the source keeps its marks. */

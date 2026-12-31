@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -26,7 +27,7 @@ class ModelFileTextTest {
     model = new ClassmanModel_LIMO("Bank", new Random(5));
     customer = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "Customer");
     model.createAttribute(customer, "0a0a0a01", Visibility_V001.PRIVATE, "name", "String");
-    diagram = model.createDiagram(model.root(), "aaaaaaaa", "classdiagram", "Overview",
+    diagram = model.createDiagram(model.root(), "aaaaaaaa", ClassDiagramKind.KEYWORD, "Overview",
       "classdiagram \"Overview\" (aaaaaaaa) {\n  class Customer (11111111) at(10, 60)\n}");
   }
 

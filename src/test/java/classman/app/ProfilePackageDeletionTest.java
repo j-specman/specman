@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.SketchDiagramKind;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -41,7 +42,7 @@ class ProfilePackageDeletionTest {
     outside = model.createStereotype("7b2f90c3", "Outside");
     kunde = model.createClassifier(model.root(), ClassKind_V001.CLASS, "Kunde");
     kunde.stereotypeId.set(save.id());
-    sketch = model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context",
+    sketch = model.createDiagram(model.root(), "cccccccc", SketchDiagramKind.KEYWORD, "Context",
       "sketchdiagram {\n  icon (1c0c0c01) at(5, 6) size(24, 24) \"Left\" (7b2f90c2)\n}");
   }
 

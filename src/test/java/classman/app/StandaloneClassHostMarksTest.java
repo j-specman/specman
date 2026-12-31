@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.classdiagram.model.v001.change.StereotypeReferences_V001;
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.profile.StereotypeTranslation;
@@ -41,7 +42,7 @@ class StandaloneClassHostMarksTest {
     model.createStereotype("7b2f90c1", "Entity");
     account = model.createClassifier(model.root(), "11111111", ClassKind_V001.CLASS, "A");
     model.createAttribute(account, "0a0a0a01", Visibility_V001.PRIVATE, "x", "String");
-    diagram = model.createDiagram(model.root(), "classdiagram", "Overview",
+    diagram = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Overview",
       "classdiagram {\n  class A (11111111) at(10, 60)\n}");
     host = new StandaloneClassHost(model, diagram,
       new StereotypeTranslation(new ProfileStereotypes(model), new StereotypeReferences_V001()));
@@ -89,7 +90,7 @@ class StandaloneClassHostMarksTest {
     host.sourceChanged("classdiagram {\n  class A (11111111) at(10, 60)\n"
       + "  class B (22222222) change(added, yellow) at(200, 60)\n}");
 
-    Classifier_LIMO created = (Classifier_LIMO) model.find("22222222");
+    Classifier_LIMO created = model.find("22222222", Classifier_LIMO.class);
     assertNotNull(created);
     assertEquals("yellow", created.change.get().changeSet);
     assertNull(account.change.get());

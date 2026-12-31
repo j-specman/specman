@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.SketchDiagramKind;
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.common.profile.StereotypeTranslation;
 import classman.diagram.sketchdiagram.model.v001.change.SketchStereotypeReferences_V001;
@@ -41,7 +42,7 @@ class StandaloneSketchHostTest {
   void setUp() {
     model = new ClassmanModel_LIMO("Ideas", new Random(3));
     model.createStereotype("7b2f90c1", "Save");
-    diagram = model.createDiagram(model.root(), "bbbbbbbb", "sketchdiagram", "Idea", FILE);
+    diagram = model.createDiagram(model.root(), "bbbbbbbb", SketchDiagramKind.KEYWORD, "Idea", FILE);
     host = new StandaloneSketchHost(model, diagram,
       new StereotypeTranslation(new ProfileStereotypes(model), new SketchStereotypeReferences_V001()));
     host.whenSourceChanged(refreshes::incrementAndGet);
@@ -99,7 +100,7 @@ class StandaloneSketchHostTest {
   void renamedStereotypeShowsOnItsIcon() {
     diagram.source.set(WITH_ICON);
 
-    ((Stereotype_LIMO) model.find("7b2f90c1")).name.set("Store");
+    model.find("7b2f90c1", Stereotype_LIMO.class).name.set("Store");
 
     assertTrue(host.source().contains("\"Store\""), host.source());
     assertEquals(WITH_ICON, diagram.source.get());
@@ -111,7 +112,7 @@ class StandaloneSketchHostTest {
   @Test
   void iconOfDeletedStereotypeKeepsItsNameButNotTheId() {
     diagram.source.set(WITH_ICON);
-    model.removeStereotype((Stereotype_LIMO) model.find("7b2f90c1"));
+    model.removeStereotype(model.find("7b2f90c1", Stereotype_LIMO.class));
 
     String source = host.source();
 
@@ -123,7 +124,7 @@ class StandaloneSketchHostTest {
   @Test
   void stereotypeCreatedAgainTakesTheIconBack() {
     diagram.source.set(WITH_ICON);
-    model.removeStereotype((Stereotype_LIMO) model.find("7b2f90c1"));
+    model.removeStereotype(model.find("7b2f90c1", Stereotype_LIMO.class));
     model.createStereotype("7b2f90d9", "Old");
 
     host.sourceChanged(host.source());

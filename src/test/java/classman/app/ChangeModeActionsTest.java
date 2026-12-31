@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,8 +24,8 @@ class ChangeModeActionsTest {
   @BeforeEach
   void setUp() {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
-    first = model.createDiagram(model.root(), "classdiagram", "One", MARKED);
-    second = model.createDiagram(model.root(), "classdiagram", "Two", MARKED);
+    first = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "One", MARKED);
+    second = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Two", MARKED);
     actions = new ChangeModeActions(() -> model);
   }
 

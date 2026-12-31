@@ -85,7 +85,7 @@ public final class ClassDiagramModelCheck {
       problems.add(address + ": " + problem);
     }
     else if (projection.relationOf(box) == null) {
-      problems.add(address + ": the model has a relation of type " + ((Relation_LIMO) model.find(box.id)).type.get()
+      problems.add(address + ": the model has a relation of type " + model.find(box.id, Relation_LIMO.class).type.get()
         + " with this ID, the diagram " + box.type);
     }
   }

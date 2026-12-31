@@ -1,5 +1,8 @@
 package classman.app;
 
+import classman.diagram.kind.SketchDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -8,37 +11,54 @@ import classman.model.live.Method_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.builder.ClassBuilder;
+import classman.model.v001.builder.ClassmanModelBuilder;
+import classman.model.v001.builder.DiagramBuilder;
+import classman.model.v001.builder.PackageBuilder;
 import classman.model.v001.shared.ClassKind_V001;
-import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.Visibility_V001;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Random;
 
+import static classman.model.v001.builder.RelationBuilder.association;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The diagrams in which an element of the model appears. */
 class WhereUsedTest {
+  private static final String CORE_ID = "c0c0c0c0";
+  private static final String CUSTOMER_ID = "11111111";
+  private static final String ORDER_ID = "22222222";
+  private static final String PLACED_ID = "33333333";
+  private static final String NAME_ID = "0a0a0a01";
+  private static final String AGE_ID = "0a0a0a02";
+  private static final String RENAME_ID = "0b0b0b01";
+  private static final String ENTITY_ID = "7b2f90c1";
+  private static final String UNUSED_ID = "7b2f90c2";
+  private static final String OVERVIEW_ID = "dddddd01";
+  private static final String BILLING_ID = "dddddd02";
+  private static final String ORDERS_ONLY_ID = "dddddd03";
+  private static final String PROCESS_ID = "dddddd04";
+
   private static final String OVERVIEW = """
       classdiagram {
-        class Customer (11111111) at(10, 10)
-        class Order (22222222) at(200, 10)
-        association (33333333) 11111111 -- 22222222
-      }""";
+        class Customer (%1$s) at(10, 10)
+        class Order (%2$s) at(200, 10)
+        association (%3$s) %1$s -- %2$s
+      }""".formatted(CUSTOMER_ID, ORDER_ID, PLACED_ID);
   private static final String BILLING = """
       classdiagram {
-        class Customer (11111111) at(10, 10) {
-          -name (0a0a0a01) : String
-          -age (0a0a0a02) : int (hidden)
+        class Customer (%s) at(10, 10) {
+          -name (%s) : String
+          -age (%s) : int (hidden)
         }
-      }""";
-  private static final String ORDERS_ONLY = "classdiagram {\n  class Order (22222222) at(10, 10)\n}";
+      }""".formatted(CUSTOMER_ID, NAME_ID, AGE_ID);
+  private static final String ORDERS_ONLY = "classdiagram {\n  class Order (" + ORDER_ID + ") at(10, 10)\n}";
   private static final String PROCESS = """
       sequencediagram {
-        lifeline A (aaaaaaaa) at(40) : A type(11111111)
-      }""";
+        lifeline A (aaaaaaaa) at(40) : A type(%s)
+      }""".formatted(CUSTOMER_ID);
   private static final String SKETCH = "sketchdiagram {\n}";
 
   private ClassmanModel_LIMO model;
@@ -53,17 +73,26 @@ class WhereUsedTest {
   private WhereUsed whereUsed;
 
   @BeforeEach
-  void setUp() {
-    model = new ClassmanModel_LIMO("Shop", new Random(7));
-    core = model.createPackage(model.root(), "Core");
-    customer = model.createClassifier(core, "11111111", ClassKind_V001.CLASS, "Customer");
-    order = model.createClassifier(core, "22222222", ClassKind_V001.CLASS, "Order");
-    placed = model.createRelation("33333333", RelationType_V001.ASSOCIATION, customer.id(), order.id());
-    overview = model.createDiagram(model.root(), "dddddd01", "classdiagram", "Overview", OVERVIEW);
-    billing = model.createDiagram(model.root(), "dddddd02", "classdiagram", "Billing", BILLING);
-    ordersOnly = model.createDiagram(model.root(), "dddddd03", "classdiagram", "Orders", ORDERS_ONLY);
-    process = model.createDiagram(model.root(), "dddddd04", "sequencediagram", "Process", PROCESS);
-    model.createDiagram(model.root(), "dddddd05", "sketchdiagram", "Sketch", SKETCH);
+  void setUp() throws Exception {
+    model = new ClassmanModelBuilder().name("Shop")
+      .add(new PackageBuilder("Core", CORE_ID)
+        .add(new ClassBuilder("Customer", CUSTOMER_ID))
+        .add(new ClassBuilder("Order", ORDER_ID)))
+      .add(association("Customer", "Order").id(PLACED_ID))
+      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, OVERVIEW).id(OVERVIEW_ID))
+      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, BILLING).id(BILLING_ID))
+      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, ORDERS_ONLY).id(ORDERS_ONLY_ID))
+      .diagram(new DiagramBuilder(SequenceDiagramKind.KEYWORD, PROCESS).id(PROCESS_ID))
+      .diagram(new DiagramBuilder(SketchDiagramKind.KEYWORD, SKETCH))
+      .buildLiveModel();
+    core = model.find(CORE_ID, Package_LIMO.class);
+    customer = model.find(CUSTOMER_ID, Classifier_LIMO.class);
+    order = model.find(ORDER_ID, Classifier_LIMO.class);
+    placed = model.find(PLACED_ID, Relation_LIMO.class);
+    overview = model.find(OVERVIEW_ID, Diagram_LIMO.class);
+    billing = model.find(BILLING_ID, Diagram_LIMO.class);
+    ordersOnly = model.find(ORDERS_ONLY_ID, Diagram_LIMO.class);
+    process = model.find(PROCESS_ID, Diagram_LIMO.class);
     whereUsed = new WhereUsed(model);
   }
 
@@ -83,9 +112,9 @@ class WhereUsedTest {
   /** A member is in the diagrams which place its class, unless they hide it. */
   @Test
   void memberInDiagramsWhichShowIt() {
-    Attribute_LIMO name = model.createAttribute(customer, "0a0a0a01", Visibility_V001.PRIVATE, "name", "String");
-    Attribute_LIMO age = model.createAttribute(customer, "0a0a0a02", Visibility_V001.PRIVATE, "age", "int");
-    Method_LIMO rename = model.createMethod(customer, "0b0b0b01", Visibility_V001.PUBLIC, "rename", "void");
+    Attribute_LIMO name = model.createAttribute(customer, NAME_ID, Visibility_V001.PRIVATE, "name", "String");
+    Attribute_LIMO age = model.createAttribute(customer, AGE_ID, Visibility_V001.PRIVATE, "age", "int");
+    Method_LIMO rename = model.createMethod(customer, RENAME_ID, Visibility_V001.PUBLIC, "rename", "void");
 
     assertEquals(List.of(overview, billing), whereUsed.diagramsOf(name));
     assertEquals(List.of(overview), whereUsed.diagramsOf(age));
@@ -96,12 +125,12 @@ class WhereUsedTest {
    * members. */
   @Test
   void memberOfHiddenCompartmentNotUsed() {
-    Attribute_LIMO name = model.createAttribute(customer, "0a0a0a01", Visibility_V001.PRIVATE, "name", "String");
-    Method_LIMO rename = model.createMethod(customer, "0b0b0b01", Visibility_V001.PUBLIC, "rename", "void");
-    Diagram_LIMO noMethods = model.createDiagram(model.root(), "dddddd07", "classdiagram", "No methods",
-      "classdiagram {\n  class Customer (11111111) at(10, 10) hidemethods\n}");
-    Diagram_LIMO noAttributes = model.createDiagram(model.root(), "dddddd08", "classdiagram", "No attributes",
-      "classdiagram {\n  class Customer (11111111) at(10, 10) hideattributes\n}");
+    Attribute_LIMO name = model.createAttribute(customer, NAME_ID, Visibility_V001.PRIVATE, "name", "String");
+    Method_LIMO rename = model.createMethod(customer, RENAME_ID, Visibility_V001.PUBLIC, "rename", "void");
+    Diagram_LIMO noMethods = model.createDiagram(model.root(), "dddddd07", ClassDiagramKind.KEYWORD, "No methods",
+      "classdiagram {\n  class Customer (" + CUSTOMER_ID + ") at(10, 10) hidemethods\n}");
+    Diagram_LIMO noAttributes = model.createDiagram(model.root(), "dddddd08", ClassDiagramKind.KEYWORD, "No attributes",
+      "classdiagram {\n  class Customer (" + CUSTOMER_ID + ") at(10, 10) hideattributes\n}");
 
     assertEquals(List.of(overview, billing, noMethods), whereUsed.diagramsOf(name));
     assertEquals(List.of(overview, billing, noAttributes), whereUsed.diagramsOf(rename));
@@ -111,11 +140,11 @@ class WhereUsedTest {
    * lifeline with it. */
   @Test
   void stereotypeInDiagramsWithItsUsers() {
-    Stereotype_LIMO entity = model.createStereotype("7b2f90c1", "Entity");
-    Stereotype_LIMO unused = model.createStereotype("7b2f90c2", "Unused");
+    Stereotype_LIMO entity = model.createStereotype(ENTITY_ID, "Entity");
+    Stereotype_LIMO unused = model.createStereotype(UNUSED_ID, "Unused");
     order.stereotypeId.set(entity.id());
-    Diagram_LIMO flow = model.createDiagram(model.root(), "dddddd06", "sequencediagram", "Flow",
-      "sequencediagram {\n  lifeline B (bbbbbbbb) at(40) <<Entity>> (7b2f90c1)\n}");
+    Diagram_LIMO flow = model.createDiagram(model.root(), "dddddd06", SequenceDiagramKind.KEYWORD, "Flow",
+      "sequencediagram {\n  lifeline B (bbbbbbbb) at(40) <<Entity>> (" + ENTITY_ID + ")\n}");
 
     assertEquals(List.of(overview, ordersOnly, flow), whereUsed.diagramsOf(entity));
     assertEquals(List.of(), whereUsed.diagramsOf(unused));
@@ -125,13 +154,13 @@ class WhereUsedTest {
    * name only. */
   @Test
   void stereotypeInSketchDiagramsWithItsIcons() {
-    Stereotype_LIMO entity = model.createStereotype("7b2f90c1", "Entity");
-    Stereotype_LIMO unused = model.createStereotype("7b2f90c2", "Unused");
-    Diagram_LIMO byId = model.createDiagram(model.root(), "dddddd07", "sketchdiagram", "ById",
-      "sketchdiagram {\n  icon (1c0c0c01) at(5, 6) size(24, 24) \"Old\" (7b2f90c1)\n}");
-    Diagram_LIMO byName = model.createDiagram(model.root(), "dddddd08", "sketchdiagram", "ByName",
+    Stereotype_LIMO entity = model.createStereotype(ENTITY_ID, "Entity");
+    Stereotype_LIMO unused = model.createStereotype(UNUSED_ID, "Unused");
+    Diagram_LIMO byId = model.createDiagram(model.root(), "dddddd07", SketchDiagramKind.KEYWORD, "ById",
+      "sketchdiagram {\n  icon (1c0c0c01) at(5, 6) size(24, 24) \"Old\" (" + ENTITY_ID + ")\n}");
+    Diagram_LIMO byName = model.createDiagram(model.root(), "dddddd08", SketchDiagramKind.KEYWORD, "ByName",
       "sketchdiagram {\n  icon (1c0c0c02) at(5, 6) size(24, 24) \"Entity\"\n}");
-    model.createDiagram(model.root(), "dddddd09", "sketchdiagram", "Other",
+    model.createDiagram(model.root(), "dddddd09", SketchDiagramKind.KEYWORD, "Other",
       "sketchdiagram {\n  icon (1c0c0c03) at(5, 6) size(24, 24) \"Ghost\"\n}");
 
     assertEquals(List.of(byId, byName), whereUsed.diagramsOf(entity));
@@ -141,7 +170,7 @@ class WhereUsedTest {
   /** The classes of a class diagram which have a stereotype are those the diagram places, not all of the model. */
   @Test
   void classesWithStereotypeInDiagram() {
-    Stereotype_LIMO entity = model.createStereotype("7b2f90c1", "Entity");
+    Stereotype_LIMO entity = model.createStereotype(ENTITY_ID, "Entity");
     customer.stereotypeId.set(entity.id());
     order.stereotypeId.set(entity.id());
 

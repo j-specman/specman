@@ -42,13 +42,13 @@ class ProfilePackageTest {
       stereotype Entity (7b2f90c3)
       """);
 
-    ProfilePackage_LIMO icons = (ProfilePackage_LIMO) model.find("a1b2c3d4");
-    ProfilePackage_LIMO arrows = (ProfilePackage_LIMO) model.find("e5f6a7b8");
+    ProfilePackage_LIMO icons = model.find("a1b2c3d4", ProfilePackage_LIMO.class);
+    ProfilePackage_LIMO arrows = model.find("e5f6a7b8", ProfilePackage_LIMO.class);
     assertNull(icons.parent.get());
     assertSame(icons, arrows.parent.get());
-    assertSame(arrows, ((Stereotype_LIMO) model.find("7b2f90c1")).profilePackage.get());
-    assertSame(icons, ((Stereotype_LIMO) model.find("7b2f90c2")).profilePackage.get());
-    assertNull(((Stereotype_LIMO) model.find("7b2f90c3")).profilePackage.get());
+    assertSame(arrows, model.find("7b2f90c1", Stereotype_LIMO.class).profilePackage.get());
+    assertSame(icons, model.find("7b2f90c2", Stereotype_LIMO.class).profilePackage.get());
+    assertNull(model.find("7b2f90c3", Stereotype_LIMO.class).profilePackage.get());
     assertEquals(3, model.stereotypes().size());
   }
 
@@ -75,7 +75,7 @@ class ProfilePackageTest {
       package Icons (a1b2c3d4)
       """);
 
-    assertSame(model.find("a1b2c3d4"), ((ProfilePackage_LIMO) model.find("e5f6a7b8")).parent.get());
+    assertSame(model.find("a1b2c3d4"), model.find("e5f6a7b8", ProfilePackage_LIMO.class).parent.get());
     assertTrue(LiveModelSaver.saveText(model).contains("package Icons (a1b2c3d4)\npackage Arrows (e5f6a7b8) in a1b2c3d4\n"));
   }
 

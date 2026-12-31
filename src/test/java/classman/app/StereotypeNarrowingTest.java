@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -43,7 +44,7 @@ class StereotypeNarrowingTest {
     kunde.taggedValues.set(List.of(new TaggedValue_LIMO("TABLENAME", "kunde"), new TaggedValue_LIMO("color", "red")));
     zahlbar = model.createClassifier(model.root(), ClassKind_V001.INTERFACE, "Zahlbar");
     zahlbar.stereotypeId.set(entity.id());
-    sequence = model.createDiagram(model.root(), "bbbbbbbb", "sequencediagram", "Ablauf", SEQUENCE);
+    sequence = model.createDiagram(model.root(), "bbbbbbbb", SequenceDiagramKind.KEYWORD, "Ablauf", SEQUENCE);
   }
 
   /** The warning names those who lose the stereotype and what goes with it, and not those who keep it. */

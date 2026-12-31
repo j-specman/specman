@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.diagram.common.profile.ProfileStereotypes;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.change.SourceRewriter_V001;
@@ -9,7 +10,6 @@ import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Relation_LIMO;
-import classman.model.live.io.LiveModelLoader;
 import classman.model.v001.builder.ClassBuilder;
 import classman.model.v001.builder.ClassmanModelBuilder;
 import classman.model.v001.builder.DiagramBuilder;
@@ -58,13 +58,13 @@ class ClassPlacementTest {
 
   @BeforeEach
   void setUp() throws Exception {
-    model = new LiveModelLoader().load(new ClassmanModelBuilder()
+    model = new ClassmanModelBuilder()
       .add(new ClassBuilder("Customer", CUSTOMER_ID))
       .add(new ClassBuilder("Order", ORDER_ID))
       .add(new ClassBuilder("Invoice", INVOICE_ID))
       .add(association("Customer", "Order").id(CUSTOMER_ORDER_ID))
-      .diagram(new DiagramBuilder("classdiagram", "Overview", CUSTOMER_ONLY))
-      .build());
+      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, CUSTOMER_ONLY))
+      .buildLiveModel();
     customer = model.find(CUSTOMER_ID, Classifier_LIMO.class);
     order = model.find(ORDER_ID, Classifier_LIMO.class);
     invoice = model.find(INVOICE_ID, Classifier_LIMO.class);

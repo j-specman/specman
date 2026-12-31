@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -36,7 +37,7 @@ class LifelineTypeDeletionTest {
     Package_LIMO core = model.createPackage(model.root(), "Core");
     customer = model.createClassifier(core, "33333333", ClassKind_V001.CLASS, "Customer");
     model.createClassifier(core, "44444444", ClassKind_V001.CLASS, "Shop");
-    flow = model.createDiagram(model.root(), "bbbbbbbb", "sequencediagram", "Flow", FLOW);
+    flow = model.createDiagram(model.root(), "bbbbbbbb", SequenceDiagramKind.KEYWORD, "Flow", FLOW);
   }
 
   /** The warning lists the lifelines of the class, each with its diagram. */

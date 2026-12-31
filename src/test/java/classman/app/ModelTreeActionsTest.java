@@ -1,5 +1,7 @@
 package classman.app;
 
+import classman.diagram.kind.SketchDiagramKind;
+import classman.diagram.kind.ClassDiagramKind;
 import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
 import classman.app.tree.PendingNode;
@@ -224,7 +226,7 @@ class ModelTreeActionsTest {
 
     Diagram_LIMO created = (Diagram_LIMO) core.children().get(2);
     assertEquals("Overview", created.name.get());
-    assertEquals("classdiagram", created.kind());
+    assertEquals(ClassDiagramKind.KEYWORD, created.kind());
     ClassDiagramModel_V001 source = new ClassDiagramParser_V001().parse(created.source.get());
     assertEquals(created.id(), source.id);
     assertEquals("Overview", source.name);
@@ -242,7 +244,7 @@ class ModelTreeActionsTest {
 
     Diagram_LIMO created = (Diagram_LIMO) core.children().get(2);
     assertEquals("Idea", created.name.get());
-    assertEquals("sketchdiagram", created.kind());
+    assertEquals(SketchDiagramKind.KEYWORD, created.kind());
     SketchDiagramModel_V001 source = new SketchDiagramParser_V001().parse(created.source.get());
     assertEquals(created.id(), source.id);
     assertEquals("Idea", source.name);

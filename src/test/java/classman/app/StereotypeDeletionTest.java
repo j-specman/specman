@@ -1,5 +1,7 @@
 package classman.app;
 
+import classman.diagram.kind.SketchDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -50,7 +52,7 @@ class StereotypeDeletionTest {
     kunde.taggedValues.set(List.of(new TaggedValue_LIMO("TABLENAME", "kunde"), new TaggedValue_LIMO("color", "red")));
     konto = model.createClassifier(model.root(), ClassKind_V001.CLASS, "Konto");
     konto.stereotypeId.set(service.id());
-    sequence = model.createDiagram(model.root(), "bbbbbbbb", "sequencediagram", "Ablauf", SEQUENCE);
+    sequence = model.createDiagram(model.root(), "bbbbbbbb", SequenceDiagramKind.KEYWORD, "Ablauf", SEQUENCE);
   }
 
   /** The warning names who has the stereotype, class by class and diagram element by diagram element. */
@@ -127,7 +129,7 @@ class StereotypeDeletionTest {
    * diagram however many icons it has. */
   @Test
   void warningNamesSketchDiagramsOnce() {
-    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context",
+    model.createDiagram(model.root(), "cccccccc", SketchDiagramKind.KEYWORD, "Context",
       SKETCH.replace("}", "    icon (1c0c0c03) at(80, 6) size(24, 24) \"Service\" (7b2f90c2)\n}"));
 
     DeletionWarning warning = new StereotypeDeletion(model, service).warning();
@@ -141,7 +143,7 @@ class StereotypeDeletionTest {
   /** An icon which shows the stereotype by its name only, as after the stereotype was created again, is listed too. */
   @Test
   void warningNamesIconWithNameOnly() {
-    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH.replace(" (7b2f90c2)", ""));
+    model.createDiagram(model.root(), "cccccccc", SketchDiagramKind.KEYWORD, "Context", SKETCH.replace(" (7b2f90c2)", ""));
 
     DeletionWarning warning = new StereotypeDeletion(model, service).warning();
 
@@ -152,7 +154,7 @@ class StereotypeDeletionTest {
   @Test
   void stereotypeOfSketchIconsOnlyNeedsTheQuestion() {
     Stereotype_LIMO trash = model.createStereotype("7b2f90c4", "trash");
-    model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH.replace("7b2f90c2", "7b2f90c4"));
+    model.createDiagram(model.root(), "cccccccc", SketchDiagramKind.KEYWORD, "Context", SKETCH.replace("7b2f90c2", "7b2f90c4"));
 
     DeletionWarning warning = new StereotypeDeletion(model, trash).warning();
 
@@ -163,7 +165,7 @@ class StereotypeDeletionTest {
   /** The icon stays with its name and loses the ID, which a stereotype created again under that name would not have. */
   @Test
   void sketchIconKeepsNameAndLosesId() {
-    Diagram_LIMO sketch = model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH);
+    Diagram_LIMO sketch = model.createDiagram(model.root(), "cccccccc", SketchDiagramKind.KEYWORD, "Context", SKETCH);
 
     new StereotypeDeletion(model, service).perform();
 
@@ -175,7 +177,7 @@ class StereotypeDeletionTest {
   /** Undo brings the ID back with the stereotype. */
   @Test
   void undoBringsBackIdOfSketchIcon() {
-    Diagram_LIMO sketch = model.createDiagram(model.root(), "cccccccc", "sketchdiagram", "Context", SKETCH);
+    Diagram_LIMO sketch = model.createDiagram(model.root(), "cccccccc", SketchDiagramKind.KEYWORD, "Context", SKETCH);
     new StereotypeDeletion(model, service).perform();
 
     model.undo();

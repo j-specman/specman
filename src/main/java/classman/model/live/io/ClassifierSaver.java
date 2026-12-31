@@ -54,7 +54,7 @@ public class ClassifierSaver {
     if (stereotypeId == null) {
       return;
     }
-    saved.stereotype = ((Stereotype_LIMO) model.find(stereotypeId)).name.get();
+    saved.stereotype = model.find(stereotypeId, Stereotype_LIMO.class).name.get();
     saved.stereotypeId = stereotypeId;
     saved.stereotypeChange = classifier.stereotypeTextChange.get();
     saved.stereotypeElementChange = classifier.stereotypeMark.get();

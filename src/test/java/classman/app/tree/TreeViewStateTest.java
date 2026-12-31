@@ -57,7 +57,7 @@ class TreeViewStateTest {
     TreeViewState state = TreeViewState.of(tree);
 
     ClassmanModel_LIMO reloaded = LiveModelLoader.loadText(LiveModelSaver.saveText(model));
-    reloaded.remove((Package_LIMO) reloaded.find(core.id()));
+    reloaded.remove(reloaded.find(core.id(), Package_LIMO.class));
     JTree reloadedTree = treeOf(reloaded);
     state.applyTo(reloadedTree);
 

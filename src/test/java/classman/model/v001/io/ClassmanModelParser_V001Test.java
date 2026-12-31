@@ -1,5 +1,6 @@
 package classman.model.v001.io;
 
+import classman.diagram.kind.SequenceDiagramKind;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.RelationType_V001;
@@ -105,7 +106,7 @@ class ClassmanModelParser_V001Test {
   void diagramSource() throws Exception {
     DiagramEnvelopeModel_V001 diagram = parseSample().diagrams.get(1);
 
-    assertEquals("sequencediagram", diagram.kind);
+    assertEquals(SequenceDiagramKind.KEYWORD, diagram.kind);
     assertEquals("Konto eröffnen", diagram.name);
     assertEquals("22220000", diagram.parentId);
     assertTrue(diagram.source.startsWith("// {\"classmanVersion\""), diagram.source);

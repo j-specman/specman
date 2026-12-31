@@ -40,8 +40,8 @@ class LiveModelSaverTest {
 
     ClassmanModel_LIMO model = LiveModelLoader.loadText(text);
 
-    assertTrue(((Package_LIMO) model.find("22220000")).isCollapsed());
-    assertFalse(((Package_LIMO) model.find("11110000")).isCollapsed());
+    assertTrue(model.find("22220000", Package_LIMO.class).isCollapsed());
+    assertFalse(model.find("11110000", Package_LIMO.class).isCollapsed());
     assertEquals(text, VersionInHeader.pinned(LiveModelSaver.saveText(model)));
   }
 

@@ -1,5 +1,8 @@
 package classman.model.v001.builder;
 
+import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.io.LiveModelLoader;
+import classman.model.live.io.ModelLoadException;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.model.v001.AssocLinkModel_V001;
 import classman.model.v001.ClassifierModel_V001;
@@ -50,6 +53,12 @@ public class ClassmanModelBuilder {
       resolve(element, references);
     }
     return model;
+  }
+
+  /** @return the model as the program works on it, loaded from {@link #build()}
+   * @throws ModelLoadException if the model which was built can't be loaded, for example because an ID is taken twice */
+  public ClassmanModel_LIMO buildLiveModel() throws ModelLoadException {
+    return new LiveModelLoader().load(build());
   }
 
   private void resolve(AbstractElementModel_V001 element, ModelReferences references) {

@@ -1,5 +1,8 @@
 package classman.app;
 
+import classman.diagram.kind.SketchDiagramKind;
+import classman.diagram.kind.SequenceDiagramKind;
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
@@ -30,8 +33,8 @@ class DiagramViewsTest {
   @BeforeEach
   void setUp() {
     model = new ClassmanModel_LIMO("Bank", new Random(3));
-    overview = model.createDiagram(model.root(), "classdiagram", "Overview", SOURCE.formatted("Overview", "aaaaaaaa"));
-    details = model.createDiagram(model.root(), "classdiagram", "Details", SOURCE.formatted("Details", "bbbbbbbb"));
+    overview = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Overview", SOURCE.formatted("Overview", "aaaaaaaa"));
+    details = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Details", SOURCE.formatted("Details", "bbbbbbbb"));
     views = new DiagramViews();
     views.showModel(model);
   }
@@ -105,9 +108,9 @@ class DiagramViewsTest {
   /** Every form of diagram is shown with its editor. */
   @Test
   void everyFormOfDiagramGetsEditor() {
-    Diagram_LIMO sequence = model.createDiagram(model.root(), "sequencediagram", "Flow",
+    Diagram_LIMO sequence = model.createDiagram(model.root(), SequenceDiagramKind.KEYWORD, "Flow",
       "sequencediagram \"Flow\" (cccccccc) {\n}");
-    Diagram_LIMO sketch = model.createDiagram(model.root(), "sketchdiagram", "Idea", "sketchdiagram {\n}");
+    Diagram_LIMO sketch = model.createDiagram(model.root(), SketchDiagramKind.KEYWORD, "Idea", "sketchdiagram {\n}");
 
     views.open(overview);
     views.open(sequence);
@@ -121,7 +124,7 @@ class DiagramViewsTest {
   /** A sketch diagram which the editor refuses is shown as a picture, like the other forms. */
   @Test
   void brokenSketchDiagramIsPicture() {
-    Diagram_LIMO broken = model.createDiagram(model.root(), "sketchdiagram", "Broken", "sketchdiagram {");
+    Diagram_LIMO broken = model.createDiagram(model.root(), SketchDiagramKind.KEYWORD, "Broken", "sketchdiagram {");
 
     views.open(broken);
 
@@ -131,7 +134,7 @@ class DiagramViewsTest {
   /** A class diagram which the editor refuses is shown as a picture, which tells what is wrong. */
   @Test
   void brokenClassDiagramIsPicture() {
-    Diagram_LIMO broken = model.createDiagram(model.root(), "classdiagram", "Broken", "classdiagram {");
+    Diagram_LIMO broken = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Broken", "classdiagram {");
 
     views.open(broken);
 
@@ -150,7 +153,7 @@ class DiagramViewsTest {
     ClassmanModel_LIMO reloaded = reloadedCopy();
     views.reloadModel(reloaded);
 
-    Diagram_LIMO newOverview = (Diagram_LIMO) reloaded.find(overview.id());
+    Diagram_LIMO newOverview = reloaded.find(overview.id(), Diagram_LIMO.class);
     assertSame(overviewView, views.viewOf(newOverview));
     assertEquals(2, views.openCount());
     assertTrue(views.isShowingTabs());
@@ -165,7 +168,7 @@ class DiagramViewsTest {
     views.open(details);
 
     ClassmanModel_LIMO reloaded = reloadedCopy();
-    reloaded.remove((Diagram_LIMO) reloaded.find(details.id()));
+    reloaded.remove(reloaded.find(details.id(), Diagram_LIMO.class));
     views.reloadModel(reloaded);
 
     assertEquals(1, views.openCount());
@@ -175,12 +178,12 @@ class DiagramViewsTest {
   /** A picture of a source which the editor refused gets the editor when the new model has a source it can edit. */
   @Test
   void reloadGivesEditorToRepairedSource() throws Exception {
-    Diagram_LIMO broken = model.createDiagram(model.root(), "classdiagram", "Broken", "classdiagram {");
+    Diagram_LIMO broken = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Broken", "classdiagram {");
     views.open(broken);
     assertTrue(views.viewOf(broken) instanceof PictureDiagramView);
 
     ClassmanModel_LIMO reloaded = reloadedCopy();
-    Diagram_LIMO repaired = (Diagram_LIMO) reloaded.find(broken.id());
+    Diagram_LIMO repaired = reloaded.find(broken.id(), Diagram_LIMO.class);
     repaired.source.set(SOURCE.formatted("Broken", "dddddddd"));
     views.reloadModel(reloaded);
 
@@ -193,7 +196,7 @@ class DiagramViewsTest {
     views.open(overview);
 
     ClassmanModel_LIMO reloaded = reloadedCopy();
-    Diagram_LIMO broken = (Diagram_LIMO) reloaded.find(overview.id());
+    Diagram_LIMO broken = reloaded.find(overview.id(), Diagram_LIMO.class);
     broken.source.set("classdiagram {");
     views.reloadModel(reloaded);
 

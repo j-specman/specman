@@ -1,5 +1,6 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
@@ -111,7 +112,7 @@ class ModelChangeSetMergeTest {
     core.change.set(ADDED_YELLOW);
     Package_LIMO renamed = model.createPackage(core, "Neu");
     renamed.nameChange.set(new TextChangeModel_V001("yellow", "Alt"));
-    Diagram_LIMO diagram = model.createDiagram(model.root(), "classdiagram", "Overview",
+    Diagram_LIMO diagram = model.createDiagram(model.root(), ClassDiagramKind.KEYWORD, "Overview",
       "classdiagram {\n  class A (" + account.id() + ") change(added, yellow) at(10, 60)\n}");
 
     merge.merge("yellow", "pink");

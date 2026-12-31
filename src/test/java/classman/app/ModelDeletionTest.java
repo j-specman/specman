@@ -1,11 +1,16 @@
 package classman.app;
 
+import classman.diagram.kind.ClassDiagramKind;
 import classman.model.live.Attribute_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.live.Relation_LIMO;
+import classman.model.v001.builder.ClassBuilder;
+import classman.model.v001.builder.ClassmanModelBuilder;
+import classman.model.v001.builder.DiagramBuilder;
+import classman.model.v001.builder.PackageBuilder;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.RelationType_V001;
 import classman.model.v001.shared.Visibility_V001;
@@ -13,8 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Random;
 
+import static classman.model.v001.builder.RelationBuilder.association;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -23,16 +28,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What deleting a node takes along in the model and in the stored texts of the diagrams, and what the user is told. */
 class ModelDeletionTest {
+  private static final String CORE_ID = "c0c0c0c0";
+  private static final String CUSTOMER_ID = "11111111";
+  private static final String ORDER_ID = "22222222";
+  private static final String PLACED_ID = "33333333";
+  private static final String OVERVIEW_ID = "dddddd01";
+  private static final String BILLING_ID = "dddddd02";
+  private static final String ORDERS_ONLY_ID = "dddddd03";
+
   private static final String OVERVIEW = """
       classdiagram {
-        class Customer (11111111) at(10, 10)
-        class Order (22222222) at(200, 10)
-        association (33333333) 11111111 -- 22222222
+        class Customer (%1$s) at(10, 10)
+        class Order (%2$s) at(200, 10)
+        association (%3$s) %1$s -- %2$s
         note (a0000001) "about customers"
-        anchor (f0000001) a0000001 -- 11111111
-      }""";
-  private static final String BILLING = "classdiagram {\n  class Customer (11111111) at(10, 10)\n}";
-  private static final String ORDERS_ONLY = "classdiagram {\n  class Order (22222222) at(10, 10)\n}";
+        anchor (f0000001) a0000001 -- %1$s
+      }""".formatted(CUSTOMER_ID, ORDER_ID, PLACED_ID);
+  private static final String BILLING = "classdiagram {\n  class Customer (" + CUSTOMER_ID + ") at(10, 10)\n}";
+  private static final String ORDERS_ONLY = "classdiagram {\n  class Order (" + ORDER_ID + ") at(10, 10)\n}";
 
   private ClassmanModel_LIMO model;
   private Package_LIMO core;
@@ -44,17 +57,23 @@ class ModelDeletionTest {
   private Diagram_LIMO ordersOnly;
 
   @BeforeEach
-  void setUp() {
-    model = new ClassmanModel_LIMO("Shop", new Random(7));
-    core = model.createPackage(model.root(), "Core");
-    customer = model.createClassifier(core, "11111111", ClassKind_V001.CLASS, "Customer");
-    order = model.createClassifier(core, "22222222", ClassKind_V001.CLASS, "Order");
-    placed = model.createRelation("33333333", RelationType_V001.ASSOCIATION, customer.id(), order.id());
-    placed.fromMultiplicity.set("1");
-    placed.toMultiplicity.set("*");
-    overview = model.createDiagram(model.root(), "dddddd01", "classdiagram", "Overview", OVERVIEW);
-    billing = model.createDiagram(model.root(), "dddddd02", "classdiagram", "Billing", BILLING);
-    ordersOnly = model.createDiagram(model.root(), "dddddd03", "classdiagram", "Orders", ORDERS_ONLY);
+  void setUp() throws Exception {
+    model = new ClassmanModelBuilder().name("Shop")
+      .add(new PackageBuilder("Core", CORE_ID)
+        .add(new ClassBuilder("Customer", CUSTOMER_ID))
+        .add(new ClassBuilder("Order", ORDER_ID)))
+      .add(association("Customer", "Order").id(PLACED_ID).from("1").to("*"))
+      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, "Overview", OVERVIEW).id(OVERVIEW_ID))
+      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, "Billing", BILLING).id(BILLING_ID))
+      .diagram(new DiagramBuilder(ClassDiagramKind.KEYWORD, "Orders", ORDERS_ONLY).id(ORDERS_ONLY_ID))
+      .buildLiveModel();
+    core = model.find(CORE_ID, Package_LIMO.class);
+    customer = model.find(CUSTOMER_ID, Classifier_LIMO.class);
+    order = model.find(ORDER_ID, Classifier_LIMO.class);
+    placed = model.find(PLACED_ID, Relation_LIMO.class);
+    overview = model.find(OVERVIEW_ID, Diagram_LIMO.class);
+    billing = model.find(BILLING_ID, Diagram_LIMO.class);
+    ordersOnly = model.find(ORDERS_ONLY_ID, Diagram_LIMO.class);
   }
 
   /** A class without relations which no diagram shows goes without a question. */
@@ -187,7 +206,7 @@ class ModelDeletionTest {
   void diagramsInsideDeletedPackageAreNotListed() {
     Package_LIMO sub = model.createPackage(model.root(), "Sub");
     model.createClassifier(sub, "44444444", ClassKind_V001.CLASS, "Inner");
-    model.createDiagram(sub, "classdiagram", "Inside", "classdiagram {\n  class Inner (44444444) at(10, 10)\n}");
+    model.createDiagram(sub, ClassDiagramKind.KEYWORD, "Inside", "classdiagram {\n  class Inner (44444444) at(10, 10)\n}");
 
     DeletionWarning warning = new ModelDeletion(model, sub).warning();
 
