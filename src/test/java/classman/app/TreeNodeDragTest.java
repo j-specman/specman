@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 /** The selection of the model tree when the mouse is pressed on classes: what is dragged is what the user selected. The
  * drag itself, with its window, needs a screen, and so does the tree when it handles the mouse: the tests are skipped
  * without one. */
-class TreeClassDragTest {
+class TreeNodeDragTest {
   private ClassmanModel_LIMO model;
   private ModelTreeModel treeModel;
   private ElementTree tree;
@@ -46,7 +46,7 @@ class TreeClassDragTest {
     tree.expandRow(0);
     tree.expandRow(1);
     tree.setSize(400, 400);
-    new TreeClassDrag(tree, (classes, screenPoint) -> { });
+    new TreeNodeDrag(tree, () -> null, (nodes, screenPoint) -> { });
   }
 
   /** A press on one of several selected classes keeps them all selected, for the drag. */

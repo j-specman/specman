@@ -23,6 +23,9 @@ import classman.model.v001.shared.ClassKind_V001;
 import javax.swing.JTree;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
+import java.awt.Point;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
@@ -35,6 +38,7 @@ class ModelTreeActions {
   private final ClassmanModel_LIMO model;
   private final DeletionConfirmer confirmer;
   private final TrackedModelEdits edits;
+  private final NodeDropTargets dropTargets;
   private Consumer<Diagram_LIMO> whenDiagramCreated = diagram -> { };
 
   ModelTreeActions(JTree tree, ModelTreeModel treeModel, ClassmanModel_LIMO model, DeletionConfirmer confirmer) {
@@ -43,6 +47,7 @@ class ModelTreeActions {
     this.model = model;
     this.confirmer = confirmer;
     this.edits = new TrackedModelEdits(model);
+    this.dropTargets = new NodeDropTargets(tree, edits::isRemoved);
     treeModel.renameWith(edits::rename);
   }
 
@@ -198,6 +203,87 @@ class ModelTreeActions {
   Object selectedElement() {
     TreePath path = tree.getSelectionPath();
     return path == null ? null : ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+  }
+
+  /** @param at a point in the coordinates of the tree
+   * @param dragged the nodes which are dragged, without those which lie in another one of them, in the order of the tree
+   * @return where the nodes would be put if they were dropped at the point, null if nowhere */
+  NodeDropTarget dropTargetAt(Point at, List<AbstractNode_LIMO> dragged) {
+    return dropTargets.find(at, dragged);
+  }
+
+  /** Puts the nodes in the package, in front of its child or at the end if there is none, in the order they are given
+   * in, which is one step for undo. Moving is never marked as a change, since the elements keep their IDs and the place
+   * in a package has no meaning for the logic. The nodes are selected afterwards, and the package is opened so that they
+   * can be seen.
+   * @param before the child of the package which the nodes are put in front of, null for the end */
+  void moveNodes(List<AbstractNode_LIMO> nodes, Package_LIMO parent, AbstractNode_LIMO before) {
+    model.compose(() -> {
+      for (AbstractNode_LIMO node : nodes) {
+        model.move(node, parent, indexInFrontOf(parent, node, before));
+      }
+    });
+    tree.expandPath(new TreePath(treeModel.treeNodeOf(parent).getPath()));
+    List<TreePath> moved = new ArrayList<>();
+    for (AbstractNode_LIMO node : nodes) {
+      moved.add(new TreePath(treeModel.treeNodeOf(node).getPath()));
+    }
+    tree.setSelectionPaths(moved.toArray(new TreePath[0]));
+    tree.scrollPathToVisible(moved.get(0));
+  }
+
+  /** @return the index among the children of the package where the node goes to stand in front of the other one, as it
+   * is after the node has been taken out of its old place; the end if there is no other one */
+  private static int indexInFrontOf(Package_LIMO parent, AbstractNode_LIMO node, AbstractNode_LIMO before) {
+    List<AbstractNode_LIMO> without = new ArrayList<>(parent.children());
+    without.remove(node);
+    return before == null ? without.size() : without.indexOf(before);
+  }
+
+  /** Moves the selected node or nodes up or down by one place among the children of their package, never out of it. At
+   * the first or last place nothing happens. A selected member of a class moves among the members of its kind instead.
+   * @param step -1 for up, 1 for down */
+  void moveSelected(int step) {
+    if (selectedMember() != null) {
+      moveSelectedMember(step);
+    }
+    else {
+      moveSelectedNodes(step);
+    }
+  }
+
+  private void moveSelectedNodes(int step) {
+    List<AbstractNode_LIMO> nodes = selectedNodesOfOnePackage();
+    if (nodes.isEmpty() || nodes.stream().anyMatch(edits::isRemoved) || edits.isRemoved(nodes.get(0).parent())) {
+      return;
+    }
+    Package_LIMO parent = nodes.get(0).parent();
+    List<AbstractNode_LIMO> siblings = parent.children();
+    int firstIndex = siblings.indexOf(nodes.get(0));
+    int lastIndex = siblings.indexOf(nodes.get(nodes.size() - 1));
+    if (step < 0 && firstIndex > 0) {
+      moveNodes(nodes, parent, siblings.get(firstIndex - 1));
+    }
+    else if (step > 0 && lastIndex < siblings.size() - 1) {
+      moveNodes(nodes, parent, lastIndex + 2 < siblings.size() ? siblings.get(lastIndex + 2) : null);
+    }
+  }
+
+  /** @return the selected packages, classes and diagrams in the order they stand in their package, if that is all that
+   * is selected and they are in the same package, else nothing */
+  private List<AbstractNode_LIMO> selectedNodesOfOnePackage() {
+    TreePath[] paths = tree.getSelectionPaths();
+    List<AbstractNode_LIMO> nodes = new ArrayList<>();
+    for (TreePath path : paths == null ? new TreePath[0] : paths) {
+      Object selected = ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+      if (path.getPathCount() < 2 || !(selected instanceof AbstractNode_LIMO node)
+        || !nodes.isEmpty() && node.parent() != nodes.get(0).parent()) {
+        return List.of();
+      }
+      nodes.add(node);
+    }
+    nodes.sort(Comparator.comparingInt(node -> node.parent().children().indexOf(node)));
+    return nodes;
   }
 
   /** @return the selected member of a class if it is the only selected node, else null */

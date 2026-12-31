@@ -17,7 +17,7 @@ import java.io.IOException;
  * Lets the user drag the selected member of a class in the model tree to another place in its block, which is that of the
  * attributes, or of the methods, of the class. A mark shows where it goes. The drop is not accepted anywhere else: not in
  * the other block, not in another class. Nothing is dragged if the selection is no single member, so that the drag of
- * classes into a diagram, which is the business of {@link TreeClassDrag}, isn't touched.
+ * classes into a diagram, which is the business of {@link TreeNodeDrag}, isn't touched.
  */
 final class ModelTreeTransfer extends TransferHandler {
   private final ElementTree tree;

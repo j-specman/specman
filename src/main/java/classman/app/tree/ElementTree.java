@@ -7,10 +7,13 @@ import classman.model.live.Relation_LIMO;
 
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
+import javax.swing.UIManager;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreePath;
+import java.awt.Graphics;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
@@ -20,6 +23,8 @@ import java.util.function.Consumer;
 public class ElementTree extends JTree {
   private TreePath[] selectionBeforePress = new TreePath[0];
   private Point lastPress;
+  private Rectangle dropMark;
+  private boolean isDropMarkOutline;
 
   /** @param editable true if the user can rename the nodes in place, which a double click and the menu start */
   public ElementTree(boolean editable) {
@@ -72,6 +77,43 @@ public class ElementTree extends JTree {
    * asks whether a drag may start, which is before the press has selected the row. */
   public TreePath pathAtLastPress() {
     return lastPress == null ? null : getPathForLocation(lastPress.x, lastPress.y);
+  }
+
+  /** Shows where something which is dragged over the tree would be put, instead of the mark which was shown before.
+   * @param area the line between two rows, or the row of the node which the thing would be put into
+   * @param isOutline true to frame the area, false to fill it */
+  public void showDropMark(Rectangle area, boolean isOutline) {
+    clearDropMark();
+    dropMark = area;
+    isDropMarkOutline = isOutline;
+    repaintMark(area);
+  }
+
+  /** Takes the mark of the place where something would be put away. */
+  public void clearDropMark() {
+    Rectangle old = dropMark;
+    dropMark = null;
+    if (old != null) {
+      repaintMark(old);
+    }
+  }
+
+  private void repaintMark(Rectangle area) {
+    repaint(area.x - 1, area.y - 1, area.width + 2, area.height + 2);
+  }
+
+  @Override
+  protected void paintComponent(Graphics g) {
+    super.paintComponent(g);
+    if (dropMark != null) {
+      g.setColor(UIManager.getColor("Tree.selectionBackground"));
+      if (isDropMarkOutline) {
+        g.drawRect(dropMark.x, dropMark.y, dropMark.width - 1, dropMark.height - 1);
+      }
+      else {
+        g.fillRect(dropMark.x, dropMark.y, dropMark.width, dropMark.height);
+      }
+    }
   }
 
   @Override

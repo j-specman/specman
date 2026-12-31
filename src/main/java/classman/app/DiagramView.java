@@ -5,6 +5,7 @@ import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
 import javax.swing.JPanel;
@@ -43,6 +44,14 @@ abstract class DiagramView extends JPanel {
    * happens if the point is not on the diagram, or the view can't take classes.
    * @return whether the point is on the diagram and the view took the classes */
   boolean dropClasses(List<Classifier_LIMO> classes, Point screenPoint) {
+    return false;
+  }
+
+  /** Puts the relation into the diagram with the classes at its ends which the diagram doesn't have yet, at the point on
+   * the screen, and selects them there, for a view which shows relations. Nothing happens if the point is not on the
+   * diagram, or the view can't show relations.
+   * @return whether the point is on the diagram and the view took the relation */
+  boolean dropRelation(Relation_LIMO relation, Point screenPoint) {
     return false;
   }
 

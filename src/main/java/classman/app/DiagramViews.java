@@ -13,6 +13,7 @@ import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.event.ModelChangeType;
@@ -204,6 +205,16 @@ class DiagramViews extends JPanel implements ModelListener {
   void placeClasses(List<Classifier_LIMO> classes, Point screenPoint) {
     for (DiagramView view : views) {
       if (view.dropClasses(classes, screenPoint)) {
+        return;
+      }
+    }
+  }
+
+  /** Puts the relation, with the classes at its ends which the diagram lacks, into the class diagram which shows the
+   * point on the screen. Nothing happens if the point is on no diagram which can take it. */
+  void placeRelation(Relation_LIMO relation, Point screenPoint) {
+    for (DiagramView view : views) {
+      if (view.dropRelation(relation, screenPoint)) {
         return;
       }
     }

@@ -10,6 +10,7 @@ import classman.app.tree.TreeViewState;
 import classman.diagram.common.render.ChangePalette;
 import classman.diagram.common.render.PaletteChangeColors;
 import classman.model.live.AbstractElement_LIMO;
+import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -38,10 +39,12 @@ import javax.swing.KeyStroke;
 import javax.swing.WindowConstants;
 import javax.swing.tree.DefaultMutableTreeNode;
 import java.awt.Dimension;
+import java.awt.Point;
 import java.awt.Toolkit;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.prefs.Preferences;
@@ -54,13 +57,13 @@ public class ClassmanFrame extends JFrame {
   private static final String UNDO_KEY = "undo";
   private static final String REDO_KEY = "redo";
   private static final String DELETE_KEY = "deleteNode";
-  private static final String MEMBER_UP_KEY = "moveMemberUp";
-  private static final String MEMBER_DOWN_KEY = "moveMemberDown";
+  private static final String MOVE_UP_KEY = "moveUp";
+  private static final String MOVE_DOWN_KEY = "moveDown";
   /** The names under which the look and feel of a tree has its actions for Ctrl+C and Ctrl+V. */
   private static final String COPY_KEY = "copy";
   private static final String PASTE_KEY = "paste";
   private static final int INITIAL_WIDTH = 1500;
-  private static final int INITIAL_HEIGHT = 800;
+  private static final int INITIAL_HEIGHT = 900;
   private static final int TREES_WIDTH = 380;
 
   private final ElementTree modelTree = new ElementTree(true);
@@ -188,10 +191,10 @@ public class ClassmanFrame extends JFrame {
     }
     modelTree.getActionMap().put(DELETE_KEY, new RunnableAction(actions::deleteSelected));
     ModelTreeTransfer.install(modelTree, actions);
-    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK), MEMBER_UP_KEY);
-    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK), MEMBER_DOWN_KEY);
-    modelTree.getActionMap().put(MEMBER_UP_KEY, new RunnableAction(() -> actions.moveSelectedMember(-1)));
-    modelTree.getActionMap().put(MEMBER_DOWN_KEY, new RunnableAction(() -> actions.moveSelectedMember(1)));
+    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK), MOVE_UP_KEY);
+    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK), MOVE_DOWN_KEY);
+    modelTree.getActionMap().put(MOVE_UP_KEY, new RunnableAction(() -> actions.moveSelected(-1)));
+    modelTree.getActionMap().put(MOVE_DOWN_KEY, new RunnableAction(() -> actions.moveSelected(1)));
   }
 
   private void installProfileActions(ProfileTreeActions actions) {
@@ -391,6 +394,19 @@ public class ClassmanFrame extends JFrame {
     diagramViews.reloadModel(model);
   }
 
+  /** Nodes of the tree which are dropped outside of it: classes are placed on the diagram editor under the mouse, but
+   * only if nothing else is dragged with them, since packages and diagrams can't be shown in a diagram. */
+  private void placeClassesInDiagram(List<AbstractNode_LIMO> nodes, Point screenPoint) {
+    List<Classifier_LIMO> classes = new ArrayList<>();
+    for (AbstractNode_LIMO node : nodes) {
+      if (!(node instanceof Classifier_LIMO classifier)) {
+        return;
+      }
+      classes.add(classifier);
+    }
+    diagramViews.placeClasses(classes, screenPoint);
+  }
+
   private JSplitPane buildMainArea() {
     JSplitPane trees = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(modelTree), new JScrollPane(profileTree));
     trees.setResizeWeight(0.7);
@@ -401,7 +417,8 @@ public class ClassmanFrame extends JFrame {
     ReturnKeyOpener.install(profileTree, Stereotype_LIMO.class, stereotype -> profileActions.edit(stereotype));
     profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, ProfilePackage_LIMO.class,
       profilePackage -> profileActions.renameSelected()));
-    new TreeClassDrag(modelTree, diagramViews::placeClasses);
+    new TreeNodeDrag(modelTree, () -> modelTreeActions, this::placeClassesInDiagram);
+    new RelationDrag(modelTree, diagramViews::placeRelation);
     diagramViews.whenShowingInModel(this::showInModelTree);
     JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);
     mainArea.setDividerLocation(TREES_WIDTH);

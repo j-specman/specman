@@ -195,9 +195,9 @@ final class AppTexts {
     return "Delete " + kind + " \"" + name + "\"?";
   }
 
-  /** @return the text of the small window which follows the mouse while several classes are dragged */
-  static String draggedClasses(int count) {
-    return count + " classes";
+  /** @return the text of the small window which follows the mouse while several nodes of the model tree are dragged */
+  static String draggedElements(int count) {
+    return count + " elements";
   }
 
   static String deletionQuestionMany(int count) {

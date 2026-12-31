@@ -8,6 +8,7 @@ import classman.diagram.kind.DiagramKinds;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.RelationType_V001;
 import org.junit.jupiter.api.BeforeEach;
@@ -151,5 +152,94 @@ class ClassPlacementTest {
     placement.place(diagram, List.of(invoice), new Point(100, 200));
 
     assertTrue(diagram.source.get().contains("assocclass (b0000001) 33333333 -- a0000001"), diagram.source.get());
+  }
+
+  /** Both ends of a dragged relation are missing: the target stands below the source, further away than the gap which
+   * a class on its own would have, and the whole is one step for undo. */
+  @Test
+  void relationEndsStandOneBelowTheOther() {
+    Relation_LIMO invoiceToOrder = model.createRelation("a0000002", RelationType_V001.DEPENDENCY, invoice.id(),
+      order.id());
+    model.discardHistory();
+
+    List<Classifier_LIMO> placed = placement.placeRelation(diagram, invoiceToOrder, new Point(200, 100));
+
+    String source = diagram.source.get();
+    ClassDiagramModel_V001 shown = new SourceRewriter_V001().read(source);
+    PositionModel_V001 invoiceAt = shown.boxWithId("33333333").position;
+    PositionModel_V001 orderAt = shown.boxWithId("22222222").position;
+    assertEquals(List.of(invoice, order), placed);
+    assertEquals(200, invoiceAt.x);
+    assertEquals(100, invoiceAt.y);
+    assertEquals(200, orderAt.x);
+    assertTrue(orderAt.y > invoiceAt.y + ClassPlacement.STACK_GAP, source);
+    assertTrue(source.contains("a0000002"), source);
+    model.undo();
+    assertEquals(CUSTOMER_ONLY, diagram.source.get());
+    assertFalse(model.canUndo());
+  }
+
+  /** One end is placed already: only the other one is added, at the point. */
+  @Test
+  void relationBringsOnlyTheMissingEnd() {
+    placement.placeRelation(diagram, model.relations().iterator().next(), new Point(300, 50));
+
+    ClassDiagramModel_V001 shown = new SourceRewriter_V001().read(diagram.source.get());
+    PositionModel_V001 customerAt = shown.boxWithId("11111111").position;
+    PositionModel_V001 orderAt = shown.boxWithId("22222222").position;
+    assertEquals(10, customerAt.x);
+    assertEquals(10, customerAt.y);
+    assertEquals(300, orderAt.x);
+    assertEquals(50, orderAt.y);
+    assertTrue(diagram.source.get().contains("a0000001"), diagram.source.get());
+  }
+
+  /** The user hid the relation while both classes are there: dragging it shows it again and places no class. */
+  @Test
+  void draggedRelationIsShownAgain() {
+    String withoutRelation = "classdiagram {\n  class Customer (11111111) at(10, 10)\n"
+      + "  class Order (22222222) at(200, 10)\n}";
+    diagram.source.set(withoutRelation);
+
+    List<Classifier_LIMO> placed = placement.placeRelation(diagram, model.relations().iterator().next(),
+      new Point(400, 400));
+
+    assertTrue(placed.isEmpty());
+    assertTrue(diagram.source.get().contains("association (a0000001) 11111111 -- 22222222"), diagram.source.get());
+  }
+
+  /** A relation which is shown already leaves the diagram as it is. */
+  @Test
+  void shownRelationChangesNothing() {
+    placement.place(diagram, List.of(order), new Point(200, 10));
+    String before = diagram.source.get();
+
+    placement.placeRelation(diagram, model.relations().iterator().next(), new Point(400, 400));
+
+    assertEquals(before, diagram.source.get());
+  }
+
+  /** Other relations between the classes which are placed now come along, as with dropped classes. */
+  @Test
+  void otherRelationsBetweenPlacedClassesComeAlong() {
+    Relation_LIMO invoiceToOrder = model.createRelation("a0000002", RelationType_V001.DEPENDENCY, invoice.id(),
+      order.id());
+
+    placement.placeRelation(diagram, invoiceToOrder, new Point(200, 100));
+
+    assertTrue(diagram.source.get().contains("a0000001"), diagram.source.get());
+    assertTrue(diagram.source.get().contains("a0000002"), diagram.source.get());
+  }
+
+  /** A relation from a class to itself needs that one class only. */
+  @Test
+  void selfRelationPlacesOneClass() {
+    Relation_LIMO onInvoice = model.createRelation("a0000002", RelationType_V001.ASSOCIATION, invoice.id(),
+      invoice.id());
+
+    List<Classifier_LIMO> placed = placement.placeRelation(diagram, onInvoice, new Point(200, 100));
+
+    assertEquals(List.of(invoice), placed);
+    assertTrue(diagram.source.get().contains("a0000002"), diagram.source.get());
   }
 }

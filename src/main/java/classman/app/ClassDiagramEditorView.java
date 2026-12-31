@@ -11,6 +11,7 @@ import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
+import classman.model.live.Relation_LIMO;
 import classman.model.live.Stereotype_LIMO;
 
 import javax.swing.JComponent;
@@ -76,6 +77,23 @@ class ClassDiagramEditorView extends EditorDiagramView<ClassDiagramEditorPanel> 
     }
     List<Classifier_LIMO> placed = new ClassPlacement(host().model(), renderer).place(diagram(), classes, inDiagram);
     editor().selectBoxesWithIds(placed.stream().map(Classifier_LIMO::id).toList());
+    return true;
+  }
+
+  @Override
+  boolean dropRelation(Relation_LIMO relation, Point screenPoint) {
+    Point inDiagram = isShowing() ? editor().diagramPointAt(screenPoint) : null;
+    if (inDiagram == null) {
+      return false;
+    }
+    List<Classifier_LIMO> placed = new ClassPlacement(host().model(), renderer).placeRelation(diagram(), relation,
+      inDiagram);
+    if (placed.isEmpty()) {
+      editor().showElementWithId(relation.id());
+    }
+    else {
+      editor().selectBoxesWithIds(placed.stream().map(Classifier_LIMO::id).toList());
+    }
     return true;
   }
 }

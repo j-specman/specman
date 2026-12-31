@@ -27,6 +27,7 @@ public class PaletteDragAdapter extends MouseAdapter {
   private final Supplier<Icon> icon;
   private final Consumer<Point> dropped;
   private final Runnable pressed;
+  private Consumer<Point> moved = screenPoint -> { };
   private Point pressedAt;
   private JWindow ghost;
 
@@ -40,9 +41,24 @@ public class PaletteDragAdapter extends MouseAdapter {
     this.pressed = pressed;
   }
 
+  /** @param moved is run with the screen point each time the mouse is dragged while the ghost follows it, so that the
+   * place where it would be dropped can be shown */
+  public void whenMoved(Consumer<Point> moved) {
+    this.moved = moved;
+  }
+
   /** @return whether the mouse has been dragged far enough since it was pressed for the ghost to follow it */
   public boolean isDragging() {
     return ghost != null;
+  }
+
+  /** Ends a drag without a drop: the ghost goes, and nothing is reported when the mouse is released. */
+  public void cancel() {
+    pressedAt = null;
+    if (ghost != null) {
+      ghost.dispose();
+      ghost = null;
+    }
   }
 
   @Override
@@ -69,6 +85,7 @@ public class PaletteDragAdapter extends MouseAdapter {
     }
     ghost.setLocation(at.x + GHOST_OFFSET, at.y + GHOST_OFFSET);
     ghost.setVisible(true);
+    moved.accept(at);
   }
 
   @Override

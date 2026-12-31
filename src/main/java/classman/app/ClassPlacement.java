@@ -21,6 +21,7 @@ import classman.model.live.Diagram_LIMO;
 import classman.model.live.Relation_LIMO;
 
 import java.awt.Point;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,6 +39,8 @@ import java.util.Set;
 class ClassPlacement {
   /** The space between two classes which are placed together. */
   static final int GAP = 40;
+  /** The space between the two classes of a relation which are placed one below the other, room for the relation. */
+  static final int STACK_GAP = 2 * GAP;
 
   private final ClassmanModel_LIMO model;
   private final DiagramRenderer renderer;
@@ -53,6 +56,26 @@ class ClassPlacement {
    * Classes which are placed already are left alone, and so is a diagram which can't be read.
    * @return the classes which were placed, none if the diagram stayed as it was */
   List<Classifier_LIMO> place(Diagram_LIMO diagram, List<Classifier_LIMO> classes, Point at) {
+    return placeWith(diagram, classes, null, at);
+  }
+
+  /** Puts the relation into the diagram, also if the user had hidden it. The classes at its ends which the diagram
+   * doesn't have yet are placed like in {@link #place}, together with the other relations between the classes then there.
+   * If both are missing, the target is put below the source instead of beside it.
+   * A relation which starts or ends at a member counts for the class of the member. A diagram which can't be read, and a
+   * relation with an end outside of the model, stay as they are.
+   * @return the classes which were placed, none if the diagram stayed as it was or had only the relation to get */
+  List<Classifier_LIMO> placeRelation(Diagram_LIMO diagram, Relation_LIMO relation, Point at) {
+    Classifier_LIMO source = relation.sourceClass();
+    Classifier_LIMO target = relation.targetClass();
+    if (source == null || target == null) {
+      return List.of();
+    }
+    return placeWith(diagram, source == target ? List.of(source) : List.of(source, target), relation, at);
+  }
+
+  private List<Classifier_LIMO> placeWith(Diagram_LIMO diagram, List<Classifier_LIMO> classes, Relation_LIMO wanted,
+                                          Point at) {
     Set<String> placedBefore = PlacedElements.idsIn(diagram.source.get());
     List<Classifier_LIMO> added = new ArrayList<>();
     for (Classifier_LIMO classifier : classes) {
@@ -60,49 +83,60 @@ class ClassPlacement {
         added.add(classifier);
       }
     }
-    String withClasses = rewriter.rewritten(diagram.source.get(), stored -> addTo(stored, added, placedBefore, at));
+    String withClasses = rewriter.rewritten(diagram.source.get(), stored -> addTo(stored, added, placedBefore, wanted, at));
     if (withClasses.equals(diagram.source.get())) {
       return List.of();
     }
-    Map<String, Double> widths = widthsOf(withClasses, added);
-    String arranged = rewriter.rewritten(withClasses, stored -> arrange(stored, added, widths, at));
+    Map<String, Rectangle2D.Double> areas = areasOf(withClasses, added);
+    boolean isStacked = wanted != null && added.size() == 2;
+    String arranged = rewriter.rewritten(withClasses, stored -> arrange(stored, added, areas, at, isStacked));
     model.compose(() -> diagram.source.set(arranged));
     return added;
   }
 
-  private void addTo(ClassDiagramModel_V001 stored, List<Classifier_LIMO> added, Set<String> placedBefore, Point at) {
+  private void addTo(ClassDiagramModel_V001 stored, List<Classifier_LIMO> added, Set<String> placedBefore,
+                     Relation_LIMO wanted, Point at) {
     added.forEach(classifier -> stored.elements.add(boxOf(classifier, at.x, at.y)));
     Set<String> placedNow = new HashSet<>(placedBefore);
     added.forEach(classifier -> placedNow.add(classifier.id()));
-    addRelations(stored, placedBefore, placedNow);
+    addRelations(stored, placedBefore, placedNow, wanted);
   }
 
-  /** @return how wide each of the classes is drawn, as the diagram shows it, with the members which the model gives it */
-  private Map<String, Double> widthsOf(String source, List<Classifier_LIMO> classes) {
+  /** @return the area which each of the classes takes, as the diagram shows it, with the members which the model gives it */
+  private Map<String, Rectangle2D.Double> areasOf(String source, List<Classifier_LIMO> classes) {
     ClassDiagramModel_V001 shown = rewriter.read(new ClassDiagramProjection(model).project(source));
-    Map<String, Double> widths = new HashMap<>();
+    Map<String, Rectangle2D.Double> areas = new HashMap<>();
     if (shown == null) {
-      return widths;
+      return areas;
     }
     ClassDiagramScene scene = renderer.layout(shown);
     for (Classifier_LIMO classifier : classes) {
       SceneElementArea area = scene.elementAreaOf(shown.boxWithId(classifier.id()));
       if (area != null) {
-        widths.put(classifier.id(), area.area.getWidth());
+        areas.put(classifier.id(), area.area);
       }
     }
-    return widths;
+    return areas;
   }
 
-  /** Puts the new classes side by side, the first at the point, each right of the one before with a gap. */
-  private static void arrange(ClassDiagramModel_V001 stored, List<Classifier_LIMO> added, Map<String, Double> widths,
-                              Point at) {
+  /** Puts the new classes side by side, the first at the point, each right of the one before with a gap. If they are
+   * stacked, which is for the two ends of a relation, the second is below the first instead, so that the relation reads
+   * from top to bottom. */
+  private static void arrange(ClassDiagramModel_V001 stored, List<Classifier_LIMO> added,
+                              Map<String, Rectangle2D.Double> areas, Point at, boolean isStacked) {
     double x = at.x;
+    double y = at.y;
     for (Classifier_LIMO classifier : added) {
       AbstractBoxModel_V001 box = stored.boxWithId(classifier.id());
       if (box != null) {
-        box.position = new PositionModel_V001((int) Math.round(x), at.y);
-        x += widths.getOrDefault(classifier.id(), 0.0) + GAP;
+        box.position = new PositionModel_V001((int) Math.round(x), (int) Math.round(y));
+        Rectangle2D.Double area = areas.get(classifier.id());
+        if (isStacked) {
+          y += (area == null ? 0.0 : area.getHeight()) + STACK_GAP;
+        }
+        else {
+          x += (area == null ? 0.0 : area.getWidth()) + GAP;
+        }
       }
     }
   }
@@ -114,13 +148,16 @@ class ClassPlacement {
     return box;
   }
 
-  /** Adds the relations and links of which both classes are placed now and one of them was not before. */
-  private void addRelations(ClassDiagramModel_V001 stored, Set<String> placedBefore, Set<String> placedNow) {
+  /** Adds the relations and links of which both classes are placed now and one of them was not before, and the wanted
+   * relation, which has both its classes placed now. */
+  private void addRelations(ClassDiagramModel_V001 stored, Set<String> placedBefore, Set<String> placedNow,
+                            Relation_LIMO wanted) {
     Set<String> relationIds = new HashSet<>();
     stored.relations().forEach(relation -> relationIds.add(relation.id));
     Set<String> relationsAdded = new HashSet<>();
     for (Relation_LIMO relation : model.relations()) {
-      if (!relationIds.contains(relation.id()) && isNewlyPlaced(relation, placedBefore, placedNow)) {
+      if (!relationIds.contains(relation.id()) && (relation == wanted
+        || isNewlyPlaced(relation, placedBefore, placedNow))) {
         stored.elements.add(relationBoxOf(relation));
         relationIds.add(relation.id());
         relationsAdded.add(relation.id());
