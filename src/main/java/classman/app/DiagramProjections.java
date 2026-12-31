@@ -2,9 +2,9 @@ package classman.app;
 
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 
 /** The text which a model file gets for a diagram: the source as it is stored, for the forms of diagram which refer to the
  * model as the model says it. */

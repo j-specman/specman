@@ -23,9 +23,9 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static specman.i18n.Messages.i18n;
 
 /** The row of the dialog to link a diagram of a model file in which the user chooses the diagram. Nothing is chosen to

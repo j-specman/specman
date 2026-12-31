@@ -7,9 +7,9 @@ import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 
 import java.util.List;
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 
 /** What a model file says about a diagram twice, in the envelope and in the content, has to agree, and the content has to be
  * a diagram of the kind which the envelope names. A content which can't be read, or which is of another kind, is a problem,

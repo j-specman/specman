@@ -10,9 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;

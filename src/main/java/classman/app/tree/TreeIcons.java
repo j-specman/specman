@@ -4,9 +4,9 @@ import classman.diagram.classdiagram.editor.ClassEditorIcons;
 import classman.diagram.common.editor.EditorIcons;
 
 import javax.swing.Icon;
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 
 /** The icons of the elements in the trees. */
 public final class TreeIcons {

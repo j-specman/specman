@@ -2,9 +2,9 @@ package specman.link.classman;
 
 import classman.model.v001.DiagramEnvelopeModel_V001;
 
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static specman.i18n.Messages.i18n;
 
 /** A diagram of a model which the user can choose to link: its ID, the first word of its source, which tells its kind,

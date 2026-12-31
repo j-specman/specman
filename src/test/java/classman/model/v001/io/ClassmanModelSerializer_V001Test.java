@@ -19,16 +19,16 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
-import static classman.model.v001.shared.Visibility_V001.PRIVATE;
-import static classman.model.v001.shared.Visibility_V001.PUBLIC;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static classman.model.v001.builder.ClassBuilder.enumNamed;
 import static classman.model.v001.builder.ClassBuilder.interfaceNamed;
 import static classman.model.v001.builder.RelationBuilder.association;
 import static classman.model.v001.builder.RelationBuilder.dependency;
 import static classman.model.v001.builder.RelationBuilder.implementsRelation;
+import static classman.model.v001.shared.Visibility_V001.PRIVATE;
+import static classman.model.v001.shared.Visibility_V001.PUBLIC;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The serializer writes the canonical form of the file, which the hand-written sample is in. */

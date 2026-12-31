@@ -22,9 +22,9 @@ import java.awt.datatransfer.Transferable;
 import java.util.List;
 import java.util.Set;
 
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 import static specman.ChangeSet.changeset;
 import static specman.Specman.editor;
 import static specman.editarea.image.classman.ClassmanKinds.kinds;

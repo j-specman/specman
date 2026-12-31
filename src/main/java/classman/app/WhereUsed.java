@@ -21,9 +21,9 @@ import classman.model.live.Stereotype_LIMO;
 
 import java.util.ArrayList;
 import java.util.List;
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 
 /**
  * The diagrams in which an element of the model appears. There is no index: the stored texts of the diagrams name the

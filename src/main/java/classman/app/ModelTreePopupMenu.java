@@ -11,9 +11,9 @@ import javax.swing.JTree;
 import javax.swing.tree.TreePath;
 import java.awt.Component;
 import java.awt.Container;
-import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
-import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
+import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
+import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
 
 /** The context menu of the model tree. New elements, diagrams and packages can only be made in a package, so the entries
  * are disabled for anything else. A right click selects the node under the mouse first, so the menu works on it. */
