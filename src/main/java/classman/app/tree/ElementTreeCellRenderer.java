@@ -16,13 +16,16 @@ import classman.model.live.Stereotype_LIMO;
 
 import javax.swing.Icon;
 import javax.swing.JTree;
+import javax.swing.UIManager;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Insets;
 import java.awt.font.FontRenderContext;
 import java.awt.font.TextAttribute;
 import java.util.Map;
@@ -34,6 +37,8 @@ import java.util.Map;
 public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   /** The room between the name and the icon behind it, in pixels. */
   static final int ICON_GAP = 6;
+  /** The height of the room above the first row of a block for the line, in pixels. */
+  private static final int SEPARATOR_ROOM = 4;
 
   private final VectorImageCache icons = new VectorImageCache();
   /** What the tree shows of change marks, null if it shows none. */
@@ -42,12 +47,16 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   private final Color plainBackground = getBackgroundNonSelectionColor();
   /** The icon behind the name, null for a row which has none. */
   private Icon iconBehindName;
+  /** The tree node of the row if it is the first of a block below a class, with a line above it which separates it from
+   * the block before, else null. */
+  private DefaultMutableTreeNode blockStart;
 
   @Override
   public Component getTreeCellRendererComponent(JTree tree, Object value, boolean selected, boolean expanded,
                                                 boolean leaf, int row, boolean hasFocus) {
     Object userObject = userObjectOf(value);
     iconBehindName = null;
+    blockStart = ClassChildOrder.startsBlock(value) ? (DefaultMutableTreeNode) value : null;
     Component component = super.getTreeCellRendererComponent(tree, textShownFor(value), selected, expanded, leaf, row,
       hasFocus);
     if (userObject instanceof Package_LIMO || userObject instanceof ProfilePackage_LIMO) {
@@ -115,18 +124,55 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
   @Override
   public Dimension getPreferredSize() {
     Dimension size = super.getPreferredSize();
-    return iconBehindName == null ? size : new Dimension(size.width + ICON_GAP + iconBehindName.getIconWidth(),
-      size.height);
+    int width = iconBehindName == null ? size.width : size.width + ICON_GAP + iconBehindName.getIconWidth();
+    if (blockStart != null) {
+      width = Math.max(width, getInsets().left + widthOfWidestSibling() + 1);
+    }
+    return new Dimension(width, size.height);
+  }
+
+  @Override
+  public Insets getInsets() {
+    Insets insets = super.getInsets();
+    return blockStart != null
+      ? new Insets(insets.top + SEPARATOR_ROOM, insets.left, insets.bottom, insets.right) : insets;
+  }
+
+  @Override
+  public Insets getInsets(Insets insets) {
+    Insets filled = super.getInsets(insets);
+    if (blockStart != null) {
+      filled.top += SEPARATOR_ROOM;
+    }
+    return filled;
   }
 
   @Override
   protected void paintComponent(Graphics g) {
     super.paintComponent(g);
+    if (blockStart != null) {
+      int x = getInsets().left;
+      int y = SEPARATOR_ROOM / 2;
+      g.setColor(UIManager.getColor("Separator.foreground"));
+      g.drawLine(x, y, x + widthOfWidestSibling(), y);
+    }
     if (iconBehindName != null) {
       int x = getInsets().left + (getIcon() == null ? 0 : getIcon().getIconWidth() + getIconTextGap())
         + getFontMetrics(getFont()).stringWidth(getText()) + ICON_GAP;
       iconBehindName.paintIcon(this, g, x, centerOfCapitals((Graphics2D) g) - iconBehindName.getIconHeight() / 2);
     }
+  }
+
+  /** @return the width of the longest text of the rows below the class of the row, which is the length of the line above
+   * the first row of a block */
+  private int widthOfWidestSibling() {
+    FontMetrics metrics = getFontMetrics(getFont());
+    DefaultMutableTreeNode classNode = (DefaultMutableTreeNode) blockStart.getParent();
+    int widest = 0;
+    for (int index = 0; index < classNode.getChildCount(); index++) {
+      widest = Math.max(widest, metrics.stringWidth(textOf(classNode.getChildAt(index))));
+    }
+    return widest;
   }
 
   /** @return the y of the middle of the capital letters of the text, which is where the eye puts the middle of an icon

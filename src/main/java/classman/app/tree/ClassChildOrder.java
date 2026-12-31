@@ -39,6 +39,17 @@ final class ClassChildOrder {
     return classNode.getChildCount();
   }
 
+  /** @return whether the tree node is the first of a block below a class and has another block before it, so that a line
+   * between the blocks is drawn above it */
+  static boolean startsBlock(Object treeNode) {
+    if (!(treeNode instanceof DefaultMutableTreeNode node) || node.getPreviousSibling() == null) {
+      return false;
+    }
+    int block = blockOf(node.getUserObject());
+    int blockBefore = blockOf(node.getPreviousSibling().getUserObject());
+    return block != OTHERS && blockBefore != OTHERS && block != blockBefore;
+  }
+
   private boolean isBehind(Object sibling, Object element) {
     int siblingBlock = blockOf(sibling);
     int elementBlock = blockOf(element);
