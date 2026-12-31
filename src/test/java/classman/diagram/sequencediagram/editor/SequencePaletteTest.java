@@ -3,8 +3,12 @@ package classman.diagram.sequencediagram.editor;
 import classman.diagram.common.editor.ChangeTrackingControls;
 import classman.diagram.common.editor.EditorIcons;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.PaletteTextSetting;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.diagram.sequencediagram.model.v001.MessageKind_V001;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.AbstractButton;
@@ -14,6 +18,9 @@ import java.awt.Component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
+import java.util.prefs.BackingStoreException;
+import java.util.prefs.Preferences;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,6 +35,26 @@ class SequencePaletteTest {
     System.setProperty("java.awt.headless", "true");
   }
 
+  private static Preferences testPreferences;
+
+  /** The choice of the texts is kept in preferences, which the tests don't take from the user and don't leave to the next. */
+  @BeforeAll
+  static void useOwnPreferences() {
+    testPreferences = Preferences.userRoot().node("specman-test-" + UUID.randomUUID());
+    PaletteTextSetting.useNode(testPreferences);
+  }
+
+  @AfterAll
+  static void dropOwnPreferences() throws BackingStoreException {
+    PaletteTextSetting.useNode(null);
+    testPreferences.removeNode();
+  }
+
+  @AfterEach
+  void showTextsAgain() {
+    PaletteTextSetting.setTextShown(true);
+  }
+
   private final EditorTexts texts = new EditorTexts(Locale.ENGLISH);
   private final RecordingPaletteListener listener = new RecordingPaletteListener();
   private final RecordingSequenceEditorHost host = new RecordingSequenceEditorHost("sequencediagram {\n}");
@@ -35,13 +62,7 @@ class SequencePaletteTest {
     new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(), EditorIcons.SIZE));
 
   private List<AbstractButton> buttons() {
-    List<AbstractButton> buttons = new ArrayList<>();
-    for (Component component : palette.getComponents()) {
-      if (component instanceof AbstractButton button) {
-        buttons.add(button);
-      }
-    }
-    return buttons;
+    return buttonsOf(palette);
   }
 
   private AbstractButton button(String text) {
@@ -151,6 +172,45 @@ class SequencePaletteTest {
       "No button may keep its text, every one has an icon");
     all.get(all.size() - 1).doClick();
     assertNotNull(button("Note"));
+  }
+
+  /** What the user chose last is the look of the palettes which are made later. */
+  @Test
+  void textChoiceIsKept() {
+    List<AbstractButton> all = buttons();
+    all.get(all.size() - 1).doClick();
+
+    assertFalse(PaletteTextSetting.isTextShown());
+    assertNull(newPaletteButtons().get(0).getText());
+  }
+
+  /** A palette which is open already keeps its look when the choice is changed in another one. */
+  @Test
+  void openPaletteDoesNotFollowTheChoiceOfAnother() {
+    SequencePalette other = newPalette();
+    List<AbstractButton> otherButtons = buttonsOf(other);
+    buttons().get(buttons().size() - 1).doClick();
+
+    assertNotNull(otherButtons.get(0).getText());
+  }
+
+  private SequencePalette newPalette() {
+    return new SequencePalette(texts, listener,
+      new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(), EditorIcons.SIZE));
+  }
+
+  private List<AbstractButton> newPaletteButtons() {
+    return buttonsOf(newPalette());
+  }
+
+  private static List<AbstractButton> buttonsOf(SequencePalette palette) {
+    List<AbstractButton> buttons = new ArrayList<>();
+    for (Component component : palette.getComponents()) {
+      if (component instanceof AbstractButton button) {
+        buttons.add(button);
+      }
+    }
+    return buttons;
   }
 
   private static boolean isDrawn(String path) {

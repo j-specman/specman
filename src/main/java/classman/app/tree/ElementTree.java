@@ -10,6 +10,7 @@ import javax.swing.KeyStroke;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreePath;
+import java.awt.Point;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.util.function.Consumer;
@@ -18,6 +19,7 @@ import java.util.function.Consumer;
  * members of a class and its relations can't be edited in the tree yet. */
 public class ElementTree extends JTree {
   private TreePath[] selectionBeforePress = new TreePath[0];
+  private Point lastPress;
 
   /** @param editable true if the user can rename the nodes in place, which a double click and the menu start */
   public ElementTree(boolean editable) {
@@ -56,6 +58,7 @@ public class ElementTree extends JTree {
     if (e.getID() == MouseEvent.MOUSE_PRESSED) {
       TreePath[] selected = getSelectionPaths();
       selectionBeforePress = selected == null ? new TreePath[0] : selected;
+      lastPress = e.getPoint();
     }
     super.processMouseEvent(e);
   }
@@ -63,6 +66,12 @@ public class ElementTree extends JTree {
   /** @return the selected paths as they were when the mouse was last pressed, before the press changed them */
   public TreePath[] selectionBeforePress() {
     return selectionBeforePress.clone();
+  }
+
+  /** @return the path of the row on which the mouse was pressed last, null if there was none. It is known when the tree
+   * asks whether a drag may start, which is before the press has selected the row. */
+  public TreePath pathAtLastPress() {
+    return lastPress == null ? null : getPathForLocation(lastPress.x, lastPress.y);
   }
 
   @Override

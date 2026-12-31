@@ -12,6 +12,7 @@ import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.model.live.AbstractElement_LIMO;
+import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -197,5 +198,46 @@ class ModelTreeActions {
   Object selectedElement() {
     TreePath path = tree.getSelectionPath();
     return path == null ? null : ((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject();
+  }
+
+  /** @return the selected member of a class if it is the only selected node, else null */
+  AbstractMember_LIMO selectedMember() {
+    TreePath[] paths = tree.getSelectionPaths();
+    if (paths == null || paths.length != 1) {
+      return null;
+    }
+    Object selected = ((DefaultMutableTreeNode) paths[0].getLastPathComponent()).getUserObject();
+    return selected instanceof AbstractMember_LIMO member ? member : null;
+  }
+
+  /** @return whether the member can change its place: its class isn't removed by a change set. The order is never
+   * marked as a change, so it can be changed while changes are tracked. */
+  boolean canReorder(AbstractMember_LIMO member) {
+    return !edits.isRemoved(member.classifier());
+  }
+
+  /** Puts the member at the place among the members of its kind, which is one step for undo. The member is selected
+   * afterwards. Nothing happens if it stands there already.
+   * @param place the position in the list of its kind, counted from 0, as it is after the member has left its old place */
+  void moveMember(AbstractMember_LIMO member, int place) {
+    if (!canReorder(member) || place == MemberPlaces.placeOf(member)) {
+      return;
+    }
+    model.moveMember(member, MemberPlaces.modelIndexOf(member, place));
+    show(member);
+  }
+
+  /** Moves the selected member up or down by one place among the members of its kind. At the first or last place nothing
+   * happens.
+   * @param step -1 for up, 1 for down */
+  void moveSelectedMember(int step) {
+    AbstractMember_LIMO member = selectedMember();
+    if (member == null) {
+      return;
+    }
+    int place = MemberPlaces.placeOf(member) + step;
+    if (place >= 0 && place < MemberPlaces.countOfKind(member)) {
+      moveMember(member, place);
+    }
   }
 }

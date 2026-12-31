@@ -39,6 +39,7 @@ import javax.swing.WindowConstants;
 import javax.swing.tree.DefaultMutableTreeNode;
 import java.awt.Dimension;
 import java.awt.Toolkit;
+import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.nio.file.Path;
 import java.util.List;
@@ -53,12 +54,14 @@ public class ClassmanFrame extends JFrame {
   private static final String UNDO_KEY = "undo";
   private static final String REDO_KEY = "redo";
   private static final String DELETE_KEY = "deleteNode";
+  private static final String MEMBER_UP_KEY = "moveMemberUp";
+  private static final String MEMBER_DOWN_KEY = "moveMemberDown";
   /** The names under which the look and feel of a tree has its actions for Ctrl+C and Ctrl+V. */
   private static final String COPY_KEY = "copy";
   private static final String PASTE_KEY = "paste";
-  private static final int INITIAL_WIDTH = 1100;
-  private static final int INITIAL_HEIGHT = 700;
-  private static final int TREES_WIDTH = 280;
+  private static final int INITIAL_WIDTH = 1500;
+  private static final int INITIAL_HEIGHT = 800;
+  private static final int TREES_WIDTH = 380;
 
   private final ElementTree modelTree = new ElementTree(true);
   private final PackageFolding packageFolding = new PackageFolding(modelTree);
@@ -97,9 +100,11 @@ public class ClassmanFrame extends JFrame {
     setJMenuBar(menuBar);
     bindUndoKeys();
     workingCopySettings.whenChanged(workingCopy::applySettings);
-    setSize(INITIAL_WIDTH, INITIAL_HEIGHT);
     Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
-    setLocation((screen.width - INITIAL_WIDTH) / 2, (screen.height - INITIAL_HEIGHT) / 2);
+    int width = Math.min(INITIAL_WIDTH, screen.width);
+    int height = Math.min(INITIAL_HEIGHT, screen.height);
+    setSize(width, height);
+    setLocation((screen.width - width) / 2, (screen.height - height) / 2);
   }
 
   /** Shows the model in the trees instead of the one which was shown before.
@@ -182,6 +187,11 @@ public class ClassmanFrame extends JFrame {
       keys.put(deleteKey, DELETE_KEY);
     }
     modelTree.getActionMap().put(DELETE_KEY, new RunnableAction(actions::deleteSelected));
+    ModelTreeTransfer.install(modelTree, actions);
+    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK), MEMBER_UP_KEY);
+    keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK), MEMBER_DOWN_KEY);
+    modelTree.getActionMap().put(MEMBER_UP_KEY, new RunnableAction(() -> actions.moveSelectedMember(-1)));
+    modelTree.getActionMap().put(MEMBER_DOWN_KEY, new RunnableAction(() -> actions.moveSelectedMember(1)));
   }
 
   private void installProfileActions(ProfileTreeActions actions) {

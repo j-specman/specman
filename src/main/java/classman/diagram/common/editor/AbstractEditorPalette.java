@@ -36,9 +36,6 @@ public abstract class AbstractEditorPalette extends JToolBar {
   public static final float TEXT_SCALE = 1.2f;
   private static final int ICON_TEXT_GAP = 8;
   private static final String BASE_FONT = "classman.palette.baseFont";
-  /** Whether the buttons show a text, for the palettes which are made from now on: what the user switched to last, as
-   * long as the application runs. Text at first. */
-  private static boolean showTextInNewPalettes = true;
 
   private final EditorTexts texts;
   private final List<AbstractButton> elementButtons = new ArrayList<>();
@@ -58,7 +55,7 @@ public abstract class AbstractEditorPalette extends JToolBar {
     this.texts = texts;
     this.dragSourcePressed = dragSourcePressed;
     this.changeTracking = changeTracking;
-    this.showText = showTextInNewPalettes;
+    this.showText = PaletteTextSetting.isTextShown();
     setFloatable(false);
     toggleButton.setMargin(new Insets(0, 0, 0, 0));
     toggleButton.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -245,7 +242,7 @@ public abstract class AbstractEditorPalette extends JToolBar {
 
   private void toggleShowText() {
     showText = !showText;
-    showTextInNewPalettes = showText;
+    PaletteTextSetting.setTextShown(showText);
     applyShowText();
     Container topLevel = getTopLevelAncestor();
     if (topLevel != null) {
