@@ -18,8 +18,10 @@ import specman.ops.buttons.ToneOpButton;
 import specman.settings.SettingAutoLoad;
 import specman.settings.SettingAutoSave;
 import specman.toolbar.ChangeSetButton;
+import common.graphics.ToolbarIcons;
 import common.toolbar.RibbonToolBar;
 import common.toolbar.ToolbarGroup;
+import common.toolbar.ToolbarToggleButton;
 
 import javax.swing.*;
 import java.awt.*;
@@ -83,7 +85,8 @@ public class DiagramToolBar extends RibbonToolBar {
     JButton save = new JButton();
     save.addActionListener(e -> specman.diagrammSpeichern(false));
     addButton(file, save, SpecmanIcons.FILE_SAVE, "toolbar.save");
-    autoLoadToggle = new ToolbarToggleButton(SpecmanIcons.AUTO_LOAD, i18n("toolbar.autoload"));
+    autoLoadToggle = new ToolbarToggleButton(SpecmanIcons.AUTO_LOAD, i18n("toolbar.autoload"),
+      ToolbarIcons.SIZE_TOOLBAR_COMPACT);
     autoLoadToggle.setSelected(SettingAutoLoad.isEnabled());
     autoLoadToggle.addActionListener(e -> {
       SettingAutoLoad.setEnabled(autoLoadToggle.isSelected());

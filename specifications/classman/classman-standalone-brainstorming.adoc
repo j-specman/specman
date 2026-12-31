@@ -376,7 +376,7 @@ Reihenfolge nach Beschluss des Benutzers: erst der Änderungsmodus, dann Hauptme
 * (C3) Marken im Modellbaum anzeigen, mit dem Hinweis am zugeklappten Package. Die Optik wird ausprobiert.
 * (C4) Modellelemente im Änderungsmodus anlegen, umbenennen, löschen mit Marke (Löschen als `REMOVED`).
 * (C5) Annehmen und Verwerfen über Modell und Diagramme.
-* (C6) Zusammenführen und Review.
+* (C6) Zusammenführen und Review. Beide kommen später als Knöpfe in die Gruppe "Changes" des Ribbons, rechts neben Annehmen und Verwerfen, mit denselben Icons wie in Specman (`merge.svg`, `text_compare.svg`), und als Einträge im Menü "Changes". Review heißt wie in Specman: alles zuklappen, was keine Marke trägt (`zusammenklappenFuerReview`). Das Ribbon bekommt sie erst dann, ohne Platzhalter.
 * Danach: Hauptmenü und Ribbon fertigstellen, Kopieren und Einfügen im Modellbaum mit den Regeln für die Marken.
 
 *Stand 2026-12-30 (C1 bis C5 und C4a gebaut und vom Benutzer geprüft, nichts committet):*
@@ -387,6 +387,32 @@ Reihenfolge nach Beschluss des Benutzers: erst der Änderungsmodus, dann Hauptme
 * *C4a:* Im Baum wird beim Verfolgen ein neues Element `ADDED`, ein Umbenennen eine Textänderung mit Backup, ein Löschen `REMOVED` auf dem Element und allem darin, einzeln wie in Specman (`TrackedModelEdits`). Ein hinzugefügtes Element wird wirklich gelöscht, ein schon entferntes bleibt.
 * *C4b: Marken des Modells in den Diagrammen.* Die Projektion (`ClassDiagramProjection.showModelIn`) legt die Marke einer Klasse oder Relation aus dem Modell auf ihre Box im Diagramm. Hat das Modell eine Marke, gilt sie, sonst bleibt die eigene des Diagramms (eine Klasse, die nur in diesem Diagramm hinzugefügt oder entfernt wurde). Beim Speichern der Quelle nach einer Editor-Änderung entfällt die Marke der Box, wenn sie dieselbe ist wie die des Modells, damit sie nicht als Kopie in der Quelle bleibt und nach einem Undo im Modell veraltet im Diagramm stehen bliebe. Die Marke einer neu im Editor angelegten Klasse wandert so ganz ins Modell. Die Textmarken (Name, Stereotyp, Member, Beschriftungen) kamen schon vorher aus dem Modell. Die Datei enthält die Marke dann im Diagrammtext doppelt, weil sie den projizierten Text schreibt, das ist harmlos: Annehmen und Verwerfen löst beides auf.
 * *Lebenslinien im Sequenzdiagramm (entschieden 2026-12-30):* Ist die Klasse einer Lebenslinie (`type(id)`) im Modell als entfernt markiert, zeigt die Lebenslinie den Typ als entfernt, nicht als sei nichts geschehen und nicht verschwunden: der leere Text mit der Marke `was(Set, Klassenname)`, wie das Format einen entfernten Typ ohnehin schreibt (`SequenceDiagramProjection`). Hat der Typ schon eine eigene Marke der Lebenslinie, gilt diese, ebenso bei einer Lebenslinie, die selbst hinzugefügt oder entfernt ist. Wie bei Klassen speichert der Host diese abgeleitete Marke nicht zurück (`stored`), sonst bliebe sie nach einem Undo im Modell stehen. Annehmen entfernt die Klasse und damit den Typ der Lebenslinie (Löschlogik), Verwerfen nimmt die Marke weg.
+
+## Hauptmenü und Ribbon Bar (Konzept 2026-12-30, Entwurf, nichts gebaut)
+
+Ziel: ein vorzeigbarer Stand für Kollegen. Das Hauptfenster soll sich wie ein fertiges Programm anfühlen, ohne dass man die Kontextmenüs der Bäume kennen muss.
+
+*Bestand:* Das Menü hat nur "File" (New, Open, Open recent, Save, Save as, Exit). Das Ribbon hat "File" (New, Open, Save), "Edit" (Undo, Redo) und "Changes" (Set, Verfolgen, Annehmen, Verwerfen), alles reine Textknöpfe. Elemente anlegen, löschen, umbenennen, kopieren und einfügen gibt es nur über die Kontextmenüs und Tasten der Bäume. Ribbon und Menü halten je eigene `Runnable`s, der Zustand "ausgegraut" wird nur beim Ribbon gesetzt (Undo, Redo).
+
+*Vorschläge, die der Benutzer noch entscheidet:*
+
+1. *Eine Action pro Funktion:* Ribbonknopf und Menüpunkt hängen an derselben `Action` (Text, Tooltip, Icon, Tastenkürzel, Enabled). So stimmt der Zustand an beiden Stellen, und die Kontextmenüs der Bäume können dieselben Actions nehmen.
+2. *Menüs:* File (wie heute), Edit (Undo, Redo, Rename, Delete, Copy, Paste, wirkt auf den Baum mit dem Fokus und ist sonst ausgegraut), Changes (Track changes, Accept, Reject; Set-Auswahl bleibt nur im Ribbon, ein Untermenü wäre doppelt), Help (About Classman).
+3. *Ribbon:* Die drei Gruppen bleiben. Neu die Gruppe "Insert" mit den Elementen, die auch das Kontextmenü des Modellbaums anlegt: Package, Class, Interface, Enum, drei Diagrammarten, dazu Stereotype. Die Knöpfe legen im gewählten Package an, wie das Kontextmenü.
+4. *Icons:* Specman-Knöpfe haben Icons, Classman nur Text. Für den vorzeigbaren Stand wären Icons nötig (die Icons der Baumknoten gibt es schon). Offen: wo die Knopf-Icons herkommen, `classman.*` darf nicht von `specman.*` abhängen.
+5. *Zusammenführen und Review (C6)* und *Export (PDF, Bild)* erst nach diesem Schritt, eine Gruppe "Export" erscheint erst, wenn es etwas zu exportieren gibt. Ausgegraute Platzhalter vermeiden wir.
+
+*Entschieden (Benutzer 2026-12-30):* "Insert" kommt in die erste Version, sonst sind Ribbon und Menü zu leer, es gibt also eine Ribbon-Gruppe und ein Menü "Insert". Als Hilfe gibt es vorerst nur "About", ein Manual gibt es noch nicht. Specman bekommt bei dieser Gelegenheit ebenfalls Help, About, damit beide Programme symmetrisch sind (Specman hat heute kein Help-Menü, nur File, Edit, Format und Insert). Der Dialog liegt deshalb in `common` und wird von beiden benutzt. Die Set-Auswahl steht wie in Specman nur im Ribbon, nicht im Menü.
+
+*Noch offen:* Woher die Icons kommen (Vorschlag 4).
+
+*Schritte, nach jedem wird angehalten und geprüft:*
+
+* (M1) Actions für Undo, Redo, Verfolgen, Annehmen, Verwerfen, geteilt von Ribbon und Menü. Menüs "Edit" (zunächst nur Undo und Redo), "Changes" (Track, Accept, Reject) und "Help" (About, Dialog in `common`).
+* (M2) "Insert": Actions zum Anlegen im Baum, Menü und Ribbon-Gruppe, das Kontextmenü des Baums nutzt dieselben.
+* (M3) "Edit" vervollständigen: Rename, Delete, Copy, Paste, wirken auf den Baum mit Fokus.
+* (M4) Icons an Ribbon und Menüs.
+* (M5) Specman: Help, About mit demselben Dialog, in beiden Sprachen.
 
 ## Skizzen-Icons als Stereotypen (Konzept 2026-12-29)
 

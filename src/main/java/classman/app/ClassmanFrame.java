@@ -18,6 +18,7 @@ import classman.model.live.event.ModelChange;
 import classman.model.live.Stereotype_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
+import common.about.AboutDialog;
 import common.input.RunnableAction;
 import common.input.UiInputConventions;
 import common.input.WindowClosingListener;
@@ -63,15 +64,19 @@ public class ClassmanFrame extends JFrame {
   private final FileActions fileActions = new FileActions(this::newModel, this::openFile, this::open, this::saveFile,
     this::saveFileAs, this::exit);
   private final ChangeModeActions changeActions = new ChangeModeActions(() -> this.model);
-  private final ClassmanRibbon ribbon = new ClassmanRibbon(fileActions, changeActions, this::undo, this::redo);
+  private final WorkingCopySettings workingCopySettings = new WorkingCopySettings(Preferences.userNodeForPackage(ClassmanFrame.class));
+  private final MainWindowActions windowActions = new MainWindowActions(changeActions, this::undo, this::redo,
+    this::showAbout);
+  private final ClassmanRibbon ribbon = new ClassmanRibbon(fileActions, changeActions, windowActions, workingCopySettings);
   private final RecentModelFiles recentFiles = new RecentModelFiles(Preferences.userNodeForPackage(ClassmanFrame.class));
-  private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, fileActions);
+  private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, fileActions, windowActions);
   private ClassmanModel_LIMO model;
   private Path modelFile;
   private boolean hasUnsavedChanges;
   /** Set for a model which differs from its file whatever its history says, like one read from a working copy. */
   private boolean isUnsavedStateForced;
-  private final WorkingCopySession workingCopy = new WorkingCopySession(this, () -> model, this::showReloadedModel);
+  private final WorkingCopySession workingCopy = new WorkingCopySession(this, () -> model, this::showReloadedModel,
+    workingCopySettings);
   private ModelTreeModel modelTreeModel;
   private TreeMarks treeMarks;
   private ProfileTreeModel profileTreeModel;
@@ -87,6 +92,7 @@ public class ClassmanFrame extends JFrame {
     setContentPane(content);
     setJMenuBar(menuBar);
     bindUndoKeys();
+    workingCopySettings.whenChanged(workingCopy::applySettings);
     setSize(INITIAL_WIDTH, INITIAL_HEIGHT);
     Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
     setLocation((screen.width - INITIAL_WIDTH) / 2, (screen.height - INITIAL_HEIGHT) / 2);
@@ -122,15 +128,20 @@ public class ClassmanFrame extends JFrame {
       stereotype -> StereotypeDialog.choose(this, stereotype, new StereotypeNameCheck(model)),
       Toolkit.getDefaultToolkit().getSystemClipboard()));
     showUndoState();
-    ribbon.showChangeState();
+    showChangeState();
     showTitle();
   }
 
   private void modelChanged(List<ModelChange> changes) {
     refreshUnsavedState();
     if (changes.stream().anyMatch(change -> change.element() instanceof Settings_LIMO)) {
-      ribbon.showChangeState();
+      showChangeState();
     }
+  }
+
+  private void showChangeState() {
+    windowActions.showChangeState();
+    ribbon.showChangeState();
   }
 
   private void showTitle() {
@@ -269,7 +280,11 @@ public class ClassmanFrame extends JFrame {
   }
 
   private void showUndoState() {
-    ribbon.showUndoState(model.canUndo(), model.canRedo());
+    windowActions.showUndoState(model.canUndo(), model.canRedo());
+  }
+
+  private void showAbout() {
+    AboutDialog.show(this, AppTexts.ABOUT, AppTexts.PRODUCT);
   }
 
   private void bindUndoKeys() {

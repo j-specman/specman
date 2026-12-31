@@ -1,11 +1,16 @@
-package specman;
+package common.toolbar;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
-import specman.graphics.IconReader;
-import specman.graphics.SpecmanIcons;
+import common.graphics.SvgIcons;
+import common.graphics.ToolbarIcons;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.AbstractButton;
+import javax.swing.Action;
+import javax.swing.Icon;
+import javax.swing.JToggleButton;
+import javax.swing.UIManager;
+import java.awt.Color;
+import java.awt.Insets;
 
 /**
  * Toggle button for toolbars. Selected state: muted blue background with a light gray icon, so the active
@@ -21,8 +26,21 @@ public class ToolbarToggleButton extends JToggleButton {
   private static final Color SELECTED_ICON_COLOR = new Color(0xEE, 0xEE, 0xEE);
 
   public ToolbarToggleButton(String iconPath, String tooltip) {
+    this(iconPath, tooltip, ToolbarIcons.SIZE_TOOLBAR);
+  }
+
+  public ToolbarToggleButton(String iconPath, String tooltip, int iconSize) {
     setToolTipText(tooltip);
-    setIcon(IconReader.readSvgIcon(iconPath, SpecmanIcons.SIZE_TOOLBAR));
+    setIcon(SvgIcons.read(iconPath, iconSize));
+    applyToolbarToggleLook(this);
+  }
+
+  /** A toggle button for the action, which gives its tooltip and its selection, and its icon as
+   * {@link Action#LARGE_ICON_KEY}. The action's name is not shown. */
+  public ToolbarToggleButton(Action action) {
+    super(action);
+    setHideActionText(true);
+    setIcon((Icon) action.getValue(Action.LARGE_ICON_KEY));
     applyToolbarToggleLook(this);
   }
 

@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import specman.graphics.SpecmanIcons;
 import specman.toolbar.ChangeSetButton;
+import common.graphics.ToolbarIcons;
 import common.toolbar.ToolbarGroup;
+import common.toolbar.ToolbarToggleButton;
 import specman.ops.buttons.AcceptChangesADBLOpButton;
 import specman.ops.buttons.BirdsViewSpecmanOpButton;
 import specman.ops.buttons.CollapseAllOpButton;
@@ -104,11 +106,13 @@ class DiagramToolBarStructureTest {
     assertTrue(components(specman.findComponent(DiagramToolBar.class)).stream().anyMatch(ZoomComboBox.class::isInstance));
   }
 
+  /** The auto-load toggle is compact, so that its selected background doesn't look bigger than the other buttons. */
   @Test
-  void diagramToolBarButtonsHave24PixelIconsAndTooltips() {
+  void diagramToolBarButtonsHaveToolbarIconsAndTooltips() {
     for (AbstractButton button : buttons(specman.findComponent(DiagramToolBar.class))) {
       if (!(button instanceof ChangeSetButton)) {
-        assertToolbarIcon(button);
+        assertToolbarIcon(button, i18n("toolbar.autoload").equals(button.getToolTipText())
+          ? ToolbarIcons.SIZE_TOOLBAR_COMPACT : SpecmanIcons.SIZE_TOOLBAR);
       }
       if (!shefButtons().contains(button)) {
         assertNotNull(button.getToolTipText());
@@ -129,10 +133,10 @@ class DiagramToolBarStructureTest {
     return (JLabel) autoSave.getRenderer().getListCellRendererComponent(new JList<>(), value, index, false, false);
   }
 
-  private static void assertToolbarIcon(AbstractButton button) {
+  private static void assertToolbarIcon(AbstractButton button, int size) {
     assertNotNull(button.getIcon());
-    assertEquals(SpecmanIcons.SIZE_TOOLBAR, button.getIcon().getIconWidth());
-    assertEquals(SpecmanIcons.SIZE_TOOLBAR, button.getIcon().getIconHeight());
+    assertEquals(size, button.getIcon().getIconWidth());
+    assertEquals(size, button.getIcon().getIconHeight());
   }
 
   /**

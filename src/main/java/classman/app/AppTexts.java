@@ -11,6 +11,9 @@ final class AppTexts {
   static final String GROUP_FILE = "File";
   static final String GROUP_EDIT = "Edit";
   static final String GROUP_CHANGES = "Changes";
+  static final String HELP = "Help";
+  static final String SETTINGS = "Settings";
+  static final String ABOUT = "About Classman";
   static final String UNDO = "Undo";
   static final String REDO = "Redo";
   static final String NEW_PACKAGE = "New package";
@@ -91,7 +94,13 @@ final class AppTexts {
   static final String SAVE = "Save";
   static final String TRACK_CHANGES = "Track changes";
   static final String TRACK_CHANGES_TIP = "Mark what you change in the diagrams with the change set";
-  static final String CHANGE_SET = "Change set";
+  static final String CHANGE_SET = "Change Set";
+  static final String AUTOSAVE_TIP = "Auto-save: write the working copy automatically";
+  static final String AUTOSAVE_OFF = "Off";
+  static final String AUTOSAVE_5_SECONDS = "5 sec";
+  static final String AUTOSAVE_1_MINUTE = "1 min";
+  static final String AUTOSAVE_15_MINUTES = "15 min";
+  static final String AUTOLOAD_TIP = "Auto-load: load changes of the working copy automatically";
   static final String CHANGE_SET_TIP = "Choose the change set whose marks are written";
   static final String ACCEPT_CHANGES = "Accept";
   static final String ACCEPT_CHANGES_TIP = "Accept the changes of the change set in all diagrams";

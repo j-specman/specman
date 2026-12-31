@@ -1,6 +1,6 @@
 package net.atlanticbb.tantlinger.shef;
 
-import specman.ToolbarToggleButton;
+import common.toolbar.ToolbarToggleButton;
 import specman.editarea.TextPassageContextMenu;
 import specman.graphics.IconReader;
 import specman.graphics.SpecmanIcons;

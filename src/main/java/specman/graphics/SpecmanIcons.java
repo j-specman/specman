@@ -1,14 +1,16 @@
 package specman.graphics;
 
+import common.graphics.ToolbarIcons;
+
 /**
  * Single place mapping each icon function to its SVG resource path. Callers and IconResourcesTest use these constants.
  */
 public final class SpecmanIcons {
 
   /** Menus, popups, context menus and the SHEF format toolbar. */
-  public static final int SIZE_SMALL = 16;
+  public static final int SIZE_SMALL = ToolbarIcons.SIZE_SMALL;
   /** Large toolbar buttons (DiagramToolBar, undo/redo large icon). */
-  public static final int SIZE_TOOLBAR = 24;
+  public static final int SIZE_TOOLBAR = ToolbarIcons.SIZE_TOOLBAR;
   /** Step-type icons of the step bar. */
   public static final int SIZE_STEP = 28;
   /** Header icon of dialogs. */
@@ -22,9 +24,9 @@ public final class SpecmanIcons {
   // DiagramToolBar
   public static final String TONE = MATERIAL + "contrast.svg";
   public static final String TOGGLE_BORDER = MATERIAL + "rounded_corner.svg";
-  public static final String TRACK_CHANGES = MATERIAL + "format_ink_highlighter.svg";
-  public static final String ACCEPT_CHANGES = MATERIAL + "check_circle.svg";
-  public static final String REJECT_CHANGES = MATERIAL + "cancel.svg";
+  public static final String TRACK_CHANGES = ToolbarIcons.TRACK_CHANGES;
+  public static final String ACCEPT_CHANGES = ToolbarIcons.ACCEPT_CHANGES;
+  public static final String REJECT_CHANGES = ToolbarIcons.REJECT_CHANGES;
   public static final String MERGE_CHANGE_SETS = MATERIAL + "merge.svg";
   public static final String REVIEW = MATERIAL + "text_compare.svg";
   public static final String BIRDS_VIEW = MATERIAL + "visibility.svg";
@@ -41,14 +43,14 @@ public final class SpecmanIcons {
   public static final String MOVE_RIGHT = MATERIAL + "arrow_right.svg";
 
   // File menu
-  public static final String FILE_NEW = MATERIAL + "note_add.svg";
-  public static final String FILE_OPEN = MATERIAL + "folder_open.svg";
-  public static final String FILE_SAVE = MATERIAL + "save.svg";
-  public static final String AUTO_LOAD = MATERIAL + "autorenew.svg";
-  public static final String AUTO_SAVE = MATERIAL + "save_clock.svg";
-  public static final String FILE_SAVE_AS = MATERIAL + "save_as.svg";
-  public static final String SETTINGS = MATERIAL + "settings.svg";
-  public static final String EXIT = MATERIAL + "logout.svg";
+  public static final String FILE_NEW = ToolbarIcons.FILE_NEW;
+  public static final String FILE_OPEN = ToolbarIcons.FILE_OPEN;
+  public static final String FILE_SAVE = ToolbarIcons.FILE_SAVE;
+  public static final String AUTO_LOAD = ToolbarIcons.AUTO_LOAD;
+  public static final String AUTO_SAVE = ToolbarIcons.AUTO_SAVE;
+  public static final String FILE_SAVE_AS = ToolbarIcons.FILE_SAVE_AS;
+  public static final String SETTINGS = ToolbarIcons.SETTINGS;
+  public static final String EXIT = ToolbarIcons.EXIT;
 
   // Collapse/expand all steps (toolbar)
   public static final String COLLAPSE_ALL = MATERIAL + "unfold_less.svg";
@@ -77,8 +79,8 @@ public final class SpecmanIcons {
   public static final String FONT_SIZE = MATERIAL + "format_size.svg";
   public static final String FONT_COLOR = MATERIAL + "format_color_text.svg";
   public static final String STEPNUMBER_LINK = MATERIAL + "jump_to_element.svg";
-  public static final String UNDO = MATERIAL + "undo.svg";
-  public static final String REDO = MATERIAL + "redo.svg";
+  public static final String UNDO = ToolbarIcons.UNDO;
+  public static final String REDO = ToolbarIcons.REDO;
   public static final String SELECT_ALL = MATERIAL + "select_all.svg";
   public static final String FIND_REPLACE = MATERIAL + "search.svg";
   public static final String LINE_BREAK = MATERIAL + "keyboard_return.svg";

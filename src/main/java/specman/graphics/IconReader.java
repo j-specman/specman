@@ -1,6 +1,7 @@
 package specman.graphics;
 
 import com.formdev.flatlaf.extras.FlatSVGIcon;
+import common.graphics.SvgIcons;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -36,22 +37,9 @@ public class IconReader {
     }
   }
 
-  /**
-   * Loads an SVG classpath resource as vector icon. Pure black is mapped to the current label foreground
-   * color, so the icon follows the look-and-feel; all other colors stay untouched.
-   */
+  /** Loads an SVG classpath resource as vector icon, see {@link SvgIcons#read}. */
   public static FlatSVGIcon readSvgIcon(String svgPath, int size) {
-    assertIconResourceNotNull(svgPath);
-    FlatSVGIcon icon = new FlatSVGIcon(svgPath, size, size, IconReader.class.getClassLoader());
-    icon.setColorFilter(new FlatSVGIcon.ColorFilter(
-        color -> Color.BLACK.equals(color) ? UIManager.getColor("Label.foreground") : color));
-    return icon;
-  }
-
-  private static void assertIconResourceNotNull(String svgPath) {
-    if (IconReader.class.getClassLoader().getResource(svgPath) == null) {
-      throw new IllegalArgumentException("Can't load svg icon " + svgPath);
-    }
+    return SvgIcons.read(svgPath, size);
   }
 
 }
