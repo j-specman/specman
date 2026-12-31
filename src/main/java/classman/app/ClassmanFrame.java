@@ -3,6 +3,7 @@ package classman.app;
 import classman.app.tree.ElementTree;
 import classman.app.tree.ModelTreeModel;
 import classman.app.tree.PackageFolding;
+import classman.app.tree.ReviewCollapse;
 import classman.app.tree.ProfileTreeModel;
 import classman.app.tree.TreeMarks;
 import classman.app.tree.TreeViewState;
@@ -61,6 +62,7 @@ public class ClassmanFrame extends JFrame {
 
   private final ElementTree modelTree = new ElementTree(true);
   private final PackageFolding packageFolding = new PackageFolding(modelTree);
+  private final ReviewCollapse reviewCollapse = new ReviewCollapse(modelTree);
   private final ElementTree profileTree = new ElementTree(true);
   private final DiagramViews diagramViews = new DiagramViews();
   private final FileActions fileActions = new FileActions(this::newModel, this::openFile, this::open, this::saveFile,
@@ -68,7 +70,7 @@ public class ClassmanFrame extends JFrame {
   private final ChangeModeActions changeActions = new ChangeModeActions(() -> this.model);
   private final WorkingCopySettings workingCopySettings = new WorkingCopySettings(Preferences.userNodeForPackage(ClassmanFrame.class));
   private final MainWindowActions windowActions = new MainWindowActions(changeActions, this::undo, this::redo,
-    this::showAbout);
+    this::review, this::showAbout);
   private final ClassmanRibbon ribbon = new ClassmanRibbon(fileActions, changeActions, windowActions, workingCopySettings);
   private final RecentModelFiles recentFiles = new RecentModelFiles(Preferences.userNodeForPackage(ClassmanFrame.class));
   private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, fileActions, windowActions);
@@ -283,6 +285,12 @@ public class ClassmanFrame extends JFrame {
 
   private void showUndoState() {
     windowActions.showUndoState(model.canUndo(), model.canRedo());
+  }
+
+  private void review() {
+    if (treeMarks != null) {
+      reviewCollapse.collapseUnmarked(treeMarks);
+    }
   }
 
   private void showAbout() {

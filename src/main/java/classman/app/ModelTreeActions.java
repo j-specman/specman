@@ -12,7 +12,6 @@ import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramSerializer_V001;
 import classman.model.live.AbstractElement_LIMO;
-import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
@@ -27,8 +26,8 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 
-/** What the user can do with the tree of the model: create packages and classes below the selected node, and delete it
- * or a relation. */
+/** What the user can do with the tree of the model: create packages, classes and diagrams in the selected package, rename
+ * and delete nodes. */
 class ModelTreeActions {
   private final JTree tree;
   private final ModelTreeModel treeModel;
@@ -100,9 +99,8 @@ class ModelTreeActions {
   }
 
   /**
-   * Lets the user type the name of a new element into its place in the tree, below the selected package or beside the
-   * selected element, see {@link NewElementTyping}. While changes are tracked the new element is marked as added, in the
-   * same step.
+   * Lets the user type the name of a new element into its place in the tree, in the selected package, see
+   * {@link NewElementTyping}. While changes are tracked the new element is marked as added, in the same step.
    * @param create makes the element in the package with the name, which is not empty
    * @param whenCreated is run with the element after it is selected
    */
@@ -183,20 +181,16 @@ class ModelTreeActions {
     }
   }
 
-  /** The package which gets the new element: the selected one, or the one which the selected class or the class of the
-   * selected member lies in. */
-  private Package_LIMO targetPackage() {
+  /** @return whether something new can be made now: only in a package, which is the selected one, or the root if nothing is
+   * selected. Next to a class or a diagram it would be a sister of it and not part of it, which confuses. */
+  boolean canCreate() {
     Object selected = selectedElement();
-    if (selected instanceof AbstractMember_LIMO member) {
-      return member.classifier().parent();
-    }
-    if (selected instanceof Relation_LIMO relation && relation.sourceClass() != null) {
-      return relation.sourceClass().parent();
-    }
-    if (selected instanceof Package_LIMO selectedPackage) {
-      return selectedPackage;
-    }
-    return selected instanceof AbstractNode_LIMO node ? node.parent() : model.root();
+    return selected == null || selected instanceof Package_LIMO;
+  }
+
+  /** @return the package which gets the new element, the selected one or the root */
+  private Package_LIMO targetPackage() {
+    return selectedElement() instanceof Package_LIMO selectedPackage ? selectedPackage : model.root();
   }
 
   /** @return what the selected node of the tree stands for, null if nothing is selected */

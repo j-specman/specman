@@ -68,6 +68,12 @@ public class TreeMarks implements ModelListener {
     return treeNode.getUserObject() instanceof AbstractElement_LIMO element ? ElementMarks.of(element) : null;
   }
 
+  /** @return true if something below the node carries a mark, whether or not the node is collapsed. A diagram has nothing
+   * below it, its content is not part of the tree. */
+  boolean hasMarksBelow(DefaultMutableTreeNode treeNode) {
+    return !setsBelow(treeNode).isEmpty();
+  }
+
   /** @return the change set of a mark which the node hides, null if it hides none. A diagram hides its content. Another
    * node hides what lies below it as long as it is collapsed. */
   String hintOf(DefaultMutableTreeNode treeNode, boolean isExpanded) {

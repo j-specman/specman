@@ -17,6 +17,7 @@ final class MainWindowActions {
   final Action track;
   final Action accept;
   final Action reject;
+  final Action review;
   final Action about;
   private final ChangeModeActions changes;
 
@@ -24,9 +25,11 @@ final class MainWindowActions {
    * @param changes what the user can do with the tracking of changes
    * @param undoWork is run when the user wants to take back the last step
    * @param redoWork is run when the user wants to do the step again which was taken back
+   * @param reviewWork is run when the user wants to see only what has changes in the model tree
    * @param aboutWork is run when the user wants to know what program this is
    */
-  MainWindowActions(ChangeModeActions changes, Runnable undoWork, Runnable redoWork, Runnable aboutWork) {
+  MainWindowActions(ChangeModeActions changes, Runnable undoWork, Runnable redoWork, Runnable reviewWork,
+                    Runnable aboutWork) {
     this.changes = changes;
     undo = action(AppTexts.UNDO, null, null, undoWork);
     undo.putValue(Action.ACCELERATOR_KEY, UiInputConventions.menuShortcut(KeyEvent.VK_Z));
@@ -38,6 +41,7 @@ final class MainWindowActions {
       () -> changes.track(!changes.isTracking()));
     accept = action(AppTexts.ACCEPT_CHANGES, AppTexts.ACCEPT_CHANGES_TIP, ToolbarIcons.ACCEPT_CHANGES, changes::accept);
     reject = action(AppTexts.REJECT_CHANGES, AppTexts.REJECT_CHANGES_TIP, ToolbarIcons.REJECT_CHANGES, changes::reject);
+    review = action(AppTexts.REVIEW, AppTexts.REVIEW_TIP, ToolbarIcons.REVIEW, reviewWork);
     about = action(AppTexts.ABOUT, null, null, aboutWork);
     showUndoState(false, false);
   }

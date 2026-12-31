@@ -146,7 +146,7 @@ class ModelTreeActionsTest {
     frame.setVisible(true);
     try {
       tree.expandRow(1);
-      select(kunde);
+      select(core);
       flush();
 
       actions.createClassifier(ClassKind_V001.CLASS);
@@ -193,15 +193,14 @@ class ModelTreeActionsTest {
     assertFalse(model.canUndo());
   }
 
-  /** With a class selected, the new package lies beside it. */
+  /** Something new can only be made in a package, not next to a class or a diagram, which would make it a sister of it. */
   @Test
-  void packageBesideSelectedClass() {
+  void creatingOnlyInPackages() {
+    select(core);
+    assertTrue(actions.canCreate());
+
     select(kunde);
-    actions.createPackage();
-
-    typeAndStop("Sub");
-
-    assertEquals("Sub", core.children().get(2).name.get());
+    assertFalse(actions.canCreate());
   }
 
   /** Without a selection, the new element goes to the root. */
@@ -214,11 +213,11 @@ class ModelTreeActionsTest {
     assertEquals("Color", model.root().children().get(1).name.get());
   }
 
-  /** A new class diagram lies in the package of the selection, is empty but readable, and carries its own ID and the name
+  /** A new class diagram lies in the selected package, is empty but readable, and carries its own ID and the name
    * which was typed. */
   @Test
   void newClassDiagram() throws Exception {
-    select(kunde);
+    select(core);
     actions.createClassDiagram();
 
     typeAndStop("Overview");
@@ -232,11 +231,11 @@ class ModelTreeActionsTest {
     assertTrue(source.elements.isEmpty());
   }
 
-  /** A new sketch diagram lies in the package of the selection, is empty but readable, and carries its own ID and the name
+  /** A new sketch diagram lies in the selected package, is empty but readable, and carries its own ID and the name
    * which was typed. */
   @Test
   void newSketchDiagram() throws Exception {
-    select(kunde);
+    select(core);
     actions.createSketchDiagram();
 
     typeAndStop("Idea");
@@ -255,14 +254,14 @@ class ModelTreeActionsTest {
   void newDiagramIsOpened() {
     List<Diagram_LIMO> opened = new ArrayList<>();
     actions.whenDiagramCreated(opened::add);
-    select(kunde);
+    select(core);
 
     actions.createSequenceDiagram();
     typeAndStop("Flow");
-    select(kunde);
+    select(core);
     actions.createClassDiagram();
     typeAndStop("Overview");
-    select(kunde);
+    select(core);
     actions.createClassDiagram();
     typeAndStop("");
 

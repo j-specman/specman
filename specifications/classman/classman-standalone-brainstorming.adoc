@@ -396,13 +396,15 @@ Reihenfolge nach Beschluss des Benutzers: erst der Änderungsmodus, dann Hauptme
 
 1. *Merge ist reines Umhängen:* Alle Marken des Quell-Sets A bekommen das aktuelle Set B als Set, im Modell (Knoten, Namens- und Textmarken, Member, Relationen, Assoziationsklassen) und in allen Diagrammquellen. Marken und Backups (`was(...)`) bleiben sonst unverändert. Konflikte gibt es nicht, denn jede Marke hat genau ein Set, und zwei Sets an derselben Stelle gibt es im Format nicht. Ein Undo-Schritt, keine Rückfrage (das Undo genügt). Es wird neu gezeichnet wie nach Annehmen und Verwerfen.
 2. *Bedienung wie Specman:* Ein Knopf "Merge" (Icon `merge.svg`) öffnet ein Popup mit allen anderen Sets und ihrem Farbpunkt. Der Klick auf ein Set führt es in das aktuelle zusammen. Das aktuelle Set kommt nicht vor. Sets ohne Marken sind ein Nullvorgang, das Popup filtert nicht (Alternative: nur Sets mit Marken, dann bräuchte das Popup einen Scan beim Öffnen, Vorschlag: erst wenn es stört).
-3. *Review klappt nur zu:* Der Knopf (Icon `text_compare.svg`) klappt jedes Package zu, in dem und an dem keine Marke irgendeines Sets liegt. Packages mit Marken bleiben, wie sie sind, und ein zugeklapptes zeigt seine Marke über den Hinweis am Icon. Die Klappung läuft wie ein Klick des Benutzers (`PackageFolding`), also ohne Undo, und wird wie jede Klappung in der Datei gemerkt. Ein Knopf zum Wiederaufklappen kommt nicht, der Baum lässt sich von Hand aufklappen (Vorschlag: erst bauen, wenn er fehlt).
+3. *Review klappt nur zu (geändert 2026-12-31 nach dem ersten Versuch des Benutzers):* Der Knopf (Icon `text_compare.svg`) klappt jeden Knoten mit Kindern zu, unter dem keine Marke irgendeines Sets liegt, also Packages und Klassen (Klassen ohne Änderung an Attributen, Operationen oder Relationen). Die eigene Marke des Knotens zählt nicht, sie zeigt der Knoten selbst. Knoten mit einer Marke darunter bleiben, wie sie sind, ein zugeklappter zeigt sie über den Hinweis am Icon. Die Wurzel bleibt offen. Es wird von innen nach außen geklappt, weil `JTree.collapsePath` die Eltern eines Pfads wieder aufklappt. Packages merkt sich `PackageFolding` wie bei einem Klick, ohne Undo, Klassen merkt sich nichts. Ein Knopf zum Wiederaufklappen kommt nicht, der Baum lässt sich von Hand aufklappen (Vorschlag: erst bauen, wenn er fehlt).
 4. *Nichts in den Diagrammen:* Review betrifft nur den Modellbaum. Die Diagramme haben nichts Klappbares, und geöffnete Diagramme bleiben unberührt.
 
 *Schritte:*
 
 * (C6a) Merge: Umhängen im Modell (neue Klasse neben `ModelChangeResolution`, nutzt den Spiegel und die Renamer), Umhängen in den Diagrammquellen über `DiagramKinds.renamed`, Knopf mit Popup in der Gruppe. Test: Marken des Sets A in Klasse, Member, Relation, Paketname und Diagramm stehen danach bei B, ein Undo bringt sie zurück.
-* (C6b) Review: Regel "Package ohne Marke darin oder daran" in `TreeMarks`, Knopf in der Gruppe, Klappen über `PackageFolding`.
+* (C6b) Review: `TreeMarks.hasMarksBelow`, `ReviewCollapse` (Knopf in der Gruppe).
+
+*Stand 2026-12-31:* C6a (Merge) gebaut und vom Benutzer geprüft (`ModelChangeSetMerge`, `ModelMirrorEdit`, `MergeChangeSetsButton`). C6b (Review) gebaut: `TreeMarks.hasMarksBelow`, `ReviewCollapse`, Knopf "Review" rechts neben Merge.
 
 ## Hauptmenü und Ribbon Bar (Konzept 2026-12-30, Entwurf, nichts gebaut)
 
@@ -429,6 +431,8 @@ Ziel: ein vorzeigbarer Stand für Kollegen. Das Hauptfenster soll sich wie ein f
 * (M3) "Edit" vervollständigen: Rename, Delete, Copy, Paste, wirken auf den Baum mit Fokus. *Entfällt (Benutzer 2026-12-31).*
 * (M4) Icons an Ribbon und Menüs.
 * (M5) Specman: Help, About mit demselben Dialog, in beiden Sprachen.
+
+*Kontextmenü des Modellbaums (entschieden 2026-12-31):* Neues Package, Element und Diagramm lässt sich nur in einem Package anlegen, bei einer Klasse, einem Diagramm oder einem Member sind die Einträge ausgegraut. Vorher entstand dort ein Schwesterelement, das wirkte wie ein Unterelement und verwirrte. Die Einträge stehen als "New package" und die Untermenüs "New element" (Class, Interface, Enum) und "New diagram" (Class, Sequence, Sketch diagram). Ohne Auswahl gilt die Wurzel.
 
 ## Skizzen-Icons als Stereotypen (Konzept 2026-12-29)
 

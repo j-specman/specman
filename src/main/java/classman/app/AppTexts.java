@@ -19,12 +19,14 @@ final class AppTexts {
   static final String UNDO = "Undo";
   static final String REDO = "Redo";
   static final String NEW_PACKAGE = "New package";
-  static final String NEW_CLASS = "New class";
-  static final String NEW_INTERFACE = "New interface";
-  static final String NEW_ENUM = "New enum";
-  static final String NEW_CLASS_DIAGRAM = "New class diagram";
-  static final String NEW_SEQUENCE_DIAGRAM = "New sequence diagram";
-  static final String NEW_SKETCH_DIAGRAM = "New sketch diagram";
+  static final String NEW_ELEMENT = "New element";
+  static final String NEW_DIAGRAM = "New diagram";
+  static final String CLASS = "Class";
+  static final String INTERFACE = "Interface";
+  static final String ENUM = "Enum";
+  static final String CLASS_DIAGRAM = "Class diagram";
+  static final String SEQUENCE_DIAGRAM = "Sequence diagram";
+  static final String SKETCH_DIAGRAM = "Sketch diagram";
   static final String SHOW_IN_DIAGRAM = "Show in diagram";
 
   /** @return the entry which shows an element in the one diagram where it appears */
@@ -109,6 +111,8 @@ final class AppTexts {
   static final String REJECT_CHANGES = "Reject";
   static final String REJECT_CHANGES_TIP = "Reject the changes of the change set in all diagrams";
   static final String MERGE_CHANGE_SETS_TIP = "Merge another change set into the chosen one: all its marks get the chosen change set";
+  static final String REVIEW = "Review";
+  static final String REVIEW_TIP = "Collapse the nodes of the model tree which have no changes below them, to review the changes";
   static final String DIAGRAM_AREA_HINT = "Double-click a diagram in the model tree to open it.";
   static final String CLOSE_DIAGRAM = "Close";
   static final String DETACH_DIAGRAM = "Open in own window";
