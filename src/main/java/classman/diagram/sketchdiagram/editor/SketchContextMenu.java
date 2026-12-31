@@ -2,8 +2,8 @@ package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ShowInModelMenuItem;
-import classman.diagram.sketchdiagram.model.v001.HorizontalAlign_V001;
-import classman.diagram.sketchdiagram.model.v001.VerticalAlign_V001;
+import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
+import classman.diagram.common.model.v001.shape.VerticalAlign_V001;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JMenu;

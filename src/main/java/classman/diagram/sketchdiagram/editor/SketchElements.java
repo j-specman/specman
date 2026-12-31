@@ -1,10 +1,10 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.GroupModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
-import classman.diagram.sketchdiagram.model.v001.OutlineModel_V001;
+import classman.diagram.common.model.v001.shape.OutlineModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 
 import java.util.ArrayList;

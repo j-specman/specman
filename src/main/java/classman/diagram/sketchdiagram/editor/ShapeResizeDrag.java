@@ -1,8 +1,8 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.TextFieldModel_V001;
-import classman.diagram.sketchdiagram.render.SketchShapeLayouter;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.TextFieldModel_V001;
+import classman.diagram.common.render.shape.ShapeLayouter;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -14,7 +14,7 @@ import java.util.function.ToDoubleFunction;
  * grid, the opposite edges stay. The shape doesn't get narrower than {@link #MINIMUM_WIDTH} (a shape without text: smaller) or lower than its text needs. */
 final class ShapeResizeDrag extends SketchDrag {
     /** The least width of a shape with a text; a shape without text may be as small as {@link
-     * SketchShapeLayouter#LEAST_EMPTY_SIZE}. */
+     * ShapeLayouter#LEAST_EMPTY_SIZE}. */
     static final int MINIMUM_WIDTH = 20;
 
     private final AbstractShapeModel_V001 shape;
@@ -67,8 +67,8 @@ final class ShapeResizeDrag extends SketchDrag {
      * empty one for one without, and the same for a text field, which is only as wide as its text and may stand in a narrow
      * bar */
     static int minimumWidthOf(AbstractShapeModel_V001 shape) {
-        boolean isSmallAllowed = SketchShapeLayouter.hasNoText(shape) || shape instanceof TextFieldModel_V001;
-        return isSmallAllowed ? (int) SketchShapeLayouter.LEAST_EMPTY_SIZE : MINIMUM_WIDTH;
+        boolean isSmallAllowed = ShapeLayouter.hasNoText(shape) || shape instanceof TextFieldModel_V001;
+        return isSmallAllowed ? (int) ShapeLayouter.LEAST_EMPTY_SIZE : MINIMUM_WIDTH;
     }
 
     @Override

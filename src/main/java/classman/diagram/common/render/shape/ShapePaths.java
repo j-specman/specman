@@ -1,16 +1,16 @@
-package classman.diagram.sketchdiagram.render;
+package classman.diagram.common.render.shape;
 
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.BoxModel_V001;
-import classman.diagram.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.model.v001.shape.EllipseModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.CORNER_STEPS;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.ELLIPSE_STEPS;
+import static classman.diagram.common.render.shape.ShapeStyle.CORNER_STEPS;
+import static classman.diagram.common.render.shape.ShapeStyle.ELLIPSE_STEPS;
 
 /** The borders of shapes as closed paths, to find points on them. Every path starts at the middle of the top side, runs
  * clockwise and ends where it started. */

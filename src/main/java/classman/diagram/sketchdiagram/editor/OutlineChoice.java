@@ -1,7 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.diagram.sketchdiagram.model.v001.LinePattern_V001;
-import classman.diagram.sketchdiagram.model.v001.OutlineModel_V001;
+import classman.diagram.common.model.v001.shape.LinePattern_V001;
+import classman.diagram.common.model.v001.shape.OutlineModel_V001;
 
 import java.util.Objects;
 

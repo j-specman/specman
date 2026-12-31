@@ -1,5 +1,8 @@
 package classman.diagram.sketchdiagram.render;
 
+import classman.diagram.common.render.shape.ShapePaths;
+import classman.diagram.common.render.shape.ShapeLayout;
+import classman.diagram.common.render.shape.ShapeLayouter;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.BoxGeometry;
@@ -7,12 +10,11 @@ import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.TextMeasurer;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.sketchdiagram.model.v001.rules.SketchRuleChecker_V001;
-
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -20,7 +22,6 @@ import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-
 import static classman.diagram.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 
 /**
@@ -29,7 +30,7 @@ import static classman.diagram.common.render.DiagramStyle.ARROW_HALF_WIDTH;
  * border of their shapes. Groups only tell which elements belong together, they draw nothing.
  */
 public class SketchDiagramLayouter {
-    private final SketchShapeLayouter shapeLayouter;
+    private final ShapeLayouter shapeLayouter;
     private final SketchLineLayouter lineLayouter;
     private final SketchRuleChecker_V001 ruleChecker = new SketchRuleChecker_V001();
 
@@ -43,7 +44,7 @@ public class SketchDiagramLayouter {
 
     /** @param icons gives the pictures which icons refer to by the name of a configuration of the host */
     public SketchDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons) {
-        this.shapeLayouter = new SketchShapeLayouter(measurer, changeColors, icons);
+        this.shapeLayouter = new ShapeLayouter(measurer, changeColors, icons);
         this.lineLayouter = new SketchLineLayouter(changeColors);
     }
 

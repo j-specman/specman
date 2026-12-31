@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
 
 import java.util.List;
 

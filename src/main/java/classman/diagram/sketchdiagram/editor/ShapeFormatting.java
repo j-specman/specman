@@ -2,12 +2,12 @@ package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.StyleProperty_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.HorizontalAlign_V001;
-import classman.diagram.sketchdiagram.model.v001.TextAlignModel_V001;
-import classman.diagram.sketchdiagram.model.v001.VerticalAlign_V001;
-import classman.diagram.sketchdiagram.render.SketchShapeLayouter;
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
+import classman.diagram.common.model.v001.shape.TextAlignModel_V001;
+import classman.diagram.common.model.v001.shape.VerticalAlign_V001;
+import classman.diagram.common.render.shape.ShapeLayouter;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -46,13 +46,13 @@ final class ShapeFormatting {
 
     /** @return the alignment which all shapes have, null if they differ */
     HorizontalAlign_V001 commonHorizontal() {
-        HorizontalAlign_V001 common = SketchShapeLayouter.alignOf(first()).horizontal;
-        return shapes.stream().allMatch(shape -> SketchShapeLayouter.alignOf(shape).horizontal == common) ? common : null;
+        HorizontalAlign_V001 common = ShapeLayouter.alignOf(first()).horizontal;
+        return shapes.stream().allMatch(shape -> ShapeLayouter.alignOf(shape).horizontal == common) ? common : null;
     }
 
     VerticalAlign_V001 commonVertical() {
-        VerticalAlign_V001 common = SketchShapeLayouter.alignOf(first()).vertical;
-        return shapes.stream().allMatch(shape -> SketchShapeLayouter.alignOf(shape).vertical == common) ? common : null;
+        VerticalAlign_V001 common = ShapeLayouter.alignOf(first()).vertical;
+        return shapes.stream().allMatch(shape -> ShapeLayouter.alignOf(shape).vertical == common) ? common : null;
     }
 
     /** @return the parts of the style which every shape has, which is what the style dialog can change for all */
@@ -85,7 +85,7 @@ final class ShapeFormatting {
     boolean setHorizontal(HorizontalAlign_V001 horizontal) {
         boolean changed = false;
         for (AbstractShapeModel_V001 shape : shapes) {
-            changed |= assignAlign(shape, new TextAlignModel_V001(horizontal, SketchShapeLayouter.alignOf(shape).vertical));
+            changed |= assignAlign(shape, new TextAlignModel_V001(horizontal, ShapeLayouter.alignOf(shape).vertical));
         }
         return changed;
     }
@@ -93,7 +93,7 @@ final class ShapeFormatting {
     boolean setVertical(VerticalAlign_V001 vertical) {
         boolean changed = false;
         for (AbstractShapeModel_V001 shape : shapes) {
-            changed |= assignAlign(shape, new TextAlignModel_V001(SketchShapeLayouter.alignOf(shape).horizontal, vertical));
+            changed |= assignAlign(shape, new TextAlignModel_V001(ShapeLayouter.alignOf(shape).horizontal, vertical));
         }
         return changed;
     }
@@ -130,8 +130,8 @@ final class ShapeFormatting {
     /** Gives the shape the alignment; the one which its kind has anyway is not written to the source.
      * @return true if the shape is aligned differently now */
     static boolean assignAlign(AbstractShapeModel_V001 shape, TextAlignModel_V001 align) {
-        TextAlignModel_V001 before = SketchShapeLayouter.alignOf(shape);
-        shape.align = align.equals(SketchShapeLayouter.defaultAlignOf(shape)) ? null : align;
+        TextAlignModel_V001 before = ShapeLayouter.alignOf(shape);
+        shape.align = align.equals(ShapeLayouter.defaultAlignOf(shape)) ? null : align;
         return !before.equals(align);
     }
 }

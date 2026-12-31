@@ -2,12 +2,12 @@ package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.StyleProperty_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
-import classman.diagram.sketchdiagram.model.v001.OutlineModel_V001;
+import classman.diagram.common.model.v001.shape.OutlineModel_V001;
 
 import java.util.EnumSet;
 import java.util.Set;

@@ -2,12 +2,12 @@ package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.StyleProperty_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
-import classman.diagram.sketchdiagram.model.v001.OutlineModel_V001;
-import classman.diagram.sketchdiagram.model.v001.TextAlignModel_V001;
-import classman.diagram.sketchdiagram.render.SketchShapeLayouter;
+import classman.diagram.common.model.v001.shape.OutlineModel_V001;
+import classman.diagram.common.model.v001.shape.TextAlignModel_V001;
+import classman.diagram.common.render.shape.ShapeLayouter;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -29,7 +29,7 @@ final class SketchTextLook {
         this.styleProperties.addAll(source.styleProperties());
         this.bold = source.bold;
         this.italic = source.italic;
-        this.align = SketchShapeLayouter.alignOf(source);
+        this.align = ShapeLayouter.alignOf(source);
         this.outline = source instanceof AbstractOutlinedShapeModel_V001 outlined ? outlined.outline.copy() : null;
     }
 

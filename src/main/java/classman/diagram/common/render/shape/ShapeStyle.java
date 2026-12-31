@@ -1,9 +1,9 @@
-package classman.diagram.sketchdiagram.render;
+package classman.diagram.common.render.shape;
 
 import classman.diagram.common.render.DiagramStyle;
 
-/** The measures and colors which only sketch diagrams have, next to those of {@link DiagramStyle}. */
-public final class SketchDiagramStyle {
+/** The measures and colors of free shapes (box, ellipse, text field, icon), next to those of {@link DiagramStyle}. */
+public final class ShapeStyle {
     /** The background of a box and an ellipse which have none of their own: paper white, so shapes cover what lies below. */
     public static final String SHAPE_FILL = DiagramStyle.WHITE;
     /** The space between the text of a text field and its border. */
@@ -26,6 +26,6 @@ public final class SketchDiagramStyle {
     /** Into how many parts the circumference of a rounded corner is cut, to find points on it. */
     public static final int CORNER_STEPS = 8;
 
-    private SketchDiagramStyle() {
+    private ShapeStyle() {
     }
 }

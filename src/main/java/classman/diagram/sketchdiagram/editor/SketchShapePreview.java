@@ -4,12 +4,12 @@ import classman.diagram.common.editor.StylePreview;
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.render.Scene;
-import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.BoxModel_V001;
-import classman.diagram.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.model.v001.shape.EllipseModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
-import classman.diagram.sketchdiagram.model.v001.TextFieldModel_V001;
+import classman.diagram.common.model.v001.shape.TextFieldModel_V001;
 import classman.diagram.sketchdiagram.render.SketchDiagramRenderer;
 
 /** The diagram which the style dialog of shapes shows: one shape of the kind of the first selected one, with a short

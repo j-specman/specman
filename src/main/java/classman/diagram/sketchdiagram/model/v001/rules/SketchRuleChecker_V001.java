@@ -1,7 +1,7 @@
 package classman.diagram.sketchdiagram.model.v001.rules;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;

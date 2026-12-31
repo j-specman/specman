@@ -4,7 +4,7 @@ import classman.diagram.common.model.v001.change.AbstractStereotypeReferences_V0
 import classman.diagram.common.model.v001.change.StereotypeBearer_V001;
 import classman.diagram.common.model.v001.change.StereotypeSlot_V001;
 import classman.diagram.common.model.v001.change.TextSlot_V001;
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.StereotypeReference_V001;

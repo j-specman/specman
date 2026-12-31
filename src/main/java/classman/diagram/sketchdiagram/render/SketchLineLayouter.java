@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.render;
 
+import classman.diagram.common.render.shape.ShapeOutlines;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
@@ -15,12 +16,10 @@ import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
-
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
 import static classman.diagram.common.render.DiagramStyle.FRAME_STROKE_WIDTH;
 import static classman.diagram.common.render.DiagramStyle.STROKE;
 import static classman.diagram.common.render.DiagramStyle.VEILED_LINE;
@@ -52,7 +51,7 @@ public class SketchLineLayouter {
         if (!line.isClosed()) {
             drawn.addAll(arrowheads(line, path, colors.line(isRemoved)));
         }
-        List<AbstractSceneElement> elements = new ArrayList<>(SketchOutlines.looked(line.id, line.outline, drawn));
+        List<AbstractSceneElement> elements = new ArrayList<>(ShapeOutlines.looked(line.id, line.outline, drawn));
         if (isRemoved) {
             elements.addAll(LineMarks.cross(PathGeometry.quarterPoint(path)));
         }
@@ -68,14 +67,14 @@ public class SketchLineLayouter {
 
     private ScenePolyline polyline(LineModel_V001 line, List<Point2D.Double> path, StyleColors colors,
                                    boolean isRemoved) {
-        return new ScenePolyline(xsOf(path), ysOf(path), SketchOutlines.patternOf(line.outline), colors.line(isRemoved),
-            SketchOutlines.widthOf(line.outline));
+        return new ScenePolyline(xsOf(path), ysOf(path), ShapeOutlines.patternOf(line.outline), colors.line(isRemoved),
+            ShapeOutlines.widthOf(line.outline));
     }
 
     private ScenePolygon polygon(LineModel_V001 line, List<Point2D.Double> path, StyleColors colors,
                                  boolean isRemoved) {
-        return polygonOf(path, colors.fill(isRemoved), colors.line(isRemoved), SketchOutlines.widthOf(line.outline))
-            .withPattern(SketchOutlines.patternOf(line.outline));
+        return polygonOf(path, colors.fill(isRemoved), colors.line(isRemoved), ShapeOutlines.widthOf(line.outline))
+            .withPattern(ShapeOutlines.patternOf(line.outline));
     }
 
     /** The polygon of a closed path, whose last point is the first one again. */
@@ -86,7 +85,7 @@ public class SketchLineLayouter {
 
     private List<AbstractSceneElement> arrowheads(LineModel_V001 line, List<Point2D.Double> path, String color) {
         List<AbstractSceneElement> arrowheads = new ArrayList<>();
-        double width = SketchOutlines.widthOf(line.outline);
+        double width = ShapeOutlines.widthOf(line.outline);
         int last = path.size() - 1;
         if (path.get(0).distance(path.get(1)) > 0) {
             addArrowhead(arrowheads, line.startArrowhead, line.startArrowSize, path.get(0), path.get(1), color, width);

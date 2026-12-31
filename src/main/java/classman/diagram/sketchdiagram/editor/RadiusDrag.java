@@ -1,6 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.diagram.sketchdiagram.model.v001.BoxModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;

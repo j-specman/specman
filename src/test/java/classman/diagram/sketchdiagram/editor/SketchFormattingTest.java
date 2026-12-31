@@ -1,9 +1,9 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.ElementStyleModel_V001;
-import classman.diagram.sketchdiagram.model.v001.HorizontalAlign_V001;
-import classman.diagram.sketchdiagram.model.v001.LinePattern_V001;
-import classman.diagram.sketchdiagram.model.v001.VerticalAlign_V001;
+import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
+import classman.diagram.common.model.v001.shape.LinePattern_V001;
+import classman.diagram.common.model.v001.shape.VerticalAlign_V001;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;

@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.render;
+package classman.diagram.common.render.shape;
 
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.ChangeFrame;
@@ -19,14 +19,14 @@ import classman.diagram.common.render.StyleColors;
 import classman.diagram.common.render.TextFont;
 import classman.diagram.common.render.TextHighlighter;
 import classman.diagram.common.render.TextMeasurer;
-import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.BoxModel_V001;
-import classman.diagram.sketchdiagram.model.v001.EllipseModel_V001;
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
-import classman.diagram.sketchdiagram.model.v001.HorizontalAlign_V001;
-import classman.diagram.sketchdiagram.model.v001.TextAlignModel_V001;
-import classman.diagram.sketchdiagram.model.v001.VerticalAlign_V001;
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.model.v001.shape.EllipseModel_V001;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
+import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
+import classman.diagram.common.model.v001.shape.TextAlignModel_V001;
+import classman.diagram.common.model.v001.shape.VerticalAlign_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
@@ -38,20 +38,20 @@ import static classman.diagram.common.render.DiagramStyle.PADDING_Y;
 import static classman.diagram.common.render.DiagramStyle.STROKE;
 import static classman.diagram.common.render.DiagramStyle.VEILED_MARKED_TEXT;
 import static classman.diagram.common.render.DiagramStyle.VEILED_STROKE;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.ELLIPSE_TEXT_PADDING;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.ELLIPSE_TEXT_SHARE;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.REMOVED_ICON_OPACITY;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.REMOVED_ICON_STRIKE_COLOR;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.REMOVED_ICON_STRIKE_SHARE;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.SHAPE_FILL;
-import static classman.diagram.sketchdiagram.render.SketchDiagramStyle.TEXT_FIELD_PADDING;
+import static classman.diagram.common.render.shape.ShapeStyle.ELLIPSE_TEXT_PADDING;
+import static classman.diagram.common.render.shape.ShapeStyle.ELLIPSE_TEXT_SHARE;
+import static classman.diagram.common.render.shape.ShapeStyle.REMOVED_ICON_OPACITY;
+import static classman.diagram.common.render.shape.ShapeStyle.REMOVED_ICON_STRIKE_COLOR;
+import static classman.diagram.common.render.shape.ShapeStyle.REMOVED_ICON_STRIKE_SHARE;
+import static classman.diagram.common.render.shape.ShapeStyle.SHAPE_FILL;
+import static classman.diagram.common.render.shape.ShapeStyle.TEXT_FIELD_PADDING;
 
 /**
  * Lays out boxes, ellipses and text fields. The width stays as it is, the height is the one of the shape if its text fits,
  * else the height grows downwards. An added or removed shape gets a frame in the color of its change set, a removed one is
  * veiled and its text struck through, a changed text gets a colored background.
  */
-public class SketchShapeLayouter {
+public class ShapeLayouter {
     /** How small a shape without text can be made: a dot of a circle which stands for a connection point. */
     public static final double LEAST_EMPTY_SIZE = 4;
 
@@ -64,12 +64,12 @@ public class SketchShapeLayouter {
     private final ChangePalette palette;
     private final StereotypeResolver icons;
 
-    public SketchShapeLayouter(TextMeasurer measurer, ChangeColors changeColors) {
+    public ShapeLayouter(TextMeasurer measurer, ChangeColors changeColors) {
         this(measurer, changeColors, StereotypeResolver.NONE);
     }
 
     /** @param icons gives the picture which an icon refers to by the name of a configuration of the host */
-    public SketchShapeLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons) {
+    public ShapeLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons) {
         this.icons = icons;
         this.palette = new ChangePalette(changeColors);
         this.textLayouters = new FontLayouters<>(measurer,
@@ -220,10 +220,10 @@ public class SketchShapeLayouter {
     private List<AbstractSceneElement> body(AbstractShapeModel_V001 shape, Rectangle2D.Double frame, StyleColors colors,
                                             boolean isRemoved) {
         if (shape instanceof BoxModel_V001 box) {
-            return SketchOutlines.looked(box.id, box.outline, List.of(boxOf(box, frame, colors, isRemoved)));
+            return ShapeOutlines.looked(box.id, box.outline, List.of(boxOf(box, frame, colors, isRemoved)));
         }
         if (shape instanceof EllipseModel_V001 ellipse) {
-            return SketchOutlines.looked(ellipse.id, ellipse.outline, List.of(ellipseOf(ellipse, frame, colors, isRemoved)));
+            return ShapeOutlines.looked(ellipse.id, ellipse.outline, List.of(ellipseOf(ellipse, frame, colors, isRemoved)));
         }
         if (shape instanceof IconModel_V001 icon) {
             return iconOf(icon, frame, isRemoved);
@@ -249,14 +249,14 @@ public class SketchShapeLayouter {
 
     private SceneRectangle boxOf(BoxModel_V001 box, Rectangle2D.Double frame, StyleColors colors, boolean isRemoved) {
         return new SceneRectangle(frame.x, frame.y, frame.width, frame.height, colors.fill(isRemoved),
-            colors.line(isRemoved), SketchOutlines.widthOf(box.outline))
-            .withCornerRadius(box.radius).withPattern(SketchOutlines.patternOf(box.outline));
+            colors.line(isRemoved), ShapeOutlines.widthOf(box.outline))
+            .withCornerRadius(box.radius).withPattern(ShapeOutlines.patternOf(box.outline));
     }
 
     private SceneEllipse ellipseOf(EllipseModel_V001 ellipse, Rectangle2D.Double frame, StyleColors colors,
                                    boolean isRemoved) {
         return new SceneEllipse(frame.x, frame.y, frame.width, frame.height, colors.fill(isRemoved),
-            colors.line(isRemoved), SketchOutlines.widthOf(ellipse.outline)).withPattern(SketchOutlines.patternOf(ellipse.outline));
+            colors.line(isRemoved), ShapeOutlines.widthOf(ellipse.outline)).withPattern(ShapeOutlines.patternOf(ellipse.outline));
     }
 
     /** The frame of an added or removed shape, in the strong color of its change set. */

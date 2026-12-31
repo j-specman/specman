@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.model.v001;
+package classman.diagram.common.model.v001.shape;
 
 import java.util.Objects;
 

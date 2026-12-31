@@ -1,14 +1,14 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.model.v001.PositionModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
-import classman.diagram.sketchdiagram.model.v001.BoxModel_V001;
-import classman.diagram.sketchdiagram.model.v001.EllipseModel_V001;
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.model.v001.shape.EllipseModel_V001;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
-import classman.diagram.sketchdiagram.model.v001.TextFieldModel_V001;
+import classman.diagram.common.model.v001.shape.TextFieldModel_V001;
 
 /** Makes the shapes which the palette offers. */
 final class SketchShapeFactory {

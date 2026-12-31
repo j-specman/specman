@@ -2,13 +2,13 @@ package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.render.BoxGeometry;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
-import classman.diagram.sketchdiagram.model.v001.EllipseModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
+import classman.diagram.common.model.v001.shape.EllipseModel_V001;
 import classman.diagram.sketchdiagram.model.v001.GroupModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.sketchdiagram.render.LineLayout;
-import classman.diagram.sketchdiagram.render.ShapeLayout;
+import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.sketchdiagram.render.SketchDiagramLayout;
 
 import java.awt.geom.Ellipse2D;

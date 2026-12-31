@@ -1,8 +1,8 @@
 package classman.diagram.sketchdiagram.render;
 
+import classman.diagram.common.render.shape.ShapePaths;
 import classman.diagram.common.render.AttachTarget;
 import classman.diagram.common.render.PathGeometry;
-
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;

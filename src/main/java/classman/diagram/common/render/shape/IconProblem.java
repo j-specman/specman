@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.render;
+package classman.diagram.common.render.shape;
 
 import classman.diagram.common.render.StereotypeLook;
 
@@ -12,7 +12,7 @@ public enum IconProblem {
     WITHOUT_ICON;
 
     /** @param look what the host knows about the configuration the icon names, null if it knows none */
-    static IconProblem of(StereotypeLook look) {
+    public static IconProblem of(StereotypeLook look) {
         if (look == null) {
             return UNKNOWN;
         }

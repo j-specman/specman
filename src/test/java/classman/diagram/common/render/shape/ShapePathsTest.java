@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.render;
+package classman.diagram.common.render.shape;
 
 import classman.diagram.common.render.PathGeometry;
 import org.junit.jupiter.api.Test;

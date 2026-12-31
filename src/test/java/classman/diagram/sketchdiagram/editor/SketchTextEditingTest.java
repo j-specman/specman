@@ -2,7 +2,7 @@ package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.InlineTextField;
 import classman.diagram.common.editor.InlineTextSpec;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;

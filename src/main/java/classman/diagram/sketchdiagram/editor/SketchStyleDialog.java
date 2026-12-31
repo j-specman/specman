@@ -4,10 +4,10 @@ import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ElementStyleDialog;
 import classman.diagram.common.editor.StandardColors;
 import classman.model.v001.shared.ElementStyleModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.render.SketchDiagramRenderer;
-import classman.diagram.sketchdiagram.render.SketchDiagramStyle;
+import classman.diagram.common.render.shape.ShapeStyle;
 
 import javax.swing.JCheckBox;
 import javax.swing.JPanel;
@@ -94,7 +94,7 @@ final class SketchStyleDialog extends ElementStyleDialog {
     }
 
     private static StandardColors standardColorsOf(AbstractShapeModel_V001 shape) {
-        String fill = shape instanceof AbstractOutlinedShapeModel_V001 ? SketchDiagramStyle.SHAPE_FILL : null;
+        String fill = shape instanceof AbstractOutlinedShapeModel_V001 ? ShapeStyle.SHAPE_FILL : null;
         return StandardColors.forStereotype(fill, null);
     }
 

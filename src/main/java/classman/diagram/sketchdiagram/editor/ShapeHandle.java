@@ -1,7 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.BoxModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 
 import java.awt.Cursor;
 import java.awt.geom.Point2D;

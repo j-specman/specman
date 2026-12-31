@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.model.v001;
+package classman.diagram.common.model.v001.shape;
 
 import classman.model.v001.shared.StyleProperty_V001;
 

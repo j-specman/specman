@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.render;
+package classman.diagram.common.render.shape;
 
 import classman.diagram.common.render.ChangePalette;
 import classman.diagram.common.render.SceneText;
@@ -7,7 +7,7 @@ import classman.diagram.common.render.TextFont;
 import classman.diagram.common.render.TextHighlighter;
 import classman.diagram.common.render.TextMeasurer;
 import classman.diagram.common.render.TextWrapper;
-import classman.diagram.sketchdiagram.model.v001.TextAlignModel_V001;
+import classman.diagram.common.model.v001.shape.TextAlignModel_V001;
 
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;

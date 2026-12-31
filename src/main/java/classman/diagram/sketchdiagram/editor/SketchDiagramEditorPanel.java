@@ -11,8 +11,8 @@ import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParseException;
 
 import javax.swing.JPanel;

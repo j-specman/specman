@@ -3,11 +3,11 @@ package classman.diagram.sketchdiagram.editor;
 import classman.diagram.common.editor.InlineTextField;
 import classman.diagram.common.editor.InlineTextSpec;
 import classman.diagram.common.render.SceneColor;
-import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.model.v001.HorizontalAlign_V001;
-import classman.diagram.sketchdiagram.model.v001.TextAlignModel_V001;
-import classman.diagram.sketchdiagram.render.ShapeLayout;
-import classman.diagram.sketchdiagram.render.SketchShapeLayouter;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
+import classman.diagram.common.model.v001.shape.TextAlignModel_V001;
+import classman.diagram.common.render.shape.ShapeLayout;
+import classman.diagram.common.render.shape.ShapeLayouter;
 
 import java.awt.Color;
 import java.awt.geom.Rectangle2D;
@@ -22,12 +22,12 @@ final class ShapeTextSpecs {
 
     static InlineTextSpec of(ShapeLayout layout) {
         AbstractShapeModel_V001 shape = layout.shape;
-        TextAlignModel_V001 align = SketchShapeLayouter.alignOf(shape);
+        TextAlignModel_V001 align = ShapeLayouter.alignOf(shape);
         Rectangle2D.Double block = layout.textBlock;
         Rectangle2D box = new Rectangle2D.Double(block.x - InlineTextField.SIDE_INSET, block.y,
             block.width + 2 * InlineTextField.SIDE_INSET, block.height);
         InlineTextSpec spec = new InlineTextSpec(shape.text == null ? "" : shape.text, block, box,
-            SketchShapeLayouter.fontOf(shape), shape.bold, align.horizontal == HorizontalAlign_V001.CENTER,
+            ShapeLayouter.fontOf(shape), shape.bold, align.horizontal == HorizontalAlign_V001.CENTER,
             align.horizontal == HorizontalAlign_V001.RIGHT, false, true, false, false, 0, "", "", null);
         boolean hasOwnColors = shape.style.fill != null || shape.style.textColor != null;
         return hasOwnColors ? spec.withColors(opaqueOnWhite(shape.style.textColor), opaqueOnWhite(shape.style.fill)) : spec;

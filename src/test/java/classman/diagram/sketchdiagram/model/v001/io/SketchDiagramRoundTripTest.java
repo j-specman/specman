@@ -82,7 +82,7 @@ class SketchDiagramRoundTripTest {
     String source = "sketchdiagram { text at(0, 0) width=9 \"a \\\"b\\\" \\\\ c\\nd\" }";
     SketchDiagramModel_V001 diagram = parser.parse(source);
 
-    assertEquals("a \"b\" \\ c\nd", ((classman.diagram.sketchdiagram.model.v001.TextFieldModel_V001) diagram.elements.get(0)).text);
+    assertEquals("a \"b\" \\ c\nd", ((classman.diagram.common.model.v001.shape.TextFieldModel_V001) diagram.elements.get(0)).text);
     assertEquals(ClassDiagramDump.of(diagram), ClassDiagramDump.of(parser.parse(serializer.serialize(diagram))));
   }
 }

@@ -1,7 +1,7 @@
 package classman.diagram.sketchdiagram.render;
 
+import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.common.render.Scene;
-
 import java.util.List;
 
 /** A laid out sketch diagram: the scene, and where its shapes and lines are, for whoever has to find them with the mouse. */

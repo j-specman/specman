@@ -6,8 +6,8 @@ import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.sketchdiagram.render.LineLayout;
-import classman.diagram.sketchdiagram.render.ShapeLayout;
-import classman.diagram.sketchdiagram.render.ShapePaths;
+import classman.diagram.common.render.shape.ShapeLayout;
+import classman.diagram.common.render.shape.ShapePaths;
 import classman.diagram.sketchdiagram.render.SketchDiagramLayout;
 
 import java.awt.geom.Line2D;

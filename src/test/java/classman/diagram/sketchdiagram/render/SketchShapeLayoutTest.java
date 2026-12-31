@@ -10,6 +10,8 @@ import classman.diagram.common.render.StereotypeLook;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.VectorImage;
 import classman.diagram.common.render.TextAnchor;
+import classman.diagram.common.render.shape.ShapeLayout;
+import classman.diagram.common.render.shape.ShapeStyle;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Rectangle2D;
@@ -188,7 +190,7 @@ class SketchShapeLayoutTest {
     assertEquals(1.0, all(layout("icon at(0, 0) size(16, 16) \"a\"", host).scene, SceneVectorImage.class).get(0).opacity);
     assertEquals(0.4, all(layout("icon at(0, 0) size(16, 16) opacity=40 \"a\"", host).scene, SceneVectorImage.class)
       .get(0).opacity, 1e-9);
-    assertEquals(0.5 * SketchDiagramStyle.REMOVED_ICON_OPACITY, all(layout(
+    assertEquals(0.5 * ShapeStyle.REMOVED_ICON_OPACITY, all(layout(
       "icon change(removed, yellow) at(0, 0) size(16, 16) opacity=50 \"a\"", host).scene, SceneVectorImage.class)
       .get(0).opacity, 1e-9);
   }

@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.model.v001;
+package classman.diagram.common.model.v001.shape;
 
 /** The picture of a configuration of the host which has an icon (a meta tag), in a rectangle. It has no text, no
  * outline and no style: what the configuration says about colors and label doesn't count. */

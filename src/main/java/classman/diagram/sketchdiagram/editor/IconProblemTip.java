@@ -1,8 +1,8 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.EditorTexts;
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
-import classman.diagram.sketchdiagram.render.IconProblem;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
+import classman.diagram.common.render.shape.IconProblem;
 
 import java.awt.geom.Point2D;
 

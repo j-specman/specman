@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.model.v001;
+package classman.diagram.common.model.v001.shape;
 
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.model.v001.shared.TextChangeModel_V001;

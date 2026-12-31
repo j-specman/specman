@@ -1,7 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
-import classman.diagram.sketchdiagram.model.v001.IconModel_V001;
-import classman.diagram.sketchdiagram.render.SketchShapeLayouter;
+import classman.diagram.common.model.v001.shape.IconModel_V001;
+import classman.diagram.common.render.shape.ShapeLayouter;
 
 /** The pulling open of a new icon. It doesn't get smaller than the least size of a shape without text. */
 final class IconPlacementDrag extends PlacementDrag {
@@ -14,7 +14,7 @@ final class IconPlacementDrag extends PlacementDrag {
 
     @Override
     void place(int wantedWidth, int wantedHeight) {
-        int least = (int) SketchShapeLayouter.LEAST_EMPTY_SIZE;
+        int least = (int) ShapeLayouter.LEAST_EMPTY_SIZE;
         icon.width = Math.max(wantedWidth, least);
         icon.height = Math.max(wantedHeight, least);
     }
