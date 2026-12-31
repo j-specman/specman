@@ -8,7 +8,6 @@ import common.changes.DotIcon;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JMenuItem;
 import javax.swing.JPopupMenu;
 import java.awt.Dimension;
 import java.awt.Insets;
@@ -29,11 +28,7 @@ final class ChangeSetChooser extends JButton {
     setToolTipText(AppTexts.CHANGE_SET_TIP);
     setMargin(new Insets(0, 4, 0, 4));
     for (String name : ChangeSetPalette.names()) {
-      JMenuItem item = new JMenuItem(name, dotOf(name));
-      item.setBackground(SceneColor.parse(palette.pale(name)));
-      item.setOpaque(true);
-      item.addActionListener(e -> choose.accept(name));
-      menu.add(item);
+      menu.add(new ChangeSetMenuItem(name, palette, choose));
     }
     addActionListener(e -> menu.show(this, 0, getHeight()));
   }
@@ -52,6 +47,6 @@ final class ChangeSetChooser extends JButton {
   }
 
   private DotIcon dotOf(String changeSet) {
-    return new DotIcon(SceneColor.parse(palette.strong(changeSet)));
+    return ChangeSetMenuItem.dotOf(changeSet, palette);
   }
 }

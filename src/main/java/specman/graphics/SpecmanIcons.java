@@ -27,8 +27,8 @@ public final class SpecmanIcons {
   public static final String TRACK_CHANGES = ToolbarIcons.TRACK_CHANGES;
   public static final String ACCEPT_CHANGES = ToolbarIcons.ACCEPT_CHANGES;
   public static final String REJECT_CHANGES = ToolbarIcons.REJECT_CHANGES;
-  public static final String MERGE_CHANGE_SETS = MATERIAL + "merge.svg";
-  public static final String REVIEW = MATERIAL + "text_compare.svg";
+  public static final String MERGE_CHANGE_SETS = ToolbarIcons.MERGE_CHANGE_SETS;
+  public static final String REVIEW = ToolbarIcons.REVIEW;
   public static final String BIRDS_VIEW = MATERIAL + "visibility.svg";
   public static final String PDF = SPECMAN + "pdf.svg";
 

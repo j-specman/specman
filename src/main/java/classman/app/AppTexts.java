@@ -108,6 +108,7 @@ final class AppTexts {
   static final String ACCEPT_CHANGES_TIP = "Accept the changes of the change set in all diagrams";
   static final String REJECT_CHANGES = "Reject";
   static final String REJECT_CHANGES_TIP = "Reject the changes of the change set in all diagrams";
+  static final String MERGE_CHANGE_SETS_TIP = "Merge another change set into the chosen one: all its marks get the chosen change set";
   static final String DIAGRAM_AREA_HINT = "Double-click a diagram in the model tree to open it.";
   static final String CLOSE_DIAGRAM = "Close";
   static final String DETACH_DIAGRAM = "Open in own window";

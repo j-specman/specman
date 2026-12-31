@@ -1,8 +1,5 @@
 package classman.app;
 
-import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
-import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
-import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.change.ChangeResolver_V001;
 import classman.diagram.common.model.v001.change.ChangeResolution_V001;
 import classman.diagram.kind.DiagramKinds;
@@ -12,10 +9,6 @@ import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
-import classman.model.live.Relation_LIMO;
-import classman.model.live.Stereotype_LIMO;
-import classman.model.live.io.ClassifierUpdater;
-import classman.model.live.io.RelationUpdater;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.model.v001.shared.TextChangeModel_V001;
 
@@ -28,28 +21,23 @@ import java.util.List;
  * texts and takes out what was removed, rejecting does the opposite, as in a diagram. What goes takes along what depends
  * on it, see {@link ModelDeletion}. All of it is one step for undo.
  * <p>
- * The classes, members, relations, tagged values and stereotypes are resolved like those of a class diagram: the model is
- * copied into one, the diagram resolver does its work on the copy, and what differs afterwards is given back to the model.
+ * The classes, members, relations, tagged values and stereotypes are resolved like those of a class diagram, see
+ * {@link ModelMirrorEdit}.
  */
 class ModelChangeResolution {
   private final ClassmanModel_LIMO model;
-  private final ClassDiagramProjection projection;
-  private final ClassifierUpdater classifierUpdater;
-  private final RelationUpdater relationUpdater;
+  private final ModelMirrorEdit mirrorEdit;
   private final DiagramKinds kinds;
 
   ModelChangeResolution(ClassmanModel_LIMO model) {
     this.model = model;
-    this.projection = new ClassDiagramProjection(model);
-    this.classifierUpdater = new ClassifierUpdater(model);
-    this.relationUpdater = new RelationUpdater(model);
+    this.mirrorEdit = new ModelMirrorEdit(model);
     this.kinds = StandaloneClassmanServices.kindsOf(model);
   }
 
   void resolve(String changeSet, ChangeResolution_V001 resolution) {
     model.compose(() -> {
-      List<AbstractElement_LIMO> vanishing = new ArrayList<>();
-      resolveClassesAndRelations(changeSet, resolution, vanishing);
+      List<AbstractElement_LIMO> vanishing = resolveClassesAndRelations(changeSet, resolution);
       resolveNodes(model.root(), changeSet, resolution, vanishing);
       if (!vanishing.isEmpty()) {
         new ModelDeletion(model, outermost(vanishing), null).perform();
@@ -58,72 +46,17 @@ class ModelChangeResolution {
     });
   }
 
-  private void resolveClassesAndRelations(String changeSet, ChangeResolution_V001 resolution,
-                                          List<AbstractElement_LIMO> vanishing) {
-    ClassDiagramModel_V001 mirror = mirrorOfModel();
+  /** @return the classes and relations which the resolution takes out */
+  private List<AbstractElement_LIMO> resolveClassesAndRelations(String changeSet, ChangeResolution_V001 resolution) {
     ChangeResolver_V001 resolver = new ChangeResolver_V001();
-    if (resolution == ChangeResolution_V001.ACCEPT) {
-      resolver.accept(mirror, changeSet);
-    }
-    else {
-      resolver.reject(mirror, changeSet);
-    }
-    for (Classifier_LIMO classifier : model.classifiers()) {
-      if (mirror.boxWithId(classifier.id()) instanceof ClassModel_V001 box) {
-        giveToModel(classifier, box);
+    return mirrorEdit.apply(mirror -> {
+      if (resolution == ChangeResolution_V001.ACCEPT) {
+        resolver.accept(mirror, changeSet);
       }
       else {
-        vanishing.add(classifier);
+        resolver.reject(mirror, changeSet);
       }
-    }
-    for (Relation_LIMO relation : model.relations()) {
-      AbstractRelationModel_V001 box = relationWithId(mirror, relation.id());
-      if (box != null) {
-        relationUpdater.update(relation, ClassDiagramProjection.wantedBy(box));
-        relation.change.set(box.change);
-      }
-      else {
-        vanishing.add(relation);
-      }
-    }
-  }
-
-  private static AbstractRelationModel_V001 relationWithId(ClassDiagramModel_V001 diagram, String id) {
-    return diagram.relations().stream().filter(relation -> id.equals(relation.id)).findFirst().orElse(null);
-  }
-
-  /** @return a class diagram which shows every class and relation of the model with everything the model says about it */
-  private ClassDiagramModel_V001 mirrorOfModel() {
-    ClassDiagramModel_V001 mirror = new ClassDiagramModel_V001(model.root().name.get());
-    for (Classifier_LIMO classifier : model.classifiers()) {
-      ClassModel_V001 box = new ClassModel_V001(classifier.name.get(), classifier.kind());
-      box.id = classifier.id();
-      box.change = classifier.change.get();
-      mirror.elements.add(box);
-    }
-    for (Relation_LIMO relation : model.relations()) {
-      AbstractRelationModel_V001 box = ClassPlacement.relationBoxOf(relation);
-      box.change = relation.change.get();
-      mirror.elements.add(box);
-    }
-    projection.showModelIn(mirror);
-    return mirror;
-  }
-
-  private void giveToModel(Classifier_LIMO classifier, ClassModel_V001 box) {
-    box.stereotypeId = stereotypeIdOf(box.stereotype);
-    if (box.stereotypeId == null) {
-      box.stereotype = null;
-    }
-    classifierUpdater.update(classifier, ClassDiagramProjection.wantedBy(box, classifier.style.get()));
-    classifier.change.set(box.change);
-  }
-
-  /** @return the ID of the stereotype of the profile with the name, null if there is none: a rejected change brings back
-   * the name of the old stereotype, which the diagram knows only as a text */
-  private String stereotypeIdOf(String name) {
-    return model.stereotypes().stream().filter(stereotype -> stereotype.name.get().equals(name))
-      .map(Stereotype_LIMO::id).findFirst().orElse(null);
+    });
   }
 
   /** Resolves the marks of the packages and diagrams of the model tree. The classes were resolved with the mirror. */

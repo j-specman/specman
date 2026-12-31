@@ -27,4 +27,6 @@ public final class ToolbarIcons {
   public static final String TRACK_CHANGES = MATERIAL + "format_ink_highlighter.svg";
   public static final String ACCEPT_CHANGES = MATERIAL + "check_circle.svg";
   public static final String REJECT_CHANGES = MATERIAL + "cancel.svg";
+  public static final String MERGE_CHANGE_SETS = MATERIAL + "merge.svg";
+  public static final String REVIEW = MATERIAL + "text_compare.svg";
 }

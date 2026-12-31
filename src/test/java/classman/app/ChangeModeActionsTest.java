@@ -42,6 +42,19 @@ class ChangeModeActionsTest {
     assertTrue(second.source.get().contains("change(added, yellow)"));
   }
 
+  /** Merging gives the marks of the other change set to the chosen one, in every diagram. */
+  @Test
+  void mergesIntoChosenChangeSet() {
+    actions.choose("pink");
+
+    actions.merge("yellow");
+
+    for (Diagram_LIMO diagram : model.diagrams()) {
+      assertFalse(diagram.source.get().contains("yellow"));
+      assertTrue(diagram.source.get().contains("change(added, pink)"));
+    }
+  }
+
   /** Rejecting an added class takes it out of the diagram. */
   @Test
   void rejectsWhatWasAdded() {

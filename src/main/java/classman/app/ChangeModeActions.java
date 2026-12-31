@@ -42,4 +42,9 @@ final class ChangeModeActions {
   void reject() {
     new ModelChangeResolution(model.get()).resolve(changeSet(), ChangeResolution_V001.REJECT);
   }
+
+  /** Gives the marks of the change set to the chosen change set, in the model and all diagrams, in one step of the history. */
+  void merge(String source) {
+    new ModelChangeSetMerge(model.get()).merge(source, changeSet());
+  }
 }

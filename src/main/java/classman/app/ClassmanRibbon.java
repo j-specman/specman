@@ -45,6 +45,7 @@ class ClassmanRibbon extends RibbonToolBar {
     changeGroup.addControl(new ToolbarToggleButton(actions.track));
     changeGroup.addControl(iconButton(actions.accept));
     changeGroup.addControl(iconButton(actions.reject));
+    changeGroup.addControl(new MergeChangeSetsButton(changes));
     addGroup(changeGroup);
     changeSetChooser.show(ChangeSetPalette.DEFAULT_NAME);
   }
