@@ -4,12 +4,18 @@ import classman.app.tree.ElementTree;
 import classman.app.tree.RelationText;
 import classman.diagram.common.editor.PaletteDragAdapter;
 import classman.model.live.Relation_LIMO;
+import common.input.RunnableAction;
 
+import javax.swing.Action;
+import javax.swing.JComponent;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 import java.awt.Point;
+import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.function.BiConsumer;
@@ -22,6 +28,7 @@ import java.util.function.BiConsumer;
 class RelationDrag extends MouseAdapter {
   private static final int SELECTION_MODIFIERS = InputEvent.SHIFT_DOWN_MASK | InputEvent.CTRL_DOWN_MASK
     | InputEvent.META_DOWN_MASK;
+  private static final String CANCEL_KEY = "cancelRelationDrag";
 
   private final ElementTree tree;
   private final BiConsumer<Relation_LIMO, Point> droppedOutside;
@@ -36,6 +43,29 @@ class RelationDrag extends MouseAdapter {
     this.droppedOutside = droppedOutside;
     tree.addMouseListener(this);
     tree.addMouseMotionListener(this);
+    bindCancelKey();
+  }
+
+  /** Esc ends the drag without dropping anything. Without a drag the key does what it did before. */
+  private void bindCancelKey() {
+    KeyStroke escape = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
+    Object previousKey = tree.getInputMap(JComponent.WHEN_FOCUSED).get(escape);
+    Action previous = previousKey == null ? null : tree.getActionMap().get(previousKey);
+    tree.getInputMap(JComponent.WHEN_FOCUSED).put(escape, CANCEL_KEY);
+    tree.getActionMap().put(CANCEL_KEY, new RunnableAction(() -> {
+      if (adapter.isDragging()) {
+        cancelDrag();
+      }
+      else if (previous != null) {
+        previous.actionPerformed(new ActionEvent(tree, ActionEvent.ACTION_PERFORMED, null));
+      }
+    }));
+  }
+
+  private void cancelDrag() {
+    adapter.cancel();
+    tree.setSelectionPath(pressedPath);
+    dragged = null;
   }
 
   @Override
