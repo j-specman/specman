@@ -1,5 +1,6 @@
 package classman.model.v001.io;
 
+import classman.ClassmanVersion;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -18,7 +19,7 @@ class ClassmanModelFormatContractTest {
   /** The first line is the JSON envelope comment which names the model type. */
   @Test
   void envelopeLine() throws Exception {
-    assertEquals("// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassmanModel_V001\"}", written().get(0));
+    assertEquals("// {\"classmanVersion\":\"" + ClassmanVersion.getVersion() + "\",\"modelType\":\"ClassmanModel_V001\"}", written().get(0));
   }
 
   /** Each marker stands alone in column 0, once, in the fixed order. */

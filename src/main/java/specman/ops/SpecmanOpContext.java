@@ -73,6 +73,7 @@ public interface SpecmanOpContext extends EditorI {
   void openInBrowser(String address);
   void exit();
   void openSettings();
+  void openAbout();
   void openAliases();
   void setMetaTagConfigs(List<MetaTagConfig> configs);
   boolean hasUnsavedChanges();

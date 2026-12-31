@@ -9,14 +9,14 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 /**
- * Guardrail tests: the layers of Classman and what each may know. They check the compiled classes of main and test
+ * Guardrail: the layers of Classman and what each package may know. They check the compiled classes of main and test
  * code, so a forbidden dependency is found wherever it hides. The picture:
  * <pre>
  *   classman.app (planned) -> classman.diagram -> classman.model (-> common)
  *   classman.model.v001 (clm file) -> classman.model.v001.shared (shared with all diagrams)
  * </pre>
  */
-class ClassmanGuardrailTest {
+class PackageDependenciesTest {
   private static JavaClasses classes;
 
   @BeforeAll

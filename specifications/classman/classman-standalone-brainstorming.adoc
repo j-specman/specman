@@ -409,8 +409,8 @@ Ziel: ein vorzeigbarer Stand für Kollegen. Das Hauptfenster soll sich wie ein f
 *Schritte, nach jedem wird angehalten und geprüft:*
 
 * (M1) Actions für Undo, Redo, Verfolgen, Annehmen, Verwerfen, geteilt von Ribbon und Menü. Menüs "Edit" (zunächst nur Undo und Redo), "Changes" (Track, Accept, Reject) und "Help" (About, Dialog in `common`).
-* (M2) "Insert": Actions zum Anlegen im Baum, Menü und Ribbon-Gruppe, das Kontextmenü des Baums nutzt dieselben.
-* (M3) "Edit" vervollständigen: Rename, Delete, Copy, Paste, wirken auf den Baum mit Fokus.
+* (M2) "Insert": Actions zum Anlegen im Baum, Menü und Ribbon-Gruppe, das Kontextmenü des Baums nutzt dieselben. *Entfällt (Benutzer 2026-12-31):* Anlegen über das Kontextmenü reicht vorerst, die frühere Entscheidung "Insert kommt in die erste Version" gilt nicht mehr.
+* (M3) "Edit" vervollständigen: Rename, Delete, Copy, Paste, wirken auf den Baum mit Fokus. *Entfällt (Benutzer 2026-12-31).*
 * (M4) Icons an Ribbon und Menüs.
 * (M5) Specman: Help, About mit demselben Dialog, in beiden Sprachen.
 

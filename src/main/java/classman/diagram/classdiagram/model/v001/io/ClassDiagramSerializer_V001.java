@@ -1,5 +1,6 @@
 package classman.diagram.classdiagram.model.v001.io;
 
+import classman.model.v001.shared.io.EnvelopeLine_V001;
 import classman.model.v001.shared.io.SourceText_V001;
 import classman.model.v001.shared.io.ClassMemberWriter_V001;
 import classman.model.v001.shared.io.SourceText_V001;
@@ -42,8 +43,7 @@ import static classman.model.v001.shared.io.SourceText_V001.quoted;
 /** Writes a class diagram model as text in the canonical form: reading it again gives the same model. */
 public class ClassDiagramSerializer_V001 {
     private static final String INDENT = "    ";
-    private static final String ENVELOPE =
-        "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassDiagramModel_V001\"}";
+    private static final String ENVELOPE = EnvelopeLine_V001.of(ClassDiagramModel_V001.class);
 
     private final ClassMemberWriter_V001 members = new ClassMemberWriter_V001(ClassDiagram_V001Lexer::new);
 

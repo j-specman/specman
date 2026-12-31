@@ -1,5 +1,7 @@
 package classman.diagram.sequencediagram.model.v001.io;
 
+import classman.ClassmanVersion;
+import classman.VersionInHeader;
 import classman.diagram.common.model.v001.io.ClassDiagramDump;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import org.junit.jupiter.api.Test;
@@ -50,7 +52,7 @@ class SequenceDiagramRoundTripTest {
   @Test
   void exampleUnchanged() throws Exception {
     String source = example("request-vacation");
-    assertEquals(source, roundTrip(source));
+    assertEquals(source, VersionInHeader.pinned(roundTrip(source)));
   }
 
   /** A create is written with its keyword and read again. */
@@ -423,6 +425,6 @@ class SequenceDiagramRoundTripTest {
   void envelopeComment() throws SequenceDiagramParseException {
     String written = roundTrip("sequencediagram { }");
     assertTrue(written.startsWith(
-        "// {\"classmanVersion\":\"0.1\",\"modelType\":\"SequenceDiagramModel_V001\"}\n"), written);
+        "// {\"classmanVersion\":\"" + ClassmanVersion.getVersion() + "\",\"modelType\":\"SequenceDiagramModel_V001\"}\n"), written);
   }
 }

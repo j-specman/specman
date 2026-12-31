@@ -1,10 +1,11 @@
 package classman.app;
 
+import classman.ClassmanVersion;
 import classman.model.v001.shared.ClassKind_V001;
 
 /** The texts of the application window. They are in one place so that they can be moved to a bundle when Classman is translated. */
 final class AppTexts {
-  static final String PRODUCT = "Classman 1.0.0";
+  static final String PRODUCT = "Classman " + ClassmanVersion.getVersion();
   static final String UNTITLED = "Untitled";
   static final String NEW_MODEL_NAME = "New model";
   static final String PROFILE = "Profile";
@@ -14,6 +15,7 @@ final class AppTexts {
   static final String HELP = "Help";
   static final String SETTINGS = "Settings";
   static final String ABOUT = "About Classman";
+  static final String MODEL_VERSION = "Model version";
   static final String UNDO = "Undo";
   static final String REDO = "Redo";
   static final String NEW_PACKAGE = "New package";

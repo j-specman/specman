@@ -3,6 +3,8 @@ package specman;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
+import common.about.AboutDialog;
+import common.about.ModelVersion;
 import net.atlanticbb.tantlinger.shef.HTMLEditorPane;
 import specman.cli.SpecmanCLI;
 import specman.i18n.IFileNameExtensionFilter;
@@ -32,6 +34,7 @@ import specman.metatag.generic.config.MetaTagConfigsDialog;
 import specman.settings.SettingsDialog;
 
 import specman.editarea.InteractiveStepFragment;
+import specman.model.v002.DiagramModel_V002;
 import specman.model.v002.PdfExportOptionsModel_V002;
 import specman.editarea.EditContainer;
 import specman.editarea.TableEditArea;
@@ -848,6 +851,12 @@ public class Specman extends JRootPane implements EditorI, SpaltenContainerI, Sp
     new SettingsDialog(frame).setVisible(true);
     diagramToolBar.reloadFileSettings();
     checkWorkingCopyNow();
+  }
+
+  @Override
+  public void openAbout() {
+    AboutDialog.show(frame, i18n("menu.help.about"), SPECMAN_TITLE,
+      i18n("about.model.version", ModelVersion.of(DiagramModel_V002.class)));
   }
 
   /** Checks for a newer working copy, if auto load is enabled. The load starts after the debounce delay of the auto load. */

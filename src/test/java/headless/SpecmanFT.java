@@ -810,6 +810,7 @@ public class SpecmanFT extends Specman {
   }
 
   @Override public void openSettings() {}
+  @Override public void openAbout() {}
   @Override public void openAliases() { openedAliasListPanel = new AliasListPanel(); }
 
   /** The panel of the dialog the last "Aliases..." menu click would have opened, null if there was none. */

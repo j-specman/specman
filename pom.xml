@@ -20,6 +20,9 @@
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
+        <!-- Version of the Classman program, independent of project.version (the version of Specman). Written to classman-version.properties
+             by the antrun execution below. Moves into a pom of its own as <version> if Classman gets a repository of its own -->
+        <classman.version>1.0.0</classman.version>
         <flatlaf.version>3.5</flatlaf.version>
         <itext.version>9.4.0</itext.version>
         <!-- Jupiter 5.n goes with platform 1.n -->
@@ -334,6 +337,9 @@
                                 <echo
                                     file="src/main/resources/specman-version.properties"
                                     message="version=${project.version}${line.separator}by=${user.name}${line.separator}"/>
+                                <echo
+                                    file="src/main/resources/classman-version.properties"
+                                    message="version=${classman.version}${line.separator}"/>
                                 <!--
                                     Minor-version slice of project.version (e.g. 1.3.1 -> 1.3), exported as a real Maven
                                     property via exportAntProperties so it is usable from other executions/profiles too

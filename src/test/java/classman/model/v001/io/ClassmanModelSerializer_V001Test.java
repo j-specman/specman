@@ -1,5 +1,6 @@
 package classman.model.v001.io;
 
+import classman.VersionInHeader;
 import classman.model.v001.shared.Visibility_V001;
 import classman.model.v001.ClassmanModel_V001;
 import classman.model.v001.builder.ClassBuilder;
@@ -84,7 +85,7 @@ class ClassmanModelSerializer_V001Test {
 
     String text = new ClassmanModelSerializer_V001().serialize(model);
 
-    assertEquals(withNumberedIds(sample()), withNumberedIds(text));
+    assertEquals(withNumberedIds(sample()), withNumberedIds(VersionInHeader.pinned(text)));
   }
 
   /** Numbers the IDs outside of the diagram sources in the order they first appear, so that the generated IDs of the
@@ -109,7 +110,7 @@ class ClassmanModelSerializer_V001Test {
   void sampleRoundTrip() throws Exception {
     ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(sample());
 
-    assertEquals(sample(), new ClassmanModelSerializer_V001().serialize(model));
+    assertEquals(sample(), VersionInHeader.pinned(new ClassmanModelSerializer_V001().serialize(model)));
   }
 
   /** Marks of all kinds, names which need quotes, and members with special forms survive a round trip. */
@@ -147,7 +148,7 @@ class ClassmanModelSerializer_V001Test {
 
     ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(text);
 
-    assertEquals(text, new ClassmanModelSerializer_V001().serialize(model));
+    assertEquals(text, VersionInHeader.pinned(new ClassmanModelSerializer_V001().serialize(model)));
   }
 
   /** A collapsed package has "collapsed" behind its head, an expanded one has nothing. A package can be called "collapsed", with quotes. */
@@ -166,7 +167,7 @@ class ClassmanModelSerializer_V001Test {
 
     ClassmanModel_V001 model = new ClassmanModelParser_V001().parse(text);
 
-    assertEquals(text, new ClassmanModelSerializer_V001().serialize(model));
+    assertEquals(text, VersionInHeader.pinned(new ClassmanModelSerializer_V001().serialize(model)));
   }
 
   private static String sample() throws IOException {

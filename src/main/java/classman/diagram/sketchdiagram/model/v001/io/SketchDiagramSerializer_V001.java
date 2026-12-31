@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.model.v001.io;
 
+import classman.model.v001.shared.io.EnvelopeLine_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.sketchdiagram.model.v001.AbstractOutlinedShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.AbstractShapeModel_V001;
@@ -35,8 +36,7 @@ import static classman.model.v001.shared.io.SourceText_V001.quoted;
 /** Writes a sketch diagram model as text in the canonical form: reading it again gives the same model. */
 public class SketchDiagramSerializer_V001 {
     private static final String INDENT = "    ";
-    private static final String ENVELOPE =
-        "// {\"classmanVersion\":\"0.1\",\"modelType\":\"SketchDiagramModel_V001\"}";
+    private static final String ENVELOPE = EnvelopeLine_V001.of(SketchDiagramModel_V001.class);
 
     private final Set<String> keywords = new HashSet<>();
 

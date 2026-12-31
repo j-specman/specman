@@ -1,5 +1,6 @@
 package classman.model.v001.io;
 
+import classman.model.v001.shared.io.EnvelopeLine_V001;
 import classman.model.v001.shared.io.SourceText_V001;
 import classman.model.v001.shared.io.ClassMemberWriter_V001;
 import classman.model.v001.shared.AttributeModel_V001;
@@ -34,8 +35,7 @@ import static classman.model.v001.shared.io.SourceText_V001.word;
 /** Writes a .clm model as text in the canonical form: reading it again gives the same model. The markers and the heads of
  * the diagrams stand in column 0, which the agents rely on when they cut out a part of the file with grep and sed. */
 public class ClassmanModelSerializer_V001 {
-    private static final String ENVELOPE =
-        "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassmanModel_V001\"}";
+    private static final String ENVELOPE = EnvelopeLine_V001.of(ClassmanModel_V001.class);
     /** What stands for a backtick in the SVG of an icon, which a backtick would end. It is a character reference, so the SVG stays valid. */
     private static final String BACKTICK_ESCAPE = "&#96;";
 

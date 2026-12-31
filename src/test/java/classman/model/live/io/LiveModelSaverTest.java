@@ -1,5 +1,6 @@
 package classman.model.live.io;
 
+import classman.VersionInHeader;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Package_LIMO;
@@ -28,7 +29,7 @@ class LiveModelSaverTest {
   void sampleRoundTrip() throws Exception {
     String sample = Files.readString(SAMPLE);
 
-    assertEquals(sample, LiveModelSaver.saveText(LiveModelLoader.loadText(sample)));
+    assertEquals(sample, VersionInHeader.pinned(LiveModelSaver.saveText(LiveModelLoader.loadText(sample))));
   }
 
   /** A package which is folded in the file is folded in the model, and is saved as folded. */
@@ -41,7 +42,7 @@ class LiveModelSaverTest {
 
     assertTrue(((Package_LIMO) model.find("22220000")).isCollapsed());
     assertFalse(((Package_LIMO) model.find("11110000")).isCollapsed());
-    assertEquals(text, LiveModelSaver.saveText(model));
+    assertEquals(text, VersionInHeader.pinned(LiveModelSaver.saveText(model)));
   }
 
   /** A model which was built by the user's steps, with an undo among them, is saved and loaded to the same text. */

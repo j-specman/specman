@@ -16,9 +16,11 @@ import classman.model.live.ProfilePackage_LIMO;
 import classman.model.live.Settings_LIMO;
 import classman.model.live.event.ModelChange;
 import classman.model.live.Stereotype_LIMO;
+import classman.model.v001.ClassmanModel_V001;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 import common.about.AboutDialog;
+import common.about.ModelVersion;
 import common.input.RunnableAction;
 import common.input.UiInputConventions;
 import common.input.WindowClosingListener;
@@ -284,7 +286,8 @@ public class ClassmanFrame extends JFrame {
   }
 
   private void showAbout() {
-    AboutDialog.show(this, AppTexts.ABOUT, AppTexts.PRODUCT);
+    AboutDialog.show(this, AppTexts.ABOUT, AppTexts.PRODUCT,
+      AppTexts.MODEL_VERSION + " " + ModelVersion.of(ClassmanModel_V001.class));
   }
 
   private void bindUndoKeys() {

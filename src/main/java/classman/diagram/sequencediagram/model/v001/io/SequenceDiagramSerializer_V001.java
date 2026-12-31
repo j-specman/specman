@@ -1,5 +1,6 @@
 package classman.diagram.sequencediagram.model.v001.io;
 
+import classman.model.v001.shared.io.EnvelopeLine_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
@@ -34,8 +35,7 @@ import static classman.model.v001.shared.io.SourceText_V001.word;
 /** Writes a sequence diagram model as text in the canonical form: reading it again gives the same model. */
 public class SequenceDiagramSerializer_V001 {
     private static final String INDENT = "    ";
-    private static final String ENVELOPE =
-        "// {\"classmanVersion\":\"0.1\",\"modelType\":\"SequenceDiagramModel_V001\"}";
+    private static final String ENVELOPE = EnvelopeLine_V001.of(SequenceDiagramModel_V001.class);
 
     private final Set<String> keywords = new HashSet<>();
 

@@ -30,6 +30,8 @@ public class SpecmanMenuBar extends JMenuBar {
   public static final String META_TAGS_ITEM = "menu.file.meta.tags";
   public static final String SETTINGS_ITEM = "menu.file.settings";
   public static final String EXIT_ITEM = "menu.file.exit";
+  public static final String HELP_MENU = "menu.help";
+  public static final String ABOUT_ITEM = "menu.help.about";
 
   private final RecentFiles recentFiles;
 
@@ -43,6 +45,15 @@ public class SpecmanMenuBar extends JMenuBar {
     add(shefEditorPane.getEditMenu());
     add(shefEditorPane.getFormatMenu());
     add(shefEditorPane.getInsertMenu());
+    add(createHelpMenu(context));
+  }
+
+  private static JMenu createHelpMenu(SpecmanOpContext context) {
+    JMenuItem about = new IMenuItem(ABOUT_ITEM);
+    about.addActionListener(e -> context.openAbout());
+    JMenu helpMenu = new IMenu(HELP_MENU);
+    helpMenu.add(about);
+    return helpMenu;
   }
 
   private @NotNull JMenu createFileMenu(SpecmanOpContext context) {

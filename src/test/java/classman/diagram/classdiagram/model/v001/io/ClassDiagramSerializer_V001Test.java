@@ -1,5 +1,6 @@
 package classman.diagram.classdiagram.model.v001.io;
 
+import classman.ClassmanVersion;
 import classman.diagram.common.model.v001.io.ClassDiagramDump;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
@@ -73,7 +74,7 @@ class ClassDiagramSerializer_V001Test {
   void envelopeComment() throws ClassDiagramParseException {
     String written = roundTrip("classdiagram { }");
     assertTrue(written.startsWith(
-        "// {\"classmanVersion\":\"0.1\",\"modelType\":\"ClassDiagramModel_V001\"}\n"), written);
+        "// {\"classmanVersion\":\"" + ClassmanVersion.getVersion() + "\",\"modelType\":\"ClassDiagramModel_V001\"}\n"), written);
   }
 
   /** Quote, backslash, line break and backtick in a text survive writing and reading, and no backtick is written. */

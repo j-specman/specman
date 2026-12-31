@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.model.v001.io;
 
+import classman.VersionInHeader;
 import classman.diagram.common.model.v001.io.ClassDiagramDump;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import org.junit.jupiter.api.Test;
@@ -44,7 +45,7 @@ class SketchDiagramRoundTripTest {
   /** The example is already in the canonical form, so writing it gives the same text. */
   @Test
   void exampleUnchanged() throws Exception {
-    assertEquals(EXAMPLE, serializer.serialize(parser.parse(EXAMPLE)));
+    assertEquals(EXAMPLE, VersionInHeader.pinned(serializer.serialize(parser.parse(EXAMPLE))));
   }
 
   /** Writing a model and reading the text again gives the same model. */
