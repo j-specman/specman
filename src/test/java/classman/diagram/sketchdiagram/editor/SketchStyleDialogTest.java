@@ -1,5 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeStyleDialog;
 import classman.diagram.common.editor.EditorTexts;
 import org.junit.jupiter.api.Test;
 
@@ -21,14 +23,15 @@ class SketchStyleDialogTest {
           text (d0d0d0d1) at(200, 0) width=100 "Hint"
       }""";
 
-  private SketchStyleDialog dialogForShapeAt(double x, double y) throws Exception {
+  private ShapeStyleDialog dialogForShapeAt(double x, double y) throws Exception {
     RecordingSketchEditorHost host = new RecordingSketchEditorHost(SOURCE);
     SketchDiagramEditing editing = new SketchDiagramEditing(SOURCE, host, new Random(1));
     editing.press(new Point2D.Double(x, y), 4, 6);
     editing.endDrag();
     ShapeFormatting formatting = editing.formattingOfSelection();
-    return SketchStyleDialog.of(new JFrame(), formatting, formatting.first().style.copy(), host.renderer(),
-        host.changeSets(), new EditorTexts(Locale.ENGLISH));
+    return ShapeStyleDialog.of(new JFrame(), formatting, formatting.first().style.copy(),
+        host.renderer().changePalette(), host.renderer()::previewOf, host.changeSets(),
+        new EditorTexts(Locale.ENGLISH));
   }
 
   /** The text field has no standard background, the dialog shows it as transparent. */

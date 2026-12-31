@@ -49,7 +49,7 @@ class ClassResizeTest {
   }
 
   private Cursor cursorAt(Point2D point) {
-    return new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels).cursorAt(point);
+    return new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels).cursorAt(point);
   }
 
   private void drag(Point2D from, double toX) {

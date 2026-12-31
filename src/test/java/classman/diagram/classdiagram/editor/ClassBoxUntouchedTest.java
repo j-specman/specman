@@ -8,8 +8,8 @@ import java.awt.geom.Point2D;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Until the editor knows the boxes of a diagram, it leaves them as they are while the user works on the rest. */
-class ClassBoxPassiveTest {
+/** Work on the classes of a diagram leaves its free boxes as they are. */
+class ClassBoxUntouchedTest {
   static {
     System.setProperty("java.awt.headless", "true");
   }

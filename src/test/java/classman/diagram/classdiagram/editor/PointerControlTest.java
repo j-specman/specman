@@ -33,7 +33,7 @@ class PointerControlTest {
 
   private void open(String source) throws ClassDiagramParseException {
     editing = new DiagramEditing(source, host);
-    control = new PointerControl(editing, () -> { }, text -> nameEdits.incrementAndGet(), at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> nameEdits.incrementAndGet(), freeBox -> { }, at -> { }, pixels -> pixels);
   }
 
   private static final String ROUTED = "classdiagram {\n  class A (11111111) at(10, 20)\n"

@@ -128,11 +128,11 @@ public class ClassDiagramLayouter {
         elements.addAll(0, boxLayer.elements);
         covered = BoxGeometry.union(covered, boxLayer.covered);
         if (covered == null) {
-            return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, 0, 0, 0, 0);
+            return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets,
+                boxLayer.boxes, 0, 0, 0, 0);
         }
-        return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, covered.x,
-            covered.y,
-            covered.width, covered.height);
+        return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets,
+            boxLayer.boxes, covered.x, covered.y, covered.width, covered.height);
     }
 
     private void addAttachTargets(AttachTargetIndex attachTargets, ClassModel_V001 classModel,

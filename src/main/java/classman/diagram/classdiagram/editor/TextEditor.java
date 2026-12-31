@@ -1,5 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeTextEditor;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
@@ -8,6 +9,7 @@ import classman.diagram.classdiagram.render.TextKind;
 import classman.diagram.common.editor.DiagramCanvas;
 import classman.diagram.common.editor.InlineTextField;
 import classman.diagram.common.editor.InlineTextSpec;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.render.TextFont;
 
 import java.awt.geom.Rectangle2D;
@@ -20,6 +22,7 @@ class TextEditor {
   private final DiagramCanvas canvas;
   private final DiagramEditing editing;
   private final Runnable showDiagram;
+  private final ShapeTextEditor freeBoxText;
   private InlineTextField field;
   private SceneTextArea edited;
 
@@ -28,9 +31,17 @@ class TextEditor {
     this.canvas = canvas;
     this.editing = editing;
     this.showDiagram = showDiagram;
+    this.freeBoxText = new ShapeTextEditor(canvas, editing::freeBoxTextSpecOf, editing::setFreeBoxText, showDiagram);
   }
 
-  boolean isEditing() { return field != null; }
+  boolean isEditing() { return field != null || freeBoxText.isEditing(); }
+
+  /** Starts to edit the text of a free box. Nothing happens while another text is being edited. */
+  void startFreeBox(BoxModel_V001 box) {
+    if (!isEditing() && !box.isRemoved()) {
+      freeBoxText.start(box);
+    }
+  }
 
   /** Starts to edit the text. Nothing happens while another text is being edited. */
   void start(SceneTextArea text) {
@@ -41,7 +52,7 @@ class TextEditor {
    * the end of it. Nothing happens while another text is being edited.
    * @param beginning null to edit the text as it is */
   private void start(SceneTextArea text, String beginning) {
-    if (field != null) {
+    if (isEditing()) {
       return;
     }
     edited = text;
@@ -91,6 +102,12 @@ class TextEditor {
     showDiagram.run();
   }
 
+  /** Takes over what is being typed, in whichever text field is open. */
+  private void finishTexts() {
+    freeBoxText.finish();
+    commit(false);
+  }
+
   /** Puts a class without a name at the point of the diagram and starts to type the name. A text which is being typed
    * is finished first. */
   void startNewClass(int x, int y) {
@@ -100,7 +117,7 @@ class TextEditor {
   /** Puts a box of the kind (class, interface, enum) without a name at the point of the diagram and starts to type the
    * name. A text which is being typed is finished first. */
   void startNewClass(int x, int y, ClassKind_V001 kind) {
-    commit(false);
+    finishTexts();
     SceneTextArea name = editing.newClass(x, y, kind);
     showDiagram.run();
     start(name);
@@ -109,7 +126,7 @@ class TextEditor {
   /** Puts a note without a text at the point of the diagram and starts to type the text. A text which is being typed
    * is finished first. */
   void startNewNote(int x, int y) {
-    commit(false);
+    finishTexts();
     SceneTextArea text = editing.newNote(x, y);
     showDiagram.run();
     start(text);
@@ -151,6 +168,7 @@ class TextEditor {
 
   /** Closes the field without taking over what was typed, because the diagram has been read anew. */
   void abandon() {
+    freeBoxText.abandon();
     if (field != null) {
       close();
     }

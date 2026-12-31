@@ -1,32 +1,30 @@
-package classman.diagram.sketchdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 import classman.diagram.common.editor.StylePreview;
-import classman.model.v001.shared.ElementStyleModel_V001;
-import classman.model.v001.shared.TextChangeModel_V001;
-import classman.diagram.common.render.Scene;
 import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.shape.EllipseModel_V001;
-import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
 import classman.diagram.common.model.v001.shape.TextFieldModel_V001;
-import classman.diagram.sketchdiagram.render.SketchDiagramRenderer;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.TextChangeModel_V001;
 
-/** The diagram which the style dialog of shapes shows: one shape of the kind of the first selected one, with a short
+/** The shape which the style dialog of shapes shows: one shape of the kind of the first selected one, with a short
  * text, its bold, italic and alignment, in the style. With a change set a part of its text is marked. */
-final class SketchShapePreview {
+public final class ShapePreview {
     private static final int WIDTH = 160;
     private static final int HEIGHT = 70;
 
-    private SketchShapePreview() {
+    private ShapePreview() {
     }
 
     /** @param template the shape whose kind and look of the text the preview has
      * @param outline what the user chose for the outline, which the preview shows if the template has one
      * @param changeSet the change set which marks the text, null for no mark
      * @param bold whether the text of the preview is bold, as the dialog has it now */
-    static Scene scene(SketchDiagramRenderer renderer, AbstractShapeModel_V001 template, ElementStyleModel_V001 style,
-                       String changeSet, boolean bold, boolean italic, OutlineChoice outline) {
+    public static AbstractShapeModel_V001 shapeFor(AbstractShapeModel_V001 template, ElementStyleModel_V001 style,
+                                                   String changeSet, boolean bold, boolean italic,
+                                                   OutlineChoice outline) {
         AbstractShapeModel_V001 shape = shapeLike(template);
         if (template instanceof AbstractOutlinedShapeModel_V001 outlined) {
             ((AbstractOutlinedShapeModel_V001) shape).outline = outline.appliedTo(outlined.outline);
@@ -39,9 +37,7 @@ final class SketchShapePreview {
         if (changeSet != null) {
             shape.textChange = new TextChangeModel_V001(changeSet, StylePreview.NOTE_TEXT_BEFORE);
         }
-        SketchDiagramModel_V001 diagram = new SketchDiagramModel_V001(null);
-        diagram.elements.add(shape);
-        return renderer.laidOut(diagram).scene;
+        return shape;
     }
 
     private static AbstractShapeModel_V001 shapeLike(AbstractShapeModel_V001 template) {

@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeHandle;
 import org.junit.jupiter.api.Test;
 
 import java.awt.geom.Point2D;

@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.GridSnap;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
 
 /** The pulling open of a new closed line, whose corners are stretched to the rectangle which is pulled open. It doesn't

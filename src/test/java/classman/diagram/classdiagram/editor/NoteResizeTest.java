@@ -62,7 +62,7 @@ class NoteResizeTest {
   @Test
   void sidesOfNote() throws ClassDiagramParseException {
     open(FIXED);
-    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
+    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
 
     ResizeEdge<AbstractBoxModel_V001> right = editing.resizeTargetAt(rightEdge(), TOLERANCE);
     ResizeEdge<AbstractBoxModel_V001> left = editing.resizeTargetAt(leftEdge(), TOLERANCE);
@@ -155,7 +155,7 @@ class NoteResizeTest {
   void handleAtSideOfNoteIsNoResize() throws ClassDiagramParseException {
     open("classdiagram {\n  class A (22222222) at(300, 20)\n  note (11111111) at(10, 20) width=120 \"alpha\"\n"
       + "  anchor 11111111 -- 22222222 route 11111111.right@10\n}");
-    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
+    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
     Point2D handle = new Point2D.Double(10 + 120, 30);
     assertEquals(ResizeSide.RIGHT, editing.resizeTargetAt(handle, TOLERANCE).side);
     java.util.List<Point2D> points = editing.scene().attachLines.get(0).points();

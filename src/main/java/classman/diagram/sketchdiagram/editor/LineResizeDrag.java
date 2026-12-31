@@ -1,5 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.GridSnap;
+import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;

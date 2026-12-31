@@ -1,5 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.GridSnap;
+
 import java.awt.geom.Point2D;
 
 /** The pulling open of a new shape, whose top left corner was set where the mouse was pressed. The shape follows the

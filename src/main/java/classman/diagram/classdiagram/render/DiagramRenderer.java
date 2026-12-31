@@ -1,6 +1,8 @@
 package classman.diagram.classdiagram.render;
 
 import classman.diagram.common.render.StereotypeResolver;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.render.shape.ShapeLayouter;
 import classman.diagram.common.render.StereotypeLook;
 import classman.diagram.common.render.ProblemScene;
 import classman.diagram.common.render.Scene;
@@ -54,6 +56,18 @@ public final class DiagramRenderer {
   /** @throws IllegalArgumentException if the model refers to a class, attribute or relation which it doesn't have */
   public ClassDiagramScene layout(ClassDiagramModel_V001 model) {
     return new ClassDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes).layout(model);
+  }
+
+  /** @return the picture of a diagram which has the box alone, for the preview of the style dialog */
+  public Scene freeBoxPreview(AbstractShapeModel_V001 box) {
+    ClassDiagramModel_V001 diagram = new ClassDiagramModel_V001(null);
+    diagram.elements.add(box);
+    return layout(diagram);
+  }
+
+  /** @return the height which the text of the free box needs at its width, the least the editor lets the box be made */
+  public double minimumHeightOf(AbstractShapeModel_V001 box) {
+    return new ShapeLayouter(new AwtTextMeasurer(), changeColors).minimumHeight(box);
   }
 
   /** @return what the host says about the configuration which the stereotype refers to, null if the stereotype is a

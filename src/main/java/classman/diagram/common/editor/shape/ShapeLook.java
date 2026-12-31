@@ -1,0 +1,73 @@
+package classman.diagram.common.editor.shape;
+
+import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.OutlineModel_V001;
+import classman.diagram.common.model.v001.shape.TextAlignModel_V001;
+import classman.diagram.common.render.shape.ShapeLayouter;
+import classman.model.v001.shared.ElementStyleModel_V001;
+import classman.model.v001.shared.StyleProperty_V001;
+
+import java.util.EnumSet;
+import java.util.Set;
+
+/** What the format painter takes from a shape and gives to another: its style (as far as both have the same parts),
+ * bold, italic, the alignment of its text and, between shapes which have an outline, its width and pattern. Size and
+ * radius stay as they are. */
+public final class ShapeLook {
+    private final ElementStyleModel_V001 style;
+    private final Set<StyleProperty_V001> styleProperties;
+    private final boolean bold;
+    private final boolean italic;
+    private final TextAlignModel_V001 align;
+    private final OutlineModel_V001 outline;
+
+    public ShapeLook(AbstractShapeModel_V001 source) {
+        this.style = source.style.copy();
+        this.styleProperties = EnumSet.noneOf(StyleProperty_V001.class);
+        this.styleProperties.addAll(source.styleProperties());
+        this.bold = source.bold;
+        this.italic = source.italic;
+        this.align = ShapeLayouter.alignOf(source);
+        this.outline = source instanceof AbstractOutlinedShapeModel_V001 outlined ? outlined.outline.copy() : null;
+    }
+
+    /** @return a copy of the style of the shape, which the look was taken from */
+    public ElementStyleModel_V001 style() {
+        return style.copy();
+    }
+
+    /** @return the parts of the style which the shape has */
+    public Set<StyleProperty_V001> styleProperties() {
+        return EnumSet.copyOf(styleProperties);
+    }
+
+    /** @return a copy of the outline of the shape, null if it has none */
+    public OutlineModel_V001 outline() {
+        return outline == null ? null : outline.copy();
+    }
+
+    /** Gives the shape the look.
+     * @return true if the shape looks different now */
+    public boolean applyTo(AbstractShapeModel_V001 target) {
+        Set<StyleProperty_V001> common = EnumSet.noneOf(StyleProperty_V001.class);
+        common.addAll(styleProperties);
+        common.retainAll(target.styleProperties());
+        ElementStyleModel_V001 nextStyle = target.style.with(style, common);
+        boolean changed = !nextStyle.equals(target.style) || target.bold != bold || target.italic != italic;
+        target.style = nextStyle;
+        target.bold = bold;
+        target.italic = italic;
+        changed |= takeOutline(target);
+        return ShapeFormatting.assignAlign(target, align) || changed;
+    }
+
+    private boolean takeOutline(AbstractShapeModel_V001 target) {
+        if (outline == null || !(target instanceof AbstractOutlinedShapeModel_V001 outlined)) {
+            return false;
+        }
+        boolean changed = !outlined.outline.isSameAs(outline);
+        outlined.outline = outline.copy();
+        return changed;
+    }
+}

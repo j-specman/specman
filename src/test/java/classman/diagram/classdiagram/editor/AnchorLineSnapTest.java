@@ -28,7 +28,7 @@ class AnchorLineSnapTest {
 
   private void open() throws ClassDiagramParseException {
     editing = new DiagramEditing(DIAGRAM, host);
-    control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
     note = editing.scene().elementAreas.stream().filter(area -> area.element instanceof NoteModel_V001)
       .findFirst().orElseThrow().area;
     List<Point2D> points = editing.scene().attachLines.get(0).points();

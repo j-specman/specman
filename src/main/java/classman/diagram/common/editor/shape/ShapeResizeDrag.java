@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.model.v001.shape.TextFieldModel_V001;
@@ -12,10 +12,10 @@ import java.util.function.ToDoubleFunction;
 
 /** The dragging of a handle which changes the size of a shape. The edges the handle stands on follow the mouse, on the
  * grid, the opposite edges stay. The shape doesn't get narrower than {@link #MINIMUM_WIDTH} (a shape without text: smaller) or lower than its text needs. */
-final class ShapeResizeDrag extends SketchDrag {
+public final class ShapeResizeDrag implements ShapeDrag {
     /** The least width of a shape with a text; a shape without text may be as small as {@link
      * ShapeLayouter#LEAST_EMPTY_SIZE}. */
-    static final int MINIMUM_WIDTH = 20;
+    public static final int MINIMUM_WIDTH = 20;
 
     private final AbstractShapeModel_V001 shape;
     private final int minimumWidth;
@@ -37,7 +37,7 @@ final class ShapeResizeDrag extends SketchDrag {
     /** @param startFrame the shape as it is drawn before the drag, with the height it has grown to
      * @param minimumHeight tells the height which the text of the shape needs at the width it has now
      * @param isFromCenter tells whether the shape is scaled around its center: the opposite edges move the other way */
-    ShapeResizeDrag(AbstractShapeModel_V001 shape, ShapeHandle handle, Rectangle2D startFrame, GridSnap snap,
+    public ShapeResizeDrag(AbstractShapeModel_V001 shape, ShapeHandle handle, Rectangle2D startFrame, GridSnap snap,
                     ToDoubleFunction<AbstractShapeModel_V001> minimumHeight, BooleanSupplier isFromCenter) {
         this.shape = shape;
         this.minimumWidth = minimumWidthOf(shape);
@@ -58,7 +58,7 @@ final class ShapeResizeDrag extends SketchDrag {
     }
 
     @Override
-    boolean hasMoved() {
+    public boolean hasMoved() {
         return shape.x != xBefore || shape.y != yBefore || shape.width != widthBefore
             || !Objects.equals(shape.height, heightBefore);
     }
@@ -66,14 +66,9 @@ final class ShapeResizeDrag extends SketchDrag {
     /** @return the least width of the shape: {@link #MINIMUM_WIDTH} for a box or an ellipse with a text, the least size of an
      * empty one for one without, and the same for a text field, which is only as wide as its text and may stand in a narrow
      * bar */
-    static int minimumWidthOf(AbstractShapeModel_V001 shape) {
+    public static int minimumWidthOf(AbstractShapeModel_V001 shape) {
         boolean isSmallAllowed = ShapeLayouter.hasNoText(shape) || shape instanceof TextFieldModel_V001;
         return isSmallAllowed ? (int) ShapeLayouter.LEAST_EMPTY_SIZE : MINIMUM_WIDTH;
-    }
-
-    @Override
-    void to(Point2D at) {
-        to(at, false);
     }
 
     /** A corner handle with Shift keeps the proportions of the shape as it was drawn: the mouse decides how many times
@@ -81,7 +76,7 @@ final class ShapeResizeDrag extends SketchDrag {
      * the text decides, the shape stops. Other handles do as without Shift. While the key for it is held, the shape is
      * scaled around its center instead of keeping the opposite edges. */
     @Override
-    void to(Point2D at, boolean keepsProportions) {
+    public void to(Point2D at, boolean keepsProportions) {
         boolean isProportional = keepsProportions && handle.isCorner();
         if (isFromCenter.getAsBoolean()) {
             resizeAroundCenter(at, isProportional);
@@ -185,7 +180,7 @@ final class ShapeResizeDrag extends SketchDrag {
     }
 
     @Override
-    void cancel() {
+    public void cancel() {
         shape.x = xBefore;
         shape.y = yBefore;
         shape.width = widthBefore;

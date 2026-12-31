@@ -1,5 +1,8 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeStyleChoice;
+import classman.diagram.common.editor.shape.ShapeStyleDialog;
 import classman.diagram.classdiagram.clipboard.ClassDiagramTransferable;
 import classman.diagram.common.editor.ChangeTrackingControls;
 import classman.diagram.common.editor.CopyAndExport;
@@ -277,10 +280,10 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
 
     /** Asks the user for the style and the font look of the selected shapes, starting from those of the first one.
      * @return null if the user cancels */
-    private SketchStyleChoice chooseStyle() {
+    private ShapeStyleChoice chooseStyle() {
         ShapeFormatting formatting = editing.formattingOfSelection();
-        return SketchStyleDialog.of(this, formatting, formatting.first().style.copy(), host.renderer(), host.changeSets(),
-            texts).chooseLook();
+        return ShapeStyleDialog.of(this, formatting, formatting.first().style.copy(), host.renderer().changePalette(),
+            host.renderer()::previewOf, host.changeSets(), texts).chooseLook();
     }
 
     private void showDiagram() {

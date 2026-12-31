@@ -1,8 +1,15 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.GridSnap;
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeHandle;
+import classman.diagram.common.editor.shape.ShapeHandles;
+import classman.diagram.common.editor.shape.ShapeResizeDrag;
+import classman.diagram.common.editor.shape.ShapeTextSpecs;
 import classman.diagram.common.editor.AbstractDiagramEditing;
 import classman.diagram.common.editor.EditorKeys;
 import classman.diagram.common.editor.ElementIds;
+import classman.diagram.common.editor.ElementOrdering;
 import classman.diagram.common.editor.Handles;
 import classman.diagram.common.editor.InlineTextSpec;
 import classman.diagram.common.editor.RubberBand;
@@ -56,6 +63,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private final SketchElementDeleter_V001 deleter = new SketchElementDeleter_V001();
     private final NewElementMarker newElements = new NewElementMarker();
     private final SketchArrangement arrangement = new SketchArrangement();
+    private final ElementOrdering ordering = new ElementOrdering();
     private final SketchAlignment alignment = new SketchAlignment(mover);
     private final SelectionCopier copier = new SelectionCopier();
     private final SelectionPaster paster;
@@ -384,14 +392,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** @return the points of those handles of the selected shape or closed line which are wanted, in the order of the
      * handles */
     private List<Point2D> handlePoints(Predicate<ShapeHandle> wanted) {
-        List<Point2D> points = new ArrayList<>();
-        Rectangle2D.Double frame = handleFrame();
-        for (ShapeHandle handle : selectedHandles()) {
-            if (wanted.test(handle)) {
-                points.add(handle.pointOn(frame, radiusOf(selectedShape())));
-            }
-        }
-        return points;
+        return ShapeHandles.pointsOf(selectedHandles(), handleFrame(), radiusOf(selectedShape()), wanted);
     }
 
     /** @return the handles which the selection shows: for a single shape its size handles and, for a box, the radius
@@ -433,23 +434,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
      * if there is none or no single one is selected. Where the radius handle stands on the handle of the top left corner,
      * or close to it, a point at its right takes the radius handle and one at its left the corner. */
     ShapeHandle handleAt(Point2D at, double tolerance) {
-        List<ShapeHandle> handles = selectedHandles();
-        if (handles.isEmpty()) {
-            return null;
-        }
-        List<Point2D> points = handlePoints(handle -> true);
-        int index = Handles.indexAt(points, at, tolerance);
-        if (index < 0) {
-            return null;
-        }
-        if (handles.get(index) == ShapeHandle.RADIUS) {
-            int corner = handles.indexOf(ShapeHandle.NORTH_WEST);
-            boolean isLeftOfRadiusHandle = at.getX() <= points.get(index).getX();
-            if (isLeftOfRadiusHandle && points.get(corner).distance(at) <= tolerance) {
-                return ShapeHandle.NORTH_WEST;
-            }
-        }
-        return handles.get(index);
+        return ShapeHandles.at(selectedHandles(), handleFrame(), radiusOf(selectedShape()), at, tolerance);
     }
 
     private SketchDrag dragOf(ShapeHandle handle) {
@@ -460,11 +445,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         }
         AbstractShapeModel_V001 shape = selectedShape();
         Rectangle2D.Double frame = hits.boundsOf(shape);
-        if (handle == ShapeHandle.RADIUS) {
-            return new RadiusDrag((BoxModel_V001) shape, frame);
-        }
-        return new ShapeResizeDrag(shape, handle, frame, gridSnap(model.settings.grid), host.renderer()::minimumHeightOf,
-            () -> isScalingFromCenter);
+        return new ShapeDragAdapter(ShapeHandles.dragOf(handle, shape, frame, gridSnap(model.settings.grid),
+            host.renderer()::minimumHeightOf, () -> isScalingFromCenter));
     }
 
     /** Moves what the mouse drags, or pulls open the rubber band, to where the mouse is. */
@@ -1185,14 +1167,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** Puts the selected elements on top of all others of their level. Nothing happens if they are on top already. */
     public void selectedToFront() {
         if (canOrder()) {
-            commitIfChanged(arrangement.toFront(levelOfSelection(), selection));
+            commitIfChanged(ordering.toFront(levelOfSelection(), selection));
         }
     }
 
     /** Puts the selected elements below all others of their level. Nothing happens if they are at the bottom already. */
     public void selectedToBack() {
         if (canOrder()) {
-            commitIfChanged(arrangement.toBack(levelOfSelection(), selection));
+            commitIfChanged(ordering.toBack(levelOfSelection(), selection));
         }
     }
 
@@ -1227,14 +1209,14 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** Puts each selected element one step forward: above the next element above it which overlaps it. */
     public void selectedForward() {
         if (canOrder()) {
-            commitIfChanged(arrangement.forward(levelOfSelection(), selection, this::isOverlapping));
+            commitIfChanged(ordering.forward(levelOfSelection(), selection, this::isOverlapping));
         }
     }
 
     /** Puts each selected element one step backward: below the next element below it which overlaps it. */
     public void selectedBackward() {
         if (canOrder()) {
-            commitIfChanged(arrangement.backward(levelOfSelection(), selection, this::isOverlapping));
+            commitIfChanged(ordering.backward(levelOfSelection(), selection, this::isOverlapping));
         }
     }
 

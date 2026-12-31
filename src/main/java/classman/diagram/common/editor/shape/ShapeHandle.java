@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
@@ -11,7 +11,7 @@ import java.util.List;
 
 /** The handles which a selected shape shows: eight to change its size, at the corners and the middles of the sides, and
  * one to change the radius of the corners of a box. */
-enum ShapeHandle {
+public enum ShapeHandle {
     NORTH_WEST(true, false, true, false, Cursor.NW_RESIZE_CURSOR),
     NORTH(false, false, true, false, Cursor.N_RESIZE_CURSOR),
     NORTH_EAST(false, true, true, false, Cursor.NE_RESIZE_CURSOR),
@@ -22,11 +22,11 @@ enum ShapeHandle {
     WEST(true, false, false, false, Cursor.W_RESIZE_CURSOR),
     RADIUS(false, false, false, false, Cursor.HAND_CURSOR);
 
-    final boolean movesWest;
-    final boolean movesEast;
-    final boolean movesNorth;
-    final boolean movesSouth;
-    final int cursor;
+    public final boolean movesWest;
+    public final boolean movesEast;
+    public final boolean movesNorth;
+    public final boolean movesSouth;
+    public final int cursor;
 
     ShapeHandle(boolean movesWest, boolean movesEast, boolean movesNorth, boolean movesSouth, int cursor) {
         this.movesWest = movesWest;
@@ -37,17 +37,17 @@ enum ShapeHandle {
     }
 
     /** @return true if dragging the handle can change the height */
-    boolean changesHeight() {
+    public boolean changesHeight() {
         return movesNorth || movesSouth;
     }
 
     /** @return true for the handles at the corners, which change width and height together */
-    boolean isCorner() {
+    public boolean isCorner() {
         return (movesWest || movesEast) && changesHeight();
     }
 
     /** @return the handles of the shape: the size handles, and for a box the radius handle at the end */
-    static List<ShapeHandle> of(AbstractShapeModel_V001 shape) {
+    public static List<ShapeHandle> of(AbstractShapeModel_V001 shape) {
         List<ShapeHandle> handles = sizeHandles();
         if (shape instanceof BoxModel_V001) {
             handles.add(RADIUS);
@@ -56,7 +56,7 @@ enum ShapeHandle {
     }
 
     /** @return the eight handles which change a size */
-    static List<ShapeHandle> sizeHandles() {
+    public static List<ShapeHandle> sizeHandles() {
         List<ShapeHandle> handles = new ArrayList<>(List.of(values()));
         handles.remove(RADIUS);
         return handles;
@@ -65,7 +65,7 @@ enum ShapeHandle {
     /** @return where the handle stands on the shape, which is drawn in the frame
      * @param radius the radius of the corners, only the radius handle depends on it: it stands on the top edge where the
      * rounding of the top left corner begins, so at radius 0 on the handle of the corner */
-    Point2D.Double pointOn(Rectangle2D frame, int radius) {
+    public Point2D.Double pointOn(Rectangle2D frame, int radius) {
         return switch (this) {
             case NORTH_WEST -> new Point2D.Double(frame.getMinX(), frame.getMinY());
             case NORTH -> new Point2D.Double(frame.getCenterX(), frame.getMinY());

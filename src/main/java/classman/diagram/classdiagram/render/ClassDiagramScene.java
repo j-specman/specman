@@ -4,6 +4,7 @@ import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.SceneConnectionLine;
+import classman.diagram.common.render.shape.ShapeLayout;
 
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -27,6 +28,8 @@ public class ClassDiagramScene extends Scene {
     public final List<SceneAttachLine> attachLines;
     /** The things notes can be attached to: classes, attributes which have an ID, relations. */
     public final AttachTargetIndex attachTargets;
+    /** The free boxes below everything else, in the order they are drawn. */
+    public final List<ShapeLayout> freeBoxes;
 
     public ClassDiagramScene(List<AbstractSceneElement> elements, double x, double y, double width, double height) {
         this(elements, List.of(), List.of(), List.of(), List.of(), x, y, width, height);
@@ -44,7 +47,16 @@ public class ClassDiagramScene extends Scene {
                              List<SceneTextArea> textAreas, List<SceneRelationLine> relationLines,
                              List<SceneAttachLine> attachLines, AttachTargetIndex attachTargets, double x, double y,
                              double width, double height) {
+        this(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, List.of(), x, y, width, height);
+    }
+
+    /** @param freeBoxes the boxes which lie below all parts of the diagram */
+    public ClassDiagramScene(List<AbstractSceneElement> elements, List<SceneElementArea> elementAreas,
+                             List<SceneTextArea> textAreas, List<SceneRelationLine> relationLines,
+                             List<SceneAttachLine> attachLines, AttachTargetIndex attachTargets,
+                             List<ShapeLayout> freeBoxes, double x, double y, double width, double height) {
         super(elements, x, y, width, height);
+        this.freeBoxes = List.copyOf(freeBoxes);
         this.elementAreas = List.copyOf(elementAreas);
         this.textAreas = textAreas.stream().filter(area -> !area.placeholder).toList();
         this.placeholderAreas = textAreas.stream().filter(area -> area.placeholder).toList();
@@ -68,6 +80,16 @@ public class ClassDiagramScene extends Scene {
         for (SceneElementArea elementArea : elementAreas) {
             if (elementArea.element == element) {
                 return elementArea;
+            }
+        }
+        return null;
+    }
+
+    /** @return where the free box is drawn, null if it is not a free box of this scene */
+    public ShapeLayout freeBoxOf(AbstractDiagramElementModel_V001 box) {
+        for (ShapeLayout candidate : freeBoxes) {
+            if (candidate.shape == box) {
+                return candidate;
             }
         }
         return null;
@@ -137,7 +159,7 @@ public class ClassDiagramScene extends Scene {
         List<SceneTextArea> allTextAreas = new ArrayList<>(textAreas);
         allTextAreas.addAll(placeholderAreas);
         return new ClassDiagramScene(widerElements, elementAreas, allTextAreas, widerRelationLines, widerAnchorLines,
-            attachTargets, x, y, width, height);
+            attachTargets, freeBoxes, x, y, width, height);
     }
 
     /** @return the placeholder at the point, null if there is none */

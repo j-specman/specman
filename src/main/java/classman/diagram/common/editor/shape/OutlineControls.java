@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.model.v001.shape.LinePattern_V001;
@@ -14,7 +14,7 @@ import java.util.TreeSet;
 
 /** The controls for the width and the pattern of an outline in a style dialog, which tell an {@link OutlineChoice} what
  * the user chose. */
-final class OutlineControls {
+public final class OutlineControls {
     /** The widths the user can choose from, in pixels; the first is the standard width. */
     private static final List<Integer> WIDTHS = List.of(1, 2, 3, 4, 6, 8);
     private static final int STANDARD_WIDTH = WIDTHS.get(0);
@@ -25,7 +25,7 @@ final class OutlineControls {
 
     /** @param initial the outline the controls start from, which they show
      * @param changed is run after the user has chosen something */
-    OutlineControls(EditorTexts texts, OutlineModel_V001 initial, OutlineChoice choice, Runnable changed) {
+    public OutlineControls(EditorTexts texts, OutlineModel_V001 initial, OutlineChoice choice, Runnable changed) {
         widthBox = new JComboBox<>(widthsWith(initial.width).toArray(new Integer[0]));
         widthBox.setSelectedItem(initial.width == null ? STANDARD_WIDTH : initial.width);
         patternBox.setSelectedItem(initial.pattern);
@@ -61,26 +61,26 @@ final class OutlineControls {
         return new ArrayList<>(widths);
     }
 
-    JComboBox<Integer> widthBox() {
+    public JComboBox<Integer> widthBox() {
         return widthBox;
     }
 
-    JComboBox<LinePattern_V001> patternBox() {
+    public JComboBox<LinePattern_V001> patternBox() {
         return patternBox;
     }
 
-    JCheckBox sketchyBox() {
+    public JCheckBox sketchyBox() {
         return sketchyBox;
     }
 
     /** Shows the standard width, a solid and clean line, which counts as the user's choice. */
-    void showStandard() {
+    public void showStandard() {
         widthBox.setSelectedItem(STANDARD_WIDTH);
         patternBox.setSelectedItem(LinePattern_V001.SOLID);
         sketchyBox.setSelected(false);
     }
 
-    boolean isStandard() {
+    public boolean isStandard() {
         return (Integer) widthBox.getSelectedItem() == STANDARD_WIDTH
             && patternBox.getSelectedItem() == LinePattern_V001.SOLID && !sketchyBox.isSelected();
     }

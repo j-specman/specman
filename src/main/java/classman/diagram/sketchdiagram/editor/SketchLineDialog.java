@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.OutlineControls;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ElementStyleDialog;
 import classman.diagram.common.editor.StandardColors;

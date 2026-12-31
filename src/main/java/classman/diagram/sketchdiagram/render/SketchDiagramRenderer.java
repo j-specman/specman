@@ -57,6 +57,13 @@ public final class SketchDiagramRenderer {
         return laidOut(model).scene;
     }
 
+    /** @return the picture of a diagram which has the shape alone, for the preview of the style dialog */
+    public Scene previewOf(AbstractShapeModel_V001 shape) {
+        SketchDiagramModel_V001 diagram = new SketchDiagramModel_V001(null);
+        diagram.elements.add(shape);
+        return laidOut(diagram).scene;
+    }
+
     /** @return the height which the text of the shape needs at its width, the least the editor lets the shape be made */
     public double minimumHeightOf(AbstractShapeModel_V001 shape) {
         return new ShapeLayouter(new AwtTextMeasurer(), changeColors, icons).minimumHeight(shape);

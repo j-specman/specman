@@ -1,10 +1,12 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.diagram.common.editor.ResizeEdge;
 import classman.diagram.common.editor.ResizeSide;
 import classman.diagram.common.editor.PointerListener;
 import classman.diagram.classdiagram.render.SceneTextArea;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 
 import java.awt.Cursor;
 import java.awt.geom.Point2D;
@@ -23,18 +25,21 @@ class PointerControl implements PointerListener {
   private final DiagramEditing editing;
   private final Runnable showDiagram;
   private final Consumer<SceneTextArea> editText;
+  private final Consumer<BoxModel_V001> editFreeBoxText;
   private final Consumer<Point2D> showContextMenu;
   private final DoubleUnaryOperator toDiagramLength;
 
   /** @param showDiagram shows the diagram and the selection as the editing has them now
    * @param editText lets the user change a text of the diagram
+   * @param editFreeBoxText lets the user change the text of a free box
    * @param showContextMenu shows the menu of the selected class or note at the point of the diagram
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
   PointerControl(DiagramEditing editing, Runnable showDiagram, Consumer<SceneTextArea> editText,
-                 Consumer<Point2D> showContextMenu, DoubleUnaryOperator toDiagramLength) {
+                 Consumer<BoxModel_V001> editFreeBoxText, Consumer<Point2D> showContextMenu, DoubleUnaryOperator toDiagramLength) {
     this.editing = editing;
     this.showDiagram = showDiagram;
     this.editText = editText;
+    this.editFreeBoxText = editFreeBoxText;
     this.showContextMenu = showContextMenu;
     this.toDiagramLength = toDiagramLength;
   }
@@ -51,6 +56,10 @@ class PointerControl implements PointerListener {
       return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
     }
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
+    ShapeHandle freeBoxHandle = editing.freeBoxHandleAt(at, tolerance);
+    if (freeBoxHandle != null) {
+      return Cursor.getPredefinedCursor(freeBoxHandle.cursor);
+    }
     ResizeEdge<AbstractBoxModel_V001> edge = editing.resizeTargetAt(at, tolerance);
     if (edge == null) {
       return Cursor.getDefaultCursor();
@@ -122,6 +131,13 @@ class PointerControl implements PointerListener {
     }
     editing.selectAt(at, tolerance);
     showDiagram.run();
+    BoxModel_V001 freeBox = editing.selectedFreeBox();
+    if (freeBox != null) {
+      if (editing.freeBoxHandleAt(at, tolerance) == null) {
+        editFreeBoxText.accept(freeBox);
+      }
+      return;
+    }
     SceneTextArea text = editing.editableTextAt(at);
     if (text != null) {
       editText.accept(text);
@@ -142,8 +158,8 @@ class PointerControl implements PointerListener {
     boolean onEndHandle = editing.endHandleAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS)) != null;
     boolean onMovableText = editing.movableTextAt(at) != null;
     boolean onFreeArea = !editing.hasSelection();
-    if (editing.selectedClass() != null || editing.selectedNote() != null || onEndHandle || onMovableText
-        || onFreeArea) {
+    if (editing.selectedClass() != null || editing.selectedNote() != null || editing.selectedFreeBox() != null
+        || onEndHandle || onMovableText || onFreeArea) {
       showContextMenu.accept(at);
     }
   }

@@ -1,5 +1,8 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.OutlineChoice;
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeStyleChoice;
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
 import classman.diagram.common.model.v001.shape.LinePattern_V001;
@@ -127,7 +130,7 @@ class SketchFormattingTest {
     ElementStyleModel_V001 style = new ElementStyleModel_V001();
     style.textColor = "#0000ff";
 
-    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(style, null, true, new OutlineChoice())));
+    editing.changeFormat(shapes -> shapes.apply(new ShapeStyleChoice(style, null, true, new OutlineChoice())));
 
     assertEquals(1, host.reportedCount());
     assertTrue(lastSource().contains("box (b1b1b1b1) at(40, 30) size(120, 60) bold italic"), lastSource());
@@ -191,7 +194,7 @@ class SketchFormattingTest {
     outline.width = 3;
     outline.pattern = LinePattern_V001.DASHED;
 
-    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
+    editing.changeFormat(shapes -> shapes.apply(new ShapeStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
 
     assertEquals(1, host.reportedCount());
     assertTrue(lastSource().contains("box (b1b1b1b1)"), lastSource());
@@ -229,7 +232,7 @@ class SketchFormattingTest {
     OutlineChoice outline = new OutlineChoice();
     outline.isSketchy = true;
 
-    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
+    editing.changeFormat(shapes -> shapes.apply(new ShapeStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
     editing.toggleFormatPainter();
     editing.paintFormatAt(at(280, 60), HIT);
 
@@ -248,7 +251,7 @@ class SketchFormattingTest {
     OutlineChoice outline = new OutlineChoice();
     outline.isSketchy = true;
 
-    editing.changeFormat(shapes -> shapes.apply(new SketchStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
+    editing.changeFormat(shapes -> shapes.apply(new ShapeStyleChoice(new ElementStyleModel_V001(), null, null, outline)));
 
     assertEquals(1, host.reportedCount());
     assertTrue(lastSource().matches("(?s).*box \\(([0-9a-f]{8})\\)[^\\n]*line\\(sketchy\\).*box \\((?!\\1)[0-9a-f]{8}\\)"

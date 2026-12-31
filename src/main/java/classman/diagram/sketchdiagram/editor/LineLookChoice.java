@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.OutlineChoice;
 import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 

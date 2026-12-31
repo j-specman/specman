@@ -1,16 +1,16 @@
-package classman.diagram.sketchdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 /** The state of the check boxes for bold and italic in the style dialog of shapes, which the preview reads. null means
  * the user has not touched the box. */
-final class ShapeFontChoice {
-    Boolean bold;
-    Boolean italic;
+public final class ShapeFontChoice {
+    public Boolean bold;
+    public Boolean italic;
 
-    boolean boldOr(boolean fallback) {
+    public boolean boldOr(boolean fallback) {
         return bold != null ? bold : fallback;
     }
 
-    boolean italicOr(boolean fallback) {
+    public boolean italicOr(boolean fallback) {
         return italic != null ? italic : fallback;
     }
 }

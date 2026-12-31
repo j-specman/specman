@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ElementStyleDialog;
@@ -6,7 +6,7 @@ import classman.diagram.common.editor.StandardColors;
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.diagram.common.model.v001.shape.AbstractOutlinedShapeModel_V001;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
-import classman.diagram.sketchdiagram.render.SketchDiagramRenderer;
+import classman.diagram.common.render.ChangePalette;
 import classman.diagram.common.render.shape.ShapeStyle;
 
 import javax.swing.JCheckBox;
@@ -18,31 +18,34 @@ import java.awt.Font;
 import java.awt.Window;
 import java.util.List;
 
-/** The style dialog of the shapes of a sketch: the shared dialog, offering the parts of the style which all selected
+/** The style dialog of free shapes (in a sketch, and boxes behind the parts of a class diagram): the shared dialog, offering the parts of the style which all selected
  * shapes have, below the font size a row with the check boxes for bold and italic, and, if a box or an ellipse is among
  * the shapes, the width and the pattern of the outline. These are no part of the style model. The preview shows the
  * first selected shape. */
-final class SketchStyleDialog extends ElementStyleDialog {
+public final class ShapeStyleDialog extends ElementStyleDialog {
     private final ShapeFontChoice fontChoice;
     private final OutlineChoice outlineChoice;
     private final JCheckBox boldBox;
     private final JCheckBox italicBox;
     private final OutlineControls outline;
 
-    static SketchStyleDialog of(Component parent, ShapeFormatting formatting, ElementStyleModel_V001 start,
-                                SketchDiagramRenderer renderer, List<String> changeSets, EditorTexts texts) {
-        return new SketchStyleDialog(SwingUtilities.getWindowAncestor(parent), formatting, start, renderer, changeSets,
-            texts, new ShapeFontChoice(), new OutlineChoice());
+    /** @param palette the colors of the change sets of the host
+     * @param previewer lays out the shape of the preview in a diagram of the kind of the editor */
+    public static ShapeStyleDialog of(Component parent, ShapeFormatting formatting, ElementStyleModel_V001 start,
+                                      ChangePalette palette, ShapePreviewer previewer, List<String> changeSets,
+                                      EditorTexts texts) {
+        return new ShapeStyleDialog(SwingUtilities.getWindowAncestor(parent), formatting, start, palette, previewer,
+            changeSets, texts, new ShapeFontChoice(), new OutlineChoice());
     }
 
-    private SketchStyleDialog(Window owner, ShapeFormatting formatting, ElementStyleModel_V001 start,
-                              SketchDiagramRenderer renderer, List<String> changeSets, EditorTexts texts,
-                              ShapeFontChoice fontChoice, OutlineChoice outlineChoice) {
-        super(owner, start, renderer.changePalette(), changeSets, texts, "style.dialog.title.shape",
+    private ShapeStyleDialog(Window owner, ShapeFormatting formatting, ElementStyleModel_V001 start,
+                             ChangePalette palette, ShapePreviewer previewer, List<String> changeSets,
+                             EditorTexts texts, ShapeFontChoice fontChoice, OutlineChoice outlineChoice) {
+        super(owner, start, palette, changeSets, texts, "style.dialog.title.shape",
             formatting.commonStyleProperties(), standardColorsOf(formatting.first()),
-            (style, changeSet) -> SketchShapePreview.scene(renderer, formatting.first(), style, changeSet,
+            (style, changeSet) -> previewer.sceneOf(ShapePreview.shapeFor(formatting.first(), style, changeSet,
                 fontChoice.boldOr(formatting.first().bold), fontChoice.italicOr(formatting.first().italic),
-                outlineChoice));
+                outlineChoice)));
         this.fontChoice = fontChoice;
         this.outlineChoice = outlineChoice;
         this.boldBox = fontBox(texts.get("menu.sketch.bold"), formatting.allBold(), Font.BOLD);
@@ -88,9 +91,9 @@ final class SketchStyleDialog extends ElementStyleDialog {
 
     /** Shows the dialog and waits for the user.
      * @return what the user has chosen, null if the user cancels */
-    SketchStyleChoice chooseLook() {
+    public ShapeStyleChoice chooseLook() {
         ElementStyleModel_V001 style = choose();
-        return style == null ? null : new SketchStyleChoice(style, fontChoice.bold, fontChoice.italic, outlineChoice);
+        return style == null ? null : new ShapeStyleChoice(style, fontChoice.bold, fontChoice.italic, outlineChoice);
     }
 
     private static StandardColors standardColorsOf(AbstractShapeModel_V001 shape) {

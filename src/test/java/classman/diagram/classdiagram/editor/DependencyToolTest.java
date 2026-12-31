@@ -45,7 +45,7 @@ class DependencyToolTest {
 
   private void open(String diagram, String elements) throws ClassDiagramParseException {
     editing = new DiagramEditing(diagram + elements + "}", host);
-    control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
   }
 
   private void openWithTool(String elements) throws ClassDiagramParseException {

@@ -1,5 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeStyleChoice;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ShowInModelMenuItem;
 import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
@@ -30,7 +32,7 @@ class SketchContextMenu extends JPopupMenu {
      * @param lineStylePicker asks the user for the style and the look of the lines, and gives null if the user cancels
      * @param showDiagram shows the diagram as the editing has it now */
     SketchContextMenu(SketchDiagramEditing editing, SketchClipboardActions clipboard, Point2D at, EditorTexts texts,
-                      Supplier<SketchStyleChoice> shapeStylePicker, Supplier<SketchLineChoice> lineStylePicker,
+                      Supplier<ShapeStyleChoice> shapeStylePicker, Supplier<SketchLineChoice> lineStylePicker,
                       Runnable showDiagram) {
         this.texts = texts;
         this.showDiagram = showDiagram;
@@ -51,7 +53,7 @@ class SketchContextMenu extends JPopupMenu {
         }
     }
 
-    private void addStyleItems(SketchDiagramEditing editing, Supplier<SketchStyleChoice> shapeStylePicker,
+    private void addStyleItems(SketchDiagramEditing editing, Supplier<ShapeStyleChoice> shapeStylePicker,
                                Supplier<SketchLineChoice> lineStylePicker) {
         boolean hasShapes = !editing.formattingOfSelection().isEmpty();
         boolean hasLines = !editing.lineFormattingOfSelection().isEmpty();
@@ -150,7 +152,7 @@ class SketchContextMenu extends JPopupMenu {
         return item;
     }
 
-    private void addShapeItems(SketchDiagramEditing editing, Supplier<SketchStyleChoice> stylePicker) {
+    private void addShapeItems(SketchDiagramEditing editing, Supplier<ShapeStyleChoice> stylePicker) {
         ShapeFormatting formatting = editing.formattingOfSelection();
         add(styleItem("menu.style", stylePicker, chosen -> editing.changeFormat(shapes -> shapes.apply(chosen))));
         addSeparator();

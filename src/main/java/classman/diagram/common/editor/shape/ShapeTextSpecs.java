@@ -1,4 +1,4 @@
-package classman.diagram.sketchdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 import classman.diagram.common.editor.InlineTextField;
 import classman.diagram.common.editor.InlineTextSpec;
@@ -14,13 +14,13 @@ import java.awt.geom.Rectangle2D;
 
 /** Tells the text field where the text of a shape is and how it looks, so that the field lies over it. The field is as
  * wide as the text area plus what the text inside a field is away from its edge, so it wraps where the diagram does. */
-final class ShapeTextSpecs {
+public final class ShapeTextSpecs {
     private static final int OPAQUE = 255;
 
     private ShapeTextSpecs() {
     }
 
-    static InlineTextSpec of(ShapeLayout layout) {
+    public static InlineTextSpec of(ShapeLayout layout) {
         AbstractShapeModel_V001 shape = layout.shape;
         TextAlignModel_V001 align = ShapeLayouter.alignOf(shape);
         Rectangle2D.Double block = layout.textBlock;

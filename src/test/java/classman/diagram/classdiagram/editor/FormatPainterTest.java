@@ -154,7 +154,7 @@ class FormatPainterTest {
   @Test
   void pressPaints() throws ClassDiagramParseException {
     open(DIAGRAM);
-    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
+    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
     pickUpAt(inBox(0));
 
     assertEquals(java.awt.Cursor.HAND_CURSOR, control.cursorAt(inBox(1)).getType());

@@ -14,6 +14,9 @@ import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.TextPlaceContextMenu;
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeStyleChoice;
+import classman.diagram.common.editor.shape.ShapeStyleDialog;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.model.v001.shared.ElementStyleModel_V001;
@@ -64,13 +67,15 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     canvas = new DiagramCanvas(editing.scene());
     zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
     textEditor = new TextEditor(canvas, editing, this::showDiagram);
-    canvas.setPointerListener(new PointerControl(editing, this::showDiagram, textEditor::start, this::showContextMenu,
+    canvas.setPointerListener(new PointerControl(editing, this::showDiagram, textEditor::start, textEditor::startFreeBox,
+      this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
     copyAndExport = new CopyAndExport(this, texts, canvas, "window.title", ClassDiagramTransferable::of);
 
     palette = new EditorPalette(texts, this::classDropped,
-      screenPoint -> boxDropped(screenPoint, textEditor::startNewNote), this::relationToolToggled,
+      screenPoint -> boxDropped(screenPoint, textEditor::startNewNote),
+      screenPoint -> boxDropped(screenPoint, this::newFreeBox), this::relationToolToggled,
       this::relationTypeChosen, this::anchorToolToggled, this::assocClassToolToggled, this::dependencyToolToggled,
       this::formatPainterToggled,
       this::dragSourcePressed, canvas::zoomIn, canvas::zoomOut, this::copyToClipboard,
@@ -86,6 +91,8 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     keys.bindUndoRedo(editing);
     keys.bindDelete(editing::deleteSelected);
     keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllBoxes);
+    keys.bindMenuShortcut(KeyEvent.VK_B, () -> editing.changeFreeBoxFormat(shapes -> shapes.setBold(!shapes.allBold())));
+    keys.bindMenuShortcut(KeyEvent.VK_I, () -> editing.changeFreeBoxFormat(shapes -> shapes.setItalic(!shapes.allItalic())));
     keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
     keys.bind(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
     keys.bindNudging(canvas, (dx, dy) -> editing.canNudge(), editing::nudgeSelected);
@@ -230,6 +237,9 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, stylePickerFor(editing.selectedNote()),
         this::showDiagram);
     }
+    else if (editing.selectedFreeBox() != null) {
+      menu = new FreeBoxContextMenu(editing, texts, this::chooseFreeBoxStyle, this::showDiagram);
+    }
     else if (editing.canShowDiagramInModel()) {
       menu = new DiagramContextMenu(editing, texts);
     }
@@ -239,6 +249,14 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     if (canvas.isShowing()) {
       menu.show(canvas, where.x, where.y);
     }
+  }
+
+  /** Asks the user for the style and the font look of the selected free box.
+   * @return null if the user cancels */
+  private ShapeStyleChoice chooseFreeBoxStyle() {
+    ShapeFormatting formatting = editing.freeBoxFormatting();
+    return ShapeStyleDialog.of(this, formatting, formatting.first().style.copy(), host.renderer().changePalette(),
+      host.renderer()::freeBoxPreview, host.changeSets(), texts).chooseLook();
   }
 
   /** @return what asks the user for the style of the element, with the dialog for its kind */
@@ -298,6 +316,11 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
 
   private void classDropped(ClassKind_V001 kind, Point screenPoint) {
     boxDropped(screenPoint, (x, y) -> textEditor.startNewClass(x, y, kind));
+  }
+
+  private void newFreeBox(int x, int y) {
+    editing.newFreeBox(x, y);
+    showDiagram();
   }
 
   /** @param startBox puts the new box at the point of the diagram, in whole units, and starts to type its text */

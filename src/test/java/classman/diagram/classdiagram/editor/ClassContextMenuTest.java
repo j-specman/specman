@@ -48,7 +48,7 @@ class ClassContextMenuTest {
       }
       canvas = new DiagramCanvas(editing.scene());
       textEditor = new TextEditor(canvas, editing, () -> canvas.setScene(editing.scene()));
-      control = new PointerControl(editing, () -> { }, text -> { }, menusRequestedAt::add, pixels -> pixels);
+      control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, menusRequestedAt::add, pixels -> pixels);
     });
   }
 

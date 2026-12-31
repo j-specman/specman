@@ -29,6 +29,7 @@ class EditorPalette extends AbstractEditorPalette {
   /** @param classDropped gets the kind of the class which the class button creates, and the point on the screen where
    * it was released
    * @param noteDropped gets the point on the screen where the note button was released
+   * @param boxDropped gets the point on the screen where the button for a box behind the diagram was released
    * @param relationToolToggled is run with the type of the relation when the button for drawing relations is pressed
    * @param relationTypeChosen is run with the type of the relation which the user chose in the menu of a button
    * @param anchorToolToggled is run when the button for drawing the anchor of a note is pressed
@@ -43,6 +44,7 @@ class EditorPalette extends AbstractEditorPalette {
    * @param exported is run when the button for exporting the diagram to a file is pressed
    * @param changeTracking the buttons of the tracking of changes, which show a text like the others if the palette does */
   EditorPalette(EditorTexts texts, BiConsumer<ClassKind_V001, Point> classDropped, Consumer<Point> noteDropped,
+                Consumer<Point> boxDropped,
                 Consumer<RelationType_V001> relationToolToggled, Consumer<RelationType_V001> relationTypeChosen,
                 Runnable anchorToolToggled, Runnable assocClassToolToggled, Runnable dependencyToolToggled,
                 Runnable formatPainterToggled, Runnable dragSourcePressed, Runnable zoomedIn, Runnable zoomedOut,
@@ -63,6 +65,8 @@ class EditorPalette extends AbstractEditorPalette {
     addToolButton("anchor", ClassEditorIcons.ANCHOR, anchorToolButton, anchorToolToggled);
     addToolButton("assocclass", ClassEditorIcons.ASSOC_CLASS, assocClassToolButton, assocClassToolToggled);
     addToolButton("dependency", ClassEditorIcons.DEPENDENCY, dependencyToolButton, dependencyToolToggled);
+    addSeparator();
+    addDragButton("freebox", ClassEditorIcons.BOX, boxDropped);
     addStandardButtons(formatPainterToggled, zoomedIn, zoomedOut, copied, exported);
   }
 

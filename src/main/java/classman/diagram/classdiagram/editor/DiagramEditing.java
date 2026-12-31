@@ -1,5 +1,8 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeLook;
+import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.common.editor.FormatPainter;
 import classman.diagram.common.editor.AttachCandidate;
 import classman.diagram.common.editor.AttachCandidatePicker;
@@ -15,6 +18,11 @@ import classman.diagram.common.editor.WaypointEndRepair;
 import classman.diagram.common.editor.TaggedValueEditing;
 import classman.diagram.common.editor.ResizeSide;
 import classman.diagram.common.editor.AbstractDiagramEditing;
+import classman.diagram.common.editor.BoxBorderHits;
+import classman.diagram.common.editor.InlineTextSpec;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.ElementGroup;
 import classman.diagram.common.editor.ElementIds;
@@ -83,6 +91,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -93,6 +102,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     implements HandleSelection {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final ClassEditorHost host;
+  private final FreeBoxEditing freeBoxEditing;
   private final EditorTexts texts;
   private final ClassDiagramSerializer_V001 serializer = new ClassDiagramSerializer_V001();
   private final ElementDeleter_V001 deleter = new ElementDeleter_V001();
@@ -119,6 +129,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private ConnectionDrawing drawing;
   private Tool armedTool = Tool.NONE;
   private final FormatPainter formatPainter = new FormatPainter();
+  private ShapeLook pickedBoxLook;
   private RelationType_V001 armedRelationType = RelationType_V001.ASSOCIATION;
 
   /** @throws ClassDiagramParseException if the source has a syntax error
@@ -126,6 +137,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   public DiagramEditing(String source, ClassEditorHost host) throws ClassDiagramParseException {
     super(host);
     this.host = host;
+    this.freeBoxEditing = new FreeBoxEditing(host);
     this.texts = new EditorTexts(host.locale());
     open(source);
   }
@@ -185,7 +197,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       return;
     }
     if (handleIndexAt(point, tolerance) >= 0 || selectedPlaceholderAt(point) != null
-        || movableTextAt(point) != null) {
+        || movableTextAt(point) != null || freeBoxHandleAt(point, tolerance) != null) {
       return;
     }
     ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(point, tolerance);
@@ -210,10 +222,14 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     SceneConnectionLine line = scene.connectionLineAt(point, tolerance);
     if (line instanceof SceneAttachLine attachLine) {
       select(attachLine.attachLine);
+      return;
     }
-    else {
-      select(line != null ? ((SceneRelationLine) line).relation : null);
+    if (line instanceof SceneRelationLine relationLine) {
+      select(relationLine.relation);
+      return;
     }
+    ShapeLayout freeBox = BoxBorderHits.at(scene.freeBoxes, point, tolerance);
+    select(freeBox != null ? freeBox.shape : null);
   }
 
   /** Selects the box at the point of the diagram, or else the relation whose line is {@value #DEFAULT_LINE_TOLERANCE}
@@ -516,10 +532,73 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     selectedMember = null;
   }
 
+  /** @return what the text field for the text of the free box needs to know */
+  InlineTextSpec freeBoxTextSpecOf(AbstractShapeModel_V001 box) {
+    return freeBoxEditing.textSpecOf(box, scene);
+  }
+
+  /** Gives the free box the text, which is one operation; the empty text takes the text away. While changes are
+   * tracked, the old text becomes the backup of the change set, unless a change set has added or removed the box
+   * itself, which is a change as a whole. Nothing happens if the box has that text already, or a change set has
+   * removed the box. */
+  void setFreeBoxText(AbstractShapeModel_V001 box, String text) {
+    if (!box.isRemoved() && freeBoxEditing.setText(box, text, host.trackedChangeSet())) {
+      publish();
+    }
+  }
+
   /** @return where the selected box is drawn, null if nothing is selected */
   public Rectangle2D selectedArea() {
+    ShapeLayout freeBox = selected != null ? scene.freeBoxOf(selected) : null;
+    if (freeBox != null) {
+      return freeBox.frame;
+    }
     SceneElementArea selectedArea = selected != null ? scene.elementAreaOf(selected) : null;
     return selectedArea != null ? selectedArea.area : null;
+  }
+
+  /** @return the look of the selected free box, which the menu shows and the style dialog changes
+   * @throws IllegalStateException if no free box is selected */
+  ShapeFormatting freeBoxFormatting() {
+    BoxModel_V001 box = selectedFreeBox();
+    if (box == null) {
+      throw new IllegalStateException("No free box is selected");
+    }
+    return new ShapeFormatting(List.of(box));
+  }
+
+  /** Changes the look of the selected free box, as one operation if the change changed something. Not marked as a
+   * change which a change set tracks.
+   * @param change changes the look and tells whether it changed anything */
+  void changeFreeBoxFormat(Predicate<ShapeFormatting> change) {
+    if (canChangeFreeBox() && change.test(freeBoxFormatting())) {
+      publish();
+    }
+  }
+
+  /** @return whether a free box is selected which can get another look and text: no change set has removed it */
+  boolean canChangeFreeBox() {
+    BoxModel_V001 box = selectedFreeBox();
+    return box != null && !box.isRemoved();
+  }
+
+  /** @return whether the order of the free boxes can be changed: there are two at least */
+  boolean canOrderFreeBox() {
+    return selectedFreeBox() != null && model.freeBoxes().size() > 1;
+  }
+
+  /** Moves the selected free box in the order of the boxes, which decides which one is drawn on top. One operation if
+   * the order changed. */
+  void orderFreeBox(FreeBoxOrder.Step step) {
+    if (canOrderFreeBox() && new FreeBoxOrder().move(model, scene, selectedFreeBox(), step)) {
+      publish();
+    }
+  }
+
+  /** @return the free box which is selected, the colored area below the parts of the diagram, null if something else
+   * or nothing is selected */
+  BoxModel_V001 selectedFreeBox() {
+    return selected instanceof BoxModel_V001 box && model.freeBoxes().contains(box) ? box : null;
   }
 
   /** @return the points of the selected relation or anchor where its line starts, bends and ends, empty if none is
@@ -556,9 +635,24 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (connectionTargetArea() != null) {
       frames.add(connectionTargetArea());
     }
-    return new SelectionMarks(frames, selectedHandles(), selectedPlaceholders(), selectedTextLeaders(), trackedFieldColor(),
-      drawing != null ? drawing.line() : null, specialSelectionColor(), band != null ? band.rectangle() : null,
-      selectedMemberArea());
+    List<Point2D> roundHandles = selectedFreeBox() != null ? freeBoxHandlePoints(true) : selectedHandles();
+    return new SelectionMarks(frames, roundHandles, freeBoxHandlePoints(false), selectedPlaceholders(),
+      selectedTextLeaders(), trackedFieldColor(), drawing != null ? drawing.line() : null, specialSelectionColor(),
+      band != null ? band.rectangle() : null, selectedMemberArea());
+  }
+
+  /** @return the handle of the selected free box which the point is at most the tolerance away from, null if there is
+   * none or no free box is selected */
+  ShapeHandle freeBoxHandleAt(Point2D point, double tolerance) {
+    BoxModel_V001 box = selectedFreeBox();
+    return box == null ? null : freeBoxEditing.handleAt(box, scene, point, tolerance);
+  }
+
+  /** @return the points of the handles of the selected free box, the one for the radius if it is asked for, else those
+   * for the size, none if no free box is selected */
+  private List<Point2D> freeBoxHandlePoints(boolean isRadius) {
+    BoxModel_V001 box = selectedFreeBox();
+    return box == null ? List.of() : freeBoxEditing.handlePoints(box, scene, isRadius);
   }
 
   /** @return the color for the frame around the selected box if the usual one can't be told from the change set which
@@ -992,8 +1086,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
   }
 
-  /** @return whether the class, note or relation can get a style of its own: no change set has removed it */
+  /** @return whether the class, note, relation or free box can get a style of its own: no change set has removed it */
   public Can canChangeStyle(AbstractDiagramElementModel_V001 element) {
+    if (element instanceof BoxModel_V001) {
+      return Can.IF(!element.isRemoved(), texts.get("reason.freebox.removed"));
+    }
     if (element instanceof ClassModel_V001 box) {
       return canAddPartsTo(box);
     }
@@ -1172,6 +1269,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   }
 
   private Drag newDrag(Point2D at, double tolerance) {
+    BoxModel_V001 freeBox = selectedFreeBox();
+    if (freeBox != null) {
+      return freeBoxEditing.dragOf(freeBox, scene, at, tolerance);
+    }
     AbstractBoxModel_V001 groupMember = groupMemberAt(at, tolerance);
     if (groupMember != null) {
       return new GroupDrag(group.members(), groupMember, at, scene, positionFreezer(),
@@ -1244,7 +1345,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   public boolean canNudge() {
     boolean isBoxSelected = selected instanceof AbstractBoxModel_V001 box && box != pendingBox
       && scene.elementAreaOf(box) != null;
-    return drag == null && drawing == null && band == null && (isBoxSelected || !group.isEmpty());
+    return drag == null && drawing == null && band == null
+      && (isBoxSelected || selectedFreeBox() != null || !group.isEmpty());
   }
 
   /** Moves the selected box, or all boxes of the selected group together, by the distance, as dragging them by that
@@ -1258,6 +1360,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       List<AbstractBoxModel_V001> members = group.members();
       drag = new GroupDrag(members, members.get(0), origin, scene, positionFreezer(),
         new GroupLines(model, members).waypointLists());
+    }
+    else if (selectedFreeBox() != null) {
+      drag = freeBoxEditing.moveFromOrigin(selectedFreeBox());
     }
     else {
       drag = new BoxDrag((AbstractBoxModel_V001) selected, origin, scene, positionFreezer());
@@ -1497,26 +1602,29 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   public boolean isFormatPainterArmed() { return armedTool == Tool.FORMAT_PAINTER; }
 
-  /** @return true if a class, note or relation is selected, whose style the format painter can pick up */
+  /** @return true if a class, note, relation or free box is selected, whose style the format painter can pick up */
   public boolean canPickUpFormat() {
     return selected != null && !selected.styleProperties().isEmpty();
   }
 
-  /** Arms the format painter with the style of the selected element, or disarms it if it is armed. Nothing happens if
-   * no element which has a style is selected. */
+  /** Arms the format painter with the style of the selected element, or disarms it if it is armed. Picked up from a
+   * free box it also has the look of its text and outline, which another free box gets. Nothing happens if no element
+   * which has a style is selected. */
   public void toggleFormatPainter() {
     if (armedTool == Tool.FORMAT_PAINTER) {
       disarmTool();
     }
     else if (canPickUpFormat()) {
       formatPainter.pickUp(selected);
+      pickedBoxLook = selectedFreeBox() != null ? new ShapeLook(selectedFreeBox()) : null;
       armedTool = Tool.FORMAT_PAINTER;
       drawing = null;
     }
   }
 
-  /** Gives the class, note or relation at the point, or the label of the relation, the style which the format painter
-   * has picked up, as far as it has the same parts, and leaves the tool. The target is selected. One operation, which
+  /** Gives the class, note, relation or free box at the point, or the label of the relation, the style which the format
+   * painter has picked up, as far as it has the same parts, and leaves the tool. A free box gets the look of the text and
+   * the outline, too, if the format was picked up from a free box. The target is selected. One operation, which
    * is none if the target looks like that already. Nothing happens, and the tool stays armed so that the user can try
    * again, if there is no such element at the point or a change set has removed it. */
   public void paintFormatAt(Point2D at, double tolerance) {
@@ -1524,7 +1632,14 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (target == null || !canChangeStyle(target).can()) {
       return;
     }
-    setStyle(target, formatPainter.styleFor(target));
+    if (pickedBoxLook != null && target instanceof BoxModel_V001 freeBox) {
+      if (pickedBoxLook.applyTo(freeBox)) {
+        publish();
+      }
+    }
+    else {
+      setStyle(target, formatPainter.styleFor(target));
+    }
     select(target);
     armedTool = Tool.NONE;
   }
@@ -1539,7 +1654,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       return relation;
     }
     SceneConnectionLine line = scene.connectionLineAt(at, tolerance);
-    return line instanceof SceneRelationLine relationLine ? relationLine.relation : null;
+    if (line instanceof SceneRelationLine relationLine) {
+      return relationLine.relation;
+    }
+    ShapeLayout freeBox = BoxBorderHits.at(scene.freeBoxes, at, tolerance);
+    return freeBox != null ? freeBox.shape : null;
   }
 
   /** @return true if a tool of the palette is armed, which takes the presses on the diagram for itself */
@@ -1765,7 +1884,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   private Set<String> selectedIds() {
     Set<String> selectedIds = new HashSet<>();
-    if (selected != null && selected.id != null) {
+    if (selected != null && selected.id != null && selectedFreeBox() == null) {
       selectedIds.add(selected.id);
     }
     for (AbstractBoxModel_V001 box : group.members()) {
@@ -1864,6 +1983,17 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     else {
       deleter.delete(model, element);
     }
+  }
+
+  /** Puts a new box behind the diagram, its top left corner at the given point, in the usual size, with its text at the
+   * top left, selected. It lies on top of the boxes which are there. It is marked as added while changes are tracked.
+   * One operation.
+   * @return the box */
+  BoxModel_V001 newFreeBox(int x, int y) {
+    BoxModel_V001 box = freeBoxEditing.putNewBox(model, x, y, newId(), host.trackedChangeSet());
+    select(box);
+    publish();
+    return box;
   }
 
   /** Puts a class without a name into the picture, its top left corner at the given point of the diagram, with a new
@@ -1987,6 +2117,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Boxes, dashed lines and dependencies which hang on hidden attributes only are not in the picture, so they can't
    * stay selected. */
   private boolean isDrawn(AbstractDiagramElementModel_V001 element) {
+    if (element instanceof BoxModel_V001) {
+      return scene.freeBoxOf(element) != null;
+    }
     if (element instanceof AbstractBoxModel_V001) {
       return scene.elementAreaOf(element) != null;
     }

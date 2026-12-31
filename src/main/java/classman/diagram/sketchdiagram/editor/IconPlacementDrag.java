@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.GridSnap;
 import classman.diagram.common.model.v001.shape.IconModel_V001;
 import classman.diagram.common.render.shape.ShapeLayouter;
 

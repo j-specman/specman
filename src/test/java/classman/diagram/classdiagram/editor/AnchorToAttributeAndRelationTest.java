@@ -37,7 +37,7 @@ class AnchorToAttributeAndRelationTest {
 
   private void open(String source) throws ClassDiagramParseException {
     editing = new DiagramEditing(source, host);
-    control = new PointerControl(editing, () -> { }, text -> { }, at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
     editing.toggleAnchorTool();
   }
 

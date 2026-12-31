@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.ShapeResizeDrag;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import org.junit.jupiter.api.Test;
 

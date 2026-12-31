@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.GridSnap;
 import classman.model.v001.shared.AbstractElementModel_V001;
 
 import java.awt.geom.Point2D;

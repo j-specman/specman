@@ -5,6 +5,8 @@ import javax.swing.JLabel;
 import javax.swing.JWindow;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.border.CompoundBorder;
+import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
 import java.awt.Color;
 import java.awt.Component;
@@ -22,6 +24,7 @@ import static common.input.UiInputConventions.isPrimaryButton;
 public class PaletteDragAdapter extends MouseAdapter {
   private static final int DRAG_THRESHOLD = 6;
   private static final int GHOST_OFFSET = 8;
+  private static final int GHOST_PADDING_RIGHT = 5;
 
   private final Supplier<String> label;
   private final Supplier<Icon> icon;
@@ -104,7 +107,7 @@ public class PaletteDragAdapter extends MouseAdapter {
     JLabel content = new JLabel(label.get(), icon.get(), JLabel.LEADING);
     content.setOpaque(true);
     content.setBackground(UIManager.getColor("Panel.background"));
-    content.setBorder(new LineBorder(Color.GRAY));
+    content.setBorder(new CompoundBorder(new LineBorder(Color.GRAY), new EmptyBorder(0, 0, 0, GHOST_PADDING_RIGHT)));
     window.setFocusableWindowState(false);
     window.add(content);
     window.pack();
