@@ -25,6 +25,12 @@ public class RelationBuilder implements ModelElementBuilder {
     return new RelationBuilder(RelationType_V001.DEPENDENCY, fromId, toId);
   }
 
+  /** The relation gets this ID instead of a generated one, for a test which refers to it. */
+  public RelationBuilder id(String id) {
+    model.id = id;
+    return this;
+  }
+
   /** The multiplicity at the source. */
   public RelationBuilder from(String multiplicity) {
     model.fromMultiplicity = multiplicity;

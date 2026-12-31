@@ -68,6 +68,11 @@ public class ClassmanModel_LIMO {
     return elementsById.get(id);
   }
 
+  /** @return the element with the ID if it is of the type, null if there is none or it is of another type */
+  public <T extends AbstractElement_LIMO> T find(String id, Class<T> type) {
+    return type.isInstance(elementsById.get(id)) ? type.cast(elementsById.get(id)) : null;
+  }
+
   public List<Stereotype_LIMO> stereotypes() {
     return stereotypes.items();
   }
