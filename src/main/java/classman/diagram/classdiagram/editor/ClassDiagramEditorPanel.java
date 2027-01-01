@@ -16,6 +16,8 @@ import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.TextPlaceContextMenu;
 import classman.diagram.common.editor.LinkContextMenu;
+import classman.diagram.common.editor.LinkTip;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.editor.shape.FreeBoxContextMenu;
 import classman.diagram.common.editor.shape.ShapeFormatting;
 import classman.diagram.common.editor.shape.ShapeStyleChoice;
@@ -69,6 +71,10 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     texts = new EditorTexts(host.locale());
     editing = new DiagramEditing(source, host);
     canvas = new DiagramCanvas(editing.scene());
+    canvas.setToolTipSource(new LinkTip(at -> {
+      LinkArea area = editing.scene().linkAreaAt(at);
+      return area != null ? area.link : null;
+    }, host::knowsDiagram, texts)::at);
     zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
     textEditor = new TextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new PointerControl(editing, this::showDiagram, textEditor::start, textEditor::startFreeBox,

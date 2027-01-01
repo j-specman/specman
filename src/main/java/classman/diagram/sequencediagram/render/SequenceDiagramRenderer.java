@@ -4,6 +4,7 @@ import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.render.AwtTextMeasurer;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.ChangePalette;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.ProblemScene;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.StereotypeLook;
@@ -20,6 +21,7 @@ public final class SequenceDiagramRenderer {
   private final ChangeColors changeColors;
   private final String problemTitle;
   private final StereotypeResolver stereotypes;
+  private final LinkTargets targets;
 
   /** A renderer for a host without configurations for stereotypes.
    * @param problemTitle headline of the picture shown instead of a diagram which can't be drawn */
@@ -30,9 +32,20 @@ public final class SequenceDiagramRenderer {
   /** @param problemTitle headline of the picture shown instead of a diagram which can't be drawn
    * @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
   public SequenceDiagramRenderer(ChangeColors changeColors, String problemTitle, StereotypeResolver stereotypes) {
+    this(changeColors, problemTitle, stereotypes, LinkTargets.ANY);
+  }
+
+  private SequenceDiagramRenderer(ChangeColors changeColors, String problemTitle, StereotypeResolver stereotypes,
+                                  LinkTargets targets) {
+    this.targets = targets;
     this.changeColors = changeColors;
     this.problemTitle = problemTitle;
     this.stereotypes = stereotypes;
+  }
+
+  /** @return a renderer which draws the problem icon for a link to a diagram which the targets do not know */
+  public SequenceDiagramRenderer withLinkTargets(LinkTargets newTargets) {
+    return new SequenceDiagramRenderer(changeColors, problemTitle, stereotypes, newTargets);
   }
 
   /** @return the scene of the diagram, or a picture of the problem if the source can't be drawn */
@@ -91,6 +104,6 @@ public final class SequenceDiagramRenderer {
   /** @return the scene of the diagram and where its lifelines and messages are, for the editor
    * @throws IllegalArgumentException if the model refers to a lifeline which it doesn't have */
   public SequenceDiagramLayout laidOut(SequenceDiagramModel_V001 model) {
-    return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes).laidOut(model);
+    return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes, targets).laidOut(model);
   }
 }

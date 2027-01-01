@@ -31,9 +31,16 @@ public class LinkLayouter {
     private final ChangePalette palette;
     private final TextHighlighter highlighter;
     private final TextFont font;
+    private final LinkTargets targets;
 
     /** @param measurer measures texts in the font */
     public LinkLayouter(TextMeasurer measurer, ChangePalette palette, TextFont font) {
+        this(measurer, palette, font, LinkTargets.ANY);
+    }
+
+    /** @param targets tells which diagrams exist: a link to one which does not shows the problem icon */
+    public LinkLayouter(TextMeasurer measurer, ChangePalette palette, TextFont font, LinkTargets targets) {
+        this.targets = targets;
         this.measurer = measurer;
         this.font = font;
         this.wrapper = new TextWrapper(measurer);
@@ -80,7 +87,7 @@ public class LinkLayouter {
 
     private SceneVectorImage icon(LinkModel_V001 link, double width, boolean isRemoved) {
         SceneVectorImage icon = new SceneVectorImage((width - LINK_ICON_SIZE) / 2, LINK_PADDING, LINK_ICON_SIZE,
-            LINK_ICON_SIZE, DiagramKindIcons.ofLink(link.stereotype));
+            LINK_ICON_SIZE, targets.isBroken(link) ? ProblemIcon.get() : DiagramKindIcons.ofLink(link.stereotype));
         return isRemoved ? icon.faded(VEILED_ICON_OPACITY) : icon;
     }
 

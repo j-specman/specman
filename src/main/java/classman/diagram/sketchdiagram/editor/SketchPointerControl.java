@@ -2,6 +2,7 @@ package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.common.editor.PointerListener;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 
 import java.awt.Cursor;
@@ -21,18 +22,22 @@ class SketchPointerControl implements PointerListener {
     private final Runnable showDiagram;
     private final DoubleUnaryOperator toDiagramLength;
     private final Consumer<AbstractShapeModel_V001> editText;
+    private final Consumer<LinkModel_V001> editLinkName;
     private final Consumer<AbstractShapeModel_V001> startTypingIntoTextField;
     private final Consumer<Point2D> showContextMenu;
 
     /** @param showDiagram shows the diagram and the selection as the editing has them now
      * @param editText starts to edit the text of a shape
+     * @param editLinkName starts to edit the name of a link
      * @param startTypingIntoTextField starts the typing into the new text field which was just put on the diagram
      * @param showContextMenu shows the menu of the selected shapes at the point, after the element there is selected
      * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
     SketchPointerControl(SketchDiagramEditing editing, Runnable showDiagram, Consumer<AbstractShapeModel_V001> editText,
+                         Consumer<LinkModel_V001> editLinkName,
                          Consumer<AbstractShapeModel_V001> startTypingIntoTextField, Consumer<Point2D> showContextMenu,
                          DoubleUnaryOperator toDiagramLength) {
         this.editText = editText;
+        this.editLinkName = editLinkName;
         this.startTypingIntoTextField = startTypingIntoTextField;
         this.showContextMenu = showContextMenu;
         this.editing = editing;
@@ -121,7 +126,8 @@ class SketchPointerControl implements PointerListener {
     }
 
     /** A double click on a line puts a waypoint there, or takes the waypoint there out; on a box, an ellipse or a text
-     * field it edits the text. */
+     * field it edits the text. One on the icon of a link opens what it leads to, one on its name lets the user change
+     * the name. */
     @Override
     public void doubleClicked(Point2D at) {
         if (editing.isToolArmed() || editing.isFormatPainterArmed()) {
@@ -130,6 +136,10 @@ class SketchPointerControl implements PointerListener {
         if (editing.editWaypointAt(at, toDiagramLength.applyAsDouble(HIT_PIXELS),
             toDiagramLength.applyAsDouble(HANDLE_PIXELS))) {
             showDiagram.run();
+            return;
+        }
+        if (editing.linkAt(at) != null) {
+            editing.linkEditing().doubleClickedSelectedLink(at, editLinkName);
             return;
         }
         AbstractShapeModel_V001 shape = editing.shapeAt(at);

@@ -45,6 +45,27 @@ class LinkLayouterTest {
     assertFalse(DiagramKindIcons.ofLink("sketchdiagram") == DiagramKindIcons.ofLink("classdiagram"));
   }
 
+  /** A link to a diagram which the model does not have shows the problem icon, whatever its stereotype says. */
+  @Test
+  void linkToMissingDiagramShowsProblemIcon() {
+    LinkLayouter checking = new LinkLayouter(new FixedTextMeasurer(), new ChangePalette(YELLOW), TextFont.DEFAULT,
+      id -> false);
+
+    assertSame(ProblemIcon.get(), all(checking.layout(diagramLink("classdiagram")), SceneVectorImage.class).get(0).image);
+  }
+
+  /** A link to a diagram which the model has, and a link to anything else, keep their icons. */
+  @Test
+  void goodAndForeignLinksKeepTheirIcons() {
+    LinkLayouter checking = new LinkLayouter(new FixedTextMeasurer(), new ChangePalette(YELLOW), TextFont.DEFAULT,
+      id -> id.equals("bbbbbbbb"));
+    LinkModel_V001 foreign = new LinkModel_V001(0, 0, "http://example.org");
+
+    assertSame(DiagramKindIcons.ofLink("classdiagram"),
+      all(checking.layout(diagramLink("classdiagram")), SceneVectorImage.class).get(0).image);
+    assertSame(DiagramKindIcons.ofLink(null), all(checking.layout(foreign), SceneVectorImage.class).get(0).image);
+  }
+
   /** Without a stereotype, and with one which isn't built in, the link has the neutral icon. */
   @Test
   void otherLinksHaveNeutralIcon() {

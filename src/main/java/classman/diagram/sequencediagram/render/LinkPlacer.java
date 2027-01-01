@@ -7,6 +7,7 @@ import classman.diagram.common.render.FontLayouters;
 import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.LinkBoxLayout;
 import classman.diagram.common.render.LinkLayouter;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.TextFont;
 import classman.diagram.common.render.TextMeasurer;
 import classman.diagram.common.model.v001.LinkModel_V001;
@@ -20,8 +21,9 @@ class LinkPlacer {
     private final FontLayouters<LinkLayouter> layouters;
 
     /** @param measurer the measurer of the diagram, which gives one for the font of the links */
-    LinkPlacer(TextMeasurer measurer, ChangePalette palette) {
-        this.layouters = new FontLayouters<>(measurer, (fontMeasurer, font) -> new LinkLayouter(fontMeasurer, palette, font));
+    LinkPlacer(TextMeasurer measurer, ChangePalette palette, LinkTargets targets) {
+        this.layouters = new FontLayouters<>(measurer,
+            (fontMeasurer, font) -> new LinkLayouter(fontMeasurer, palette, font, targets));
     }
 
     /** @param covered the area of what is laid out so far, null if there is nothing */

@@ -11,6 +11,7 @@ import classman.diagram.common.render.ChangePalette;
 import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.LinkBoxLayout;
 import classman.diagram.common.render.LinkLayouter;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.TextFont;
 import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.render.Scene;
@@ -51,10 +52,16 @@ public class SketchDiagramLayouter {
 
     /** @param icons gives the pictures which icons refer to by the name of a configuration of the host */
     public SketchDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons) {
+        this(measurer, changeColors, icons, LinkTargets.ANY);
+    }
+
+    /** @param targets tells which diagrams exist: a link to one which does not shows the problem icon */
+    public SketchDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons,
+                                 LinkTargets targets) {
         this.shapeLayouter = new ShapeLayouter(measurer, changeColors, icons);
         this.lineLayouter = new SketchLineLayouter(changeColors);
         this.linkLayouter = new LinkLayouter(measurer.forFont(TextFont.DEFAULT), new ChangePalette(changeColors),
-            TextFont.DEFAULT);
+            TextFont.DEFAULT, targets);
     }
 
     /** @return the scene of the diagram */

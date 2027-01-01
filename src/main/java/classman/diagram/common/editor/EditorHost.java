@@ -90,6 +90,12 @@ public interface EditorHost {
   default void showInModel(String id) {
   }
 
+  /** @return whether the diagram with the ID exists where the host keeps the diagrams. A host which keeps none cannot
+   * tell and says yes, so that no link looks broken. */
+  default boolean knowsDiagram(String id) {
+    return true;
+  }
+
   /** @return whether the host has a diagram with the ID which it can show, where a link of the diagram leads to */
   default boolean canOpenDiagram(String id) {
     return false;

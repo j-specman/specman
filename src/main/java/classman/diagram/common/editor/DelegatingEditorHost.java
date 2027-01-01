@@ -104,6 +104,11 @@ public abstract class DelegatingEditorHost implements EditorHost {
   }
 
   @Override
+  public boolean knowsDiagram(String id) {
+    return base.knowsDiagram(id);
+  }
+
+  @Override
   public boolean canOpenDiagram(String id) {
     return base.canOpenDiagram(id);
   }

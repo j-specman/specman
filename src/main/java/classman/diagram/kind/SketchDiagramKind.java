@@ -119,7 +119,8 @@ public final class SketchDiagramKind implements DiagramKind {
 
   /** @return the host which the sketch diagram editor needs, made from the general one */
   public SketchEditorHost editorHost(EditorHost host) {
-    return new SketchEditorHostAdapter(host, renderer(), services::changeSets, this::icons);
+    return new SketchEditorHostAdapter(host, renderer().withLinkTargets(host::knowsDiagram), services::changeSets,
+      this::icons);
   }
 
   /** @return the icons of the meta tag configurations which have one, by their names; only these are of use for icons of

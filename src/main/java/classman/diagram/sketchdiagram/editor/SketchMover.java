@@ -1,6 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.GroupModel_V001;
@@ -19,6 +20,10 @@ final class SketchMover {
         if (element instanceof AbstractShapeModel_V001 shape) {
             shape.x += dx;
             shape.y += dy;
+        }
+        else if (element instanceof LinkModel_V001 link) {
+            link.x += dx;
+            link.y += dy;
         }
         else if (element instanceof LineModel_V001 line) {
             translateLine(line, dx, dy);

@@ -32,7 +32,7 @@ class SketchTextFieldToolTest {
   private void open() throws Exception {
     host = new RecordingSketchEditorHost(EMPTY);
     editing = new SketchDiagramEditing(EMPTY, host, new Random(1));
-    control = new SketchPointerControl(editing, () -> { }, shape -> { }, started::add, point -> { }, length -> length);
+    control = new SketchPointerControl(editing, () -> { }, shape -> { }, link -> { }, started::add, point -> { }, length -> length);
   }
 
   private String lastSource() {

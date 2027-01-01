@@ -58,6 +58,14 @@ class StandaloneHostLinkTest {
     assertFalse(host.canOpenDiagram("99999999"));
   }
 
+  /** The host knows the diagrams of the model, and nothing else. */
+  @Test
+  void knowsOnlyDiagramsOfTheModel() {
+    assertTrue(host.knowsDiagram(sequence.id()));
+    assertFalse(host.knowsDiagram(account.id()));
+    assertFalse(host.knowsDiagram("99999999"));
+  }
+
   /** Opening asks the window to show the diagram. */
   @Test
   void openingShowsTheDiagram() {

@@ -1,7 +1,9 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.render.BoxGeometry;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.model.v001.shape.IconModel_V001;
 import classman.diagram.common.model.v001.shape.EllipseModel_V001;
@@ -26,6 +28,7 @@ final class SketchHits {
     private final SketchDiagramModel_V001 model;
     private final Map<AbstractElementModel_V001, ShapeLayout> shapes = new IdentityHashMap<>();
     private final Map<AbstractElementModel_V001, LineLayout> lines = new IdentityHashMap<>();
+    private final Map<AbstractElementModel_V001, LinkArea> links = new IdentityHashMap<>();
 
     SketchHits(SketchDiagramModel_V001 model, SketchDiagramLayout layout) {
         this.model = model;
@@ -34,6 +37,9 @@ final class SketchHits {
         }
         for (LineLayout line : layout.lines) {
             lines.put(line.line, line);
+        }
+        for (LinkArea link : layout.links) {
+            links.put(link.link, link);
         }
     }
 
@@ -62,6 +68,11 @@ final class SketchHits {
         return null;
     }
 
+    /** @return where the link is drawn, null for anything else */
+    LinkArea areaOf(LinkModel_V001 link) {
+        return links.get(link);
+    }
+
     /** @return the layout of the shape, null for anything else */
     ShapeLayout layoutOf(AbstractElementModel_V001 shape) {
         return shapes.get(shape);
@@ -73,6 +84,10 @@ final class SketchHits {
             Rectangle2D frame = shape.frame;
             return element instanceof EllipseModel_V001 ? new Ellipse2D.Double(frame.getX(), frame.getY(),
                 frame.getWidth(), frame.getHeight()).contains(at) : frame.contains(at);
+        }
+        LinkArea link = links.get(element);
+        if (link != null) {
+            return link.frame.contains(at);
         }
         LineLayout line = lines.get(element);
         return line != null && isOnLine(line, at, tolerance);
@@ -124,6 +139,10 @@ final class SketchHits {
         ShapeLayout shape = shapes.get(element);
         if (shape != null) {
             return shape.frame;
+        }
+        LinkArea link = links.get(element);
+        if (link != null) {
+            return link.frame;
         }
         LineLayout line = lines.get(element);
         if (line != null) {

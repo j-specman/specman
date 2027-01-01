@@ -11,6 +11,8 @@ import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.EditorIcons;
 import classman.diagram.common.editor.EditorKeys;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.LinkContextMenu;
+import classman.diagram.common.editor.LinkTip;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
@@ -29,6 +31,7 @@ import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 /** The editor of a sketch diagram: palette and canvas with everything which belongs to them. It knows nothing about
  * the window around it, which decides about Esc, the title and the size. Every operation has already been reported to
@@ -61,9 +64,9 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
         textEditor = new SketchTextEditor(canvas, editing, this::showDiagram);
         canvas.setPointerListener(new SketchPointerControl(editing, this::showDiagram, textEditor::start,
-            textEditor::startTypingIntoPendingTextField, this::showContextMenu, canvas::toDiagramLength));
+            textEditor::startLinkName, textEditor::startTypingIntoPendingTextField, this::showContextMenu, canvas::toDiagramLength));
         scrollPane = new JScrollPane(canvas);
-        canvas.setToolTipSource(new IconProblemTip(editing, texts)::at);
+        canvas.setToolTipSource(tipSource());
         copyAndExport = new CopyAndExport(this, texts, canvas, "window.title.sketch", ClassDiagramTransferable::of);
         clipboard = new SketchClipboardActions(editing, copyAndExport);
         changeTracking = new ChangeTrackingControls(texts, host, host.changeSets(), host.renderer().changePalette(),
@@ -257,6 +260,20 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         showDiagram();
     }
 
+    /** @return the tool tips of the diagram: the URL of a link, else what is wrong with an icon */
+    private Function<Point2D, String> tipSource() {
+        LinkTip linkTip = new LinkTip(editing::linkAt, host::knowsDiagram, texts);
+        IconProblemTip iconTip = new IconProblemTip(editing, texts);
+        return at -> {
+            String link = linkTip.at(at);
+            return link != null ? link : iconTip.at(at);
+        };
+    }
+
+    private void renameSelectedLink() {
+        editing.linkEditing().renameSelectedLink(textEditor::startLinkName);
+    }
+
     /** Shows the menu at the point of the diagram: with the selection, if the point or the selection has elements, and
      * with paste if the clipboard has something to paste. */
     private void showContextMenu(Point2D at) {
@@ -266,6 +283,10 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
             return;
         }
         Rectangle where = canvas.toCanvas(new Rectangle2D.Double(at.getX(), at.getY(), 0, 0));
+        if (editing.selectedLink() != null) {
+            new LinkContextMenu(editing.linkEditing(), texts, this::renameSelectedLink).show(canvas, where.x, where.y);
+            return;
+        }
         new SketchContextMenu(editing, clipboard, at, texts, this::chooseStyle, this::chooseLineStyle, this::showDiagram)
             .show(canvas, where.x, where.y);
     }

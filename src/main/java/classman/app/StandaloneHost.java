@@ -116,8 +116,13 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
   }
 
   @Override
-  public boolean canOpenDiagram(String id) {
+  public boolean knowsDiagram(String id) {
     return model.find(id, Diagram_LIMO.class) != null;
+  }
+
+  @Override
+  public boolean canOpenDiagram(String id) {
+    return knowsDiagram(id);
   }
 
   @Override

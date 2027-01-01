@@ -1,5 +1,6 @@
 package classman.diagram.classdiagram.render;
 
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.render.shape.ShapeLayouter;
@@ -21,13 +22,25 @@ public final class DiagramRenderer {
   private final ChangeColors changeColors;
   private final StereotypeResolver stereotypes;
   private final String problemTitle;
+  private final LinkTargets targets;
 
   /** @param stereotypes tells what the stereotypes look like which refer to a configuration of the host
    * @param problemTitle headline of the picture shown instead of a diagram which can't be drawn */
   public DiagramRenderer(ChangeColors changeColors, StereotypeResolver stereotypes, String problemTitle) {
+    this(changeColors, stereotypes, problemTitle, LinkTargets.ANY);
+  }
+
+  private DiagramRenderer(ChangeColors changeColors, StereotypeResolver stereotypes, String problemTitle,
+                          LinkTargets targets) {
+    this.targets = targets;
     this.changeColors = changeColors;
     this.stereotypes = stereotypes;
     this.problemTitle = problemTitle;
+  }
+
+  /** @return a renderer which draws the problem icon for a link to a diagram which the targets do not know */
+  public DiagramRenderer withLinkTargets(LinkTargets newTargets) {
+    return new DiagramRenderer(changeColors, stereotypes, problemTitle, newTargets);
   }
 
   /** @return the scene of the diagram, or a picture of the problem if the source can't be drawn */
@@ -55,7 +68,7 @@ public final class DiagramRenderer {
 
   /** @throws IllegalArgumentException if the model refers to a class, attribute or relation which it doesn't have */
   public ClassDiagramScene layout(ClassDiagramModel_V001 model) {
-    return new ClassDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes).layout(model);
+    return new ClassDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes, targets).layout(model);
   }
 
   /** @return the picture of a diagram which has the box alone, for the preview of the style dialog */

@@ -4,6 +4,7 @@ import classman.diagram.common.render.shape.IconProblem;
 import classman.diagram.common.render.shape.ShapeLayouter;
 import classman.diagram.common.render.AwtTextMeasurer;
 import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.ChangePalette;
 import classman.diagram.common.render.ProblemScene;
 import classman.diagram.common.render.Scene;
@@ -19,6 +20,7 @@ public final class SketchDiagramRenderer {
     private final ChangeColors changeColors;
     private final String problemTitle;
     private final StereotypeResolver icons;
+    private final LinkTargets targets;
 
     /** @param problemTitle headline of the picture shown instead of a diagram which can't be drawn */
     public SketchDiagramRenderer(ChangeColors changeColors, String problemTitle) {
@@ -27,9 +29,20 @@ public final class SketchDiagramRenderer {
 
     /** @param icons gives the pictures which icons of the diagram refer to by the name of a configuration of the host */
     public SketchDiagramRenderer(ChangeColors changeColors, String problemTitle, StereotypeResolver icons) {
+        this(changeColors, problemTitle, icons, LinkTargets.ANY);
+    }
+
+    private SketchDiagramRenderer(ChangeColors changeColors, String problemTitle, StereotypeResolver icons,
+                                  LinkTargets targets) {
+        this.targets = targets;
         this.icons = icons;
         this.changeColors = changeColors;
         this.problemTitle = problemTitle;
+    }
+
+    /** @return a renderer which draws the problem icon for a link to a diagram which the targets do not know */
+    public SketchDiagramRenderer withLinkTargets(LinkTargets newTargets) {
+        return new SketchDiagramRenderer(changeColors, problemTitle, icons, newTargets);
     }
 
     /** @return the scene of the diagram, or a picture of the problem if the source can't be drawn */
@@ -78,6 +91,6 @@ public final class SketchDiagramRenderer {
     /** @return the scene of the diagram and where its shapes and lines are, for the editor
      * @throws IllegalArgumentException if two elements have the same ID, or a line is glued to an ID which no shape has */
     public SketchDiagramLayout laidOut(SketchDiagramModel_V001 model) {
-        return new SketchDiagramLayouter(new AwtTextMeasurer(), changeColors, icons).laidOut(model);
+        return new SketchDiagramLayouter(new AwtTextMeasurer(), changeColors, icons, targets).laidOut(model);
     }
 }

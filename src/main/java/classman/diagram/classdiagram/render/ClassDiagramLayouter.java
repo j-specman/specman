@@ -3,6 +3,7 @@ package classman.diagram.classdiagram.render;
 import classman.diagram.common.render.FontLayouters;
 import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.LinkBoxLayout;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.LinkLayouter;
 import classman.diagram.common.render.TextFont;
 import classman.diagram.common.model.v001.LinkModel_V001;
@@ -62,6 +63,12 @@ public class ClassDiagramLayouter {
 
     /** @param stereotypes tells what the stereotypes look like which refer to a configuration of the host */
     public ClassDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes) {
+        this(measurer, changeColors, stereotypes, LinkTargets.ANY);
+    }
+
+    /** @param targets tells which diagrams exist: a link to one which does not shows the problem icon */
+    public ClassDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes,
+                                LinkTargets targets) {
         ChangePalette palette = new ChangePalette(changeColors);
         this.classLayouters = new FontLayouters<>(measurer, (fontMeasurer, font) ->
             new ClassBoxLayouter(fontMeasurer, palette, font, stereotypes));
@@ -70,7 +77,7 @@ public class ClassDiagramLayouter {
         this.relationLayouters = new FontLayouters<>(measurer, (fontMeasurer, font) ->
             new RelationLayouter(fontMeasurer, palette, font));
         this.linkLayouters = new FontLayouters<>(measurer, (fontMeasurer, font) ->
-            new LinkLayouter(fontMeasurer, palette, font));
+            new LinkLayouter(fontMeasurer, palette, font, targets));
         this.attachLineMarkLayouter = new AttachLineMarkLayouter(palette);
         this.freeBoxes = new BoxLayer(measurer, changeColors);
     }

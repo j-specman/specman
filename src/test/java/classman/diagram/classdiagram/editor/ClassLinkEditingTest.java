@@ -40,6 +40,21 @@ class ClassLinkEditingTest {
     return new ClassDiagramParser_V001().parse(editing.source());
   }
 
+  /** A link to a diagram which the model does not have shows the problem icon, one to a diagram it has keeps its icon. */
+  @Test
+  void brokenLinkShowsProblemIcon() throws ClassDiagramParseException {
+    host.linkTargets = id -> false;
+    assertTrue(hasProblemIcon(new DiagramEditing(SOURCE, host)));
+    host.linkTargets = id -> true;
+    assertFalse(hasProblemIcon(new DiagramEditing(SOURCE, host)));
+  }
+
+  private static boolean hasProblemIcon(DiagramEditing editing) {
+    return editing.scene().elements.stream().anyMatch(element ->
+      element instanceof classman.diagram.common.render.SceneVectorImage image
+        && image.image == classman.diagram.common.render.ProblemIcon.get());
+  }
+
   /** A press on a link selects it, and the area of the link is the selected area. */
   @Test
   void clickSelectsLink() throws ClassDiagramParseException {

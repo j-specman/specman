@@ -12,6 +12,7 @@ import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.HostClassDialog;
 import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.LinkContextMenu;
+import classman.diagram.common.editor.LinkTip;
 import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.TextPlaceContextMenu;
 import classman.diagram.common.editor.shape.FreeBoxContextMenu;
@@ -65,6 +66,7 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     texts = new EditorTexts(host.locale());
     editing = new SequenceDiagramEditing(source, host);
     canvas = new DiagramCanvas(editing.scene());
+    canvas.setToolTipSource(new LinkTip(at -> editing.linkAt(at), host::knowsDiagram, texts)::at);
     zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
     canvas.growBeyondOrigin();
     textEditor = new SequenceTextEditor(canvas, editing, this::showDiagram);

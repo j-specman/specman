@@ -15,11 +15,14 @@ import classman.diagram.common.editor.ElementIds;
 import classman.diagram.common.editor.ElementOrdering;
 import classman.diagram.common.editor.Handles;
 import classman.diagram.common.editor.InlineTextSpec;
+import classman.diagram.common.editor.LinkEditing;
 import classman.diagram.common.editor.RubberBand;
 import classman.diagram.common.editor.SelectionMarks;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.change.TextTracking_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.render.BoxGeometry;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
@@ -37,6 +40,7 @@ import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramSerializer_V001
 import classman.diagram.common.render.shape.IconProblem;
 import classman.diagram.sketchdiagram.render.SketchDiagramLayout;
 
+import java.awt.Color;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.security.SecureRandom;
@@ -70,6 +74,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     private final SketchAlignment alignment = new SketchAlignment(mover);
     private final SelectionCopier copier = new SelectionCopier();
     private final SelectionPaster paster;
+    private final LinkEditing linkEditing;
     private SketchDiagramModel_V001 model;
     private SketchDiagramLayout layout;
     private SketchHits hits;
@@ -110,6 +115,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         this.host = host;
         this.elementIds = new ElementIds(random);
         this.paster = new SelectionPaster(elementIds);
+        this.linkEditing = new LinkEditing(host, this::selectedLink, link -> hits.areaOf(link), this::trackedFieldColor,
+            this::publish);
         open(source);
     }
 
@@ -222,6 +229,44 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
 
     public boolean hasSelection() {
         return !selection.isEmpty();
+    }
+
+    /** @return what the editor does with the selected link: open it, show it in the model, change its name */
+    public LinkEditing linkEditing() {
+        return linkEditing;
+    }
+
+    /** @return the link which is selected alone, null if the selection is anything else */
+    public LinkModel_V001 selectedLink() {
+        return selection.size() == 1 && selection.get(0) instanceof LinkModel_V001 link ? link : null;
+    }
+
+    /** @return where the links are drawn, in the order of the source */
+    List<LinkArea> linkAreas() {
+        return layout.links;
+    }
+
+    /** @return the selected elements, in the order in which they were selected */
+    List<AbstractElementModel_V001> selectedElements() {
+        return List.copyOf(selection);
+    }
+
+    /** @return the link at the point, null if there is none */
+    LinkModel_V001 linkAt(Point2D at) {
+        return hits.leafAt(at, 0) instanceof LinkModel_V001 link ? link : null;
+    }
+
+    /** @return the pale color of the change set which tracks changes, for the background of a text field, null if
+     * changes are not tracked */
+    private Color trackedFieldColor() {
+        String changeSet = host.trackedChangeSet();
+        return changeSet != null ? Color.decode(host.renderer().changePalette().pale(changeSet)) : null;
+    }
+
+    /** Shows the diagram as it is now and reports it as one operation. */
+    private void publish() {
+        layOut();
+        commit();
     }
 
     public void deselect() {

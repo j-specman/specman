@@ -3,6 +3,7 @@ package classman.diagram.sequencediagram.editor;
 import classman.model.v001.shared.Metaclass_V001;
 import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.sequencediagram.render.SequenceDiagramRenderer;
 
 import java.util.ArrayList;
@@ -89,9 +90,12 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
     current++;
   }
 
+  /** Which diagrams exist, all of them unless a test says otherwise. */
+  LinkTargets linkTargets = LinkTargets.ANY;
+
   @Override
   public SequenceDiagramRenderer renderer() {
-    return new SequenceDiagramRenderer(ChangeColors.NONE, "Can't be drawn");
+    return new SequenceDiagramRenderer(ChangeColors.NONE, "Can't be drawn").withLinkTargets(linkTargets);
   }
 
   @Override

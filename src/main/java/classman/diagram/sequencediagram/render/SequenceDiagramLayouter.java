@@ -8,6 +8,7 @@ import classman.diagram.common.render.ChangePalette;
 import classman.diagram.common.render.FontLayouters;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.SceneLine;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.StereotypeRow;
 import classman.diagram.common.render.TextFont;
@@ -74,6 +75,12 @@ public class SequenceDiagramLayouter {
 
     /** @param stereotypes tells what a stereotype looks like which refers to a configuration of the host */
     public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes) {
+        this(measurer, changeColors, stereotypes, LinkTargets.ANY);
+    }
+
+    /** @param targets tells which diagrams exist: a link to one which does not shows the problem icon */
+    public SequenceDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver stereotypes,
+                                   LinkTargets targets) {
         this.stereotypes = stereotypes;
         TextMeasurer fontMeasurer = measurer.forFont(TextFont.DEFAULT);
         ChangePalette palette = new ChangePalette(changeColors);
@@ -86,7 +93,7 @@ public class SequenceDiagramLayouter {
         this.fragmentLayouters = new FontLayouters<>(measurer,
             (fragmentMeasurer, font) -> new FragmentLayouter(fragmentMeasurer, font, palette, stereotypes));
         this.notePlacer = new NotePlacer(measurer, palette);
-        this.linkPlacer = new LinkPlacer(measurer, palette);
+        this.linkPlacer = new LinkPlacer(measurer, palette, targets);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
         this.freeBoxes = new BoxLayer(measurer, changeColors);
     }

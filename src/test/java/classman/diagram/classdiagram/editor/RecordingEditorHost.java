@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.model.v001.shared.Metaclass_V001;
 import classman.diagram.classdiagram.render.DiagramRenderer;
+import classman.diagram.common.render.LinkTargets;
 import classman.diagram.common.render.StereotypeLook;
 
 import java.util.ArrayList;
@@ -75,9 +76,12 @@ class RecordingEditorHost implements ClassEditorHost {
     throw new UnsupportedOperationException();
   }
 
+  /** Which diagrams exist, all of them unless a test says otherwise. */
+  LinkTargets linkTargets = LinkTargets.ANY;
+
   @Override
   public DiagramRenderer renderer() {
-    return new DiagramRenderer(changeColors, stereotypeLooks::get, "Can't be drawn");
+    return new DiagramRenderer(changeColors, stereotypeLooks::get, "Can't be drawn").withLinkTargets(linkTargets);
   }
 
   @Override

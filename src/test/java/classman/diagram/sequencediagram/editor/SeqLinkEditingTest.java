@@ -54,6 +54,21 @@ class SeqLinkEditingTest {
     return new SequenceDiagramEditing(source, host);
   }
 
+  /** A link to a diagram which the model does not have shows the problem icon, one to a diagram it has keeps its icon. */
+  @Test
+  void brokenLinkShowsProblemIcon() throws SequenceDiagramParseException {
+    host.linkTargets = id -> false;
+    assertTrue(hasProblemIcon(open(SOURCE)));
+    host.linkTargets = id -> true;
+    assertFalse(hasProblemIcon(open(SOURCE)));
+  }
+
+  private static boolean hasProblemIcon(SequenceDiagramEditing editing) {
+    return editing.scene().elements.stream().anyMatch(element ->
+      element instanceof classman.diagram.common.render.SceneVectorImage image
+        && image.image == classman.diagram.common.render.ProblemIcon.get());
+  }
+
   /** A press on a link selects it, and the mark of the selection is the frame of the link. */
   @Test
   void clickSelectsLink() throws SequenceDiagramParseException {
