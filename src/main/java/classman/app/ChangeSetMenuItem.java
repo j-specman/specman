@@ -20,6 +20,6 @@ final class ChangeSetMenuItem extends JMenuItem {
   }
 
   static DotIcon dotOf(String changeSet, ChangePalette palette) {
-    return new DotIcon(SceneColor.parse(palette.strong(changeSet)));
+    return new DotIcon(SceneColor.parse(palette.dot(changeSet)));
   }
 }

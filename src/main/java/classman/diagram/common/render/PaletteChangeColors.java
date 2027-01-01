@@ -15,6 +15,12 @@ public class PaletteChangeColors implements ChangeColors {
   }
 
   @Override
+  public String dotColorOf(String changeSetName) {
+    ChangeSetColor changeSet = ChangeSetPalette.colorOf(changeSetName);
+    return changeSet != null ? hex(changeSet.saturatedColor()) : null;
+  }
+
+  @Override
   public String selectionColorOf(String changeSetName) {
     ChangeSetColor changeSet = ChangeSetPalette.colorOf(changeSetName);
     return changeSet != null && changeSet.selectColor() != null ? hex(changeSet.selectColor()) : null;

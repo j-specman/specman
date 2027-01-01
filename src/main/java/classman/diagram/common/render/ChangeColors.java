@@ -13,4 +13,11 @@ public interface ChangeColors {
     default String selectionColorOf(String changeSet) {
         return null;
     }
+
+    /** @return the color of the small dots which tell the change set, as #rrggbb, or null if the change set is unknown.
+     * An application may make it stronger than the color of the marks, because a dot is so small; by default it is the
+     * strong color. */
+    default String dotColorOf(String changeSet) {
+        return strongColorOf(changeSet);
+    }
 }

@@ -111,7 +111,7 @@ public class ElementTreeCellRenderer extends DefaultTreeCellRenderer {
     }
     String hint = marks.hintOf(treeNode, expanded);
     if (hint != null && getIcon() != null) {
-      setIcon(new MarkedIcon(getIcon(), SceneColor.parse(palette.strong(hint))));
+      setIcon(new MarkedIcon(getIcon(), SceneColor.parse(palette.dot(hint))));
     }
   }
 
