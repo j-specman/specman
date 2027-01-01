@@ -783,6 +783,24 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return selectedLine != null ? selectedLine.points() : List.of();
   }
 
+  /** A line which starts at a link has no handle at its start: where it leaves the link is always worked out. */
+  @Override
+  public int handleIndexAt(Point2D point, double tolerance) {
+    int handle = HandleSelection.super.handleIndexAt(point, tolerance);
+    return handle == 0 && startsAtLink() ? -1 : handle;
+  }
+
+  /** @return the handles which are marked, those of {@link #selectedHandles()} which the user can drag */
+  private List<Point2D> draggableHandles() {
+    List<Point2D> handles = selectedHandles();
+    return startsAtLink() ? handles.subList(1, handles.size()) : handles;
+  }
+
+  private boolean startsAtLink() {
+    return selected instanceof AttachLineModel_V001 attachLine
+      && new ElementOwners(model).placedElementOf(attachLine.startId) instanceof LinkModel_V001;
+  }
+
   /** @return where the line is drawn of the selected relation or anchor, null if none is selected */
   private SceneConnectionLine selectedLine() {
     if (selected instanceof AttachLineModel_V001 attachLine) {
@@ -810,7 +828,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (connectionTargetArea() != null) {
       frames.add(connectionTargetArea());
     }
-    List<Point2D> roundHandles = selectedFreeBox() != null ? freeBoxHandlePoints(true) : selectedHandles();
+    List<Point2D> roundHandles = selectedFreeBox() != null ? freeBoxHandlePoints(true) : draggableHandles();
     return new SelectionMarks(frames, roundHandles, freeBoxHandlePoints(false), selectedPlaceholders(),
       selectedTextLeaders(), trackedFieldColor(), drawing != null ? drawing.line() : null, specialSelectionColor(),
       band != null ? band.rectangle() : null, selectedMemberArea());

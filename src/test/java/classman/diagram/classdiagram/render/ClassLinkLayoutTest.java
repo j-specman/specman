@@ -106,6 +106,18 @@ class ClassLinkLayoutTest {
     assertTrue(startX > frame.x + DiagramStyle.LINK_PADDING);
   }
 
+  /** A link has no fixed start: where a line leaves the link is always worked out, as the small icon offers no sides to
+   * fix it on. A start in the source text is ignored. */
+  @Test
+  void fixedStartOfALinkIsIgnored() throws ClassDiagramParseException {
+    String link = "link (c1c1c1c1) at(300, 60) <<classdiagram>> \"classman://#bbbbbbbb,Kundenverwalt\"\n";
+    ClassDiagramScene computed = layout(CLASS + link + "anchor c1c1c1c1 -- aaaaaaaa");
+    ClassDiagramScene fixed = layout(CLASS + link + "anchor c1c1c1c1 -- aaaaaaaa route c1c1c1c1.top@5");
+
+    assertEquals(computed.attachLines.get(0).line.xs[0], fixed.attachLines.get(0).line.xs[0], DELTA);
+    assertEquals(computed.attachLines.get(0).line.ys[0], fixed.attachLines.get(0).line.ys[0], DELTA);
+  }
+
   /** An anchor line which starts at an ID which neither a note, a class nor a link has, is an error. */
   @Test
   void unknownAnchorStartIsAnError() {
