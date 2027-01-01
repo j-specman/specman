@@ -9,7 +9,7 @@ import java.awt.geom.Point2D;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Work on the lifelines and messages of a diagram leaves its links as they are, the editor can't see them yet. */
+/** Work on the lifelines and messages of a diagram leaves its links as they are. */
 class SeqLinkUntouchedTest {
   static {
     System.setProperty("java.awt.headless", "true");

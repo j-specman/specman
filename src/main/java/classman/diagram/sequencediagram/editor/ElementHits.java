@@ -2,6 +2,7 @@ package classman.diagram.sequencediagram.editor;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.editor.BoxBorderHits;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.sequencediagram.render.ActivationArea;
 import classman.diagram.sequencediagram.render.AnchorLineArea;
@@ -14,8 +15,8 @@ import classman.diagram.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Point2D;
 
-/** What a click selects: the element at a point of the diagram. A note is on top of everything, then come a destroy, a
- * bar, a fragment (before the lifeline, whose line runs below its pentagon), a lifeline, a message (a lifeline is
+/** What a click selects: the element at a point of the diagram. A link is on top of everything, then comes a note, a
+ * destroy, a bar, a fragment (before the lifeline, whose line runs below its pentagon), a lifeline, a message (a lifeline is
  * not taken for it, whose line it reaches) and an anchor line. A free box, which lies below all of them, is hit only at
  * its border or its text, where nothing else is. */
 final class ElementHits {
@@ -24,6 +25,10 @@ final class ElementHits {
 
   /** @return the element which the point is on or at most the tolerance away from, null if there is none */
   static AbstractElementModel_V001 at(SequenceDiagramLayout layout, Point2D point, double tolerance) {
+    LinkArea link = layout.linkAreaAt(point);
+    if (link != null) {
+      return link.link;
+    }
     NoteArea note = layout.noteAreaAt(point, tolerance);
     if (note != null) {
       return note.note;

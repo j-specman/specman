@@ -9,6 +9,8 @@ import classman.diagram.common.editor.BoxBorderHits;
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.HandleSelection;
 import classman.diagram.common.editor.HostClass;
+import classman.diagram.common.editor.LinkMenuActions;
+import classman.diagram.common.editor.LinkNameSpecs;
 import classman.diagram.common.editor.ResizeEdge;
 import classman.diagram.common.editor.ResizeEdges;
 import classman.diagram.common.editor.EditorTexts;
@@ -57,6 +59,8 @@ import classman.diagram.common.render.TextLeader;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.AttachTarget;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
@@ -112,7 +116,7 @@ import java.util.stream.Collectors;
 * source and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the
 * sources which this editing reported itself, so they never reach back to what happened before the editor was opened. */
 public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagramParseException>
-   implements HandleSelection, FreeBoxMenuActions {
+   implements HandleSelection, FreeBoxMenuActions, LinkMenuActions {
  private static final double DEFAULT_LINE_TOLERANCE = 4;
  /** A head which starts higher than this stands in the top row, the others are constructed by a message further down. */
  private static final double HEADS_TOP_ROW_MAX_Y = 1;
@@ -123,6 +127,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private LifelineModel_V001 selected;
  private MessageModel_V001 selectedMessage;
  private SequenceNoteModel_V001 selectedNote;
+ private LinkModel_V001 selectedLink;
  private AnchorLineModel_V001 selectedAnchorLine;
  private DestroyModel_V001 selectedDestroy;
  private ActivationModel_V001 selectedActivation;
@@ -185,6 +190,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selected = null;
    selectedMessage = null;
    selectedNote = null;
+   selectedLink = null;
    selectedAnchorLine = null;
    selectedDestroy = null;
    selectedActivation = null;
@@ -300,6 +306,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    else if (element instanceof SequenceNoteModel_V001 note) {
      selectedNote = note;
    }
+   else if (element instanceof LinkModel_V001 link) {
+     selectedLink = link;
+   }
    else if (element instanceof DestroyModel_V001 destroy) {
      selectedDestroy = destroy;
    }
@@ -326,6 +335,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selected = null;
    selectedMessage = null;
    selectedNote = null;
+   selectedLink = null;
    selectedAnchorLine = null;
    selectedDestroy = null;
    selectedActivation = null;
@@ -335,7 +345,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  }
 
  public boolean hasSelection() {
-   return selected != null || selectedMessage != null || selectedNote != null || selectedAnchorLine != null
+   return selected != null || selectedMessage != null || selectedNote != null || selectedLink != null || selectedAnchorLine != null
      || selectedDestroy != null || selectedActivation != null || selectedFragment != null || selectedFreeBox != null
      || !group.isEmpty();
  }
@@ -519,6 +529,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  public SequenceNoteModel_V001 selectedNote() { return selectedNote; }
 
+ /** @return the link which is selected, null if something else or nothing is selected */
+ public LinkModel_V001 selectedLink() { return selectedLink; }
+
  public AnchorLineModel_V001 selectedAnchorLine() { return selectedAnchorLine; }
 
  /** @return the points of the selected anchor line where it starts, bends and ends, or the two ends of the selected
@@ -595,6 +608,64 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
  }
 
+ /** @return the link which the point is in, the one drawn on top if there are several, null if there is none */
+ public LinkModel_V001 linkAt(Point2D point) {
+   LinkArea area = layout.linkAreaAt(point);
+   return area != null ? area.link : null;
+ }
+
+ /** @return whether the selected link leads to a diagram which the host can show */
+ @Override
+ public boolean canOpenSelectedLink() {
+   return selectedLink != null && selectedLink.targetDiagramId() != null
+     && host.canOpenDiagram(selectedLink.targetDiagramId());
+ }
+
+ /** Shows the diagram which the selected link leads to. Nothing in this diagram changes. */
+ @Override
+ public void openSelectedLink() {
+   if (canOpenSelectedLink()) {
+     host.openDiagram(selectedLink.targetDiagramId());
+   }
+ }
+
+ @Override
+ public boolean canShowSelectedLinkTargetInModel() {
+   return host.canShowInModel() && canOpenSelectedLink();
+ }
+
+ @Override
+ public void showSelectedLinkTargetInModel() {
+   if (canShowSelectedLinkTargetInModel()) {
+     host.showInModel(selectedLink.targetDiagramId());
+   }
+ }
+
+ /** @return whether the selected link has a name which the user can change: no change set has removed it */
+ @Override
+ public boolean canRenameSelectedLink() {
+   return selectedLink != null && !selectedLink.isRemoved();
+ }
+
+ /** @return whether the point is on the name of the selected link, the lower part of it, and not on its icon */
+ public boolean isOnNameOfSelectedLink(Point2D point) {
+   LinkArea area = selectedLink != null ? layout.areaOf(selectedLink) : null;
+   return area != null && area.isOnName(point);
+ }
+
+ /** @return what the text field for the name of the link needs to know */
+ InlineTextSpec linkNameSpecOf(LinkModel_V001 link) {
+   return LinkNameSpecs.of(layout.areaOf(link), trackedFieldColor());
+ }
+
+ /** Gives the link the name which the user typed, which is one operation, see {@link LinkModel_V001#rename}. Nothing
+  * happens if the name stays as it is, or a change set has removed the link. */
+ void setLinkName(LinkModel_V001 link, String text) {
+   if (!link.isRemoved() && link.rename(text)) {
+     publish();
+   }
+ }
+
  /** @return what the canvas shows to mark the selection: a frame around the head of the selected lifeline, or around
   * the box of the selected note, and while a message is drawn the line of the message and a frame
   * around the lifeline it would end at. A selected message has no frame, its line is drawn thicker, see {@link #scene}. */
@@ -627,6 +698,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedNote != null) {
      return SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame));
+   }
+   if (selectedLink != null) {
+     return SelectionMarks.framing(List.of(layout.areaOf(selectedLink).frame));
    }
    if (selectedActivation != null) {
      return SelectionMarks.framing(List.of(layout.areaOf(selectedActivation).bar));
@@ -688,6 +762,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedNote != null) {
      return selectedNote;
+   }
+   if (selectedLink != null) {
+     return selectedLink;
    }
    if (selectedFragment != null) {
      return selectedFragment;
@@ -801,6 +878,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      drag = freeBoxDrag == null ? null : new FreeBoxGesture(List.of(freeBoxDrag));
      return;
    }
+   if (selectedLink != null) {
+     LinkArea linkArea = layout.areaOf(selectedLink);
+     drag = linkArea != null && linkArea.frame.contains(at) ? new LinkGesture(selectedLink, at) : null;
+     return;
+   }
    if (selectedNote != null) {
      NotePositionFreezer freezer = new NotePositionFreezer(layout, model.notes());
      ResizeEdge<NoteArea> noteEdge = noteEdgeAt(at, tolerance);
@@ -861,10 +943,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (drag != null || drawing != null || band != null) {
      return false;
    }
-   boolean canMoveSideways = selectedNote != null || selected != null || notesOfGroup() != null
+   boolean canMoveSideways = selectedNote != null || selectedLink != null || selected != null || notesOfGroup() != null
      || lifelinesOfGroup() != null || isFreeBoxMovable();
-   boolean canMoveUpAndDown = selectedNote != null || selectedMessage != null || selectedActivation != null
-     || selectedFragment != null || notesOfGroup() != null || isFreeBoxMovable();
+   boolean canMoveUpAndDown = selectedNote != null || selectedLink != null || selectedMessage != null
+     || selectedActivation != null || selectedFragment != null || notesOfGroup() != null || isFreeBoxMovable();
    return dx != 0 && canMoveSideways || dy != 0 && canMoveUpAndDown;
  }
 
@@ -891,6 +973,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    else if (selectedNote != null) {
      drag = new NoteDrag(selectedNote, start, layout, new NotePositionFreezer(layout, model.notes()));
+   }
+   else if (selectedLink != null) {
+     drag = new LinkGesture(selectedLink, start);
    }
    else if (selectedFreeBox != null) {
      drag = new FreeBoxGesture(List.of(freeBoxEditing.moveFromOrigin(selectedFreeBox)));

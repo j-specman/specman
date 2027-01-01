@@ -3,7 +3,9 @@ package classman.diagram.sequencediagram.editor;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
@@ -47,6 +49,10 @@ final class SequenceElementFrames {
     }
     if (element instanceof SequenceNoteModel_V001 note) {
       NoteArea area = layout.areaOf(note);
+      return area != null ? area.frame : null;
+    }
+    if (element instanceof LinkModel_V001 link) {
+      LinkArea area = layout.areaOf(link);
       return area != null ? area.frame : null;
     }
     if (element instanceof DestroyModel_V001 destroy) {

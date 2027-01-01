@@ -2,6 +2,7 @@ package classman.diagram.sequencediagram.render;
 
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.render.AttachTarget;
 import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.Scene;
@@ -258,6 +259,26 @@ public class SequenceDiagramLayout {
         for (int i = messageAreas.size() - 1; i >= 0; i--) {
             if (messageAreas.get(i).contains(point, tolerance)) {
                 return messageAreas.get(i);
+            }
+        }
+        return null;
+    }
+
+    /** @return where the link is, null if it is not a link of this layout */
+    public LinkArea areaOf(LinkModel_V001 link) {
+        for (LinkArea area : linkAreas) {
+            if (area.link == link) {
+                return area;
+            }
+        }
+        return null;
+    }
+
+    /** @return the link whose frame the point is in, the one drawn on top if there are several, null if there is none */
+    public LinkArea linkAreaAt(Point2D point) {
+        for (int i = linkAreas.size() - 1; i >= 0; i--) {
+            if (linkAreas.get(i).frame.contains(point)) {
+                return linkAreas.get(i);
             }
         }
         return null;

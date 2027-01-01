@@ -650,7 +650,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** @return whether the point is on the name of the selected link, the lower part of it, and not on its icon */
   public boolean isOnNameOfSelectedLink(Point2D point) {
     LinkArea area = selectedLink() != null ? scene.linkAreaOf(selectedLink()) : null;
-    return area != null && area.frame.contains(point) && point.getY() >= area.hull.get(1).getMinY();
+    return area != null && area.isOnName(point);
   }
 
   /** @return whether the selected link has a name which the user can change */

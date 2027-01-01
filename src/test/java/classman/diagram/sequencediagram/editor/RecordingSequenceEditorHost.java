@@ -27,6 +27,34 @@ class RecordingSequenceEditorHost implements SequenceEditorHost {
   /** The first one is the source the editor was opened with. */
   final List<String> history = new ArrayList<>();
   private int current;
+  /** Whether the host offers to show elements in its model, which a host without one doesn't. */
+  boolean canShowInModel;
+  /** The IDs of the elements which the editor asked to show in the model, in order. */
+  final List<String> shownInModel = new ArrayList<>();
+  /** The IDs of the diagrams which the host can open. */
+  final java.util.Set<String> openableDiagrams = new java.util.HashSet<>();
+  /** The IDs of the diagrams which the editor asked to open, in order. */
+  final List<String> openedDiagrams = new ArrayList<>();
+
+  @Override
+  public boolean canOpenDiagram(String id) {
+    return openableDiagrams.contains(id);
+  }
+
+  @Override
+  public void openDiagram(String id) {
+    openedDiagrams.add(id);
+  }
+
+  @Override
+  public boolean canShowInModel() {
+    return canShowInModel;
+  }
+
+  @Override
+  public void showInModel(String id) {
+    shownInModel.add(id);
+  }
 
   RecordingSequenceEditorHost(String openedWith) {
     history.add(openedWith);

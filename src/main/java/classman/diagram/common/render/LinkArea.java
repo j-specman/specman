@@ -2,6 +2,7 @@ package classman.diagram.common.render;
 
 import classman.diagram.common.model.v001.LinkModel_V001;
 
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.List;
 
@@ -17,5 +18,10 @@ public class LinkArea {
         this.link = link;
         this.frame = frame;
         this.hull = List.copyOf(hull);
+    }
+
+    /** @return whether the point is on the name of the link, the lower part of its frame, and not on its icon */
+    public boolean isOnName(Point2D point) {
+        return frame.contains(point) && point.getY() >= hull.get(1).getMinY();
     }
 }

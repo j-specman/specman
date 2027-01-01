@@ -4,6 +4,7 @@ import classman.diagram.common.editor.PointerListener;
 import classman.diagram.common.editor.ProhibitionCursor;
 import classman.diagram.common.editor.ResizeSide;
 import classman.diagram.common.editor.shape.ShapeHandle;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
@@ -33,6 +34,7 @@ class SequencePointerControl implements PointerListener {
   private final Consumer<TaggedValueModel_V001> editTaggedValue;
   private final Consumer<FragmentTextTarget> editFragmentText;
   private final Consumer<BoxModel_V001> editFreeBox;
+  private final Consumer<LinkModel_V001> editLinkName;
   private final Consumer<Point2D> showContextMenu;
   private final DoubleUnaryOperator toDiagramLength;
 
@@ -47,6 +49,7 @@ class SequencePointerControl implements PointerListener {
    * @param editTaggedValue lets the user change a tagged value of the selected lifeline
    * @param editFragmentText lets the user change the guard of an operand or the free text of a fragment
    * @param editFreeBox lets the user change the text of a free box
+   * @param editLinkName lets the user change the name of a link
    * @param showContextMenu shows the menu of the selected note or lifeline, or of the end handle of the selected anchor line,
    * at the point of the diagram
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
@@ -57,7 +60,7 @@ class SequencePointerControl implements PointerListener {
                          Consumer<LifelineModel_V001> editStereotype,
                          Consumer<TaggedValueModel_V001> editTaggedValue,
                          Consumer<FragmentTextTarget> editFragmentText,
-                         Consumer<BoxModel_V001> editFreeBox,
+                         Consumer<BoxModel_V001> editFreeBox, Consumer<LinkModel_V001> editLinkName,
                          Consumer<Point2D> showContextMenu,
                          DoubleUnaryOperator toDiagramLength) {
     this.editing = editing;
@@ -71,6 +74,7 @@ class SequencePointerControl implements PointerListener {
     this.editTaggedValue = editTaggedValue;
     this.editFragmentText = editFragmentText;
     this.editFreeBox = editFreeBox;
+    this.editLinkName = editLinkName;
     this.showContextMenu = showContextMenu;
     this.toDiagramLength = toDiagramLength;
   }
@@ -180,7 +184,8 @@ class SequencePointerControl implements PointerListener {
   }
 
   /** A double click on a waypoint of the selected anchor line deletes it, one on the line itself puts a new waypoint
-   * there. A double click on a note lets the user change its text, one on the text of a message, or on its arrow, the text of
+   * there. A double click on the icon of a link opens what it leads to, one on its name lets the user change the name.
+   * A double click on a note lets the user change its text, one on the text of a message, or on its arrow, the text of
    * the message, and so does one on the free text stereotype or on a tagged value of the selected lifeline, and one on the
    * name or the type of a lifeline. Anywhere else it only selects, and nothing
    * happens while the tool is armed. */
@@ -192,6 +197,17 @@ class SequencePointerControl implements PointerListener {
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
     if (editing.deleteWaypointAt(at, tolerance) || editing.insertWaypointAt(at, tolerance)) {
       showDiagram.run();
+      return;
+    }
+    if (editing.linkAt(at) != null) {
+      editing.selectAt(at, tolerance);
+      showDiagram.run();
+      if (editing.isOnNameOfSelectedLink(at) && editing.canRenameSelectedLink()) {
+        editLinkName.accept(editing.selectedLink());
+      }
+      else {
+        editing.openSelectedLink();
+      }
       return;
     }
     NoteArea note = editing.editableNoteAt(at, tolerance);
@@ -255,7 +271,7 @@ class SequencePointerControl implements PointerListener {
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
     editing.selectAt(at, tolerance);
     showDiagram.run();
-    if (editing.selectedLifeline() != null || editing.selectedNote() != null
+    if (editing.selectedLifeline() != null || editing.selectedNote() != null || editing.selectedLink() != null
         || editing.selectedFragment() != null || editing.selectedFreeBox() != null
         || editing.movableMessageTextAt(at) != null || editing.endHandleAt(at, tolerance) != null
         || !editing.hasSelection() && editing.canShowDiagramInModel()) {

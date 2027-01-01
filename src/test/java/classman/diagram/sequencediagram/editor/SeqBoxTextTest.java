@@ -132,7 +132,7 @@ class SeqBoxTextTest {
 
   private SequencePointerControl control(SequenceDiagramEditing editing) {
     return new SequencePointerControl(editing, () -> { }, () -> { }, area -> { }, note -> { }, name -> { },
-      type -> { }, lifeline -> { }, tag -> { }, target -> { }, edited::add, at -> { }, pixels -> pixels);
+      type -> { }, lifeline -> { }, tag -> { }, target -> { }, edited::add, link -> { }, at -> { }, pixels -> pixels);
   }
 
   private static BoxModel_V001 box(SequenceDiagramEditing editing) {

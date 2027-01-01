@@ -10,6 +10,7 @@ import classman.diagram.common.editor.EmbeddedDiagramEditor;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.HostClassDialog;
+import classman.diagram.common.editor.LinkContextMenu;
 import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.TextPlaceContextMenu;
 import classman.diagram.common.editor.shape.FreeBoxContextMenu;
@@ -71,7 +72,7 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
       textEditor::startLifelineType,
       textEditor::startStereotype,
       tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), textEditor::startFragmentText,
-      textEditor::startFreeBox,
+      textEditor::startFreeBox, textEditor::startLinkName,
       this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
@@ -217,6 +218,9 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
       menu = new TextPlaceContextMenu(editing.hasFixedGuardPlace(operand), () -> editing.resetGuardPlace(operand), texts,
         this::showDiagram);
     }
+    else if (editing.selectedLink() != null) {
+      menu = new LinkContextMenu(editing, texts, this::renameSelectedLink);
+    }
     else if (editing.selectedNote() != null) {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
     }
@@ -237,6 +241,12 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     }
     if (canvas.isShowing()) {
       menu.show(canvas, where.x, where.y);
+    }
+  }
+
+  private void renameSelectedLink() {
+    if (editing.canRenameSelectedLink()) {
+      textEditor.startLinkName(editing.selectedLink());
     }
   }
 

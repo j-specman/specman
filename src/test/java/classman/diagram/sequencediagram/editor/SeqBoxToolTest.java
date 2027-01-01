@@ -34,7 +34,7 @@ class SeqBoxToolTest {
     host.history.set(0, source);
     editing = new SequenceDiagramEditing(source, host);
     control = new SequencePointerControl(editing, () -> { }, () -> { }, area -> { }, note -> { }, name -> { },
-      type -> { }, lifeline -> { }, tag -> { }, target -> { }, typedInto::add, at -> { }, pixels -> pixels);
+      type -> { }, lifeline -> { }, tag -> { }, target -> { }, typedInto::add, link -> { }, at -> { }, pixels -> pixels);
   }
 
   /** A click puts the box with its usual size, its top left corner where the mouse was pressed, and puts the tool away. */
