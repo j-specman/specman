@@ -61,8 +61,14 @@ grammar SketchDiagram_V001;
 //     alone, arrows(start=filled, end=hollow) names the kind: open, filled (a solid triangle) or hollow (a triangle with a
 //     white inside). No arrows(...) or an end which is not named: no arrowhead. The size follows the kind, small or large
 //     (medium is the standard and is read, but not written): arrows(start=hollow large, end small).
-//   * IDs are optional, except that a shape which a line is glued to needs one. A change mark change(added, yellow) or
+//   * IDs are optional, except that a shape or link which a line is glued to needs one. A change mark change(added, yellow) or
 //     change(removed, blue) follows the ID of every element.
+//   * A link is an icon with a name below it which leads somewhere else, written as in the other diagram forms:
+//     link (c1c1c1c1) at(40, 30) <<sequencediagram>> "classman://#bbbbbbbb,Konto eroeffnen". The URL is a string, its place
+//     is required, the stereotype (classdiagram, sequencediagram, sketchdiagram, no ID) gives the icon of a link to a
+//     diagram of this document, whose name is the one in the URL. Any other URL has the name behind it as a string:
+//     link at(300, 30) "http://example.org" "Example". A line is glued to a link by its ID, as to an icon:
+//     line from c1c1c1c1@25% to b1b1b1b1.
 //   * A text change mark was(yellow, "old text") follows the text it belongs to: the diagram name and the text of a box,
 //     ellipse or text field. Same rules as in ClassDiagram_V001.g4. A removed text stays as an empty string with the mark.
 //   * Strings are in double quotes. Escapes as in ClassDiagram_V001.g4.
@@ -101,6 +107,7 @@ element
     | ellipse
     | textField
     | icon
+    | link
     | lineElement
     | group
     ;
@@ -198,6 +205,16 @@ outlineEntry
     | SKETCHY
     ;
 
+// ------------------------------------------------------------ links
+
+// A link to another place, shown as an icon with a name below it. The URL is a string, because // starts a comment.
+// "classman://#0a1b2c3d,Name" leads to the diagram of this document with that ID, and the stereotype (classdiagram,
+// sequencediagram or sketchdiagram, written by its name without ID) gives the icon of its kind. The name of such a link
+// is the one in the URL; the string behind the URL is the name of every other link. The place is required.
+link
+    : LINK linkId=ELEMENT_ID? changeMark? placeSpec STEREOTYPE? linkUrl=QUOTED_STRING linkName=QUOTED_STRING?
+    ;
+
 // ------------------------------------------------------------ lines
 
 // A line or polyline: from the start over the waypoints to the end.
@@ -284,7 +301,7 @@ word
 plainWord
     : NAME
     | HEX_ID
-    | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | ICON | GROUP | SIZE | RADIUS | OPACITY | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
+    | SKETCHDIAGRAM | GRID | SETTINGS | ZOOM | BOX | ELLIPSE | TEXT | LINE_WORD | ICON | LINK | GROUP | SIZE | RADIUS | OPACITY | ALIGN | CENTER | MIDDLE | BOLD | ITALIC
     | FROM | VIA | TO | ARROWS | START | END | OPEN | FILLED | HOLLOW | SMALL | MEDIUM | LARGE | DASHED | DOTTED | SKETCHY
     | TOP | RIGHT | BOTTOM | LEFT | AT | WIDTH
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
@@ -327,6 +344,7 @@ DASHED       : 'dashed' ;
 DOTTED       : 'dotted' ;
 SKETCHY      : 'sketchy' ;
 ICON         : 'icon' ;
+LINK         : 'link' ;
 TOP          : 'top' ;
 RIGHT        : 'right' ;
 BOTTOM       : 'bottom' ;
@@ -352,6 +370,9 @@ LPAREN      : '(' ;
 RPAREN       : ')' ;
 LBRACE       : '{' ;
 RBRACE       : '}' ;
+
+// <<Entity>>
+STEREOTYPE   : '<<' ~[>\r\n]+ '>>' ;
 
 // Element ID: 8 lower-case hex characters in parentheses, like Specman step IDs, e.g. (04de91aa).
 ELEMENT_ID   : '(' HEX HEX HEX HEX HEX HEX HEX HEX ')' ;

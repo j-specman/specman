@@ -5,6 +5,7 @@ import classman.model.v001.shared.TextChangeModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 
@@ -50,6 +51,11 @@ public class ClassDiagramModel_V001 {
 
     public List<NoteModel_V001> notes() {
         return elementsOfType(NoteModel_V001.class);
+    }
+
+    /** The links to other places, in the order of the source. */
+    public List<LinkModel_V001> links() {
+        return elementsOfType(LinkModel_V001.class);
     }
 
     public List<AnchorLineModel_V001> anchorLines() {

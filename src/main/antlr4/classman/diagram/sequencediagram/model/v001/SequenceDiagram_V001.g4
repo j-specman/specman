@@ -158,6 +158,12 @@ grammar SequenceDiagram_V001;
 //     order of the source, the last one on top. It takes no part in the time: its place is always given, in the
 //     pixels of the diagram, and it doesn't move when events are added or removed. No message or anchor line ends at it.
 //     box (b1b1b1b1) at(40, 30) size(400, 260) radius=12 style(fill="#e8f0ff") line(width=2, dashed) "Billing"
+//   * A link is an icon with a name below it which leads somewhere else, written as in the other diagram forms:
+//     link (c1c1c1c1) at(40, 30) <<sequencediagram>> "classman://#bbbbbbbb,Konto eroeffnen". The URL is a string, its place
+//     is required, the stereotype (classdiagram, sequencediagram, sketchdiagram, no ID) gives the icon of a link to a
+//     diagram of this document, whose name is the one in the URL. Any other URL has the name behind it as a string:
+//     link at(300, 30) "http://example.org" "Example". It can be attached like a note, by an anchor line which starts at
+//     its ID: anchor c1c1c1c1 -- 11111111.
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
@@ -203,6 +209,7 @@ element
     | anchorLine
     | activation
     | box
+    | link
     ;
 
 // What takes a row of the time. The source order is the time, so a fragment, which encloses events, is a block.
@@ -537,6 +544,16 @@ name
     | QUOTED_STRING
     ;
 
+// ------------------------------------------------------------ links
+
+// A link to another place, shown as an icon with a name below it. The URL is a string, because // starts a comment.
+// "classman://#0a1b2c3d,Name" leads to the diagram of this document with that ID, and the stereotype (classdiagram,
+// sequencediagram or sketchdiagram, written by its name without ID) gives the icon of its kind. The name of such a link
+// is the one in the URL; the string behind the URL is the name of every other link. The place is required.
+link
+    : LINK linkId=ELEMENT_ID? changeMark? placeSpec STEREOTYPE? linkUrl=QUOTED_STRING linkName=QUOTED_STRING?
+    ;
+
 // A plain word, including the keywords: they are only reserved where a lifeline name is expected.
 word
     : plainWord
@@ -550,7 +567,7 @@ plainWord
     | SEQUENCEDIAGRAM | SETTINGS | ZOOM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | ACTIVATION | FROM | TO | EXTEND | Y | LEAVES | ARRIVES | FRAGMENT | OPERAND | COVERS | HEIGHT
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
-    | BOX | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC | LINE_WORD | DASHED | DOTTED | SKETCHY
+    | BOX | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC | LINE_WORD | DASHED | DOTTED | SKETCHY | LINK
     ;
 
 // ============================================================
@@ -611,6 +628,7 @@ LINE_WORD    : 'line' ;
 DASHED       : 'dashed' ;
 DOTTED       : 'dotted' ;
 SKETCHY      : 'sketchy' ;
+LINK         : 'link' ;
 
 ARROW        : '->' ;
 LINE         : '--' ;

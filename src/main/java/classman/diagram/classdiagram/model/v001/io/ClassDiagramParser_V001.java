@@ -6,6 +6,9 @@ import classman.diagram.common.model.v001.io.SettingEntry_V001;
 import classman.diagram.common.model.v001.io.OutlineEntrySyntax_V001;
 import classman.diagram.common.model.v001.io.ShapeReader_V001;
 import classman.diagram.common.model.v001.io.ShapeSyntax_V001;
+import classman.diagram.common.model.v001.io.LinkReader_V001;
+import classman.diagram.common.model.v001.io.LinkSyntax_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
@@ -64,6 +67,7 @@ import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.AssocCla
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.RouteContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.StyleSpecContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.BoxContext;
+import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.LinkContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.ExtentSpecContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.OutlineEntryContext;
 import classman.diagram.classdiagram.model.v001.ClassDiagram_V001Parser.ShapeHeadContext;
@@ -112,6 +116,7 @@ public class ClassDiagramParser_V001 {
         new DiagramSettingsReader_V001<>(ClassDiagramParseException::new);
     private final ShapeReader_V001<ClassDiagramParseException> shapes =
         new ShapeReader_V001<>(ClassDiagramParseException::new);
+    private final LinkReader_V001<ClassDiagramParseException> links = new LinkReader_V001<>(shapes);
     private final StyleSpecReader_V001<ClassDiagramParseException> classStyleReader =
         new StyleSpecReader_V001<>("class", StyleProperty_V001.ALL, ClassDiagramParseException::new);
     private final StyleSpecReader_V001<ClassDiagramParseException> noteStyleReader =
@@ -174,7 +179,18 @@ public class ClassDiagramParser_V001 {
         if (element.box() != null) {
             return buildBox(element.box());
         }
+        if (element.link() != null) {
+            return buildLink(element.link());
+        }
         return buildNote(element.note());
+    }
+
+    // ---- links ----
+
+    private LinkModel_V001 buildLink(LinkContext ctx) throws ClassDiagramParseException {
+        return links.readLink(new LinkSyntax_V001(idText(ctx.linkId), change(ctx.changeMark()),
+            ctx.placeSpec().NUMBER(0).getSymbol(), ctx.placeSpec().NUMBER(1).getSymbol(),
+            ctx.STEREOTYPE() == null ? null : ctx.STEREOTYPE().getSymbol(), ctx.linkUrl, ctx.linkName));
     }
 
     // ---- boxes ----

@@ -4,6 +4,7 @@ import classman.diagram.common.model.v001.change.ChangeResolution_V001;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
@@ -35,6 +36,7 @@ class VanishingElements_V001 {
     private final Set<String> relationIds = new HashSet<>();
     private final Set<NoteModel_V001> notes = Collections.newSetFromMap(new IdentityHashMap<>());
     private final Set<String> noteIds = new HashSet<>();
+    private final Set<String> linkIds = new HashSet<>();
 
     VanishingElements_V001(ClassDiagramModel_V001 model, String changeSet, ChangeResolution_V001 resolution) {
         this.changeSet = changeSet;
@@ -42,6 +44,7 @@ class VanishingElements_V001 {
         collectClassAndMemberIds(model);
         collectRelationIds(model);
         collectNotes(model);
+        collectLinkIds(model);
     }
 
     /** True if the mark of a class, attribute, relation, note, anchor line or association class link makes it go away. */
@@ -64,7 +67,7 @@ class VanishingElements_V001 {
 
     boolean attachLineVanishes(AttachLineModel_V001 line) {
         return vanishes(line.change) || noteIds.contains(line.startId) || classIds.contains(line.startId)
-            || leadsToVanishing(line);
+            || linkIds.contains(line.startId) || leadsToVanishing(line);
     }
 
     private boolean leadsToVanishing(AttachLineModel_V001 line) {
@@ -94,6 +97,15 @@ class VanishingElements_V001 {
         for (AbstractRelationModel_V001 relation : model.relations()) {
             if (relation.id != null && relationVanishes(relation)) {
                 relationIds.add(relation.id);
+            }
+        }
+    }
+
+    /** A link goes if its own mark says so. Its anchor lines go with it. */
+    private void collectLinkIds(ClassDiagramModel_V001 model) {
+        for (LinkModel_V001 link : model.links()) {
+            if (link.id != null && vanishes(link.change)) {
+                linkIds.add(link.id);
             }
         }
     }

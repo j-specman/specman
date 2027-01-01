@@ -3,6 +3,7 @@ package classman.diagram.sequencediagram.model.v001;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.model.v001.shared.TextChangeModel_V001;
 
@@ -194,6 +195,11 @@ public class SequenceDiagramModel_V001 {
     /** The colored boxes in the order they are drawn, the last one on top. They lie below every other part. */
     public List<BoxModel_V001> freeBoxes() {
         return elementsOfType(BoxModel_V001.class);
+    }
+
+    /** The links to other places, in the order of the source. */
+    public List<LinkModel_V001> links() {
+        return elementsOfType(LinkModel_V001.class);
     }
 
     private <T extends AbstractElementModel_V001> List<T> elementsOfType(Class<T> type) {

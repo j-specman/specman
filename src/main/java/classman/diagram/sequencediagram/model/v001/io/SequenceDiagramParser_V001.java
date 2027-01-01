@@ -6,6 +6,9 @@ import classman.diagram.common.model.v001.io.SettingEntry_V001;
 import classman.diagram.common.model.v001.io.OutlineEntrySyntax_V001;
 import classman.diagram.common.model.v001.io.ShapeReader_V001;
 import classman.diagram.common.model.v001.io.ShapeSyntax_V001;
+import classman.diagram.common.model.v001.io.LinkReader_V001;
+import classman.diagram.common.model.v001.io.LinkSyntax_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
@@ -45,6 +48,7 @@ import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.At
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachRouteContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.BackupTextContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.BoxContext;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.LinkContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.ChangeMarkContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.DestroyContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.DiagramNameContext;
@@ -88,6 +92,7 @@ public class SequenceDiagramParser_V001 {
         new DiagramSettingsReader_V001<>(SequenceDiagramParseException::new);
     private final ShapeReader_V001<SequenceDiagramParseException> shapes =
         new ShapeReader_V001<>(SequenceDiagramParseException::new);
+    private final LinkReader_V001<SequenceDiagramParseException> links = new LinkReader_V001<>(shapes);
     private final StyleSpecReader_V001<SequenceDiagramParseException> noteStyleReader =
         new StyleSpecReader_V001<>("note", StyleProperty_V001.ALL, SequenceDiagramParseException::new);
     private final StyleSpecReader_V001<SequenceDiagramParseException> lifelineStyleReader =
@@ -150,7 +155,18 @@ public class SequenceDiagramParser_V001 {
         if (element.box() != null) {
             return buildBox(element.box());
         }
+        if (element.link() != null) {
+            return buildLink(element.link());
+        }
         return buildEvent(element.event());
+    }
+
+    // ---- links ----
+
+    private LinkModel_V001 buildLink(LinkContext ctx) throws SequenceDiagramParseException {
+        return links.readLink(new LinkSyntax_V001(idText(ctx.linkId), change(ctx.changeMark()),
+            ctx.placeSpec().NUMBER(0).getSymbol(), ctx.placeSpec().NUMBER(1).getSymbol(),
+            ctx.STEREOTYPE() == null ? null : ctx.STEREOTYPE().getSymbol(), ctx.linkUrl, ctx.linkName));
     }
 
     // ---- boxes ----

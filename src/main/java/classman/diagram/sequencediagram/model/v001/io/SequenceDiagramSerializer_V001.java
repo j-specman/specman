@@ -5,6 +5,8 @@ import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.model.v001.io.ShapeSourceText_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
+import classman.diagram.common.model.v001.io.LinkSourceText_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.EventModel_V001;
@@ -79,6 +81,8 @@ public class SequenceDiagramSerializer_V001 {
             appendAnchorLine(out, line);
         } else if (element instanceof BoxModel_V001 box) {
             ShapeSourceText_V001.appendShape(out, "box", box, INDENT);
+        } else if (element instanceof LinkModel_V001 link) {
+            LinkSourceText_V001.appendLink(out, link, INDENT);
         } else {
             throw new IllegalArgumentException("Unknown diagram element: " + element.getClass().getName());
         }

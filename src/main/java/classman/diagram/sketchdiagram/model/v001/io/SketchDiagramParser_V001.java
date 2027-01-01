@@ -6,6 +6,9 @@ import classman.diagram.common.model.v001.io.SettingEntry_V001;
 import classman.diagram.common.model.v001.io.OutlineEntrySyntax_V001;
 import classman.diagram.common.model.v001.io.ShapeReader_V001;
 import classman.diagram.common.model.v001.io.ShapeSyntax_V001;
+import classman.diagram.common.model.v001.io.LinkReader_V001;
+import classman.diagram.common.model.v001.io.LinkSyntax_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.model.v001.shared.io.StyleSpecReader_V001;
 import classman.diagram.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
@@ -31,6 +34,7 @@ import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.ArrowE
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.ArrowsSpecContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.BackupTextContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.BoxContext;
+import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.LinkContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.ChangeMarkContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.DiagramNameContext;
 import classman.diagram.sketchdiagram.model.v001.SketchDiagram_V001Parser.EllipseContext;
@@ -72,6 +76,7 @@ public class SketchDiagramParser_V001 {
 
     private final ShapeReader_V001<SketchDiagramParseException> shapes =
         new ShapeReader_V001<>(SketchDiagramParseException::new);
+    private final LinkReader_V001<SketchDiagramParseException> links = new LinkReader_V001<>(shapes);
     private final StyleSpecReader_V001<SketchDiagramParseException> lineStyleReader =
         new StyleSpecReader_V001<>("line", LineModel_V001.STYLE_PROPERTIES, SketchDiagramParseException::new);
 
@@ -126,10 +131,19 @@ public class SketchDiagramParser_V001 {
         if (element.icon() != null) {
             return buildIcon(element.icon());
         }
+        if (element.link() != null) {
+            return buildLink(element.link());
+        }
         if (element.lineElement() != null) {
             return buildLine(element.lineElement());
         }
         return buildGroup(element.group());
+    }
+
+    private LinkModel_V001 buildLink(LinkContext ctx) throws SketchDiagramParseException {
+        return links.readLink(new LinkSyntax_V001(idText(ctx.linkId), change(ctx.changeMark()),
+            ctx.placeSpec().NUMBER(0).getSymbol(), ctx.placeSpec().NUMBER(1).getSymbol(),
+            ctx.STEREOTYPE() == null ? null : ctx.STEREOTYPE().getSymbol(), ctx.linkUrl, ctx.linkName));
     }
 
     private IconModel_V001 buildIcon(IconContext ctx) throws SketchDiagramParseException {

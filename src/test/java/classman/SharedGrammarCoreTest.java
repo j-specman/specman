@@ -27,7 +27,8 @@ class SharedGrammarCoreTest {
     "WAS", "CHANGE", "AT", "WIDTH", "NOTE", "ANCHOR", "LINE", "ROUTE", "TOP", "RIGHT", "BOTTOM", "LEFT", "DOT", "AT_SIGN", "PERCENT", "STEREOTYPE", "ARROW", "DOTDOT", "STAR", "COMMA", "COLON", "EQUALS", "LPAREN", "RPAREN", "LBRACE",
     "RBRACE", "settingsSpec", "SETTINGS", "ZOOM", "styleSpec", "styleEntry", "STYLE", "FILL", "TEXTCOLOR", "LINECOLOR", "FONT", "FONTSIZE", "taggedValues", "taggedValue", "attachRoute", "attachAnchor", "linePoint", "anchor", "side", "waypoint", "labelPosition",
     "box", "shapeHead", "shapeText", "placeSpec", "extentSpec", "sizeSpec", "radiusSpec", "textLook", "alignSpec", "outlineSpec",
-    "outlineEntry", "BOX", "SIZE", "RADIUS", "ALIGN", "CENTER", "MIDDLE", "BOLD", "ITALIC", "LINE_WORD", "DASHED", "DOTTED", "SKETCHY");
+    "outlineEntry", "BOX", "SIZE", "RADIUS", "ALIGN", "CENTER", "MIDDLE", "BOLD", "ITALIC", "LINE_WORD", "DASHED", "DOTTED", "SKETCHY",
+    "link", "LINK");
 
   /** Rules and tokens which the model file (.clm) takes over unchanged from the class diagram, and only from it. */
   private static final List<String> CLASS_CORE = List.of(

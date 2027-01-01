@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.model.v001.change;
 
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
@@ -42,6 +43,9 @@ class ElementRemover_V001 {
         }
         if (element instanceof BoxModel_V001 box) {
             return vanishing.vanishes(box.change);
+        }
+        if (element instanceof LinkModel_V001 link) {
+            return vanishing.vanishes(link.change);
         }
         if (element instanceof AbstractRelationModel_V001 relation) {
             return vanishing.relationVanishes(relation);

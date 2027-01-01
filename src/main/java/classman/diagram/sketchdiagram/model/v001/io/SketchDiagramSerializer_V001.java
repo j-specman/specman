@@ -3,6 +3,8 @@ package classman.diagram.sketchdiagram.model.v001.io;
 import classman.model.v001.shared.io.EnvelopeLine_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.io.ShapeSourceText_V001;
+import classman.diagram.common.model.v001.io.LinkSourceText_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.sketchdiagram.model.v001.ArrowSize_V001;
 import classman.diagram.sketchdiagram.model.v001.Arrowhead_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
@@ -71,6 +73,8 @@ public class SketchDiagramSerializer_V001 {
             ShapeSourceText_V001.appendShape(out, "text", textField, indent);
         } else if (element instanceof IconModel_V001 icon) {
             appendIcon(out, icon, indent);
+        } else if (element instanceof LinkModel_V001 link) {
+            LinkSourceText_V001.appendLink(out, link, indent);
         } else if (element instanceof LineModel_V001 line) {
             appendLine(out, line, indent);
         } else if (element instanceof GroupModel_V001 group) {

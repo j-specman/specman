@@ -53,6 +53,12 @@ grammar ClassDiagram_V001;
 //     order of the source, the last one on top. A box takes no part in the layout: its place is always given, nothing
 //     is stacked into it, no relation or anchor line ends at it. Boxes may stand anywhere in the source.
 //     box (b1b1b1b1) at(40, 30) size(400, 260) radius=12 style(fill="#e8f0ff") line(width=2, dashed) "Billing"
+//   * A link is an icon with a name below it which leads somewhere else, written as in the other diagram forms:
+//     link (c1c1c1c1) at(40, 30) <<sequencediagram>> "classman://#bbbbbbbb,Konto eroeffnen". The URL is a string, its place
+//     is required, the stereotype (classdiagram, sequencediagram, sketchdiagram, no ID) gives the icon of a link to a
+//     diagram of this document, whose name is the one in the URL. Any other URL has the name behind it as a string:
+//     link at(300, 30) "http://example.org" "Example". It can be attached like a note, by an anchor line which starts at
+//     its ID: anchor c1c1c1c1 -- 04de91aa.
 //   * An attribute which ends with (hidden) is not shown: the attribute compartment ends with a line "..." instead,
 //     in the color of the first change set which marked one of the hidden attributes. The same holds for a method.
 //     A method is a line of the body with parentheses behind its name: +save(file: File, "Map<A, B>") : boolean [info].
@@ -145,6 +151,7 @@ element
     | anchorLine
     | assocClassLink
     | box
+    | link
     ;
 
 // ------------------------------------------------------------ classes
@@ -476,6 +483,16 @@ outlineEntry
     | SKETCHY
     ;
 
+// ------------------------------------------------------------ links
+
+// A link to another place, shown as an icon with a name below it. The URL is a string, because // starts a comment.
+// "classman://#0a1b2c3d,Name" leads to the diagram of this document with that ID, and the stereotype (classdiagram,
+// sequencediagram or sketchdiagram, written by its name without ID) gives the icon of its kind. The name of such a link
+// is the one in the URL; the string behind the URL is the name of every other link. The place is required.
+link
+    : LINK linkId=ELEMENT_ID? changeMark? placeSpec STEREOTYPE? linkUrl=QUOTED_STRING linkName=QUOTED_STRING?
+    ;
+
 // A plain word, including the keywords: they are only reserved where a class name is expected.
 word
     : plainWord
@@ -490,7 +507,7 @@ plainWord
     | HEX_ID
     | CLASSDIAGRAM | SETTINGS | ZOOM | CLASS | INTERFACE | ENUM | ASSOCCLASS | ASSOCIATION | AGGREGATION | COMPOSITION | EXTENDS | IMPLEMENTS | DEPENDENCY
     | NOTE | ROUTE | ANCHOR | AT | WIDTH | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE | HIDEATTRIBUTES | HIDEMETHODS | SHOWMETHODS | TOP | RIGHT | BOTTOM | LEFT | CENTER
-    | BOX | SIZE | RADIUS | ALIGN | MIDDLE | BOLD | ITALIC | LINE_WORD | DASHED | DOTTED | SKETCHY
+    | BOX | SIZE | RADIUS | ALIGN | MIDDLE | BOLD | ITALIC | LINE_WORD | DASHED | DOTTED | SKETCHY | LINK
     ;
 
 // ============================================================
@@ -542,6 +559,7 @@ LINE_WORD    : 'line' ;
 DASHED       : 'dashed' ;
 DOTTED       : 'dotted' ;
 SKETCHY      : 'sketchy' ;
+LINK         : 'link' ;
 
 ARROW        : '->' ;
 BACK_ARROW   : '<-' ;
