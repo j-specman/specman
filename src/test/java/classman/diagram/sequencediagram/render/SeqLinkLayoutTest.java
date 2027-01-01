@@ -86,15 +86,15 @@ class SeqLinkLayoutTest {
     assertTrue(layout.noteAreas.get(0).frame.x >= layout.linkAreas.get(0).frame.getMaxX());
   }
 
-  /** An anchor line from a link ends at the frame of the link, and leads to its lifeline. */
+  /** An anchor line from a link starts at the shape of what the link shows, and leads to its lifeline. */
   @Test
-  void anchorLineStartsAtLinkFrame() throws SequenceDiagramParseException {
+  void anchorLineStartsAtLinkShape() throws SequenceDiagramParseException {
     SequenceDiagramLayout layout = layout(LIFELINES + LINK + "anchor c1c1c1c1 -- bbbbbbbb");
 
     AnchorLineArea line = layout.anchorLineAreas.get(0);
-    Rectangle2D.Double frame = layout.linkAreas.get(0).frame;
-    assertTrue(isOnBorder(frame, line.line.xs[0], line.line.ys[0]),
-      "start " + line.line.xs[0] + ", " + line.line.ys[0] + " is not on " + frame);
+    LinkArea link = layout.linkAreas.get(0);
+    assertTrue(link.hull.stream().anyMatch(part -> isOnBorder(part, line.line.xs[0], line.line.ys[0])),
+      "start " + line.line.xs[0] + ", " + line.line.ys[0] + " is not on the shape " + link.hull);
   }
 
   /** An anchor line from a link can lead to a message too. */

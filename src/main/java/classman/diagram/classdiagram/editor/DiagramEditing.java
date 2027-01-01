@@ -1,5 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.diagram.common.editor.LinkMenuActions;
 import classman.diagram.common.editor.shape.FreeBoxEditing;
 import classman.diagram.common.editor.shape.FreeBoxPlacement;
 import classman.diagram.common.editor.shape.FreeBoxTool;
@@ -38,6 +39,8 @@ import classman.diagram.common.editor.SelectionMarks;
 import classman.diagram.classdiagram.render.ClassDiagramScene;
 import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.classdiagram.model.v001.AssocClassLinkModel_V001;
@@ -106,7 +109,7 @@ import java.util.stream.Stream;
  * and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the sources
  * which this editing reported itself, so they never reach back to what happened before the editor was opened. */
 public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseException>
-    implements HandleSelection, FreeBoxMenuActions {
+    implements HandleSelection, FreeBoxMenuActions, LinkMenuActions {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final ClassEditorHost host;
   private final FreeBoxEditing freeBoxEditing;
@@ -224,6 +227,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     SceneElementArea hit = scene.elementAreaAt(point);
     if (hit != null) {
       select(hit.element);
+      return;
+    }
+    LinkArea link = scene.linkAreaAt(point);
+    if (link != null) {
+      select(link.link);
       return;
     }
     SceneTextArea relationText = scene.textAreaAt(point);
@@ -602,6 +610,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (freeBox != null) {
       return freeBox.frame;
     }
+    LinkArea link = selected != null ? scene.linkAreaOf(selected) : null;
+    if (link != null) {
+      return link.frame;
+    }
     SceneElementArea selectedArea = selected != null ? scene.elementAreaOf(selected) : null;
     return selectedArea != null ? selectedArea.area : null;
   }
@@ -653,6 +665,38 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * or nothing is selected */
   BoxModel_V001 selectedFreeBox() {
     return selected instanceof BoxModel_V001 box && model.freeBoxes().contains(box) ? box : null;
+  }
+
+  /** @return the link which is selected, null if something else or nothing is selected */
+  public LinkModel_V001 selectedLink() {
+    return selected instanceof LinkModel_V001 link && model.links().contains(link) ? link : null;
+  }
+
+  /** @return whether the selected link leads to a diagram which the host can show */
+  @Override
+  public boolean canOpenSelectedLink() {
+    LinkModel_V001 link = selectedLink();
+    return link != null && link.targetDiagramId() != null && host.canOpenDiagram(link.targetDiagramId());
+  }
+
+  /** Shows the diagram which the selected link leads to. Nothing in this diagram changes. */
+  @Override
+  public void openSelectedLink() {
+    if (canOpenSelectedLink()) {
+      host.openDiagram(selectedLink().targetDiagramId());
+    }
+  }
+
+  @Override
+  public boolean canShowSelectedLinkTargetInModel() {
+    return host.canShowInModel() && canOpenSelectedLink();
+  }
+
+  @Override
+  public void showSelectedLinkTargetInModel() {
+    if (canShowSelectedLinkTargetInModel()) {
+      host.showInModel(selectedLink().targetDiagramId());
+    }
   }
 
   /** @return the points of the selected relation or anchor where its line starts, bends and ends, empty if none is
@@ -1324,6 +1368,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   }
 
   private Drag newDrag(Point2D at, double tolerance) {
+    LinkArea linkArea = selectedLink() != null ? scene.linkAreaOf(selectedLink()) : null;
+    if (linkArea != null) {
+      return linkArea.frame.contains(at) ? new LinkDrag(linkArea, at) : null;
+    }
     BoxModel_V001 freeBox = selectedFreeBox();
     if (freeBox != null) {
       ShapeDrag freeBoxDrag = freeBoxEditing.dragOf(freeBox, scene.freeBoxOf(freeBox), at, tolerance);
@@ -1402,7 +1450,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     boolean isBoxSelected = selected instanceof AbstractBoxModel_V001 box && box != pendingBox
       && scene.elementAreaOf(box) != null;
     return drag == null && drawing == null && band == null
-      && (isBoxSelected || selectedFreeBox() != null || !group.isEmpty());
+      && (isBoxSelected || selectedFreeBox() != null || selectedLink() != null || !group.isEmpty());
   }
 
   /** Moves the selected box, or all boxes of the selected group together, by the distance, as dragging them by that
@@ -1419,6 +1467,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
     else if (selectedFreeBox() != null) {
       drag = new FreeBoxDrag(freeBoxEditing.moveFromOrigin(selectedFreeBox()));
+    }
+    else if (selectedLink() != null) {
+      drag = new LinkDrag(scene.linkAreaOf(selectedLink()), origin);
     }
     else {
       drag = new BoxDrag((AbstractBoxModel_V001) selected, origin, scene, positionFreezer());

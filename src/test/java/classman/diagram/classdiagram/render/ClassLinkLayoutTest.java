@@ -1,6 +1,7 @@
 package classman.diagram.classdiagram.render;
 
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
+import classman.diagram.common.render.DiagramStyle;
 import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.SceneVectorImage;
 import org.junit.jupiter.api.Test;
@@ -79,16 +80,30 @@ class ClassLinkLayoutTest {
     assertTrue(boxText < linkText);
   }
 
-  /** An anchor line from a link ends at the frame of the link, and leads to its class. */
+  /** An anchor line from a link starts at the shape of what the link shows, and leads to its class. */
   @Test
-  void anchorLineStartsAtLinkFrame() throws ClassDiagramParseException {
+  void anchorLineStartsAtLinkShape() throws ClassDiagramParseException {
     ClassDiagramScene scene = layout(CLASS + LINK + "anchor c1c1c1c1 -- aaaaaaaa");
 
     SceneAttachLine line = scene.attachLines.get(0);
+    LinkArea area = scene.linkAreas.get(0);
+    assertSame(area.link, line.startElement);
+    assertTrue(area.hull.stream().anyMatch(part -> isOnBorder(part, line.line.xs[0], line.line.ys[0])),
+      "start " + line.line.xs[0] + ", " + line.line.ys[0] + " is not on the shape " + area.hull);
+  }
+
+  /** Where the name is wider than the icon, an anchor line from the side ends at the icon and not at the side of the
+   * wide frame, which has nothing to show there. */
+  @Test
+  void anchorLineFromTheSideEndsAtTheIcon() throws ClassDiagramParseException {
+    ClassDiagramScene scene = layout(CLASS + "link (c1c1c1c1) at(300, 60) <<classdiagram>> "
+      + "\"classman://#bbbbbbbb,Kundenverwalt\"\nanchor c1c1c1c1 -- aaaaaaaa");
+
     Rectangle2D.Double frame = scene.linkAreas.get(0).frame;
-    assertSame(scene.linkAreas.get(0).link, line.startElement);
-    assertTrue(isOnBorder(frame, line.line.xs[0], line.line.ys[0]),
-      "start " + line.line.xs[0] + ", " + line.line.ys[0] + " is not on " + frame);
+    double iconLeft = frame.getCenterX() - DiagramStyle.LINK_ICON_SIZE / 2 - DiagramStyle.LINK_PADDING / 2;
+    double startX = scene.attachLines.get(0).line.xs[0];
+    assertEquals(iconLeft, startX, 0.5);
+    assertTrue(startX > frame.x + DiagramStyle.LINK_PADDING);
   }
 
   /** An anchor line which starts at an ID which neither a note, a class nor a link has, is an error. */

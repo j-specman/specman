@@ -20,11 +20,19 @@ public class AttachLineLayouter {
      * @param color the color of the dashed line */
     public ScenePolyline layout(Rectangle2D.Double boxArea, AttachTarget target, List<Point2D.Double> waypoints,
                                 AnchorModel_V001 startAnchor, AnchorModel_V001 endAnchor, String color) {
+        return layout(boxArea, List.of(), target, waypoints, startAnchor, endAnchor, color);
+    }
+
+    /** @param startHull the shape of the start which the line leaves, if that is not the whole box: the rectangles of
+     * the parts which can be seen, like the icon and the name of a link; empty for a box which is what it shows */
+    public ScenePolyline layout(Rectangle2D.Double boxArea, List<Rectangle2D.Double> startHull, AttachTarget target,
+                                List<Point2D.Double> waypoints, AnchorModel_V001 startAnchor,
+                                AnchorModel_V001 endAnchor, String color) {
         Point2D.Double fixedStart = startAnchor == null ? null : AnchorGeometry.sidePoint(boxArea, startAnchor);
         Point2D.Double fixedEnd = endAnchor == null ? null : target.fixedPoint(endAnchor);
         Point2D.Double end = fixedEnd != null ? fixedEnd : target.endFacing(endLooksFrom(boxArea, waypoints, fixedStart));
         Point2D.Double start = fixedStart != null ? fixedStart
-            : BoxGeometry.exitPoint(boxArea, waypoints.isEmpty() ? end : waypoints.get(0));
+            : BoxGeometry.exitPoint(startHull, boxArea, waypoints.isEmpty() ? end : waypoints.get(0));
         List<Point2D.Double> points = new ArrayList<>();
         points.add(start);
         points.addAll(waypoints);

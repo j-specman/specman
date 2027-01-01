@@ -166,6 +166,43 @@ class LinkLayouterTest {
     assertTrue(layout.outset > 0);
   }
 
+  /** The frame of an added link shows as wide as the frame of an added class does: a class box covers the inner half of
+   * the frame, so what shows is the part outside of the box. A link has no box, so its frame lies outside completely. */
+  @Test
+  void addedLinkFrameIsAsWideAsTheOneOfAClass() {
+    LinkModel_V001 link = diagramLink("classdiagram");
+    link.change = new ChangeModel_V001(ChangeType_V001.ADDED, "yellow");
+
+    LinkBoxLayout layout = layouter.layout(link);
+    SceneRectangle frame = (SceneRectangle) layout.markAt(0, 0).get(0);
+
+    assertEquals(DiagramStyle.FRAME_REACH, frame.strokeWidth, 0.001);
+    assertEquals(-DiagramStyle.FRAME_REACH / 2, frame.x, 0.001);
+    assertEquals(-DiagramStyle.FRAME_REACH / 2, frame.y, 0.001);
+  }
+
+  /** The shape which an anchor line leaves: the icon and, below it, the name, each with a little air around it. They
+   * make one shape from the top to the bottom of the link, narrower than its box where the name is narrower than the
+   * name. */
+  @Test
+  void hullFollowsIconAndName() {
+    LinkModel_V001 link = new LinkModel_V001(0, 0, "http://example.org");
+    link.name = "A long name of a link";
+
+    LinkBoxLayout layout = layouter.layout(link);
+    List<java.awt.geom.Rectangle2D.Double> hull = layout.hullAt(10, 20);
+
+    double margin = DiagramStyle.LINK_PADDING / 2;
+    double nameWidth = layout.width - 2 * DiagramStyle.LINK_PADDING;
+    assertEquals(2, hull.size());
+    assertEquals(DiagramStyle.LINK_ICON_SIZE + 2 * margin, hull.get(0).width, 0.001);
+    assertEquals(nameWidth + 2 * margin, hull.get(1).width, 0.001);
+    assertEquals(10 + layout.width / 2, hull.get(0).getCenterX(), 0.001);
+    assertEquals(20, hull.get(0).y, 0.001);
+    assertEquals(hull.get(0).getMaxY(), hull.get(1).y, 0.001);
+    assertEquals(20 + layout.height, hull.get(1).getMaxY(), 0.001);
+  }
+
   /** A removed link is struck through and its icon is faded. */
   @Test
   void removedLinkIsStruckAndFaded() {

@@ -37,7 +37,7 @@ class AnchorLineLayouter {
         Rectangle2D.Double covered = null;
         for (AnchorLineModel_V001 anchorLine : lines) {
             Rectangle2D.Double start = startFrameOf(anchorLine.startId, notes, links);
-            ScenePolyline line = lineLayouter.layout(start,
+            ScenePolyline line = lineLayouter.layout(start, startHullOf(anchorLine.startId, links),
                 targetWithId(anchorLine.targetId, lifelines, messages, activations, fragments),
                 waypointsOf(anchorLine), anchorLine.start, anchorLine.end, markLayouter.lineColor(anchorLine));
             elements.addAll(markLayouter.underlay(anchorLine, line));
@@ -55,6 +55,16 @@ class AnchorLineLayouter {
             waypoints.add(new Point2D.Double(waypoint.x, waypoint.y));
         }
         return waypoints;
+    }
+
+    /** The shape of a link which a line leaves: its icon and its name. A note is what it shows, it has none. */
+    private List<Rectangle2D.Double> startHullOf(String id, List<LinkArea> links) {
+        for (LinkArea link : links) {
+            if (id.equals(link.link.id)) {
+                return link.hull;
+            }
+        }
+        return List.of();
     }
 
     private Rectangle2D.Double startFrameOf(String id, List<NoteArea> notes, List<LinkArea> links) {

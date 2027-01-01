@@ -24,6 +24,7 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
   private Runnable whenSourceChanged = () -> { };
   private Runnable whenLookChanged = () -> { };
   private Consumer<String> showingInModel = id -> { };
+  private Consumer<String> openingDiagram = id -> { };
   private final List<Runnable> trackingWatchers = new ArrayList<>();
 
   StandaloneHost(ClassmanModel_LIMO model, Diagram_LIMO diagram) {
@@ -89,6 +90,11 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
    * profile */
   protected abstract boolean changesShownElement(ModelChange change);
 
+  /** @return whether the change is the new name of a diagram, which a link of any form of diagram may lead to and show */
+  protected static boolean isDiagramRenamed(ModelChange change) {
+    return change.element() instanceof Diagram_LIMO renamed && change.property() == renamed.name;
+  }
+
   /** @param show shows the element with the ID where the model is kept, which is the explorer of the window */
   void whenShowingInModel(Consumer<String> show) {
     showingInModel = show;
@@ -102,6 +108,23 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
   @Override
   public void showInModel(String id) {
     showingInModel.accept(id);
+  }
+
+  /** @param open shows the diagram with the ID, which is the tabs of the window */
+  void whenOpeningDiagram(Consumer<String> open) {
+    openingDiagram = open;
+  }
+
+  @Override
+  public boolean canOpenDiagram(String id) {
+    return model.find(id, Diagram_LIMO.class) != null;
+  }
+
+  @Override
+  public void openDiagram(String id) {
+    if (canOpenDiagram(id)) {
+      openingDiagram.accept(id);
+    }
   }
 
   @Override

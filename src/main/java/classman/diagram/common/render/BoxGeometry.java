@@ -2,6 +2,7 @@ package classman.diagram.common.render;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 
 /** Points on and around the rectangle of a box. */
 public final class BoxGeometry {
@@ -12,6 +13,51 @@ public final class BoxGeometry {
 
     public static Point2D.Double center(Rectangle2D box) {
         return new Point2D.Double(box.getCenterX(), box.getCenterY());
+    }
+
+    /** The point where the line from the center of the box to the target leaves the shape which is made of the
+     * rectangles, which together have to cover the center of the box and reach from one end of the box to the other,
+     * like the icon and the name of a link. A shape without rectangles is the box. */
+    public static Point2D.Double exitPoint(List<Rectangle2D.Double> hull, Rectangle2D box, Point2D target) {
+        if (hull.isEmpty()) {
+            return exitPoint(box, target);
+        }
+        Point2D.Double center = center(box);
+        double dx = target.getX() - center.x;
+        double dy = target.getY() - center.y;
+        if (dx == 0 && dy == 0) {
+            return center;
+        }
+        double leavesAt = 0;
+        boolean isExtended = true;
+        while (isExtended) {
+            isExtended = false;
+            for (Rectangle2D.Double part : hull) {
+                double partLeavesAt = leavesAtWhenInside(part, center, dx, dy, leavesAt);
+                if (partLeavesAt > leavesAt + INTERIOR_EPSILON) {
+                    leavesAt = partLeavesAt;
+                    isExtended = true;
+                }
+            }
+        }
+        return new Point2D.Double(center.x + dx * leavesAt, center.y + dy * leavesAt);
+    }
+
+    /** @return how far along the direction (dx, dy) from the start the ray leaves the rectangle, if the ray is in the
+     * rectangle at the distance given, else that distance itself. The distance is the one of (dx, dy). */
+    private static double leavesAtWhenInside(Rectangle2D part, Point2D.Double start, double dx, double dy, double at) {
+        double x = start.x + dx * at;
+        double y = start.y + dy * at;
+        boolean isInside = x >= part.getMinX() - INTERIOR_EPSILON && x <= part.getMaxX() + INTERIOR_EPSILON
+            && y >= part.getMinY() - INTERIOR_EPSILON && y <= part.getMaxY() + INTERIOR_EPSILON;
+        if (!isInside) {
+            return at;
+        }
+        double toVerticalSide = dx == 0 ? Double.POSITIVE_INFINITY
+            : ((dx > 0 ? part.getMaxX() : part.getMinX()) - start.x) / dx;
+        double toHorizontalSide = dy == 0 ? Double.POSITIVE_INFINITY
+            : ((dy > 0 ? part.getMaxY() : part.getMinY()) - start.y) / dy;
+        return Math.min(toVerticalSide, toHorizontalSide);
     }
 
     /** The point where the line from the center of the box to the target leaves the box. */

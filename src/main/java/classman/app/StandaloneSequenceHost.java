@@ -25,7 +25,7 @@ class StandaloneSequenceHost extends StandaloneHost {
 
   @Override
   protected boolean changesShownElement(ModelChange change) {
-    return change.element() instanceof Classifier_LIMO;
+    return change.element() instanceof Classifier_LIMO || isDiagramRenamed(change);
   }
 
   @Override

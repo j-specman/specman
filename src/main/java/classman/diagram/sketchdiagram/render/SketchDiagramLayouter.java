@@ -86,7 +86,7 @@ public class SketchDiagramLayouter {
             }
             else if (element instanceof LinkModel_V001 link) {
                 LinkBoxLayout layout = links.get(link);
-                linkAreas.add(new LinkArea(link, frameOf(link, layout)));
+                linkAreas.add(new LinkArea(link, frameOf(link, layout), layout.hullAt(link.x, link.y)));
                 stack.putShape(layout.markAt(link.x, link.y), layout.drawnAt(link.x, link.y));
                 covered = BoxGeometry.union(covered, layout.coveredAt(link.x, link.y));
             }
@@ -130,7 +130,7 @@ public class SketchDiagramLayouter {
             else if (element instanceof LinkModel_V001 link) {
                 LinkBoxLayout layout = linkLayouter.layout(link);
                 links.put(link, layout);
-                border = ShapePaths.rectangle(frameOf(link, layout), 0);
+                border = layout.outlineAt(link.x, link.y);
             }
             else if (element instanceof LineModel_V001 line && line.isClosed()) {
                 LineLayout layout = lineLayouter.layout(line, Map.of());

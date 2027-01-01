@@ -32,7 +32,8 @@ class LinkPlacer {
         for (LinkModel_V001 link : links) {
             LinkBoxLayout layout = layouters.of(TextFont.DEFAULT).layout(link);
             elements.addAll(layout.placedAt(link.x, link.y));
-            areas.add(new LinkArea(link, new Rectangle2D.Double(link.x, link.y, layout.width, layout.height)));
+            areas.add(new LinkArea(link, new Rectangle2D.Double(link.x, link.y, layout.width, layout.height),
+                layout.hullAt(link.x, link.y)));
             area = BoxGeometry.union(area, layout.coveredAt(link.x, link.y));
         }
         return new PlacedLinks(elements, areas, area);

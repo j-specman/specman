@@ -104,6 +104,16 @@ public abstract class DelegatingEditorHost implements EditorHost {
   }
 
   @Override
+  public boolean canOpenDiagram(String id) {
+    return base.canOpenDiagram(id);
+  }
+
+  @Override
+  public void openDiagram(String id) {
+    base.openDiagram(id);
+  }
+
+  @Override
   public boolean canShowConfigInModel(String name) {
     return base.canShowConfigInModel(name);
   }

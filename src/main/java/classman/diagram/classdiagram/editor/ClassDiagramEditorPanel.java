@@ -14,6 +14,7 @@ import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.TextPlaceContextMenu;
+import classman.diagram.common.editor.LinkContextMenu;
 import classman.diagram.common.editor.shape.FreeBoxContextMenu;
 import classman.diagram.common.editor.shape.ShapeFormatting;
 import classman.diagram.common.editor.shape.ShapeStyleChoice;
@@ -243,6 +244,9 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     }
     else if (editing.selectedFreeBox() != null) {
       menu = new FreeBoxContextMenu(editing, texts, this::chooseFreeBoxStyle, this::showDiagram);
+    }
+    else if (editing.selectedLink() != null) {
+      menu = new LinkContextMenu(editing, texts);
     }
     else if (editing.canShowDiagramInModel()) {
       menu = new DiagramContextMenu(editing, texts);

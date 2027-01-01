@@ -90,6 +90,15 @@ public interface EditorHost {
   default void showInModel(String id) {
   }
 
+  /** @return whether the host has a diagram with the ID which it can show, where a link of the diagram leads to */
+  default boolean canOpenDiagram(String id) {
+    return false;
+  }
+
+  /** Shows the diagram with the ID, in a tab of its own if it is not open. Only asked if {@link #canOpenDiagram}. */
+  default void openDiagram(String id) {
+  }
+
   /** @return whether the editor offers to show the configuration of that name, which an element of the diagram refers to
    * by name, where the host keeps it */
   default boolean canShowConfigInModel(String name) {

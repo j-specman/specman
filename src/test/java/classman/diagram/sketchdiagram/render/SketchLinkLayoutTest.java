@@ -56,15 +56,16 @@ class SketchLinkLayoutTest {
     assertTrue(linkIcon < topText);
   }
 
-  /** A line glued to the middle of a link ends at the border of the link, on the way to the middle. */
+  /** A line glued to the middle of a link ends at the shape of the icon and the name, on the way to the middle. Where the
+   * name is wider than the icon and the line comes at the height of the icon, that is the side of the icon. */
   @Test
   void lineGluedToLink() throws SketchDiagramParseException {
     SketchDiagramLayout layout = layout(BOX + LINK + "line from b1b1b1b1 to c1c1c1c1");
 
-    Rectangle2D.Double frame = layout.links.get(0).frame;
+    LinkArea link = layout.links.get(0);
     Point2D.Double end = layout.lines.get(0).path.get(1);
-    assertEquals(frame.x, end.x, DELTA);
-    assertTrue(end.y >= frame.y && end.y <= frame.getMaxY());
+    assertEquals(link.hull.get(0).x, end.x, DELTA);
+    assertTrue(end.y >= link.frame.y && end.y <= link.frame.getMaxY());
   }
 
   /** A line glued at a percent of the circumference of a link stands there. */

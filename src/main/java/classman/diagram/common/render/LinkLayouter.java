@@ -3,11 +3,13 @@ package classman.diagram.common.render;
 import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.model.v001.shared.ChangeModel_V001;
 
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.List;
 
 import static classman.diagram.common.render.DiagramStyle.ELLIPSIS;
 import static classman.diagram.common.render.DiagramStyle.FRAME_REACH;
+import static classman.diagram.common.render.DiagramStyle.LINK_HULL_MARGIN;
 import static classman.diagram.common.render.DiagramStyle.LINK_ICON_GAP;
 import static classman.diagram.common.render.DiagramStyle.LINK_ICON_SIZE;
 import static classman.diagram.common.render.DiagramStyle.LINK_NAME_MAX_LINES;
@@ -49,7 +51,7 @@ public class LinkLayouter {
 
         List<AbstractSceneElement> mark = new ArrayList<>();
         if (change != null) {
-            mark.add(ChangeFrame.of(width, height, palette.strong(change.changeSet)));
+            mark.add(ChangeFrame.around(width, height, palette.strong(change.changeSet)));
         }
         List<SceneText> placed = placedLines(lines, width, isRemoved);
         List<AbstractSceneElement> drawn = new ArrayList<>();
@@ -61,7 +63,19 @@ public class LinkLayouter {
         if (isRemoved) {
             drawn.addAll(highlighter.strikes(placed));
         }
-        return new LinkBoxLayout(width, height, mark, drawn, change == null ? 0 : FRAME_REACH);
+        return new LinkBoxLayout(width, height, mark, drawn, hullOf(width, height, nameWidth),
+            change == null ? 0 : FRAME_REACH);
+    }
+
+    /** The icon from the top of the box down to the name, and the name from there to the bottom, each with its air on
+     * both sides: the shape of what the user sees, which is narrower than the box where the name is wider than the icon. */
+    private static List<Rectangle2D.Double> hullOf(double width, double height, double nameWidth) {
+        double iconBottom = LINK_PADDING + LINK_ICON_SIZE + LINK_ICON_GAP;
+        double iconWidth = LINK_ICON_SIZE + 2 * LINK_HULL_MARGIN;
+        double textWidth = nameWidth + 2 * LINK_HULL_MARGIN;
+        return List.of(
+            new Rectangle2D.Double((width - iconWidth) / 2, 0, iconWidth, iconBottom),
+            new Rectangle2D.Double((width - textWidth) / 2, iconBottom, textWidth, height - iconBottom));
     }
 
     private SceneVectorImage icon(LinkModel_V001 link, double width, boolean isRemoved) {

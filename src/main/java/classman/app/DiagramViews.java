@@ -230,9 +230,26 @@ class DiagramViews extends JPanel implements ModelListener {
     return selectedView();
   }
 
-  /** Every form of diagram gets its editor. A source which the editor refuses is shown as a picture, which says what is
-   * wrong with such a source. */
+  /** Every form of diagram gets its editor, which can open the diagrams its links lead to. */
   private DiagramView createView(Diagram_LIMO diagram) {
+    DiagramView view = createViewOfKind(diagram);
+    if (view instanceof EditorDiagramView<?> editorView) {
+      editorView.host().whenOpeningDiagram(this::openDiagramWithId);
+    }
+    return view;
+  }
+
+  /** Shows the diagram with the ID, in the tab or the window it is in if it is open already. Nothing happens if the
+   * model has no such diagram. */
+  private void openDiagramWithId(String diagramId) {
+    Diagram_LIMO diagram = model.find(diagramId, Diagram_LIMO.class);
+    if (diagram != null) {
+      open(diagram);
+    }
+  }
+
+  /** A source which the editor refuses is shown as a picture, which says what is wrong with such a source. */
+  private DiagramView createViewOfKind(Diagram_LIMO diagram) {
     try {
       if (diagram.kind().equals(kinds.classDiagram.keyword())) {
         return ClassDiagramEditorView.create(model, diagram, kinds, profile, id -> showingInModel.accept(id));

@@ -33,7 +33,7 @@ class StandaloneClassHost extends StandaloneHost {
   @Override
   protected boolean changesShownElement(ModelChange change) {
     return change.element() instanceof Classifier_LIMO || change.element() instanceof AbstractMember_LIMO
-      || change.element() instanceof Relation_LIMO;
+      || change.element() instanceof Relation_LIMO || isDiagramRenamed(change);
   }
 
   @Override

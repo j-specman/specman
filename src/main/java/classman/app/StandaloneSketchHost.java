@@ -8,7 +8,8 @@ import classman.model.live.event.ModelChange;
 
 /** What a sketch diagram editor in the stand-alone application gets from the model: the one history of the whole model,
  * see {@link StandaloneHost}. A sketch shows nothing of the model but the icons of the profile, which the file names by
- * the ID of their stereotype and the editor by name, see {@link StereotypeTranslation}. Otherwise the source goes to the
+ * the ID of their stereotype and the editor by name, see {@link StereotypeTranslation}, and the names of the diagrams which
+ * its links lead to, see {@link SketchDiagramProjection}. Otherwise the source goes to the
  * model and comes back from it as it is. */
 class StandaloneSketchHost extends StandaloneHost {
   private final StereotypeTranslation translation;
@@ -20,7 +21,7 @@ class StandaloneSketchHost extends StandaloneHost {
 
   @Override
   protected boolean changesShownElement(ModelChange change) {
-    return false;
+    return isDiagramRenamed(change);
   }
 
   @Override
@@ -30,7 +31,7 @@ class StandaloneSketchHost extends StandaloneHost {
 
   @Override
   public String source() {
-    return translation.toEditor(diagram().source.get());
+    return translation.toEditor(new SketchDiagramProjection(model()).project(diagram().source.get()));
   }
 
   @Override

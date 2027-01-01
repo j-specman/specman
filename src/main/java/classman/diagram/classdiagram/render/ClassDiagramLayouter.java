@@ -29,6 +29,7 @@ import classman.diagram.common.render.AttachLineMarkLayouter;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -77,7 +78,8 @@ public class ClassDiagramLayouter {
     /** @throws IllegalArgumentException if a relation refers to a class ID which isn't in the diagram, or a note to an unknown ID */
     public ClassDiagramScene layout(ClassDiagramModel_V001 model) {
         HiddenElements hidden = new HiddenElements(model);
-        Map<AbstractDiagramElementModel_V001, ClassBoxLayout> boxes = layoutBoxes(model, hidden);
+        Map<LinkModel_V001, LinkBoxLayout> linkLayouts = layoutLinks(model);
+        Map<AbstractDiagramElementModel_V001, ClassBoxLayout> boxes = layoutBoxes(model, hidden, linkLayouts);
         Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> areas = placeBoxes(boxes);
         AttachTargetIndex attachTargets = new AttachTargetIndex();
 
@@ -99,7 +101,7 @@ public class ClassDiagramLayouter {
         List<ScenePolyline> drawnLines = new ArrayList<>();
         areas.forEach((element, area) -> {
             if (element instanceof LinkModel_V001 link) {
-                linkAreas.add(new LinkArea(link, area));
+                linkAreas.add(new LinkArea(link, area, linkLayouts.get(link).hullAt(area.x, area.y)));
                 return;
             }
             elementAreas.add(new SceneElementArea(element, area));
@@ -129,7 +131,7 @@ public class ClassDiagramLayouter {
         elements = crossingGaps.withGaps(elements, crossedLines);
         relationLines.replaceAll(relationLine ->
             relationLine.withDrawnLines(crossedLines.getOrDefault(relationLine.line, List.of(relationLine.line))));
-        List<SceneAttachLine> attachLines = attachLines(model, areas, attachTargets, hidden);
+        List<SceneAttachLine> attachLines = attachLines(model, areas, linkLayouts, attachTargets, hidden);
         for (SceneAttachLine attachLine : attachLines) {
             underlays.addAll(attachLineMarkLayouter.underlay(attachLine.attachLine, attachLine.line));
             elements.add(attachLine.line);
@@ -156,7 +158,8 @@ public class ClassDiagramLayouter {
     }
 
     private Map<AbstractDiagramElementModel_V001, ClassBoxLayout> layoutBoxes(ClassDiagramModel_V001 model,
-                                                                         HiddenElements hidden) {
+                                                                         HiddenElements hidden,
+                                                                         Map<LinkModel_V001, LinkBoxLayout> linkLayouts) {
         Map<AbstractDiagramElementModel_V001, ClassBoxLayout> boxes = new LinkedHashMap<>();
         for (AbstractDiagramElementModel_V001 element : model.elements) {
             if (element instanceof ClassModel_V001 classModel) {
@@ -164,10 +167,18 @@ public class ClassDiagramLayouter {
             } else if (element instanceof NoteModel_V001 note && !hidden.isNoteHidden(note)) {
                 boxes.put(note, noteLayouters.of(note.style).layout(note));
             } else if (element instanceof LinkModel_V001 link) {
-                boxes.put(link, boxOf(linkLayouters.of(TextFont.DEFAULT).layout(link)));
+                boxes.put(link, boxOf(linkLayouts.get(link)));
             }
         }
         return boxes;
+    }
+
+    private Map<LinkModel_V001, LinkBoxLayout> layoutLinks(ClassDiagramModel_V001 model) {
+        Map<LinkModel_V001, LinkBoxLayout> layouts = new IdentityHashMap<>();
+        for (LinkModel_V001 link : model.links()) {
+            layouts.put(link, linkLayouters.of(TextFont.DEFAULT).layout(link));
+        }
+        return layouts;
     }
 
     /** A link has no compartments and no text which the user can change in place. */
@@ -216,7 +227,8 @@ public class ClassDiagramLayouter {
      * @throws IllegalArgumentException if a dashed line starts at a note, class or link which the diagram doesn't have,
      * or leads to an element which it doesn't have */
     private List<SceneAttachLine> attachLines(ClassDiagramModel_V001 model,
-            Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> areas, AttachTargetIndex attachTargets,
+            Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> areas,
+            Map<LinkModel_V001, LinkBoxLayout> linkLayouts, AttachTargetIndex attachTargets,
             HiddenElements hidden) {
         List<SceneAttachLine> lines = new ArrayList<>();
         for (AttachLineModel_V001 attachLine : model.attachLines()) {
@@ -224,11 +236,18 @@ public class ClassDiagramLayouter {
                 continue;
             }
             AbstractDiagramElementModel_V001 start = startOf(model, attachLine);
-            lines.add(new SceneAttachLine(attachLine, start, attachLineLayouter.layout(areas.get(start),
-                attachTargets.find(attachLine.targetId), waypoints(attachLine), attachLine.start, attachLine.end,
-                attachLineMarkLayouter.lineColor(attachLine))));
+            Rectangle2D.Double startArea = areas.get(start);
+            lines.add(new SceneAttachLine(attachLine, start, attachLineLayouter.layout(startArea,
+                hullOf(start, startArea, linkLayouts), attachTargets.find(attachLine.targetId), waypoints(attachLine),
+                attachLine.start, attachLine.end, attachLineMarkLayouter.lineColor(attachLine))));
         }
         return lines;
+    }
+
+    /** The shape of a link which a line leaves: its icon and its name. A class or a note is what it shows. */
+    private List<Rectangle2D.Double> hullOf(AbstractDiagramElementModel_V001 start, Rectangle2D.Double area,
+                                            Map<LinkModel_V001, LinkBoxLayout> linkLayouts) {
+        return start instanceof LinkModel_V001 link ? linkLayouts.get(link).hullAt(area.x, area.y) : List.of();
     }
 
     private AbstractDiagramElementModel_V001 startOf(ClassDiagramModel_V001 model, AttachLineModel_V001 attachLine) {

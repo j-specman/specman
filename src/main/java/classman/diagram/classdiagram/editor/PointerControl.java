@@ -123,7 +123,8 @@ class PointerControl implements PointerListener {
   }
 
   /** A double click on a waypoint of the selected relation deletes it, one on its line elsewhere adds a waypoint. A
-   * double click on a text of the box it selects, or on a text of a relation, lets the user change the text. Nothing
+   * double click on a text of the box it selects, or on a text of a relation, lets the user change the text, and one on
+   * a link opens what it leads to. Nothing
    * of this happens while a tool is armed. */
   @Override
   public void doubleClicked(Point2D at) {
@@ -137,6 +138,10 @@ class PointerControl implements PointerListener {
     }
     editing.selectAt(at, tolerance);
     showDiagram.run();
+    if (editing.selectedLink() != null) {
+      editing.openSelectedLink();
+      return;
+    }
     BoxModel_V001 freeBox = editing.selectedFreeBox();
     if (freeBox != null) {
       if (editing.freeBoxHandleAt(at, tolerance) == null) {
@@ -150,7 +155,8 @@ class PointerControl implements PointerListener {
     }
   }
 
-  /** The context menu selects what is below the point, like a press, and is shown if that is a class or a note, an end
+  /** The context menu selects what is below the point, like a press, and is shown if that is a class, a note, a free
+   * box or a link, an end
    * handle of the selected relation (the press doesn't select anything else there), a text which can be moved, or the
    * free area of the diagram, which has the menu of the diagram. Nothing else has a menu yet, and nothing happens while a
    * tool is armed. */
@@ -165,7 +171,7 @@ class PointerControl implements PointerListener {
     boolean onMovableText = editing.movableTextAt(at) != null;
     boolean onFreeArea = !editing.hasSelection();
     if (editing.selectedClass() != null || editing.selectedNote() != null || editing.selectedFreeBox() != null
-        || onEndHandle || onMovableText || onFreeArea) {
+        || editing.selectedLink() != null || onEndHandle || onMovableText || onFreeArea) {
       showContextMenu.accept(at);
     }
   }

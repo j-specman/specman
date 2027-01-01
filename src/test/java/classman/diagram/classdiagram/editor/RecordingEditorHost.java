@@ -5,10 +5,12 @@ import classman.diagram.classdiagram.render.DiagramRenderer;
 import classman.diagram.common.render.StereotypeLook;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** A host which remembers the sources the editor reported. It has no history: undo and redo are tested with
  * Specman's own, see ClassmanEditorSessionTest. */
@@ -28,6 +30,20 @@ class RecordingEditorHost implements ClassEditorHost {
   boolean canShowInModel;
   /** The IDs of the elements which the editor asked to show in the model, in order. */
   final List<String> shownInModel = new ArrayList<>();
+  /** The IDs of the diagrams which the host can open. */
+  final Set<String> openableDiagrams = new HashSet<>();
+  /** The IDs of the diagrams which the editor asked to open, in order. */
+  final List<String> openedDiagrams = new ArrayList<>();
+
+  @Override
+  public boolean canOpenDiagram(String id) {
+    return openableDiagrams.contains(id);
+  }
+
+  @Override
+  public void openDiagram(String id) {
+    openedDiagrams.add(id);
+  }
 
   @Override
   public boolean canShowInModel() {

@@ -11,6 +11,8 @@ public final class DiagramStyle {
     public static final double LINK_ICON_SIZE = 32;
     /** The space between the border of a link and its icon and name. */
     public static final double LINK_PADDING = 4;
+    /** The air which the end of an anchor line keeps from the icon and from the name of a link. */
+    public static final double LINK_HULL_MARGIN = LINK_PADDING / 2;
     /** The space between the icon of a link and its name. */
     public static final double LINK_ICON_GAP = 2;
     /** The name of a link is wrapped at this width, and a word which is wider is cut off. */

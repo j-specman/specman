@@ -100,6 +100,26 @@ public class ClassDiagramScene extends Scene {
         return null;
     }
 
+    /** @return the link at the point, the one drawn on top if links overlap, null if there is none */
+    public LinkArea linkAreaAt(Point2D point) {
+        for (int i = linkAreas.size() - 1; i >= 0; i--) {
+            if (linkAreas.get(i).frame.contains(point)) {
+                return linkAreas.get(i);
+            }
+        }
+        return null;
+    }
+
+    /** @return where the link is drawn, null if it is not a link of this scene */
+    public LinkArea linkAreaOf(AbstractDiagramElementModel_V001 link) {
+        for (LinkArea candidate : linkAreas) {
+            if (candidate.link == link) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
     /** @return where the free box is drawn, null if it is not a free box of this scene */
     public ShapeLayout freeBoxOf(AbstractDiagramElementModel_V001 box) {
         for (ShapeLayout candidate : freeBoxes) {
