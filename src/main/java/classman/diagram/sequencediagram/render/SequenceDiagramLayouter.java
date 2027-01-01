@@ -56,6 +56,7 @@ public class SequenceDiagramLayouter {
     private final ActivationLayouter activationLayouter;
     private final FontLayouters<FragmentLayouter> fragmentLayouters;
     private final NotePlacer notePlacer;
+    private final LinkPlacer linkPlacer;
     private final AnchorLineLayouter anchorLineLayouter;
     private final BoxLayer freeBoxes;
     private final StereotypeResolver stereotypes;
@@ -85,6 +86,7 @@ public class SequenceDiagramLayouter {
         this.fragmentLayouters = new FontLayouters<>(measurer,
             (fragmentMeasurer, font) -> new FragmentLayouter(fragmentMeasurer, font, palette, stereotypes));
         this.notePlacer = new NotePlacer(measurer, palette);
+        this.linkPlacer = new LinkPlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
         this.freeBoxes = new BoxLayer(measurer, changeColors);
     }
@@ -282,24 +284,26 @@ public class SequenceDiagramLayouter {
         for (FragmentArea fragmentArea : fragmentRows.areas()) {
             elements.addAll(fragmentLayouters.of(fragmentArea.fragment.style).glass(fragmentArea));
         }
-        PlacedNotes notes = notePlacer.place(model.notes(), covered);
-        PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, lifelineAreas,
+        PlacedLinks links = linkPlacer.place(model.links(), covered);
+        PlacedNotes notes = notePlacer.place(model.notes(), links.covered);
+        PlacedAnchorLines anchorLines = anchorLineLayouter.layout(model.anchorLines(), notes.areas, links.areas, lifelineAreas,
             messageAreas, activationAreas, fragmentRows.areas());
         elements.addAll(anchorLines.elements);
         elements.addAll(notes.elements);
+        elements.addAll(links.elements);
         covered = BoxGeometry.union(notes.covered, anchorLines.covered);
         BoxLayerLayout boxLayer = freeBoxes.layout(model.freeBoxes());
         elements.addAll(0, boxLayer.elements);
         covered = BoxGeometry.union(covered, boxLayer.covered);
         if (covered == null) {
-            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(),
+            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(), List.of(),
                 List.of(), destroyAreas, activationAreas, List.of(), boxLayer.boxes);
         }
         if (!heads.isEmpty()) {
             covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         }
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
-            lifelineAreas, messageAreas, notes.areas, anchorLines.areas, destroyAreas, activationAreas,
+            lifelineAreas, messageAreas, notes.areas, links.areas, anchorLines.areas, destroyAreas, activationAreas,
             fragmentRows.areas(), boxLayer.boxes);
     }
 

@@ -7,6 +7,17 @@ public final class DiagramStyle {
     /** The space between the text of a box and its border. */
     public static final double PADDING_X = 6;
     public static final double PADDING_Y = 4;
+    /** The size of the icon of a link. */
+    public static final double LINK_ICON_SIZE = 32;
+    /** The space between the border of a link and its icon and name. */
+    public static final double LINK_PADDING = 4;
+    /** The space between the icon of a link and its name. */
+    public static final double LINK_ICON_GAP = 2;
+    /** The name of a link is wrapped at this width, and a word which is wider is cut off. */
+    public static final double LINK_NAME_WIDTH = 140;
+    /** A name with more lines than this is cut off after the last of them. */
+    public static final int LINK_NAME_MAX_LINES = 3;
+    public static final String ELLIPSIS = "…";
     /** The width which a class or note gets while the editor creates it, so that the field for its text fits into the box. */
     public static final int NEW_BOX_WIDTH = 140;
     /** The width of the line of a selected relation or anchor line. */

@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.render;
 
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.SceneConnectionLine;
 import classman.diagram.common.render.shape.ShapeLayout;
@@ -30,6 +31,9 @@ public class ClassDiagramScene extends Scene {
     public final AttachTargetIndex attachTargets;
     /** The free boxes below everything else, in the order they are drawn. */
     public final List<ShapeLayout> freeBoxes;
+    /** Where the links are, in the order they are drawn: for whoever finds them with the mouse, and for the list of
+     * what the picture leads to. */
+    public final List<LinkArea> linkAreas;
 
     public ClassDiagramScene(List<AbstractSceneElement> elements, double x, double y, double width, double height) {
         this(elements, List.of(), List.of(), List.of(), List.of(), x, y, width, height);
@@ -55,8 +59,19 @@ public class ClassDiagramScene extends Scene {
                              List<SceneTextArea> textAreas, List<SceneRelationLine> relationLines,
                              List<SceneAttachLine> attachLines, AttachTargetIndex attachTargets,
                              List<ShapeLayout> freeBoxes, double x, double y, double width, double height) {
+        this(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets, freeBoxes, List.of(), x, y,
+            width, height);
+    }
+
+    /** @param linkAreas where the links are, in the order they are drawn */
+    public ClassDiagramScene(List<AbstractSceneElement> elements, List<SceneElementArea> elementAreas,
+                             List<SceneTextArea> textAreas, List<SceneRelationLine> relationLines,
+                             List<SceneAttachLine> attachLines, AttachTargetIndex attachTargets,
+                             List<ShapeLayout> freeBoxes, List<LinkArea> linkAreas, double x, double y, double width,
+                             double height) {
         super(elements, x, y, width, height);
         this.freeBoxes = List.copyOf(freeBoxes);
+        this.linkAreas = List.copyOf(linkAreas);
         this.elementAreas = List.copyOf(elementAreas);
         this.textAreas = textAreas.stream().filter(area -> !area.placeholder).toList();
         this.placeholderAreas = textAreas.stream().filter(area -> area.placeholder).toList();
@@ -159,7 +174,7 @@ public class ClassDiagramScene extends Scene {
         List<SceneTextArea> allTextAreas = new ArrayList<>(textAreas);
         allTextAreas.addAll(placeholderAreas);
         return new ClassDiagramScene(widerElements, elementAreas, allTextAreas, widerRelationLines, widerAnchorLines,
-            attachTargets, freeBoxes, x, y, width, height);
+            attachTargets, freeBoxes, linkAreas, x, y, width, height);
     }
 
     /** @return the placeholder at the point, null if there is none */

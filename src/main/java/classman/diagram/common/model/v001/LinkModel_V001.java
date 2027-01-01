@@ -21,4 +21,18 @@ public class LinkModel_V001 extends AbstractDiagramElementModel_V001 {
         this.y = y;
         this.url = url;
     }
+
+    /** @return the ID of the diagram which the link leads to, null for a link to anything else */
+    public String targetDiagramId() {
+        return LocalDiagramUrl_V001.isLocalDiagramUrl(url) ? LocalDiagramUrl_V001.parse(url).diagramId : null;
+    }
+
+    /** @return the text under the icon: the name in the URL of a link to a diagram of the document, else the name of the
+     * link, else its URL */
+    public String displayName() {
+        if (LocalDiagramUrl_V001.isLocalDiagramUrl(url)) {
+            return LocalDiagramUrl_V001.parse(url).name;
+        }
+        return name != null ? name : url;
+    }
 }

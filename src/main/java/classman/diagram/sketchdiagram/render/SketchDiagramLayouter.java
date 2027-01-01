@@ -7,6 +7,12 @@ import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.render.AbstractSceneElement;
 import classman.diagram.common.render.BoxGeometry;
 import classman.diagram.common.render.ChangeColors;
+import classman.diagram.common.render.ChangePalette;
+import classman.diagram.common.render.LinkArea;
+import classman.diagram.common.render.LinkBoxLayout;
+import classman.diagram.common.render.LinkLayouter;
+import classman.diagram.common.render.TextFont;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.TextMeasurer;
@@ -32,6 +38,7 @@ import static classman.diagram.common.render.DiagramStyle.ARROW_HALF_WIDTH;
 public class SketchDiagramLayouter {
     private final ShapeLayouter shapeLayouter;
     private final SketchLineLayouter lineLayouter;
+    private final LinkLayouter linkLayouter;
     private final SketchRuleChecker_V001 ruleChecker = new SketchRuleChecker_V001();
 
     public SketchDiagramLayouter(TextMeasurer measurer) {
@@ -46,6 +53,8 @@ public class SketchDiagramLayouter {
     public SketchDiagramLayouter(TextMeasurer measurer, ChangeColors changeColors, StereotypeResolver icons) {
         this.shapeLayouter = new ShapeLayouter(measurer, changeColors, icons);
         this.lineLayouter = new SketchLineLayouter(changeColors);
+        this.linkLayouter = new LinkLayouter(measurer.forFont(TextFont.DEFAULT), new ChangePalette(changeColors),
+            TextFont.DEFAULT);
     }
 
     /** @return the scene of the diagram */
@@ -60,11 +69,13 @@ public class SketchDiagramLayouter {
         checkIntegrity(model);
         Map<AbstractElementModel_V001, ShapeLayout> shapes = new IdentityHashMap<>();
         Map<AbstractElementModel_V001, LineLayout> lines = new IdentityHashMap<>();
-        Map<String, PerimeterAttachTarget> targets = layOutShapes(model, shapes, lines);
+        Map<LinkModel_V001, LinkBoxLayout> links = new IdentityHashMap<>();
+        Map<String, PerimeterAttachTarget> targets = layOutShapes(model, shapes, lines, links);
 
         SceneStack stack = new SceneStack();
         List<ShapeLayout> shapeLayouts = new ArrayList<>();
         List<LineLayout> lineLayouts = new ArrayList<>();
+        List<LinkArea> linkAreas = new ArrayList<>();
         Rectangle2D.Double covered = null;
         for (AbstractElementModel_V001 element : model.allElements()) {
             if (shapes.containsKey(element)) {
@@ -72,6 +83,12 @@ public class SketchDiagramLayouter {
                 shapeLayouts.add(shape);
                 stack.putShape(shape.below, shape.elements);
                 covered = BoxGeometry.union(covered, shape.frame);
+            }
+            else if (element instanceof LinkModel_V001 link) {
+                LinkBoxLayout layout = links.get(link);
+                linkAreas.add(new LinkArea(link, frameOf(link, layout)));
+                stack.putShape(layout.markAt(link.x, link.y), layout.drawnAt(link.x, link.y));
+                covered = BoxGeometry.union(covered, layout.coveredAt(link.x, link.y));
             }
             else if (element instanceof LineModel_V001 line) {
                 LineLayout laidOut = lines.computeIfAbsent(line, key -> lineLayouter.layout(line, targets));
@@ -88,7 +105,7 @@ public class SketchDiagramLayouter {
         List<AbstractSceneElement> elements = stack.elements();
         Scene scene = covered == null ? new Scene(elements, 0, 0, 0, 0)
             : new Scene(elements, covered.x, covered.y, covered.width, covered.height);
-        return new SketchDiagramLayout(scene, shapeLayouts, lineLayouts);
+        return new SketchDiagramLayout(scene, shapeLayouts, lineLayouts, linkAreas);
     }
 
     private void checkIntegrity(SketchDiagramModel_V001 model) {
@@ -98,9 +115,10 @@ public class SketchDiagramLayouter {
         }
     }
 
-    /** Lays out what the glued ends of lines depend on: the shapes, and the closed lines, whose ends are free. */
+    /** Lays out what the glued ends of lines depend on: the shapes and links, and the closed lines, whose ends are free. */
     private Map<String, PerimeterAttachTarget> layOutShapes(SketchDiagramModel_V001 model,
-            Map<AbstractElementModel_V001, ShapeLayout> shapes, Map<AbstractElementModel_V001, LineLayout> lines) {
+            Map<AbstractElementModel_V001, ShapeLayout> shapes, Map<AbstractElementModel_V001, LineLayout> lines,
+            Map<LinkModel_V001, LinkBoxLayout> links) {
         Map<String, PerimeterAttachTarget> targets = new HashMap<>();
         for (AbstractElementModel_V001 element : model.allElements()) {
             List<Point2D.Double> border = null;
@@ -108,6 +126,11 @@ public class SketchDiagramLayouter {
                 ShapeLayout layout = shapeLayouter.layout(shape);
                 shapes.put(shape, layout);
                 border = ShapePaths.of(layout);
+            }
+            else if (element instanceof LinkModel_V001 link) {
+                LinkBoxLayout layout = linkLayouter.layout(link);
+                links.put(link, layout);
+                border = ShapePaths.rectangle(frameOf(link, layout), 0);
             }
             else if (element instanceof LineModel_V001 line && line.isClosed()) {
                 LineLayout layout = lineLayouter.layout(line, Map.of());
@@ -119,6 +142,10 @@ public class SketchDiagramLayouter {
             }
         }
         return targets;
+    }
+
+    private Rectangle2D.Double frameOf(LinkModel_V001 link, LinkBoxLayout layout) {
+        return new Rectangle2D.Double(link.x, link.y, layout.width, layout.height);
     }
 
     /** The smallest rectangle around the path of the line, and around its arrowheads. */

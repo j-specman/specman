@@ -1,6 +1,7 @@
 package classman.diagram.sketchdiagram.model.v001.rules;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
@@ -14,7 +15,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** Checks what the grammar can't: that IDs are unique and that a line is glued to a shape which exists. A shape is a
- * box, an ellipse, a text field or a closed line. */
+ * box, an ellipse, a text field, a closed line, or a link. */
 public class SketchRuleChecker_V001 {
 
     /** @return the problems of the diagram in the order of its elements, empty if it is fine */
@@ -61,13 +62,14 @@ public class SketchRuleChecker_V001 {
         }
         if (!isShape(target)) {
             return List.of(describe(line) + " is glued to " + end.shapeId + ", which is not a shape: only boxes,"
-                + " ellipses, text fields and closed lines are.");
+                + " ellipses, text fields, closed lines and links are.");
         }
         return List.of();
     }
 
     private boolean isShape(AbstractElementModel_V001 element) {
-        return element instanceof AbstractShapeModel_V001 || element instanceof LineModel_V001 line && line.isClosed();
+        return element instanceof AbstractShapeModel_V001 || element instanceof LinkModel_V001
+            || element instanceof LineModel_V001 line && line.isClosed();
     }
 
     private String describe(LineModel_V001 line) {

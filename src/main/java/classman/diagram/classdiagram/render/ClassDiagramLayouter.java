@@ -1,6 +1,11 @@
 package classman.diagram.classdiagram.render;
 
 import classman.diagram.common.render.FontLayouters;
+import classman.diagram.common.render.LinkArea;
+import classman.diagram.common.render.LinkBoxLayout;
+import classman.diagram.common.render.LinkLayouter;
+import classman.diagram.common.render.TextFont;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.BoxGeometry;
 import classman.diagram.common.render.shape.BoxLayer;
@@ -38,6 +43,7 @@ import static classman.diagram.classdiagram.render.ClassDiagramStyle.STACK_GAP;
 public class ClassDiagramLayouter {
     private final FontLayouters<ClassBoxLayouter> classLayouters;
     private final FontLayouters<NoteBoxLayouter> noteLayouters;
+    private final FontLayouters<LinkLayouter> linkLayouters;
     private final FontLayouters<RelationLayouter> relationLayouters;
     private final AttachLineLayouter attachLineLayouter = new AttachLineLayouter();
     private final AttachLineMarkLayouter attachLineMarkLayouter;
@@ -62,6 +68,8 @@ public class ClassDiagramLayouter {
             new NoteBoxLayouter(fontMeasurer, palette, font));
         this.relationLayouters = new FontLayouters<>(measurer, (fontMeasurer, font) ->
             new RelationLayouter(fontMeasurer, palette, font));
+        this.linkLayouters = new FontLayouters<>(measurer, (fontMeasurer, font) ->
+            new LinkLayouter(fontMeasurer, palette, font));
         this.attachLineMarkLayouter = new AttachLineMarkLayouter(palette);
         this.freeBoxes = new BoxLayer(measurer, changeColors);
     }
@@ -85,10 +93,15 @@ public class ClassDiagramLayouter {
             }
         }
         List<SceneElementArea> elementAreas = new ArrayList<>();
+        List<LinkArea> linkAreas = new ArrayList<>();
         List<SceneTextArea> textAreas = new ArrayList<>();
         List<SceneRelationLine> relationLines = new ArrayList<>();
         List<ScenePolyline> drawnLines = new ArrayList<>();
         areas.forEach((element, area) -> {
+            if (element instanceof LinkModel_V001 link) {
+                linkAreas.add(new LinkArea(link, area));
+                return;
+            }
             elementAreas.add(new SceneElementArea(element, area));
             boxes.get(element).textAreasAt(area.x, area.y).forEach((kind, textArea) ->
                 textAreas.add(new SceneTextArea(element, kind, textArea)));
@@ -129,10 +142,10 @@ public class ClassDiagramLayouter {
         covered = BoxGeometry.union(covered, boxLayer.covered);
         if (covered == null) {
             return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets,
-                boxLayer.boxes, 0, 0, 0, 0);
+                boxLayer.boxes, linkAreas, 0, 0, 0, 0);
         }
         return new ClassDiagramScene(elements, elementAreas, textAreas, relationLines, attachLines, attachTargets,
-            boxLayer.boxes, covered.x, covered.y, covered.width, covered.height);
+            boxLayer.boxes, linkAreas, covered.x, covered.y, covered.width, covered.height);
     }
 
     private void addAttachTargets(AttachTargetIndex attachTargets, ClassModel_V001 classModel,
@@ -150,9 +163,16 @@ public class ClassDiagramLayouter {
                 boxes.put(classModel, classLayouters.of(classModel.style).layout(classModel));
             } else if (element instanceof NoteModel_V001 note && !hidden.isNoteHidden(note)) {
                 boxes.put(note, noteLayouters.of(note.style).layout(note));
+            } else if (element instanceof LinkModel_V001 link) {
+                boxes.put(link, boxOf(linkLayouters.of(TextFont.DEFAULT).layout(link)));
             }
         }
         return boxes;
+    }
+
+    /** A link has no compartments and no text which the user can change in place. */
+    private ClassBoxLayout boxOf(LinkBoxLayout link) {
+        return new ClassBoxLayout(link.width, link.height, link.placedAt(0, 0), Map.of(), link.outset, Map.of());
     }
 
     /** Boxes with a position stand there, the others are stacked. */
@@ -175,6 +195,9 @@ public class ClassDiagramLayouter {
     }
 
     private PositionModel_V001 positionOf(AbstractDiagramElementModel_V001 element) {
+        if (element instanceof LinkModel_V001 link) {
+            return new PositionModel_V001(link.x, link.y);
+        }
         return ((AbstractBoxModel_V001) element).position;
     }
 
@@ -188,10 +211,10 @@ public class ClassDiagramLayouter {
         return widest;
     }
 
-    /** The dashed lines from the notes and classes to the elements they are attached to, except those which lead to
-     * attributes in a hidden compartment.
-     * @throws IllegalArgumentException if a dashed line starts at a box which the diagram doesn't have, or leads to an
-     * element which it doesn't have */
+    /** The dashed lines from the notes, classes and links to the elements they are attached to, except those which lead
+     * to attributes in a hidden compartment.
+     * @throws IllegalArgumentException if a dashed line starts at a note, class or link which the diagram doesn't have,
+     * or leads to an element which it doesn't have */
     private List<SceneAttachLine> attachLines(ClassDiagramModel_V001 model,
             Map<AbstractDiagramElementModel_V001, Rectangle2D.Double> areas, AttachTargetIndex attachTargets,
             HiddenElements hidden) {
@@ -200,16 +223,25 @@ public class ClassDiagramLayouter {
             if (hidden.isTargetHidden(attachLine.targetId)) {
                 continue;
             }
-            AbstractBoxModel_V001 box = model.boxWithId(attachLine.startId);
-            if (box == null) {
-                throw new IllegalArgumentException("The diagram has no box with the ID " + attachLine.startId
-                    + ", a dashed line starts at it");
-            }
-            lines.add(new SceneAttachLine(attachLine, box, attachLineLayouter.layout(areas.get(box),
+            AbstractDiagramElementModel_V001 start = startOf(model, attachLine);
+            lines.add(new SceneAttachLine(attachLine, start, attachLineLayouter.layout(areas.get(start),
                 attachTargets.find(attachLine.targetId), waypoints(attachLine), attachLine.start, attachLine.end,
                 attachLineMarkLayouter.lineColor(attachLine))));
         }
         return lines;
+    }
+
+    private AbstractDiagramElementModel_V001 startOf(ClassDiagramModel_V001 model, AttachLineModel_V001 attachLine) {
+        AbstractBoxModel_V001 box = model.boxWithId(attachLine.startId);
+        if (box != null) {
+            return box;
+        }
+        LinkModel_V001 link = model.linkWithId(attachLine.startId);
+        if (link == null) {
+            throw new IllegalArgumentException("The diagram has no box or link with the ID " + attachLine.startId
+                + ", a dashed line starts at it");
+        }
+        return link;
     }
 
     private List<Point2D.Double> waypoints(AttachLineModel_V001 attachLine) {

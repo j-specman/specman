@@ -114,6 +114,16 @@ public class ClassDiagramModel_V001 {
         return null;
     }
 
+    /** @return the link with the ID, null if the diagram has none */
+    public LinkModel_V001 linkWithId(String id) {
+        for (LinkModel_V001 link : links()) {
+            if (link.id != null && link.id.equals(id)) {
+                return link;
+            }
+        }
+        return null;
+    }
+
     private <T extends AbstractDiagramElementModel_V001> List<T> elementsOfType(Class<T> type) {
         List<T> result = new ArrayList<>();
         for (AbstractDiagramElementModel_V001 element : elements) {

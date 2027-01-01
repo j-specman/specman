@@ -2,6 +2,7 @@ package classman.app.tree;
 
 import classman.diagram.classdiagram.editor.ClassEditorIcons;
 import classman.diagram.common.editor.EditorIcons;
+import classman.diagram.common.render.DiagramKindIcons;
 
 import javax.swing.Icon;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
@@ -20,9 +21,9 @@ public final class TreeIcons {
   public static final Icon ENUM = EditorIcons.read("classman/app/tree/icons/enum.svg", SIZE);
   public static final Icon INTERFACE = EditorIcons.read("classman/app/tree/icons/interface.svg", SIZE);
   static final Icon STEREOTYPE = EditorIcons.read("classman/app/tree/icons/stereotype.svg", SIZE);
-  static final Icon CLASS_DIAGRAM = EditorIcons.read("classman/app/tree/icons/diagram-class.svg", SIZE);
-  static final Icon SEQUENCE_DIAGRAM = EditorIcons.read("classman/app/tree/icons/diagram-sequence.svg", SIZE);
-  static final Icon SKETCH_DIAGRAM = EditorIcons.read("classman/app/tree/icons/diagram-sketch.svg", SIZE);
+  static final Icon CLASS_DIAGRAM = EditorIcons.read(DiagramKindIcons.CLASS_DIAGRAM_RESOURCE, SIZE);
+  static final Icon SEQUENCE_DIAGRAM = EditorIcons.read(DiagramKindIcons.SEQUENCE_DIAGRAM_RESOURCE, SIZE);
+  static final Icon SKETCH_DIAGRAM = EditorIcons.read(DiagramKindIcons.SKETCH_DIAGRAM_RESOURCE, SIZE);
 
   private TreeIcons() {
   }

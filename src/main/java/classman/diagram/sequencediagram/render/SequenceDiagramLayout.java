@@ -3,6 +3,7 @@ package classman.diagram.sequencediagram.render;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.render.AttachTarget;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
@@ -29,6 +30,8 @@ public class SequenceDiagramLayout {
     public final List<MessageArea> messageAreas;
     /** The notes in the order of the source, which is the order they are drawn, the last one on top. */
     public final List<NoteArea> noteAreas;
+    /** The links in the order of the source, which is the order they are drawn. */
+    public final List<LinkArea> linkAreas;
     /** The anchor lines in the order of the source. */
     public final List<AnchorLineArea> anchorLineAreas;
     /** The destroys in the order of the source. */
@@ -41,13 +44,14 @@ public class SequenceDiagramLayout {
     public final List<ShapeLayout> freeBoxes;
 
     public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas,
-                                 List<NoteArea> noteAreas, List<AnchorLineArea> anchorLineAreas,
+                                 List<NoteArea> noteAreas, List<LinkArea> linkAreas, List<AnchorLineArea> anchorLineAreas,
                                  List<DestroyArea> destroyAreas, List<ActivationArea> activationAreas,
                                  List<FragmentArea> fragmentAreas, List<ShapeLayout> freeBoxes) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
         this.messageAreas = List.copyOf(messageAreas);
         this.noteAreas = List.copyOf(noteAreas);
+        this.linkAreas = List.copyOf(linkAreas);
         this.anchorLineAreas = List.copyOf(anchorLineAreas);
         this.destroyAreas = List.copyOf(destroyAreas);
         this.activationAreas = List.copyOf(activationAreas);
