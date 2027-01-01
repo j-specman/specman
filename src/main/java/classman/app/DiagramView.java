@@ -47,6 +47,14 @@ abstract class DiagramView extends JPanel {
     return false;
   }
 
+  /** Puts a link to each of the diagrams into the diagram at the point on the screen and selects it there, for a view
+   * which has an editor that holds links. Nothing happens if the point is not on the diagram, or the view can't hold
+   * links.
+   * @return whether the point is on the diagram and the view took the links */
+  boolean dropDiagrams(List<Diagram_LIMO> diagrams, Point screenPoint) {
+    return false;
+  }
+
   /** Puts the relation into the diagram with the classes at its ends which the diagram doesn't have yet, at the point on
    * the screen, and selects them there, for a view which shows relations. Nothing happens if the point is not on the
    * diagram, or the view can't show relations.

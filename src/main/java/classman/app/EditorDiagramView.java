@@ -2,12 +2,15 @@ package classman.app;
 
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
+import classman.diagram.common.editor.HostDiagram;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import com.jgoodies.forms.factories.CC;
 import com.jgoodies.forms.layout.FormLayout;
 
 import javax.swing.JComponent;
+import java.awt.Point;
+import java.util.List;
 
 /** A diagram with its editor, whatever the form of the diagram. The keys of the editor work only while the focus is in
  * the editor, so that Delete in the tree doesn't delete elements of the diagram. The editor shows what changes the
@@ -54,6 +57,13 @@ abstract class EditorDiagramView<P extends JComponent & EmbeddedDiagramEditor> e
     catch (RuntimeException refused) {
       return false;
     }
+  }
+
+  @Override
+  boolean dropDiagrams(List<Diagram_LIMO> diagrams, Point screenPoint) {
+    List<HostDiagram> hostDiagrams = diagrams.stream()
+      .map(each -> new HostDiagram(each.id(), each.name.get(), each.kind())).toList();
+    return isShowing() && editor.dropDiagrams(hostDiagrams, screenPoint);
   }
 
   /** The editor shows changes of the source itself, see {@link StandaloneHost}. */

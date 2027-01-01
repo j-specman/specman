@@ -12,6 +12,7 @@ import classman.diagram.common.editor.EditorKeys;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
+import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.TextPlaceContextMenu;
 import classman.diagram.common.editor.LinkContextMenu;
@@ -38,6 +39,7 @@ import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 
@@ -339,6 +341,19 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
   private void newFreeBox(int x, int y) {
     editing.newFreeBox(x, y);
     showDiagram();
+  }
+
+  /** Puts a link to each diagram into the diagram at the point on the screen, and selects the last one.
+   * @return whether the point is on the visible part of the diagram */
+  @Override
+  public boolean dropDiagrams(List<HostDiagram> diagrams, Point screenPoint) {
+    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+    if (inDiagram == null) {
+      return false;
+    }
+    editing.putLinks(diagrams, inDiagram.x, inDiagram.y);
+    showDiagram();
+    return true;
   }
 
   /** @param startBox puts the new box at the point of the diagram, in whole units, and starts to type its text */

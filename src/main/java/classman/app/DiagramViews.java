@@ -210,6 +210,16 @@ class DiagramViews extends JPanel implements ModelListener {
     }
   }
 
+  /** Puts a link to each of the diagrams into the diagram which shows the point on the screen, at that point, and
+   * selects it there. Nothing happens if the point is on no diagram which can hold links. */
+  void placeDiagrams(List<Diagram_LIMO> diagrams, Point screenPoint) {
+    for (DiagramView view : views) {
+      if (view.dropDiagrams(diagrams, screenPoint)) {
+        return;
+      }
+    }
+  }
+
   /** Puts the relation, with the classes at its ends which the diagram lacks, into the class diagram which shows the
    * point on the screen. Nothing happens if the point is on no diagram which can take it. */
   void placeRelation(Relation_LIMO relation, Point screenPoint) {

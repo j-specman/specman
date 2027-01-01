@@ -396,17 +396,28 @@ public class ClassmanFrame extends JFrame {
     diagramViews.reloadModel(model);
   }
 
-  /** Nodes of the tree which are dropped outside of it: classes are placed on the diagram editor under the mouse, but
-   * only if nothing else is dragged with them, since packages and diagrams can't be shown in a diagram. */
-  private void placeClassesInDiagram(List<AbstractNode_LIMO> nodes, Point screenPoint) {
+  /** Puts what the user has dragged out of the tree and dropped outside of it into the diagram under the mouse: classes
+   * as boxes or lifelines, diagrams as links. A mixture of both, or a package, is not put anywhere. */
+  private void placeNodesInDiagram(List<AbstractNode_LIMO> nodes, Point screenPoint) {
     List<Classifier_LIMO> classes = new ArrayList<>();
+    List<Diagram_LIMO> diagrams = new ArrayList<>();
     for (AbstractNode_LIMO node : nodes) {
-      if (!(node instanceof Classifier_LIMO classifier)) {
+      if (node instanceof Classifier_LIMO classifier) {
+        classes.add(classifier);
+      }
+      else if (node instanceof Diagram_LIMO diagram) {
+        diagrams.add(diagram);
+      }
+      else {
         return;
       }
-      classes.add(classifier);
     }
-    diagramViews.placeClasses(classes, screenPoint);
+    if (diagrams.isEmpty()) {
+      diagramViews.placeClasses(classes, screenPoint);
+    }
+    else if (classes.isEmpty()) {
+      diagramViews.placeDiagrams(diagrams, screenPoint);
+    }
   }
 
   private JSplitPane buildMainArea() {
@@ -419,7 +430,7 @@ public class ClassmanFrame extends JFrame {
     ReturnKeyOpener.install(profileTree, Stereotype_LIMO.class, stereotype -> profileActions.edit(stereotype));
     profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, ProfilePackage_LIMO.class,
       profilePackage -> profileActions.renameSelected()));
-    new TreeNodeDrag(modelTree, () -> modelTreeActions, this::placeClassesInDiagram);
+    new TreeNodeDrag(modelTree, () -> modelTreeActions, this::placeNodesInDiagram);
     new RelationDrag(modelTree, diagramViews::placeRelation);
     diagramViews.whenShowingInModel(this::showInModelTree);
     JSplitPane mainArea = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, trees, diagramViews);
