@@ -26,9 +26,11 @@ import java.util.Objects;
 public class SequenceDiagramProjection {
   private final ClassmanModel_LIMO model;
   private final SequenceSourceRewriter_V001 rewriter = new SequenceSourceRewriter_V001();
+  private final DiagramLinkProjection links;
 
   public SequenceDiagramProjection(ClassmanModel_LIMO model) {
     this.model = model;
+    this.links = new DiagramLinkProjection(model);
   }
 
   /** @return the source as the model says it, the stored source itself if the model changes nothing in it or if it can't
@@ -37,6 +39,7 @@ public class SequenceDiagramProjection {
     return rewriter.rewritten(storedSource, diagram -> {
       diagram.lifelines().forEach(this::showModelIn);
       diagram.fragments().forEach(fragment -> showProfileIn(SequenceTextSlots_V001.stereotypeSlotOf(fragment)));
+      links.showModelIn(diagram.links());
     });
   }
 

@@ -2,6 +2,8 @@ package classman.cli.sanitize;
 
 import classman.app.SketchDiagramProjection;
 import classman.diagram.common.model.v001.change.StereotypeBearer_V001;
+import classman.diagram.sketchdiagram.model.v001.SketchDiagramModel_V001;
+import classman.diagram.sketchdiagram.model.v001.change.SketchSourceRewriter_V001;
 import classman.diagram.sketchdiagram.model.v001.change.SketchStereotypeReferences_V001;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Stereotype_LIMO;
@@ -24,14 +26,17 @@ public final class SketchDiagramModelCheck {
   private final ClassmanModel_LIMO model;
   private final SketchDiagramProjection projection;
   private final SketchStereotypeReferences_V001 references = new SketchStereotypeReferences_V001();
+  private final SketchSourceRewriter_V001 rewriter = new SketchSourceRewriter_V001();
+  private final LinkModelCheck links;
 
   public SketchDiagramModelCheck(ClassmanModel_LIMO model) {
     this.model = model;
     this.projection = new SketchDiagramProjection(model);
+    this.links = new LinkModelCheck(model);
   }
 
-  /** @return what is wrong with the icons of the diagram, one problem in each entry, none if the source can't be read:
-   * that is reported where it is read */
+  /** @return what is wrong with the icons and links of the diagram, one problem in each entry, none if the source can't
+   * be read: that is reported where it is read */
   public List<String> problemsOf(String source) {
     List<String> problems = new ArrayList<>();
     for (StereotypeBearer_V001 icon : references.bearersOf(source)) {
@@ -43,6 +48,10 @@ public final class SketchDiagramModelCheck {
         problems.add(addressOf(icon) + ": stereotype \"" + nameOf(icon) + "\": " + problem);
       }
     }
+    SketchDiagramModel_V001 diagram = rewriter.read(source);
+    if (diagram != null) {
+      problems.addAll(links.problemsOf(diagram.links()));
+    }
     return problems;
   }
 
@@ -50,7 +59,8 @@ public final class SketchDiagramModelCheck {
    * it changes nothing or the source can't be read */
   public List<String> changesOf(String storedSource) {
     List<StereotypeBearer_V001> before = references.bearersOf(storedSource);
-    List<StereotypeBearer_V001> after = references.bearersOf(projection.project(storedSource));
+    String projected = projection.project(storedSource);
+    List<StereotypeBearer_V001> after = references.bearersOf(projected);
     List<String> changes = new ArrayList<>();
     for (int i = 0; i < Math.min(before.size(), after.size()); i++) {
       if (!Objects.equals(nameOf(before.get(i)), nameOf(after.get(i)))) {
@@ -60,6 +70,11 @@ public final class SketchDiagramModelCheck {
         changes.add(addressOf(after.get(i)) + ": stereotype \"" + nameOf(after.get(i)) + "\" gets its ID "
           + after.get(i).stereotype.id());
       }
+    }
+    SketchDiagramModel_V001 linksBefore = rewriter.read(storedSource);
+    SketchDiagramModel_V001 linksAfter = rewriter.read(projected);
+    if (linksBefore != null && linksAfter != null) {
+      changes.addAll(links.changesOf(linksBefore.links(), linksAfter.links()));
     }
     return changes;
   }

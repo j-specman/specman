@@ -33,12 +33,14 @@ import java.util.function.Function;
 public final class ClassDiagramModelCheck {
   private final ClassmanModel_LIMO model;
   private final ClassDiagramProjection projection;
+  private final LinkModelCheck links;
   private final SourceRewriter_V001 rewriter = new SourceRewriter_V001();
   private final ClassMemberWriter_V001 members = new ClassMemberWriter_V001(ClassDiagram_V001Lexer::new);
 
   public ClassDiagramModelCheck(ClassmanModel_LIMO model) {
     this.model = model;
     this.projection = new ClassDiagramProjection(model);
+    this.links = new LinkModelCheck(model);
   }
 
   /** @return what is wrong with the references of the diagram to the model, one problem in each entry, none if the source
@@ -55,6 +57,7 @@ public final class ClassDiagramModelCheck {
     for (AbstractRelationModel_V001 box : diagram.relations()) {
       addProblemOfRelation(box, problems);
     }
+    problems.addAll(links.problemsOf(diagram.links()));
     return problems;
   }
 
@@ -112,6 +115,7 @@ public final class ClassDiagramModelCheck {
       before.relations().stream().filter(old -> box.id != null && box.id.equals(old.id)).findFirst()
         .ifPresent(old -> addChangesOfRelation(old, box, changes));
     }
+    changes.addAll(links.changesOf(before.links(), after.links()));
     return changes;
   }
 

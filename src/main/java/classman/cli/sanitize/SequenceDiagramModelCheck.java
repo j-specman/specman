@@ -29,10 +29,12 @@ public final class SequenceDiagramModelCheck {
   private final ClassmanModel_LIMO model;
   private final SequenceDiagramProjection projection;
   private final SequenceSourceRewriter_V001 rewriter = new SequenceSourceRewriter_V001();
+  private final LinkModelCheck links;
 
   public SequenceDiagramModelCheck(ClassmanModel_LIMO model) {
     this.model = model;
     this.projection = new SequenceDiagramProjection(model);
+    this.links = new LinkModelCheck(model);
   }
 
   /** @return what is wrong with the references of the diagram to the model, one problem in each entry, none if the source
@@ -55,6 +57,7 @@ public final class SequenceDiagramModelCheck {
       addProblemOfStereotype(addressOf(fragment), SequenceTextSlots_V001.stereotypeSlotOf(fragment),
         Metaclass_V001.COMBINED_FRAGMENT, problems);
     }
+    problems.addAll(links.problemsOf(diagram.links()));
     return problems;
   }
 
@@ -98,6 +101,7 @@ public final class SequenceDiagramModelCheck {
     for (int i = 0; i < fragments.size(); i++) {
       addChangeOfStereotype(addressOf(fragments.get(i)), oldFragments.get(i).stereotype, fragments.get(i).stereotype, changes);
     }
+    changes.addAll(links.changesOf(before.links(), after.links()));
     return changes;
   }
 

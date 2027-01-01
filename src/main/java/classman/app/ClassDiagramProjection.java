@@ -42,9 +42,11 @@ public class ClassDiagramProjection {
   private final ClassifierUpdater updater;
   private final RelationUpdater relationUpdater;
   private final SourceRewriter_V001 rewriter = new SourceRewriter_V001();
+  private final DiagramLinkProjection links;
 
   public ClassDiagramProjection(ClassmanModel_LIMO model) {
     this.model = model;
+    this.links = new DiagramLinkProjection(model);
     this.saver = new ClassifierSaver(model);
     this.updater = new ClassifierUpdater(model);
     this.relationUpdater = new RelationUpdater(model);
@@ -60,6 +62,7 @@ public class ClassDiagramProjection {
   void showModelIn(ClassDiagramModel_V001 diagram) {
     diagram.classes().forEach(this::showModelIn);
     diagram.relations().forEach(this::showModelIn);
+    links.showModelIn(diagram.links());
   }
 
   /** @return the source as it is stored when the editor has reported it: of the look and the members only what the model

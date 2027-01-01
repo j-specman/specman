@@ -2,6 +2,7 @@ package classman.diagram.sketchdiagram.model.v001;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.model.v001.shared.TextChangeModel_V001;
 
 import java.util.ArrayList;
@@ -34,6 +35,11 @@ public class SketchDiagramModel_V001 {
         List<AbstractElementModel_V001> result = new ArrayList<>();
         collect(elements, result);
         return result;
+    }
+
+    /** The links to other places, in the order of the source, those in groups too. */
+    public List<LinkModel_V001> links() {
+        return allElements().stream().filter(LinkModel_V001.class::isInstance).map(LinkModel_V001.class::cast).toList();
     }
 
     private void collect(List<AbstractElementModel_V001> level, List<AbstractElementModel_V001> result) {
