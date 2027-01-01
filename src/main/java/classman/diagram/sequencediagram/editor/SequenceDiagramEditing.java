@@ -363,14 +363,15 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return single != null ? List.of(single) : List.of();
  }
 
- /** @return the notes of the selected group, null if there is no group or something else than notes is in it: only a
-  * group of notes only can be moved */
- private List<SequenceNoteModel_V001> notesOfGroup() {
+ /** @return whether the selected group is made of notes and links only: such a group can be moved together */
+ private boolean isGroupOfAnnotations() {
    List<AbstractElementModel_V001> members = group.members();
-   if (members.isEmpty() || !members.stream().allMatch(member -> member instanceof SequenceNoteModel_V001)) {
-     return null;
-   }
-   return members.stream().map(member -> (SequenceNoteModel_V001) member).toList();
+   return !members.isEmpty()
+     && members.stream().allMatch(member -> member instanceof SequenceNoteModel_V001 || member instanceof LinkModel_V001);
+ }
+
+ private <T extends AbstractElementModel_V001> List<T> membersOfGroup(Class<T> type) {
+   return group.members().stream().filter(type::isInstance).map(type::cast).toList();
  }
 
  /** @return the lifelines of the selected group, null if there is no group or something else than lifelines is in it: a
@@ -393,12 +394,12 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return members.stream().map(member -> (BoxModel_V001) member).toList();
  }
 
- /** @return the drag which moves the selected group, null if it can't be moved: a group of notes only, of lifelines
-  * only, or of free boxes only */
+ /** @return the drag which moves the selected group, null if it can't be moved: a group of notes and links only, of
+  * lifelines only, or of free boxes only */
  private DiagramGesture groupDrag(Point2D at) {
-   List<SequenceNoteModel_V001> notes = notesOfGroup();
-   if (notes != null) {
-     return new NoteGroupDrag(notes, at, layout, new NotePositionFreezer(layout, model.notes()));
+   if (isGroupOfAnnotations()) {
+     return new AnnotationGroupDrag(membersOfGroup(SequenceNoteModel_V001.class), membersOfGroup(LinkModel_V001.class), at,
+       layout, new NotePositionFreezer(layout, model.notes()));
    }
    List<BoxModel_V001> freeBoxes = freeBoxesOfGroup();
    if (freeBoxes != null) {
@@ -715,7 +716,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedAnchorLine != null) {
      Rectangle2D connectionTarget = drag != null ? drag.connectionTarget() : null;
-     return SelectionMarks.handles(selectedHandles(),
+     return SelectionMarks.handles(draggableHandles(),
        connectionTarget != null ? List.of(connectionTarget) : List.of());
    }
    if (selected != null) {
@@ -971,10 +972,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (drag != null || drawing != null || band != null) {
      return false;
    }
-   boolean canMoveSideways = selectedNote != null || selectedLink != null || selected != null || notesOfGroup() != null
+   boolean canMoveSideways = selectedNote != null || selectedLink != null || selected != null || isGroupOfAnnotations()
      || lifelinesOfGroup() != null || isFreeBoxMovable();
    boolean canMoveUpAndDown = selectedNote != null || selectedLink != null || selectedMessage != null
-     || selectedActivation != null || selectedFragment != null || notesOfGroup() != null || isFreeBoxMovable();
+     || selectedActivation != null || selectedFragment != null || isGroupOfAnnotations() || isFreeBoxMovable();
    return dx != 0 && canMoveSideways || dy != 0 && canMoveUpAndDown;
  }
 
@@ -1020,16 +1021,47 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    endDrag();
  }
 
+ /** @return the note or link which the anchor line starts at, null if the diagram has none with that ID */
+ private AbstractElementModel_V001 startOf(AnchorLineModel_V001 anchorLine) {
+   for (SequenceNoteModel_V001 note : model.notes()) {
+     if (anchorLine.startId.equals(note.id)) {
+       return note;
+     }
+   }
+   for (LinkModel_V001 link : model.links()) {
+     if (anchorLine.startId.equals(link.id)) {
+       return link;
+     }
+   }
+   return null;
+ }
+
+ /** A line which starts at a link has no handle at its start: where it leaves the link is always worked out. */
+ @Override
+ public int handleIndexAt(Point2D point, double tolerance) {
+   int handle = HandleSelection.super.handleIndexAt(point, tolerance);
+   return handle == 0 && startsAtLink() ? -1 : handle;
+ }
+
+ private boolean startsAtLink() {
+   return selectedAnchorLine != null && startOf(selectedAnchorLine) instanceof LinkModel_V001;
+ }
+
+ /** @return the handles which are marked, those of {@link #selectedHandles()} which the user can drag */
+ private List<Point2D> draggableHandles() {
+   List<Point2D> handles = selectedHandles();
+   return startsAtLink() ? handles.subList(1, handles.size()) : handles;
+ }
+
  /** @return the drag of the handle of the selected anchor line which the point is at, null if it is at none */
  private DiagramGesture anchorLineHandleDrag(Point2D at, double tolerance) {
    int handle = handleIndexAt(at, tolerance);
-   SequenceNoteModel_V001 note = model.notes().stream()
-     .filter(candidate -> selectedAnchorLine.startId.equals(candidate.id)).findFirst().orElse(null);
+   AbstractElementModel_V001 note = startOf(selectedAnchorLine);
    AttachTarget target = layout.attachTargetWithId(selectedAnchorLine.targetId);
    if (handle < 0 || note == null || target == null) {
      return null;
    }
-   Rectangle2D noteArea = layout.areaOf(note).frame;
+   Rectangle2D noteArea = SequenceElementFrames.of(layout, note);
    LifelineArea endLifeline = layout.lifelineAreaWithId(selectedAnchorLine.targetId);
    List<Point2D> path = selectedHandles();
    WaypointEndRepair endRepair = new WaypointEndRepair(handle, path.size(), noteArea,
@@ -1044,7 +1076,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * to by another line, but while changes are tracked none, unless a change set has added the line, because the
   * format can't mark a changed target, and none for a line which a change set has removed. A target without an ID is
   * given one when the end is hung onto it. */
- private AttachCandidatePicker anchorLinePicker(AnchorLineModel_V001 line, SequenceNoteModel_V001 note) {
+ private AttachCandidatePicker anchorLinePicker(AnchorLineModel_V001 line, AbstractElementModel_V001 note) {
    if (line.isRemoved() || host.trackedChangeSet() != null && line.change == null) {
      return (point, tolerance) -> null;
    }
@@ -1553,9 +1585,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return;
    }
    if (isAnchorToolArmed) {
-     NoteArea note = layout.noteAreaAt(at, tolerance);
-     if (note != null) {
-       drawing = new AnchorDrawing(note, at, attachedIdsOf(note.note, null), tolerance);
+     LinkArea link = layout.linkAreaAt(at);
+     NoteArea note = link == null ? layout.noteAreaAt(at, tolerance) : null;
+     if (link != null) {
+       drawing = new AnchorDrawing(link.link, link.frame, at, attachedIdsOf(link.link, null), tolerance);
+     }
+     else if (note != null) {
+       drawing = new AnchorDrawing(note.note, note.frame, at, attachedIdsOf(note.note, null), tolerance);
      }
      return;
    }
@@ -1641,12 +1677,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return isPlacedAtPress(kind, barrier.y()) && barrier.allowsStartAt(lifeline.centerX());
  }
 
- /** @param ignored an anchor line of the note which doesn't count, null if all of them do
-  * @return the IDs of what the note is attached to */
- private Set<String> attachedIdsOf(SequenceNoteModel_V001 note, AnchorLineModel_V001 ignored) {
+ /** @param start the note or link
+  * @param ignored an anchor line of the start which doesn't count, null if all of them do
+  * @return the IDs of what the note or link is attached to */
+ private Set<String> attachedIdsOf(AbstractElementModel_V001 start, AnchorLineModel_V001 ignored) {
    Set<String> attached = new HashSet<>();
    for (AnchorLineModel_V001 line : model.anchorLines()) {
-     if (line != ignored && line.startId.equals(note.id)) {
+     if (line != ignored && line.startId.equals(start.id)) {
        attached.add(line.targetId);
      }
    }

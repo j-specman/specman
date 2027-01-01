@@ -1,8 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
-import classman.diagram.sequencediagram.model.v001.SequenceNoteModel_V001;
-import classman.diagram.sequencediagram.render.NoteArea;
 import classman.diagram.sequencediagram.render.SequenceDiagramLayout;
 
 import java.awt.geom.Line2D;
@@ -11,25 +9,30 @@ import java.awt.geom.Rectangle2D;
 import java.util.List;
 import java.util.Set;
 
-/** The drawing of an anchor line from a note to a lifeline or a message: where it started, where the mouse is, and what
- * it would end at. A target which the note is attached to already is no target. */
+/** The drawing of an anchor line from a note or a link to a lifeline or a message: where it started, where the mouse is,
+ * and what it would end at. A target which the note or link is attached to already is no target. */
 class AnchorDrawing implements ConnectionDrawing {
-  private final NoteArea from;
+  private final AbstractElementModel_V001 from;
+  private final Rectangle2D fromFrame;
   private final Set<String> attachedIds;
   private final double tolerance;
   private Point2D at;
   private AnchorTargetPick pick;
 
-  /** @param attachedIds the IDs of what the note is attached to already
+  /** @param from the note or link the line starts at
+   * @param fromFrame where it is
+   * @param attachedIds the IDs of what it is attached to already
    * @param tolerance how far from a line or arrow the mouse may be to be at it */
-  AnchorDrawing(NoteArea from, Point2D pressedAt, Set<String> attachedIds, double tolerance) {
+  AnchorDrawing(AbstractElementModel_V001 from, Rectangle2D fromFrame, Point2D pressedAt, Set<String> attachedIds,
+                double tolerance) {
     this.from = from;
+    this.fromFrame = fromFrame;
     this.attachedIds = attachedIds;
     this.tolerance = tolerance;
     this.at = pressedAt;
   }
 
-  SequenceNoteModel_V001 from() { return from.note; }
+  AbstractElementModel_V001 from() { return from; }
 
   /** @return the lifeline or message the line would end at, null if the mouse is at none */
   AbstractElementModel_V001 target() { return pick != null ? pick.element : null; }
@@ -40,10 +43,10 @@ class AnchorDrawing implements ConnectionDrawing {
     pick = AnchorTargetPick.at(layout, point, tolerance, attachedIds);
   }
 
-  /** @return the line from the middle of the note to the mouse */
+  /** @return the line from the middle of the note or link to the mouse */
   @Override
   public Line2D line() {
-    return new Line2D.Double(from.frame.getCenterX(), from.frame.getCenterY(), at.getX(), at.getY());
+    return new Line2D.Double(fromFrame.getCenterX(), fromFrame.getCenterY(), at.getX(), at.getY());
   }
 
   @Override
