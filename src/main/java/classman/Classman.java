@@ -1,5 +1,6 @@
 package classman;
 
+import classman.app.AppLanguage;
 import classman.app.ClassmanFrame;
 import classman.cli.ClassmanCLI;
 import com.formdev.flatlaf.FlatLightLaf;
@@ -20,6 +21,7 @@ public final class Classman {
       ClassmanCLI.run(args);
       return;
     }
+    AppLanguage.applySaved();
     setLookAndFeel();
     ClassmanArguments arguments;
     try {

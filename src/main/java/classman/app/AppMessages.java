@@ -25,6 +25,11 @@ final class AppMessages {
     this.bundle = bundleFor(locale);
   }
 
+  /** @return the language of the application, for the parts which bring their own texts, like the diagram editors */
+  static Locale locale() {
+    return languageOfApplication();
+  }
+
   /** @return the bundle of the language, English if there is none for it */
   static ResourceBundle bundleFor(Locale locale) {
     return ResourceBundle.getBundle(BUNDLE, locale,

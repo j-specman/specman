@@ -184,6 +184,6 @@ abstract class StandaloneHost implements EditorHost, ModelListener {
 
   @Override
   public Locale locale() {
-    return Locale.ENGLISH;
+    return AppMessages.locale();
   }
 }

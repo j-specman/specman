@@ -11,7 +11,6 @@ import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.UIManager;
 import java.awt.Window;
-import java.util.Locale;
 
 /** The window in which the user changes the properties of a stereotype, see {@link StereotypePanel}. It is modal. OK can't
  * be pressed while the name is refused, and the reason is shown in the window. */
@@ -22,7 +21,7 @@ class StereotypeDialog extends JDialog {
 
   private StereotypeDialog(Window owner, Stereotype_LIMO stereotype, NameCheck nameCheck) {
     super(owner, AppTexts.stereotypeTitle(stereotype.name.get()), ModalityType.APPLICATION_MODAL);
-    panel = new StereotypePanel(stereotype, nameCheck, new EditorTexts(Locale.ENGLISH));
+    panel = new StereotypePanel(stereotype, nameCheck, new EditorTexts(AppMessages.locale()));
     setLayout(new FormLayout("fill:pref:grow", "pref, 8px, pref, 12px"));
     add(panel, CC.xy(1, 1));
     add(buttons(), CC.xy(1, 3));
