@@ -16,6 +16,7 @@ import specman.model.v002.LinkedClassmanImageEditAreaModel_V002;
 import specman.util.TextFiles;
 import specman.visitor.LinkedClassmanAreaCollector;
 
+import javax.swing.ToolTipManager;
 import java.awt.Cursor;
 import java.awt.KeyboardFocusManager;
 import java.awt.Point;
@@ -61,6 +62,7 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
       @Override
       public void mouseMoved(MouseEvent e) {
         updateCursorAt(e.getPoint());
+        showToolTipAfterPause(e);
       }
     });
     displayInitially();
@@ -181,6 +183,15 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
     setCursor(Cursor.getPredefinedCursor(isPlaceholder() || isOnLink ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
   }
 
+  /** The tooltip depends on where the mouse is, so it goes away as soon as the mouse moves, and comes back with the text
+   * of the new place when the mouse rests. Swing alone keeps a tooltip where it is as long as its text stays the same, and
+   * shows the next one without waiting. */
+  private void showToolTipAfterPause(MouseEvent moved) {
+    ToolTipManager toolTips = ToolTipManager.sharedInstance();
+    toolTips.mousePressed(moved);
+    toolTips.mouseMoved(moved);
+  }
+
   /** @return the diagram which the link at the point of this area leads to, null if there is none. Only the diagram out
    * of a model file has links which lead somewhere: Specman doesn't know the diagrams of a file it writes itself. */
   public PictureLink linkedDiagramAt(Point pointInArea) {
@@ -246,10 +257,13 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
     }
   }
 
-  /** Classman opens in a window of its own, so the diagram is not selected any more: the focus is not in the diagram
-   * which the user has left. */
+  /** Classman opens in a window of its own, so the diagram is not selected any more, also not when the user comes back
+   * to Specman: the window gives the focus back to what had it last, which is now the root pane of the window. If the
+   * root pane doesn't take it, nothing has the focus, which is the next best thing. */
   private void openInClassman(String diagramId) {
-    KeyboardFocusManager.getCurrentKeyboardFocusManager().clearFocusOwner();
+    if (getRootPane() == null || !getRootPane().requestFocusInWindow()) {
+      KeyboardFocusManager.getCurrentKeyboardFocusManager().clearFocusOwner();
+    }
     try {
       ClassmanInstanceStarter.ofRunningInstance().start(target.watchedFile(), diagramId);
     }
