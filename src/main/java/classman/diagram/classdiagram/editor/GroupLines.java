@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
@@ -16,9 +16,9 @@ import java.util.List;
 class GroupLines {
   private final ClassDiagramModel_V001 model;
   private final ElementOwners owners;
-  private final Collection<AbstractBoxModel_V001> members;
+  private final Collection<AbstractDiagramElementModel_V001> members;
 
-  GroupLines(ClassDiagramModel_V001 model, Collection<AbstractBoxModel_V001> members) {
+  GroupLines(ClassDiagramModel_V001 model, Collection<AbstractDiagramElementModel_V001> members) {
     this.model = model;
     this.owners = new ElementOwners(model);
     this.members = members;
@@ -45,17 +45,17 @@ class GroupLines {
     return isInGroup(owners.boxOf(relation.fromId)) && isInGroup(owners.boxOf(relation.toId));
   }
 
-  /** An attach line leads from a box to a class, attribute or relation, which moves if its ends do. */
+  /** An attach line leads from a box or link to a class, attribute or relation, which moves if its ends do. */
   private boolean movesWithGroup(AttachLineModel_V001 attachLine) {
-    if (!isInGroup(owners.boxOf(attachLine.startId))) {
+    if (!isInGroup(owners.placedElementOf(attachLine.startId))) {
       return false;
     }
     AbstractRelationModel_V001 targetRelation = owners.relationWithId(attachLine.targetId);
     return targetRelation != null ? movesWithGroup(targetRelation) : isInGroup(owners.boxOf(attachLine.targetId));
   }
 
-  private boolean isInGroup(AbstractBoxModel_V001 box) {
-    return box != null && members.contains(box);
+  private boolean isInGroup(AbstractDiagramElementModel_V001 element) {
+    return element != null && members.contains(element);
   }
 
 }

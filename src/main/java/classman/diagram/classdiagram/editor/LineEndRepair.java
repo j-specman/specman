@@ -1,16 +1,15 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.render.ClassDiagramScene;
-import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.editor.AnchorRepair;
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.classdiagram.model.v001.RouteModel_V001;
 import classman.diagram.common.render.SceneConnectionLine;
-import classman.diagram.classdiagram.render.SceneElementArea;
 
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
@@ -36,17 +35,17 @@ class LineEndRepair {
   private final Map<AttachLineModel_V001, LineSnapshot> startOfAttachLines = new LinkedHashMap<>();
 
   /** @param movedBoxes the boxes which are being moved */
-  LineEndRepair(ClassDiagramModel_V001 model, Collection<AbstractBoxModel_V001> movedBoxes) {
+  LineEndRepair(ClassDiagramModel_V001 model, Collection<AbstractDiagramElementModel_V001> movedBoxes) {
     this.model = model;
     this.owners = new ElementOwners(model);
     for (AbstractRelationModel_V001 relation : model.relations()) {
-      List<AbstractBoxModel_V001> involved = involvedBoxes(relation);
+      List<AbstractDiagramElementModel_V001> involved = involvedBoxes(relation);
       if (relation.route != null && isAffected(involved, movedBoxes)) {
         startOfRelations.put(relation, new LineSnapshot(relation.route, null, null, List.of(), movedOf(involved, movedBoxes)));
       }
     }
     for (AttachLineModel_V001 attachLine : model.attachLines()) {
-      List<AbstractBoxModel_V001> involved = involvedBoxes(attachLine);
+      List<AbstractDiagramElementModel_V001> involved = involvedBoxes(attachLine);
       if (isAffected(involved, movedBoxes)) {
         startOfAttachLines.put(attachLine, new LineSnapshot(null, attachLine.start, attachLine.end,
           new ArrayList<>(attachLine.waypoints), movedOf(involved, movedBoxes)));
@@ -55,29 +54,30 @@ class LineEndRepair {
   }
 
   /** A line is affected if one of the boxes it joins is moved, and not all of them are. */
-  private static boolean isAffected(List<AbstractBoxModel_V001> involved, Collection<AbstractBoxModel_V001> moved) {
+  private static boolean isAffected(List<AbstractDiagramElementModel_V001> involved,
+                                    Collection<AbstractDiagramElementModel_V001> moved) {
     boolean anyMoved = involved.stream().anyMatch(moved::contains);
     boolean allMoved = involved.stream().allMatch(moved::contains);
     return anyMoved && !allMoved;
   }
 
-  private static List<AbstractBoxModel_V001> movedOf(List<AbstractBoxModel_V001> involved,
-                                                    Collection<AbstractBoxModel_V001> moved) {
+  private static List<AbstractDiagramElementModel_V001> movedOf(List<AbstractDiagramElementModel_V001> involved,
+                                                              Collection<AbstractDiagramElementModel_V001> moved) {
     return involved.stream().filter(moved::contains).toList();
   }
 
-  private List<AbstractBoxModel_V001> involvedBoxes(AbstractRelationModel_V001 relation) {
-    List<AbstractBoxModel_V001> boxes = new ArrayList<>();
+  private List<AbstractDiagramElementModel_V001> involvedBoxes(AbstractRelationModel_V001 relation) {
+    List<AbstractDiagramElementModel_V001> boxes = new ArrayList<>();
     boxes.add(owners.boxOf(relation.fromId));
     boxes.add(owners.boxOf(relation.toId));
     boxes.removeIf(Objects::isNull);
     return boxes;
   }
 
-  /** The box a line starts at and what it leads to: a box, or the boxes at the ends of a relation. */
-  private List<AbstractBoxModel_V001> involvedBoxes(AttachLineModel_V001 attachLine) {
-    List<AbstractBoxModel_V001> boxes = new ArrayList<>();
-    boxes.add(owners.boxOf(attachLine.startId));
+  /** The box or link a line starts at and what it leads to: a box, or the boxes at the ends of a relation. */
+  private List<AbstractDiagramElementModel_V001> involvedBoxes(AttachLineModel_V001 attachLine) {
+    List<AbstractDiagramElementModel_V001> boxes = new ArrayList<>();
+    boxes.add(owners.placedElementOf(attachLine.startId));
     AbstractRelationModel_V001 targetRelation = owners.relationWithId(attachLine.targetId);
     if (targetRelation != null) {
       boxes.addAll(involvedBoxes(targetRelation));
@@ -135,12 +135,12 @@ class LineEndRepair {
     return eaten;
   }
 
-  private static List<Rectangle2D> areasOf(List<AbstractBoxModel_V001> boxes, ClassDiagramScene scene) {
+  private static List<Rectangle2D> areasOf(List<AbstractDiagramElementModel_V001> boxes, ClassDiagramScene scene) {
     List<Rectangle2D> areas = new ArrayList<>();
-    for (AbstractBoxModel_V001 box : boxes) {
-      SceneElementArea area = scene.elementAreaOf(box);
+    for (AbstractDiagramElementModel_V001 box : boxes) {
+      Rectangle2D area = scene.frameOf(box);
       if (area != null) {
-        areas.add(area.area);
+        areas.add(area);
       }
     }
     return areas;
@@ -197,9 +197,8 @@ class LineEndRepair {
     if (anchor == null) {
       return null;
     }
-    AbstractBoxModel_V001 box = model.boxWithId(anchor.classId);
-    SceneElementArea boxArea = box != null ? scene.elementAreaOf(box) : null;
-    return boxArea != null ? AnchorRepair.repaired(anchor, boxArea.area, neighbor) : anchor;
+    Rectangle2D area = scene.frameOf(owners.placedElementOf(anchor.classId));
+    return area != null ? AnchorRepair.repaired(anchor, area, neighbor) : anchor;
   }
 
 }

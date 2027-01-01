@@ -1,9 +1,12 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.render.LinkArea;
 
 import java.awt.geom.Point2D;
+import java.util.Collection;
+import java.util.List;
 
 /** The dragging of a link over the diagram. It changes the place of the link as the mouse moves and can put it back.
  * Nothing else in the diagram is touched. */
@@ -24,6 +27,9 @@ class LinkDrag extends Drag {
 
   @Override
   boolean hasMoved() { return hasMoved; }
+
+  @Override
+  Collection<AbstractDiagramElementModel_V001> movedElements() { return List.of(link); }
 
   /** Puts the link where it is when the mouse is at the given point, but not left of or above the top left corner of the
    * diagram, which is at (0, 0). A link doesn't snap to anything. */

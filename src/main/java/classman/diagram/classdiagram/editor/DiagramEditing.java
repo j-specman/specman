@@ -329,8 +329,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     group.clear();
   }
 
-  /** @return the box (class, note or free box) of the selected group which the point is on, or at its left or right
-   * side, null if no group is selected or the point is on none of its boxes */
+  /** @return the box (class, note or free box) or link of the selected group which the point is on, or at its left or
+   * right side, null if no group is selected or the point is on none of its members */
   private AbstractDiagramElementModel_V001 groupMemberAt(Point2D point, double tolerance) {
     if (group.isEmpty()) {
       return null;
@@ -359,6 +359,9 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return the classes and notes which are selected together, empty if fewer than two boxes are */
   public List<AbstractBoxModel_V001> selectedBoxes() { return placedMembers(); }
+
+  /** @return everything which is selected together: classes, notes, free boxes and links; empty if fewer than two are */
+  public List<AbstractDiagramElementModel_V001> selectedElements() { return group.members(); }
 
   /** @return the classes and notes among the boxes which are selected together */
   private List<AbstractBoxModel_V001> placedMembers() {
@@ -431,7 +434,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (!group.isEmpty()) {
       return group.members();
     }
-    boolean isBox = selected instanceof AbstractBoxModel_V001 || selectedFreeBox() != null;
+    boolean isBox = selected instanceof AbstractBoxModel_V001 || selectedFreeBox() != null || selectedLink() != null;
     return isBox ? List.of(selected) : List.of();
   }
 
@@ -460,8 +463,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
   }
 
-  /** @return the box which the point is on, or at its left or right side, null if there is none. A free box is hit at
-   * its border or its text, where no class, note, text or line lies on top of it. */
+  /** @return the box or link which the point is on, or at its left or right side, null if there is none. A free box is
+   * hit at its border or its text, where no class, note, text or line lies on top of it. */
   private AbstractDiagramElementModel_V001 boxAt(Point2D point, double tolerance) {
     ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(point, tolerance);
     if (edge != null) {
@@ -471,16 +474,21 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (hit != null) {
       return hit.element instanceof AbstractBoxModel_V001 box ? box : null;
     }
+    LinkArea link = scene.linkAreaAt(point);
+    if (link != null) {
+      return link.link;
+    }
     boolean isOtherPartThere = scene.textAreaAt(point) != null || scene.connectionLineAt(point, tolerance) != null;
     ShapeLayout freeBox = isOtherPartThere ? null : BoxBorderHits.at(scene.freeBoxes, point, tolerance);
     return freeBox != null ? freeBox.shape : null;
   }
 
-  /** Selects all boxes of the diagram, the classes, notes, association classes and free boxes. */
+  /** Selects all boxes and links of the diagram, the classes, notes, association classes and free boxes. */
   public void selectAllBoxes() {
     List<AbstractDiagramElementModel_V001> all = new ArrayList<>(model.boxes().stream()
       .filter(box -> box != pendingBox && scene.elementAreaOf(box) != null).toList());
     all.addAll(model.freeBoxes().stream().filter(box -> box != pendingFreeText && scene.freeBoxOf(box) != null).toList());
+    all.addAll(model.links().stream().filter(link -> scene.linkAreaOf(link) != null).toList());
     selectElements(inDrawingOrder(all));
   }
 
@@ -1391,7 +1399,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * makes the box which was pressed the only selected one. */
   public void startDrag(Point2D at, double tolerance) {
     drag = newDrag(at, tolerance);
-    lineEndRepair = drag != null && !drag.movedBoxes().isEmpty() ? new LineEndRepair(model, drag.movedBoxes()) : null;
+    lineEndRepair = drag != null && !drag.movedElements().isEmpty() ? new LineEndRepair(model, drag.movedElements()) : null;
   }
 
   private Drag newDrag(Point2D at, double tolerance) {
@@ -1407,7 +1415,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     AbstractDiagramElementModel_V001 groupMember = groupMemberAt(at, tolerance);
     if (groupMember != null) {
       return new GroupDrag(group.members(), groupMember, at, scene, positionFreezer(),
-        new GroupLines(model, placedMembers()).waypointLists());
+        new GroupLines(model, group.members()).waypointLists());
     }
     int handle = handleIndexAt(at, tolerance);
     ResizeEdge<AbstractBoxModel_V001> edge = resizeTargetAt(at, tolerance);
@@ -1490,7 +1498,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (!group.isEmpty()) {
       List<AbstractDiagramElementModel_V001> members = group.members();
       drag = new GroupDrag(members, members.get(0), origin, scene, positionFreezer(),
-        new GroupLines(model, placedMembers()).waypointLists());
+        new GroupLines(model, members).waypointLists());
     }
     else if (selectedFreeBox() != null) {
       drag = new FreeBoxDrag(freeBoxEditing.moveFromOrigin(selectedFreeBox()));
@@ -1501,7 +1509,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     else {
       drag = new BoxDrag((AbstractBoxModel_V001) selected, origin, scene, positionFreezer());
     }
-    lineEndRepair = new LineEndRepair(model, drag.movedBoxes());
+    lineEndRepair = new LineEndRepair(model, drag.movedElements());
     dragTo(new Point2D.Double(dx, dy));
     if (drag.hasMoved()) {
       endDrag();
@@ -1533,8 +1541,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return where the note or link is which a line starts at */
   private Rectangle2D lineStartAreaOf(String id) {
-    LinkModel_V001 link = model.linkWithId(id);
-    return link != null ? scene.linkAreaOf(link).frame : scene.elementAreaOf(model.boxWithId(id)).area;
+    return scene.frameOf(new ElementOwners(model).placedElementOf(id));
   }
 
   /** @return where the box with the ID is, null if the ID is none of a box, but of an attribute or a relation */
@@ -1743,14 +1750,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return inside;
   }
 
-  /** @return where the class, note or free box is drawn, null if it is none of them or not in the picture */
+  /** @return where the class, note, link or free box is drawn, null if it is none of them or not in the picture */
   private Rectangle2D areaOf(AbstractDiagramElementModel_V001 element) {
     ShapeLayout freeBox = scene.freeBoxOf(element);
-    if (freeBox != null) {
-      return freeBox.frame;
-    }
-    SceneElementArea boxArea = element instanceof AbstractBoxModel_V001 ? scene.elementAreaOf(element) : null;
-    return boxArea != null ? boxArea.area : null;
+    return freeBox != null ? freeBox.frame : scene.frameOf(element);
   }
 
   public boolean isRelationToolArmed() { return armedTool == Tool.RELATION; }
@@ -2404,8 +2407,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     if (element instanceof BoxModel_V001) {
       return scene.freeBoxOf(element) != null;
     }
-    if (element instanceof AbstractBoxModel_V001) {
-      return scene.elementAreaOf(element) != null;
+    if (element instanceof AbstractBoxModel_V001 || element instanceof LinkModel_V001) {
+      return scene.frameOf(element) != null;
     }
     if (element instanceof AttachLineModel_V001 attachLine) {
       return scene.attachLineOf(attachLine) != null;

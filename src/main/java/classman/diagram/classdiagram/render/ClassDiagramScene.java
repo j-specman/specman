@@ -8,6 +8,7 @@ import classman.diagram.common.render.SceneConnectionLine;
 import classman.diagram.common.render.shape.ShapeLayout;
 
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -118,6 +119,16 @@ public class ClassDiagramScene extends Scene {
             }
         }
         return null;
+    }
+
+    /** @return the area which the class, note or link takes, null if it is none of them or not in the scene */
+    public Rectangle2D frameOf(AbstractDiagramElementModel_V001 element) {
+        LinkArea link = linkAreaOf(element);
+        if (link != null) {
+            return link.frame;
+        }
+        SceneElementArea area = elementAreaOf(element);
+        return area != null ? area.area : null;
     }
 
     /** @return where the free box is drawn, null if it is not a free box of this scene */

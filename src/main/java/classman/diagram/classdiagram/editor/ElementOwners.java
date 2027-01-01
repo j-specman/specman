@@ -5,6 +5,8 @@ import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassDiagramModel_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 
 /** Finds out what the IDs which relations and lines refer to belong to. */
 class ElementOwners {
@@ -28,6 +30,12 @@ class ElementOwners {
       }
     }
     return null;
+  }
+
+  /** @return the link or box (class or note) with the ID, null if there is none, also for the ID of an attribute */
+  AbstractDiagramElementModel_V001 placedElementOf(String id) {
+    LinkModel_V001 link = model.linkWithId(id);
+    return link != null ? link : model.boxWithId(id);
   }
 
   /** @return the relation with the ID, null if there is none */

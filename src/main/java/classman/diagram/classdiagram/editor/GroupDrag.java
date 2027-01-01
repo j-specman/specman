@@ -3,6 +3,7 @@ package classman.diagram.classdiagram.editor;
 import classman.diagram.classdiagram.render.ClassDiagramScene;
 import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 
@@ -14,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** The dragging of several boxes together over the diagram. Each box and each waypoint of the lines between them moves
+/** The dragging of several boxes and links together over the diagram. Each box, link and each waypoint of the lines between them moves
  * by the distance which the mouse has moved, but everything stops as a whole at the left and upper edge of the diagram,
  * so the boxes keep their distances. The free boxes among them move with the others and don't limit them: they may lie
  * anywhere. The other boxes keep their places, see {@link PositionFreezer}. */
@@ -23,6 +24,7 @@ class GroupDrag extends Drag {
   private final Point2D pressedAt;
   private final Map<AbstractBoxModel_V001, PositionModel_V001> startPositions = new LinkedHashMap<>();
   private final Map<BoxModel_V001, PositionModel_V001> startFreeBoxPositions = new LinkedHashMap<>();
+  private final Map<LinkModel_V001, PositionModel_V001> startLinkPositions = new LinkedHashMap<>();
   /** Keyed by the identity of the lists, as their content changes while they are moved. */
   private final Map<List<PositionModel_V001>, List<PositionModel_V001>> startWaypoints = new IdentityHashMap<>();
   private final int mostLeft;
@@ -42,6 +44,12 @@ class GroupDrag extends Drag {
     for (AbstractDiagramElementModel_V001 member : members) {
       if (member instanceof BoxModel_V001 freeBox) {
         startFreeBoxPositions.put(freeBox, new PositionModel_V001(freeBox.x, freeBox.y));
+        continue;
+      }
+      if (member instanceof LinkModel_V001 link) {
+        startLinkPositions.put(link, new PositionModel_V001(link.x, link.y));
+        left = Math.min(left, link.x);
+        up = Math.min(up, link.y);
         continue;
       }
       PositionModel_V001 position = new PositionModel_V001(
@@ -69,7 +77,11 @@ class GroupDrag extends Drag {
   boolean hasMoved() { return freezer.isFrozen(); }
 
   @Override
-  Collection<AbstractBoxModel_V001> movedBoxes() { return startPositions.keySet(); }
+  Collection<AbstractDiagramElementModel_V001> movedElements() {
+    List<AbstractDiagramElementModel_V001> moved = new ArrayList<>(startPositions.keySet());
+    moved.addAll(startLinkPositions.keySet());
+    return moved;
+  }
 
   /** Moves all boxes and waypoints by the distance between the point where the mouse was pressed and the given one, rounded to
    * whole units and limited so that no box and no waypoint gets left of or above the top left corner of the diagram. */
@@ -82,6 +94,10 @@ class GroupDrag extends Drag {
     startFreeBoxPositions.forEach((box, start) -> {
       box.x = start.x + dx;
       box.y = start.y + dy;
+    });
+    startLinkPositions.forEach((link, start) -> {
+      link.x = start.x + dx;
+      link.y = start.y + dy;
     });
     startWaypoints.forEach((waypoints, start) -> {
       for (int i = 0; i < start.size(); i++) {
@@ -97,6 +113,10 @@ class GroupDrag extends Drag {
     startFreeBoxPositions.forEach((box, start) -> {
       box.x = start.x;
       box.y = start.y;
+    });
+    startLinkPositions.forEach((link, start) -> {
+      link.x = start.x;
+      link.y = start.y;
     });
     startWaypoints.forEach((waypoints, start) -> {
       for (int i = 0; i < start.size(); i++) {

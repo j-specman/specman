@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.classdiagram.render.ClassDiagramScene;
 import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.PositionModel_V001;
 
 import java.awt.geom.Point2D;
@@ -29,7 +30,7 @@ class BoxDrag extends Drag {
   boolean hasMoved() { return freezer.isFrozen(); }
 
   @Override
-  Collection<AbstractBoxModel_V001> movedBoxes() { return List.of(box); }
+  Collection<AbstractDiagramElementModel_V001> movedElements() { return List.of(box); }
 
   /** Puts the box where it is when the mouse is at the given point, but not left of or above the top left corner of the
    * diagram, which is at (0, 0). A box doesn't snap to anything. */

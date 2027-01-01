@@ -1,6 +1,6 @@
 package classman.diagram.classdiagram.editor;
 
-import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.render.SceneConnectionLine;
 
 import java.awt.geom.Point2D;
@@ -22,8 +22,8 @@ abstract class Drag {
   /** Puts everything back where it was before the first move. */
   abstract void cancel();
 
-  /** @return the boxes which the drag moves, none if it moves no box */
-  Collection<AbstractBoxModel_V001> movedBoxes() { return List.of(); }
+  /** @return the classes, notes and links which the drag moves, none if it moves none of them */
+  Collection<AbstractDiagramElementModel_V001> movedElements() { return List.of(); }
 
   /** @return the box which the dragged thing is going to be hung onto, null if it is not hung onto anything else */
   Rectangle2D connectionTarget() { return null; }
