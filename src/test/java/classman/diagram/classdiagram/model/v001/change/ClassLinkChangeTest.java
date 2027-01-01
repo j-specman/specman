@@ -66,4 +66,51 @@ class ClassLinkChangeTest {
     assertEquals(canonical("class A (aaaaaaaa)\nlink (c1c1c1c1) change(removed, yellow) at(0, 0) " + TARGET
       + "\nanchor change(removed, yellow) c1c1c1c1 -- aaaaaaaa"), deleted(source, "c1c1c1c1", "yellow"));
   }
+
+  private static final String LINK = "link (c1c1c1c1) at(0, 0) " + TARGET;
+
+  /** A link which hangs on a removed class only goes with it when the removal is accepted, and stays when it is rejected. */
+  @Test
+  void linkGoesWithItsOnlyTarget() throws ClassDiagramParseException {
+    String source = "class A (aaaaaaaa) change(removed, yellow)\n" + LINK + "\nanchor c1c1c1c1 -- aaaaaaaa";
+
+    assertEquals(canonical(""), accepted(source, "yellow"));
+    assertEquals(canonical("class A (aaaaaaaa)\n" + LINK + "\nanchor c1c1c1c1 -- aaaaaaaa"), rejected(source, "yellow"));
+  }
+
+  /** A link which hangs on another class as well stays, and only its line to the removed class goes. */
+  @Test
+  void linkWithOtherTargetStays() throws ClassDiagramParseException {
+    String source = "class A (aaaaaaaa) change(removed, yellow)\nclass B (bbbbbbbb)\n" + LINK
+      + "\nanchor c1c1c1c1 -- aaaaaaaa\nanchor c1c1c1c1 -- bbbbbbbb";
+
+    assertEquals(canonical("class B (bbbbbbbb)\n" + LINK + "\nanchor c1c1c1c1 -- bbbbbbbb"), accepted(source, "yellow"));
+  }
+
+  /** A link without any anchor line stays whatever goes. */
+  @Test
+  void freeLinkStays() throws ClassDiagramParseException {
+    String source = "class A (aaaaaaaa) change(removed, yellow)\n" + LINK;
+
+    assertEquals(canonical(LINK), accepted(source, "yellow"));
+  }
+
+  /** Deleting a class takes the link which hangs on it only, and leaves the one which hangs on more. */
+  @Test
+  void deletedClassTakesItsLink() throws ClassDiagramParseException {
+    String source = "class A (aaaaaaaa)\nclass B (bbbbbbbb)\n" + LINK + "\nanchor c1c1c1c1 -- aaaaaaaa\n"
+      + "link (c2c2c2c2) at(0, 0) " + TARGET + "\nanchor c2c2c2c2 -- aaaaaaaa\nanchor c2c2c2c2 -- bbbbbbbb";
+
+    assertEquals(canonical("class B (bbbbbbbb)\nlink (c2c2c2c2) at(0, 0) " + TARGET + "\nanchor c2c2c2c2 -- bbbbbbbb"),
+      deleted(source, "aaaaaaaa"));
+  }
+
+  /** While changes are tracked, the link which goes with its class is marked as removed, with its line. */
+  @Test
+  void trackedDeletionMarksLink() throws ClassDiagramParseException {
+    String source = "class A (aaaaaaaa)\n" + LINK + "\nanchor c1c1c1c1 -- aaaaaaaa";
+
+    assertEquals(canonical("class A (aaaaaaaa) change(removed, yellow)\nlink (c1c1c1c1) change(removed, yellow) at(0, 0) "
+      + TARGET + "\nanchor change(removed, yellow) c1c1c1c1 -- aaaaaaaa"), deleted(source, "aaaaaaaa", "yellow"));
+  }
 }

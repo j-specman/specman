@@ -5,6 +5,7 @@ import classman.diagram.common.model.v001.change.ChangeResolution_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AttachLineModel_V001;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.model.v001.shared.AbstractMemberModel_V001;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.model.v001.shared.ChangeType_V001;
@@ -16,7 +17,7 @@ import java.util.List;
 
 /**
  * Deletes a class, note, attribute or method from a diagram, together with what hangs on it: the relations of a class
- * and the notes attached to it, see {@link VanishingElements_V001}. The model is changed in place.
+ * and the notes and links attached to it, see {@link VanishingElements_V001}. The model is changed in place.
  * <p>
  * See {@link AbstractElementDeleter_V001} for the rules with and without change tracking. The cascade is the one of
  * accepting the removal of an element.
@@ -66,7 +67,7 @@ public class ElementDeleter_V001
         return going;
     }
 
-    /** The relations, notes, anchor lines and association class links which go if what is marked as removed by
+    /** The relations, notes, links, anchor lines and association class links which go if what is marked as removed by
      * {@link #DELETING} goes, but not the marked element itself. */
     private List<AbstractDiagramElementModel_V001> hangingOn(ClassDiagramModel_V001 model,
                                                              AbstractDiagramElementModel_V001 element) {
@@ -80,6 +81,11 @@ public class ElementDeleter_V001
         for (NoteModel_V001 note : model.notes()) {
             if (note != element && vanishing.noteVanishes(note)) {
                 going.add(note);
+            }
+        }
+        for (LinkModel_V001 link : model.links()) {
+            if (link != element && vanishing.linkVanishes(link)) {
+                going.add(link);
             }
         }
         for (AttachLineModel_V001 line : model.attachLines()) {

@@ -45,7 +45,7 @@ class ElementRemover_V001 {
             return vanishing.vanishes(box.change);
         }
         if (element instanceof LinkModel_V001 link) {
-            return vanishing.vanishes(link.change);
+            return vanishing.linkVanishes(link);
         }
         if (element instanceof AbstractRelationModel_V001 relation) {
             return vanishing.relationVanishes(relation);
