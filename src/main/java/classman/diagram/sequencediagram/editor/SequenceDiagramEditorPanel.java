@@ -161,6 +161,17 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     SwingUtilities.invokeLater(this::scrollToSelection);
   }
 
+  /** Selects the links which lead to the diagram with the ID, and shows them: the visible part of the diagram moves if
+   * it has to. Nothing changes if the diagram has none. */
+  public boolean showLinksToDiagram(String diagramId) {
+    if (!editing.selectLinksToDiagram(diagramId)) {
+      return false;
+    }
+    showDiagram();
+    SwingUtilities.invokeLater(this::scrollToSelection);
+    return true;
+  }
+
   /** Moves the visible part of the diagram so that the selection is in it, as far as it fits. Called when the editor is
    * laid out, which is not yet the case for a diagram which has just been opened. */
   private void scrollToSelection() {

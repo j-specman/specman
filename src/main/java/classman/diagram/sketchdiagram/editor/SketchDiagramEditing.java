@@ -15,7 +15,9 @@ import classman.diagram.common.editor.ElementIds;
 import classman.diagram.common.editor.ElementOrdering;
 import classman.diagram.common.editor.Handles;
 import classman.diagram.common.editor.InlineTextSpec;
+import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.LinkEditing;
+import classman.diagram.common.editor.LinkPlacement;
 import classman.diagram.common.editor.RubberBand;
 import classman.diagram.common.editor.SelectionMarks;
 import classman.model.v001.shared.AbstractElementModel_V001;
@@ -251,6 +253,26 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         return List.copyOf(selection);
     }
 
+    /** Puts a link to each diagram into the picture, the first with its top left corner at the point and every next
+     * one below the one before, snapped to the grid, as one operation. The last one is selected. Nothing happens
+     * without diagrams.
+     * @param diagrams the diagrams which the host keeps, with the name and kind which they have now */
+    public void putLinks(List<HostDiagram> diagrams, int x, int y) {
+        if (diagrams.isEmpty()) {
+            return;
+        }
+        GridSnap snap = giveEmptyDiagramAGrid();
+        LinkModel_V001 last = LinkPlacement.linksTo(diagrams, x, y, Integer.MIN_VALUE, link -> {
+            link.x = snap.snap(link.x);
+            link.y = snap.snap(link.y);
+            link.id = newId();
+            model.elements.add(link);
+        });
+        selection = new ArrayList<>(List.of(last));
+        layOut();
+        commit();
+    }
+
     /** @return the link at the point, null if there is none */
     LinkModel_V001 linkAt(Point2D at) {
         return hits.leafAt(at, 0) instanceof LinkModel_V001 link ? link : null;
@@ -282,6 +304,19 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     public void selectIconsNamed(String stereotypeName) {
         selection = new ArrayList<>(model.allElements().stream()
             .filter(element -> element instanceof IconModel_V001 icon && icon.iconName.equals(stereotypeName)).toList());
+    }
+
+    /** Selects the links which lead to the diagram with the ID, together if there are several. Nothing changes if the
+     * diagram has none.
+     * @return whether the diagram has one */
+    public boolean selectLinksToDiagram(String diagramId) {
+        List<AbstractElementModel_V001> links = new ArrayList<>(model.links().stream()
+            .filter(link -> diagramId.equals(link.targetDiagramId()) && hits.areaOf(link) != null).toList());
+        if (links.isEmpty()) {
+            return false;
+        }
+        selection = links;
+        return true;
     }
 
     /** @return the icon which is selected alone, null if the selection is anything else */
@@ -807,7 +842,8 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
     /** @return the grid for what a tool puts on the diagram: an empty diagram gets the usual grid with its first element */
     private GridSnap placementSnap() {
         boolean isGridToBeGiven = model.settings.grid == null && model.elements.isEmpty();
-        return gridSnap(isGridToBeGiven ? DEFAULT_GRID : model.settings.grid);
+        Integer grid = isGridToBeGiven ? Integer.valueOf(DEFAULT_GRID) : model.settings.grid;
+        return gridSnap(grid);
     }
 
     private EndGluing endGluing(LineModel_V001 line, int index, List<Point2D.Double> path) {

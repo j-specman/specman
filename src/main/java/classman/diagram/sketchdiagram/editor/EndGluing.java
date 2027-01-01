@@ -1,5 +1,6 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 
@@ -10,7 +11,8 @@ import java.util.function.Supplier;
  * the shape it is glued to now (see {@link GlueFinder}). A shape which
  * has no ID is given one when the end is glued to it, and loses it again when the end moves on or the drag is put back.
  * An end which is glued already stays as it is while the point is still at the place where it is glued, so a slight
- * movement of the mouse doesn't turn the middle of a shape into a fixed point of its border. */
+ * movement of the mouse doesn't turn the middle of a shape into a fixed point of its border. A link is always glued
+ * to its middle, as in the other diagram editors: it stays a small thing, a fixed point would look like a mistake. */
 final class EndGluing {
     private final GlueFinder finder;
     private final LineEndModel_V001 before;
@@ -42,6 +44,9 @@ final class EndGluing {
         }
         if (isStillWhereItWas(spot)) {
             return before;
+        }
+        if (spot.target instanceof LinkModel_V001) {
+            return LineEndModel_V001.glued(idOf(spot.target));
         }
         return LineEndModel_V001.gluedAt(idOf(spot.target), spot.percent);
     }

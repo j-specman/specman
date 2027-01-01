@@ -48,14 +48,6 @@ public class LinkBoxLayout extends BoxLayout {
     /** The outline of the icon and the name together as a closed path which starts at the middle of the top, moved so
      * that the top left corner of the link is at the given point. Where the name is wider than the icon, it is a T. */
     public List<Point2D.Double> outlineAt(double x, double y) {
-        Rectangle2D.Double icon = hullAt(x, y).get(0);
-        Rectangle2D.Double name = hullAt(x, y).get(1);
-        Point2D.Double top = new Point2D.Double(icon.getCenterX(), icon.getMinY());
-        return List.of(top,
-            new Point2D.Double(icon.getMaxX(), icon.getMinY()), new Point2D.Double(icon.getMaxX(), icon.getMaxY()),
-            new Point2D.Double(name.getMaxX(), name.getMinY()), new Point2D.Double(name.getMaxX(), name.getMaxY()),
-            new Point2D.Double(name.getMinX(), name.getMaxY()), new Point2D.Double(name.getMinX(), name.getMinY()),
-            new Point2D.Double(icon.getMinX(), icon.getMaxY()), new Point2D.Double(icon.getMinX(), icon.getMinY()),
-            top);
+        return LinkArea.outlineOf(hullAt(x, y));
     }
 }

@@ -576,6 +576,23 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectElements(ReferringElements.withStereotype(model, stereotypeText));
  }
 
+ /** Selects the links which lead to the diagram with the ID, together if there are several. Nothing changes if the
+  * diagram has none.
+  * @return whether the diagram has one */
+ public boolean selectLinksToDiagram(String diagramId) {
+   List<AbstractElementModel_V001> links = new ArrayList<>();
+   for (LinkModel_V001 link : model.links()) {
+     if (diagramId.equals(link.targetDiagramId()) && layout.areaOf(link) != null) {
+       links.add(link);
+     }
+   }
+   if (links.isEmpty()) {
+     return false;
+   }
+   selectElements(links);
+   return true;
+ }
+
  /** @return the smallest area which holds the frames of the selection, null if nothing is framed */
  public Rectangle2D selectionArea() {
    Rectangle2D.Double union = null;

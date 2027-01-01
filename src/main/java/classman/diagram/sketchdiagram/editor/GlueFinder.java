@@ -1,6 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.model.v001.shared.AbstractElementModel_V001;
+import classman.diagram.common.render.LinkArea;
 import classman.diagram.common.render.PathGeometry;
 import classman.diagram.sketchdiagram.model.v001.LineEndModel_V001;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
@@ -18,7 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Tells what an end of a line which is dragged to a point is glued to. A free end is glued at the nearest percent of
- * the circumference of the topmost shape (box, ellipse, text field or closed line) which holds the point, if the point
+ * the circumference of the topmost shape (box, ellipse, text field, link or closed line) which holds the point, if the point
  * is in the glue zone of the shape: a narrow band inside its border, beginning at half the tolerance from the border and
  * as wide as a handle. At the border, or outside, and deeper inside, it stays free, so a line can point at a shape
  * without being connected and lie on a big background box. An end which is glued to a shape slides along its border as
@@ -43,6 +44,9 @@ final class GlueFinder {
         for (ShapeLayout shape : layout.shapes) {
             borders.put(shape.shape, ShapePaths.of(shape));
         }
+        for (LinkArea link : layout.links) {
+            borders.put(link.link, link.outline());
+        }
         for (LineLayout closed : layout.lines) {
             if (closed.line.isClosed()) {
                 borders.put(closed.line, closed.path);
@@ -51,7 +55,7 @@ final class GlueFinder {
         this.otherEndsShape = line.waypoints.isEmpty() ? targetOf(isStart ? line.end : line.start) : null;
     }
 
-    /** @return the shape or closed line the end is glued to, null if it is free */
+    /** @return the shape, link or closed line the end is glued to, null if it is free */
     AbstractElementModel_V001 targetOf(LineEndModel_V001 end) {
         if (!end.isGlued()) {
             return null;

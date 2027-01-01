@@ -11,6 +11,7 @@ import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.EditorIcons;
 import classman.diagram.common.editor.EditorKeys;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.LinkContextMenu;
 import classman.diagram.common.editor.LinkTip;
 import classman.diagram.common.editor.EditorViewPort;
@@ -30,6 +31,7 @@ import java.awt.Window;
 import java.awt.event.KeyEvent;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
@@ -176,6 +178,17 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         editing.selectIconsNamed(stereotypeName);
         showDiagram();
         SwingUtilities.invokeLater(this::scrollToSelection);
+    }
+
+    /** Selects the links which lead to the diagram with the ID, and shows them: the visible part of the diagram moves if
+     * it has to. Nothing changes if the diagram has none. */
+    public boolean showLinksToDiagram(String diagramId) {
+        if (!editing.selectLinksToDiagram(diagramId)) {
+            return false;
+        }
+        showDiagram();
+        SwingUtilities.invokeLater(this::scrollToSelection);
+        return true;
     }
 
     private void scrollToSelection() {
@@ -332,6 +345,20 @@ public class SketchDiagramEditorPanel extends JPanel implements EmbeddedDiagramE
         else {
             editing.createEllipse(x, y);
         }
+    }
+
+    /** Puts a link to each diagram into the diagram at the point on the screen, and selects the last one. Nothing
+     * happens if that is not on the visible part of the diagram, or a text is being typed.
+     * @return whether the links were put in */
+    @Override
+    public boolean dropDiagrams(List<HostDiagram> diagrams, Point screenPoint) {
+        Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+        if (inDiagram == null || textEditor.isEditing()) {
+            return false;
+        }
+        editing.putLinks(diagrams, inDiagram.x, inDiagram.y);
+        showDiagram();
+        return true;
     }
 
     private void shapeDropped(Point screenPoint, BiConsumer<Integer, Integer> create) {

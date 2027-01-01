@@ -5,6 +5,7 @@ import classman.diagram.common.profile.StereotypeTranslation;
 import classman.diagram.kind.DiagramKinds;
 import classman.diagram.sketchdiagram.editor.SketchDiagramEditorPanel;
 import classman.diagram.sketchdiagram.model.v001.io.SketchDiagramParseException;
+import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
 import classman.model.live.Diagram_LIMO;
 import classman.model.live.Stereotype_LIMO;
@@ -34,6 +35,13 @@ class SketchDiagramEditorView extends EditorDiagramView<SketchDiagramEditorPanel
 
   private SketchDiagramEditorView(Diagram_LIMO diagram, StandaloneSketchHost host, SketchDiagramEditorPanel editor) {
     super(diagram, host, editor);
+  }
+
+  @Override
+  void showElement(AbstractElement_LIMO element) {
+    if (element instanceof Diagram_LIMO) {
+      editor().showLinksToDiagram(element.id());
+    }
   }
 
   @Override

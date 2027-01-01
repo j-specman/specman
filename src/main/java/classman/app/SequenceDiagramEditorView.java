@@ -48,6 +48,9 @@ class SequenceDiagramEditorView extends EditorDiagramView<SequenceDiagramEditorP
     if (element instanceof Classifier_LIMO) {
       editor().showLifelinesOfType(element.id());
     }
+    else if (element instanceof Diagram_LIMO) {
+      editor().showLinksToDiagram(element.id());
+    }
   }
 
   @Override
