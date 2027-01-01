@@ -1,8 +1,10 @@
 package classman.diagram.sequencediagram.render;
 
+import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
 import classman.diagram.common.render.AttachTarget;
 import classman.diagram.common.render.Scene;
+import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.EventModel_V001;
@@ -35,11 +37,13 @@ public class SequenceDiagramLayout {
     public final List<ActivationArea> activationAreas;
     /** The fragments in the order of the source, an outer one before the ones inside of it. */
     public final List<FragmentArea> fragmentAreas;
+    /** The free boxes, the colored areas below all parts, in the order they are drawn, the last one on top. */
+    public final List<ShapeLayout> freeBoxes;
 
     public SequenceDiagramLayout(Scene scene, List<LifelineArea> lifelineAreas, List<MessageArea> messageAreas,
                                  List<NoteArea> noteAreas, List<AnchorLineArea> anchorLineAreas,
                                  List<DestroyArea> destroyAreas, List<ActivationArea> activationAreas,
-                                 List<FragmentArea> fragmentAreas) {
+                                 List<FragmentArea> fragmentAreas, List<ShapeLayout> freeBoxes) {
         this.scene = scene;
         this.lifelineAreas = List.copyOf(lifelineAreas);
         this.messageAreas = List.copyOf(messageAreas);
@@ -48,6 +52,17 @@ public class SequenceDiagramLayout {
         this.destroyAreas = List.copyOf(destroyAreas);
         this.activationAreas = List.copyOf(activationAreas);
         this.fragmentAreas = List.copyOf(fragmentAreas);
+        this.freeBoxes = List.copyOf(freeBoxes);
+    }
+
+    /** @return where the free box is drawn, null if it is not a free box of this layout */
+    public ShapeLayout freeBoxOf(AbstractDiagramElementModel_V001 box) {
+        for (ShapeLayout candidate : freeBoxes) {
+            if (candidate.shape == box) {
+                return candidate;
+            }
+        }
+        return null;
     }
 
     /** @return where the fragment is, null if it is not a fragment of this layout */

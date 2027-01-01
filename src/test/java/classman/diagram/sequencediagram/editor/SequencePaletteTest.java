@@ -85,14 +85,27 @@ class SequencePaletteTest {
     assertEquals(first, tracking.changeSetButton().getFont().getSize2D());
   }
 
-  /** From the top: lifelines, messages, self, create, delete, the two kinds of fragments, note, anchor, then what every
-   * editor has. The button which switches the texts has none. */
+  /** From the top: lifelines, messages, self, create, delete, the two kinds of fragments, note, anchor, then the box and
+   * the text which lie below all parts, then what every editor has. The button which switches the texts has none. */
   @Test
   void buttonsStandInTheAgreedOrder() {
     List<String> texts = buttons().stream().map(AbstractButton::getText).toList();
 
     assertEquals(List.of("Lifeline", "Message", "Self", "Create", "Delete", "Fragment alt", "Fragment group", "Note", "Anchor",
-      "Painter", "Zoom in", "Zoom out", "Copy", "Export"), texts.subList(0, 14));
+      "Box", "Text", "Painter", "Zoom in", "Zoom out", "Copy", "Export"), texts.subList(0, 16));
+  }
+
+  /** The buttons for the box and the text are dragged onto the diagram, and a click switches their tool on, which the
+   * button shows as pressed. */
+  @Test
+  void boxAndTextButtonsSwitchTheirToolsOn() {
+    button("Box").doClick();
+    button("Text").doClick();
+    palette.showFreeBoxToolArmed(false, true);
+
+    assertEquals(List.of("freeBoxToolToggled BOX", "freeBoxToolToggled TEXT"), listener.calls);
+    assertTrue(button("Text").isSelected());
+    assertFalse(button("Box").isSelected());
   }
 
   /** The button for messages offers the messages between lifelines, and the found and lost ones. Its first variant

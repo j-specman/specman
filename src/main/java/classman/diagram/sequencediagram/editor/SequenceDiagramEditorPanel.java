@@ -12,6 +12,11 @@ import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.HostClassDialog;
 import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.TextPlaceContextMenu;
+import classman.diagram.common.editor.shape.FreeBoxContextMenu;
+import classman.diagram.common.editor.shape.FreeBoxTool;
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeStyleChoice;
+import classman.diagram.common.editor.shape.ShapeStyleDialog;
 import classman.model.v001.shared.ElementStyleModel_V001;
 import classman.model.v001.shared.RelationEnd_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
@@ -66,6 +71,7 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
       textEditor::startLifelineType,
       textEditor::startStereotype,
       tag -> textEditor.startTaggedValue(editing.selectedLifeline(), tag), textEditor::startFragmentText,
+      textEditor::startFreeBox,
       this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
@@ -82,6 +88,9 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     keys.bindUndoRedo(editing);
     keys.bindDelete(editing::deleteSelected);
     keys.bindMenuShortcut(KeyEvent.VK_A, editing::selectAllElements);
+    keys.bindMenuShortcut(KeyEvent.VK_B, () -> editing.changeFreeBoxFormat(shapes -> shapes.setBold(!shapes.allBold())));
+    keys.bindMenuShortcut(KeyEvent.VK_I,
+      () -> editing.changeFreeBoxFormat(shapes -> shapes.setItalic(!shapes.allItalic())));
     keys.bindNudging(canvas, editing::canNudge, editing::nudgeSelected);
   }
 
@@ -184,6 +193,8 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     canvas.setSelection(editing.selectionMarks());
     palette.showToolArmed(editing.armedMessageKind(), editing.armedSpecialTool(), editing.armedFragmentOperator(),
       editing.isAnchorToolArmed(), editing.isFormatPainterArmed(), editing.canPickUpFormat());
+    palette.showFreeBoxToolArmed(editing.armedFreeBoxTool() == FreeBoxTool.BOX,
+      editing.armedFreeBoxTool() == FreeBoxTool.TEXT);
     canvas.refreshCursor();
   }
 
@@ -209,6 +220,9 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     else if (editing.selectedNote() != null) {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
     }
+    else if (editing.selectedFreeBox() != null) {
+      menu = new FreeBoxContextMenu(editing, texts, this::chooseFreeBoxStyle, this::showDiagram);
+    }
     else if (editing.selectedFragment() != null) {
       menu = new FragmentContextMenu(editing, editing.selectedFragment(), at, textEditor, texts,
         start -> chooseFragmentStyle(editing.selectedFragment(), start), this::showDiagram);
@@ -224,6 +238,14 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
     if (canvas.isShowing()) {
       menu.show(canvas, where.x, where.y);
     }
+  }
+
+  /** Asks the user for the style and the font look of the selected free box.
+   * @return null if the user cancels */
+  private ShapeStyleChoice chooseFreeBoxStyle() {
+    ShapeFormatting formatting = editing.freeBoxFormatting();
+    return ShapeStyleDialog.of(this, formatting, formatting.first().style.copy(), host.renderer().changePalette(),
+      host.renderer()::freeBoxPreview, host.changeSets(), texts).chooseLook();
   }
 
   /** Asks the user for the style of a note, starting from the given one. @return null if the user cancels */

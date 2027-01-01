@@ -3,6 +3,8 @@ package classman.diagram.sequencediagram.editor;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.render.shape.ShapeLayout;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
@@ -32,7 +34,7 @@ final class SequenceElementFrames {
   }
 
   /** @return the frame of the element: the head of a lifeline, the message with its text, the note, the X of a destroy,
-   * the bar, the box of a fragment, the route of an anchor line. Null if the element can't be selected, or the layout
+   * the bar, the box of a fragment, the route of an anchor line, the frame of a free box. Null if the element can't be selected, or the layout
    * doesn't show it. */
   static Rectangle2D of(SequenceDiagramLayout layout, AbstractElementModel_V001 element) {
     if (element instanceof LifelineModel_V001 lifeline) {
@@ -62,6 +64,10 @@ final class SequenceElementFrames {
     if (element instanceof AnchorLineModel_V001 anchorLine) {
       AnchorLineArea area = layout.areaOf(anchorLine);
       return area != null ? routeOf(area) : null;
+    }
+    if (element instanceof BoxModel_V001 freeBox) {
+      ShapeLayout shape = layout.freeBoxOf(freeBox);
+      return shape != null ? shape.frame : null;
     }
     return null;
   }

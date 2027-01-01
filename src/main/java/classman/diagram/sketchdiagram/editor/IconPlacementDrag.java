@@ -1,6 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.shape.GridSnap;
+import classman.diagram.common.editor.shape.PlacementDrag;
 import classman.diagram.common.model.v001.shape.IconModel_V001;
 import classman.diagram.common.render.shape.ShapeLayouter;
 
@@ -14,7 +15,7 @@ final class IconPlacementDrag extends PlacementDrag {
     }
 
     @Override
-    void place(int wantedWidth, int wantedHeight) {
+    protected void place(int wantedWidth, int wantedHeight) {
         int least = (int) ShapeLayouter.LEAST_EMPTY_SIZE;
         icon.width = Math.max(wantedWidth, least);
         icon.height = Math.max(wantedHeight, least);

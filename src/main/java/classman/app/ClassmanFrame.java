@@ -323,6 +323,7 @@ public class ClassmanFrame extends JFrame {
 
   private void exit() {
     if (canLeaveModel()) {
+      workingCopy.stop();
       System.exit(0);
     }
   }
@@ -341,6 +342,7 @@ public class ClassmanFrame extends JFrame {
     if (!canLeaveModel()) {
       return false;
     }
+    workingCopy.discardForReopening(file);
     Path source = ModelFileOpener.chooseSource(this, file);
     if (source == null) {
       return false;

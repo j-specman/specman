@@ -110,10 +110,16 @@ class PointerControl implements PointerListener {
     showDiagram.run();
   }
 
+  /** With the tool for a text on, the release puts the text, which got the width the mouse was pulled open to, and
+   * starts the typing into it. */
   @Override
   public void released(Point2D at) {
     editing.endDrag();
     showDiagram.run();
+    BoxModel_V001 placedText = editing.takePlacedFreeText();
+    if (placedText != null) {
+      editFreeBoxText.accept(placedText);
+    }
   }
 
   /** A double click on a waypoint of the selected relation deletes it, one on its line elsewhere adds a waypoint. A

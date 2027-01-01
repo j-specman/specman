@@ -1,11 +1,13 @@
 package classman.diagram.sketchdiagram.editor;
 
+import classman.diagram.common.editor.shape.BoxPlacementDrag;
 import classman.diagram.common.editor.shape.GridSnap;
 import classman.diagram.common.editor.shape.ShapeFormatting;
 import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.common.editor.shape.ShapeHandles;
 import classman.diagram.common.editor.shape.ShapeResizeDrag;
 import classman.diagram.common.editor.shape.ShapeTextSpecs;
+import classman.diagram.common.editor.shape.TextFieldPlacementDrag;
 import classman.diagram.common.editor.shape.VanishingShapes;
 import classman.diagram.common.editor.AbstractDiagramEditing;
 import classman.diagram.common.editor.EditorKeys;
@@ -728,13 +730,13 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         if (kind.isClosedLine()) {
             LineModel_V001 line = factory.closedLine(kind, x, y, newId());
             unplacedElement = line;
-            drag = new ClosedLinePlacementDrag(line, kind, x, y, snap, factory);
+            drag = new ShapeDragAdapter(new ClosedLinePlacementDrag(line, kind, x, y, snap, factory));
         }
         else {
             AbstractShapeModel_V001 shape = kind == SketchShapeKind.BOX ? factory.box(x, y, newId())
                 : factory.ellipse(x, y, newId());
             unplacedElement = shape;
-            drag = new BoxPlacementDrag(shape, snap, host.renderer()::minimumHeightOf);
+            drag = new ShapeDragAdapter(new BoxPlacementDrag(shape, snap, host.renderer()::minimumHeightOf));
         }
     }
 
@@ -744,7 +746,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         GridSnap snap = placementSnap();
         IconModel_V001 icon = factory.icon(snap.snap(at.getX()), snap.snap(at.getY()), armedIconName, newId());
         unplacedElement = icon;
-        drag = new IconPlacementDrag(icon, snap);
+        drag = new ShapeDragAdapter(new IconPlacementDrag(icon, snap));
     }
 
     /** A press with the tool of the text field prepares a text field with its top left corner at the point, snapped to the
@@ -754,7 +756,7 @@ public class SketchDiagramEditing extends AbstractDiagramEditing<SketchDiagramPa
         GridSnap snap = placementSnap();
         AbstractShapeModel_V001 field = factory.textField(snap.snap(at.getX()), snap.snap(at.getY()), newId());
         unplacedElement = field;
-        drag = new TextFieldPlacementDrag(field, snap, host.renderer()::minimumHeightOf);
+        drag = new ShapeDragAdapter(new TextFieldPlacementDrag(field, snap, host.renderer()::minimumHeightOf));
     }
 
     /** @return the grid for what a tool puts on the diagram: an empty diagram gets the usual grid with its first element */

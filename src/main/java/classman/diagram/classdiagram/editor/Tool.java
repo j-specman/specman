@@ -11,6 +11,10 @@ enum Tool {
   ASSOC_CLASS,
   /** Draws a dependency from a class or attribute to a class or attribute. */
   DEPENDENCY,
+  /** Puts a colored box behind the diagram where the mouse is pressed; a click gives it its usual size, pulling opens it. */
+  FREE_BOX,
+  /** Puts a text without a frame behind the diagram, which is typed at once; a click gives it its usual width. */
+  FREE_TEXT,
   /** Gives the style of the element which was selected when it was armed to the element which is clicked next. */
   FORMAT_PAINTER
 }

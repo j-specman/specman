@@ -86,6 +86,9 @@ class WorkingCopySession {
    * @param workingCopyUsed true if the model was read from the working copy and not from the file, which has then to stay
    */
   void start(Path file, ClassmanModel_LIMO model, boolean workingCopyUsed) {
+    if (modelFile != null && !modelFile.equals(file.toFile())) {
+      WorkingCopyFiles.deleteWorkingCopyFor(modelFile);
+    }
     modelFile = file.toFile();
     lastWrittenHash = hashOf(model);
     if (!workingCopyUsed) {
@@ -120,11 +123,21 @@ class WorkingCopySession {
     autosaveTimer.restart();
   }
 
-  /** Stops working with the working copy of the file, for a model which has no file now. */
+  /** Ends working with the file: its working copy is deleted, because the user has saved what counts or has given up
+   * the rest, and the model which the window shows next has no file. Nothing happens if there is no file. */
   void stop() {
     autosaveTimer.stop();
     loadTimer.stop();
+    WorkingCopyFiles.deleteWorkingCopyFor(modelFile);
     modelFile = null;
+  }
+
+  /** The user opens the file which is open again and has given up the model in the window: what the working copy holds
+   * is given up with it, so that nobody asks about it. Nothing happens for another file. */
+  void discardForReopening(Path file) {
+    if (modelFile != null && modelFile.getAbsoluteFile().equals(file.toAbsolutePath().toFile())) {
+      WorkingCopyFiles.deleteWorkingCopyFor(modelFile);
+    }
   }
 
   /** The model has been written to its file: the working copy is what the file says again. */

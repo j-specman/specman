@@ -153,6 +153,11 @@ grammar SequenceDiagram_V001;
 //     nothing, a larger one widens the box up to a margin before the next lifeline which the fragment doesn't cover.
 //     This lets the user push the box left so that the pentagon stands beside the leftmost lifeline instead of on it.
 //     Moving a side is no change which a change set tracks either.
+//   * A box is a colored area with an optional text, written as in SketchDiagram_V001.g4 (place, size, radius, look of
+//     the text, style, outline). It is drawn below every other part of the diagram, the boxes among themselves in the
+//     order of the source, the last one on top. It takes no part in the time: its place is always given, in the
+//     pixels of the diagram, and it doesn't move when events are added or removed. No message or anchor line ends at it.
+//     box (b1b1b1b1) at(40, 30) size(400, 260) radius=12 style(fill="#e8f0ff") line(width=2, dashed) "Billing"
 //   * A message refers to its two lifelines by their IDs, written bare (without parentheses, unlike the ID of the
 //     element itself). The lifelines need an ID for that.
 //   * The type of a lifeline is free text. type(id) is behind the text (and its change mark) and refers to the class of
@@ -197,6 +202,7 @@ element
     | note
     | anchorLine
     | activation
+    | box
     ;
 
 // What takes a row of the time. The source order is the time, so a fragment, which encloses events, is a block.
@@ -443,6 +449,61 @@ waypoint
     : LPAREN NUMBER COMMA NUMBER RPAREN
     ;
 
+// ------------------------------------------------------------ boxes
+
+// A colored area below all other parts of the diagram, the box of SketchDiagram_V001.g4 with the same rules. Fixed
+// order: place, size, the look of the text, the look of the shape, the text. The text is optional.
+box
+    : BOX shapeHead radiusSpec? textLook styleSpec? outlineSpec? shapeText?
+    ;
+
+shapeHead
+    : ELEMENT_ID? changeMark? placeSpec extentSpec
+    ;
+
+shapeText
+    : QUOTED_STRING textChange?
+    ;
+
+placeSpec
+    : AT LPAREN NUMBER COMMA NUMBER RPAREN
+    ;
+
+// size(120, 60) is the minimum size, width=160 only the width, the height is then the one of the text.
+extentSpec
+    : sizeSpec
+    | widthSpec
+    ;
+
+sizeSpec
+    : SIZE LPAREN NUMBER COMMA NUMBER RPAREN
+    ;
+
+radiusSpec
+    : RADIUS EQUALS NUMBER
+    ;
+
+textLook
+    : alignSpec? BOLD? ITALIC?
+    ;
+
+alignSpec
+    : ALIGN LPAREN horizontal=(LEFT | CENTER | RIGHT) COMMA vertical=(TOP | MIDDLE | BOTTOM) RPAREN
+    ;
+
+// line(width=2, dashed, sketchy): the width in pixels, the pattern and the hand-drawn look. Each may stand once, dashed
+// and dotted exclude each other.
+outlineSpec
+    : LINE_WORD LPAREN outlineEntry (COMMA outlineEntry)* RPAREN
+    ;
+
+outlineEntry
+    : WIDTH EQUALS NUMBER
+    | DASHED
+    | DOTTED
+    | SKETCHY
+    ;
+
 // ------------------------------------------------------------ marks and words
 
 changeMark
@@ -489,6 +550,7 @@ plainWord
     | SEQUENCEDIAGRAM | SETTINGS | ZOOM | LIFELINE | ACTOR | MESSAGE | ASYNC | RETURN | CREATE | DELETE | DESTROY | LOST | FOUND | NOTE | ANCHOR | ROUTE | TOP | RIGHT | BOTTOM | LEFT | TYPE | AT | WIDTH
     | ACTIVATION | FROM | TO | EXTEND | Y | LEAVES | ARRIVES | FRAGMENT | OPERAND | COVERS | HEIGHT
     | STYLE | FILL | TEXTCOLOR | LINECOLOR | FONT | FONTSIZE
+    | BOX | SIZE | RADIUS | ALIGN | CENTER | MIDDLE | BOLD | ITALIC | LINE_WORD | DASHED | DOTTED | SKETCHY
     ;
 
 // ============================================================
@@ -537,6 +599,18 @@ TEXTCOLOR    : 'textcolor' ;
 LINECOLOR    : 'linecolor' ;
 FONT         : 'font' ;
 FONTSIZE     : 'fontsize' ;
+CENTER       : 'center' ;
+BOX          : 'box' ;
+SIZE         : 'size' ;
+RADIUS       : 'radius' ;
+ALIGN        : 'align' ;
+MIDDLE       : 'middle' ;
+BOLD         : 'bold' ;
+ITALIC       : 'italic' ;
+LINE_WORD    : 'line' ;
+DASHED       : 'dashed' ;
+DOTTED       : 'dotted' ;
+SKETCHY      : 'sketchy' ;
 
 ARROW        : '->' ;
 LINE         : '--' ;

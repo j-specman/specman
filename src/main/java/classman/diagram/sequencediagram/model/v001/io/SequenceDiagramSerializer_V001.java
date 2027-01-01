@@ -3,6 +3,8 @@ package classman.diagram.sequencediagram.model.v001.io;
 import classman.model.v001.shared.io.EnvelopeLine_V001;
 import classman.model.v001.shared.AbstractElementModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
+import classman.diagram.common.model.v001.io.ShapeSourceText_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.sequencediagram.model.v001.ActivationModel_V001;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.EventModel_V001;
@@ -75,6 +77,8 @@ public class SequenceDiagramSerializer_V001 {
             appendNote(out, note);
         } else if (element instanceof AnchorLineModel_V001 line) {
             appendAnchorLine(out, line);
+        } else if (element instanceof BoxModel_V001 box) {
+            ShapeSourceText_V001.appendShape(out, "box", box, INDENT);
         } else {
             throw new IllegalArgumentException("Unknown diagram element: " + element.getClass().getName());
         }

@@ -4,6 +4,8 @@ import classman.diagram.common.editor.DiagramCanvas;
 import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.InlineTextField;
 import classman.diagram.common.editor.InlineTextSpec;
+import classman.diagram.common.editor.shape.ShapeTextEditor;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.render.StereotypeRow;
 import classman.diagram.common.render.TextFont;
 import classman.model.v001.shared.TaggedValueModel_V001;
@@ -37,6 +39,7 @@ class SequenceTextEditor {
   private final DiagramCanvas canvas;
   private final SequenceDiagramEditing editing;
   private final Runnable showDiagram;
+  private final ShapeTextEditor freeBoxText;
   private InlineTextField field;
   private Predicate<String> accepts;
   private Consumer<String> committer;
@@ -47,9 +50,38 @@ class SequenceTextEditor {
     this.canvas = canvas;
     this.editing = editing;
     this.showDiagram = showDiagram;
+    this.freeBoxText = new ShapeTextEditor(canvas, editing::freeBoxTextSpecOf, editing::setFreeBoxText, showDiagram);
   }
 
-  boolean isEditing() { return field != null; }
+  boolean isEditing() { return field != null || freeBoxText.isEditing(); }
+
+  /** Starts to edit the text of a free box, or to type the content of a text which was just put on the diagram.
+   * Nothing happens while another text is being edited, or if a change set has removed the box. */
+  void startFreeBox(BoxModel_V001 box) {
+    if (isEditing() || box.isRemoved()) {
+      return;
+    }
+    if (editing.isPendingFreeText(box)) {
+      startTypingIntoPendingFreeText(box);
+    }
+    else {
+      freeBoxText.start(box);
+    }
+  }
+
+  private void startTypingIntoPendingFreeText(BoxModel_V001 box) {
+    freeBoxText.startPending(box, text -> editing.setFreeBoxText(box, text), editing::cancelPendingFreeText);
+  }
+
+  /** Puts a text without a frame behind the diagram at the point, and starts to type it. It goes away again if nothing
+   * is typed. A text which is being typed is finished first. */
+  void startNewFreeText(int x, int y) {
+    freeBoxText.finish();
+    commit(false);
+    BoxModel_V001 box = editing.newFreeText(x, y);
+    showDiagram.run();
+    startTypingIntoPendingFreeText(box);
+  }
 
   /** Starts to edit the text of the message. Nothing happens while another text is being edited.
    * @param isNewMessage true for a message which has just been drawn and is not yet in the history */
@@ -288,6 +320,7 @@ void startFragmentText(FragmentTextTarget target) {
 
   /** Closes the field without taking over what was typed, because the diagram has been read anew. */
   void abandon() {
+    freeBoxText.abandon();
     if (field != null) {
       close();
     }

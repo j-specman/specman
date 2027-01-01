@@ -1,5 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
+import classman.diagram.common.editor.shape.FreeBoxTool;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineKind_V001;
 import classman.diagram.sequencediagram.model.v001.MessageKind_V001;
@@ -13,6 +14,15 @@ interface SequencePaletteListener {
 
   /** The button for notes was released at the point of the screen. */
   void noteDropped(Point screenPoint);
+
+  /** The button for free boxes was released at the point of the screen. */
+  void freeBoxDropped(Point screenPoint);
+
+  /** The button for free texts was released at the point of the screen. */
+  void freeTextDropped(Point screenPoint);
+
+  /** The button for free boxes or free texts was clicked: it arms the tool, or puts it away if it is armed already. */
+  void freeBoxToolToggled(FreeBoxTool tool);
 
   /** The mouse was pressed on a button which is dragged and not switched on, so that a tool which is armed is put away. */
   void dragSourcePressed();

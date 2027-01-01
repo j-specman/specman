@@ -6,6 +6,7 @@ import classman.diagram.common.editor.EditorIcons;
 import classman.diagram.common.editor.EditorTexts;
 import classman.diagram.common.editor.PaletteVariant;
 import classman.diagram.common.editor.VariantButton;
+import classman.diagram.common.editor.shape.FreeBoxTool;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineKind_V001;
 import classman.diagram.sequencediagram.model.v001.MessageKind_V001;
@@ -19,7 +20,8 @@ import java.util.List;
  * from one button with variants; the self message, synchronous or asynchronous, from one button with variants; create and
  * delete, which have buttons of their own; the fragments
  * whose cases are told apart (alt, par) and those with one case, a button with variants each; the note, which is dragged
- * onto the diagram, and the anchor line. Behind them stand the buttons which every editor has, see
+ * onto the diagram, and the anchor line; then, in a group of their own, the free box and the free text, which lie below
+ * all other parts and are dragged onto the diagram or switched on as tools. Behind them stand the buttons which every editor has, see
  * {@link AbstractEditorPalette}.
  */
 class SequencePalette extends AbstractEditorPalette {
@@ -63,6 +65,8 @@ class SequencePalette extends AbstractEditorPalette {
     singleOperandButton = addFragmentButton("variantSingleOperandFragment", SINGLE_OPERAND_OPERATORS);
     addDragButton("note", EditorIcons.NOTE, listener::noteDropped);
     addToolButton("anchor", EditorIcons.ANCHOR, anchorButton, listener::anchorToolToggled);
+    addFreeBoxButtons(EditorIcons.BOX, EditorIcons.TEXT_FIELD, listener::freeBoxDropped, listener::freeTextDropped,
+      () -> listener.freeBoxToolToggled(FreeBoxTool.BOX), () -> listener.freeBoxToolToggled(FreeBoxTool.TEXT));
     addStandardButtons(listener::formatPainterToggled, listener::zoomedIn, listener::zoomedOut, listener::copied,
       listener::exported);
   }

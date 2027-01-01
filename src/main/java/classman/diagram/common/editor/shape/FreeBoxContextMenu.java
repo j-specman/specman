@@ -1,8 +1,6 @@
-package classman.diagram.classdiagram.editor;
+package classman.diagram.common.editor.shape;
 
 import classman.diagram.common.editor.EditorTexts;
-import classman.diagram.common.editor.shape.ShapeFormatting;
-import classman.diagram.common.editor.shape.ShapeStyleChoice;
 import classman.diagram.common.model.v001.shape.HorizontalAlign_V001;
 import classman.diagram.common.model.v001.shape.VerticalAlign_V001;
 
@@ -19,15 +17,15 @@ import java.util.function.Supplier;
 
 /** The menu of a selected free box: its style, bold and italic, the alignment of its text, and its place in the order of
  * the boxes, which decides which one lies on top. */
-class FreeBoxContextMenu extends JPopupMenu {
-  private final DiagramEditing editing;
+public class FreeBoxContextMenu extends JPopupMenu {
+  private final FreeBoxMenuActions editing;
   private final EditorTexts texts;
   private final Runnable showDiagram;
 
   /** @param stylePicker asks the user for the style and the font look of the box, and gives null if the user cancels
    * @param showDiagram shows the diagram as the editing has it now */
-  FreeBoxContextMenu(DiagramEditing editing, EditorTexts texts, Supplier<ShapeStyleChoice> stylePicker,
-                     Runnable showDiagram) {
+  public FreeBoxContextMenu(FreeBoxMenuActions editing, EditorTexts texts, Supplier<ShapeStyleChoice> stylePicker,
+                            Runnable showDiagram) {
     this.editing = editing;
     this.texts = texts;
     this.showDiagram = showDiagram;

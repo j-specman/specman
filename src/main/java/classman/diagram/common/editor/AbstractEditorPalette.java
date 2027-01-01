@@ -40,6 +40,8 @@ public abstract class AbstractEditorPalette extends JToolBar {
   private final EditorTexts texts;
   private final List<AbstractButton> elementButtons = new ArrayList<>();
   private final JToggleButton formatPainterButton = new JToggleButton();
+  private JToggleButton freeBoxButton;
+  private JToggleButton freeTextButton;
   private final JButton toggleButton = new JButton();
   private final Map<AbstractButton, String> labels = new HashMap<>();
   private final Map<AbstractButton, String> tooltips = new HashMap<>();
@@ -166,6 +168,22 @@ public abstract class AbstractEditorPalette extends JToolBar {
   protected void addToolButton(String key, String iconPath, JToggleButton button, Runnable toggled) {
     button.addActionListener(e -> toggled.run());
     addElementButton(button, key, iconPath == null ? null : EditorIcons.read(iconPath, EditorIcons.SIZE));
+  }
+
+  /** Adds the group of the buttons for the free box and the free text behind the diagram, apart from the buttons of the
+   * formal elements: each is dragged onto the diagram, as well as switched on as a tool by a click, which is then used
+   * by clicking or pulling on the diagram, as the sketch diagram does it. */
+  protected void addFreeBoxButtons(String boxIconPath, String textIconPath, Consumer<Point> boxDropped,
+                                   Consumer<Point> textDropped, Runnable boxToolToggled, Runnable textToolToggled) {
+    addSeparator();
+    freeBoxButton = addDragToolButton("freebox", boxIconPath, boxDropped, boxToolToggled);
+    freeTextButton = addDragToolButton("freetext", textIconPath, textDropped, textToolToggled);
+  }
+
+  /** Shows which of the tools for the free box and the free text is switched on, if one is, as a pressed button. */
+  public void showFreeBoxToolArmed(boolean isBoxToolArmed, boolean isTextToolArmed) {
+    freeBoxButton.setSelected(isBoxToolArmed);
+    freeTextButton.setSelected(isTextToolArmed);
   }
 
   protected void addActionButton(String key, String iconPath, Runnable pressed) {

@@ -5,6 +5,7 @@ import classman.diagram.common.editor.CopyAndExport;
 import classman.diagram.common.editor.DiagramCanvas;
 import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.shape.FreeBoxTool;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineKind_V001;
 import classman.diagram.sequencediagram.model.v001.MessageKind_V001;
@@ -55,6 +56,30 @@ class SequencePaletteActions implements SequencePaletteListener {
     if (inDiagram != null) {
       textEditor.startNewNote(inDiagram.x, inDiagram.y);
     }
+  }
+
+  @Override
+  public void freeBoxDropped(Point screenPoint) {
+    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+    if (inDiagram != null) {
+      editing.newFreeBox(inDiagram.x, inDiagram.y);
+      showDiagram.run();
+    }
+  }
+
+  /** Puts a free text where its button was dropped, if that is on the diagram, and lets the user type it. */
+  @Override
+  public void freeTextDropped(Point screenPoint) {
+    Point inDiagram = DropPoint.diagramPointOf(scrollPane, canvas, screenPoint);
+    if (inDiagram != null) {
+      textEditor.startNewFreeText(inDiagram.x, inDiagram.y);
+    }
+  }
+
+  @Override
+  public void freeBoxToolToggled(FreeBoxTool tool) {
+    editing.toggleFreeBoxTool(tool);
+    showDiagram.run();
   }
 
   @Override

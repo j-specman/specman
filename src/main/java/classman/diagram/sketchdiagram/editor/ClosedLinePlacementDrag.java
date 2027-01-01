@@ -1,6 +1,7 @@
 package classman.diagram.sketchdiagram.editor;
 
 import classman.diagram.common.editor.shape.GridSnap;
+import classman.diagram.common.editor.shape.PlacementDrag;
 import classman.diagram.sketchdiagram.model.v001.LineModel_V001;
 
 /** The pulling open of a new closed line, whose corners are stretched to the rectangle which is pulled open. It doesn't
@@ -25,7 +26,7 @@ final class ClosedLinePlacementDrag extends PlacementDrag {
     }
 
     @Override
-    void place(int wantedWidth, int wantedHeight) {
+    protected void place(int wantedWidth, int wantedHeight) {
         factory.place(line, kind, x, y, Math.max(wantedWidth, LineResizeDrag.MINIMUM_SIZE),
             Math.max(wantedHeight, LineResizeDrag.MINIMUM_SIZE));
     }

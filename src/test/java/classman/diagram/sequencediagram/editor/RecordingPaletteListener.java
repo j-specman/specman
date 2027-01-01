@@ -1,5 +1,6 @@
 package classman.diagram.sequencediagram.editor;
 
+import classman.diagram.common.editor.shape.FreeBoxTool;
 import classman.diagram.sequencediagram.model.v001.FragmentOperator_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineKind_V001;
 import classman.diagram.sequencediagram.model.v001.MessageKind_V001;
@@ -20,6 +21,21 @@ class RecordingPaletteListener implements SequencePaletteListener {
   @Override
   public void noteDropped(Point screenPoint) {
     calls.add("noteDropped");
+  }
+
+  @Override
+  public void freeBoxDropped(Point screenPoint) {
+    calls.add("freeBoxDropped");
+  }
+
+  @Override
+  public void freeTextDropped(Point screenPoint) {
+    calls.add("freeTextDropped");
+  }
+
+  @Override
+  public void freeBoxToolToggled(FreeBoxTool tool) {
+    calls.add("freeBoxToolToggled " + tool);
   }
 
   @Override

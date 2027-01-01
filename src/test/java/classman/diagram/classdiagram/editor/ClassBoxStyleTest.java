@@ -6,6 +6,8 @@ import classman.diagram.classdiagram.model.v001.io.ClassDiagramParseException;
 import classman.diagram.classdiagram.model.v001.io.ClassDiagramParser_V001;
 import classman.diagram.classdiagram.render.ClassDiagramScene;
 import classman.diagram.common.editor.EditorTexts;
+import classman.diagram.common.editor.shape.FreeBoxContextMenu;
+import classman.diagram.common.editor.shape.FreeBoxOrder;
 import classman.diagram.common.editor.shape.OutlineChoice;
 import classman.diagram.common.editor.shape.ShapePreview;
 import classman.diagram.common.editor.shape.ShapeStyleChoice;

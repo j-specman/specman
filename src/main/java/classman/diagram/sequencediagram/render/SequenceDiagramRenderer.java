@@ -1,5 +1,6 @@
 package classman.diagram.sequencediagram.render;
 
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.render.AwtTextMeasurer;
 import classman.diagram.common.render.ChangeColors;
 import classman.diagram.common.render.ChangePalette;
@@ -8,6 +9,7 @@ import classman.diagram.common.render.Scene;
 import classman.diagram.common.render.StereotypeLook;
 import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.StereotypeRow;
+import classman.diagram.common.render.shape.ShapeLayouter;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagramModel_V001;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParseException;
 import classman.diagram.sequencediagram.model.v001.io.SequenceDiagramParser_V001;
@@ -72,6 +74,18 @@ public final class SequenceDiagramRenderer {
   /** @return the sizes which a fragment can't be made smaller than, for the editor */
   public FragmentSizes fragmentSizes() {
     return new SequenceDiagramLayouter(new AwtTextMeasurer(), changeColors, stereotypes).fragmentSizes();
+  }
+
+  /** @return the picture of a diagram which has the box alone, for the preview of the style dialog */
+  public Scene freeBoxPreview(AbstractShapeModel_V001 box) {
+    SequenceDiagramModel_V001 diagram = new SequenceDiagramModel_V001(null);
+    diagram.elements.add(box);
+    return layout(diagram);
+  }
+
+  /** @return the height which the text of the free box needs at its width, the least the editor lets the box be made */
+  public double minimumHeightOf(AbstractShapeModel_V001 box) {
+    return new ShapeLayouter(new AwtTextMeasurer(), changeColors).minimumHeight(box);
   }
 
   /** @return the scene of the diagram and where its lifelines and messages are, for the editor

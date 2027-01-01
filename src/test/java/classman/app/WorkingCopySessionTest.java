@@ -18,6 +18,7 @@ import java.util.function.BooleanSupplier;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The working copy follows the model in the window, and the model in the window follows the working copy. */
 class WorkingCopySessionTest {
@@ -68,15 +69,64 @@ class WorkingCopySessionTest {
   @Test
   void stoppedSessionLeavesFilesAlone() throws Exception {
     session.stop();
-    String before = Files.readString(workingCopy);
     ClassmanModel_LIMO model = shown.get();
 
     model.createPackage(model.root(), "Billing");
-    AtomicTextFile.write(workingCopy, before + "\n");
+    AtomicTextFile.write(workingCopy, "outside\n");
     Thread.sleep(4L * SHORT_INTERVAL_MS);
 
-    assertEquals(before + "\n", Files.readString(workingCopy));
+    assertEquals("outside\n", Files.readString(workingCopy));
     assertEquals(model, shown.get());
+  }
+
+  /** The working copy doesn't outlive the work on the file: closing the program leaves nothing beside the file. */
+  @Test
+  void stoppingDeletesWorkingCopy() {
+    session.stop();
+
+    assertFalse(Files.exists(workingCopy));
+  }
+
+  /** The model file is never touched when the session ends, whatever the model in the window says. */
+  @Test
+  void stoppingKeepsModelFile() throws Exception {
+    String saved = Files.readString(file);
+    shown.get().createPackage(shown.get().root(), "Billing");
+
+    session.stop();
+
+    assertEquals(saved, Files.readString(file));
+  }
+
+  /** Opening the open file again after giving up its changes: the working copy with those changes is gone. */
+  @Test
+  void reopeningDiscardsWorkingCopy() throws Exception {
+    AtomicTextFile.write(workingCopy, "changes which the user gave up\n");
+
+    session.discardForReopening(file);
+
+    assertFalse(Files.exists(workingCopy));
+  }
+
+  /** Trying to open another file doesn't touch the working copy of the open one: that file stays open if the other one
+   * can't be loaded. The working copy goes when the other file is shown, see {@link #otherFileTakesOverWorkingCopy}. */
+  @Test
+  void openingAttemptLeavesOpenFileAlone() throws Exception {
+    session.discardForReopening(directory.resolve("other.clm"));
+
+    assertTrue(Files.exists(workingCopy));
+  }
+
+  /** Working with another file ends the work on the first, whose working copy goes. */
+  @Test
+  void otherFileTakesOverWorkingCopy() throws Exception {
+    Path other = directory.resolve("other.clm");
+    Files.writeString(other, Files.readString(file));
+
+    session.start(other, shown.get(), false);
+
+    assertFalse(Files.exists(workingCopy));
+    assertTrue(Files.exists(WorkingCopyFiles.workingCopyFor(other.toFile()).toPath()));
   }
 
   /** What is written to the working copy from outside replaces the model, which then has no undo steps. */

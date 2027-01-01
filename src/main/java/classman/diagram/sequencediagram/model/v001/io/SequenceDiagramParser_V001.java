@@ -3,6 +3,10 @@ package classman.diagram.sequencediagram.model.v001.io;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.SettingsSpecContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.SettingEntryContext;
 import classman.diagram.common.model.v001.io.SettingEntry_V001;
+import classman.diagram.common.model.v001.io.OutlineEntrySyntax_V001;
+import classman.diagram.common.model.v001.io.ShapeReader_V001;
+import classman.diagram.common.model.v001.io.ShapeSyntax_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.io.DiagramSettingsReader_V001;
 import classman.diagram.common.model.v001.DiagramSettingsModel_V001;
 import classman.model.v001.shared.ChangeModel_V001;
@@ -40,11 +44,16 @@ import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.An
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachAnchorContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.AttachRouteContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.BackupTextContext;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.BoxContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.ChangeMarkContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.DestroyContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.DiagramNameContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.ElementContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.EventContext;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.ExtentSpecContext;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.OutlineEntryContext;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.ShapeHeadContext;
+import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.TextLookContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.CombinedFragmentContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.LifelineContext;
 import classman.diagram.sequencediagram.model.v001.SequenceDiagram_V001Parser.LinePointContext;
@@ -77,6 +86,8 @@ import static classman.model.v001.shared.io.SourceText_V001.unquote;
 public class SequenceDiagramParser_V001 {
     private final DiagramSettingsReader_V001<SequenceDiagramParseException> settingsReader =
         new DiagramSettingsReader_V001<>(SequenceDiagramParseException::new);
+    private final ShapeReader_V001<SequenceDiagramParseException> shapes =
+        new ShapeReader_V001<>(SequenceDiagramParseException::new);
     private final StyleSpecReader_V001<SequenceDiagramParseException> noteStyleReader =
         new StyleSpecReader_V001<>("note", StyleProperty_V001.ALL, SequenceDiagramParseException::new);
     private final StyleSpecReader_V001<SequenceDiagramParseException> lifelineStyleReader =
@@ -136,7 +147,57 @@ public class SequenceDiagramParser_V001 {
         if (element.activation() != null) {
             return buildActivation(element.activation());
         }
+        if (element.box() != null) {
+            return buildBox(element.box());
+        }
         return buildEvent(element.event());
+    }
+
+    // ---- boxes ----
+
+    private BoxModel_V001 buildBox(BoxContext ctx) throws SequenceDiagramParseException {
+        ShapeSyntax_V001 syntax = shapeSyntax(ctx);
+        if (ctx.radiusSpec() != null) {
+            syntax.radius = ctx.radiusSpec().NUMBER().getSymbol();
+        }
+        return shapes.readBox(syntax);
+    }
+
+    /** Finds the parts of a box in the parse tree, as the sketch and the class diagram do. */
+    private ShapeSyntax_V001 shapeSyntax(BoxContext ctx) throws SequenceDiagramParseException {
+        ShapeHeadContext head = ctx.shapeHead();
+        ShapeSyntax_V001 syntax = new ShapeSyntax_V001();
+        syntax.id = id(head.ELEMENT_ID());
+        syntax.change = change(head.changeMark());
+        syntax.x = head.placeSpec().NUMBER(0).getSymbol();
+        syntax.y = head.placeSpec().NUMBER(1).getSymbol();
+        ExtentSpecContext extent = head.extentSpec();
+        if (extent.sizeSpec() != null) {
+            syntax.width = extent.sizeSpec().NUMBER(0).getSymbol();
+            syntax.height = extent.sizeSpec().NUMBER(1).getSymbol();
+        }
+        else {
+            syntax.width = extent.widthSpec().NUMBER().getSymbol();
+        }
+        TextLookContext look = ctx.textLook();
+        if (look.alignSpec() != null) {
+            syntax.alignHorizontal = look.alignSpec().horizontal.getText();
+            syntax.alignVertical = look.alignSpec().vertical.getText();
+        }
+        syntax.isBold = look.BOLD() != null;
+        syntax.isItalic = look.ITALIC() != null;
+        syntax.styleSpec = ctx.styleSpec();
+        if (ctx.outlineSpec() != null) {
+            for (OutlineEntryContext entry : ctx.outlineSpec().outlineEntry()) {
+                syntax.outline.add(new OutlineEntrySyntax_V001(entry.getStart(),
+                    entry.NUMBER() == null ? null : entry.NUMBER().getSymbol()));
+            }
+        }
+        if (ctx.shapeText() != null) {
+            syntax.text = unquote(ctx.shapeText().QUOTED_STRING().getText());
+            syntax.textChange = textChange(ctx.shapeText().textChange());
+        }
+        return syntax;
     }
 
     private EventModel_V001 buildEvent(EventContext event) throws SequenceDiagramParseException {

@@ -1,8 +1,14 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.diagram.common.editor.shape.FreeBoxEditing;
+import classman.diagram.common.editor.shape.FreeBoxPlacement;
+import classman.diagram.common.editor.shape.FreeBoxTool;
+import classman.diagram.common.editor.shape.FreeBoxMenuActions;
+import classman.diagram.common.editor.shape.FreeBoxOrder;
 import classman.diagram.common.editor.shape.ShapeFormatting;
 import classman.diagram.common.editor.shape.ShapeLook;
 import classman.diagram.common.editor.shape.VanishingShapes;
+import classman.diagram.common.editor.shape.ShapeDrag;
 import classman.diagram.common.editor.shape.ShapeHandle;
 import classman.diagram.common.editor.FormatPainter;
 import classman.diagram.common.editor.AttachCandidate;
@@ -100,7 +106,7 @@ import java.util.stream.Stream;
  * and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the sources
  * which this editing reported itself, so they never reach back to what happened before the editor was opened. */
 public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseException>
-    implements HandleSelection {
+    implements HandleSelection, FreeBoxMenuActions {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final ClassEditorHost host;
   private final FreeBoxEditing freeBoxEditing;
@@ -120,6 +126,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private PendingBlankText pendingStereotype;
   private AbstractBoxModel_V001 pendingBox;
   private BoxModel_V001 pendingFreeText;
+  private FreeBoxPlacement placement;
+  private BoxModel_V001 placedFreeText;
   private ClassDiagramScene scene;
   private AbstractDiagramElementModel_V001 selected;
   private AbstractMemberModel_V001 selectedMember;
@@ -139,7 +147,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   public DiagramEditing(String source, ClassEditorHost host) throws ClassDiagramParseException {
     super(host);
     this.host = host;
-    this.freeBoxEditing = new FreeBoxEditing(host);
+    this.freeBoxEditing = new FreeBoxEditing(box -> host.renderer().minimumHeightOf(box));
     this.texts = new EditorTexts(host.locale());
     open(source);
   }
@@ -153,6 +161,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     pendingStereotype = new PendingBlankText("");
     pendingBox = null;
     pendingFreeText = null;
+    placement = null;
+    placedFreeText = null;
     scene = host.renderer().layout(model);
     select(null);
     band = null;
@@ -551,7 +561,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return what the text field for the text of the free box needs to know */
   InlineTextSpec freeBoxTextSpecOf(AbstractShapeModel_V001 box) {
-    return freeBoxEditing.textSpecOf(box, scene);
+    return freeBoxEditing.textSpecOf(scene.freeBoxOf(box));
   }
 
   /** Gives the free box the text, which is one operation; the empty text takes the text away. While changes are
@@ -598,7 +608,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** @return the look of the selected free box, which the menu shows and the style dialog changes
    * @throws IllegalStateException if no free box is selected */
-  ShapeFormatting freeBoxFormatting() {
+  @Override
+  public ShapeFormatting freeBoxFormatting() {
     BoxModel_V001 box = selectedFreeBox();
     if (box == null) {
       throw new IllegalStateException("No free box is selected");
@@ -609,27 +620,31 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Changes the look of the selected free box, as one operation if the change changed something. Not marked as a
    * change which a change set tracks.
    * @param change changes the look and tells whether it changed anything */
-  void changeFreeBoxFormat(Predicate<ShapeFormatting> change) {
+  @Override
+  public void changeFreeBoxFormat(Predicate<ShapeFormatting> change) {
     if (canChangeFreeBox() && change.test(freeBoxFormatting())) {
       publish();
     }
   }
 
   /** @return whether a free box is selected which can get another look and text: no change set has removed it */
-  boolean canChangeFreeBox() {
+  @Override
+  public boolean canChangeFreeBox() {
     BoxModel_V001 box = selectedFreeBox();
     return box != null && !box.isRemoved();
   }
 
   /** @return whether the order of the free boxes can be changed: there are two at least */
-  boolean canOrderFreeBox() {
+  @Override
+  public boolean canOrderFreeBox() {
     return selectedFreeBox() != null && model.freeBoxes().size() > 1;
   }
 
   /** Moves the selected free box in the order of the boxes, which decides which one is drawn on top. One operation if
    * the order changed. */
-  void orderFreeBox(FreeBoxOrder.Step step) {
-    if (canOrderFreeBox() && new FreeBoxOrder().move(model, scene, selectedFreeBox(), step)) {
+  @Override
+  public void orderFreeBox(FreeBoxOrder.Step step) {
+    if (canOrderFreeBox() && new FreeBoxOrder().move(model.elements, scene::freeBoxOf, selectedFreeBox(), step)) {
       publish();
     }
   }
@@ -684,14 +699,14 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * none or no free box is selected */
   ShapeHandle freeBoxHandleAt(Point2D point, double tolerance) {
     BoxModel_V001 box = selectedFreeBox();
-    return box == null ? null : freeBoxEditing.handleAt(box, scene, point, tolerance);
+    return box == null ? null : freeBoxEditing.handleAt(box, scene.freeBoxOf(box), point, tolerance);
   }
 
   /** @return the points of the handles of the selected free box, the one for the radius if it is asked for, else those
    * for the size, none if no free box is selected */
   private List<Point2D> freeBoxHandlePoints(boolean isRadius) {
     BoxModel_V001 box = selectedFreeBox();
-    return box == null ? List.of() : freeBoxEditing.handlePoints(box, scene, isRadius);
+    return box == null ? List.of() : freeBoxEditing.handlePoints(box, scene.freeBoxOf(box), isRadius);
   }
 
   /** @return the color for the frame around the selected box if the usual one can't be told from the change set which
@@ -1311,7 +1326,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   private Drag newDrag(Point2D at, double tolerance) {
     BoxModel_V001 freeBox = selectedFreeBox();
     if (freeBox != null) {
-      return freeBoxEditing.dragOf(freeBox, scene, at, tolerance);
+      ShapeDrag freeBoxDrag = freeBoxEditing.dragOf(freeBox, scene.freeBoxOf(freeBox), at, tolerance);
+      return freeBoxDrag == null ? null : new FreeBoxDrag(freeBoxDrag);
     }
     AbstractDiagramElementModel_V001 groupMember = groupMemberAt(at, tolerance);
     if (groupMember != null) {
@@ -1402,7 +1418,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
         new GroupLines(model, placedMembers()).waypointLists());
     }
     else if (selectedFreeBox() != null) {
-      drag = freeBoxEditing.moveFromOrigin(selectedFreeBox());
+      drag = new FreeBoxDrag(freeBoxEditing.moveFromOrigin(selectedFreeBox()));
     }
     else {
       drag = new BoxDrag((AbstractBoxModel_V001) selected, origin, scene, positionFreezer());
@@ -1528,6 +1544,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * at most the tolerance close, so that the line is vertical or horizontal. Nothing is reported to the host until the
    * drag ends. */
   public void dragTo(Point2D at, double snapTolerance) {
+    if (placement != null) {
+      pullPlacement(at);
+      return;
+    }
     if (drawing != null) {
       drawing.to(at, snapTolerance);
       return;
@@ -1558,6 +1578,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** Leaves the dragged thing where it is. If it has moved, that is one operation. */
   public void endDrag() {
+    if (placement != null) {
+      finishPlacement();
+      return;
+    }
     if (drawing != null) {
       endDrawing();
       return;
@@ -1581,6 +1605,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** Puts the dragged thing back where it was before the drag.
    * @return false if there was no drag which had moved something */
   public boolean cancelDrag() {
+    if (placement != null) {
+      cancelPlacement();
+      return true;
+    }
     if (drawing != null) {
       drawing = null;
       return true;
@@ -1749,6 +1777,20 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     toggle(Tool.DEPENDENCY);
   }
 
+  /** Arms the tool which puts a colored box behind the diagram, or disarms it if it is armed. */
+  public void toggleFreeBoxTool() {
+    toggle(Tool.FREE_BOX);
+  }
+
+  /** Arms the tool which puts a text without a frame behind the diagram, or disarms it if it is armed. */
+  public void toggleFreeTextTool() {
+    toggle(Tool.FREE_TEXT);
+  }
+
+  public boolean isFreeBoxToolArmed() { return armedTool == Tool.FREE_BOX; }
+
+  public boolean isFreeTextToolArmed() { return armedTool == Tool.FREE_TEXT; }
+
   private void toggle(Tool tool) {
     armedTool = armedTool == tool ? Tool.NONE : tool;
     drawing = null;
@@ -1763,6 +1805,10 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * for a relation or an association class link, a note for an anchor. Which boxes a relation may start and end at is told by {@link RelationRules}. Nothing happens if there is none. The connection is created where the
    * mouse is released on a class, see {@link #endDrag}. */
   public void startDrawing(Point2D at, double tolerance) {
+    if (armedTool == Tool.FREE_BOX || armedTool == Tool.FREE_TEXT) {
+      startPlacement(at);
+      return;
+    }
     ConnectionTargets targets = new ConnectionTargets(model, scene);
     drawing = null;
     if (armedTool == Tool.RELATION) {
@@ -2037,12 +2083,84 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     }
   }
 
+  /** A press with the tool for boxes or texts prepares the new shape with its top left corner at the point, and lets the
+   * mouse pull it open. It is no part of the diagram before the mouse moves or is released. */
+  private void startPlacement(Point2D at) {
+    discardNewPart();
+    FreeBoxTool tool = armedTool == Tool.FREE_TEXT ? FreeBoxTool.TEXT : FreeBoxTool.BOX;
+    placement = freeBoxEditing.startPlacement(tool, (int) Math.round(at.getX()), (int) Math.round(at.getY()), newId(),
+      host.trackedChangeSet());
+  }
+
+  private void pullPlacement(Point2D at) {
+    putPlacement();
+    placement.to(at);
+    scene = host.renderer().layout(model);
+  }
+
+  /** Puts the shape which the tool places into the diagram, selected, if that isn't done yet. A text then waits for its
+   * content, like one which was dropped from the palette. */
+  private void putPlacement() {
+    if (placement.putInto(model.elements)) {
+      if (placement.isText()) {
+        pendingFreeText = placement.box();
+      }
+      select(placement.box());
+    }
+  }
+
+  /** The mouse is released: a box is one operation, with the size it has, the usual one after a click. A text is no
+   * operation until it has its content, see {@link #takePlacedFreeText}. The tool is put away. */
+  private void finishPlacement() {
+    putPlacement();
+    FreeBoxPlacement finished = placement;
+    placement = null;
+    armedTool = Tool.NONE;
+    if (finished.isText()) {
+      placedFreeText = finished.box();
+      scene = host.renderer().layout(model);
+    }
+    else {
+      publish();
+    }
+  }
+
+  /** Takes the shape away which the mouse was pulling open, and leaves the tool armed. */
+  private void cancelPlacement() {
+    FreeBoxPlacement cancelled = placement;
+    placement = null;
+    if (!cancelled.isPut()) {
+      return;
+    }
+    cancelled.takeOutOf(model.elements);
+    if (cancelled.isText()) {
+      pendingFreeText = null;
+    }
+    if (selected == cancelled.box()) {
+      select(null);
+    }
+    scene = host.renderer().layout(model);
+  }
+
+  /** @return the text which the tool has just put on the diagram, which the user types the content of now, once; null
+   * if no text was put */
+  BoxModel_V001 takePlacedFreeText() {
+    BoxModel_V001 text = placedFreeText;
+    placedFreeText = null;
+    return text;
+  }
+
+  /** @return true if the box is a text which waits for its content and is no part of the diagram before it has it */
+  boolean isPendingFreeText(BoxModel_V001 box) {
+    return box == pendingFreeText;
+  }
+
   /** Puts a new box behind the diagram, its top left corner at the given point, in the usual size, with its text at the
    * top left, selected. It lies on top of the boxes which are there. It is marked as added while changes are tracked.
    * One operation.
    * @return the box */
   BoxModel_V001 newFreeBox(int x, int y) {
-    BoxModel_V001 box = freeBoxEditing.putNewBox(model, x, y, newId(), host.trackedChangeSet());
+    BoxModel_V001 box = freeBoxEditing.putNewBox(model.elements, x, y, newId(), host.trackedChangeSet());
     select(box);
     publish();
     return box;
@@ -2054,7 +2172,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * @return the box */
   BoxModel_V001 newFreeText(int x, int y) {
     discardPendingParts();
-    BoxModel_V001 box = freeBoxEditing.putNewText(model, x, y, newId(), host.trackedChangeSet());
+    BoxModel_V001 box = freeBoxEditing.putNewText(model.elements, x, y, newId(), host.trackedChangeSet());
     pendingFreeText = box;
     select(box);
     scene = host.renderer().layout(model);

@@ -12,6 +12,8 @@ import classman.diagram.common.render.StereotypeResolver;
 import classman.diagram.common.render.StereotypeRow;
 import classman.diagram.common.render.TextFont;
 import classman.diagram.common.render.TextMeasurer;
+import classman.diagram.common.render.shape.BoxLayer;
+import classman.diagram.common.render.shape.BoxLayerLayout;
 import classman.diagram.sequencediagram.model.v001.DestroyModel_V001;
 import classman.diagram.sequencediagram.model.v001.EventModel_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
@@ -55,6 +57,7 @@ public class SequenceDiagramLayouter {
     private final FontLayouters<FragmentLayouter> fragmentLayouters;
     private final NotePlacer notePlacer;
     private final AnchorLineLayouter anchorLineLayouter;
+    private final BoxLayer freeBoxes;
     private final StereotypeResolver stereotypes;
     private final LifelinePlacer placer = new LifelinePlacer();
     private final SequenceRuleChecker_V001 ruleChecker = new SequenceRuleChecker_V001();
@@ -83,6 +86,7 @@ public class SequenceDiagramLayouter {
             (fragmentMeasurer, font) -> new FragmentLayouter(fragmentMeasurer, font, palette, stereotypes));
         this.notePlacer = new NotePlacer(measurer, palette);
         this.anchorLineLayouter = new AnchorLineLayouter(palette);
+        this.freeBoxes = new BoxLayer(measurer, changeColors);
     }
 
     /** @return the least sizes of a fragment with these fonts */
@@ -284,16 +288,19 @@ public class SequenceDiagramLayouter {
         elements.addAll(anchorLines.elements);
         elements.addAll(notes.elements);
         covered = BoxGeometry.union(notes.covered, anchorLines.covered);
+        BoxLayerLayout boxLayer = freeBoxes.layout(model.freeBoxes());
+        elements.addAll(0, boxLayer.elements);
+        covered = BoxGeometry.union(covered, boxLayer.covered);
         if (covered == null) {
             return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(),
-                List.of(), destroyAreas, activationAreas, List.of());
+                List.of(), destroyAreas, activationAreas, List.of(), boxLayer.boxes);
         }
         if (!heads.isEmpty()) {
             covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         }
         return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
             lifelineAreas, messageAreas, notes.areas, anchorLines.areas, destroyAreas, activationAreas,
-            fragmentRows.areas());
+            fragmentRows.areas(), boxLayer.boxes);
     }
 
     private Map<String, Double> centersById(Map<LifelineModel_V001, LifelineHeadLayout> heads,

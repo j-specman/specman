@@ -36,11 +36,22 @@ class TextEditor {
 
   boolean isEditing() { return field != null || freeBoxText.isEditing(); }
 
-  /** Starts to edit the text of a free box. Nothing happens while another text is being edited. */
+  /** Starts to edit the text of a free box, or to type the content of a text which was just put on the diagram. Nothing
+   * happens while another text is being edited. */
   void startFreeBox(BoxModel_V001 box) {
-    if (!isEditing() && !box.isRemoved()) {
+    if (isEditing() || box.isRemoved()) {
+      return;
+    }
+    if (editing.isPendingFreeText(box)) {
+      startTypingIntoPendingFreeText(box);
+    }
+    else {
       freeBoxText.start(box);
     }
+  }
+
+  private void startTypingIntoPendingFreeText(BoxModel_V001 box) {
+    freeBoxText.startPending(box, text -> editing.setFreeBoxText(box, text), editing::discardNewPart);
   }
 
   /** Starts to edit the text. Nothing happens while another text is being edited. */
@@ -108,7 +119,7 @@ class TextEditor {
     finishTexts();
     BoxModel_V001 box = editing.newFreeText(x, y);
     showDiagram.run();
-    freeBoxText.startPending(box, text -> editing.setFreeBoxText(box, text), editing::discardNewPart);
+    startTypingIntoPendingFreeText(box);
   }
 
   /** Takes over what is being typed, in whichever text field is open. */

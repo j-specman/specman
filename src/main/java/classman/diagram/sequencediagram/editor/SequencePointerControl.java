@@ -3,6 +3,8 @@ package classman.diagram.sequencediagram.editor;
 import classman.diagram.common.editor.PointerListener;
 import classman.diagram.common.editor.ProhibitionCursor;
 import classman.diagram.common.editor.ResizeSide;
+import classman.diagram.common.editor.shape.ShapeHandle;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.model.v001.shared.TaggedValueModel_V001;
 import classman.diagram.sequencediagram.model.v001.LifelineModel_V001;
 import classman.diagram.sequencediagram.render.MessageArea;
@@ -30,6 +32,7 @@ class SequencePointerControl implements PointerListener {
   private final Consumer<LifelineModel_V001> editStereotype;
   private final Consumer<TaggedValueModel_V001> editTaggedValue;
   private final Consumer<FragmentTextTarget> editFragmentText;
+  private final Consumer<BoxModel_V001> editFreeBox;
   private final Consumer<Point2D> showContextMenu;
   private final DoubleUnaryOperator toDiagramLength;
 
@@ -43,6 +46,7 @@ class SequencePointerControl implements PointerListener {
    * @param editStereotype lets the user type the stereotype of a lifeline
    * @param editTaggedValue lets the user change a tagged value of the selected lifeline
    * @param editFragmentText lets the user change the guard of an operand or the free text of a fragment
+   * @param editFreeBox lets the user change the text of a free box
    * @param showContextMenu shows the menu of the selected note or lifeline, or of the end handle of the selected anchor line,
    * at the point of the diagram
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
@@ -53,6 +57,7 @@ class SequencePointerControl implements PointerListener {
                          Consumer<LifelineModel_V001> editStereotype,
                          Consumer<TaggedValueModel_V001> editTaggedValue,
                          Consumer<FragmentTextTarget> editFragmentText,
+                         Consumer<BoxModel_V001> editFreeBox,
                          Consumer<Point2D> showContextMenu,
                          DoubleUnaryOperator toDiagramLength) {
     this.editing = editing;
@@ -65,6 +70,7 @@ class SequencePointerControl implements PointerListener {
     this.editStereotype = editStereotype;
     this.editTaggedValue = editTaggedValue;
     this.editFragmentText = editFragmentText;
+    this.editFreeBox = editFreeBox;
     this.showContextMenu = showContextMenu;
     this.toDiagramLength = toDiagramLength;
   }
@@ -81,6 +87,10 @@ class SequencePointerControl implements PointerListener {
       return Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
     }
     double tolerance = toDiagramLength.applyAsDouble(HIT_PIXELS);
+    ShapeHandle freeBoxHandle = editing.freeBoxHandleAt(at, tolerance);
+    if (freeBoxHandle != null) {
+      return Cursor.getPredefinedCursor(freeBoxHandle.cursor);
+    }
     if (editing.isOnActivationEnd(at, tolerance)) {
       return Cursor.getPredefinedCursor(Cursor.S_RESIZE_CURSOR);
     }
@@ -154,10 +164,16 @@ class SequencePointerControl implements PointerListener {
     showDiagram.run();
   }
 
+  /** With the tool for a text on, the release puts the text, which got the width the mouse was pulled open to, and
+   * starts the typing into it. */
   @Override
   public void released(Point2D at) {
     editing.endDrag();
     showDiagram.run();
+    BoxModel_V001 placedText = editing.takePlacedFreeText();
+    if (placedText != null) {
+      editFreeBox.accept(placedText);
+    }
     if (editing.hasPendingMessage()) {
       messageDrawn.run();
     }
@@ -221,9 +237,14 @@ class SequencePointerControl implements PointerListener {
     }
     editing.selectAt(at, tolerance);
     showDiagram.run();
+    BoxModel_V001 freeBox = editing.selectedFreeBox();
+    if (freeBox != null && editing.freeBoxHandleAt(at, tolerance) == null) {
+      editFreeBox.accept(freeBox);
+    }
   }
 
-  /** The context menu selects what is below the point, like a press, and is shown if that is a note or a lifeline, the text of the selected message, or a handle at
+  /** The context menu selects what is below the point, like a press, and is shown if that is a note, a lifeline, a
+   * fragment or a free box, the text of the selected message, or a handle at
    * an end of the selected anchor line (the press doesn't select anything else there). Nothing else has a menu yet, and
    * nothing happens while the tool for messages is armed. */
   @Override
@@ -235,7 +256,7 @@ class SequencePointerControl implements PointerListener {
     editing.selectAt(at, tolerance);
     showDiagram.run();
     if (editing.selectedLifeline() != null || editing.selectedNote() != null
-        || editing.selectedFragment() != null
+        || editing.selectedFragment() != null || editing.selectedFreeBox() != null
         || editing.movableMessageTextAt(at) != null || editing.endHandleAt(at, tolerance) != null
         || !editing.hasSelection() && editing.canShowDiagramInModel()) {
       showContextMenu.accept(at);

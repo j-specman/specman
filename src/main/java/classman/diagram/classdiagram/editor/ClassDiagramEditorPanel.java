@@ -14,6 +14,7 @@ import classman.diagram.common.editor.EditorViewPort;
 import classman.diagram.common.editor.EmbeddedDiagramEditor;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.TextPlaceContextMenu;
+import classman.diagram.common.editor.shape.FreeBoxContextMenu;
 import classman.diagram.common.editor.shape.ShapeFormatting;
 import classman.diagram.common.editor.shape.ShapeStyleChoice;
 import classman.diagram.common.editor.shape.ShapeStyleDialog;
@@ -76,7 +77,8 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     palette = new EditorPalette(texts, this::classDropped,
       screenPoint -> boxDropped(screenPoint, textEditor::startNewNote),
       screenPoint -> boxDropped(screenPoint, this::newFreeBox),
-      screenPoint -> boxDropped(screenPoint, textEditor::startNewFreeText), this::relationToolToggled,
+      screenPoint -> boxDropped(screenPoint, textEditor::startNewFreeText), this::freeBoxToolToggled,
+      this::freeTextToolToggled, this::relationToolToggled,
       this::relationTypeChosen, this::anchorToolToggled, this::assocClassToolToggled, this::dependencyToolToggled,
       this::formatPainterToggled,
       this::dragSourcePressed, canvas::zoomIn, canvas::zoomOut, this::copyToClipboard,
@@ -214,6 +216,7 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     palette.showToolsArmed(editing.isRelationToolArmed() ? editing.armedRelationType() : null,
       editing.isAnchorToolArmed(), editing.isAssocClassToolArmed(), editing.isDependencyToolArmed(),
       editing.isFormatPainterArmed(), editing.canPickUpFormat());
+    palette.showFreeBoxToolArmed(editing.isFreeBoxToolArmed(), editing.isFreeTextToolArmed());
     canvas.refreshCursor();
   }
 
@@ -301,6 +304,16 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
 
   private void assocClassToolToggled() {
     editing.toggleAssocClassTool();
+    showDiagram();
+  }
+
+  private void freeBoxToolToggled() {
+    editing.toggleFreeBoxTool();
+    showDiagram();
+  }
+
+  private void freeTextToolToggled() {
+    editing.toggleFreeTextTool();
     showDiagram();
   }
 

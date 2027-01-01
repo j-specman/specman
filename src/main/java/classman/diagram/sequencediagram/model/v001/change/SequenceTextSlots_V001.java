@@ -1,7 +1,9 @@
 package classman.diagram.sequencediagram.model.v001.change;
 
 import classman.model.v001.shared.TaggedValueModel_V001;
+import classman.diagram.common.model.v001.change.ShapeTextSlots_V001;
 import classman.diagram.common.model.v001.change.StereotypeSlot_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.model.v001.change.TaggedValueSlots_V001;
 import classman.diagram.common.model.v001.change.TextSlot_V001;
 import classman.diagram.sequencediagram.model.v001.FragmentModel_V001;
@@ -80,6 +82,9 @@ public final class SequenceTextSlots_V001 {
         }
         for (SequenceNoteModel_V001 note : model.notes()) {
             slots.add(noteTextOf(note));
+        }
+        for (BoxModel_V001 box : model.freeBoxes()) {
+            slots.add(ShapeTextSlots_V001.textOf(box));
         }
         return slots;
     }

@@ -5,6 +5,7 @@ import classman.diagram.common.editor.AttachCandidate;
 import classman.diagram.common.editor.AttachCandidatePicker;
 import classman.diagram.common.editor.AttachLineHandleMover;
 import classman.diagram.common.editor.AttachLineRouting;
+import classman.diagram.common.editor.BoxBorderHits;
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.HandleSelection;
 import classman.diagram.common.editor.HostClass;
@@ -20,6 +21,21 @@ import classman.diagram.common.editor.RubberBand;
 import classman.diagram.common.editor.TaggedValueEditing;
 import classman.diagram.common.editor.WaypointEndRepair;
 import classman.diagram.common.editor.SelectionMarks;
+import classman.diagram.common.editor.InlineTextSpec;
+import classman.diagram.common.editor.shape.FreeBoxEditing;
+import classman.diagram.common.editor.shape.FreeBoxPlacement;
+import classman.diagram.common.editor.shape.FreeBoxTool;
+import classman.diagram.common.editor.shape.FreeBoxMenuActions;
+import classman.diagram.common.editor.shape.FreeBoxOrder;
+import classman.diagram.common.editor.shape.ShapeDrag;
+import classman.diagram.common.editor.shape.ShapeFormatting;
+import classman.diagram.common.editor.shape.ShapeHandle;
+import classman.diagram.common.editor.shape.ShapeLook;
+import classman.diagram.common.editor.shape.ShapeMoveDrag;
+import classman.diagram.common.editor.shape.VanishingShapes;
+import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
+import classman.diagram.common.model.v001.shape.BoxModel_V001;
+import classman.diagram.common.render.shape.ShapeLayout;
 import classman.model.v001.shared.Metaclass_V001;
 import classman.model.v001.shared.ChangeModel_V001;
 import classman.model.v001.shared.ChangeType_V001;
@@ -89,13 +105,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /** The operations of the sequence diagram editor on the diagram, without any window. Each operation writes the new
 * source and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the
 * sources which this editing reported itself, so they never reach back to what happened before the editor was opened. */
 public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagramParseException>
-   implements HandleSelection {
+   implements HandleSelection, FreeBoxMenuActions {
  private static final double DEFAULT_LINE_TOLERANCE = 4;
  /** A head which starts higher than this stands in the top row, the others are constructed by a message further down. */
  private static final double HEADS_TOP_ROW_MAX_Y = 1;
@@ -110,6 +127,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private DestroyModel_V001 selectedDestroy;
  private ActivationModel_V001 selectedActivation;
  private FragmentModel_V001 selectedFragment;
+ private BoxModel_V001 selectedFreeBox;
+ private BoxModel_V001 pendingFreeText;
+ private FreeBoxTool armedFreeBoxTool;
+ private FreeBoxPlacement placement;
+ private BoxModel_V001 placedFreeText;
+ private ShapeLook pickedBoxLook;
+ private final FreeBoxEditing freeBoxEditing;
  private final ElementGroup<AbstractElementModel_V001> group = new ElementGroup<>();
  private RubberBand<AbstractElementModel_V001> band;
  private AbstractElementModel_V001 pressedMember;
@@ -149,6 +173,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    super(host);
    this.host = host;
    this.texts = new EditorTexts(host.locale());
+   this.freeBoxEditing = new FreeBoxEditing(box -> host.renderer().minimumHeightOf(box));
    this.pushSolver = new PushSolver(diagram -> host.renderer().laidOut(diagram));
    open(source);
  }
@@ -164,10 +189,15 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedDestroy = null;
    selectedActivation = null;
    selectedFragment = null;
+   selectedFreeBox = null;
+   pendingFreeText = null;
+   placement = null;
+   placedFreeText = null;
+   pickedBoxLook = null;
    group.clear();
    band = null;
    drag = null;
-   putMessageToolsAway();
+   putToolsAway();
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
    drawing = null;
@@ -237,14 +267,16 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * the activation whose bar the point is on (before the lifeline and the message, whose line and arrow reach it), or else
   * the fragment whose border is at most the tolerance away or whose pentagon the point is on (before the lifeline, whose
   * line runs below the pentagon), or else the lifeline
-  * the anchor line which is at most the tolerance away, or nothing if there is none. Only one thing is selected at a
+  * the anchor line which is at most the tolerance away, or else the free box whose border or text is there (the inside of
+ * a box is empty ground), or nothing if there is none. Only one thing is selected at a
   * time. A point on a handle of the selected anchor line, or at the bottom of the bar of the selected activation,
   * keeps it selected. */
  public void selectAt(Point2D point, double tolerance) {
    if (!group.isEmpty() && group.contains(ElementHits.at(layout, point, tolerance))) {
      return;
    }
-   if (isOnHandle(point, tolerance) || isOnActivationEnd(point, tolerance)) {
+   if (isOnHandle(point, tolerance) || isOnActivationEnd(point, tolerance)
+       || freeBoxHandleAt(point, tolerance) != null) {
      return;
    }
    if (movableMessageTextAt(point) != null && layout.noteAreaAt(point, tolerance) == null) {
@@ -280,6 +312,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    else if (element instanceof AnchorLineModel_V001 anchorLine) {
      selectedAnchorLine = anchorLine;
    }
+   else if (element instanceof BoxModel_V001 freeBox) {
+     selectedFreeBox = freeBox;
+   }
  }
 
  /** Selects the note, lifeline, message, destroy, activation or anchor line at the point, or nothing if there is none. */
@@ -295,12 +330,14 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    selectedDestroy = null;
    selectedActivation = null;
    selectedFragment = null;
+   selectedFreeBox = null;
    group.clear();
  }
 
  public boolean hasSelection() {
    return selected != null || selectedMessage != null || selectedNote != null || selectedAnchorLine != null
-     || selectedDestroy != null || selectedActivation != null || selectedFragment != null || !group.isEmpty();
+     || selectedDestroy != null || selectedActivation != null || selectedFragment != null || selectedFreeBox != null
+     || !group.isEmpty();
  }
 
  // ---- selecting several elements ----
@@ -334,12 +371,26 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    return members.stream().map(member -> (LifelineModel_V001) member).toList();
  }
 
- /** @return the drag which moves the selected group, null if it can't be moved: a group of notes only, or of lifelines
-  * only */
+ /** @return the free boxes of the selected group, null if there is no group or something else than free boxes is in
+  * it: a group of free boxes only can be moved */
+ private List<BoxModel_V001> freeBoxesOfGroup() {
+   List<AbstractElementModel_V001> members = group.members();
+   if (members.isEmpty() || !members.stream().allMatch(member -> member instanceof BoxModel_V001)) {
+     return null;
+   }
+   return members.stream().map(member -> (BoxModel_V001) member).toList();
+ }
+
+ /** @return the drag which moves the selected group, null if it can't be moved: a group of notes only, of lifelines
+  * only, or of free boxes only */
  private DiagramGesture groupDrag(Point2D at) {
    List<SequenceNoteModel_V001> notes = notesOfGroup();
    if (notes != null) {
      return new NoteGroupDrag(notes, at, layout, new NotePositionFreezer(layout, model.notes()));
+   }
+   List<BoxModel_V001> freeBoxes = freeBoxesOfGroup();
+   if (freeBoxes != null) {
+     return new FreeBoxGesture(freeBoxes.stream().<ShapeDrag>map(box -> new ShapeMoveDrag(box, at)).toList());
    }
    List<LifelineModel_V001> lifelines = lifelinesOfGroup();
    return lifelines == null ? null
@@ -571,6 +622,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (selected != null) {
      return SelectionMarks.framing(List.of(selectedArea()));
    }
+   if (selectedFreeBox != null) {
+     return freeBoxMarks();
+   }
    if (selectedNote != null) {
      return SelectionMarks.framing(List.of(layout.areaOf(selectedNote).frame));
    }
@@ -604,20 +658,25 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    SequenceDiagramLayout before = layout;
    String changeSet = host.trackedChangeSet();
    for (AbstractElementModel_V001 element : elements) {
-     if (!model.allElements().contains(element)) {
-       continue;
-     }
-     if (changeSet != null) {
-       ensureId(element);
-       deleter.delete(model, element, changeSet);
-     }
-     else {
-       deleter.delete(model, element);
+     if (model.allElements().contains(element)) {
+       deleteFromModel(element, changeSet);
      }
    }
    EventKeeping.keepInPlace(model, before, diagram -> host.renderer().laidOut(diagram));
    deselect();
    publish();
+ }
+
+ /** Deletes the element with what goes with it: while changes are tracked it is marked as removed, or gone at once if
+  * the change set has added it. */
+ private void deleteFromModel(AbstractElementModel_V001 element, String changeSet) {
+   if (changeSet != null) {
+     ensureId(element);
+     deleter.delete(model, element, changeSet);
+   }
+   else {
+     deleter.delete(model, element);
+   }
  }
 
  private AbstractElementModel_V001 selectedElement() {
@@ -632,6 +691,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    if (selectedFragment != null) {
      return selectedFragment;
+   }
+   if (selectedFreeBox != null) {
+     return selectedFreeBox;
    }
    return selectedAnchorLine != null ? selectedAnchorLine : selectedDestroy != null ? selectedDestroy : selectedActivation;
  }
@@ -734,6 +796,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      }
      return;
    }
+   if (selectedFreeBox != null) {
+     ShapeDrag freeBoxDrag = freeBoxEditing.dragOf(selectedFreeBox, layout.freeBoxOf(selectedFreeBox), at, tolerance);
+     drag = freeBoxDrag == null ? null : new FreeBoxGesture(List.of(freeBoxDrag));
+     return;
+   }
    if (selectedNote != null) {
      NotePositionFreezer freezer = new NotePositionFreezer(layout, model.notes());
      ResizeEdge<NoteArea> noteEdge = noteEdgeAt(at, tolerance);
@@ -795,10 +862,14 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return false;
    }
    boolean canMoveSideways = selectedNote != null || selected != null || notesOfGroup() != null
-     || lifelinesOfGroup() != null;
+     || lifelinesOfGroup() != null || isFreeBoxMovable();
    boolean canMoveUpAndDown = selectedNote != null || selectedMessage != null || selectedActivation != null
-     || selectedFragment != null || notesOfGroup() != null;
+     || selectedFragment != null || notesOfGroup() != null || isFreeBoxMovable();
    return dx != 0 && canMoveSideways || dy != 0 && canMoveUpAndDown;
+ }
+
+ private boolean isFreeBoxMovable() {
+   return selectedFreeBox != null || freeBoxesOfGroup() != null;
  }
 
  /** Moves the selected element by the distance, as dragging it by that distance with the mouse would, so the same rules
@@ -820,6 +891,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    }
    else if (selectedNote != null) {
      drag = new NoteDrag(selectedNote, start, layout, new NotePositionFreezer(layout, model.notes()));
+   }
+   else if (selectedFreeBox != null) {
+     drag = new FreeBoxGesture(List.of(freeBoxEditing.moveFromOrigin(selectedFreeBox)));
    }
    else if (selectedMessage != null) {
      drag = new MessageDrag(model, selectedMessage, pushSolver, 0,
@@ -953,7 +1027,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** Shows the dragged lifeline or note, or the message which is drawn, where the mouse is. Nothing is reported to the host
   * until the drag ends. */
  public void dragTo(Point2D at) {
-   if (band != null) {
+   if (placement != null) {
+     pullPlacement(at);
+   }
+   else if (band != null) {
      band.to(at);
    }
    else if (drawing != null) {
@@ -976,6 +1053,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
   * reported then, so the history doesn't get an entry. A message which is drawn and ends at a lifeline becomes the
   * pending message, see {@link #hasPendingMessage()}. */
  public void endDrag() {
+   if (placement != null) {
+     finishPlacement();
+     return;
+   }
    if (band != null) {
      finishBand();
      return;
@@ -1014,6 +1095,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** Puts the dragged lifeline back where it was before the drag, or stops the message which is drawn.
   * @return false if there was no drag which had moved something, and no message was drawn */
  public boolean cancelDrag() {
+   if (placement != null) {
+     cancelPlacement();
+     return true;
+   }
    if (band != null) {
      band = null;
      return true;
@@ -1104,7 +1189,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** Arms the tool for the kind of message, or puts every tool away if it is null. */
  public void armMessageTool(MessageKind_V001 kind) {
-   putMessageToolsAway();
+   putToolsAway();
    armedMessageKind = kind;
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
@@ -1119,7 +1204,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** Arms the tool which makes a message by a click or a drag of its own, or puts every tool away if it is null. */
  public void armSpecialTool(SpecialMessageTool tool) {
-   putMessageToolsAway();
+   putToolsAway();
    armedSpecialTool = tool;
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
@@ -1135,7 +1220,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** Arms the tool which draws a fragment with the operator, or puts every tool away if it is null. */
  public void armFragmentTool(FragmentOperator_V001 operator) {
-   putMessageToolsAway();
+   putToolsAway();
    armedFragmentOperator = operator;
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
@@ -1143,10 +1228,11 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    deselect();
  }
 
- private void putMessageToolsAway() {
+ private void putToolsAway() {
    armedMessageKind = null;
    armedSpecialTool = null;
    armedFragmentOperator = null;
+   armedFreeBoxTool = null;
  }
 
  /** Remembers the lifeline which a press at the point would start a message at, while the tool for messages is armed
@@ -1175,7 +1261,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** @return true if a tool is armed, the one for a message, the one for an anchor line or the format painter */
  public boolean isToolArmed() {
    return armedMessageKind != null || armedSpecialTool != null || armedFragmentOperator != null || isAnchorToolArmed
-     || isFormatPainterArmed;
+     || armedFreeBoxTool != null || isFormatPainterArmed;
  }
 
  /** @return the operator of the fragment which the armed tool draws, null if the tool for fragments is not armed */
@@ -1188,7 +1274,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  SpecialMessageTool armedSpecialTool() { return armedSpecialTool; }
 
  public void disarmTool() {
-   putMessageToolsAway();
+   putToolsAway();
    isAnchorToolArmed = false;
    isFormatPainterArmed = false;
  }
@@ -1198,12 +1284,99 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** Arms the tool for an anchor line, or puts it away if it is armed already. */
  public void toggleAnchorTool() {
    isAnchorToolArmed = !isAnchorToolArmed;
-   putMessageToolsAway();
+   putToolsAway();
    isFormatPainterArmed = false;
    deselect();
  }
 
  public boolean isAnchorToolArmed() { return isAnchorToolArmed; }
+
+ // ---- putting a free box or text ----
+
+ /** Arms the tool which puts a free box or a free text behind the diagram, or puts it away if it is armed already. */
+ public void toggleFreeBoxTool(FreeBoxTool tool) {
+   FreeBoxTool wasArmed = armedFreeBoxTool;
+   putToolsAway();
+   isAnchorToolArmed = false;
+   isFormatPainterArmed = false;
+   hoveredLifeline = null;
+   armedFreeBoxTool = wasArmed == tool ? null : tool;
+   deselect();
+ }
+
+ /** @return the tool for free boxes or free texts which is armed, null if none is */
+ public FreeBoxTool armedFreeBoxTool() { return armedFreeBoxTool; }
+
+ /** A press with the tool prepares the new shape with its top left corner at the point, and lets the mouse pull it
+  * open. It is no part of the diagram before the mouse moves or is released. */
+ private void startPlacement(Point2D at) {
+   discardPendingFreeText();
+   placement = freeBoxEditing.startPlacement(armedFreeBoxTool, (int) Math.round(at.getX()), (int) Math.round(at.getY()),
+     ids.newIdNotIn(takenIds()), host.trackedChangeSet());
+ }
+
+ private void pullPlacement(Point2D at) {
+   putPlacement();
+   placement.to(at);
+   layout = host.renderer().laidOut(model);
+ }
+
+ /** Puts the shape which the tool places into the diagram, selected, if that isn't done yet. A text then waits for its
+  * content, like one which was dropped from the palette. */
+ private void putPlacement() {
+   if (placement.putInto(model.elements)) {
+     if (placement.isText()) {
+       pendingFreeText = placement.box();
+     }
+     select(placement.box());
+   }
+ }
+
+ /** The mouse is released: a box is one operation, with the size it has, the usual one after a click. A text is no
+  * operation until it has its content, see {@link #takePlacedFreeText}. The tool is put away. */
+ private void finishPlacement() {
+   putPlacement();
+   FreeBoxPlacement finished = placement;
+   placement = null;
+   armedFreeBoxTool = null;
+   if (finished.isText()) {
+     placedFreeText = finished.box();
+     layout = host.renderer().laidOut(model);
+   }
+   else {
+     publish();
+   }
+ }
+
+ /** Takes the shape away which the mouse was pulling open, and leaves the tool armed. */
+ private void cancelPlacement() {
+   FreeBoxPlacement cancelled = placement;
+   placement = null;
+   if (!cancelled.isPut()) {
+     return;
+   }
+   cancelled.takeOutOf(model.elements);
+   if (cancelled.isText()) {
+     pendingFreeText = null;
+   }
+   if (selectedFreeBox == cancelled.box()) {
+     selectedFreeBox = null;
+   }
+   layout = host.renderer().laidOut(model);
+ }
+
+ /** @return the text which the tool has just put on the diagram, which the user types the content of now, once; null
+  * if no text was put */
+ BoxModel_V001 takePlacedFreeText() {
+   BoxModel_V001 text = placedFreeText;
+   placedFreeText = null;
+   return text;
+ }
+
+ /** @return true if the box is a text which waits for its content and is no part of the diagram before it has it */
+ boolean isPendingFreeText(BoxModel_V001 box) {
+   return box == pendingFreeText;
+ }
 
  // ---- ending a lifeline ----
 
@@ -1262,6 +1435,10 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public void startDrawing(Point2D at, double tolerance) {
    drawing = null;
    hoveredLifeline = null;
+   if (armedFreeBoxTool != null) {
+     startPlacement(at);
+     return;
+   }
    if (isAnchorToolArmed) {
      NoteArea note = layout.noteAreaAt(at, tolerance);
      if (note != null) {
@@ -1384,7 +1561,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
        || !FragmentInsertion.insert(model, ended, ids, host.trackedChangeSet(), pushSolver, host.renderer()::laidOut)) {
      return;
    }
-   putMessageToolsAway();
+   putToolsAway();
    publish();
  }
 
@@ -1472,7 +1649,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pendingMessage = null;
    pendingMessageEdits = null;
    lifelinesGivenId.clear();
-   putMessageToolsAway();
+   putToolsAway();
    String changeSet = host.trackedChangeSet();
    try {
      pushSolver.completeInsertion(model, completed, () -> complete(completed, isEmpty ? null : text, changeSet));
@@ -1531,7 +1708,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    pendingMessage = null;
    pendingMessageEdits = null;
    lifelinesGivenId.clear();
-   putMessageToolsAway();
+   putToolsAway();
  }
 
  // ---- the text of a message ----
@@ -1751,6 +1928,147 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
     edits.revert();
   }
 }
+
+// ---- free boxes ----
+
+ /** @return the free box which is selected, the colored area below the parts of the diagram, null if something else
+  * or nothing is selected */
+ BoxModel_V001 selectedFreeBox() { return selectedFreeBox; }
+
+ /** @return the handle of the selected free box which the point is at most the tolerance away from, null if there is
+  * none or no free box is selected */
+ ShapeHandle freeBoxHandleAt(Point2D point, double tolerance) {
+   if (selectedFreeBox == null) {
+     return null;
+   }
+   return freeBoxEditing.handleAt(selectedFreeBox, layout.freeBoxOf(selectedFreeBox), point, tolerance);
+ }
+
+ /** @return the frame of the selected free box with the handles for its size and its radius */
+ private SelectionMarks freeBoxMarks() {
+   ShapeLayout shape = layout.freeBoxOf(selectedFreeBox);
+   List<Rectangle2D> frames = shape == null ? List.of() : List.of(shape.frame);
+   return new SelectionMarks(frames, freeBoxEditing.handlePoints(selectedFreeBox, shape, true),
+     freeBoxEditing.handlePoints(selectedFreeBox, shape, false), List.of(), List.of(), null, null, null, null, null);
+ }
+
+ /** Puts a new box behind the diagram, its top left corner at the given point, in the usual size, with its text at the
+  * top left, selected. It lies on top of the boxes which are there. It is marked as added while changes are tracked.
+  * One operation.
+  * @return the box */
+ BoxModel_V001 newFreeBox(int x, int y) {
+   BoxModel_V001 box = freeBoxEditing.putNewBox(model.elements, x, y, ids.newIdNotIn(takenIds()),
+     host.trackedChangeSet());
+   select(box);
+   publish();
+   return box;
+ }
+
+ /** Puts a box without text, fill and line into the picture, which is a text behind the diagram, its top left corner at
+  * the given point, selected, for the text to be typed into. It is no part of the diagram until it is given a text with
+  * {@link #setFreeBoxText}, which is one operation, and goes away again if it stays empty.
+  * @return the box */
+ BoxModel_V001 newFreeText(int x, int y) {
+   discardPendingFreeText();
+   BoxModel_V001 box = freeBoxEditing.putNewText(model.elements, x, y, ids.newIdNotIn(takenIds()),
+     host.trackedChangeSet());
+   pendingFreeText = box;
+   select(box);
+   layout = host.renderer().laidOut(model);
+   return box;
+ }
+
+ /** Takes the text which waits for its content out of the diagram again: the user did not want it after all. Nothing
+  * was reported to the host, so the history has no entry. */
+ void cancelPendingFreeText() {
+   if (discardPendingFreeText()) {
+     layout = host.renderer().laidOut(model);
+   }
+ }
+
+ private boolean discardPendingFreeText() {
+   if (pendingFreeText == null) {
+     return false;
+   }
+   model.elements.remove(pendingFreeText);
+   if (selectedFreeBox == pendingFreeText) {
+     selectedFreeBox = null;
+   }
+   pendingFreeText = null;
+   return true;
+ }
+
+ /** @return what the text field for the text of the free box needs to know */
+ InlineTextSpec freeBoxTextSpecOf(AbstractShapeModel_V001 box) {
+   return freeBoxEditing.textSpecOf(layout.freeBoxOf(box));
+ }
+
+ /** Gives the free box the text, which is one operation; the empty text takes the text away. While changes are
+  * tracked, the old text becomes the backup of the change set, unless a change set has added or removed the box
+  * itself, which is a change as a whole. Nothing happens if the box has that text already, or a change set has
+  * removed the box. A box which is nothing but its text, because its fill and line are transparent, is deleted when
+  * its text is deleted. The text which was just put on the diagram is no operation until it has a text. */
+ void setFreeBoxText(AbstractShapeModel_V001 box, String text) {
+   if (box == pendingFreeText) {
+     giveNewFreeTextItsText(text);
+   }
+   else if (box.isRemoved()) {
+     return;
+   }
+   else if (text.isEmpty() && box.text != null && VanishingShapes.vanishesWithoutText(box)) {
+     deleteFromModel(box, host.trackedChangeSet());
+     deselect();
+     publish();
+   }
+   else if (freeBoxEditing.setText(box, text, host.trackedChangeSet())) {
+     publish();
+   }
+ }
+
+ private void giveNewFreeTextItsText(String text) {
+   if (text.isEmpty()) {
+     cancelPendingFreeText();
+     return;
+   }
+   BoxModel_V001 box = pendingFreeText;
+   pendingFreeText = null;
+   box.text = text;
+   publish();
+ }
+
+ @Override
+ public ShapeFormatting freeBoxFormatting() {
+   if (selectedFreeBox == null) {
+     throw new IllegalStateException("No free box is selected");
+   }
+   return new ShapeFormatting(List.of(selectedFreeBox));
+ }
+
+ /** Changes the look of the selected free box, as one operation if the change changed something. Not marked as a
+  * change which a change set tracks. */
+ @Override
+ public void changeFreeBoxFormat(Predicate<ShapeFormatting> change) {
+   if (canChangeFreeBox() && change.test(freeBoxFormatting())) {
+     publish();
+   }
+ }
+
+ @Override
+ public boolean canChangeFreeBox() {
+   return selectedFreeBox != null && !selectedFreeBox.isRemoved();
+ }
+
+ @Override
+ public boolean canOrderFreeBox() {
+   return selectedFreeBox != null && model.freeBoxes().size() > 1;
+ }
+
+ @Override
+ public void orderFreeBox(FreeBoxOrder.Step step) {
+   if (canOrderFreeBox() && new FreeBoxOrder().move(model.elements, layout::freeBoxOf, selectedFreeBox, step)) {
+     publish();
+   }
+ }
 
 // ---- adding a note ----
 
@@ -2029,9 +2347,13 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    return selectedStyled() != null || selectedFragment != null;
  }
 
- /** @return the selected note or lifeline, null if there is none: what has a style as an element of the diagram */
+ /** @return the selected note, lifeline or free box, null if there is none: what has a style as an element of the
+  * diagram */
  private AbstractDiagramElementModel_V001 selectedStyled() {
-   return selectedNote != null ? selectedNote : selected;
+   if (selectedNote != null) {
+     return selectedNote;
+   }
+   return selected != null ? selected : selectedFreeBox;
  }
 
  /** Arms the format painter with the style of the selected note, lifeline or fragment, or disarms it if it is armed.
@@ -2047,7 +2369,8 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
      else {
        formatPainter.pickUp(selectedStyled());
      }
-     putMessageToolsAway();
+     pickedBoxLook = selectedFreeBox != null ? new ShapeLook(selectedFreeBox) : null;
+     putToolsAway();
      isAnchorToolArmed = false;
      isFormatPainterArmed = true;
    }
@@ -2072,7 +2395,32 @@ private boolean isSwapFine(FragmentModel_V001 fragment, int upperIndex) {
    LifelineArea lifelineHit = layout.areaAt(at, tolerance);
    if (lifelineHit != null) {
      paint(lifelineHit.lifeline, canChangeStyle(lifelineHit.lifeline));
+     return;
    }
+   ShapeLayout freeBoxHit = BoxBorderHits.at(layout.freeBoxes, at, tolerance);
+   if (freeBoxHit != null) {
+     paintFreeBox((BoxModel_V001) freeBoxHit.shape);
+   }
+ }
+
+ /** Gives the free box the look which the format painter has picked up: from a free box the look of its text and its
+  * outline too, from another element the style. */
+ private void paintFreeBox(BoxModel_V001 target) {
+   Can can = Can.IF(!target.isRemoved(), texts.get("reason.freebox.removed"));
+   if (!can.can()) {
+     return;
+   }
+   if (pickedBoxLook != null) {
+     if (pickedBoxLook.applyTo(target)) {
+       publish();
+     }
+   }
+   else {
+     setStyle(target, can, formatPainter.styleFor(target));
+   }
+   deselect();
+   selectedFreeBox = target;
+   isFormatPainterArmed = false;
  }
 
  private void paintFragment(FragmentModel_V001 target) {
