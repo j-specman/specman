@@ -107,6 +107,13 @@ final class AppTexts {
   static final String AUTOSAVE_1_MINUTE = AppMessages.get("autosave.1.minute");
   static final String AUTOSAVE_15_MINUTES = AppMessages.get("autosave.15.minutes");
   static final String AUTOLOAD_TIP = AppMessages.get("autoload.tip");
+  static final String SETTINGS_LANGUAGE = AppMessages.get("settings.language");
+  static final String SETTINGS_AUTOSAVE = AppMessages.get("settings.autosave");
+  static final String SETTINGS_AUTOLOAD = AppMessages.get("settings.autoload");
+  static final String SETTINGS_LANGUAGE_RESTART = AppMessages.get("settings.language.restart");
+  static final String LANGUAGE_SYSTEM = AppMessages.get("language.system");
+  static final String LANGUAGE_DE = AppMessages.get("language.de");
+  static final String LANGUAGE_EN = AppMessages.get("language.en");
   static final String CHANGE_SET_TIP = AppMessages.get("change.set.tip");
   static final String ACCEPT_CHANGES = AppMessages.get("accept.changes");
   static final String ACCEPT_CHANGES_TIP = AppMessages.get("accept.changes.tip");

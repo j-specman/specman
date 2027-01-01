@@ -56,6 +56,7 @@ class ClassmanRibbon extends RibbonToolBar {
       ToolbarIcons.SIZE_TOOLBAR_COMPACT);
     toggle.setSelected(settings.isAutoLoad());
     toggle.addActionListener(e -> settings.setAutoLoad(toggle.isSelected()));
+    settings.whenChanged(() -> toggle.setSelected(settings.isAutoLoad()));
     return toggle;
   }
 

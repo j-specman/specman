@@ -79,7 +79,8 @@ public class ClassmanFrame extends JFrame {
     this::review, this::showAbout);
   private final ClassmanRibbon ribbon = new ClassmanRibbon(fileActions, changeActions, windowActions, workingCopySettings);
   private final RecentModelFiles recentFiles = new RecentModelFiles(Preferences.userNodeForPackage(ClassmanFrame.class));
-  private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, fileActions, windowActions);
+  private final ClassmanMenuBar menuBar = new ClassmanMenuBar(recentFiles, fileActions, windowActions,
+    this::showSettings);
   private ClassmanModel_LIMO model;
   private Path modelFile;
   private boolean hasUnsavedChanges;
@@ -309,6 +310,10 @@ public class ClassmanFrame extends JFrame {
   private void showAbout() {
     AboutDialog.show(this, AppTexts.ABOUT, AppTexts.PRODUCT,
       AppTexts.MODEL_VERSION + " " + ModelVersion.of(ClassmanModel_V001.class));
+  }
+
+  private void showSettings() {
+    SettingsDialog.show(this, workingCopySettings, new AppLanguage(Preferences.userNodeForPackage(ClassmanFrame.class)));
   }
 
   private void bindUndoKeys() {

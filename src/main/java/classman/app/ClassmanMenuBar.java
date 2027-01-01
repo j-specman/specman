@@ -15,14 +15,15 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** The menu bar of the main window. Its File menu has what the user needs to get to a model: start one, open one, open one
- * of the last ones, save, save under another name, and leave. Settings is still without a function. The Edit menu offers
+ * of the last ones, save, save under another name, change the settings, and leave. The Edit menu offers
  * undo and redo and the Help menu the About dialog, as the same actions as the ribbon bar where it has them. */
 class ClassmanMenuBar extends JMenuBar {
   private final JMenu recentMenu = new JMenu(AppTexts.OPEN_RECENT);
   private final RecentModelFiles recentFiles;
   private final Consumer<Path> openRecentAction;
 
-  ClassmanMenuBar(RecentModelFiles recentFiles, FileActions files, MainWindowActions actions) {
+  ClassmanMenuBar(RecentModelFiles recentFiles, FileActions files, MainWindowActions actions,
+                  Runnable showSettings) {
     this.recentFiles = recentFiles;
     this.openRecentAction = files.openRecent;
     JMenu file = new JMenu(AppTexts.GROUP_FILE);
@@ -34,9 +35,7 @@ class ClassmanMenuBar extends JMenuBar {
     file.add(item(AppTexts.SAVE_AS, ToolbarIcons.FILE_SAVE_AS,
       UiInputConventions.menuShortcut(KeyEvent.VK_S, InputEvent.SHIFT_DOWN_MASK), files.saveAs));
     file.addSeparator();
-    JMenuItem settings = item(AppTexts.SETTINGS, ToolbarIcons.SETTINGS, UiInputConventions.settingsKeyStroke(), () -> { });
-    settings.setEnabled(false);
-    file.add(settings);
+    file.add(item(AppTexts.SETTINGS, ToolbarIcons.SETTINGS, UiInputConventions.settingsKeyStroke(), showSettings));
     file.add(item(AppTexts.EXIT, ToolbarIcons.EXIT, UiInputConventions.exitKeyStroke(), files.exit));
     add(file);
 
