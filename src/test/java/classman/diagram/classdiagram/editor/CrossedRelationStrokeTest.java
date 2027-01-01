@@ -31,7 +31,7 @@ class CrossedRelationStrokeTest {
 
   private void open() throws Exception {
     editing = new DiagramEditing(CROSSED, host);
-    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, link -> { }, at -> { }, pixels -> pixels);
   }
 
   private SceneRelationLine crossedLine() {

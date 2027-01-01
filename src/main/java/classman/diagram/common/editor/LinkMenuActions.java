@@ -8,6 +8,9 @@ public interface LinkMenuActions {
   /** Shows the diagram which the selected link leads to. */
   void openSelectedLink();
 
+  /** @return whether the selected link has a name which the user can change */
+  boolean canRenameSelectedLink();
+
   /** @return whether the diagram which the selected link leads to can be shown where the host keeps it */
   boolean canShowSelectedLinkTargetInModel();
 

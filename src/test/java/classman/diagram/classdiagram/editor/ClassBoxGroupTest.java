@@ -31,7 +31,7 @@ class ClassBoxGroupTest {
 
   private void open() throws ClassDiagramParseException {
     editing = new DiagramEditing(SOURCE, host);
-    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, link -> { }, at -> { }, pixels -> pixels);
   }
 
   private static Point2D at(double x, double y) {

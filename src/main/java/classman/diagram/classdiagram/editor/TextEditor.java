@@ -1,6 +1,8 @@
 package classman.diagram.classdiagram.editor;
 
+import classman.diagram.common.editor.ElementTextEditor;
 import classman.diagram.common.editor.shape.ShapeTextEditor;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.model.v001.shared.ClassKind_V001;
 import classman.diagram.classdiagram.model.v001.ClassModel_V001;
 import classman.diagram.classdiagram.model.v001.Compartment_V001;
@@ -23,6 +25,7 @@ class TextEditor {
   private final DiagramEditing editing;
   private final Runnable showDiagram;
   private final ShapeTextEditor freeBoxText;
+  private final ElementTextEditor<LinkModel_V001> linkName;
   private InlineTextField field;
   private SceneTextArea edited;
 
@@ -32,9 +35,17 @@ class TextEditor {
     this.editing = editing;
     this.showDiagram = showDiagram;
     this.freeBoxText = new ShapeTextEditor(canvas, editing::freeBoxTextSpecOf, editing::setFreeBoxText, showDiagram);
+    this.linkName = new ElementTextEditor<>(canvas, editing::linkNameSpecOf, editing::setLinkName, showDiagram);
   }
 
-  boolean isEditing() { return field != null || freeBoxText.isEditing(); }
+  boolean isEditing() { return field != null || freeBoxText.isEditing() || linkName.isEditing(); }
+
+  /** Starts to edit the name of the link. Nothing happens while another text is being edited. */
+  void startLinkName(LinkModel_V001 link) {
+    if (!isEditing() && !link.isRemoved()) {
+      linkName.start(link);
+    }
+  }
 
   /** Starts to edit the text of a free box, or to type the content of a text which was just put on the diagram. Nothing
    * happens while another text is being edited. */
@@ -125,6 +136,7 @@ class TextEditor {
   /** Takes over what is being typed, in whichever text field is open. */
   private void finishTexts() {
     freeBoxText.finish();
+    linkName.finish();
     commit(false);
   }
 
@@ -189,6 +201,7 @@ class TextEditor {
   /** Closes the field without taking over what was typed, because the diagram has been read anew. */
   void abandon() {
     freeBoxText.abandon();
+    linkName.abandon();
     if (field != null) {
       close();
     }

@@ -42,7 +42,7 @@ class AnchorRehangTest {
 
   private void open(String anchors) throws ClassDiagramParseException {
     editing = new DiagramEditing(String.format(DIAGRAM, anchors), host);
-    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, link -> { }, at -> { }, pixels -> pixels);
     List<Point2D> points = editing.scene().attachLines.get(0).points();
     Point2D middle = new Point2D.Double((points.get(0).getX() + points.get(1).getX()) / 2,
       (points.get(0).getY() + points.get(1).getY()) / 2);

@@ -179,7 +179,7 @@ class ClassAppearanceTest {
 
     editing.setCompartmentHidden(box, Compartment_V001.ATTRIBUTES, true);
     editing.toggleAnchorTool();
-    new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels)
+    new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, link -> { }, at -> { }, pixels -> pixels)
       .pressed(new Point2D.Double(noteArea.getCenterX(), noteArea.getCenterY()));
 
     assertNull(editing.selectedNote());

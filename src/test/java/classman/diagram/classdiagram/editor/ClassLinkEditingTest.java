@@ -169,7 +169,7 @@ class ClassLinkEditingTest {
   void doubleClickOpensTheDiagram() throws ClassDiagramParseException {
     host.openableDiagrams.add("bbbbbbbb");
     DiagramEditing editing = new DiagramEditing(SOURCE, host);
-    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> { }, pixels -> pixels);
+    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, link -> { }, at -> { }, pixels -> pixels);
 
     control.doubleClicked(centerOf(editing));
 
@@ -182,7 +182,7 @@ class ClassLinkEditingTest {
   void contextMenuIsAskedForOnALink() throws ClassDiagramParseException {
     DiagramEditing editing = new DiagramEditing(SOURCE, host);
     List<Point2D> asked = new ArrayList<>();
-    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, asked::add, pixels -> pixels);
+    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, link -> { }, asked::add, pixels -> pixels);
 
     control.contextMenuRequested(centerOf(editing));
     control.contextMenuRequested(new Point2D.Double(600, 600));

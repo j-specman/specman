@@ -29,6 +29,7 @@ import classman.diagram.common.editor.ResizeSide;
 import classman.diagram.common.editor.AbstractDiagramEditing;
 import classman.diagram.common.editor.BoxBorderHits;
 import classman.diagram.common.editor.InlineTextSpec;
+import classman.diagram.common.editor.LinkNameSpecs;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.render.shape.ShapeLayout;
@@ -614,6 +615,30 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     pendingFreeText = null;
     box.text = text;
     publish();
+  }
+
+  /** @return what the text field for the name of the link needs to know */
+  InlineTextSpec linkNameSpecOf(LinkModel_V001 link) {
+    return LinkNameSpecs.of(scene.linkAreaOf(link), trackedFieldColor());
+  }
+
+  /** Gives the link the name which the user typed, which is one operation, see {@link LinkModel_V001#rename}. Nothing
+   * happens if the name stays as it is, or a change set has removed the link. */
+  void setLinkName(LinkModel_V001 link, String text) {
+    if (!link.isRemoved() && link.rename(text)) {
+      publish();
+    }
+  }
+
+  /** @return whether the point is on the name of the selected link, the lower part of it, and not on its icon */
+  public boolean isOnNameOfSelectedLink(Point2D point) {
+    LinkArea area = selectedLink() != null ? scene.linkAreaOf(selectedLink()) : null;
+    return area != null && area.frame.contains(point) && point.getY() >= area.hull.get(1).getMinY();
+  }
+
+  /** @return whether the selected link has a name which the user can change */
+  public boolean canRenameSelectedLink() {
+    return selectedLink() != null && !selectedLink().isRemoved();
   }
 
   /** @return where the selected box is drawn, null if nothing is selected */

@@ -109,7 +109,7 @@ class ClassBoxTextTest {
   }
 
   private PointerControl control(DiagramEditing editing) {
-    return new PointerControl(editing, () -> { }, text -> { }, edited::add, at -> { }, pixels -> pixels);
+    return new PointerControl(editing, () -> { }, text -> { }, edited::add, link -> { }, at -> { }, pixels -> pixels);
   }
 
   private static BoxModel_V001 box(DiagramEditing editing) throws ClassDiagramParseException {

@@ -6,6 +6,7 @@ import classman.diagram.common.editor.ResizeEdge;
 import classman.diagram.common.editor.ResizeSide;
 import classman.diagram.common.editor.PointerListener;
 import classman.diagram.classdiagram.render.SceneTextArea;
+import classman.diagram.common.model.v001.LinkModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 
 import java.awt.Cursor;
@@ -26,20 +27,24 @@ class PointerControl implements PointerListener {
   private final Runnable showDiagram;
   private final Consumer<SceneTextArea> editText;
   private final Consumer<BoxModel_V001> editFreeBoxText;
+  private final Consumer<LinkModel_V001> editLinkName;
   private final Consumer<Point2D> showContextMenu;
   private final DoubleUnaryOperator toDiagramLength;
 
   /** @param showDiagram shows the diagram and the selection as the editing has them now
    * @param editText lets the user change a text of the diagram
    * @param editFreeBoxText lets the user change the text of a free box
+   * @param editLinkName lets the user change the name of a link
    * @param showContextMenu shows the menu of the selected class or note at the point of the diagram
    * @param toDiagramLength turns a length in pixels of the screen into a length in units of the diagram */
   PointerControl(DiagramEditing editing, Runnable showDiagram, Consumer<SceneTextArea> editText,
-                 Consumer<BoxModel_V001> editFreeBoxText, Consumer<Point2D> showContextMenu, DoubleUnaryOperator toDiagramLength) {
+                 Consumer<BoxModel_V001> editFreeBoxText, Consumer<LinkModel_V001> editLinkName,
+                 Consumer<Point2D> showContextMenu, DoubleUnaryOperator toDiagramLength) {
     this.editing = editing;
     this.showDiagram = showDiagram;
     this.editText = editText;
     this.editFreeBoxText = editFreeBoxText;
+    this.editLinkName = editLinkName;
     this.showContextMenu = showContextMenu;
     this.toDiagramLength = toDiagramLength;
   }
@@ -123,9 +128,9 @@ class PointerControl implements PointerListener {
   }
 
   /** A double click on a waypoint of the selected relation deletes it, one on its line elsewhere adds a waypoint. A
-   * double click on a text of the box it selects, or on a text of a relation, lets the user change the text, and one on
-   * a link opens what it leads to. Nothing
-   * of this happens while a tool is armed. */
+   * double click on a text of the box it selects, or on a text of a relation, lets the user change the text. One on the
+   * icon of a link opens what it leads to, one on its name lets the user change the name. Nothing of this happens while a
+   * tool is armed. */
   @Override
   public void doubleClicked(Point2D at) {
     if (editing.isToolArmed()) {
@@ -139,7 +144,12 @@ class PointerControl implements PointerListener {
     editing.selectAt(at, tolerance);
     showDiagram.run();
     if (editing.selectedLink() != null) {
-      editing.openSelectedLink();
+      if (editing.isOnNameOfSelectedLink(at) && editing.canRenameSelectedLink()) {
+        editLinkName.accept(editing.selectedLink());
+      }
+      else {
+        editing.openSelectedLink();
+      }
       return;
     }
     BoxModel_V001 freeBox = editing.selectedFreeBox();

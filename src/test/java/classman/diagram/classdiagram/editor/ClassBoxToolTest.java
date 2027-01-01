@@ -31,7 +31,7 @@ class ClassBoxToolTest {
 
   private void open(String source) throws ClassDiagramParseException {
     editing = new DiagramEditing(source, host);
-    control = new PointerControl(editing, () -> { }, text -> { }, typedInto::add, at -> { }, pixels -> pixels);
+    control = new PointerControl(editing, () -> { }, text -> { }, typedInto::add, link -> { }, at -> { }, pixels -> pixels);
   }
 
   /** A click puts the box with its usual size, its top left corner where the mouse was pressed, and puts the tool away. */

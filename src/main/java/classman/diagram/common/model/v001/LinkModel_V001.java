@@ -1,5 +1,7 @@
 package classman.diagram.common.model.v001;
 
+import java.util.Objects;
+
 /**
  * Model of a link: an icon with a name below it, which leads somewhere else. The URL says where. A link to a diagram
  * of the document has the URL {@link LocalDiagramUrl_V001} and gets its name from it, any other link has a name of its
@@ -26,6 +28,22 @@ public class LinkModel_V001 extends AbstractDiagramElementModel_V001 {
     /** @return the ID of the diagram which the link leads to, null for a link to anything else */
     public String targetDiagramId() {
         return LocalDiagramUrl_V001.isLocalDiagramUrl(url) ? LocalDiagramUrl_V001.parse(url).diagramId : null;
+    }
+
+    /** Gives the link the name which the user typed. A name which is empty, or is the name in the URL of a link to a
+     * diagram, is no name of its own: the link shows the name of the diagram again, and follows it.
+     * @return whether the name of the link is another one now */
+    public boolean rename(String typed) {
+        String text = typed.strip();
+        if (name == null && text.equals(displayName())) {
+            return false;
+        }
+        boolean isOwn = !text.isEmpty()
+            && !(LocalDiagramUrl_V001.isLocalDiagramUrl(url) && text.equals(LocalDiagramUrl_V001.parse(url).name));
+        String newName = isOwn ? text : null;
+        boolean changed = !Objects.equals(name, newName);
+        name = newName;
+        return changed;
     }
 
     /** @return the text under the icon: the name of the link, else the name in the URL of a link to a diagram of the

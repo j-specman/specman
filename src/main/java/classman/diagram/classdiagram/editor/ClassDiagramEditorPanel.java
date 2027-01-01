@@ -72,7 +72,7 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     zoom = new EditorZoom(canvas, editing.zoomPercent(), editing::rememberZoom);
     textEditor = new TextEditor(canvas, editing, this::showDiagram);
     canvas.setPointerListener(new PointerControl(editing, this::showDiagram, textEditor::start, textEditor::startFreeBox,
-      this::showContextMenu,
+      textEditor::startLinkName, this::showContextMenu,
       canvas::toDiagramLength));
     scrollPane = new JScrollPane(canvas);
     copyAndExport = new CopyAndExport(this, texts, canvas, "window.title", ClassDiagramTransferable::of);
@@ -102,6 +102,12 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     keys.bind(KeyEvent.VK_UP, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(-1));
     keys.bind(KeyEvent.VK_DOWN, InputEvent.ALT_DOWN_MASK, () -> editing.moveSelectedMember(1));
     keys.bindNudging(canvas, (dx, dy) -> editing.canNudge(), editing::nudgeSelected);
+  }
+
+  private void renameSelectedLink() {
+    if (editing.canRenameSelectedLink()) {
+      textEditor.startLinkName(editing.selectedLink());
+    }
   }
 
   /** @return the title of the diagram's editor: its name if the source has one, as an imported diagram may */
@@ -248,7 +254,7 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
       menu = new FreeBoxContextMenu(editing, texts, this::chooseFreeBoxStyle, this::showDiagram);
     }
     else if (editing.selectedLink() != null) {
-      menu = new LinkContextMenu(editing, texts);
+      menu = new LinkContextMenu(editing, texts, this::renameSelectedLink);
     }
     else if (editing.canShowDiagramInModel()) {
       menu = new DiagramContextMenu(editing, texts);

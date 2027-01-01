@@ -68,7 +68,7 @@ class EndTypeTest {
   void menuRequestedOnEndHandles() throws ClassDiagramParseException {
     openAndSelect("association 11111111 -> 22222222");
     AtomicInteger shown = new AtomicInteger();
-    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, at -> shown.incrementAndGet(),
+    PointerControl control = new PointerControl(editing, () -> { }, text -> { }, freeBox -> { }, link -> { }, at -> shown.incrementAndGet(),
       pixels -> pixels);
 
     control.contextMenuRequested(editing.selectedHandles().get(0));
