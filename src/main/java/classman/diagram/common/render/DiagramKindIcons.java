@@ -4,7 +4,8 @@ import classman.diagram.common.model.v001.BuiltInStereotypes_V001;
 
 /**
  * The icons of the kinds of diagram, which the model explorer shows and which a link to a diagram shows as well, and the
- * neutral icon of every other link. The graphics are read once, on first use.
+ * neutral icon of every other link. They are drawn on a grid of 16 pixels with lines of one pixel, so they are sharp at
+ * 16 and still clean at 32 pixels. The graphics are read once, on first use.
  */
 public final class DiagramKindIcons {
     public static final String CLASS_DIAGRAM_RESOURCE = "classman/diagram/common/render/icons/diagram-class.svg";
