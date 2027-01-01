@@ -163,6 +163,12 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
     return redrawAfterSelecting(editing.selectElementWithId(id));
   }
 
+  /** Selects the links to the diagram with the ID, together if there are several, and shows them.
+   * @return whether the diagram has one */
+  public boolean showLinksToDiagram(String diagramId) {
+    return redrawAfterSelecting(editing.selectLinksToDiagram(diagramId));
+  }
+
   /** Selects the row of the attribute or method with the ID of the class with the ID, and shows it.
    * @return whether the diagram has the class */
   public boolean showMemberWithId(String classId, String memberId) {

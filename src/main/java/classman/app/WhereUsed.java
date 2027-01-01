@@ -21,6 +21,7 @@ import classman.model.live.Stereotype_LIMO;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 import static classman.diagram.kind.SequenceDiagramKind.SEQUENCE_KIND;
 import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
@@ -31,8 +32,8 @@ import static classman.diagram.kind.SketchDiagramKind.SKETCH_KIND;
  * places it, a class is also in a sequence diagram which has a lifeline of its type, and an attribute or method is in a
  * class diagram which places its class and shows it: neither the member nor its whole compartment is hidden. A
  * stereotype is in a class diagram which places a class with it, and in a sequence diagram which has a lifeline or
- * fragment with it, and in a sketch diagram which has an icon with it. A class appears at most once in a diagram. Other
- * elements of the model, packages and diagrams, are in no diagram.
+ * fragment with it, and in a sketch diagram which has an icon with it. A diagram is in the diagrams of every kind which
+ * have a link to it. A class appears at most once in a diagram. Packages are in no diagram.
  */
 class WhereUsed {
   private final ClassmanModel_LIMO model;
@@ -51,6 +52,9 @@ class WhereUsed {
   }
 
   private boolean isIn(Diagram_LIMO diagram, AbstractElement_LIMO element) {
+    if (element instanceof Diagram_LIMO target) {
+      return !new DiagramLinkRemoval(Set.of(target.id())).linksIn(diagram).isEmpty();
+    }
     if (diagram.kind().equals(CLASS_KIND)) {
       return isInClassDiagram(diagram.source.get(), element);
     }

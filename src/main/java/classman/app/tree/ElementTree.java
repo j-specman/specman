@@ -5,12 +5,14 @@ import classman.diagram.common.render.ChangePalette;
 import classman.model.live.AbstractMember_LIMO;
 import classman.model.live.Relation_LIMO;
 
+import javax.swing.JLabel;
 import javax.swing.JTree;
 import javax.swing.KeyStroke;
 import javax.swing.UIManager;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreePath;
+import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -66,6 +68,23 @@ public class ElementTree extends JTree {
       lastPress = e.getPoint();
     }
     super.processMouseEvent(e);
+  }
+
+  /** @return whether the point is on the icon in front of the name of a row, and not on the name, false for a row
+   * without such an icon or where there is no row */
+  public boolean isOnIconAt(Point point) {
+    TreePath path = getPathForLocation(point.x, point.y);
+    if (path == null) {
+      return false;
+    }
+    Object node = path.getLastPathComponent();
+    Component row = getCellRenderer().getTreeCellRendererComponent(this, node, false, isExpanded(path),
+      getModel().isLeaf(node), getRowForPath(path), false);
+    if (!(row instanceof JLabel label) || label.getIcon() == null) {
+      return false;
+    }
+    int iconEnd = getPathBounds(path).x + label.getInsets().left + label.getIcon().getIconWidth() + label.getIconTextGap() / 2;
+    return point.x < iconEnd;
   }
 
   /** @return the selected paths as they were when the mouse was last pressed, before the press changed them */

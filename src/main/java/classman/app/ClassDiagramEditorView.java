@@ -53,9 +53,16 @@ class ClassDiagramEditorView extends EditorDiagramView<ClassDiagramEditorPanel> 
 
   @Override
   void showElement(AbstractElement_LIMO element) {
-    boolean isSelected = element instanceof AbstractMember_LIMO member
-      ? editor().showMemberWithId(member.classifier().id(), member.id())
-      : editor().showElementWithId(element.id());
+    boolean isSelected;
+    if (element instanceof AbstractMember_LIMO member) {
+      isSelected = editor().showMemberWithId(member.classifier().id(), member.id());
+    }
+    else if (element instanceof Diagram_LIMO) {
+      isSelected = editor().showLinksToDiagram(element.id());
+    }
+    else {
+      isSelected = editor().showElementWithId(element.id());
+    }
     if (isSelected) {
       SwingUtilities.invokeLater(editor()::scrollToSelection);
     }

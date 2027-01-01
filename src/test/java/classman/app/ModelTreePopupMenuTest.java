@@ -5,6 +5,7 @@ import classman.app.tree.ModelTreeModel;
 import classman.model.live.AbstractElement_LIMO;
 import classman.model.live.Classifier_LIMO;
 import classman.model.live.ClassmanModel_LIMO;
+import classman.model.live.Diagram_LIMO;
 import classman.model.live.Package_LIMO;
 import classman.model.v001.shared.ClassKind_V001;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 
 /** The context menu of the model tree offers new things only for a package, in a package entry and two submenus with the
  * icons of what they make. */
@@ -47,11 +49,16 @@ class ModelTreePopupMenuTest {
     tree = new ElementTree(true);
     tree.setModel(treeModel);
     ModelTreeActions actions = new ModelTreeActions(tree, treeModel, model, warning -> true);
-    popup = new ModelTreePopupMenu(tree, actions, new ShowInDiagramMenu(new WhereUsed(model), (diagram, element) -> { }));
+    popup = new ModelTreePopupMenu(tree, actions, new ShowInDiagramMenu(new WhereUsed(model), (diagram, element) -> { }), diagram -> { });
   }
 
   private JMenuItem entry(int index) {
     return (JMenuItem) popup.getComponent(index);
+  }
+
+  private List<String> entryTexts() {
+    return java.util.Arrays.stream(popup.getComponents()).filter(JMenuItem.class::isInstance)
+      .map(component -> ((JMenuItem) component).getText()).toList();
   }
 
   private static List<String> texts(JMenu menu) {
@@ -96,13 +103,30 @@ class ModelTreePopupMenuTest {
     assertTrue(entry(0).isEnabled() && entry(1).isEnabled() && entry(2).isEnabled());
   }
 
-  /** Next to a class something new would be its sister and look like part of it, so there is nothing new to make. */
+  /** Next to a class something new would be its sister and look like part of it, so the menu doesn't offer anything new,
+   * not even disabled: that would look as if it were possible. */
   @Test
-  void disabledForClass() {
+  void noNewEntriesForClass() {
     select(customer);
 
-    assertFalse(entry(0).isEnabled());
-    assertFalse(entry(1).isEnabled());
-    assertFalse(entry(2).isEnabled());
+    assertTrue(entryTexts().stream().noneMatch(text -> text.startsWith("New")), entryTexts().toString());
+  }
+
+  /** The menu of a diagram has "Open" as its first entry, in bold, and it shows the diagram. Any other node has no such entry. */
+  @Test
+  void diagramMenuOpens() {
+    java.util.List<Diagram_LIMO> opened = new java.util.ArrayList<>();
+    Diagram_LIMO overview = model.createDiagram(core, CLASS_KIND, "Overview", "classdiagram {\n}");
+    treeModel = new ModelTreeModel(model);
+    tree.setModel(treeModel);
+    ModelTreeActions actions = new ModelTreeActions(tree, treeModel, model, warning -> true);
+    popup = new ModelTreePopupMenu(tree, actions, new ShowInDiagramMenu(new WhereUsed(model), (diagram, element) -> { }), opened::add);
+
+    select(overview);
+    assertEquals("Open", entry(0).getText());
+    assertTrue(entry(0).getFont().isBold());
+    assertTrue(entryTexts().stream().noneMatch(text -> text.startsWith("New")), entryTexts().toString());
+    entry(0).doClick();
+    assertEquals(java.util.List.of(overview), opened);
   }
 }

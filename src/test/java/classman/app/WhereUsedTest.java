@@ -184,6 +184,22 @@ class WhereUsedTest {
     assertEquals(List.of(), whereUsed.diagramsOf(overview));
   }
 
+  /** A diagram is in the diagrams of every kind which have a link to it. */
+  @Test
+  void diagramInDiagramsWithALinkToIt() {
+    String toOverview = "\"classman://#" + OVERVIEW_ID + ",Overview\"";
+    Diagram_LIMO classLinks = model.createDiagram(model.root(), "dddddd06", CLASS_KIND, "Class links",
+      "classdiagram {\n  link (c1c1c1c1) at(10, 10) <<classdiagram>> " + toOverview + "\n}");
+    Diagram_LIMO sequenceLinks = model.createDiagram(model.root(), "dddddd07", SEQUENCE_KIND, "Sequence links",
+      "sequencediagram {\n  link (c2c2c2c2) at(10, 10) <<classdiagram>> " + toOverview + "\n}");
+    Diagram_LIMO sketchLinks = model.createDiagram(model.root(), "dddddd08", SKETCH_KIND, "Sketch links",
+      "sketchdiagram {\n  link (c3c3c3c3) at(10, 10) <<classdiagram>> " + toOverview + "\n}");
+    model.createDiagram(model.root(), "dddddd09", CLASS_KIND, "Other link",
+      "classdiagram {\n  link (c4c4c4c4) at(10, 10) <<classdiagram>> \"classman://#" + BILLING_ID + ",Billing\"\n}");
+
+    assertEquals(List.of(classLinks, sequenceLinks, sketchLinks), whereUsed.diagramsOf(overview));
+  }
+
   /** A class which no diagram shows is in none. */
   @Test
   void unplacedClassInNoDiagram() {

@@ -81,12 +81,22 @@ class ElementTreeRenamingTest {
     assertTrue(tree.isExpanded(pathOf(core)));
   }
 
-  /** A double click on a diagram opens it, so it doesn't start the editing. */
+  /** A double click on the icon of a diagram opens it, so it doesn't start the editing. */
   @Test
-  void doubleClickOnDiagramDoesNotRename() {
+  void doubleClickOnDiagramIconDoesNotRename() {
     mouse(MouseEvent.MOUSE_CLICKED, overview, 2);
 
     assertFalse(tree.isEditing());
+  }
+
+  /** A double click on the name of a diagram lets the user type the name, as for a class. */
+  @Test
+  void doubleClickOnDiagramNameRenames() {
+    Rectangle bounds = tree.getPathBounds(pathOf(overview));
+    tree.dispatchEvent(new MouseEvent(tree, MouseEvent.MOUSE_CLICKED, System.currentTimeMillis(),
+      InputEvent.BUTTON1_DOWN_MASK, bounds.x + bounds.width - 5, bounds.y + bounds.height / 2, 2, false, MouseEvent.BUTTON1));
+
+    assertTrue(tree.isEditing());
   }
 
   /** The menu asks the tree for the editing, which works for every node. */

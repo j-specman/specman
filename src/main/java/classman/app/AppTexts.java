@@ -75,6 +75,7 @@ final class AppTexts {
   static final String DELETE = "Delete";
   static final String CHANGE = "Change";
   static final String RENAME = "Rename";
+  static final String OPEN_DIAGRAM = "Open";
   static final String COPY = "Copy";
   static final String PASTE = "Paste";
 
@@ -164,6 +165,7 @@ final class AppTexts {
   static final String DELETION_LINKS = "Association class links";
   static final String DELETION_PLACEMENTS = "Placements in diagrams";
   static final String DELETION_LIFELINES = "Lifelines which lose their type";
+  static final String DELETION_DIAGRAM_LINKS = "Links to deleted diagrams";
   static final String STEREOTYPE_DELETION_ALSO = "The stereotype is taken away from:";
   static final String STEREOTYPE_DELETION_WITH_TAGGED_VALUES =
     "The stereotype is taken away from these, and the tagged values with keys of the stereotype go with it:";

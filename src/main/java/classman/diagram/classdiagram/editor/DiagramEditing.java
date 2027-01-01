@@ -388,6 +388,23 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return true;
   }
 
+  /** Selects the links which lead to the diagram with the ID, together if there are several, as if the user had picked
+   * them. Nothing changes if the diagram has none.
+   * @return whether the diagram has one */
+  public boolean selectLinksToDiagram(String diagramId) {
+    List<AbstractDiagramElementModel_V001> links = new ArrayList<>();
+    for (LinkModel_V001 link : model.links()) {
+      if (diagramId.equals(link.targetDiagramId()) && isDrawn(link)) {
+        links.add(link);
+      }
+    }
+    if (links.isEmpty()) {
+      return false;
+    }
+    selectElements(links);
+    return true;
+  }
+
   /** Selects the row of the attribute or method with the ID in the class with the ID, as if the user had picked it. If
    * the class doesn't show the row, the class is selected alone.
    * @return whether the diagram has the class */

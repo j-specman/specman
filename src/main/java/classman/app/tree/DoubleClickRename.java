@@ -3,19 +3,18 @@ package classman.app.tree;
 import classman.model.live.AbstractNode_LIMO;
 import classman.model.live.Diagram_LIMO;
 
-import javax.swing.JTree;
 import javax.swing.SwingUtilities;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.TreePath;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-/** A double click on a package or class lets the user type its name, as in the diagram editor. A diagram is not renamed
- * that way, a double click opens it. */
+/** A double click on a package or class lets the user type its name, as in the diagram editor. So does a double click on
+ * the name of a diagram, while one on its icon opens it. */
 class DoubleClickRename extends MouseAdapter {
-  private final JTree tree;
+  private final ElementTree tree;
 
-  DoubleClickRename(JTree tree) {
+  DoubleClickRename(ElementTree tree) {
     this.tree = tree;
   }
 
@@ -25,12 +24,13 @@ class DoubleClickRename extends MouseAdapter {
       return;
     }
     TreePath path = tree.getPathForLocation(e.getX(), e.getY());
-    if (path != null && isRenamedByDoubleClick(((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject())) {
+    if (path != null && isRenamedByDoubleClick(((DefaultMutableTreeNode) path.getLastPathComponent()).getUserObject(),
+      tree.isOnIconAt(e.getPoint()))) {
       tree.startEditingAtPath(path);
     }
   }
 
-  private static boolean isRenamedByDoubleClick(Object element) {
-    return element instanceof AbstractNode_LIMO && !(element instanceof Diagram_LIMO);
+  private static boolean isRenamedByDoubleClick(Object element, boolean isOnIcon) {
+    return element instanceof AbstractNode_LIMO && !(isOnIcon && element instanceof Diagram_LIMO);
   }
 }

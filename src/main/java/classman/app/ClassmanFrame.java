@@ -184,7 +184,7 @@ public class ClassmanFrame extends JFrame {
     modelTreeActions = actions;
     actions.whenDiagramCreated(diagramViews::open);
     modelTree.setComponentPopupMenu(new ModelTreePopupMenu(modelTree, actions,
-      new ShowInDiagramMenu(new WhereUsed(model), diagramViews::show)));
+      new ShowInDiagramMenu(new WhereUsed(model), diagramViews::show), diagramViews::open));
     InputMap keys = modelTree.getInputMap(JComponent.WHEN_FOCUSED);
     for (KeyStroke deleteKey : UiInputConventions.deleteKeyStrokes()) {
       keys.put(deleteKey, DELETE_KEY);
@@ -423,7 +423,8 @@ public class ClassmanFrame extends JFrame {
   private JSplitPane buildMainArea() {
     JSplitPane trees = new JSplitPane(JSplitPane.VERTICAL_SPLIT, new JScrollPane(modelTree), new JScrollPane(profileTree));
     trees.setResizeWeight(0.7);
-    modelTree.addMouseListener(new DoubleClickOpener<>(modelTree, Diagram_LIMO.class, diagramViews::open));
+    modelTree.addMouseListener(new DoubleClickOpener<>(modelTree, Diagram_LIMO.class, diagramViews::open,
+      modelTree::isOnIconAt));
     ReturnKeyOpener.install(modelTree, Diagram_LIMO.class, diagramViews::open);
     profileTree.addMouseListener(new DoubleClickOpener<>(profileTree, Stereotype_LIMO.class,
       stereotype -> profileActions.edit(stereotype)));

@@ -131,6 +131,37 @@ class SelectElementWithIdTest {
     assertTrue(area.contains(book) && area.contains(page), area.toString());
   }
 
+  /** The links to a diagram are selected, one alone, several together, and the area to show holds them. */
+  @Test
+  void linksToADiagram() throws ClassDiagramParseException {
+    DiagramEditing editing = new DiagramEditing("""
+        classdiagram {
+          class Book (04de91aa) at(10, 20)
+          link (c1c1c1c1) at(300, 20) <<sequencediagram>> "classman://#bbbbbbbb,Flow"
+          link (c2c2c2c2) at(300, 200) <<sequencediagram>> "classman://#bbbbbbbb,Flow"
+          link (c3c3c3c3) at(300, 400) <<sketchdiagram>> "classman://#cccccccc,Mask"
+        }""", host);
+
+    assertTrue(editing.selectLinksToDiagram("cccccccc"));
+    assertEquals("Mask", editing.selectedLink().displayName());
+
+    assertTrue(editing.selectLinksToDiagram("bbbbbbbb"));
+    assertEquals(2, editing.selectedElements().size());
+    Rectangle2D area = editing.selectionArea();
+    assertTrue(area.getHeight() > 180, area.toString());
+  }
+
+  /** A diagram without links to the one asked for leaves the selection as it was. */
+  @Test
+  void noLinkToADiagramSelectsNothing() throws ClassDiagramParseException {
+    DiagramEditing editing = new DiagramEditing(DIAGRAM, host);
+    editing.selectElementWithId("04de91aa");
+
+    assertFalse(editing.selectLinksToDiagram("bbbbbbbb"));
+
+    assertEquals("Book", editing.selectedClass().name);
+  }
+
   /** What the diagram doesn't have is not selected, and the selection stays as it was. */
   @Test
   void unknownIdSelectsNothing() throws ClassDiagramParseException {
