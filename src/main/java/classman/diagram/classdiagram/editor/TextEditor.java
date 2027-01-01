@@ -35,7 +35,8 @@ class TextEditor {
     this.editing = editing;
     this.showDiagram = showDiagram;
     this.freeBoxText = new ShapeTextEditor(canvas, editing::freeBoxTextSpecOf, editing::setFreeBoxText, showDiagram);
-    this.linkName = new ElementTextEditor<>(canvas, editing::linkNameSpecOf, editing::setLinkName, showDiagram);
+    this.linkName = new ElementTextEditor<>(canvas, editing.linkEditing()::nameSpecOf,
+      editing.linkEditing()::setName, showDiagram);
   }
 
   boolean isEditing() { return field != null || freeBoxText.isEditing() || linkName.isEditing(); }

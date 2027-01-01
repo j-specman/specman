@@ -202,12 +202,7 @@ class SequencePointerControl implements PointerListener {
     if (editing.linkAt(at) != null) {
       editing.selectAt(at, tolerance);
       showDiagram.run();
-      if (editing.isOnNameOfSelectedLink(at) && editing.canRenameSelectedLink()) {
-        editLinkName.accept(editing.selectedLink());
-      }
-      else {
-        editing.openSelectedLink();
-      }
+      editing.linkEditing().doubleClickedSelectedLink(at, editLinkName);
       return;
     }
     NoteArea note = editing.editableNoteAt(at, tolerance);

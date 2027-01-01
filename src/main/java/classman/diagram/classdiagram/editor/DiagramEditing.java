@@ -1,7 +1,7 @@
 package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.HostDiagram;
-import classman.diagram.common.editor.LinkMenuActions;
+import classman.diagram.common.editor.LinkEditing;
 import classman.diagram.common.editor.LinkPlacement;
 import classman.diagram.common.editor.shape.FreeBoxEditing;
 import classman.diagram.common.editor.shape.FreeBoxPlacement;
@@ -30,7 +30,6 @@ import classman.diagram.common.editor.ResizeSide;
 import classman.diagram.common.editor.AbstractDiagramEditing;
 import classman.diagram.common.editor.BoxBorderHits;
 import classman.diagram.common.editor.InlineTextSpec;
-import classman.diagram.common.editor.LinkNameSpecs;
 import classman.diagram.common.model.v001.shape.AbstractShapeModel_V001;
 import classman.diagram.common.model.v001.shape.BoxModel_V001;
 import classman.diagram.common.render.shape.ShapeLayout;
@@ -112,10 +111,11 @@ import java.util.stream.Stream;
  * and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the sources
  * which this editing reported itself, so they never reach back to what happened before the editor was opened. */
 public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseException>
-    implements HandleSelection, FreeBoxMenuActions, LinkMenuActions {
+    implements HandleSelection, FreeBoxMenuActions {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
   private final ClassEditorHost host;
   private final FreeBoxEditing freeBoxEditing;
+  private final LinkEditing linkEditing;
   private final EditorTexts texts;
   private final ClassDiagramSerializer_V001 serializer = new ClassDiagramSerializer_V001();
   private final ElementDeleter_V001 deleter = new ElementDeleter_V001();
@@ -153,6 +153,8 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   public DiagramEditing(String source, ClassEditorHost host) throws ClassDiagramParseException {
     super(host);
     this.host = host;
+    this.linkEditing = new LinkEditing(host, this::selectedLink, link -> scene.linkAreaOf(link),
+      this::trackedFieldColor, this::publish);
     this.freeBoxEditing = new FreeBoxEditing(box -> host.renderer().minimumHeightOf(box));
     this.texts = new EditorTexts(host.locale());
     open(source);
@@ -632,30 +634,6 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     publish();
   }
 
-  /** @return what the text field for the name of the link needs to know */
-  InlineTextSpec linkNameSpecOf(LinkModel_V001 link) {
-    return LinkNameSpecs.of(scene.linkAreaOf(link), trackedFieldColor());
-  }
-
-  /** Gives the link the name which the user typed, which is one operation, see {@link LinkModel_V001#rename}. Nothing
-   * happens if the name stays as it is, or a change set has removed the link. */
-  void setLinkName(LinkModel_V001 link, String text) {
-    if (!link.isRemoved() && link.rename(text)) {
-      publish();
-    }
-  }
-
-  /** @return whether the point is on the name of the selected link, the lower part of it, and not on its icon */
-  public boolean isOnNameOfSelectedLink(Point2D point) {
-    LinkArea area = selectedLink() != null ? scene.linkAreaOf(selectedLink()) : null;
-    return area != null && area.isOnName(point);
-  }
-
-  /** @return whether the selected link has a name which the user can change */
-  public boolean canRenameSelectedLink() {
-    return selectedLink() != null && !selectedLink().isRemoved();
-  }
-
   /** @return where the selected box is drawn, null if nothing is selected */
   public Rectangle2D selectedArea() {
     ShapeLayout freeBox = selected != null ? scene.freeBoxOf(selected) : null;
@@ -719,6 +697,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     return selected instanceof BoxModel_V001 box && model.freeBoxes().contains(box) ? box : null;
   }
 
+  /** @return what the editor does with the selected link: open it, show it in the model, change its name */
+  public LinkEditing linkEditing() {
+    return linkEditing;
+  }
+
   /** @return the link which is selected, null if something else or nothing is selected */
   public LinkModel_V001 selectedLink() {
     return selected instanceof LinkModel_V001 link && model.links().contains(link) ? link : null;
@@ -733,44 +716,13 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       return;
     }
     discardNewPart();
-    LinkModel_V001 last = null;
-    int top = Math.max(0, y);
-    for (HostDiagram diagram : diagrams) {
-      last = LinkPlacement.linkTo(diagram, x, top);
-      last.id = newId();
-      markAsAdded(last);
-      model.elements.add(last);
-      top += LinkPlacement.DROP_STEP;
-    }
+    LinkModel_V001 last = LinkPlacement.linksTo(diagrams, x, y, link -> {
+      link.id = newId();
+      markAsAdded(link);
+      model.elements.add(link);
+    });
     publish();
     select(last);
-  }
-
-  /** @return whether the selected link leads to a diagram which the host can show */
-  @Override
-  public boolean canOpenSelectedLink() {
-    LinkModel_V001 link = selectedLink();
-    return link != null && link.targetDiagramId() != null && host.canOpenDiagram(link.targetDiagramId());
-  }
-
-  /** Shows the diagram which the selected link leads to. Nothing in this diagram changes. */
-  @Override
-  public void openSelectedLink() {
-    if (canOpenSelectedLink()) {
-      host.openDiagram(selectedLink().targetDiagramId());
-    }
-  }
-
-  @Override
-  public boolean canShowSelectedLinkTargetInModel() {
-    return host.canShowInModel() && canOpenSelectedLink();
-  }
-
-  @Override
-  public void showSelectedLinkTargetInModel() {
-    if (canShowSelectedLinkTargetInModel()) {
-      host.showInModel(selectedLink().targetDiagramId());
-    }
   }
 
   /** @return the points of the selected relation or anchor where its line starts, bends and ends, empty if none is
@@ -783,14 +735,12 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
   /** A line which starts at a link has no handle at its start: where it leaves the link is always worked out. */
   @Override
   public int handleIndexAt(Point2D point, double tolerance) {
-    int handle = HandleSelection.super.handleIndexAt(point, tolerance);
-    return handle == 0 && startsAtLink() ? -1 : handle;
+    return LinkEditing.draggableHandleIndex(HandleSelection.super.handleIndexAt(point, tolerance), startsAtLink());
   }
 
   /** @return the handles which are marked, those of {@link #selectedHandles()} which the user can drag */
   private List<Point2D> draggableHandles() {
-    List<Point2D> handles = selectedHandles();
-    return startsAtLink() ? handles.subList(1, handles.size()) : handles;
+    return LinkEditing.draggableHandles(selectedHandles(), startsAtLink());
   }
 
   private boolean startsAtLink() {

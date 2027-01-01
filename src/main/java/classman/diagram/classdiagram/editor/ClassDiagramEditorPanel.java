@@ -105,9 +105,7 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
   }
 
   private void renameSelectedLink() {
-    if (editing.canRenameSelectedLink()) {
-      textEditor.startLinkName(editing.selectedLink());
-    }
+    editing.linkEditing().renameSelectedLink(textEditor::startLinkName);
   }
 
   /** @return the title of the diagram's editor: its name if the source has one, as an imported diagram may */
@@ -260,7 +258,7 @@ public class ClassDiagramEditorPanel extends JPanel implements EmbeddedDiagramEd
       menu = new FreeBoxContextMenu(editing, texts, this::chooseFreeBoxStyle, this::showDiagram);
     }
     else if (editing.selectedLink() != null) {
-      menu = new LinkContextMenu(editing, texts, this::renameSelectedLink);
+      menu = new LinkContextMenu(editing.linkEditing(), texts, this::renameSelectedLink);
     }
     else if (editing.canShowDiagramInModel()) {
       menu = new DiagramContextMenu(editing, texts);

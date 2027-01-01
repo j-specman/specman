@@ -201,8 +201,8 @@ class SeqLinkEditingTest {
     SequenceDiagramEditing editing = open(SOURCE);
     editing.selectAt(centerOf(editing), TOLERANCE);
 
-    assertTrue(editing.canOpenSelectedLink());
-    editing.openSelectedLink();
+    assertTrue(editing.linkEditing().canOpenSelectedLink());
+    editing.linkEditing().openSelectedLink();
 
     assertEquals(List.of("bbbbbbbb"), host.openedDiagrams);
     assertEquals(0, host.reportedCount());
@@ -214,8 +214,8 @@ class SeqLinkEditingTest {
     SequenceDiagramEditing editing = open(SOURCE);
     editing.selectAt(centerOf(editing), TOLERANCE);
 
-    assertFalse(editing.canOpenSelectedLink());
-    editing.openSelectedLink();
+    assertFalse(editing.linkEditing().canOpenSelectedLink());
+    editing.linkEditing().openSelectedLink();
 
     assertTrue(host.openedDiagrams.isEmpty());
   }
@@ -226,10 +226,10 @@ class SeqLinkEditingTest {
     host.openableDiagrams.add("bbbbbbbb");
     SequenceDiagramEditing editing = open(SOURCE);
     editing.selectAt(centerOf(editing), TOLERANCE);
-    assertFalse(editing.canShowSelectedLinkTargetInModel());
+    assertFalse(editing.linkEditing().canShowSelectedLinkTargetInModel());
 
     host.canShowInModel = true;
-    editing.showSelectedLinkTargetInModel();
+    editing.linkEditing().showSelectedLinkTargetInModel();
 
     assertEquals(List.of("bbbbbbbb"), host.shownInModel);
   }

@@ -45,7 +45,7 @@ class ClassLinkRenameTest {
     DiagramEditing editing = selectedLinkEditing(SOURCE);
     LinkArea area = editing.scene().linkAreas.get(0);
 
-    InlineTextSpec spec = editing.linkNameSpecOf(editing.selectedLink());
+    InlineTextSpec spec = editing.linkEditing().nameSpecOf(editing.selectedLink());
 
     assertEquals("Konto eroeffnen", spec.content);
     assertTrue(area.hull.get(1).contains(spec.textArea));
@@ -58,7 +58,7 @@ class ClassLinkRenameTest {
   void typedNameIsTheName() throws ClassDiagramParseException {
     DiagramEditing editing = selectedLinkEditing(SOURCE);
 
-    editing.setLinkName(editing.selectedLink(), "Mein Name");
+    editing.linkEditing().setName(editing.selectedLink(), "Mein Name");
 
     assertEquals("Mein Name", nameOf(editing));
     assertEquals(1, host.reportedSources.size());
@@ -70,11 +70,11 @@ class ClassLinkRenameTest {
   void nameOfDiagramTakesNameAway() throws ClassDiagramParseException {
     DiagramEditing editing = selectedLinkEditing(SOURCE.replace("\"\n}", "\" \"Mein Name\"\n}"));
 
-    editing.setLinkName(editing.selectedLink(), "Konto eroeffnen");
+    editing.linkEditing().setName(editing.selectedLink(), "Konto eroeffnen");
 
     assertNull(nameOf(editing));
 
-    editing.setLinkName(editing.selectedLink(), "Konto eroeffnen");
+    editing.linkEditing().setName(editing.selectedLink(), "Konto eroeffnen");
 
     assertEquals(1, host.reportedSources.size());
   }
@@ -85,8 +85,8 @@ class ClassLinkRenameTest {
     DiagramEditing editing = selectedLinkEditing(
       SOURCE.replace("at(300, 300)", "change(removed, yellow) at(300, 300)"));
 
-    assertFalse(editing.canRenameSelectedLink());
-    editing.setLinkName(editing.selectedLink(), "Mein Name");
+    assertFalse(editing.linkEditing().canRenameSelectedLink());
+    editing.linkEditing().setName(editing.selectedLink(), "Mein Name");
 
     assertNull(nameOf(editing));
   }

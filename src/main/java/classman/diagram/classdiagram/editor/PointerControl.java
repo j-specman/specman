@@ -144,12 +144,7 @@ class PointerControl implements PointerListener {
     editing.selectAt(at, tolerance);
     showDiagram.run();
     if (editing.selectedLink() != null) {
-      if (editing.isOnNameOfSelectedLink(at) && editing.canRenameSelectedLink()) {
-        editLinkName.accept(editing.selectedLink());
-      }
-      else {
-        editing.openSelectedLink();
-      }
+      editing.linkEditing().doubleClickedSelectedLink(at, editLinkName);
       return;
     }
     BoxModel_V001 freeBox = editing.selectedFreeBox();

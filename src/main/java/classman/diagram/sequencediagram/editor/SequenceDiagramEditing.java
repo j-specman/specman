@@ -10,8 +10,7 @@ import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.HandleSelection;
 import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.HostDiagram;
-import classman.diagram.common.editor.LinkMenuActions;
-import classman.diagram.common.editor.LinkNameSpecs;
+import classman.diagram.common.editor.LinkEditing;
 import classman.diagram.common.editor.LinkPlacement;
 import classman.diagram.common.editor.ResizeEdge;
 import classman.diagram.common.editor.ResizeEdges;
@@ -118,7 +117,7 @@ import java.util.stream.Collectors;
 * source and reports it to the host. The host keeps the history: undo and redo are forwarded to it, but only for the
 * sources which this editing reported itself, so they never reach back to what happened before the editor was opened. */
 public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagramParseException>
-   implements HandleSelection, FreeBoxMenuActions, LinkMenuActions {
+   implements HandleSelection, FreeBoxMenuActions {
  private static final double DEFAULT_LINE_TOLERANCE = 4;
  /** A head which starts higher than this stands in the top row, the others are constructed by a message further down. */
  private static final double HEADS_TOP_ROW_MAX_Y = 1;
@@ -141,6 +140,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  private BoxModel_V001 placedFreeText;
  private ShapeLook pickedBoxLook;
  private final FreeBoxEditing freeBoxEditing;
+ private final LinkEditing linkEditing;
  private final ElementGroup<AbstractElementModel_V001> group = new ElementGroup<>();
  private RubberBand<AbstractElementModel_V001> band;
  private AbstractElementModel_V001 pressedMember;
@@ -179,6 +179,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public SequenceDiagramEditing(String source, SequenceEditorHost host) throws SequenceDiagramParseException {
    super(host);
    this.host = host;
+   this.linkEditing = new LinkEditing(host, this::selectedLink, link -> layout.areaOf(link),
+     this::trackedFieldColor, this::publish);
    this.texts = new EditorTexts(host.locale());
    this.freeBoxEditing = new FreeBoxEditing(box -> host.renderer().minimumHeightOf(box));
    this.pushSolver = new PushSolver(diagram -> host.renderer().laidOut(diagram));
@@ -532,6 +534,9 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  public SequenceNoteModel_V001 selectedNote() { return selectedNote; }
 
+ /** @return what the editor does with the selected link: open it, show it in the model, change its name */
+ public LinkEditing linkEditing() { return linkEditing; }
+
  /** @return the link which is selected, null if something else or nothing is selected */
  public LinkModel_V001 selectedLink() { return selectedLink; }
 
@@ -622,17 +627,13 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    discardPendingNote();
    discardPendingFreeText();
    String changeSet = host.trackedChangeSet();
-   LinkModel_V001 last = null;
-   int top = Math.max(0, y);
-   for (HostDiagram diagram : diagrams) {
-     last = LinkPlacement.linkTo(diagram, x, top);
-     last.id = ids.newIdNotIn(takenIds());
+   LinkModel_V001 last = LinkPlacement.linksTo(diagrams, x, y, link -> {
+     link.id = ids.newIdNotIn(takenIds());
      if (changeSet != null) {
-       last.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+       link.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
      }
-     model.elements.add(last);
-     top += LinkPlacement.DROP_STEP;
-   }
+     model.elements.add(link);
+   });
    publish();
    select(last);
  }
@@ -641,58 +642,6 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  public LinkModel_V001 linkAt(Point2D point) {
    LinkArea area = layout.linkAreaAt(point);
    return area != null ? area.link : null;
- }
-
- /** @return whether the selected link leads to a diagram which the host can show */
- @Override
- public boolean canOpenSelectedLink() {
-   return selectedLink != null && selectedLink.targetDiagramId() != null
-     && host.canOpenDiagram(selectedLink.targetDiagramId());
- }
-
- /** Shows the diagram which the selected link leads to. Nothing in this diagram changes. */
- @Override
- public void openSelectedLink() {
-   if (canOpenSelectedLink()) {
-     host.openDiagram(selectedLink.targetDiagramId());
-   }
- }
-
- @Override
- public boolean canShowSelectedLinkTargetInModel() {
-   return host.canShowInModel() && canOpenSelectedLink();
- }
-
- @Override
- public void showSelectedLinkTargetInModel() {
-   if (canShowSelectedLinkTargetInModel()) {
-     host.showInModel(selectedLink.targetDiagramId());
-   }
- }
-
- /** @return whether the selected link has a name which the user can change: no change set has removed it */
- @Override
- public boolean canRenameSelectedLink() {
-   return selectedLink != null && !selectedLink.isRemoved();
- }
-
- /** @return whether the point is on the name of the selected link, the lower part of it, and not on its icon */
- public boolean isOnNameOfSelectedLink(Point2D point) {
-   LinkArea area = selectedLink != null ? layout.areaOf(selectedLink) : null;
-   return area != null && area.isOnName(point);
- }
-
- /** @return what the text field for the name of the link needs to know */
- InlineTextSpec linkNameSpecOf(LinkModel_V001 link) {
-   return LinkNameSpecs.of(layout.areaOf(link), trackedFieldColor());
- }
-
- /** Gives the link the name which the user typed, which is one operation, see {@link LinkModel_V001#rename}. Nothing
-  * happens if the name stays as it is, or a change set has removed the link. */
- void setLinkName(LinkModel_V001 link, String text) {
-   if (!link.isRemoved() && link.rename(text)) {
-     publish();
-   }
  }
 
  /** @return what the canvas shows to mark the selection: a frame around the head of the selected lifeline, or around
@@ -1039,8 +988,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
  /** A line which starts at a link has no handle at its start: where it leaves the link is always worked out. */
  @Override
  public int handleIndexAt(Point2D point, double tolerance) {
-   int handle = HandleSelection.super.handleIndexAt(point, tolerance);
-   return handle == 0 && startsAtLink() ? -1 : handle;
+   return LinkEditing.draggableHandleIndex(HandleSelection.super.handleIndexAt(point, tolerance), startsAtLink());
  }
 
  private boolean startsAtLink() {
@@ -1049,8 +997,7 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
 
  /** @return the handles which are marked, those of {@link #selectedHandles()} which the user can drag */
  private List<Point2D> draggableHandles() {
-   List<Point2D> handles = selectedHandles();
-   return startsAtLink() ? handles.subList(1, handles.size()) : handles;
+   return LinkEditing.draggableHandles(selectedHandles(), startsAtLink());
  }
 
  /** @return the drag of the handle of the selected anchor line which the point is at, null if it is at none */

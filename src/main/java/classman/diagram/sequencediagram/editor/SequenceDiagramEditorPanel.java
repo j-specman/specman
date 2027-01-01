@@ -220,7 +220,7 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
         this::showDiagram);
     }
     else if (editing.selectedLink() != null) {
-      menu = new LinkContextMenu(editing, texts, this::renameSelectedLink);
+      menu = new LinkContextMenu(editing.linkEditing(), texts, this::renameSelectedLink);
     }
     else if (editing.selectedNote() != null) {
       menu = new NoteContextMenu(editing, editing.selectedNote(), texts, this::chooseNoteStyle, this::showDiagram);
@@ -246,9 +246,7 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
   }
 
   private void renameSelectedLink() {
-    if (editing.canRenameSelectedLink()) {
-      textEditor.startLinkName(editing.selectedLink());
-    }
+    editing.linkEditing().renameSelectedLink(textEditor::startLinkName);
   }
 
   /** Asks the user for the style and the font look of the selected free box.

@@ -197,11 +197,11 @@ class ClassLinkEditingTest {
     host.openableDiagrams.add("bbbbbbbb");
     DiagramEditing editing = new DiagramEditing(SOURCE, host);
     editing.selectAt(centerOf(editing));
-    assertFalse(editing.canShowSelectedLinkTargetInModel());
+    assertFalse(editing.linkEditing().canShowSelectedLinkTargetInModel());
 
     host.canShowInModel = true;
-    assertTrue(editing.canShowSelectedLinkTargetInModel());
-    editing.showSelectedLinkTargetInModel();
+    assertTrue(editing.linkEditing().canShowSelectedLinkTargetInModel());
+    editing.linkEditing().showSelectedLinkTargetInModel();
 
     assertEquals(List.of("bbbbbbbb"), host.shownInModel);
   }
@@ -213,8 +213,8 @@ class ClassLinkEditingTest {
     DiagramEditing editing = new DiagramEditing(SOURCE, host);
     editing.selectAt(centerOf(editing));
 
-    assertTrue(editing.canOpenSelectedLink());
-    editing.openSelectedLink();
+    assertTrue(editing.linkEditing().canOpenSelectedLink());
+    editing.linkEditing().openSelectedLink();
 
     assertEquals(List.of("bbbbbbbb"), host.openedDiagrams);
     assertTrue(host.reportedSources.isEmpty());
@@ -226,8 +226,8 @@ class ClassLinkEditingTest {
     DiagramEditing editing = new DiagramEditing(SOURCE, host);
     editing.selectAt(centerOf(editing));
 
-    assertFalse(editing.canOpenSelectedLink());
-    editing.openSelectedLink();
+    assertFalse(editing.linkEditing().canOpenSelectedLink());
+    editing.linkEditing().openSelectedLink();
 
     assertTrue(host.openedDiagrams.isEmpty());
   }
@@ -240,6 +240,6 @@ class ClassLinkEditingTest {
     editing.selectAt(centerOf(editing));
 
     assertNotNull(editing.selectedLink());
-    assertFalse(editing.canOpenSelectedLink());
+    assertFalse(editing.linkEditing().canOpenSelectedLink());
   }
 }
