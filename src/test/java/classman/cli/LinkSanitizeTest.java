@@ -162,17 +162,31 @@ class LinkSanitizeTest {
     assertEquals(before, contentOf(file));
   }
 
-  /** The name of a link to a diagram comes from the diagram: a name of its own is a problem. */
+  /** A link to a diagram with a name of its own keeps it when the diagram has another name: only the URL is updated. */
   @Test
-  void ownNameOfDiagramLinkIsReported(@TempDir Path directory) throws Exception {
+  void ownNameOfDiagramLinkIsKept(@TempDir Path directory) throws Exception {
     File file = fileWithClassContent(directory,
-      "    link (c1c1c1c1) at(20, 20) <<sequencediagram>> \"classman://#bbbbbbbb,Ablauf\" \"Mein Name\"");
+      "    link (c1c1c1c1) at(20, 20) <<sequencediagram>> \"classman://#bbbbbbbb,Alter Name\" \"Mein Name\"");
 
     CLIResult result = ClassmanCLIFT.sanitize(file);
 
-    assertEquals(EXIT_ERROR, result.exitState, result.toString());
-    assertTrue(result.stderr.contains("link (c1c1c1c1): a link to a diagram takes its name from the diagram"),
-      result.toString());
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(sourceOf(file, "aaaaaaaa").contains("\"classman://#bbbbbbbb,Ablauf\" \"Mein Name\""),
+      sourceOf(file, "aaaaaaaa"));
+  }
+
+  /** A name which is still the name in the URL follows the diagram, and the change is listed. */
+  @Test
+  void nameEqualToUrlNameFollowsDiagram(@TempDir Path directory) throws Exception {
+    File file = fileWithClassContent(directory,
+      "    link (c1c1c1c1) at(20, 20) <<sequencediagram>> \"classman://#bbbbbbbb,Alter Name\" \"Alter Name\"");
+
+    CLIResult result = ClassmanCLIFT.sanitize(file);
+
+    assertEquals(EXIT_SUCCESS, result.exitState, result.toString());
+    assertTrue(result.stdout.contains("link (c1c1c1c1): name \"Alter Name\" -> \"Ablauf\""), result.toString());
+    assertTrue(sourceOf(file, "aaaaaaaa").contains("\"classman://#bbbbbbbb,Ablauf\" \"Ablauf\""),
+      sourceOf(file, "aaaaaaaa"));
   }
 
   /** The stereotypes of the diagrams are for links to diagrams, any other link can't have one. */

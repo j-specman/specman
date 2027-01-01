@@ -11,8 +11,8 @@ import java.util.Objects;
 
 /**
  * What the links of a diagram say about the model, checked against the model, for the three kinds of diagram: A link to
- * a diagram has to lead to a diagram of the model, it takes its name from that diagram and has no name of its own, and the
- * stereotypes which name a kind of diagram are for those links only. A link which leads to a diagram which isn't there
+ * a diagram has to lead to a diagram of the model, it shows the name of that diagram unless it has a name of its own, and
+ * the stereotypes which name a kind of diagram are for those links only. A link which leads to a diagram which isn't there
  * can't be repaired, because nobody can tell what was meant: it is a problem. A link to anything else is not the model's
  * business.
  * <p>
@@ -43,11 +43,7 @@ final class LinkModelCheck {
       return link.stereotype != null && BuiltInStereotypes_V001.isBuiltIn(link.stereotype)
         ? "<<" + link.stereotype + ">> is for links to diagrams" : null;
     }
-    String problem = ModelReferences.problemOf(model, targetId, Diagram_LIMO.class, "a diagram");
-    if (problem == null && link.name != null) {
-      return "a link to a diagram takes its name from the diagram, not from a name of its own";
-    }
-    return problem;
+    return ModelReferences.problemOf(model, targetId, Diagram_LIMO.class, "a diagram");
   }
 
   /** @return what the model changes in the links when the file is written: the lists hold the same links, before and

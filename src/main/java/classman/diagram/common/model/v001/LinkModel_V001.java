@@ -13,7 +13,8 @@ public class LinkModel_V001 extends AbstractDiagramElementModel_V001 {
     public String url;
     /** The name of the stereotype without the angle brackets, null if the link has none. */
     public String stereotype;
-    /** The name of a link which is not a link to a diagram of the document, null if it has none. */
+    /** The name of the link, null if it has none. A link to a diagram may have one too: as long as it is the name in the
+     * URL, it follows the name of the diagram, else it stays as it is. */
     public String name;
 
     public LinkModel_V001(int x, int y, String url) {
@@ -27,12 +28,12 @@ public class LinkModel_V001 extends AbstractDiagramElementModel_V001 {
         return LocalDiagramUrl_V001.isLocalDiagramUrl(url) ? LocalDiagramUrl_V001.parse(url).diagramId : null;
     }
 
-    /** @return the text under the icon: the name in the URL of a link to a diagram of the document, else the name of the
-     * link, else its URL */
+    /** @return the text under the icon: the name of the link, else the name in the URL of a link to a diagram of the
+     * document, else the URL */
     public String displayName() {
-        if (LocalDiagramUrl_V001.isLocalDiagramUrl(url)) {
-            return LocalDiagramUrl_V001.parse(url).name;
+        if (name != null) {
+            return name;
         }
-        return name != null ? name : url;
+        return LocalDiagramUrl_V001.isLocalDiagramUrl(url) ? LocalDiagramUrl_V001.parse(url).name : url;
     }
 }

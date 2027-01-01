@@ -55,10 +55,14 @@ class LinkLayouterTest {
     assertNotNull(DiagramKindIcons.ofLink("Wiki"));
   }
 
-  /** A link to a diagram shows the name in its URL. */
+  /** A link to a diagram shows the name in its URL, or a name of its own if it has one. */
   @Test
   void diagramLinkShowsNameOfUrl() {
+    LinkModel_V001 renamed = diagramLink("classdiagram");
+    renamed.name = "Mein Name";
+
     assertEquals(List.of("Kunden"), nameLines(diagramLink("classdiagram")));
+    assertEquals(List.of("Mein Name"), nameLines(renamed));
   }
 
   /** Any other link shows its own name, or its URL if it has none. */

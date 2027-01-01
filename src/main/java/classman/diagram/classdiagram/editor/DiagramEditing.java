@@ -1513,7 +1513,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   private Drag handleDrag(int handle, Point2D at) {
     if (selected instanceof AttachLineModel_V001 attachLine) {
-      Rectangle2D startArea = scene.elementAreaOf(model.boxWithId(attachLine.startId)).area;
+      Rectangle2D startArea = lineStartAreaOf(attachLine.startId);
       WaypointEndRepair endRepair = new WaypointEndRepair(handle, selectedLine().points().size(), startArea,
         boxAreaOrNull(attachLine.targetId));
       return new AttachLineHandleDrag(new AttachLineHandleMover(attachLine, startArea, handle,
@@ -1529,6 +1529,12 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       : null;
     return new HandleDrag(routeEditing, relation, line.points(), handle, at, endArea(relation.fromId),
       endArea(relation.toId), hanging, endRepair);
+  }
+
+  /** @return where the note or link is which a line starts at */
+  private Rectangle2D lineStartAreaOf(String id) {
+    LinkModel_V001 link = model.linkWithId(id);
+    return link != null ? scene.linkAreaOf(link).frame : scene.elementAreaOf(model.boxWithId(id)).area;
   }
 
   /** @return where the box with the ID is, null if the ID is none of a box, but of an attribute or a relation */
@@ -1840,7 +1846,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     drawing = null;
   }
 
-  /** Arms the tool which draws the anchor of a note to a class, or disarms it if it is armed. */
+  /** Arms the tool which draws the anchor of a note or a link to a class, or disarms it if it is armed. */
   public void toggleAnchorTool() {
     toggle(Tool.ANCHOR);
   }
@@ -1898,16 +1904,21 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
       }
     }
     else if (armedTool == Tool.ANCHOR) {
-      Map<NoteModel_V001, Rectangle2D> notes = new LinkedHashMap<>();
+      Map<AbstractDiagramElementModel_V001, Rectangle2D> starts = new LinkedHashMap<>();
       for (NoteModel_V001 note : model.notes()) {
         SceneElementArea noteArea = scene.elementAreaOf(note);
         if (noteArea != null) {
-          notes.put(note, noteArea.area);
+          starts.put(note, noteArea.area);
         }
       }
-      NoteModel_V001 from = ClassPicker.closest(notes, at, tolerance);
+      for (LinkArea linkArea : scene.linkAreas) {
+        if (!linkArea.link.isRemoved()) {
+          starts.put(linkArea.link, linkArea.frame);
+        }
+      }
+      AbstractDiagramElementModel_V001 from = ClassPicker.closest(starts, at, tolerance);
       if (from != null) {
-        drawing = new ConnectionDrawing(new NoteTarget(from, notes.get(from)), targets::closestForAnchor, at);
+        drawing = new ConnectionDrawing(new AnchorStartTarget(from, starts.get(from)), targets::closestForAnchor, at);
       }
     }
     else if (armedTool == Tool.ASSOC_CLASS) {
@@ -1993,7 +2004,7 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
    * anchor lines, so lines it has already stay as they are. Nothing happens, and no operation is made, if it is
    * attached to that target already. The new line is marked as added while changes are tracked. */
   private void anchorNote(ConnectionDrawing finished) {
-    attach((NoteModel_V001) finished.start().element(), finished.target(), AnchorLineModel_V001::new);
+    attach((AbstractDiagramElementModel_V001) finished.start().element(), finished.target(), AnchorLineModel_V001::new);
   }
 
   /** Makes the class the association class of the relation which the mouse was released on, with an association class
@@ -2006,26 +2017,26 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
 
   /** Attaches the box to the target with a new dashed line, unless a live line leads there already.
    * @param newLine creates a line from the ID of the box to the ID of the target */
-  private void attach(AbstractBoxModel_V001 box, ConnectionTarget target,
+  private void attach(AbstractDiagramElementModel_V001 start, ConnectionTarget target,
                       BiFunction<String, String, AttachLineModel_V001> newLine) {
     String targetId = target.ensureId(this::newId);
     armedTool = Tool.NONE;
-    select(box);
-    if (box.id == null) {
-      box.id = newId();
+    select(start);
+    if (start.id == null) {
+      start.id = newId();
     }
-    if (isAttached(box, targetId)) {
+    if (isAttached(start, targetId)) {
       return;
     }
-    AttachLineModel_V001 attachLine = newLine.apply(box.id, targetId);
+    AttachLineModel_V001 attachLine = newLine.apply(start.id, targetId);
     markAsAdded(attachLine);
     model.elements.add(attachLine);
     publish();
   }
 
-  private boolean isAttached(AbstractBoxModel_V001 box, String targetId) {
+  private boolean isAttached(AbstractDiagramElementModel_V001 start, String targetId) {
     return model.attachLines().stream().anyMatch(line -> !line.isRemoved()
-      && box.id.equals(line.startId) && targetId.equals(line.targetId));
+      && start.id.equals(line.startId) && targetId.equals(line.targetId));
   }
 
   private String newId() {
