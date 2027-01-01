@@ -5,7 +5,7 @@ import java.util.ResourceBundle;
 
 /** The texts of the editor, in the language the host asks for. */
 public class EditorTexts {
-  private static final String BUNDLE = "classman.diagram.common.editor.messages";
+  private static final String BUNDLE = "classman.diagram.common.editor.diagrams";
 
   private final ResourceBundle bundle;
 

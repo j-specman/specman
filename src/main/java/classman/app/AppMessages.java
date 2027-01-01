@@ -6,7 +6,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The texts of the application window in one language, from {@code classman/app/messages*.properties}. Placeholders
+ * The texts of the application window in one language, from {@code classman/app/classman*.properties}. Placeholders
  * are written as {0}, {1}, ... and replaced as they are, without the quoting rules of MessageFormat, so an apostrophe
  * is a plain character. A language which the application doesn't have is answered in English.
  * <p>
@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
  * set before any window is made.
  */
 final class AppMessages {
-  private static final String BUNDLE = "classman.app.messages";
+  private static final String BUNDLE = "classman.app.classman";
   private static final String LANGUAGE_PROPERTY = "classman.language";
   private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d+)}");
   private static AppMessages current;

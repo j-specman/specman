@@ -222,7 +222,7 @@ Things to keep in mind:
 * Old model versions must stay loadable. The version is checked first when loading (`specmanVersion`).
 
 ## Localization
-* All user texts are in one resource bundle for the whole application: `src/main/resources/i18n/messages.properties` (English, default and fallback) and `messages_de.properties`. Both bundles must contain the same keys.
+* All user texts are in one resource bundle for the whole application: `src/main/resources/i18n/specman.properties` (English, default and fallback) and `specman_de.properties`. Both bundles must contain the same keys.
 
 * Texts are accessed via `Messages.i18n(key, args...)`. Placeholders are written as `{0}`, `{1}`, ... and are replaced literally (no `MessageFormat`, apostrophes are plain characters). A missing key shows as `?key`.
 

@@ -3,7 +3,7 @@ package classman.app;
 import classman.ClassmanVersion;
 import classman.model.v001.shared.ClassKind_V001;
 
-/** The texts of the application window, read from the bundle {@code classman/app/messages} in the language of the
+/** The texts of the application window, read from the bundle {@code classman/app/classman} in the language of the
  * application, see {@link AppMessages}. They are in one place so that the code which uses them doesn't know the bundle. */
 final class AppTexts {
   static final String PRODUCT = "Classman " + ClassmanVersion.getVersion();

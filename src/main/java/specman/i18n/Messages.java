@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Access to the localized UI texts in {@code i18n/messages*.properties}. Placeholders are written
+ * Access to the localized UI texts in {@code i18n/specman*.properties}. Placeholders are written
  * as {0}, {1}, ... and substituted literally (no MessageFormat quoting rules, apostrophes are
  * plain characters). The language is fixed at startup, see {@link #applyLanguagePreference()}.
  */
@@ -18,7 +18,7 @@ public final class Messages {
   public static final String LANGUAGE_PREF = "language";
   public static final String LANGUAGE_SYSTEM = "system";
 
-  private static final String BUNDLE_NAME = "i18n.messages";
+  private static final String BUNDLE_NAME = "i18n.specman";
   private static final Pattern PLACEHOLDER = Pattern.compile("\\{(\\d+)}");
 
   private static ResourceBundle bundle;
