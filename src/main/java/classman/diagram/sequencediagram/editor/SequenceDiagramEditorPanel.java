@@ -10,6 +10,7 @@ import classman.diagram.common.editor.EmbeddedDiagramEditor;
 import classman.diagram.common.editor.EditorZoom;
 import classman.diagram.common.editor.HostClass;
 import classman.diagram.common.editor.HostClassDialog;
+import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.LinkContextMenu;
 import classman.diagram.common.editor.DropPoint;
 import classman.diagram.common.editor.TextPlaceContextMenu;
@@ -300,6 +301,20 @@ public class SequenceDiagramEditorPanel extends JPanel implements EmbeddedDiagra
       return false;
     }
     textEditor.startNewLifelinesOfClasses(inDiagram.x, classes);
+    return true;
+  }
+
+  /** Puts a link to each diagram into the diagram at the point on the screen, and selects the last one. Nothing
+   * happens if that is not on the visible part of the diagram, or a text is being typed.
+   * @return whether the links were put in */
+  @Override
+  public boolean dropDiagrams(List<HostDiagram> diagrams, Point screenPoint) {
+    Point inDiagram = diagramPointAt(screenPoint);
+    if (inDiagram == null || textEditor.isEditing()) {
+      return false;
+    }
+    editing.putLinks(diagrams, inDiagram.x, inDiagram.y);
+    showDiagram();
     return true;
   }
 

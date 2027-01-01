@@ -2,6 +2,7 @@ package classman.diagram.classdiagram.editor;
 
 import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.LinkMenuActions;
+import classman.diagram.common.editor.LinkPlacement;
 import classman.diagram.common.editor.shape.FreeBoxEditing;
 import classman.diagram.common.editor.shape.FreeBoxPlacement;
 import classman.diagram.common.editor.shape.FreeBoxTool;
@@ -42,7 +43,6 @@ import classman.diagram.classdiagram.render.ClassDiagramScene;
 import classman.diagram.classdiagram.model.v001.AbstractBoxModel_V001;
 import classman.diagram.common.model.v001.AbstractDiagramElementModel_V001;
 import classman.diagram.common.model.v001.LinkModel_V001;
-import classman.diagram.common.model.v001.LocalDiagramUrl_V001;
 import classman.diagram.common.render.LinkArea;
 import classman.diagram.classdiagram.model.v001.AbstractRelationModel_V001;
 import classman.diagram.common.model.v001.AnchorLineModel_V001;
@@ -114,8 +114,6 @@ import java.util.stream.Stream;
 public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseException>
     implements HandleSelection, FreeBoxMenuActions, LinkMenuActions {
   private static final double DEFAULT_LINE_TOLERANCE = 4;
-  /** How far below each other links are put which are dropped together: a link with a name of one line and a bit of air. */
-  private static final int LINK_DROP_STEP = 80;
   private final ClassEditorHost host;
   private final FreeBoxEditing freeBoxEditing;
   private final EditorTexts texts;
@@ -738,12 +736,11 @@ public class DiagramEditing extends AbstractDiagramEditing<ClassDiagramParseExce
     LinkModel_V001 last = null;
     int top = Math.max(0, y);
     for (HostDiagram diagram : diagrams) {
-      last = new LinkModel_V001(Math.max(0, x), top, new LocalDiagramUrl_V001(diagram.id(), diagram.name()).url());
-      last.stereotype = diagram.kind();
+      last = LinkPlacement.linkTo(diagram, x, top);
       last.id = newId();
       markAsAdded(last);
       model.elements.add(last);
-      top += LINK_DROP_STEP;
+      top += LinkPlacement.DROP_STEP;
     }
     publish();
     select(last);

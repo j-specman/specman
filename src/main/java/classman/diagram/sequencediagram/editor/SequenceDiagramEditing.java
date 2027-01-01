@@ -9,8 +9,10 @@ import classman.diagram.common.editor.BoxBorderHits;
 import classman.diagram.common.editor.Can;
 import classman.diagram.common.editor.HandleSelection;
 import classman.diagram.common.editor.HostClass;
+import classman.diagram.common.editor.HostDiagram;
 import classman.diagram.common.editor.LinkMenuActions;
 import classman.diagram.common.editor.LinkNameSpecs;
+import classman.diagram.common.editor.LinkPlacement;
 import classman.diagram.common.editor.ResizeEdge;
 import classman.diagram.common.editor.ResizeEdges;
 import classman.diagram.common.editor.EditorTexts;
@@ -606,6 +608,32 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
    if (canShowDiagramInModel()) {
      host.showInModel(model.id);
    }
+ }
+
+ /** Puts a link to each diagram into the picture, the first with its top left corner at the point and every next one
+  * below the one before, as one operation. The links are marked as added while changes are tracked. The last one is
+  * selected. Nothing happens without diagrams.
+  * @param diagrams the diagrams which the host keeps, with the name and kind which they have now */
+ public void putLinks(List<HostDiagram> diagrams, int x, int y) {
+   if (diagrams.isEmpty()) {
+     return;
+   }
+   discardPendingNote();
+   discardPendingFreeText();
+   String changeSet = host.trackedChangeSet();
+   LinkModel_V001 last = null;
+   int top = Math.max(0, y);
+   for (HostDiagram diagram : diagrams) {
+     last = LinkPlacement.linkTo(diagram, x, top);
+     last.id = ids.newIdNotIn(takenIds());
+     if (changeSet != null) {
+       last.change = new ChangeModel_V001(ChangeType_V001.ADDED, changeSet);
+     }
+     model.elements.add(last);
+     top += LinkPlacement.DROP_STEP;
+   }
+   publish();
+   select(last);
  }
 
  /** @return the link which the point is in, the one drawn on top if there are several, null if there is none */
