@@ -36,6 +36,15 @@ class SketchLinkLayoutTest {
     assertEquals(1, all(layout.scene, SceneText.class).stream().filter(text -> "Maske".equals(text.text)).count());
   }
 
+  /** The scene tells where the links are, so that whoever shows only the picture can make them clickable. */
+  @Test
+  void sceneKnowsTheLinks() throws SketchDiagramParseException {
+    SketchDiagramLayout layout = layout(BOX + LINK);
+
+    assertEquals(layout.links, layout.scene.linkAreas);
+    assertEquals("dddddddd", layout.scene.linkAreas.get(0).link.targetDiagramId());
+  }
+
   /** The area of the scene covers a link which lies away from everything else. */
   @Test
   void sceneCoversLink() throws SketchDiagramParseException {

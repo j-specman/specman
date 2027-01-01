@@ -7,6 +7,7 @@ import specman.pdf.ShapeSvgImage;
 import javax.swing.Icon;
 import javax.swing.JLabel;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 
@@ -34,6 +35,13 @@ public abstract class AbstractVectorImageEditArea extends AbstractImageEditArea 
 
   @Override
   protected Icon createScaledIcon(float totalScalePercent) { return picture.scaledIcon(totalScalePercent); }
+
+  /** @return what the picture links to at the point of this area, null if the point is not on the picture or there is
+   * no link at it */
+  protected PictureLink linkAt(Point pointInArea) {
+    Point inPicture = pointInPicture(pointInArea);
+    return inPicture != null ? picture.linkAt(inPicture.x, inPicture.y) : null;
+  }
 
   @Override
   public BufferedImage getFullSizeImage() {

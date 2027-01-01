@@ -475,6 +475,22 @@ public abstract class AbstractImageEditArea extends JPanel implements EditArea<A
 
   public float getTotalScalePercent() { return totalScalePercent; }
 
+  /** @param pointInArea a point in the coordinates of this area
+   * @return where the point is on the picture, in pixels of the picture at its natural size, null if it is beside the
+   * picture or there is none yet */
+  protected Point pointInPicture(Point pointInArea) {
+    if (scaledIcon == null) {
+      return null;
+    }
+    int x = pointInArea.x - imageX();
+    int y = pointInArea.y - imageY();
+    if (x < 0 || y < 0 || x >= scaledIcon.getIconWidth() || y >= scaledIcon.getIconHeight()) {
+      return null;
+    }
+    double naturalPerScaled = (double) intrinsicWidth() / scaledIcon.getIconWidth();
+    return new Point((int) Math.round(x * naturalPerScaled), (int) Math.round(y * naturalPerScaled));
+  }
+
   /** Scales the image to the available width, but not beyond its natural size times the zoom factor
    * and the individual scale. */
   protected void adaptImageSize() {

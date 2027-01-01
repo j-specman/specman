@@ -110,8 +110,8 @@ public class SketchDiagramLayouter {
             }
         }
         List<AbstractSceneElement> elements = stack.elements();
-        Scene scene = covered == null ? new Scene(elements, 0, 0, 0, 0)
-            : new Scene(elements, covered.x, covered.y, covered.width, covered.height);
+        Scene scene = covered == null ? new Scene(elements, linkAreas, 0, 0, 0, 0)
+            : new Scene(elements, linkAreas, covered.x, covered.y, covered.width, covered.height);
         return new SketchDiagramLayout(scene, shapeLayouts, lineLayouts, linkAreas);
     }
 

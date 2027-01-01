@@ -21,7 +21,7 @@ public final class FramedScene {
     elements.add(frameAtOrigin.translated(area.x, area.y));
     elements.addAll(laidOut.elements);
     double reach = DiagramStyle.FRAME_REACH;
-    return new Scene(elements, laidOut.x - reach, laidOut.y - reach, laidOut.width + 2 * reach,
+    return new Scene(elements, laidOut.linkAreas, laidOut.x - reach, laidOut.y - reach, laidOut.width + 2 * reach,
       laidOut.height + 2 * reach);
   }
 }

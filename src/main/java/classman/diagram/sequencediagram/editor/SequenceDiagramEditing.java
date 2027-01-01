@@ -268,7 +268,8 @@ public class SequenceDiagramEditing extends AbstractDiagramEditing<SequenceDiagr
      return layout.scene;
    }
    Scene plain = layout.scene;
-   return new Scene(plain.elementsReplacing(replacements), plain.x, plain.y, plain.width, plain.height);
+   return new Scene(plain.elementsReplacing(replacements), plain.linkAreas, plain.x, plain.y, plain.width,
+     plain.height);
  }
 
  /** Selects the note whose box is at the point of the diagram, which is drawn on top of the rest, or else the lifeline

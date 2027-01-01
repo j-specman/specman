@@ -7,13 +7,22 @@ import java.util.Map;
 /** Everything which is drawn for a diagram, and the area it covers. */
 public class Scene {
     public final List<AbstractSceneElement> elements;
+    /** Where the links are, in the order they are drawn: for whoever shows nothing but the picture and lets the user
+     * click a link. */
+    public final List<LinkArea> linkAreas;
     public final double x;
     public final double y;
     public final double width;
     public final double height;
 
     public Scene(List<AbstractSceneElement> elements, double x, double y, double width, double height) {
+        this(elements, List.of(), x, y, width, height);
+    }
+
+    public Scene(List<AbstractSceneElement> elements, List<LinkArea> linkAreas, double x, double y, double width,
+                 double height) {
         this.elements = List.copyOf(elements);
+        this.linkAreas = List.copyOf(linkAreas);
         this.x = x;
         this.y = y;
         this.width = width;

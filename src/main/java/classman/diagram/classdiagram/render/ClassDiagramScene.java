@@ -32,9 +32,6 @@ public class ClassDiagramScene extends Scene {
     public final AttachTargetIndex attachTargets;
     /** The free boxes below everything else, in the order they are drawn. */
     public final List<ShapeLayout> freeBoxes;
-    /** Where the links are, in the order they are drawn: for whoever finds them with the mouse, and for the list of
-     * what the picture leads to. */
-    public final List<LinkArea> linkAreas;
 
     public ClassDiagramScene(List<AbstractSceneElement> elements, double x, double y, double width, double height) {
         this(elements, List.of(), List.of(), List.of(), List.of(), x, y, width, height);
@@ -70,9 +67,8 @@ public class ClassDiagramScene extends Scene {
                              List<SceneAttachLine> attachLines, AttachTargetIndex attachTargets,
                              List<ShapeLayout> freeBoxes, List<LinkArea> linkAreas, double x, double y, double width,
                              double height) {
-        super(elements, x, y, width, height);
+        super(elements, linkAreas, x, y, width, height);
         this.freeBoxes = List.copyOf(freeBoxes);
-        this.linkAreas = List.copyOf(linkAreas);
         this.elementAreas = List.copyOf(elementAreas);
         this.textAreas = textAreas.stream().filter(area -> !area.placeholder).toList();
         this.placeholderAreas = textAreas.stream().filter(area -> area.placeholder).toList();

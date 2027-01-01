@@ -5,6 +5,7 @@ import specman.ChangeSet;
 import specman.EditException;
 import specman.editarea.ImageClipboardSelection;
 import specman.editarea.image.Picture;
+import specman.editarea.image.PictureLink;
 import specman.editarea.image.SourceImageContextMenu;
 import specman.link.classman.ClassmanInstanceStarter;
 import specman.link.classman.ClassmanLink;
@@ -16,8 +17,11 @@ import specman.util.TextFiles;
 import specman.visitor.LinkedClassmanAreaCollector;
 
 import java.awt.Cursor;
+import java.awt.KeyboardFocusManager;
+import java.awt.Point;
 import java.awt.datatransfer.Transferable;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -53,6 +57,12 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
     this.target = ClassmanLinkTarget.of(link, resolution);
     setToolTipText(link);
     updateCursor();
+    addMouseMotionListener(new MouseMotionAdapter() {
+      @Override
+      public void mouseMoved(MouseEvent e) {
+        updateCursorAt(e.getPoint());
+      }
+    });
     displayInitially();
   }
 
@@ -165,8 +175,40 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
     setCursor(Cursor.getPredefinedCursor(isPlaceholder() ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
   }
 
+  /** The hand tells that a double click on a link of the diagram opens the diagram it leads to. */
+  private void updateCursorAt(Point pointInArea) {
+    boolean isOnLink = linkedDiagramAt(pointInArea) != null;
+    setCursor(Cursor.getPredefinedCursor(isPlaceholder() || isOnLink ? Cursor.HAND_CURSOR : Cursor.DEFAULT_CURSOR));
+  }
+
+  /** @return the diagram which the link at the point of this area leads to, null if there is none. Only the diagram out
+   * of a model file has links which lead somewhere: Specman doesn't know the diagrams of a file it writes itself. */
+  public PictureLink linkedDiagramAt(Point pointInArea) {
+    return target.isInModelFile() ? linkAt(pointInArea) : null;
+  }
+
+  /** Over a link of the diagram the tooltip is the link to the diagram which the link leads to: the file is the one of
+   * the diagram which is shown, so only the part behind the # is another. Elsewhere it is the link of the diagram which
+   * is shown. */
+  @Override
+  public String getToolTipText(MouseEvent event) {
+    PictureLink link = linkedDiagramAt(event.getPoint());
+    if (link == null) {
+      return super.getToolTipText(event);
+    }
+    return ClassmanLink.of(ClassmanLink.parse(target.link()).location(), link.diagramId(), link.diagramName());
+  }
+
+  /** A double click on a link of a diagram out of a model file opens the diagram which the link leads to in Classman,
+   * a double click anywhere else opens the diagram itself. */
   @Override
   public void mouseClicked(MouseEvent e) {
+    PictureLink link = isPrimaryButton(e) && e.getClickCount() == 2 && !getChangeInfo().isDeleted()
+      ? linkedDiagramAt(e.getPoint()) : null;
+    if (link != null) {
+      openInClassman(link.diagramId());
+      return;
+    }
     super.mouseClicked(e);
     if (isPlaceholder() && isPrimaryButton(e) && e.getClickCount() == 1) {
       editor().relinkClassman(this);
@@ -197,17 +239,19 @@ public class LinkedClassmanImageEditArea extends ClassmanImageEditArea {
   @Override
   public void edit() {
     if (target.isInModelFile()) {
-      openInClassman();
+      openInClassman(ClassmanLink.parse(target.link()).diagramId());
     }
     else {
       super.edit();
     }
   }
 
-  private void openInClassman() {
+  /** Classman opens in a window of its own, so the diagram is not selected any more: the focus is not in the diagram
+   * which the user has left. */
+  private void openInClassman(String diagramId) {
+    KeyboardFocusManager.getCurrentKeyboardFocusManager().clearFocusOwner();
     try {
-      ClassmanInstanceStarter.ofRunningInstance().start(target.watchedFile(),
-        ClassmanLink.parse(target.link()).diagramId());
+      ClassmanInstanceStarter.ofRunningInstance().start(target.watchedFile(), diagramId);
     }
     catch (IOException cantStart) {
       editor().showError(new EditException("msg.classman.open.failed", cantStart.getMessage()));

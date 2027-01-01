@@ -303,13 +303,14 @@ public class SequenceDiagramLayouter {
         elements.addAll(0, boxLayer.elements);
         covered = BoxGeometry.union(covered, boxLayer.covered);
         if (covered == null) {
-            return new SequenceDiagramLayout(new Scene(elements, 0, 0, 0, 0), List.of(), List.of(), List.of(), List.of(),
+            return new SequenceDiagramLayout(new Scene(elements, links.areas, 0, 0, 0, 0), List.of(), List.of(), List.of(), List.of(),
                 List.of(), destroyAreas, activationAreas, List.of(), boxLayer.boxes);
         }
         if (!heads.isEmpty()) {
             covered = BoxGeometry.union(covered, new Rectangle2D.Double(covered.x, 0, covered.width, lifelineBottom));
         }
-        return new SequenceDiagramLayout(new Scene(elements, covered.x, covered.y, covered.width, covered.height),
+        return new SequenceDiagramLayout(new Scene(elements, links.areas, covered.x, covered.y, covered.width,
+                covered.height),
             lifelineAreas, messageAreas, notes.areas, links.areas, anchorLines.areas, destroyAreas, activationAreas,
             fragmentRows.areas(), boxLayer.boxes);
     }

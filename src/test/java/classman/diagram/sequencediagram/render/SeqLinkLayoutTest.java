@@ -61,6 +61,15 @@ class SeqLinkLayoutTest {
     assertEquals(1, layout.scene.elements.stream().filter(SceneVectorImage.class::isInstance).count());
   }
 
+  /** The scene tells where the links are, so that whoever shows only the picture can make them clickable. */
+  @Test
+  void sceneKnowsTheLinks() throws SequenceDiagramParseException {
+    SequenceDiagramLayout layout = layout(LIFELINES + LINK);
+
+    assertEquals(layout.linkAreas, layout.scene.linkAreas);
+    assertEquals("dddddddd", layout.scene.linkAreas.get(0).link.targetDiagramId());
+  }
+
   /** The area of the scene covers a link which lies away from everything else. */
   @Test
   void sceneCoversLink() throws SequenceDiagramParseException {
