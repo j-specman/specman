@@ -20,17 +20,17 @@ final class ElementDescriptions {
       return AppTexts.deletionQuestion(kindOf(node), node.name.get());
     }
     if (element instanceof Relation_LIMO relation) {
-      return AppTexts.deletionQuestion("relation", of(relation));
+      return AppTexts.deletionQuestion(AppTexts.KIND_RELATION, of(relation));
     }
-    return AppTexts.deletionQuestion("association class link", of((AssocLink_LIMO) element));
+    return AppTexts.deletionQuestion(AppTexts.KIND_ASSOCIATION_CLASS_LINK, of((AssocLink_LIMO) element));
   }
 
   /** @return the kind of a node of the tree as a word, like class */
   static String kindOf(AbstractNode_LIMO node) {
     if (node instanceof Classifier_LIMO classifier) {
-      return classifier.kind().name().toLowerCase();
+      return AppTexts.kindOf(classifier.kind());
     }
-    return node instanceof Package_LIMO ? "package" : "diagram";
+    return node instanceof Package_LIMO ? AppTexts.KIND_PACKAGE : AppTexts.KIND_DIAGRAM;
   }
 
   /** @return the kind and the name, like class Customer */
@@ -52,7 +52,7 @@ final class ElementDescriptions {
     String ends = model.find(link.relationId()) instanceof Relation_LIMO relation
       ? ElementNames.of(model.find(relation.fromId.get())) + " -- " + ElementNames.of(model.find(relation.toId.get()))
       : "?";
-    return ElementNames.of(model.find(link.classId())) + " is the association class of " + ends;
+    return AppMessages.get("element.association.class.of", ElementNames.of(model.find(link.classId())), ends);
   }
 
   private static String multiplicity(String before, String multiplicity, String after) {

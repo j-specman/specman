@@ -27,14 +27,14 @@ class StereotypeDeletion {
 
   /** @return what the user must be told before it is deleted, null if nobody has the stereotype */
   DeletionWarning warning() {
-    DeletionWarning ofUsers = users.warning(AppTexts.deletionQuestion("stereotype", stereotype.name.get()), AppTexts.DELETE);
+    DeletionWarning ofUsers = users.warning(AppTexts.deletionQuestion(AppTexts.KIND_STEREOTYPE, stereotype.name.get()), AppTexts.DELETE);
     List<String> icons = sketchIcons.diagramsDescribed();
     if (icons.isEmpty()) {
       return ofUsers;
     }
     DeletionWarningGroup iconGroup = new DeletionWarningGroup(AppTexts.DELETION_STEREOTYPE_SKETCH_ICONS, icons);
     if (ofUsers == null) {
-      return new DeletionWarning(AppTexts.deletionQuestion("stereotype", stereotype.name.get()),
+      return new DeletionWarning(AppTexts.deletionQuestion(AppTexts.KIND_STEREOTYPE, stereotype.name.get()),
         AppTexts.STEREOTYPE_DELETION_ONLY_SKETCH_ICONS, List.of(iconGroup), AppTexts.DELETE);
     }
     List<DeletionWarningGroup> groups = new ArrayList<>(ofUsers.groups());

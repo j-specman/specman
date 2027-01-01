@@ -44,7 +44,7 @@ final class ModelFileOpener {
     if (!differsFromFile(workingCopy, file)) {
       return file;
     }
-    String message = String.format(AppTexts.WORKING_COPY_FOUND, file.getFileName(), timeOf(file), timeOf(workingCopy));
+    String message = AppTexts.workingCopyFound(file.getFileName().toString(), timeOf(file), timeOf(workingCopy));
     int choice = JOptionPane.showConfirmDialog(parent, message, AppTexts.WORKING_COPY_FOUND_TITLE,
       JOptionPane.YES_NO_CANCEL_OPTION);
     return switch (choice) {

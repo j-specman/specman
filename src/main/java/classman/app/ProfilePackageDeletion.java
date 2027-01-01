@@ -36,7 +36,7 @@ class ProfilePackageDeletion {
     addGroup(groups, AppTexts.DELETION_PROFILE_PACKAGES, packages.stream().map(each -> each.name.get()).toList());
     addGroup(groups, AppTexts.DELETION_PROFILE_STEREOTYPES, stereotypes.stream().map(each -> each.name.get()).toList());
     groups.addAll(groupsOfUsers(stereotypes));
-    return new DeletionWarning(AppTexts.deletionQuestion("package", profilePackage.name.get()), groups);
+    return new DeletionWarning(AppTexts.deletionQuestion(AppTexts.KIND_PACKAGE, profilePackage.name.get()), groups);
   }
 
   /** Takes the stereotypes away from their users, then the stereotypes, then the packages from the inside out. */
