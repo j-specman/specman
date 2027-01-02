@@ -25,10 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClassAppearanceTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String CLASS = "classdiagram {\n  class A (11111111) at(10, 20) {\n    -x\n    -y\n  }\n}";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

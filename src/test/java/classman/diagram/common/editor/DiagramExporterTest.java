@@ -20,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class DiagramExporterTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\nclass Customer (11111111)\n}";
 
   @TempDir

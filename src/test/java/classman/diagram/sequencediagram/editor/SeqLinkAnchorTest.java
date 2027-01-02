@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The anchor tool starts at a link as it does at a note, and the line from a link has no handle at its start. */
 class SeqLinkAnchorTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LINK = "link (c1c1c1c1) at(500, 200) <<classdiagram>> \"classman://#bbbbbbbb,Kunden\"";
   private static final String LIFELINES = "lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"

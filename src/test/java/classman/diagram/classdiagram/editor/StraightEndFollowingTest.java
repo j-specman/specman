@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Ends at a box which slide along it so that a horizontal or vertical part of the line stays straight. */
 class StraightEndFollowingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String CLASSES = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  class B (22222222) at(180, 150)\n  association (33333333) 11111111 -- 22222222\n";
   /** From the right side of A at y=30 to (200, 30), then down to the top side of B at x=200. */

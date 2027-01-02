@@ -21,10 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A new message stands where the mouse was pressed, between the messages above and below that place (rules 1 to 4 of the
  * editor specification and the order of the messages). */
 class SequenceMessagePlacementTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String LIFELINES = "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
     + "  lifeline C (33333333) at(380)\n  lifeline D (44444444) at(520)\n";
   private static final String TWO_MESSAGES = "sequencediagram {\n" + LIFELINES

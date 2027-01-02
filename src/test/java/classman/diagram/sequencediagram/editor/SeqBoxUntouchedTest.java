@@ -11,10 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Work on the lifelines and messages of a diagram leaves its free boxes as they are. */
 class SeqBoxUntouchedTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BOX = "box (b0000001) at(0, 0) size(400, 300) radius=12 style(fill=\"#e8f0ff\") \"Billing\"";
   private static final String SOURCE = "sequencediagram {\n  " + BOX + "\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222)\n  message 11111111 -> 22222222 \"go\"\n}";

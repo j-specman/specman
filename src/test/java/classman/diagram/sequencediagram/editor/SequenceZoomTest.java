@@ -8,10 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The zoom of the editor is kept in the diagram. */
 class SequenceZoomTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n  lifeline A (11111111) at(100)\n}";
 
   private final RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(SOURCE);

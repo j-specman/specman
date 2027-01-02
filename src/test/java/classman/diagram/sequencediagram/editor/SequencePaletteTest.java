@@ -31,10 +31,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The tool bar of the sequence diagram editor: the order of its buttons, the buttons with variants, and what is shown
  * when a tool is armed. */
 class SequencePaletteTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static Preferences testPreferences;
 
   /** The choice of the texts is kept in preferences, which the tests don't take from the user and don't leave to the next. */

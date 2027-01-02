@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A diagram which is dropped onto a sequence diagram becomes a link to it, where it was dropped. */
 class SeqLinkPlacementTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n  lifeline A (11111111) at(100)\n}";
   private static final HostDiagram ACCOUNTS = new HostDiagram("bbbbbbbb", "Konto eroeffnen", "sequencediagram");
   private static final HostDiagram OVERVIEW = new HostDiagram("cccccccc", "Uebersicht", "classdiagram");

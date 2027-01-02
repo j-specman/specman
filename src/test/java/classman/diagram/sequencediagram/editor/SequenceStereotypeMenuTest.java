@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** The stereotype menu of a lifeline has the same order as the one of a class: the configurations of the host, then other,
  * then removing the stereotype. */
 class SequenceStereotypeMenuTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = "sequencediagram {\n  lifeline A (11111111)\n  lifeline B (22222222)\n"
     + "  message 11111111 -> 22222222 \"ping\"\n}";
 

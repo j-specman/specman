@@ -29,10 +29,6 @@ import static classman.diagram.kind.ClassDiagramKind.CLASS_KIND;
 /** The context menu of the model tree offers new things only for a package, in a package entry and two submenus with the
  * icons of what they make. */
 class ModelTreePopupMenuTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private ClassmanModel_LIMO model;
   private JTree tree;
   private ModelTreeModel treeModel;

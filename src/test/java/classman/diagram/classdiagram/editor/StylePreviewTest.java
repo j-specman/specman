@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StylePreviewTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String STRONG = "#ffee00";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

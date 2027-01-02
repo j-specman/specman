@@ -24,10 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The icon and the colors of a configuration which a stereotype refers to. An icon stands right of the name of a
  * lifeline, and takes the place of the figure of an actor. */
 class SequenceStereotypeLookTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">"
     + "<rect width=\"10\" height=\"10\" fill=\"#0000ff\"/></svg>";
   private static final Map<String, StereotypeLook> LOOKS = Map.of(

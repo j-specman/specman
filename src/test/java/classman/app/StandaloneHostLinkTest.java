@@ -25,10 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A link in a diagram leads to another diagram of the model, which the host shows. */
 class StandaloneHostLinkTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private ClassmanModel_LIMO model;
   private Diagram_LIMO overview;
   private Diagram_LIMO sequence;

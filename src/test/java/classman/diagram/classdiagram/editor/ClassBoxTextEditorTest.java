@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The text field of a free box and the text fields of the classes don't open at the same time, and a box which a
  * change set has removed keeps its text. */
 class ClassBoxTextEditorTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  box (b0000001) at(100, 50) size(400, 300) \"Billing\"\n"
     + "  class Book (04de91aa) at(600, 50)\n}";
 

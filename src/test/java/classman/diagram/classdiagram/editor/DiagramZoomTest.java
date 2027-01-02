@@ -8,10 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The zoom of the editor is kept in the diagram. */
 class DiagramZoomTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n}";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

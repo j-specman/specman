@@ -22,11 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Changing, adding, deleting and hiding the methods of a class in the diagram editing, line by line. */
 class MethodEditingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BOOK = "classdiagram {\n  class Book (04de91aa) at(10, 20) {\n    -pages\n"
     + "    +save(file: File, count) : boolean\n    +load()\n  }\n}";
 

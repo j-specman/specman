@@ -22,11 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClassCreationTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String EMPTY = "classdiagram {\n  class A (11111111) at(10, 20)\n}";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Moving the label and the multiplicities of a relation with the mouse. */
 class TextMoveTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  class A (11111111) at(10, 120)\n"
     + "  class B (22222222) at(400, 120)\n"
     + "  association (33333333) 11111111 1 -> * 22222222 \"owns\"\n}";

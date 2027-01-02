@@ -35,10 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The editor of a diagram in the stand-alone application works on the model: its stereotypes are those of the profile,
  * and what it does is part of the one history of the model. */
 class StandaloneClassHostTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BARE = "classdiagram {\n  class A (11111111) at(10, 60)\n}";
   private static final String TWO_CLASSES =
     "classdiagram {\n  class A (11111111) at(10, 60)\n  class B (22222222) at(200, 60)\n}";

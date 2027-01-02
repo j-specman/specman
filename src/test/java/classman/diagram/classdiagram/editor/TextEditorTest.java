@@ -14,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TextEditorTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String RELATED = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  class B (22222222) at(300, 20)\n  association (33333333) 11111111 1 -> * 22222222 \"owns\"\n}";
   private static final String BARE = "classdiagram {\n  class A (11111111) at(10, 20)\n"

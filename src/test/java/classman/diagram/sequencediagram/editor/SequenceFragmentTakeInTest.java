@@ -21,10 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A box which is pulled open around messages: it stops where it would cut one, and jumps to the mouse where it holds
  * what it touches completely. */
 class SequenceFragmentTakeInTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n  lifeline C (33333333) at(380)\n"

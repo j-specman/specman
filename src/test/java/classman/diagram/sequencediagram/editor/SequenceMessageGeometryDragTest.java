@@ -24,11 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * settled, what stands above the message does not move, nothing moves up while the mouse goes down, and the way back gives
  * the start back. */
 class SequenceMessageGeometryDragTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"

@@ -28,10 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The editor of a sequence diagram in the stand-alone application works on the model: its lifelines show the names
  * which the model gives their classes and stereotypes, and what it does is part of the one history of the model. */
 class StandaloneSequenceHostTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String FILE = """
       sequencediagram "Flow" (bbbbbbbb) {
           lifeline A (11111111) <<Entity>> (7b2f90c1) : Old type(33333333)

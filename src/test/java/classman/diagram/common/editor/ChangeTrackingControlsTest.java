@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The palette controls which switch the tracking of changes and choose the change set for the whole document. */
 class ChangeTrackingControlsTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final DocumentHost host = new DocumentHost();
   private final ChangeTrackingControls controls = new ChangeTrackingControls(new EditorTexts(Locale.ENGLISH), host,
     List.of("yellow", "blue"), new ChangePalette(ChangeColors.NONE), EditorIcons.SIZE);

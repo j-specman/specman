@@ -25,10 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The tool for a fragment: the box is pulled open in free room, stops at what is in its way, and covers the lifelines
  * whose middle it holds (rule 17 of the editor specification). */
 class SequenceFragmentToolTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LIFELINES = "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
     + "  lifeline C (33333333) at(380)\n  lifeline D (44444444) at(520)\n";

@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The reasons which the editing gives for an answer no, and how the menus show them. */
 class CanReasonTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final RecordingEditorHost host = new RecordingEditorHost();
   private DiagramEditing editing;
 

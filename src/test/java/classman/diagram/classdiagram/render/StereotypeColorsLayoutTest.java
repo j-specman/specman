@@ -21,10 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * configuration has. A color of the style of the class wins over the one of the configuration, which wins over the
  * default of the class. */
 class StereotypeColorsLayoutTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final Map<String, StereotypeLook> LOOKS = Map.of(
     "All", new StereotypeLook("All", null).withColors("#112233", "#445566", "#778899"),
     "Alpha", new StereotypeLook("Alpha", null).withColors("#11223380", null, null),

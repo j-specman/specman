@@ -13,11 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class SequenceNoteTextTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n"
     + "  note (aaaaaaa1) at(100, 100) width=100 \"plain\"\n"
     + "  note (aaaaaaa2) change(added, yellow) at(300, 100) width=100 \"added\"\n"

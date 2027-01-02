@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /** Dragging the left or right side of a fragment box takes lifelines in and puts them out (rule 20 of the editor
  * specification), and stops where the events inside or the lifelines forbid it. */
 class SequenceFragmentEdgeTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LIFELINES = "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
     + "  lifeline C (33333333) at(380)\n  lifeline D (44444444) at(520)\n";

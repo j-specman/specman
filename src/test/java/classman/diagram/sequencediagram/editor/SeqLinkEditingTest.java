@@ -22,10 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A link of a sequence diagram is selected by a click on its icon or its name, moved, deleted and opened. */
 class SeqLinkEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LINK = "link (c1c1c1c1) at(400, 300) <<classdiagram>> \"classman://#bbbbbbbb,Kunden\"";
   private static final String LIFELINES = "lifeline A (11111111) at(100)\n  lifeline B (22222222)\n"

@@ -371,7 +371,7 @@ class ProfileTreeActionsTest {
 
   private void typeAndStop(String text) {
     textFieldOfEditing().setText(text);
-    tree.stopEditing();
+    onEventThread(tree::stopEditing);
   }
 
   private JTextField textFieldOfEditing() {
@@ -381,6 +381,16 @@ class ProfileTreeActionsTest {
     Component container = editor.getTreeCellEditorComponent(tree, path.getLastPathComponent(), true, false, true,
       tree.getRowForPath(path));
     return textFieldIn(container);
+  }
+
+  /** Runs the call on the event thread, where the tree and what it starts for later belong together. */
+  private static void onEventThread(Runnable call) {
+    try {
+      SwingUtilities.invokeAndWait(call);
+    }
+    catch (InterruptedException | InvocationTargetException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   private static void flush() {
@@ -611,7 +621,8 @@ class ProfileTreeActionsTest {
     actions.createProfilePackage();
     typeAndStop("Arrows");
     assertTrue(tree.isEditing());
-    tree.cancelEditing();
+    onEventThread(tree::cancelEditing);
+    flush();
 
     select(model.profilePackages().get(2));
     actions.createProfilePackage();

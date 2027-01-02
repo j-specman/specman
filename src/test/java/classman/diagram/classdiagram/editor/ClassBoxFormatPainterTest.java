@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The format painter picks up the look of a free box and gives it to another one, and exchanges the style with the
  * other elements of the diagram. */
 class ClassBoxFormatPainterTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String SOURCE = "classdiagram {\n"
     + "  box (b0000001) at(0, 0) size(200, 100) align(left, top) bold style(fill=\"#e8f0ff\") line(dashed) \"Source\"\n"

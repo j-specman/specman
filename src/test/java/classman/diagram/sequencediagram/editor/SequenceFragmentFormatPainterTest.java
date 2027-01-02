@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The format painter with fragments: it picks up the style of a fragment and gives it to fragments, notes and
  * lifelines, and the other way round. */
 class SequenceFragmentFormatPainterTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100) style(fill=\"#aabbcc\")\n  lifeline B (22222222) at(240)\n"

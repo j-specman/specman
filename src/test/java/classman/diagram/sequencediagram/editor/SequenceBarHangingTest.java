@@ -18,11 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Dragging a bar sideways onto another lifeline: the bar jumps there while the mouse is over a lifeline where it fits. */
 class SequenceBarHangingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LIFELINES = "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n"
     + "  lifeline C (33333333) at(700)\n  lifeline D (44444444) at(1000)\n";

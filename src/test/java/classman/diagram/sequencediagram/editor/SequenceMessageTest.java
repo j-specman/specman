@@ -22,11 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceMessageTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final Point2D ON_A = new Point2D.Double(100, 5);
   private static final Point2D ON_B = new Point2D.Double(240, 5);
   private static final Point2D ON_C = new Point2D.Double(380, 5);

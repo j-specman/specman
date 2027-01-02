@@ -21,10 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A message drawn inside of a fragment goes into its operand, and the sides of the box are a barrier (rule 18 of the
  * editor specification). */
 class SequenceMessageInFragmentTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double A = 100;
   private static final double B = 240;
   private static final double C = 380;

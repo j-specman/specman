@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A text behind the diagram is a box whose fill and line are transparent. It is no operation until it has a text, and a
  * box like that goes away when its text is deleted, because nothing of it could be seen or found any more. */
 class ClassFreeTextTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String CLASS = "class Book (04de91aa) at(300, 300)";
   private static final String INVISIBLE = "box (b0000001) at(50, 50) size(200, 60) style(fill=\"#00000000\", linecolor=\"#00000000\") \"Billing\"";
   private static final String VISIBLE = "box (b0000001) at(50, 50) size(200, 60) \"Billing\"";

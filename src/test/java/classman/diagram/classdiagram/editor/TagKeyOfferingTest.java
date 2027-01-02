@@ -23,10 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A class whose stereotype refers to a configuration of the host with tag keys is offered the keys which it doesn't have
  * yet when a tagged value is added. Any other key can still be typed. */
 class TagKeyOfferingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String WITH_ENTITY =
     "classdiagram {\n  class A (11111111) at(10, 60) <<:Entity>> {TABLENAME=kunde}\n}";
   private static final String WITH_FREE_TEXT = "classdiagram {\n  class A (11111111) at(10, 60) <<Entity>>\n}";

@@ -14,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceFormatPainterTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n"
     + "  note (aaaaaaa1) at(100, 100) width=100 style(fill=\"#ffee00\", fontsize=16) \"styled\"\n"
     + "  note (aaaaaaa2) at(300, 100) width=100 \"plain\"\n"

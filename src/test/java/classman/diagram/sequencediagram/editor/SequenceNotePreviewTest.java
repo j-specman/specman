@@ -14,10 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceNotePreviewTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String STRONG = "#ffee00";
 
   private final SequenceDiagramRenderer renderer =

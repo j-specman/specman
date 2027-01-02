@@ -10,10 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class MirroredIconTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   /** The look and feel makes the icon of a menu entry which can't be chosen from the icon itself. A mirrored icon has to
    * give one, or the entry has no icon at all. */
   @Test

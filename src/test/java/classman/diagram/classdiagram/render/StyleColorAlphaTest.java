@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The colors of a style can be transparent: #rrggbbaa. The painter blends them with what is behind, the SVG says the
  * opacity in an attribute of its own. */
 class StyleColorAlphaTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String HALF_RED_CLASS = "class A at(0, 0) width=100 style(fill=\"#ff000080\")";
 
   @Test

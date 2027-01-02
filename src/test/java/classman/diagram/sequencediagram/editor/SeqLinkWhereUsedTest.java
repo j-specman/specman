@@ -12,10 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The links which lead to a diagram are selected in a sequence diagram: one alone, several together. */
 class SeqLinkWhereUsedTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = """
       sequencediagram {
         lifeline A (11111111) at(100)

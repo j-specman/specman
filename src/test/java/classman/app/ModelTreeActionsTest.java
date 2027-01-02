@@ -187,7 +187,7 @@ class ModelTreeActionsTest {
     actions.createPackage();
     flush();
 
-    tree.cancelEditing();
+    onEventThread(tree::cancelEditing);
     flush();
 
     assertEquals(2, core.children().size());
@@ -449,7 +449,17 @@ class ModelTreeActionsTest {
     Component container = editor.getTreeCellEditorComponent(tree, path.getLastPathComponent(), true, false, true,
       tree.getRowForPath(path));
     textFieldIn(container).setText(text);
-    tree.stopEditing();
+    onEventThread(tree::stopEditing);
+  }
+
+  /** Runs the call on the event thread, where the tree and what it starts for later belong together. */
+  private static void onEventThread(Runnable call) {
+    try {
+      SwingUtilities.invokeAndWait(call);
+    }
+    catch (InterruptedException | InvocationTargetException e) {
+      throw new IllegalStateException(e);
+    }
   }
 
   /** Lets what the actions have put off for later run, as the event queue does after them. */

@@ -28,11 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The editor paints the scene itself, so the picture has to be the one the SVG path shows. */
 class ScenePainterTest {
 
-  static {
-    // The fonts touch AWT, which reads this property once. Without it, headless tests running later in the same JVM fail.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   /** A pixel differs if one of its color channels differs by more than this. */
   private static final int CHANNEL_THRESHOLD = 64;
   /** Measured 0.3 to 0.6 percent: the SVG renderer places centered and right-aligned texts about half a pixel differently. */

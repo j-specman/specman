@@ -32,10 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The look of a free box (colors, outline, bold, italic, alignment) and its place in the order of the boxes. None of it
  * is a change which a change set tracks. */
 class ClassBoxStyleTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String FIRST = "box (b0000001) at(0, 0) size(200, 100) \"First\"";
   private static final String SECOND = "box (b0000002) at(100, 50) size(200, 100) \"Second\"";

@@ -17,11 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ClassResizeTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String FIXED = "classdiagram {\n  class A (11111111) at(10, 20) width=100 { x }\n}";
   private static final String STACKED = "classdiagram {\n  class A (11111111)\n  class B (22222222)\n}";

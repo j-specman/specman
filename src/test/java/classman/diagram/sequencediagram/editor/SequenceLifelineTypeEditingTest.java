@@ -20,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceLifelineTypeEditingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String WITH_TYPE = "sequencediagram {\n  lifeline A (11111111) at(100) : Person type(0a0b0c0d)\n"
     + "  lifeline B (22222222)\n}";
   private static final String WITH_REMOVED_TYPE = "sequencediagram {\n"

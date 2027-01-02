@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Specman runs with FlatLaf, which gives an empty text field a minimum width of its own. */
 class PlaceholderFieldUnderFlatLafTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BARE = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  class B (22222222) at(300, 20)\n  association (33333333) 11111111 -- 22222222\n}";
 

@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The tools of the palette for a box and a text: a click on the diagram gives the new shape its usual size, pulling
  * opens it, as in the sketch diagram. */
 class SeqBoxToolTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n  lifeline A (11111111) at(400)\n}";
 
   private final RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(SOURCE);

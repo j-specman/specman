@@ -10,10 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** The menus of a lifeline and of a fragment ask the host for the configurations which apply to the metaclass of the
  * element: Lifeline, CombinedFragment. */
 class SequenceStereotypeConfigsForTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222) at(240)\n"
     + "  fragment (fffffff1) y=150 alt covers 11111111 22222222 {\n"

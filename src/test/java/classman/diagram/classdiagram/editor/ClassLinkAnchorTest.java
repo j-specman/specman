@@ -11,10 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** A line from a link has no handle at its start: where it leaves the link is always worked out, so the user can't fix
  * it. The waypoints and the end of the line are handles as for any anchor line. */
 class ClassLinkAnchorTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String DIAGRAM = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  link (c1c1c1c1) at(300, 300) <<sequencediagram>> \"classman://#bbbbbbbb,Konto eroeffnen\"\n"

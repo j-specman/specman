@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** The text field over a centered text in the diagram is flush left as soon as the text has several lines, if the
  * diagram draws it so. */
 class InlineTextFieldTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private DiagramCanvas canvas;
 
   private JTextPane open(String content, boolean isFlushLeftWhenSeveralLines) throws Exception {

@@ -15,10 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The editor panel works without a window: its keys, Esc and the title. */
 class ClassDiagramEditorPanelTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String TWO = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  class Page (11111111) at(300, 20)\n}";
 

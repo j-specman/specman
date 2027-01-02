@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Selecting the row of an attribute, method or enum value, and changing the order of the rows. */
 class MemberReorderingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String ATTRIBUTES = "classdiagram {\n  class A (11111111) at(10, 20) {\n"
     + "    -x\n    -y\n    -z\n  }\n}";
 

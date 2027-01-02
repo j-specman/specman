@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NoteAndRelationAppearanceTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = "classdiagram {\n  class A (aaaaaaaa) at(10, 10)\n  class B (bbbbbbbb) at(10, 300)\n"
     + "  association (cccccccc) aaaaaaaa -> bbbbbbbb \"label\"\n  note (dddddddd) at(300, 10) \"n\"\n}";
 

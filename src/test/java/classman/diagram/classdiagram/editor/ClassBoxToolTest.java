@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The tools of the palette for a box and a text: a click on the diagram gives the new shape its usual size, pulling
  * opens it, as in the sketch diagram. */
 class ClassBoxToolTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  class Book (04de91aa) at(300, 300)\n}";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

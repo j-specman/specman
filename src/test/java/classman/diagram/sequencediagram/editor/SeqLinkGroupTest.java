@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A link is selected together with other elements: by Ctrl+click, by a rectangle, by select all. A group of notes and
  * links moves and is deleted together. */
 class SeqLinkGroupTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LINKS = "link (c1c1c1c1) at(400, 300) <<classdiagram>> \"classman://#bbbbbbbb,Kunden\"\n"
     + "  link (c2c2c2c2) at(600, 340) <<sketchdiagram>> \"classman://#cccccccc,Maske\"";

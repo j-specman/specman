@@ -25,10 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The stereotype of a fragment: it replaces the word of the operator in the pentagon, stands before the text, its icon
  * follows the text, and the colors of its configuration are those of the fragment. */
 class SequenceFragmentStereotypeLayoutTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">"
     + "<rect width=\"10\" height=\"10\" fill=\"#0000ff\"/></svg>";
   private static final Map<String, StereotypeLook> LOOKS = Map.of(

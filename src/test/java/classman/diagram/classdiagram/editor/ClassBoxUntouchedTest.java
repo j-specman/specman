@@ -10,10 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Work on the classes of a diagram leaves its free boxes as they are. */
 class ClassBoxUntouchedTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BOX = "box (b0000001) at(0, 0) size(400, 300) radius=12 style(fill=\"#e8f0ff\") \"Billing\"";
   private static final String SOURCE = "classdiagram {\n  " + BOX + "\n  class Book (04de91aa) at(10, 20)\n}";
 

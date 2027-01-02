@@ -21,10 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AnchorRehangTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = "classdiagram {\n  class A (11111111) at(10, 20) {\n    name\n"
     + "    age (0a0a0a0a)\n    a_much_longer_attribute_name_than_the_others\n  }\n  class B (22222222) at(400, 20)\n  class C at(600, 300)\n  class D (77777777) at(10, 500)\n"
     + "  class R (99999999) change(removed, yellow) at(700, 500) {\n    gone\n  }\n"

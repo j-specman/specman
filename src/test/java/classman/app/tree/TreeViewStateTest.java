@@ -21,10 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A tree of a model which was read again looks the way the user had it: expanded nodes and the selection stay. */
 class TreeViewStateTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   /** The nodes are found by the IDs of their elements, since the elements of the new model are other objects. */
   @Test
   void expansionAndSelectionSurviveReload() throws Exception {

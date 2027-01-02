@@ -11,10 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A vector graphic which the host gives for a stereotype, painted on a Graphics2D or as PNG for an SVG. */
 class VectorImageTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String RED_SQUARE =
     "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\" viewBox=\"0 0 10 10\">"
       + "<rect width=\"10\" height=\"10\" fill=\"#ff0000\"/></svg>";

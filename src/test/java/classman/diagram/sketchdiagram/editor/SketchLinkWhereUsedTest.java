@@ -14,10 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The links which lead to a diagram are selected in a sketch diagram: one alone, several together, those in groups
  * too. */
 class SketchLinkWhereUsedTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = """
       sketchdiagram (a1b2c3d4) {
         box (b0b0b0b1) at(0, 0) size(100, 60) "Box"

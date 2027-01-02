@@ -14,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class LineEndRepairTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   /** The line leaves the bottom of "eins" and ends at the left side of "zwei", like in the picture of the idea. */
   private static final String DIAGRAM = "classdiagram {\n  class eins (11111111) at(10, 20)\n"

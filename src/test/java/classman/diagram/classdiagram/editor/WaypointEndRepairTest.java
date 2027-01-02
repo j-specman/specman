@@ -12,10 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class WaypointEndRepairTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   /** The line leaves the bottom of A, runs to the waypoint at (100, 150), and from the one at (200, 150) to the bottom of B. */
   private static final String DIAGRAM = "classdiagram {\n  class A (11111111) at(10, 20)\n"

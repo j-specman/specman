@@ -17,11 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Dragging the body of a bar: the bar takes its messages along, what follows moves with it, and a bar which a self
  * message started stays within its outer bar. */
 class SequenceBarMovingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final double FAR = 1000;
   private static final String TWO_CALLS = "sequencediagram {\n"

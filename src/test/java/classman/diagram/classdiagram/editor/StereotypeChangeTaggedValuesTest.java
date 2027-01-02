@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * whose key is one of the keys of the former stereotype, and not one of the keys of the new one. Tagged values with a key of
  * their own stay, and so do those whose key the new stereotype has too. */
 class StereotypeChangeTaggedValuesTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  class A (11111111) at(10, 60) <<:Entity>> "
     + "{TABLENAME=kunde, OWNER=x, color=red}\n}";
 

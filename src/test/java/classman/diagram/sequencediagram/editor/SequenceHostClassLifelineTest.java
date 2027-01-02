@@ -22,10 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A lifeline can have a class of the host as its type, which it refers to by ID: by dropping the class on the
  * diagram, and by choosing it for a lifeline. */
 class SequenceHostClassLifelineTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n  lifeline A (11111111) at(100) : Customer\n"
     + "  lifeline B (22222222) at(300)\n}";
   private static final HostClass CUSTOMER = new HostClass("0a0b0c0d", "Customer");

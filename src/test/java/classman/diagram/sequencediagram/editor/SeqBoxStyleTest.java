@@ -28,10 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The look of a free box (colors, outline, bold, italic), its place in the order of the boxes, and the format painter
  * between boxes and the other elements. None of it is a change which a change set tracks. */
 class SeqBoxStyleTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String FIRST = "box (b0000001) at(300, 150) size(200, 100) align(left, top) bold "
     + "style(fill=\"#e8f0ff\") line(dashed) \"First\"";

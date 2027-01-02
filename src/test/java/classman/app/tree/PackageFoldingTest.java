@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The packages in the tree are folded as the model says, and folding them in the tree is written to the model. */
 class PackageFoldingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private ClassmanModel_LIMO model;
   private Package_LIMO billing;
   private Package_LIMO core;

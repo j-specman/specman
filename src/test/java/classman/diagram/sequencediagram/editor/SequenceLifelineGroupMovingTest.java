@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A group which consists of heads of lifelines only moves sideways together, with the mouse and with the arrow keys. */
 class SequenceLifelineGroupMovingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(150)\n  lifeline B (22222222) at(450)\n  lifeline C (33333333) at(750)\n"

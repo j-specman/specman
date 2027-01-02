@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The text of a free box is typed in place after a double click on its border or its text, and is tracked by change
  * sets like the text of a box in the sketch. */
 class ClassBoxTextTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  box (b0000001) at(100, 50) size(400, 300) \"Billing\"\n}";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

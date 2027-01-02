@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StereotypeEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BARE = "classdiagram {\n  class A (11111111) at(10, 60)\n}";
   private static final String WITH_STEREOTYPE = "classdiagram {\n  class A (11111111) at(10, 60) <<Entity>>\n}";
 

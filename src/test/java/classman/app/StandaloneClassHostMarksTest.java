@@ -27,10 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** What the editor marks with a change set belongs to the model, like what it changes: the marks are kept there, so that
  * the explorer shows them and every diagram of the element shows them again when it is opened anew. */
 class StandaloneClassHostMarksTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private ClassmanModel_LIMO model;
   private Classifier_LIMO account;
   private StandaloneClassHost host;

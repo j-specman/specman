@@ -13,10 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CrossedRelationStrokeTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   /** The horizontal relation is crossed by the vertical one, which is drawn later, so it is cut into two pieces. */
   private static final String CROSSED = "classdiagram {\n  class A (11111111) at(10, 100)\n"
     + "  class B (22222222) at(500, 100)\n  class P (33333333) at(250, 0)\n  class Q (44444444) at(250, 300)\n"

@@ -21,11 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The tool for a message from a bar to itself: a click on a bar makes a synchronous message which starts a nested bar
  * (rule 9 of the editor PDF), and what lies below moves down together. */
 class SequenceSelfMessageToolTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n"
     + "  message (aaaaaaa1) 11111111 -> 22222222 \"call\" arrives(bbbbbbb1)\n"

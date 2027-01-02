@@ -10,10 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The text of a box keeps away from its rounded corners. */
 class ShapeTextMarginTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final ShapeLayouter layouter = new ShapeLayouter(new AwtTextMeasurer(), ChangeColors.NONE);
 
   private ShapeLayout layoutWithRadius(int radius, int width) {

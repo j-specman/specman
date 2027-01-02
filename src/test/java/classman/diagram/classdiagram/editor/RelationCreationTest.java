@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RelationCreationTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String TWO_CLASSES = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  class B (22222222) at(300, 20)\n}";
 

@@ -20,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The handles at the ends of a selected message and what dragging one shows (rule 12 of the editor PDF); nothing is
  * written yet. */
 class SequenceMessageEndHangingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LIFELINES = "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n"
     + "  lifeline C (33333333) at(700)\n  lifeline D (44444444) at(1000)\n";

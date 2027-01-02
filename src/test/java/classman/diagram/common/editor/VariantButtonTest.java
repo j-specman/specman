@@ -11,10 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** A button with variants starts with its first kind and remembers the choice while the application runs. */
 class VariantButtonTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final EditorTexts texts = new EditorTexts(Locale.ENGLISH);
 
   @BeforeEach

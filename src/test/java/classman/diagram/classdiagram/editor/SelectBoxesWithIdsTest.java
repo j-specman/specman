@@ -11,11 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** Selecting classes by their IDs, for the host which has put them into the diagram. */
 class SelectBoxesWithIdsTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  class Page (11111111) at(300, 20)\n  class Cover (22222222) at(10, 400)\n}";
 

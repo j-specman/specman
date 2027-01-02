@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A new lifeline is put into the diagram where it is dropped, gets its name typed at once, and the lifelines right of
  * it make room. The name of a lifeline can be changed. */
 class SequenceLifelineCreationTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(250)\n"
     + "  message (aaaaaaa1) y=120 11111111 -> 22222222 \"call\"\n"

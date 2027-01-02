@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A message which is beside a fragment, because it does not reach under its box, may stand at the height of the box, and
  * a fragment which is pulled up may go before such a message in the time. */
 class SequenceFragmentBesideTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LIFELINES = "  lifeline Customer (11111111) at(60)\n  lifeline Shop (22222222) at(280)\n"
     + "  lifeline Stock (33333333) at(500)\n  lifeline Billing (44444444) at(720)\n";

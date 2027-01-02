@@ -256,7 +256,7 @@ The regression test suite runs without a display even though most of the tests a
 
 * The suffix `FT` stands for _For Tests_ and is the convention for all classes which extend production classes for test purposes, e.g. `ExportPDFSpecmanOpFT`.
 
-* The JUnit extension `HeadlessExtension` switches AWT into headless mode (the property is read only once, so this must happen before the first AWT class is initialized) and provides each test with a fresh `SpecmanFT`. Tests import `HeadlessExtension.specman` statically. Each Swing-related test class carries `@ExtendWith(HeadlessExtension.class)`.
+* The JUnit extension `HeadlessExtension` provides each test with a fresh `SpecmanFT` and refuses to run if AWT is not in headless mode. The headless mode itself is switched on once for the whole test run by the launcher session listener `HeadlessTestSession`, because the property is read only once and must be set before the first AWT class is initialized, whichever test class runs first. Tests import `HeadlessExtension.specman` statically. Each Swing-related test class carries `@ExtendWith(HeadlessExtension.class)`.
 
 * Tests which can't run headless, e.g. interactive experiments, live in the package `experiments` and are marked with `@NoSuiteTest`.
 
@@ -316,6 +316,8 @@ With every extension of the modeling features, and thereby of the file format, t
 * Keep clean code design principles in mind, especially the Single Level of Abstraction principle and the Integration Operation Segregation Principle (IOSP). Make sure that the reader of a class can understand its top-level methods by reading them in isolation, without having to understand the details of the lower-level methods.
 
 ### Coding Conventions for Tests
+* Before writing a test, take a look at the file `src/test/resources/META-INF/services/org.junit.platform.launcher.LauncherSessionListener`. It lists the JUnit launcher session listeners, which run once before any test, both in Maven and in the IDE. They define conventions which apply to the whole test suite, for example that all tests run in AWT headless mode and that the tests of Classman run in English, so the individual test classes don't have to take care of that.
+
 * Test classes end with `Test` and test methods start with `test`.
 
 * Each test method should have a short Javadoc comment describing the aspect it tests. Don't rely on the method name alone to make the intent clear.

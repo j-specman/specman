@@ -32,10 +32,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The icon of a stereotype in what leaves the editor: the picture, the SVG file, and the PDF which is made of the SVG. */
 class StereotypeIconOutputTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final int BLUE = 0xFF0000FF;
   private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">"
     + "<rect width=\"10\" height=\"10\" fill=\"#0000ff\"/></svg>";

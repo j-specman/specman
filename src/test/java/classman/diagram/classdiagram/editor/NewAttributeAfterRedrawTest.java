@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * diagram anew meanwhile: the host does that when it is told of what was typed, and the box which the line belonged to is
  * out of date then. The only line of each class is replaced by another one. */
 class NewAttributeAfterRedrawTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final RedrawingEditorHost host = new RedrawingEditorHost();
   private DiagramEditing editing;
   private DiagramCanvas canvas;

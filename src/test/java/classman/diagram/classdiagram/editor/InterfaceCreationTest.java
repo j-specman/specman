@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class InterfaceCreationTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final RecordingEditorHost host = new RecordingEditorHost();
 
   private ClassModel_V001 onlyBox(DiagramEditing editing) throws ClassDiagramParseException {

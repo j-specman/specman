@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A link of a sketch diagram is selected like the other elements of the diagram, moved, deleted and opened. */
 class SketchLinkEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final double HANDLE_TOLERANCE = 6;
   private static final String LINK = "link (c1c1c1c1) at(300, 300) <<classdiagram>> \"classman://#bbbbbbbb,Kunden\"";

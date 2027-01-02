@@ -18,11 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The tool for a lost message: a press on a lifeline and a drag to free ground, where the dot is set. */
 class SequenceLostMessageToolTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final double Y = 115;
   private static final String SOURCE = "sequencediagram {\n"

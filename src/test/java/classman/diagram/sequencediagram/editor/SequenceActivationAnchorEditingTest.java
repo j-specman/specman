@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A note can be attached to an activation: drawn with the anchor tool, hung there, and slid along the border. */
 class SequenceActivationAnchorEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String HEAD = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222) at(240)\n"
     + "  message (aaaaaaa1) 11111111 -> 22222222 \"go\"\n"

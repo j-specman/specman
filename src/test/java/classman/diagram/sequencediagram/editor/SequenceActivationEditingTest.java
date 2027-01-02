@@ -14,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class SequenceActivationEditingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String TWO_LIFELINES = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222)\n";
   private static final String ONE_BAR = TWO_LIFELINES

@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The stereotype of a fragment: chosen from the menu, typed into the pentagon, removed, and marked while changes are
  * tracked. */
 class SequenceFragmentStereotypeEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LIFELINES = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222) at(240)\n";

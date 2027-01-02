@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Taking a fixed end of an anchor line back, so that the layout works it out again. */
 class SequenceCenterEndTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String PREFIX = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222) at(240)\n  message (eeeeeee1) 11111111 -> 22222222 \"go\"\n"
     + "  note (aaaaaaa1) at(400, 200) width=100 \"placed\"\n";

@@ -13,10 +13,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class AnchorLineSnapTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   /** The line leaves the small note at its bottom edge, because the waypoint is far below it. */
   private static final String DIAGRAM = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  note (33333333) at(300, 100) \"eins\"\n  anchor 33333333 -- 11111111 route (250, 400)\n}";

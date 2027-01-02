@@ -13,10 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The canvas of a diagram editor does not shrink while the diagram is edited: it grows with the diagram, and keeps its size
  * when the diagram gets smaller again. */
 class DiagramCanvasTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static Scene sceneOf(double width, double height) {
     return new Scene(List.of(), 0, 0, width, height);
   }

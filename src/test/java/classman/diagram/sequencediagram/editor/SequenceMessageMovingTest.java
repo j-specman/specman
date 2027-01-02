@@ -19,11 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Dragging the arrow of a message: the bar which it starts goes with it, and it may leave the bars it hangs at. */
 class SequenceMessageMovingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final double FAR = 1000;
   private static final String SOURCE = "sequencediagram {\n"

@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Hiding single attributes, and showing them again, from the context menu of the class. */
 class HiddenAttributeEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String CLASS = "classdiagram {\n  class A (11111111) at(10, 20) {\n    -x\n    -y\n    -z\n  }\n}";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A lifeline which is dragged so that the fragment gets wider over other lifelines pushes the messages there down: the
  * bars which they hang at go down with them. */
 class SequenceLifelineDragBarsTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = """
     sequencediagram {
       lifeline eins (4edb8c85) at(83)

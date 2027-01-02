@@ -15,10 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class WaypointDeletionTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String ROUTED = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  class B (22222222) at(300, 20)\n  association (33333333) 11111111 -- 22222222\n"
     + "  route 11111111.bottom@10 (20, 150) (200, 150) 22222222.bottom@10\n}";

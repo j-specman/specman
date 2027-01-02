@@ -15,11 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceMessageTextMoveTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String HEAD = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222) at(400)\n";
   private static final String SOURCE = HEAD + "  message (aaaaaaa1) 11111111 -> 22222222 \"go\"\n}";

@@ -15,11 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GroupLineMovingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   /** A, B and the note are in the group which is selected by a rectangle, C is not. */
   private static final String DIAGRAM = "classdiagram {\n  class A (11111111) at(10, 20)\n"

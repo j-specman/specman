@@ -14,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PointerControlTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  class Book (04de91aa) at(10, 20) <<Entity>> {TABLE=books} {\n"
     + "    -title : String\n  }\n  note (22222222) at(400, 20) \"Remember\"\n}";
 

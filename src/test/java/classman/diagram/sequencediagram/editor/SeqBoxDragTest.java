@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A free box is moved, resized and given another radius with the mouse or the keys, without touching anything else in
  * the diagram. */
 class SeqBoxDragTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String BILLING = "box (b0000001) at(300, 150) size(400, 300) radius=12 \"Billing\"";
   private static final String SHIPPING = "box (b0000002) at(600, 400) size(400, 300) \"Shipping\"";

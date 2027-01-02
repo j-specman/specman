@@ -21,11 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
  * outline keeps a minimum width, and its filled areas keep a minimum size. */
 class VisibleMarksTest {
 
-  static {
-    // The fonts touch AWT, which reads this property once. Without it, headless tests running later in the same JVM fail.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final int WHITE = Color.WHITE.getRGB();
   private static final double STROKE_WIDTH = 12;
   private static final double SMALL = 0.1;

@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** Free boxes are selected together with classes and notes, by Ctrl+click or by the rubber band, and are moved and
  * deleted together with them. */
 class ClassBoxGroupTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n"
     + "  box (b0000001) at(0, 0) size(400, 300) \"Billing\"\n"
     + "  class Book (04de91aa) at(50, 100)\n"

@@ -13,11 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** An asynchronous self message starts no bar and comes back to the bar it left: the bar reaches the arrowhead of its loop. */
 class SequenceAsyncSelfMessageTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String AUDIT = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(400)\n"

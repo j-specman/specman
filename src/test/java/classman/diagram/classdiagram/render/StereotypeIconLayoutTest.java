@@ -22,10 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The icon of a configuration which a stereotype refers to stands right of the class name. */
 class StereotypeIconLayoutTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">"
     + "<rect width=\"10\" height=\"10\" fill=\"#0000ff\"/></svg>";
   private static final Map<String, StereotypeLook> LOOKS = Map.of(

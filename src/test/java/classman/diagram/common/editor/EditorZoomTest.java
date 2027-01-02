@@ -11,10 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The zoom of an editor is taken from the diagram, and given back when it was changed. */
 class EditorZoomTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   /** The canvas takes the stored zoom, and leaving the window without zooming stores nothing. */
   @Test
   void storedZoomIsShownAndNotStoredAgain() throws Exception {

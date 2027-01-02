@@ -14,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CtrlSelectionTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String DIAGRAM = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  class Page (11111111) at(300, 20)\n  class Cover (22222222) at(10, 400)\n"

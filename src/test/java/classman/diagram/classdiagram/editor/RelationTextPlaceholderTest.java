@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RelationTextPlaceholderTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String CLASSES = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  class B (22222222) at(300, 20)\n";
   private static final String BARE = CLASSES + "  association (33333333) 11111111 -- 22222222\n}";

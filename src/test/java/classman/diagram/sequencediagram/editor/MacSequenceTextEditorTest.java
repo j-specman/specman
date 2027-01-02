@@ -22,10 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MacSequenceTextEditorTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = "sequencediagram {\n  lifeline A (11111111)\n  lifeline B (22222222)\n"
     + "  message 11111111 -> 22222222 \"ping\"\n}";
   private final String originalOsName = System.getProperty("os.name");

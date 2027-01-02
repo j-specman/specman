@@ -13,10 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class StayOpenCheckBoxMenuItemTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private MouseEvent release(StayOpenCheckBoxMenuItem item) {
     return new MouseEvent(item, MouseEvent.MOUSE_RELEASED, System.currentTimeMillis(), 0, 1, 1, 1, false);
   }

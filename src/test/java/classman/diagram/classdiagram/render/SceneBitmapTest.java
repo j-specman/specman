@@ -11,11 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SceneBitmapTest {
-  static {
-    // The fixed-width fonts of the test layout still touch AWT, which reads this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final int WHITE = 0xFFFFFF;
 
   /** A zoom of 150 percent gives the picture of the SVG frame in one and a half pixels per unit. */

@@ -18,11 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** The editor writes which bar each end of each message hangs at into the file, see {@link ActivationAssignments}. */
 class SequenceActivationAssignmentTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String LIFELINES = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222)\n  lifeline C (33333333)\n";
   private static final Point2D ON_A = new Point2D.Double(100, 5);

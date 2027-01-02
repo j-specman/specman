@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FormatPainterTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String STYLED = "style(fill=\"#336699\", textcolor=\"#102030\", linecolor=\"#cc0000\", "
     + "font=CourierPrime, fontsize=16)";

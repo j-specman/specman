@@ -17,11 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceResizeTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   /** The head of B is 200 to 280 wide, its middle is 240. */
   private static final Point2D B_RIGHT_EDGE = new Point2D.Double(280, 5);

@@ -13,11 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SequenceMovingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final RecordingSequenceEditorHost host = new RecordingSequenceEditorHost(THREE_LIFELINES);
 
   private static SequenceDiagramModel_V001 parsed(String source) throws SequenceDiagramParseException {

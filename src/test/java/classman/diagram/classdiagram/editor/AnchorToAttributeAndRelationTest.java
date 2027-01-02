@@ -23,10 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AnchorToAttributeAndRelationTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = "classdiagram {\n  class A (11111111) at(10, 20) {\n    name\n"
     + "    age (0a0a0a0a)\n  }\n  class B (22222222) at(400, 20)\n"
     + "  association (44444444) 11111111 -- 22222222\n  note (33333333) at(10, 300) \"remember\"\n}";

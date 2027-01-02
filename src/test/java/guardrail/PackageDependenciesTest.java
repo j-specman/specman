@@ -1,5 +1,6 @@
 package guardrail;
 
+import classman.model.v001.builder.ClassmanModelBuilder;
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import org.junit.jupiter.api.BeforeAll;
@@ -56,10 +57,12 @@ class PackageDependenciesTest {
       .check(classes);
   }
 
-  /** The files and the shared part describe what is stored, the live model is built from them and not the other way round. */
+  /** The files and the shared part describe what is stored, the live model is built from them and not the other way round.
+   * The one exception is the builder of test models, which also offers to build the live model from what it built. */
   @Test
   void fileModelKnowsNoLiveModel() {
     noClasses().that().resideInAPackage("classman.model.v001..")
+      .and().doNotHaveFullyQualifiedName(ClassmanModelBuilder.class.getName())
       .should().dependOnClassesThat().resideInAPackage("classman.model.live..")
       .check(classes);
   }

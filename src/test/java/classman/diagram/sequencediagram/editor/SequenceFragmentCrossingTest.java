@@ -21,11 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A message which is dragged across the border of a fragment, or the line between two operands, goes into the operand
  * which its y is in, or out to the top level (rule 19 of the editor specification). */
 class SequenceFragmentCrossingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String LIFELINES = "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"
     + "  lifeline C (33333333) at(380)\n  lifeline D (44444444) at(520)\n";

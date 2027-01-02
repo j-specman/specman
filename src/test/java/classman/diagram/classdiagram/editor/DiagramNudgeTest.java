@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The arrow keys move the selected box, or the selected group, by single units, with the rules of dragging. */
 class DiagramNudgeTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String THREE = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  class Page (11111111) at(300, 20)\n  class Cover (22222222) at(10, 400)\n}";

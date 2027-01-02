@@ -25,11 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DiagramEditingTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String EMPTY = "classdiagram {\n\n}";
 
   private final RecordingEditorHost host = new RecordingEditorHost();

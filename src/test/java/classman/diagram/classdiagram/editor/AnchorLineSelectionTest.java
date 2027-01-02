@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AnchorLineSelectionTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String ANCHORED = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  note (33333333) at(10, 200) \"remember\"\n  anchor 33333333 -- 11111111\n}";
 

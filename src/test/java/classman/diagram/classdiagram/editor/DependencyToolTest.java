@@ -26,10 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The dependency tool draws a dashed line with an arrowhead from a class or attribute to another class or attribute. */
 class DependencyToolTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String DIAGRAM = "classdiagram {\n  class A (11111111) at(10, 20) {\n    name\n"
     + "    age (0a0a0a0a)\n  }\n  class B (22222222) at(400, 20) {\n    other (0b0b0b0b)\n    plain\n  }\n"

@@ -24,10 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Review collapses every node which has no mark below it, and leaves the ones with a mark below as they are. */
 class ReviewCollapseTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private ClassmanModel_LIMO model;
   private Package_LIMO billing;
   private Package_LIMO core;

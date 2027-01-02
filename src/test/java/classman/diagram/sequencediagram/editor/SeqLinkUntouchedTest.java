@@ -11,10 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Work on the lifelines and messages of a diagram leaves its links as they are. */
 class SeqLinkUntouchedTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String LINK = "link (c1c1c1c1) at(400, 300) <<classdiagram>> \"classman://#bbbbbbbb,Kunden\"";
   private static final String SOURCE = "sequencediagram {\n  " + LINK + "\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222)\n  message 11111111 -> 22222222 \"go\"\n}";

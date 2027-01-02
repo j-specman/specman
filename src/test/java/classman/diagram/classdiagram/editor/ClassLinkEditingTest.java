@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A link of a class diagram is selected by a click on its icon or its name, moved, deleted and opened. */
 class ClassLinkEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String LINK = "link (c1c1c1c1) at(300, 300) <<sequencediagram>> \"classman://#bbbbbbbb,Konto eroeffnen\"";
   private static final String BOOK = "class Book (04de91aa) at(10, 20)";
   private static final String ANCHOR = "anchor c1c1c1c1 -- 04de91aa";

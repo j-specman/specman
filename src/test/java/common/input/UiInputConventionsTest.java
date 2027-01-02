@@ -36,10 +36,6 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UiInputConventionsTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final String originalOsName = System.getProperty("os.name");
   private final Component target = new JLabel();
 

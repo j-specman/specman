@@ -15,11 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The format painter between lifelines, and between lifelines and notes. */
 class SequenceLifelineFormatPainterTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100) style(fill=\"#ffee00\", linecolor=\"#cc0000\", fontsize=16)\n"
     + "  lifeline B (22222222) at(400)\n"

@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A stereotype is a free text or refers to a configuration of the host, which the user chooses from a menu. */
 class StereotypeConfigEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BARE = "classdiagram {\n  class A (11111111) at(10, 60)\n}";
   private static final String WITH_CONFIG = "classdiagram {\n  class A (11111111) at(10, 60) <<:Domain_Value>>\n}";
   private static final String WITH_FREE_TEXT = "classdiagram {\n  class A (11111111) at(10, 60) <<Entity>>\n}";

@@ -14,10 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /** A lifeline which gets another stereotype loses the tagged values which only the stereotype it had defined a key for,
  * as a class does: those whose key is one of the keys of the former stereotype and not one of the keys of the new one. */
 class SequenceStereotypeChangeTaggedValuesTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100) <<:Entity>> {TABLENAME=kunde, OWNER=x, color=red}\n"
     + "  lifeline B (22222222) at(240)\n}";

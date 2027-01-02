@@ -23,10 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A new box or text is put behind the diagram, on top of the other boxes, and a box is deleted like other elements. */
 class SeqBoxCreationTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String LIFELINE = "lifeline A (11111111) at(100)";
   private static final String FIRST = "box (b0000001) at(300, 150) size(100, 100) \"First\"";
   private static final String SECOND = "box (b0000002) at(350, 200) size(100, 100) \"Second\"";

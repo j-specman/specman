@@ -11,10 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A vector graphic which is faded shows paler in the picture and says so in the SVG file. */
 class SceneVectorImageFadeTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BLUE_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\">"
     + "<rect width=\"10\" height=\"10\" fill=\"#0000ff\"/></svg>";
 

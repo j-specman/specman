@@ -15,10 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A note can be attached to a fragment: the line ends at the border of its box. */
 class SequenceFragmentAnchorTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n  lifeline A (11111111) at(100)\n"
     + "  lifeline B (22222222) at(240)\n"
     + "  fragment (fffffff1) y=150 alt covers 11111111 22222222 {\n"

@@ -12,10 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /** The canvas shows the diagram from a fixed point, so that the places of the elements on the screen only change when
  * the user moves them. */
 class DiagramCanvasOriginTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String PLACED = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  class Page (11111111) at(400, 300)\n}";
   private static final String BEYOND_ZERO = "classdiagram {\n  class Book (04de91aa) at(-50, -40)\n}";

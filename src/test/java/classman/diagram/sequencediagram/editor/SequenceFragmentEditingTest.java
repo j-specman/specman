@@ -23,10 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A fragment in the editor: selecting it at its border or pentagon, deleting it, changing its operator, and typing the
  * guards of its operands and its free text. */
 class SequenceFragmentEditingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n"

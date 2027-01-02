@@ -9,10 +9,6 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class EditorIconsTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   /** The window gets the logo in every size of the list, and it is really painted: the yellow ring of the logo is
    * opaque at the middle of the image. */
   @Test

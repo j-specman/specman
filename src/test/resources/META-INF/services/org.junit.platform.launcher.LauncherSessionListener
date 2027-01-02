@@ -1,1 +1,9 @@
+# Java ServiceLoader registration, read by the JUnit Platform (Maven and the IDE alike): every class listed here is
+# instantiated as a LauncherSessionListener, and its launcherSessionOpened() is called once before the first test of a
+# test run starts. That is the place for settings which every test needs and which must not depend on the order of the
+# test classes:
+#   classman.EnglishTestLanguage   - runs the tests of Classman in English, whatever the language of the computer is
+#   headless.HeadlessTestSession   - sets java.awt.headless=true before any test can initialize AWT
+# Lines starting with # are comments. To add a listener, write its full class name on a line of its own.
 classman.EnglishTestLanguage
+headless.HeadlessTestSession

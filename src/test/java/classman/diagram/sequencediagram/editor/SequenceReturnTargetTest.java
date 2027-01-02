@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The one rule for returns which the editor keeps when one is made: it starts at a bar and ends at the bar which the call
  * left that started the bar. */
 class SequenceReturnTargetTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double A = 100;
   private static final double B = 240;
   private static final double C = 380;

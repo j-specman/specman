@@ -23,10 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The operands of a fragment: add one, remove one, and let two change places (the menu of the fragment). */
 class SequenceFragmentOperandTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String LIFELINES = "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n";
   private static final String TWO_OPERANDS = "sequencediagram {\n" + LIFELINES
     + "  fragment (fffffff1) y=150 alt covers 11111111 22222222 {\n"

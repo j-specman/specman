@@ -14,11 +14,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Selecting one element by its ID, for the host which shows where an element of the model is used. */
 class SelectElementWithIdTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = """
       classdiagram {
         class Book (04de91aa) at(10, 20) {

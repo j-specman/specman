@@ -20,11 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Typing the lines of the attributes of a class into the text field, one after the other. */
 class AttributeTextEditorTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BOOK = "classdiagram {\n  class Book (04de91aa) at(10, 20) {\n"
     + "    -title : String [Pflicht]\n    -pages\n  }\n}";
 

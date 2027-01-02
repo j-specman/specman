@@ -18,11 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NoteResizeTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String FIXED = "classdiagram {\n  note (11111111) at(10, 20) width=120 \"alpha beta gamma delta\"\n}";
   private static final String AUTOMATIC = "classdiagram {\n  note (11111111) at(10, 20) \"alpha beta gamma delta\"\n}";

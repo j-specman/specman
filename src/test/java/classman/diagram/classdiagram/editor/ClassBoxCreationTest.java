@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A new box is put behind the diagram, on top of the other boxes, and is selected so that it can be sized and styled. */
 class ClassBoxCreationTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String CLASS = "class Book (04de91aa) at(10, 20)";
   private static final String FIRST = "box (b0000001) at(0, 0) size(100, 100) \"First\"";
   private static final String SECOND = "box (b0000002) at(50, 50) size(100, 100) \"Second\"";

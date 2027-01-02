@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A link is selected together with boxes, as a note is: by Ctrl+click, by a rectangle, by select all. The group moves
  * and is deleted together. */
 class ClassLinkGroupTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String DIAGRAM = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  class Page (11111111) at(400, 20)\n"

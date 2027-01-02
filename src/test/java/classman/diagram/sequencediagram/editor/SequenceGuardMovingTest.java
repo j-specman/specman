@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The guard of an operand can be dragged to another place in the box of its operand, and given back to the layout. */
 class SequenceGuardMovingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final double ROUNDING = 6;
   private static final String SOURCE = "sequencediagram {\n"

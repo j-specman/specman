@@ -16,10 +16,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The text of a free box is changed like the text of a box in the sketch, and a double click asks to edit it. */
 class SeqBoxTextTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "sequencediagram {\n  box (b0000001) at(300, 150) size(400, 300) \"Billing\"\n"
     + "  lifeline A (11111111) at(100)\n}";
 

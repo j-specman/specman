@@ -17,10 +17,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** A diagram which is dropped onto a class diagram becomes a link to it, where it was dropped. */
 class ClassLinkPlacementTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String SOURCE = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n}";
   private static final HostDiagram ACCOUNTS = new HostDiagram("bbbbbbbb", "Konto eroeffnen", "sequencediagram");
   private static final HostDiagram OVERVIEW = new HostDiagram("cccccccc", "Uebersicht", "classdiagram");

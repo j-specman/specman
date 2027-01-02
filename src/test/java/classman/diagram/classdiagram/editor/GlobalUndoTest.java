@@ -8,10 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** With a host which keeps one history for everything, the editor asks it what can be undone, and shows what it holds. */
 class GlobalUndoTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String BOOK = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n}";
   private static final String BOOK_AND_PAGE = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n"
     + "  class Page (11111111) at(300, 20)\n}";

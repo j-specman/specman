@@ -24,11 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** The drag of a bar with its messages on the geometry, looked at in the middle of the drag, at every mouse position: the
  * diagram is settled, what stands above the bar does not move, and the way back gives the start back. */
 class SequenceBarGeometryDragTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String THREE_CALLS = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(300)\n"

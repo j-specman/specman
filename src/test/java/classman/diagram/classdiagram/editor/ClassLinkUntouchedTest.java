@@ -10,10 +10,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** Work on the classes of a diagram leaves its links as they are, the editor can't see them yet. */
 class ClassLinkUntouchedTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String LINK = "link (c1c1c1c1) at(300, 300) <<classdiagram>> \"classman://#bbbbbbbb,Kunden\"";
   private static final String SOURCE = "classdiagram {\n  " + LINK + "\n  class Book (04de91aa) at(10, 20)\n}";
 

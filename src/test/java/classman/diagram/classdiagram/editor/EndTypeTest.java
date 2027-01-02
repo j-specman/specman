@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What there is at the ends of a relation (arrowhead, nothing or diamond), which the menu of an end handle changes. */
 class EndTypeTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String CLASSES = "classdiagram {\n  class A (11111111) at(10, 20)\n"
     + "  class B (22222222) at(300, 20)\n  enum E (33333333) at(300, 200)\n";

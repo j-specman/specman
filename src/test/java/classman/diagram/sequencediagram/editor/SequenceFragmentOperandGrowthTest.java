@@ -18,10 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A message which is pulled through the operands of a fragment makes none of them bigger while the mouse is in the box:
  * it waits higher, and goes out when the mouse is past the bottom of the box. */
 class SequenceFragmentOperandGrowthTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String SOURCE = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100)\n  lifeline B (22222222) at(240)\n  lifeline C (33333333) at(380)\n"

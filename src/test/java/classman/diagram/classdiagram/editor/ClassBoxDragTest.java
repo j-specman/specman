@@ -15,10 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A free box is moved, resized and given another radius with the mouse, without a grid and without touching
  * anything else in the diagram. */
 class ClassBoxDragTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final String BILLING = "box (b0000001) at(100, 50) size(400, 300) radius=12 \"Billing\"";
   private static final String BOOK = "class Book (04de91aa) at(480, 200)";

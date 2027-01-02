@@ -12,11 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** What the shield keeps away from the editor in a popup: the Alt key events, e.g. of AltGr, and nothing else. */
 class AltKeyShieldTest {
 
-  static {
-    // Components touch AWT, which reads this property once. Without it, headless tests running later in the same JVM fail.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final JTextArea editor = new JTextArea();
   private final AltKeyShield shield = new AltKeyShield(editor);
 

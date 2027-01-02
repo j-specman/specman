@@ -19,10 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** The stereotype menu of a class offers only the stereotypes which apply to the kind of its box. */
 class StereotypeMenuMetaclassTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String CLASS = "classdiagram {\n  class A (11111111) at(10, 60)\n}";
   private static final String INTERFACE = "classdiagram {\n  interface A (11111111) at(10, 60)\n}";
   private static final String ENUM = "classdiagram {\n  enum A (11111111) at(10, 60)\n}";

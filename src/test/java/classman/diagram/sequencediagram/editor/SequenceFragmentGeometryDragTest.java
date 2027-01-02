@@ -23,11 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the diagram is settled, the content keeps its distances to the box, what stands above does not move, and the way back
  * gives the start back. */
 class SequenceFragmentGeometryDragTest {
-  static {
-    // The scene is measured with the real fonts, which touch AWT and read this property once.
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final double TOLERANCE = 4;
   private static final int STEP = 3;
   private static final String FLOW = "sequencediagram {\n"

@@ -27,10 +27,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MacEditorInputTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private final String originalOsName = System.getProperty("os.name");
 
   @AfterEach

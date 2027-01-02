@@ -24,10 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class MacClassmanEditorTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String DIAGRAM = "classdiagram {\n  class Book (04de91aa) at(10, 20)\n}";
   private final String originalOsName = System.getProperty("os.name");
   private final RecordingEditorHost host = new RecordingEditorHost();

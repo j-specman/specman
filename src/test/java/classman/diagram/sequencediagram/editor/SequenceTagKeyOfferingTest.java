@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /** A lifeline whose stereotype refers to a configuration of the host with tag keys is offered the keys which it doesn't
  * have yet when a tagged value is added, as a class is. Any other key can still be typed. */
 class SequenceTagKeyOfferingTest {
-  static {
-    System.setProperty("java.awt.headless", "true");
-  }
-
   private static final String WITH_ENTITY = "sequencediagram {\n"
     + "  lifeline A (11111111) at(100) <<:Entity>> {TABLENAME=kunde}\n  lifeline B (22222222) at(240)\n}";
   private static final String WITH_FREE_TEXT = "sequencediagram {\n"
